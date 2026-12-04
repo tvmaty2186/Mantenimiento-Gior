@@ -1,0 +1,152 @@
+# 05 – Modelo de datos
+
+Base de datos PostgreSQL. Convenciones:
+
+- Nombres de tablas y columnas en español, minúsculas, `snake_case`, tablas en plural.
+- Clave primaria `id uuid` en todas las tablas.
+- Toda tabla de negocio tiene `empresa_id` (aislamiento) y columnas `creado_en`, `creado_por`, `actualizado_en`, `actualizado_por`.
+- Bajas lógicas con `activo boolean` / `eliminado_en` (no se borran datos con historial).
+- Fechas y horas en `timestamptz` (UTC en base, mostradas en hora de Argentina).
+- Tablas marcadas **(inmutable)** solo admiten INSERT.
+
+## 1. Diagrama general (simplificado)
+
+```
+empresas ─┬─< locales ─┬─< equipos ─┬─< ordenes_trabajo >── tickets
+          │            │            └─< documentos
+          │            └─< visitas
+          ├─< membresias >── usuarios
+          ├─< roles ─< rol_permisos >── permisos (catálogo)
+          ├─< areas_gestion
+          ├─< formularios ─< formulario_versiones ─< respuestas_formulario
+          ├─< planes_mantenimiento ─> ordenes_trabajo (generadas)
+          ├─< areas_organizacion ─< area_integrantes
+          ├─< tipos_solicitud ─< solicitudes ─< solicitud_items
+          ├─< articulos ─< stock_movimientos >── depositos
+          ├─< herramientas ─< asignaciones_herramienta
+          └─< entregas ─< entrega_items
+```
+
+## 2. Estructura
+
+| Tabla | Campos principales |
+|-------|--------------------|
+| `empresas` | nombre, cuit, contacto, logo_url, configuracion (jsonb: radio por defecto, horario laboral, retención), activo |
+| `locales` | empresa_id, nombre, codigo, direccion, telefono, horario, **lat, lng, radio_m**, ubicacion_origen (`panel`/`tecnico`), ubicacion_estado (`sin_ubicacion`/`provisoria`/`validada`), ubicacion_cargada_por, ubicacion_cargada_en, ubicacion_validada_por |
+| `areas_gestion` | empresa_id, nombre, color, icono, activo |
+| `equipos` | empresa_id, local_id, area_gestion_id, nombre, tipo, marca, modelo, nro_serie, codigo_qr (único), fecha_instalacion, garantia_hasta, ubicacion_interna, estado, fotos |
+| `equipo_traslados` (inmutable) | equipo_id, local_origen_id, local_destino_id, motivo |
+
+## 3. Usuarios, roles y permisos
+
+| Tabla | Campos principales |
+|-------|--------------------|
+| `usuarios` | id (= auth.users.id), nombre, apellido, telefono, foto, es_superadmin |
+| `membresias` | usuario_id, empresa_id, rol_id, activo |
+| `membresia_locales` | membresia_id, local_id (locales asignados para alcance "solo locales asignados") |
+| `permisos` | codigo (ej. `ordenes.asignar`), modulo, descripcion, alcances_posibles — **catálogo definido en código** y sincronizado por migración |
+| `roles` | empresa_id (null = plantilla global), nombre, descripcion, es_plantilla, activo |
+| `rol_permisos` | rol_id, permiso_codigo, alcance (`empresa`/`locales_asignados`/`propio`) |
+| `tecnico_perfiles` | usuario_id, empresa_id, areas_gestion (especialidades), zona, deposito_movil_id |
+| `terminos_versiones` | version, texto, vigente_desde |
+| `terminos_aceptaciones` (inmutable) | usuario_id, version, aceptado_en, dispositivo |
+| `dispositivos` | usuario_id, plataforma, modelo, token_push, version_app, ultimo_contacto, permiso_ubicacion |
+
+## 4. Formularios
+
+| Tabla | Campos principales |
+|-------|--------------------|
+| `formularios` | empresa_id, nombre, descripcion, area_gestion_id, estado (`borrador`/`publicado`/`archivado`), version_actual_id |
+| `formulario_versiones` (inmutable una vez publicada) | formulario_id, numero, **definicion jsonb** (secciones, campos, condiciones), publicada_en, publicada_por |
+| `campos_biblioteca` | empresa_id, nombre, definicion_campo jsonb (campos reutilizables) |
+| `respuestas_formulario` | empresa_id, formulario_version_id, contexto (`ot`/`ticket`/`solicitud`/`tarea_local`), contexto_id, equipo_id, local_id, **valores jsonb**, estado (`borrador`/`enviada`), no_conforme bool, sello_ubicacion_id, enviada_en |
+| `adjuntos` | empresa_id, entidad, entidad_id, campo_id, tipo (`imagen`/`archivo`/`firma`), ruta_storage, mime, tamano, hash |
+
+### Estructura de la definición de un formulario (jsonb, resumida)
+
+```json
+{
+  "secciones": [
+    {
+      "id": "sec_1",
+      "titulo": "Estado general",
+      "campos": [
+        { "id": "c1", "tipo": "si_no", "etiqueta": "¿El equipo funciona?", "obligatorio": true },
+        { "id": "c2", "tipo": "imagen", "etiqueta": "Foto de la falla",
+          "config": { "max": 5, "origen": ["camara", "galeria"] },
+          "condicion": { "mostrar_si": { "campo": "c1", "igual": false }, "obligatorio_si_visible": true } },
+        { "id": "c3", "tipo": "medicion", "etiqueta": "Temperatura interior",
+          "config": { "unidad": "°C", "min_ok": 2, "max_ok": 5 } },
+        { "id": "c4", "tipo": "archivo", "etiqueta": "Informe del fabricante",
+          "config": { "extensiones": ["pdf", "xlsx", "docx"], "max_mb": 20, "max": 3 } }
+      ]
+    }
+  ]
+}
+```
+
+## 5. Trabajo: OTs, preventivos, tickets
+
+| Tabla | Campos principales |
+|-------|--------------------|
+| `planes_mantenimiento` | empresa_id, nombre, alcance (equipos / tipo de equipo / locales), formulario_id, **recurrencia** (RRULE), anticipacion_dias, calculo_desde (`programada`/`realizada`), area_gestion_id, tecnico_sugerido_id, activo |
+| `plan_equipos` | plan_id, equipo_id |
+| `ordenes_trabajo` | empresa_id, numero, tipo (`preventiva`/`correctiva`), origen (`manual`/`plan`/`ticket`/`no_conformidad`), plan_id, ticket_id, local_id, area_gestion_id, prioridad, descripcion, estado, fecha_programada, vence_en (SLA), validada_por |
+| `ot_equipos` | ot_id, equipo_id |
+| `ot_tecnicos` | ot_id, usuario_id, principal bool |
+| `ot_formularios` | ot_id, formulario_version_id, respuesta_id |
+| `ot_estados_historial` (inmutable) | ot_id, estado_anterior, estado_nuevo, motivo, usuario_id, sello_ubicacion_id |
+| `ot_comentarios` | ot_id, usuario_id, texto, interno bool |
+| `conformidades` (inmutable) | ot_id, nombre_firmante, cargo, firma_adjunto_id, calificacion, comentario, sello_ubicacion_id |
+| `tickets` | empresa_id, numero, local_id, equipo_id, creado_por, descripcion, urgencia, estado, area_gestion_id, ot_id, motivo_rechazo |
+| `ticket_mensajes` | ticket_id, autor_id, autor_tipo (`usuario`/`agente_ia`/`sistema`), texto, adjuntos, propuesta bool, aprobado_por |
+
+## 6. Geolocalización
+
+| Tabla | Campos principales |
+|-------|--------------------|
+| `sellos_ubicacion` (inmutable) | empresa_id, usuario_id, dispositivo_id, accion (`check_in`/`check_out`/`inicio_ot`/`fin_ot`/`formulario`/`firma_entrega`/`conformidad`/`consulta`), lat, lng, precision_m, **local_id, distancia_m, dentro_radio**, ubicacion_simulada bool, sin_conexion bool, hora_dispositivo, **hora_servidor** |
+| `visitas` | empresa_id, local_id, tecnico_id, ot_id, check_in_sello_id, check_out_sello_id, duracion_min, alerta bool |
+| `consultas_ubicacion` | empresa_id, solicitada_por, tecnico_id, estado (`pendiente`/`respondida`/`sin_respuesta`), sello_ubicacion_id, ultima_conocida_sello_id, solicitada_en, respondida_en |
+
+Distancia y `dentro_radio` se calculan en el servidor (trigger/función) comparando con `locales.lat/lng/radio_m`.
+
+## 7. Solicitudes, stock, herramientas, entregas
+
+| Tabla | Campos principales |
+|-------|--------------------|
+| `areas_organizacion` | empresa_id, nombre (Pañol, Suministro, Compras…), tipo (`deposito`/`compras`/`otro`) |
+| `area_integrantes` | area_id, usuario_id |
+| `tipos_solicitud` | empresa_id, nombre, categoria (`repuesto`/`herramienta`/`epp`/`ropa`/`insumo`/`servicio`/`otro`), **referencias_requeridas** (local, equipo, ot, tecnico), requiere_aprobacion, formulario_id, activo |
+| `reglas_derivacion` | empresa_id, tipo_solicitud_id, categoria_articulo, area_con_stock_id, area_sin_stock_id, orden |
+| `solicitudes` | empresa_id, numero, tipo_id, solicitante_id, local_id, equipo_id, ot_id, tecnico_destino_id, urgencia, estado, area_actual_id, comentario |
+| `solicitud_items` | solicitud_id, articulo_id (o null), descripcion_libre, cantidad, cantidad_entregada, estado_item |
+| `solicitud_historial` (inmutable) | solicitud_id, estado, area_id, usuario_id, comentario |
+| `articulos` | empresa_id, codigo, nombre, categoria, unidad, marca, compatibilidad (equipos/modelos), stock_minimo, es_herramienta, es_epp, foto |
+| `depositos` | empresa_id, nombre, tipo (`central`/`secundario`/`movil_tecnico`), responsable_area_id, tecnico_id |
+| `stock_movimientos` (inmutable) | empresa_id, articulo_id, deposito_id, tipo (`ingreso`/`egreso`/`transferencia_salida`/`transferencia_entrada`/`ajuste`/`reserva`/`liberacion`/`consumo_ot`), cantidad, referencia (solicitud/entrega/OT), motivo |
+| `stock_saldos` (vista) | articulo_id, deposito_id, cantidad_fisica, cantidad_reservada, disponible |
+| `herramientas` | empresa_id, articulo_id, codigo_qr, nro_serie, estado (`disponible`/`asignada`/`en_reparacion`/`baja`/`extraviada`), deposito_id |
+| `asignaciones_herramienta` | herramienta_id, tecnico_id, entrega_id, devolucion_entrega_id, asignada_en, devuelta_en, estado_devolucion |
+| `epp_entregados` | tecnico_id, articulo_id, talle, entrega_id, reponer_en |
+| `entregas` (inmutable) | empresa_id, numero, tipo (`entrega`/`devolucion`), entrega_usuario_id, recibe_usuario_id, solicitud_id, destino (`local`/`equipo`/`ot`/`personal`), local_id, equipo_id, ot_id, firma_adjunto_id, sello_ubicacion_id, hora_servidor, **hash_contenido**, comprobante_pdf_ruta, corrige_entrega_id |
+| `entrega_items` (inmutable) | entrega_id, articulo_id, herramienta_id, cantidad, talle |
+
+**Regla:** registrar una entrega es una única transacción SQL que crea la entrega, sus ítems, los movimientos de stock,
+las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no se guarda nada.
+
+## 8. Documentos, notificaciones, auditoría
+
+| Tabla | Campos principales |
+|-------|--------------------|
+| `categorias_documento` | empresa_id, nombre |
+| `documentos` | empresa_id, entidad (`empresa`/`local`/`equipo`), entidad_id, categoria_id, nombre, vence_en, version_actual |
+| `documento_versiones` | documento_id, numero, ruta_storage, subido_por |
+| `notificaciones` | usuario_id, tipo, titulo, cuerpo, enlace, leida_en, canales_enviados |
+| `preferencias_notificacion` | usuario_id, tipo, email bool, push bool |
+| `auditoria` (inmutable) | empresa_id, actor_id, actor_tipo (`usuario`/`sistema`/`agente_ia`), accion, tabla, registro_id, datos_antes, datos_despues, ip, dispositivo, creado_en |
+
+## 9. Numeración
+
+OTs, tickets, solicitudes y entregas tienen un número correlativo legible **por empresa** (ej. `OT-000123`),
+además del `uuid` interno.

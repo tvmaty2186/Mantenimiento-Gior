@@ -1,0 +1,130 @@
+# 06 – Seguridad, roles y permisos
+
+## 1. Principios
+
+1. **Seguridad en la base de datos, no solo en la pantalla.** Ocultar un botón no alcanza: cada consulta a la base
+   pasa por reglas RLS que verifican permisos.
+2. **Mínimo privilegio.** Cada rol tiene solo lo que necesita; por defecto, nada.
+3. **Todo queda registrado.** Cambios de datos, permisos, firmas, ubicaciones y consultas de ubicación.
+4. **Nada se borra si tiene valor de evidencia.** Firmas, entregas, sellos de ubicación y auditoría son inmutables.
+5. **Configurable sin programar.** Roles y permisos se administran desde el panel.
+
+## 2. Modelo de roles y permisos (RBAC configurable)
+
+### 2.1 Conceptos
+
+- **Permiso:** una acción concreta sobre un módulo, definida en el código (catálogo). Ej.: `ordenes.ver`.
+- **Rol:** conjunto de permisos, creado y editado desde el panel por cada empresa.
+- **Alcance:** hasta dónde llega un permiso dentro de la empresa:
+  - `empresa` – todos los datos de la empresa.
+  - `locales_asignados` – solo datos de los locales asignados al usuario.
+  - `propio` – solo lo que el usuario creó o tiene asignado (ej. sus OTs, sus solicitudes).
+- **Membresía:** une usuario + empresa + rol (+ locales asignados).
+- **Superadministrador:** único rol fijo, para el personal de Gior que administra la plataforma.
+
+### 2.2 Catálogo inicial de permisos
+
+Cada módulo nuevo agrega sus permisos al catálogo en `packages/shared/permisos.ts` y una migración lo sincroniza.
+
+| Módulo | Permisos |
+|--------|----------|
+| Locales | `locales.ver`, `locales.crear`, `locales.editar`, `locales.validar_ubicacion` |
+| Equipos | `equipos.ver`, `equipos.crear`, `equipos.editar`, `equipos.trasladar` |
+| Usuarios | `usuarios.ver`, `usuarios.invitar`, `usuarios.editar`, `usuarios.desactivar` |
+| Roles | `roles.ver`, `roles.administrar` |
+| Formularios | `formularios.ver`, `formularios.editar`, `formularios.publicar` |
+| Órdenes | `ordenes.ver`, `ordenes.crear`, `ordenes.asignar`, `ordenes.ejecutar`, `ordenes.validar` |
+| Preventivo | `planes.ver`, `planes.administrar` |
+| Tickets | `tickets.ver`, `tickets.crear`, `tickets.gestionar`, `tickets.firmar_conformidad` |
+| Agenda | `agenda.ver`, `agenda.editar` |
+| Técnicos | `tecnicos.ver`, `tecnicos.consultar_ubicacion`, `visitas.auditar` |
+| Solicitudes | `solicitudes.ver`, `solicitudes.crear`, `solicitudes.aprobar`, `solicitudes.gestionar_area` |
+| Stock | `stock.ver`, `stock.mover`, `stock.ajustar`, `articulos.administrar` |
+| Herramientas | `herramientas.ver`, `herramientas.administrar` |
+| Entregas | `entregas.ver`, `entregas.registrar` |
+| Documentos | `documentos.ver`, `documentos.subir`, `documentos.administrar` |
+| Reportes | `reportes.ver`, `reportes.exportar` |
+| Auditoría | `auditoria.ver` |
+| Configuración | `configuracion.administrar` (áreas, tipos de solicitud, reglas de derivación, términos) |
+
+### 2.3 Roles de ejemplo (plantillas editables)
+
+| Rol | Resumen |
+|-----|---------|
+| Administrador | Todos los permisos, alcance empresa |
+| Coordinador | Locales/equipos (ver), órdenes, agenda, tickets, planes, consultar ubicación, reportes |
+| Técnico | Órdenes (ver/ejecutar, propio), solicitudes (crear/ver, propio), documentos de sus equipos, entregas (ver, propio) |
+| Encargado de local | Tickets (crear/ver, locales asignados), firmar conformidad, equipos (ver, locales asignados) |
+| Pañol / Suministro | Solicitudes (gestionar área), stock, herramientas, entregas |
+| Compras | Solicitudes (gestionar área, solo las derivadas a Compras) |
+| Solo lectura | Permisos `.ver` en alcance empresa |
+
+### 2.4 Cómo se aplica
+
+Función central en PostgreSQL:
+
+```sql
+-- Devuelve true si el usuario actual tiene el permiso sobre esa empresa/local/registro
+tiene_permiso(p_permiso text, p_empresa uuid, p_local uuid default null, p_propietario uuid default null) returns boolean
+```
+
+- Busca la membresía activa del usuario en la empresa, su rol y el alcance del permiso.
+- `empresa` → true; `locales_asignados` → true si `p_local` está entre sus locales; `propio` → true si `p_propietario = auth.uid()`.
+- Se marca `STABLE` y `SECURITY DEFINER` con `search_path` fijo; los permisos del usuario se cachean por transacción.
+
+Cada tabla tiene políticas RLS que la usan. Ejemplo:
+
+```sql
+create policy ot_select on ordenes_trabajo for select using (
+  tiene_permiso('ordenes.ver', empresa_id, local_id,
+    case when exists (select 1 from ot_tecnicos t
+                      where t.ot_id = ordenes_trabajo.id and t.usuario_id = auth.uid())
+         then auth.uid() end)
+);
+```
+
+En la interfaz, el mismo catálogo define qué menús y botones se muestran (cargando los permisos del usuario al iniciar sesión).
+
+### 2.5 Protecciones
+
+- No se puede desactivar, quitar el rol ni quitar `roles.administrar` al último administrador de una empresa (trigger).
+- Un usuario no puede darse a sí mismo permisos que no tiene.
+- Cambios en roles y permisos quedan en auditoría y se notifican a los administradores.
+
+## 3. Autenticación
+
+- Supabase Auth con email y contraseña; política de contraseñas fuertes.
+- **MFA (TOTP) obligatorio** para roles con permisos de `usuarios.*`, `roles.*` o `configuracion.*`.
+- Alta solo por invitación con enlace de un solo uso y vencimiento.
+- Sesión de la app guardada en almacenamiento seguro del dispositivo (Keychain/Keystore).
+- Al desactivar un usuario: se revocan sus sesiones y tokens push.
+- Límite de intentos fallidos y bloqueo temporal.
+
+## 4. Archivos
+
+- Buckets privados; ruta `empresa_id/entidad/id/archivo`.
+- Políticas de Storage que reutilizan `tiene_permiso`.
+- URLs firmadas de corta duración para ver/descargar.
+- Validación de tipo real (no solo extensión) y tamaño en servidor.
+- Firmas y comprobantes en bucket de solo escritura una vez (sin reemplazo).
+
+## 5. Integridad de evidencias
+
+- Tablas inmutables: `auditoria`, `sellos_ubicacion`, `entregas`, `entrega_items`, `stock_movimientos`,
+  `conformidades`, `terminos_aceptaciones`, historiales de estado. RLS sin políticas de UPDATE/DELETE y triggers que lo impiden.
+- `hash_contenido` (SHA-256) en entregas: se calcula en el servidor sobre ítems, personas, hora del servidor e imagen de la firma.
+- La hora oficial de cada evidencia es la del **servidor**; la del dispositivo se guarda aparte.
+
+## 6. Privacidad y ubicación
+
+- Finalidad declarada en términos y condiciones: control de presencia en locales y seguridad del personal en horario de trabajo.
+- Aceptación registrada por versión de términos; si cambian, se pide aceptar de nuevo.
+- Sin seguimiento continuo; consultas a demanda solo por roles autorizados, auditadas, y opcionalmente limitadas a horario laboral.
+- Retención configurable y eliminación automática de ubicaciones antiguas.
+
+## 7. Seguridad del desarrollo
+
+- Rama `main` protegida: cambios solo por PR con CI aprobado.
+- Escaneo de secretos, Dependabot y CodeQL activos.
+- Revisión de seguridad (`/security-review`) en cambios sensibles: autenticación, RLS, archivos, firmas.
+- Regla en `CLAUDE.md`: **toda tabla nueva lleva RLS y prueba de aislamiento en el mismo PR**.

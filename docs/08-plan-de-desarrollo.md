@@ -1,0 +1,145 @@
+# 08 – Plan de desarrollo
+
+El desarrollo se hace por **fases**. Cada fase termina con algo usable y probado. Las duraciones son estimaciones
+orientativas y se ajustan al avanzar.
+
+---
+
+## Fase 0 – Fundaciones (1–2 semanas)
+
+**Entregables**
+- Monorepo (pnpm + Turborepo) con `apps/web`, `packages/shared`, `packages/db`, `supabase/`.
+- Supabase local funcionando; proyecto de staging creado.
+- CI en GitHub Actions: lint, typecheck, pruebas unitarias, pruebas de base de datos.
+- Autenticación: inicio de sesión, invitaciones por email, MFA para administradores.
+- Tablas: `empresas`, `usuarios`, `membresias`, `membresia_locales`, `permisos`, `roles`, `rol_permisos`, `auditoria`.
+- Función `tiene_permiso` y RLS base; trigger de auditoría genérico.
+- Pantalla de roles: crear/copiar/editar roles y **matriz de permisos** con alcances.
+- Layout del panel con menú que se arma según permisos.
+- `CLAUDE.md`, plantilla de PR, protección de rama `main`.
+
+**Criterios de aceptación**
+- Un usuario de la empresa A no puede ver ningún dato de la empresa B (prueba automática).
+- Quitar un permiso a un rol oculta el menú **y** bloquea la consulta directa a la base.
+- No se puede dejar una empresa sin administrador.
+- CI verde en cada PR.
+
+## Fase 1 – Estructura (2–3 semanas)
+
+**Entregables**
+- Empresas, locales (dirección + mapa + ajuste del punto + radio), equipos (con QR imprimible), áreas de gestión.
+- Usuarios: invitar, asignar rol y locales, desactivar. Ficha de técnico.
+- Documentos por empresa/local/equipo con categorías y vencimientos.
+- Importación de locales y equipos desde Excel.
+
+**Criterios de aceptación**
+- Crear empresa → local con ubicación en mapa → equipo → imprimir QR, de punta a punta (prueba e2e).
+- Alerta de documento por vencer.
+
+## Fase 2 – Formularios y órdenes de trabajo (3–4 semanas)
+
+**Entregables**
+- Constructor de formularios: secciones, todos los tipos de campo, configuración por campo, condicionales,
+  vista previa web/celular, versionado y estados.
+- OTs correctivas manuales: creación, asignación, estados, comentarios, validación.
+- Agenda por técnico y general.
+- Exportación de formulario completado a PDF.
+
+**Criterios de aceptación**
+- Editar un formulario publicado no altera respuestas anteriores.
+- Un campo condicional aparece/desaparece según la respuesta y su validación respeta esa regla en el servidor.
+
+## Fase 3 – App de técnicos (4–6 semanas)
+
+**Entregables**
+- App Expo: inicio de sesión, términos y condiciones con aceptación registrada, lista de OTs, mapa.
+- Push de OTs asignadas.
+- Completar formularios (fotos, archivos, firma, mediciones, QR) y funcionamiento **sin conexión**.
+- Ubicación obligatoria, check-in/check-out, captura de ubicación provisoria del local, sellos de ubicación.
+- Conformidad firmada por el encargado.
+- Panel de auditoría de visitas; validación de ubicaciones provisorias.
+- Consulta de ubicación a demanda (push silencioso, última ubicación conocida, auditoría).
+- Distribución interna: APK para Android (y TestFlight para iPhone si se necesita).
+
+**Criterios de aceptación**
+- Con la ubicación apagada, la app no permite iniciar tareas y explica cómo activarla.
+- Un formulario completado sin señal se sincroniza sin duplicarse al recuperar conexión.
+- Un check-in a 500 m del local queda marcado como fuera de radio en el panel.
+- Una consulta de ubicación responde en un celular con la app en segundo plano.
+
+## Fase 4 – Mantenimiento preventivo (2–3 semanas)
+
+**Entregables**
+- Planes con todas las frecuencias, anticipación, cálculo desde fecha programada o realizada.
+- Generación automática diaria de OTs; calendario anual; indicador de cumplimiento; alertas de atrasadas.
+- No conformidades que generan OT correctiva.
+
+**Criterios de aceptación**
+- Un plan trimestral genera exactamente 4 OTs por año por equipo, sin duplicados aunque la tarea corra dos veces.
+
+## Fase 5 – Tickets de locales (2–3 semanas)
+
+**Entregables**
+- Portal de encargados (web instalable en el celular): crear tickets con fotos, ver estado, mensajes, firmar conformidad, calificar.
+- Bandeja de administración: clasificar, priorizar, convertir en OT, rechazar, unir.
+- Notificaciones al encargado.
+
+**Criterios de aceptación**
+- Un encargado solo ve tickets de sus locales asignados.
+- Flujo completo ticket → OT → finalizada → conformidad → validada → ticket resuelto (prueba e2e).
+
+## Fase 6 – Solicitudes, stock, herramientas y entregas (4–5 semanas)
+
+**Entregables**
+- Tipos de solicitud configurables con referencias requeridas; áreas de la organización y reglas de derivación.
+- Solicitudes desde la app; verificación automática de stock; derivación a depósito o Compras; bandejas por área.
+- Catálogo de artículos, depósitos (incluido depósito móvil del técnico), movimientos, reservas, alertas de mínimo, recuentos.
+- Herramientas individuales, asignación y devolución; EPP y ropa por técnico con reposición.
+- Entregas y devoluciones con firma digital, hash e inmutabilidad; comprobante PDF.
+
+**Criterios de aceptación**
+- Una solicitud de repuesto sin stock se deriva a Compras; al ingresar stock vuelve a depósito y se entrega con firma.
+- Una entrega no puede modificarse ni borrarse; la corrección genera un registro nuevo.
+- La ficha del técnico muestra exactamente las herramientas que tiene asignadas.
+
+## Fase 7 – Reportes (2 semanas)
+
+**Entregables**
+- Tablero general, cumplimiento preventivo, tiempos de respuesta y resolución, repuestos por equipo/local,
+  herramientas y EPP por técnico, visitas y alertas de ubicación. Exportación PDF/Excel.
+
+## Fase 8 – Agente de IA (a definir)
+
+**Entregables**
+- Usuario de servicio "Agente IA" con rol propio.
+- Clasificación y priorización de tickets, sugerencia de técnico, borradores de respuesta a encargados,
+  resumen del historial de un equipo — todo como **propuesta** que aprueba un coordinador.
+- Registro y auditoría de cada decisión del agente.
+
+---
+
+## Requisitos externos (a cargo del cliente)
+
+| Recurso | Cuándo | Costo aproximado |
+|---------|--------|------------------|
+| Cuenta GitHub (ya existe) | Fase 0 | Gratis |
+| Cuenta Supabase | Fase 0 | Gratis al inicio; plan Pro (USD 25/mes) para producción con backups |
+| Cuenta Vercel | Fase 0 | Gratis al inicio; Pro (USD 20/mes) para uso comercial |
+| Clave de mapas (Google Maps o Mapbox) | Fase 1 | Cupo gratuito mensual; luego por uso |
+| Cuenta Expo | Fase 3 | Gratis al inicio |
+| Google Play Console | Si se publica en la tienda | USD 25 único |
+| Apple Developer | Para iPhone | USD 99/año |
+| Dominio propio | Opcional | ~USD 10–20/año |
+| Servicio de email (Resend o similar) | Fase 0 | Cupo gratuito |
+
+## Riesgos y mitigación
+
+| Riesgo | Mitigación |
+|--------|-----------|
+| Push silencioso no llega en iPhone si la app fue cerrada a la fuerza | Mostrar última ubicación conocida; explicar al técnico en la capacitación |
+| Fabricantes Android que matan procesos en segundo plano | Guía en la app para excluirla de la optimización de batería |
+| GPS impreciso dentro de edificios | Radio de tolerancia por local y registro de precisión |
+| Ubicación falsa | Detección en Android; marcar como sospechoso; cruzar con check-in/out |
+| Pérdida de datos sin conexión | Cola local persistente, reintentos, identificadores únicos |
+| Cambios que rompen permisos | Pruebas automáticas de RLS obligatorias en CI |
+| Crecimiento del alcance | Fases cerradas con criterios de aceptación; nuevos pedidos a fases siguientes |
