@@ -146,7 +146,13 @@ las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no
 | `preferencias_notificacion` | usuario_id, tipo, email bool, push bool |
 | `auditoria` (inmutable) | empresa_id, actor_id, actor_tipo (`usuario`/`sistema`/`agente_ia`), accion, tabla, registro_id, datos_antes, datos_despues, ip, dispositivo, creado_en |
 
-## 9. Numeración
+## 9. Tablas de soporte del backend
+
+`operaciones`, `eventos`, `cola_trabajos`, `trabajos_fallidos`, `contadores` y la columna `seq` de sincronización
+se describen en [10 – Backend y manejo de datos](10-backend-y-datos.md). Toda entidad editable lleva además
+`version int` (bloqueo optimista) y `origen_tipo` / `origen_id` (cadena de trazabilidad).
+
+## 10. Numeración
 
 OTs, tickets, solicitudes y entregas tienen un número correlativo legible **por empresa** (ej. `OT-000123`),
 además del `uuid` interno.

@@ -21,6 +21,7 @@ se lee la sección que corresponde; si una decisión cambia, se actualiza el doc
 | 07 | [Flujos y estados](07-flujos-y-estados.md) | Ciclos de vida: órdenes, tickets, solicitudes, entregas, visitas |
 | 08 | [Plan de desarrollo](08-plan-de-desarrollo.md) | Fases, entregables y criterios de aceptación |
 | 09 | [Proceso y calidad](09-proceso-y-calidad.md) | Ramas, pruebas, CI/CD, entornos, trabajo con Claude Code |
+| 10 | [Backend y manejo de datos](10-backend-y-datos.md) | Operaciones, sincronización sin conexión, concurrencia, escala, trazabilidad, ciclo cerrado, backups |
 | – | [Decisiones (ADR)](decisiones/) | Registro de decisiones de arquitectura y sus motivos |
 
 ## Resumen en pocas líneas

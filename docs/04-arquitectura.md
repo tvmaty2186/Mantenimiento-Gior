@@ -92,6 +92,9 @@ como **funciones SQL** (RPC) para ejecutarse en una sola transacción.
 - Las respuestas se validan contra la **versión** exacta del formulario en el servidor.
 
 ### 4.4 Sincronización sin conexión (app)
+
+> Diseño completo en [10 – Backend y manejo de datos](10-backend-y-datos.md).
+
 - Datos asignados al técnico se descargan a SQLite.
 - Cada acción hecha sin conexión se guarda en una cola con un UUID generado en el celular.
 - Al volver la señal se envía en orden; el servidor es idempotente (si recibe el mismo UUID dos veces, no duplica).

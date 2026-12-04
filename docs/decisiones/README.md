@@ -11,3 +11,6 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [004](004-app-tecnicos-expo.md) | App de técnicos nativa con Expo y modo sin conexión | Aceptada |
 | [005](005-formularios-dinamicos-versionados.md) | Formularios dinámicos en JSON con versionado | Aceptada |
 | [006](006-evidencias-inmutables.md) | Evidencias inmutables: firmas, entregas, ubicación | Aceptada |
+| [007](007-sincronizacion-por-operaciones.md) | Sincronización "primero local" por operaciones idempotentes | Aceptada |
+| [008](008-eventos-y-bandeja-de-salida.md) | Eventos de dominio con bandeja de salida transaccional | Aceptada |
+| [009](009-particionado-y-ciclo-de-vida.md) | Particionado por mes y ciclo de vida de datos | Aceptada |
