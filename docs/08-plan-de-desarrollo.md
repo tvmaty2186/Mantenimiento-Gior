@@ -17,6 +17,8 @@ orientativas y se ajustan al avanzar.
 - Pantalla de roles: crear/copiar/editar roles y **matriz de permisos** con alcances.
 - Layout del panel con menú que se arma según permisos.
 - `CLAUDE.md`, plantilla de PR, protección de rama `main`.
+- Sistema de diseño base (`packages/ui`): tokens, fuente, botones, campos y grupo de botones, con Storybook
+  y los controles automáticos de textos y espacios del doc 11 funcionando en CI.
 
 **Criterios de aceptación**
 - Un usuario de la empresa A no puede ver ningún dato de la empresa B (prueba automática).

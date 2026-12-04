@@ -57,6 +57,8 @@
 
 ## RNF-USA – Usabilidad y accesibilidad
 
+Detalle completo y reglas verificables en [11 – Diseño y experiencia de usuario](11-diseno-y-experiencia-de-usuario.md).
+
 | Código | Requerimiento |
 |--------|---------------|
 | RNF-USA-01 | Interfaz en español (Argentina), preparada para otros idiomas. |

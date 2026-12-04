@@ -22,6 +22,7 @@ se lee la sección que corresponde; si una decisión cambia, se actualiza el doc
 | 08 | [Plan de desarrollo](08-plan-de-desarrollo.md) | Fases, entregables y criterios de aceptación |
 | 09 | [Proceso y calidad](09-proceso-y-calidad.md) | Ramas, pruebas, CI/CD, entornos, trabajo con Claude Code |
 | 10 | [Backend y manejo de datos](10-backend-y-datos.md) | Operaciones, sincronización sin conexión, concurrencia, escala, trazabilidad, ciclo cerrado, backups |
+| 11 | [Diseño y experiencia de usuario](11-diseno-y-experiencia-de-usuario.md) | Sistema de diseño, reglas de textos y botones, accesibilidad, redacción, patrones por app, controles automáticos |
 | – | [Decisiones (ADR)](decisiones/) | Registro de decisiones de arquitectura y sus motivos |
 
 ## Resumen en pocas líneas

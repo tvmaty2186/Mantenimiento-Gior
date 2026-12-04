@@ -14,3 +14,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [007](007-sincronizacion-por-operaciones.md) | Sincronización "primero local" por operaciones idempotentes | Aceptada |
 | [008](008-eventos-y-bandeja-de-salida.md) | Eventos de dominio con bandeja de salida transaccional | Aceptada |
 | [009](009-particionado-y-ciclo-de-vida.md) | Particionado por mes y ciclo de vida de datos | Aceptada |
+| [010](010-sistema-de-diseno.md) | Sistema de diseño propio con verificación automática de textos y espacios | Aceptada |

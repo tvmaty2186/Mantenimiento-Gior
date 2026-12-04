@@ -1,0 +1,360 @@
+# 11 – Diseño y experiencia de usuario (UX/UI)
+
+Este documento define **cómo se ve, cómo se lee y cómo se usa** el sistema. Sus reglas son obligatorias para todo
+componente y pantalla, y varias se **verifican automáticamente** en cada cambio (§10), para que no dependan de la memoria
+de nadie.
+
+---
+
+## 1. Principios
+
+1. **Claro antes que lindo.** Cada pantalla tiene un objetivo y una acción principal evidente.
+2. **Se lee de un vistazo.** Textos cortos, en una línea, sin palabras técnicas innecesarias.
+3. **Nada se superpone, nada se corta.** Ningún texto toca bordes, se sale de su caja ni queda debajo de otro elemento.
+4. **Pensado para el campo.** Sol fuerte, guantes, manos ocupadas, poca señal, apuro.
+5. **Accesible para todos.** Incluye personas con dislexia, baja visión o que usan lectura en voz alta.
+6. **Consistente.** El mismo componente se ve y se comporta igual en todo el sistema.
+7. **El sistema informa.** Siempre se sabe qué está pasando: guardando, sincronizando, sin conexión, error.
+8. **Perdonar errores.** Confirmar lo irreversible, permitir deshacer lo que se pueda, nunca perder lo escrito.
+
+---
+
+## 2. Usuarios y contexto de uso
+
+| Usuario | Dispositivo | Contexto | Implicancias de diseño |
+|---------|-------------|----------|------------------------|
+| Técnico | Celular Android/iPhone | En el local, de pie, guantes, sol o poca luz, cámaras de frío, sin señal | Botones grandes, alto contraste, una acción principal por pantalla, funciona sin conexión, pocos textos para escribir |
+| Encargado de local | Celular | En medio del servicio, apurado | Crear un ticket en menos de 1 minuto y con máximo 3 pantallas |
+| Coordinador / Administración | Computadora (y tablet) | Escritorio, muchas tareas a la vez | Densidad de información, filtros, acciones masivas, atajos de teclado |
+| Pañol / Suministro | Computadora o tablet en el pañol | Mostrador, escaneando QR | Flujo de entrega rápido con escáner, firma en tablet o celular del técnico |
+
+---
+
+## 3. Sistema de diseño (tokens)
+
+Todo valor visual sale de **tokens** definidos una sola vez en `packages/ui/tokens` y compartidos entre web (Tailwind)
+y app (React Native). Está prohibido usar valores sueltos ("números mágicos") en los componentes.
+
+### 3.1 Espaciado (base 4 px)
+
+| Token | Valor | Uso típico |
+|-------|-------|-----------|
+| `esp-1` | 4 px | Separación ícono–texto mínima |
+| `esp-2` | 8 px | Entre ícono y texto en botones, entre elementos chicos |
+| `esp-3` | 12 px | Relleno interno de campos |
+| `esp-4` | 16 px | Relleno horizontal de botones, margen de pantalla en celular |
+| `esp-5` | 20 px | Relleno horizontal de botones grandes |
+| `esp-6` | 24 px | Separación entre grupos de campos / tarjetas |
+| `esp-8` | 32 px | Separación entre secciones |
+| `esp-12` | 48 px | Separación de bloques grandes en escritorio |
+
+### 3.2 Tipografía
+
+- **Fuente:** *Atkinson Hyperlegible Next* (gratuita, diseñada para máxima legibilidad: letras fáciles de diferenciar
+  como I/l/1 y O/0, recomendada para baja visión y dislexia). Respaldo: `system-ui`.
+- Números en tablas, stock y mediciones con **cifras tabulares** (mismo ancho) para que las columnas queden alineadas.
+- **Texto base: 16 px** (nunca menos en campos de formularios: en iPhone, menos de 16 px provoca zoom automático).
+- Sin texto justificado, sin cursiva para párrafos, sin MAYÚSCULAS sostenidas (dificultan la lectura con dislexia).
+- Interlineado 1,5 en párrafos; 1,25 en títulos y controles.
+
+| Token | Tamaño / interlineado | Uso |
+|-------|----------------------|-----|
+| `texto-xs` | 12 / 16 px | Solo datos secundarios (hora de sincronización, metadatos). Nunca en acciones. |
+| `texto-sm` | 14 / 20 px | Ayudas de campo, tablas densas del panel |
+| `texto-base` | 16 / 24 px | Texto general, campos, botones del panel |
+| `texto-lg` | 18 / 28 px | Botones y textos principales en la app |
+| `titulo-sm` | 20 / 28 px | Títulos de tarjetas y secciones |
+| `titulo-md` | 24 / 32 px | Títulos de pantalla en celular |
+| `titulo-lg` | 30 / 36 px | Títulos de pantalla en escritorio |
+
+### 3.3 Color
+
+- Paleta neutra (grises) para la estructura; **un color de marca** para acciones principales; colores de estado
+  reservados para su significado.
+- **Contraste mínimo:** 4,5:1 para texto normal, 3:1 para texto grande e íconos/bordes de controles (WCAG 2.2 AA).
+  En la app se apunta a 7:1 en textos principales por el uso al sol.
+- **Nunca solo color:** todo estado lleva **color + ícono + texto** (pensado también para daltonismo).
+
+| Token semántico | Significado | Ejemplo |
+|-----------------|-------------|---------|
+| `marca` | Acción principal | Botón "Guardar", "Iniciar tarea" |
+| `exito` | Completado, dentro de rango | "Validada", check-in dentro del radio |
+| `alerta` | Atención, por vencer | "Vence mañana", préstamo por vencer |
+| `peligro` | Error, vencido, destructivo | "Vencida", "Fuera del local", "Eliminar" |
+| `info` | Información neutra | "Sin conexión: se guardará en el celular" |
+| `neutro` | Estados sin juicio | "Borrador", "Nueva" |
+
+- **Modo oscuro** en panel y app (respeta la preferencia del sistema), con los mismos contrastes mínimos.
+- **Modo alto contraste / sol** en la app: activable con un toque.
+
+### 3.4 Bordes, radios y sombras
+
+- Radio: 8 px en campos y botones, 12 px en tarjetas, 16 px en hojas inferiores (bottom sheets).
+- Bordes de campos con contraste 3:1 contra el fondo (los campos deben distinguirse sin depender de la sombra).
+- Sombras solo para elevar (menús, diálogos); no como decoración.
+
+### 3.5 Íconos
+
+- Un solo set (Lucide), trazo uniforme, tamaño 20 px en panel y 24 px en app.
+- **Íconos siempre con texto**, salvo acciones universales (cerrar, buscar, menú) que llevan nombre accesible oculto.
+
+---
+
+## 4. Reglas de texto y espacio (obligatorias)
+
+Esta sección responde a la necesidad de que **los textos entren bien, no se encimen y queden centrados**.
+
+### 4.1 Botones
+
+| Regla | Detalle |
+|-------|---------|
+| Texto en **una sola línea** | `white-space: nowrap`. Un botón nunca parte su texto en dos líneas. |
+| Texto **centrado** vertical y horizontalmente | Contenedor `inline-flex` con `align-items: center` y `justify-content: center`. Sin alturas de línea "a ojo". |
+| **Nunca toca los márgenes** | Relleno horizontal mínimo: 16 px (panel), 20 px (app). El ancho del botón crece con el texto, nunca al revés. |
+| Ancho mínimo | 88 px, para que botones cortos ("Ok") no queden diminutos. |
+| Alto | Panel: 40 px (compacto 32 px solo en tablas). App y portal: 48 px; acción principal de pantalla: 56 px. |
+| Largo del texto | Máximo **3 palabras / 22 caracteres**. Empieza con un verbo: "Guardar", "Asignar técnico", "Firmar entrega". |
+| Ícono + texto | Ícono a la izquierda, separación 8 px, ícono y texto alineados al centro. |
+| Si no hay espacio | El grupo de botones **se apila** (uno debajo del otro, a ancho completo). Nunca se achica la letra, nunca se corta el texto, nunca se superponen. |
+| Separación entre botones | Mínimo 8 px (panel) y 12 px (app), para no tocar el botón equivocado. |
+| Estados | Normal, encima (hover), presionado, foco visible, deshabilitado (con motivo explicado), cargando (el botón mantiene su ancho y muestra un indicador, para que el diseño no "salte"). |
+| Jerarquía | Una sola acción principal por pantalla o diálogo. Las demás: secundaria (borde) o terciaria (texto). Destructivas en rojo y con confirmación. |
+
+### 4.2 Campos de formulario
+
+| Regla | Detalle |
+|-------|---------|
+| Etiqueta **arriba** del campo, siempre visible | El texto de ejemplo (*placeholder*) **no** reemplaza la etiqueta: desaparece al escribir y tiene bajo contraste. |
+| Etiqueta en una línea | Máximo ~32 caracteres. Si hace falta explicar más, va en el **texto de ayuda** debajo. |
+| Relleno interno | 12 px horizontal; el texto escrito nunca toca el borde. Ícono interno (buscar, calendario) con su propio espacio reservado. |
+| Alto | Panel 40 px; app y portal 48 px. Letra 16 px. |
+| Ancho según el contenido esperado | Código: corto; fecha: mediano; nombre o dirección: completo. Un campo nunca es más angosto que su contenido típico. |
+| Valores largos | Campo de una línea: el texto se desplaza dentro del campo (no se sale). Texto largo: área de texto que **crece sola** con el contenido. |
+| Listas desplegables | Las opciones se muestran completas en la lista abierta (pueden ocupar 2 líneas *dentro de la lista*). El valor elegido, si no entra, termina en "…" y se ve completo al tocarlo. |
+| Obligatorio / opcional | Se marcan los **opcionales** con "(opcional)" si son minoría; si no, se marca "obligatorio". Nunca solo un asterisco de color. |
+| Errores | Debajo del campo, en rojo + ícono + texto que explica **cómo corregir** ("Ingresá una temperatura entre −30 y 10 °C"). Se valida al salir del campo, no mientras se escribe. El error **empuja** el contenido hacia abajo, nunca lo tapa. |
+| Teclado correcto | Numérico para números, de email para emails, de teléfono para teléfonos. |
+| Unidad visible | Mediciones muestran la unidad pegada al campo ("°C", "bar", "A"). |
+
+### 4.3 Presupuesto de largo de textos
+
+Para que los textos entren en una línea, cada tipo de texto tiene un largo máximo. Los textos de la interfaz viven en
+archivos de textos (`packages/ui/textos/es-AR.ts`) y una prueba automática verifica estos límites.
+
+| Elemento | Máximo |
+|----------|--------|
+| Botón | 22 caracteres |
+| Etiqueta de campo | 32 caracteres |
+| Elemento de menú / pestaña | 18 caracteres (pestañas inferiores de la app: 12) |
+| Etiqueta de estado (badge) | 16 caracteres |
+| Título de pantalla en celular | 28 caracteres |
+| Título de tarjeta | 40 caracteres (luego "…", completo al abrir) |
+| Mensaje breve (toast) | 80 caracteres |
+| Texto de ayuda | 2 líneas |
+
+Los **datos cargados por usuarios** (nombres de locales, equipos, artículos) pueden ser largos: cada componente define
+qué hace con ellos (ver 4.4).
+
+### 4.4 Datos largos cargados por usuarios
+
+| Lugar | Comportamiento |
+|-------|----------------|
+| Celdas de tabla | Una línea con "…"; texto completo al pasar el mouse y en el detalle |
+| Tarjetas | Título hasta 2 líneas y luego "…" |
+| Títulos de pantalla | Una línea con "…"; el nombre completo aparece en el encabezado de la ficha |
+| Etiquetas y chips | Una línea con "…" y ancho máximo definido |
+
+Recortar con "…" **solo** se usa con datos variables; nunca en textos fijos de la interfaz (esos se reescriben más cortos).
+
+### 4.5 Nada se encima
+
+- Diseño con **flex/grid y `gap`**; prohibido posicionar contenido con coordenadas absolutas (salvo capas flotantes como menús).
+- Barras fijas (acciones abajo en la app, encabezados) **reservan su espacio**: el contenido nunca queda escondido detrás.
+- Se respetan las **zonas seguras** del celular (muesca, barra de gestos) y el teclado en pantalla no tapa el campo
+  que se está escribiendo (la pantalla se desplaza).
+- Diálogos y menús flotantes nunca salen de la pantalla: se reubican si no hay lugar.
+- Los mensajes breves (toasts) no tapan la acción principal ni la barra inferior.
+- Al cargar datos se muestran **esqueletos** del mismo tamaño que el contenido final, para que nada salte de lugar.
+
+### 4.6 Tamaño de letra del sistema y zoom
+
+- Todo debe funcionar con el **texto del sistema al 200 %** (accesibilidad del celular) y con el navegador al 200 %.
+- Con letra grande, los grupos de botones se apilan y las tablas pasan a tarjetas; nada se corta ni se superpone.
+
+---
+
+## 5. Diseño adaptable (responsive)
+
+| Nombre | Ancho | Diseño |
+|--------|-------|--------|
+| Celular chico | 320–359 px | Una columna, botones a ancho completo |
+| Celular | 360–599 px | Una columna; tablas como tarjetas |
+| Tablet | 600–1023 px | Dos columnas donde sirva; menú lateral plegable |
+| Escritorio | 1024–1439 px | Menú lateral fijo, lista + detalle |
+| Escritorio ancho | ≥ 1440 px | Ancho máximo de contenido 1440 px; no estirar textos a lo ancho de toda la pantalla |
+
+- Largo de línea de párrafos: máximo ~75 caracteres.
+- Se diseña primero para el celular más chico (320 px) y se expande.
+
+---
+
+## 6. Accesibilidad (WCAG 2.2 nivel AA)
+
+| Tema | Regla |
+|------|-------|
+| Contraste | §3.3 |
+| Áreas táctiles | Mínimo **44 × 44 px** (iOS) / **48 × 48 dp** (Android); en la app de técnicos, 56 px para acciones principales (uso con guantes) |
+| Teclado | Todo el panel se usa con teclado; orden de foco lógico; foco **siempre visible** (contorno de 2 px y contraste 3:1) |
+| Lectores de pantalla | Nombres accesibles en todos los controles; estados anunciados ("Guardado", "Sin conexión"); imágenes con descripción |
+| Lectura en voz alta | Todo texto es texto real (nunca imágenes con texto) para que funcione la lectura en voz alta del sistema. Mensajes importantes no desaparecen antes de poder leerse o escucharse. |
+| Dislexia | Fuente legible, texto alineado a la izquierda, frases cortas, sin mayúsculas sostenidas ni cursivas, íconos junto al texto, interlineado amplio, sin bloques largos de texto |
+| Movimiento | Animaciones cortas (≤ 200 ms) y desactivadas si el sistema pide "reducir movimiento" |
+| Tiempo | Ninguna acción con tiempo límite sin aviso y opción de extender |
+| Formularios | Errores asociados al campo y anunciados; resumen de errores al enviar; no se borra lo escrito al haber un error |
+| Idioma | Atributo de idioma `es-AR` para lectura correcta en voz alta |
+
+---
+
+## 7. Redacción (UX writing)
+
+- **Voseo rioplatense**, consistente: "Ingresá", "Elegí", "Firmá". Trato cercano y respetuoso.
+- **Frases cortas**, una idea por frase. Palabras comunes: "Guardar" (no "Persistir"), "Sin conexión" (no "Offline").
+- **Botones con verbo** que dicen qué pasa: "Asignar técnico" en lugar de "Aceptar".
+- **Errores = qué pasó + cómo seguir**: "No se pudo enviar. Se guardó en el celular y se enviará cuando haya señal."
+  Nunca culpar al usuario ni mostrar códigos técnicos.
+- **Confirmaciones destructivas** nombran lo que se pierde: "¿Eliminar el formulario «Control de cámaras»? Esta acción no se puede deshacer." Botones: "Eliminar formulario" / "Cancelar".
+- **Estados vacíos** explican y ofrecen la acción: "Todavía no hay equipos en este local. [Agregar equipo]".
+- **Números y fechas** en formato argentino: 1.234,5 · 04/12/2026 · 15:30 h. Fechas relativas cuando ayudan ("hace 5 min", "mañana").
+- **Glosario único** (ver doc 01): siempre "Orden de trabajo" (OT), "Ticket", "Solicitud", "Entrega"; no mezclar sinónimos.
+
+---
+
+## 8. Componentes base (`packages/ui`)
+
+Cada componente se documenta en **Storybook** con todos sus estados, en claro/oscuro, en anchos de 320 a 1440 px y con
+textos de prueba largos.
+
+| Grupo | Componentes |
+|-------|-------------|
+| Acciones | Botón (principal, secundario, terciario, destructivo), botón de ícono, grupo de botones (se apila solo), barra de acciones fija inferior, botón flotante (solo app) |
+| Campos | Texto, área de texto, número, número con unidad, fecha, hora, lista desplegable con búsqueda, opción única, opción múltiple, sí/no, checklist, escala, archivo, imagen (cámara/galería), firma, ubicación, escaneo QR |
+| Datos | Tabla (con columnas fijas, orden, selección) que pasa a lista de tarjetas en celular; tarjeta; lista; ficha de detalle; línea de tiempo (trazabilidad) |
+| Estado | Etiqueta de estado (color + ícono + texto), barra de progreso, indicador de sincronización, banner de "sin conexión", indicador de ubicación |
+| Respuesta | Mensaje breve (toast), alerta en página, diálogo de confirmación, hoja inferior (celular), esqueleto de carga, estado vacío, página de error |
+| Navegación | Menú lateral (panel), pestañas inferiores (app), migas de pan, pestañas, paginación por "cargar más" |
+| Mapas | Mapa con marcador ajustable, marcador de local con radio, marcador de técnico |
+| Filtros | Barra de filtros con chips, filtros guardados |
+
+**Regla:** las pantallas se arman **solo** con estos componentes. Si falta uno, se crea en `packages/ui` con su historia en
+Storybook y sus pruebas, no dentro de una pantalla.
+
+---
+
+## 9. Patrones por aplicación
+
+### 9.1 Panel de gestión (escritorio)
+
+- **Estructura:** menú lateral por módulos (según permisos) + encabezado con empresa activa, buscador global,
+  notificaciones y usuario.
+- **Lista + detalle:** listados con filtros arriba y detalle en panel lateral o página propia; volver no pierde filtros ni posición.
+- **Acciones masivas:** seleccionar varias filas → barra de acciones (asignar, cambiar estado, exportar).
+- **Formularios largos** en secciones con índice lateral; guardado automático de borradores.
+- **Matriz de permisos:** filas = permisos agrupados por módulo, columnas = roles, encabezados fijos al desplazarse,
+  casillas grandes, alcance elegido en un desplegable por celda.
+- **Constructor de formularios:** paleta de tipos de campo a la izquierda, lienzo al centro (arrastrar y soltar),
+  configuración del campo a la derecha, vista previa celular/escritorio con un botón.
+- **Agenda:** vista día/semana/mes y por técnico; arrastrar para reprogramar; colores por estado con texto.
+- **Atajos de teclado** para acciones frecuentes (buscar, nueva OT), listados en una ayuda accesible con "?".
+
+### 9.2 App de técnicos (celular)
+
+- **Pestañas inferiores (máx. 5):** Hoy · Órdenes · Pedidos · A cargo · Más.
+- **"Hoy"** muestra lo próximo a hacer con un botón grande ("Llegué al local", "Continuar tarea").
+- **Una acción principal por pantalla**, abajo, en la zona cómoda del pulgar, a ancho completo y 56 px de alto.
+- **Ejecución de una OT** como pasos: Check-in → Formularios (sección por sección, con progreso "3 de 7") →
+  Fotos → Firma del encargado → Check-out. Siempre se puede pausar y continuar.
+- **Siempre visible:** estado de conexión y sincronización (ícono en el encabezado) y estado de ubicación.
+- **Ubicación desactivada:** pantalla completa, clara y amable: qué pasa, por qué se necesita y botón
+  "Activar ubicación" que abre la configuración correcta del celular.
+- **Formularios en el celular:** un campo importante por bloque, teclado adecuado, botones de opción grandes en vez de
+  listas pequeñas cuando hay ≤ 5 opciones, fotos con vista previa y botón de borrar.
+- **Firma:** pantalla horizontal opcional, área amplia, botones "Borrar" y "Confirmar firma", nombre y fecha visibles.
+- **Escanear QR** accesible desde cualquier pantalla.
+- **Sin conexión:** todo sigue funcionando; un banner informa "Sin conexión. Lo que hagas se guarda en el celular."
+
+### 9.3 Portal de encargados (celular)
+
+- Pantalla inicial con un botón grande: **"Reportar un problema"**.
+- Crear ticket en **3 pasos**: equipo (lista o QR) → qué pasa (texto + fotos + urgencia) → enviar.
+- Lista de tickets con estado claro y mensajes; firmar conformidad desde la notificación.
+
+### 9.4 Flujos críticos y metas
+
+| Flujo | Meta |
+|-------|------|
+| Encargado crea un ticket | < 60 s, ≤ 3 pantallas |
+| Técnico hace check-in | 1 toque + espera de GPS (< 10 s) |
+| Coordinador convierte ticket en OT y asigna | < 30 s |
+| Pañolero registra una entrega de 3 ítems con firma | < 60 s |
+| Encontrar una OT por número o local | < 10 s con el buscador |
+
+---
+
+## 10. Verificación automática (en CI)
+
+Las reglas de §4 y §6 se controlan con **pruebas automáticas** (Playwright + axe-core para web; Storybook test-runner
+para componentes). Si alguna falla, el cambio no se acepta.
+
+| Control | Cómo se detecta |
+|---------|-----------------|
+| Texto que se sale de su caja | Para cada botón, campo, etiqueta y celda: `scrollWidth > clientWidth` o `scrollHeight > clientHeight` sin recorte intencional ("…") |
+| Botón con texto en 2 líneas | Cantidad de líneas del texto del botón (`getClientRects()` / alto del texto vs. interlineado) > 1 |
+| Texto no centrado / pegado al borde | Distancia del texto a cada borde del botón ≥ relleno mínimo; diferencia izquierda/derecha y arriba/abajo ≤ 1 px |
+| Elementos superpuestos | Intersección de rectángulos entre elementos interactivos y de texto visibles |
+| Área táctil chica | Tamaño de cada control interactivo ≥ 44 × 44 px |
+| Contraste y accesibilidad | axe-core sin violaciones de nivel AA |
+| Largo de textos fijos | Prueba unitaria sobre `es-AR.ts` con los límites de §4.3 |
+| Regresión visual | Capturas comparadas contra la versión aprobada |
+
+**Matriz de prueba:** anchos 320, 360, 390, 768, 1024, 1440 px × tema claro y oscuro × letra al 100 % y 200 %,
+con **datos de prueba extremos** (nombres de 80 caracteres, números grandes, listas vacías y con 1.000 elementos).
+
+En la app móvil se corren capturas en emuladores Android e iPhone (tamaño chico y grande, letra del sistema al máximo).
+
+---
+
+## 11. Investigación y validación con usuarios
+
+- **Antes de construir cada fase:** prototipo navegable de los flujos principales, probado con 3–5 usuarios reales
+  (técnicos, encargados, coordinadores).
+- **Pruebas de uso:** tareas concretas ("reportá que la heladera no enfría"), observando dónde dudan; se mide éxito,
+  tiempo y errores.
+- **Pruebas en campo** con técnicos: al sol, con guantes, en una cámara de frío, sin señal.
+- **Encuesta SUS** (escala de usabilidad estándar) al terminar cada fase; meta ≥ 75 puntos.
+- **Métricas de uso** (sin datos personales en los eventos): pasos donde se abandona, errores de validación más
+  frecuentes, tiempo por flujo. Se revisan al cierre de cada fase.
+- Canal de **sugerencias** dentro de la app y el panel ("Enviar comentario", con captura opcional).
+
+---
+
+## 12. Proceso de diseño
+
+1. Definir el flujo (pasos y estados) en el documento del módulo.
+2. Prototipo de baja fidelidad → prueba rápida con usuarios.
+3. Pantallas con componentes del sistema de diseño (Figma opcional; Storybook como fuente de verdad del código).
+4. Implementación + pruebas automáticas de §10.
+5. Revisión de diseño en el PR con la lista de verificación (§13).
+
+---
+
+## 13. Lista de verificación de diseño para cada PR
+
+- [ ] Usa solo componentes y tokens del sistema de diseño.
+- [ ] Ningún botón tiene texto en dos líneas; textos centrados y con relleno.
+- [ ] Ningún texto se sale de su caja ni toca bordes; nada se superpone.
+- [ ] Probado en 320 px y en escritorio, claro/oscuro, letra al 200 %.
+- [ ] Textos nuevos en `es-AR.ts`, con voseo, cortos y dentro del límite.
+- [ ] Estados cubiertos: cargando, vacío, error, sin conexión, sin permiso.
+- [ ] Una acción principal clara; destructivas con confirmación.
+- [ ] Accesible con teclado y lector de pantalla; contraste AA (axe sin errores).
+- [ ] Capturas de antes/después adjuntas.
