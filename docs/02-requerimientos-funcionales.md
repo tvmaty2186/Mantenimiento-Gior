@@ -114,7 +114,7 @@ Prioridad: **A** = imprescindible para la fase en que se construye, **B** = impo
 | RF-APP-10 | Escanear QR del equipo para abrir su ficha o confirmar que se trabaja sobre el equipo correcto. | A |
 | RF-APP-11 | Crear solicitudes de materiales/servicios y seguir su estado. | A |
 | RF-APP-12 | Firmar recepciones de entregas y devoluciones. | A |
-| RF-APP-13 | Ver "lo que tengo a cargo": herramientas, EPP, ropa. | A |
+| RF-APP-13 | Ver "lo que tengo a cargo": herramientas asignadas, herramientas en préstamo (con fecha de devolución), EPP y ropa. | A |
 | RF-APP-14 | Pausar una OT con motivo (falta repuesto, local cerrado, etc.). | A |
 
 ## RF-GEO – Geolocalización y control de presencia
@@ -158,8 +158,14 @@ Prioridad: **A** = imprescindible para la fase en que se construye, **B** = impo
 | RF-STK-04 | Reserva automática de stock al aprobar una solicitud; liberación si se cancela. | A |
 | RF-STK-05 | Alertas de stock por debajo del mínimo. | A |
 | RF-STK-06 | Recuentos de inventario con diferencias registradas como ajustes. | B |
-| RF-STK-07 | **Herramientas** con identificación individual (código/QR, nº de serie) y estado: disponible, asignada, en reparación, de baja, extraviada. | A |
-| RF-STK-08 | Asignación de herramientas a técnicos y devolución (con estado al devolver), siempre con firma. | A |
+| RF-STK-07 | **Herramientas** con identificación individual (código/QR, nº de serie) y estado: disponible, asignada, prestada, en reparación, de baja, extraviada. | A |
+| RF-STK-08 | Dos modalidades de entrega de herramientas, configurables por herramienta: **asignación permanente** (queda a cargo del técnico hasta que se le retire) y **préstamo** (se entrega por un tiempo y vuelve al pañol). | A |
+| RF-STK-08a | **Préstamo:** se registra fecha y hora de retiro, **fecha/hora prevista de devolución** y motivo (opcionalmente la OT, el local o el equipo donde se usará). El técnico firma al retirar. | A |
+| RF-STK-08b | **Devolución al pañol:** el técnico firma la devolución y el pañolero confirma la recepción y el estado de la herramienta (ok / dañada → en reparación / incompleta / no devuelta → extraviada). | A |
+| RF-STK-08c | Recordatorio al técnico antes del vencimiento del préstamo y **alerta de préstamo vencido** al técnico y al pañol. | A |
+| RF-STK-08d | Extender el plazo de un préstamo (con permiso del pañol), quedando registrado. | B |
+| RF-STK-08e | Vista del pañol: herramientas prestadas ahora, a quién, desde cuándo y cuáles están vencidas. | A |
+| RF-STK-08f | Al desactivar un técnico o finalizar su relación, el sistema lista todo lo que tiene a cargo o prestado y pendiente de devolución. | A |
 | RF-STK-09 | EPP y ropa por técnico: qué se entregó, talle, fecha y próxima reposición/vencimiento con alerta. | A |
 | RF-STK-10 | Repuestos usados en una OT quedan asociados al equipo y local (historial, sin costos). | A |
 
@@ -201,7 +207,7 @@ Prioridad: **A** = imprescindible para la fase en que se construye, **B** = impo
 | RF-REP-01 | Tablero: OTs abiertas, vencidas, cumplimiento preventivo, tickets pendientes. | A |
 | RF-REP-02 | Tiempos: respuesta a tickets, resolución de OTs, por local/técnico/área. | A |
 | RF-REP-03 | Repuestos usados por equipo y local (cantidades, sin costos). | B |
-| RF-REP-04 | Herramientas y EPP a cargo de cada técnico. | A |
+| RF-REP-04 | Herramientas asignadas, préstamos activos y vencidos, y EPP de cada técnico; historial de préstamos por herramienta. | A |
 | RF-REP-05 | Visitas: horas en locales, registros fuera de radio o sospechosos. | A |
 | RF-REP-06 | Exportar a PDF y Excel. | A |
 

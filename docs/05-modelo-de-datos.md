@@ -126,8 +126,8 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 | `depositos` | empresa_id, nombre, tipo (`central`/`secundario`/`movil_tecnico`), responsable_area_id, tecnico_id |
 | `stock_movimientos` (inmutable) | empresa_id, articulo_id, deposito_id, tipo (`ingreso`/`egreso`/`transferencia_salida`/`transferencia_entrada`/`ajuste`/`reserva`/`liberacion`/`consumo_ot`), cantidad, referencia (solicitud/entrega/OT), motivo |
 | `stock_saldos` (vista) | articulo_id, deposito_id, cantidad_fisica, cantidad_reservada, disponible |
-| `herramientas` | empresa_id, articulo_id, codigo_qr, nro_serie, estado (`disponible`/`asignada`/`en_reparacion`/`baja`/`extraviada`), deposito_id |
-| `asignaciones_herramienta` | herramienta_id, tecnico_id, entrega_id, devolucion_entrega_id, asignada_en, devuelta_en, estado_devolucion |
+| `herramientas` | empresa_id, articulo_id, codigo_qr, nro_serie, estado (`disponible`/`asignada`/`prestada`/`en_reparacion`/`baja`/`extraviada`), **modalidad_permitida** (`asignacion`/`prestamo`/`ambas`), plazo_prestamo_por_defecto, deposito_id |
+| `asignaciones_herramienta` | herramienta_id, tecnico_id, **modalidad** (`asignacion`/`prestamo`), entrega_id, devolucion_entrega_id, asignada_en, **devolucion_prevista_en** (préstamos), extensiones (historial), devuelta_en, recibida_por (pañolero), estado_devolucion (`ok`/`danada`/`incompleta`/`no_devuelta`), ot_id, local_id, motivo |
 | `epp_entregados` | tecnico_id, articulo_id, talle, entrega_id, reponer_en |
 | `entregas` (inmutable) | empresa_id, numero, tipo (`entrega`/`devolucion`), entrega_usuario_id, recibe_usuario_id, solicitud_id, destino (`local`/`equipo`/`ot`/`personal`), local_id, equipo_id, ot_id, firma_adjunto_id, sello_ubicacion_id, hora_servidor, **hash_contenido**, comprobante_pdf_ruta, corrige_entrega_id |
 | `entrega_items` (inmutable) | entrega_id, articulo_id, herramienta_id, cantidad, talle |

@@ -71,6 +71,26 @@ sello de ubicación. Las transiciones no listadas no están permitidas (se valid
    solicitud, calcula el hash y encola la generación del PDF.
 5. Ambos reciben el comprobante.
 
+**Préstamo de herramienta (sale del pañol y vuelve):**
+
+```
+ disponible ──▶ prestada ──(vence el plazo)──▶ prestamo_vencido
+     ▲             │                                  │
+     │             └──────────── devolución ◀─────────┘
+     │                               │
+     └── ok ◀── pañolero revisa ─────┴──▶ dañada → en_reparacion
+                                     └──▶ no devuelta → extraviada
+```
+
+1. El técnico pide la herramienta (solicitud tipo Herramienta, modalidad préstamo) o el pañolero la presta directamente.
+2. El pañolero escanea el QR, indica la **fecha/hora prevista de devolución** (se propone el plazo por defecto de la herramienta) y para qué OT/local se usa.
+3. El técnico firma el retiro → la herramienta pasa a `prestada`.
+4. Recordatorio al técnico antes del vencimiento; si vence, alerta al técnico y al pañol.
+5. Devolución: el técnico firma la entrega al pañol y el pañolero confirma recepción y estado.
+
+**Asignación permanente:** igual, pero sin fecha prevista de devolución; la herramienta queda a cargo del técnico
+hasta que se le retire (por cambio, rotura o baja del técnico).
+
 **Devolución de herramienta:** mismo flujo con tipo `devolucion`; se registra el estado de la herramienta
 (ok / dañada → `en_reparacion` / faltante → `extraviada`).
 

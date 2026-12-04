@@ -94,13 +94,15 @@ orientativas y se ajustan al avanzar.
 - Tipos de solicitud configurables con referencias requeridas; áreas de la organización y reglas de derivación.
 - Solicitudes desde la app; verificación automática de stock; derivación a depósito o Compras; bandejas por área.
 - Catálogo de artículos, depósitos (incluido depósito móvil del técnico), movimientos, reservas, alertas de mínimo, recuentos.
-- Herramientas individuales, asignación y devolución; EPP y ropa por técnico con reposición.
+- Herramientas individuales en dos modalidades: asignación permanente y **préstamo con fecha de devolución**,
+  recordatorios y alertas de préstamos vencidos, devolución con confirmación del pañolero; EPP y ropa por técnico con reposición.
 - Entregas y devoluciones con firma digital, hash e inmutabilidad; comprobante PDF.
 
 **Criterios de aceptación**
 - Una solicitud de repuesto sin stock se deriva a Compras; al ingresar stock vuelve a depósito y se entrega con firma.
 - Una entrega no puede modificarse ni borrarse; la corrección genera un registro nuevo.
-- La ficha del técnico muestra exactamente las herramientas que tiene asignadas.
+- La ficha del técnico muestra exactamente las herramientas que tiene asignadas y en préstamo.
+- Un préstamo no devuelto a tiempo genera alerta al técnico y al pañol.
 
 ## Fase 7 – Reportes (2 semanas)
 
