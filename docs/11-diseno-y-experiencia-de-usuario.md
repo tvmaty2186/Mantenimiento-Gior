@@ -159,7 +159,7 @@ qué hace con ellos (ver 4.4).
 
 | Lugar | Comportamiento |
 |-------|----------------|
-| Celdas de tabla | Una línea con "…"; texto completo al pasar el mouse y en el detalle |
+| Celdas de tabla | Una línea con "…"; texto completo al pasar el mouse y en el detalle; opción "Ajustar texto" por columna (ver §14) |
 | Tarjetas | Título hasta 2 líneas y luego "…" |
 | Títulos de pantalla | Una línea con "…"; el nombre completo aparece en el encabezado de la ficha |
 | Etiquetas y chips | Una línea con "…" y ancho máximo definido |
@@ -238,7 +238,7 @@ textos de prueba largos.
 |-------|-------------|
 | Acciones | Botón (principal, secundario, terciario, destructivo), botón de ícono, grupo de botones (se apila solo), barra de acciones fija inferior, botón flotante (solo app) |
 | Campos | Texto, área de texto, número, número con unidad, fecha, hora, lista desplegable con búsqueda, opción única, opción múltiple, sí/no, checklist, escala, archivo, imagen (cámara/galería), firma, ubicación, escaneo QR |
-| Datos | Tabla (con columnas fijas, orden, selección) que pasa a lista de tarjetas en celular; tarjeta; lista; ficha de detalle; línea de tiempo (trazabilidad) |
+| Datos | Tabla estilo Excel (autofiltro, orden, ancho automático y ajustable, vistas guardadas; ver §14) que pasa a tarjetas en celular; tarjeta; lista; ficha de detalle; línea de tiempo (trazabilidad) |
 | Estado | Etiqueta de estado (color + ícono + texto), barra de progreso, indicador de sincronización, banner de "sin conexión", indicador de ubicación |
 | Respuesta | Mensaje breve (toast), alerta en página, diálogo de confirmación, hoja inferior (celular), esqueleto de carga, estado vacío, página de error |
 | Navegación | Menú lateral (panel), pestañas inferiores (app), migas de pan, pestañas, paginación por "cargar más" |
@@ -358,3 +358,113 @@ En la app móvil se corren capturas en emuladores Android e iPhone (tamaño chic
 - [ ] Una acción principal clara; destructivas con confirmación.
 - [ ] Accesible con teclado y lector de pantalla; contraste AA (axe sin errores).
 - [ ] Capturas de antes/después adjuntas.
+
+---
+
+## 14. Tablas (estilo Excel)
+
+Toda tabla del sistema usa **un único componente de tabla** (`TablaDatos` en `packages/ui`, basado en TanStack Table),
+así todas se comportan igual.
+
+### 14.1 Encabezado de columna: ordenar y autofiltro
+
+Cada encabezado tiene, como en Excel:
+
+- **Título en una línea** (nunca en dos) + **botón de autofiltro** (▼) siempre visible.
+- **Ordenar:** clic en el título ordena ascendente → descendente → sin orden. Flecha visible con la dirección.
+  Con Mayús + clic se ordena por varias columnas (muestra 1, 2, 3 junto a la flecha).
+- **Menú del autofiltro**, según el tipo de dato de la columna:
+
+| Tipo de columna | Opciones del autofiltro |
+|-----------------|-------------------------|
+| Todas | Ordenar A→Z / Z→A · **Lista de valores con casillas**, buscador y "Seleccionar todo" · "(Vacías)" · Borrar filtro de esta columna |
+| Texto | Contiene / no contiene / empieza con / es igual a |
+| Número | Igual, mayor, menor, entre (rango) |
+| Fecha | Hoy, esta semana, este mes, últimos N días, entre fechas |
+| Estado / lista | Casillas con el color e ícono de cada estado |
+| Sí / No | Sí · No · Vacías |
+
+- Una columna filtrada muestra el **ícono de filtro resaltado** en su encabezado.
+- Arriba de la tabla se ven los **filtros activos como chips** ("Estado: Vencida ✕") y un botón **"Borrar filtros"**.
+- Se indica el resultado: "Mostrando 37 de 1.245".
+- Con muchos datos, el orden y los filtros se resuelven **en el servidor** (la lista de valores del autofiltro también
+  viene del servidor, con buscador), para que sea rápido aunque haya millones de registros.
+
+### 14.2 Ancho de columnas: automático y ajustable
+
+- **Ajuste automático al abrir:** cada columna toma el ancho que necesita su contenido. Se mide el título (con sus
+  íconos de orden y filtro) y los valores visibles, con un mínimo y un máximo por tipo de dato:
+
+| Tipo de columna | Mínimo | Máximo automático |
+|-----------------|--------|-------------------|
+| Número, código, cantidad | Lo que ocupe el título | 160 px |
+| Fecha / fecha y hora | 110 / 150 px | 170 px |
+| Estado (etiqueta) | Ancho de la etiqueta más larga | 200 px |
+| Texto corto (nombre, local, técnico) | 140 px | 320 px |
+| Texto largo (descripción) | 200 px | 480 px |
+
+- **El título nunca se amontona:** el ancho mínimo de una columna es siempre el que necesita su título en una línea
+  más los íconos de orden y filtro.
+- **Ajuste manual:** arrastrar el borde derecho del encabezado cambia el ancho (cursor ↔). Con teclado también se puede.
+- **Doble clic en el borde** = ajustar al contenido (como en Excel).
+- Menú de la tabla: **"Ajustar todas las columnas"** y **"Restablecer vista"**.
+- Si la suma de anchos supera la pantalla, aparece **desplazamiento horizontal** y la primera columna
+  (identificador) queda **fija** a la izquierda. Nunca se comprimen las columnas por debajo de su mínimo.
+
+### 14.3 Contenido de las celdas
+
+- Una línea por celda con "…" si no entra, y el **texto completo al pasar el mouse** y en el detalle.
+- Opción por columna **"Ajustar texto"** (como en Excel) para ver textos largos en varias líneas cuando se necesite.
+- Números alineados a la derecha con cifras tabulares; textos a la izquierda; estados e íconos centrados.
+- Relleno de celda: 12 px horizontal (nunca texto pegado al borde de la celda).
+
+### 14.4 Más funciones de la tabla
+
+- **Mostrar / ocultar columnas** y **reordenarlas** arrastrando el encabezado.
+- **Fijar columnas** a la izquierda.
+- **Densidad:** cómoda o compacta.
+- **Encabezado fijo** al desplazarse hacia abajo.
+- **Selección de filas** con casillas para acciones masivas.
+- **Exportar a Excel** respetando filtros, orden y columnas visibles.
+- **Vistas guardadas:** guardar una combinación de filtros, orden y columnas con un nombre ("Mis OTs vencidas").
+  Un administrador puede compartir vistas con un rol.
+
+### 14.5 En el celular
+
+Las tablas se muestran como **tarjetas**; ordenar y filtrar se hace desde un botón "Filtrar y ordenar" que abre una
+hoja inferior con las mismas opciones del autofiltro.
+
+### 14.6 Controles automáticos (se suman a §10)
+
+- Ningún título de columna en dos líneas ni superpuesto con sus íconos.
+- Ninguna columna más angosta que su mínimo.
+- Celdas sin texto desbordado (solo "…" intencional).
+- Arrastrar el borde, doble clic para ajustar y el autofiltro funcionan con mouse y con teclado.
+
+---
+
+## 15. Preferencias de cada usuario
+
+**Todo cambio que un usuario hace en la configuración de su pantalla queda guardado** y se recupera al volver a entrar,
+desde cualquier computadora o celular.
+
+### 15.1 Qué se guarda
+
+| Ámbito | Preferencias |
+|--------|--------------|
+| Tablas (por cada tabla) | Ancho, orden y visibilidad de columnas, columnas fijas, orden, filtros, densidad, "ajustar texto", filas por página, vistas guardadas y vista por defecto |
+| General | Tema (claro / oscuro / según el sistema), alto contraste, tamaño de letra, menú lateral abierto o cerrado |
+| Pantallas | Vista de la agenda (día / semana / mes), filtros de bandejas, mapa (zoom y capas), pestaña elegida en fichas |
+| Empresa activa | Última empresa y local elegidos (para quien trabaja con varias) |
+| Notificaciones | Qué recibir y por qué canal (ver RF-NOT-03) |
+
+### 15.2 Cómo funciona
+
+- Se guarda **automáticamente** al cambiar algo (sin botón "Guardar"), con una pequeña demora para no guardar en cada
+  movimiento del mouse.
+- Se guarda **en el servidor** (tabla `preferencias_usuario`) y también en el dispositivo para que la pantalla abra al
+  instante y funcione sin conexión.
+- Cada preferencia tiene una versión: si una tabla cambia (columna nueva o eliminada), la preferencia se **adapta**
+  (la columna nueva aparece al final; la eliminada se ignora) en vez de romper la pantalla.
+- **"Restablecer vista"** en cada tabla y **"Restablecer mis preferencias"** en el perfil vuelven a lo predeterminado.
+- Los valores predeterminados los define el sistema; un administrador puede definir predeterminados por rol.

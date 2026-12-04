@@ -211,6 +211,20 @@ Prioridad: **A** = imprescindible para la fase en que se construye, **B** = impo
 | RF-REP-05 | Visitas: horas en locales, registros fuera de radio o sospechosos. | A |
 | RF-REP-06 | Exportar a PDF y Excel. | A |
 
+## RF-UI – Tablas y preferencias de usuario
+
+| Código | Requerimiento | Prio |
+|--------|---------------|------|
+| RF-UI-01 | Toda tabla tiene en cada encabezado **ordenar** y **autofiltro** estilo Excel (lista de valores con casillas y búsqueda, filtros por tipo de dato). | A |
+| RF-UI-02 | Ancho de columnas **automático** según el contenido, con mínimos que impiden textos amontonados. | A |
+| RF-UI-03 | Ancho **ajustable** arrastrando el borde; doble clic ajusta al contenido. | A |
+| RF-UI-04 | Mostrar/ocultar, reordenar y fijar columnas; densidad; "ajustar texto" por columna; exportar a Excel con los filtros aplicados. | A |
+| RF-UI-05 | Vistas guardadas con nombre; vistas compartidas por rol. | B |
+| RF-UI-06 | **Toda configuración de pantalla del usuario se guarda automáticamente** en sus preferencias y se recupera en cualquier dispositivo. | A |
+| RF-UI-07 | Restablecer la vista de una tabla y todas las preferencias a sus valores predeterminados. | A |
+
+Detalle en [11 – Diseño y experiencia de usuario](11-diseno-y-experiencia-de-usuario.md) §14 y §15.
+
 ## RF-AUD – Auditoría
 
 | Código | Requerimiento | Prio |
