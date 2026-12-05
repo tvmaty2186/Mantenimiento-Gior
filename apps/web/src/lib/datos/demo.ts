@@ -165,7 +165,7 @@ interface EstadoDemo {
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
 }
 
-interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial'> {
+interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre'> {
   empresaId: string;
 }
 interface AsignacionHerrDemo {
@@ -182,7 +182,8 @@ interface AsignacionHerrDemo {
   nota: string | null;
   version: number;
 }
-type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuarioNombre'> & {
+type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuarioNombre' | 'depositoNombre'> & {
+  depositoId: string | null;
   empresaId: string;
   herramientaId: string;
   tecnicoId: string | null;
@@ -749,6 +750,7 @@ function crearStock() {
   art('art-guantes', 'GUA-NIT', 'Guantes de nitrilo', { categoria: 'epp', unidad: 'caja', stockMinimo: 3 });
   art('art-desengrasante', 'DES-5L', 'Desengrasante 5 L', { categoria: 'insumo', stockMinimo: 2 });
   depositos.set('dep-central', { id: 'dep-central', empresaId: 'emp-demo-1', nombre: 'Pañol central', tipo: 'central', tecnicoId: null, activo: true, version: 1 });
+  depositos.set('dep-taller', { id: 'dep-taller', empresaId: 'emp-demo-1', nombre: 'Taller Barracas', tipo: 'secundario', tecnicoId: null, activo: true, version: 1 });
   depositos.set('dep-tomas', { id: 'dep-tomas', empresaId: 'emp-demo-1', nombre: 'Camioneta de Tomás', tipo: 'movil_tecnico', tecnicoId: 'usr-tec', activo: true, version: 1 });
   let n = 0;
   const mov = (articuloId: string, depositoId: string, tipo: MovimientoDemo['tipo'], cantidad: number, motivo: string | null, grupoId = `g-${n + 1}`) => {
@@ -1168,13 +1170,13 @@ function crearHerramientas(ahora: number) {
   const asignacionesHerr: AsignacionHerrDemo[] = [];
   const movimientosHerr: MovimientoHerrDemo[] = [];
   const her = (id: string, codigo: string, nombre: string, marca: string | null, nroSerie: string | null,
-    modalidad: ModalidadHerramienta, estado: EstadoHerramienta, notas: string | null = null) => {
-    herramientas.set(id, { id, empresaId: 'emp-demo-1', codigo, nombre, marca, nroSerie, modalidad, plazoDias: 7, notas, estado, version: 1 });
+    depositoId: string, estado: EstadoHerramienta, notas: string | null = null) => {
+    herramientas.set(id, { id, empresaId: 'emp-demo-1', codigo, nombre, marca, nroSerie, modalidad: 'ambas', plazoDias: 7, notas, estado, depositoId, version: 1 });
   };
   const mov = (herramientaId: string, tipo: MovimientoHerrDemo['tipo'], estado: EstadoHerramienta, horas: number,
     extra: Partial<MovimientoHerrDemo> = {}) => {
     movimientosHerr.push({
-      empresaId: 'emp-demo-1', herramientaId, tipo, estado, tecnicoId: null, nombreFirma: null, firma: null, firmaEscrita: false,
+      empresaId: 'emp-demo-1', herramientaId, tipo, estado, depositoId: herramientas.get(herramientaId)?.depositoId ?? null, tecnicoId: null, nombreFirma: null, firma: null, firmaEscrita: false,
       comentario: null, venceEn: null, usuarioId: 'usr-admin', horaServidor: hace(horas),
       hash: createHash('sha256').update(`${herramientaId}|${tipo}|${horas}`).digest('hex'), ...extra,
     });
@@ -1189,24 +1191,24 @@ function crearHerramientas(ahora: number) {
     mov(herramientaId, 'entrega', modalidad === 'prestamo' ? 'prestada' : 'asignada', horas,
       { tecnicoId, nombreFirma: nombre, firmaEscrita: true, comentario: motivo, venceEn: vence });
   };
-  her('her-taladro', 'TAL-01', 'Taladro percutor', 'Bosch', 'BSH-55821', 'ambas', 'prestada');
+  her('her-taladro', 'TAL-01', 'Taladro percutor', 'Bosch', 'BSH-55821', 'dep-central', 'prestada');
   dar('her-taladro', 'usr-tec', 'prestamo', 20, 52, 'Fijar estantes en Palermo');
-  her('her-pinza', 'PIN-01', 'Pinza amperométrica', 'Fluke', 'FLK-3021', 'prestamo', 'prestada');
+  her('her-pinza', 'PIN-01', 'Pinza amperométrica', 'Fluke', 'FLK-3021', 'dep-central', 'prestada');
   dar('her-pinza', 'usr-tec2', 'prestamo', 200, -30, 'Medir consumo de cámaras');
-  her('her-mano', 'MAN-01', 'Juego de manómetros', 'Refco', 'RF-7781', 'asignacion', 'asignada');
+  her('her-mano', 'MAN-01', 'Juego de manómetros', 'Refco', 'RF-7781', 'dep-taller', 'asignada');
   dar('her-mano', 'usr-tec', 'asignacion', 900, null, null);
-  her('her-detector', 'DET-01', 'Detector de fugas de gas', 'Testo', 'TS-316', 'ambas', 'disponible', 'Calibrado en marzo.');
+  her('her-detector', 'DET-01', 'Detector de fugas de gas', 'Testo', 'TS-316', 'dep-central', 'disponible', 'Calibrado en marzo.');
   mov('her-detector', 'entrega', 'prestada', 300, { tecnicoId: 'usr-tec2', nombreFirma: 'Tamara Técnica', firmaEscrita: true, venceEn: hace(150) });
   mov('her-detector', 'devolucion', 'disponible', 160, { tecnicoId: 'usr-tec2', nombreFirma: 'Tamara Técnica', firmaEscrita: true });
   asignacionesHerr.push({
     id: 'asg-detector-1', empresaId: 'emp-demo-1', herramientaId: 'her-detector', tecnicoId: 'usr-tec2', modalidad: 'prestamo', motivo: null,
     desde: hace(300), vence: hace(150), devueltaEn: hace(160), estadoDevolucion: 'ok', nota: null, version: 2,
   });
-  her('her-soldadora', 'SOL-01', 'Soldadora inverter', 'Lusqtoff', 'LQ-120', 'prestamo', 'en_reparacion');
+  her('her-soldadora', 'SOL-01', 'Soldadora inverter', 'Lusqtoff', 'LQ-120', 'dep-taller', 'en_reparacion');
   mov('her-soldadora', 'estado', 'en_reparacion', 72, { comentario: 'No enciende: al service' });
-  her('her-escalera', 'ESC-01', 'Escalera telescópica', null, null, 'prestamo', 'extraviada');
+  her('her-escalera', 'ESC-01', 'Escalera telescópica', null, null, 'dep-taller', 'extraviada');
   mov('her-escalera', 'estado', 'extraviada', 400, { comentario: 'No apareció en el recuento' });
-  her('her-amoladora', 'AMO-01', 'Amoladora 115 mm', 'Black+Decker', null, 'ambas', 'baja');
+  her('her-amoladora', 'AMO-01', 'Amoladora 115 mm', 'Black+Decker', null, 'dep-central', 'baja');
   mov('her-amoladora', 'estado', 'baja', 600, { comentario: 'Motor quemado, no conviene repararla' });
   return { herramientas, asignacionesHerr, movimientosHerr };
 }
@@ -1430,7 +1432,7 @@ function aHerramientaResumenDemo(h: HerramientaDemo, soloDe: string | null): Her
   const a = estado().asignacionesHerr.find((x) => x.herramientaId === h.id && !x.devueltaEn && (!soloDe || x.tecnicoId === soloDe));
   return {
     id: h.id, codigo: h.codigo, nombre: h.nombre, marca: h.marca, nroSerie: h.nroSerie, modalidad: h.modalidad, plazoDias: h.plazoDias,
-    estado: h.estado,
+    estado: h.estado, depositoId: h.depositoId, depositoNombre: h.depositoId ? estado().depositos.get(h.depositoId)?.nombre ?? null : null,
     tenencia: a
       ? { asignacionId: a.id, tecnicoId: a.tecnicoId, tecnicoNombre: nombreDe(a.tecnicoId), modalidad: a.modalidad, motivo: a.motivo,
           desde: a.desde, vence: a.vence, version: a.version }
@@ -1442,7 +1444,7 @@ function movimientoHerrDemo(h: HerramientaDemo, tipo: MovimientoHerrDemo['tipo']
   comentario: string | null, venceEn: string | null, usuarioId: string) {
   const horaServidor = new Date().toISOString();
   const datos = {
-    tipo, estado: h.estado, tecnicoId, nombreFirma: firma?.nombre.trim() ?? null, firma: firma && !firma.firmaEscrita ? firma.firma : null,
+    tipo, estado: h.estado, depositoId: h.depositoId, tecnicoId, nombreFirma: firma?.nombre.trim() ?? null, firma: firma && !firma.firmaEscrita ? firma.firma : null,
     firmaEscrita: firma?.firmaEscrita ?? false, comentario, venceEn,
   };
   estado().movimientosHerr.push({
@@ -2693,8 +2695,8 @@ export const repositorioDemo: Repositorio = {
       historial: estado()
         .movimientosHerr.filter((m) => m.herramientaId === id && (todas || m.tecnicoId === u.usuarioId))
         .sort((a, b) => b.horaServidor.localeCompare(a.horaServidor))
-        .map(({ empresaId: _x, herramientaId: _h, tecnicoId, usuarioId, ...m }) => ({
-          ...m, tecnicoNombre: tecnicoId ? nombreDe(tecnicoId) : null, usuarioNombre: nombreDe(usuarioId),
+        .map(({ empresaId: _x, herramientaId: _h, tecnicoId, usuarioId, depositoId, ...m }) => ({
+          ...m, depositoNombre: depositoId ? estado().depositos.get(depositoId)?.nombre ?? null : null, tecnicoNombre: tecnicoId ? nombreDe(tecnicoId) : null, usuarioNombre: nombreDe(usuarioId),
         })),
     };
   },
@@ -2708,13 +2710,18 @@ export const repositorioDemo: Repositorio = {
     }
     if (id === null) {
       const nuevo = `her-${crypto.randomUUID()}`;
-      e.herramientas.set(nuevo, { id: nuevo, empresaId, ...d, codigo, estado: 'disponible', version: 1 });
+      const lugar = d.depositoId ? e.depositos.get(d.depositoId) : null;
+      if (d.depositoId && (!lugar || lugar.empresaId !== empresaId || !lugar.activo || lugar.tipo === 'movil_tecnico')) {
+        return { ok: false, codigo: 'validacion', mensaje: 'Elegí un pañol, depósito o taller activo de la empresa.' };
+      }
+      e.herramientas.set(nuevo, { id: nuevo, empresaId, ...d, codigo, modalidad: 'ambas', plazoDias: 7, estado: 'disponible', version: 1 });
       return { ok: true, datos: { id: nuevo } };
     }
     const h = e.herramientas.get(id);
     if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
     if (h.version !== version) return CONFLICTO;
-    Object.assign(h, { ...d, codigo, version: h.version + 1 });
+    const { depositoId: _lugar, ...propios } = d;
+    Object.assign(h, { ...propios, codigo, version: h.version + 1 });
     return { ok: true, datos: { id } };
   },
 
@@ -2808,6 +2815,24 @@ export const repositorioDemo: Repositorio = {
     if (nuevo !== 'disponible' && !c) return error('Contá el motivo.');
     Object.assign(h, { estado: nuevo, version: h.version + 1 });
     movimientoHerrDemo(h, 'estado', null, null, c, null, (await usuarioActual())?.usuarioId ?? '');
+    return { ok: true, datos: undefined };
+  },
+
+  async moverHerramienta(empresaId, id, depositoId, comentario, version) {
+    // Como public.mover_herramienta().
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar herramientas.' };
+    const e = estado();
+    const h = e.herramientas.get(id);
+    if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
+    if (h.version !== version) return CONFLICTO;
+    if (h.estado === 'asignada' || h.estado === 'prestada') return { ok: false, codigo: 'validacion', mensaje: 'Primero registrá la devolución.' };
+    if (depositoId === h.depositoId) return { ok: false, codigo: 'validacion', mensaje: 'Elegí otro lugar.' };
+    const lugar = e.depositos.get(depositoId);
+    if (!lugar || lugar.empresaId !== empresaId || !lugar.activo || lugar.tipo === 'movil_tecnico') {
+      return { ok: false, codigo: 'validacion', mensaje: 'Elegí un pañol, depósito o taller activo de la empresa.' };
+    }
+    Object.assign(h, { depositoId, version: h.version + 1 });
+    movimientoHerrDemo(h, 'traslado', null, null, comentario?.trim().slice(0, 300) || null, null, (await usuarioActual())?.usuarioId ?? '');
     return { ok: true, datos: undefined };
   },
 

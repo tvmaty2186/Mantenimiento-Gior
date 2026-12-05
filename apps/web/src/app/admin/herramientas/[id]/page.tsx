@@ -7,9 +7,9 @@ import { repositorio, type MovimientoHerramienta } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { ESTADO_HERRAMIENTA, MODALIDAD_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
+import { ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { aEntradaFechaHora, fechaHora } from '@/lib/fechas';
-import { CambiarEstado, DevolverHerramienta, EntregarHerramienta, ExtenderPrestamo, FormularioHerramienta } from '../Formularios';
+import { CambiarEstado, DevolverHerramienta, EntregarHerramienta, ExtenderPrestamo, FormularioHerramienta, MoverHerramienta } from '../Formularios';
 
 export const metadata: Metadata = { title: 'Herramienta' };
 
@@ -18,6 +18,7 @@ const TIPO_MOVIMIENTO: Record<MovimientoHerramienta['tipo'], string> = {
   devolucion: 'Devolución',
   extension: 'Préstamo extendido',
   estado: 'Cambio de estado',
+  traslado: 'Cambio de lugar',
 };
 
 function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
@@ -34,7 +35,7 @@ export default async function PaginaHerramienta({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; extendido?: string; estado?: string }>;
+  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; extendido?: string; estado?: string; movida?: string }>;
 }) {
   const { empresa, permisos } = await contexto();
   if (!empresa) notFound();
@@ -44,7 +45,13 @@ export default async function PaginaHerramienta({
   const h = await repo.herramienta(empresa.id, id);
   if (!h) notFound();
   const administra = puede(permisos, 'herramientas.administrar');
-  const tecnicos = administra && h.estado === 'disponible' ? await repo.tecnicosDetalle(empresa.id) : [];
+  const [tecnicos, depositos] = await Promise.all([
+    administra && h.estado === 'disponible' ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
+    administra && !h.tenencia ? repo.depositos(empresa.id) : Promise.resolve([]),
+  ]);
+  const lugares = depositos
+    .filter((d) => d.activo && d.tipo !== 'movil_tecnico' && d.id !== h.depositoId)
+    .map((d) => ({ id: d.id, nombre: d.nombre }));
   const ahora = Date.now();
   const t = h.tenencia;
   const vencido = !!t?.vence && new Date(t.vence).getTime() <= ahora;
@@ -57,6 +64,8 @@ export default async function PaginaHerramienta({
         ? textos.mensajes.prestamoExtendido
         : q.estado
           ? textos.mensajes.estadoHerrCambiado
+          : q.movida
+            ? textos.mensajes.herramientaMovida
           : q.guardada
             ? textos.mensajes.herramientaGuardada
             : null;
@@ -81,7 +90,7 @@ export default async function PaginaHerramienta({
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section aria-labelledby="tenencia" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="tenencia" className="text-xl font-semibold">{textos.etiquetas.quienLaTiene}</h2>
+          <h2 id="tenencia" className="text-xl font-semibold">{textos.etiquetas.dondeEsta}</h2>
           {t ? (
             <dl className="grid gap-4 sm:grid-cols-2">
               <Dato etiqueta={textos.etiquetas.tecnico}>{t.tecnicoNombre}</Dato>
@@ -97,19 +106,16 @@ export default async function PaginaHerramienta({
               {t.motivo ? <Dato etiqueta={textos.etiquetas.motivo}>{t.motivo}</Dato> : null}
             </dl>
           ) : (
-            <p className="text-texto-2">{h.estado === 'disponible' ? textos.estados.herrDisponible : e.texto}</p>
+            <p>{h.depositoNombre ?? textos.estados.sinLugar}</p>
           )}
           <dl className="grid gap-4 border-t border-borde pt-4 sm:grid-cols-2">
+            <Dato etiqueta={textos.etiquetas.lugarHerramienta}>{h.depositoNombre ?? textos.estados.sinLugar}</Dato>
             {h.marca ? <Dato etiqueta={textos.etiquetas.marca}>{h.marca}</Dato> : null}
             {h.nroSerie ? (
               <Dato etiqueta={textos.etiquetas.nroSerie}>
                 <span className="numeros">{h.nroSerie}</span>
               </Dato>
             ) : null}
-            <Dato etiqueta={textos.etiquetas.modalidadHerramienta}>{MODALIDAD_HERRAMIENTA[h.modalidad]}</Dato>
-            <Dato etiqueta={textos.etiquetas.plazoPrestamo}>
-              <span className="numeros">{h.plazoDias}</span>
-            </Dato>
             {h.notas ? <Dato etiqueta={textos.etiquetas.notas}>{h.notas}</Dato> : null}
           </dl>
         </section>
@@ -127,6 +133,11 @@ export default async function PaginaHerramienta({
                 <p className="text-sm text-texto-2">
                   {[m.tecnicoNombre, m.usuarioNombre ? `${textos.etiquetas.registradoPor}: ${m.usuarioNombre}` : null].filter(Boolean).join(' · ')}
                 </p>
+                {m.tipo === 'traslado' && m.depositoNombre ? (
+                  <p className="text-sm">
+                    {textos.etiquetas.lugarHerramienta}: {m.depositoNombre}
+                  </p>
+                ) : null}
                 {m.venceEn ? (
                   <p className="text-sm">
                     {textos.etiquetas.devolverAntes}: <span className="numeros">{fechaHora(m.venceEn)}</span>
@@ -152,7 +163,6 @@ export default async function PaginaHerramienta({
           <h2 id="entregar" className="text-xl font-semibold">{textos.titulos.entregarHerramienta}</h2>
           <EntregarHerramienta
             id={h.id}
-            modalidad={h.modalidad}
             venceSugerido={aEntradaFechaHora(new Date(ahora + h.plazoDias * 86_400_000).toISOString())}
             tecnicos={tecnicos.map((x) => ({ id: x.id, nombre: x.nombre }))}
           />
@@ -174,6 +184,12 @@ export default async function PaginaHerramienta({
           />
         </section>
       ) : null}
+      {administra && !t && lugares.length > 0 ? (
+        <section aria-labelledby="lugar" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="lugar" className="text-xl font-semibold">{textos.titulos.moverHerramienta}</h2>
+          <MoverHerramienta id={h.id} version={h.version} lugares={lugares} />
+        </section>
+      ) : null}
       {administra && !t ? (
         <section aria-labelledby="estado" className="hoja flex flex-col gap-4 p-5">
           <h2 id="estado" className="text-xl font-semibold">{textos.titulos.estadoHerramienta}</h2>
@@ -184,7 +200,7 @@ export default async function PaginaHerramienta({
       {administra ? (
         <section aria-labelledby="datos" className="hoja flex flex-col gap-4 p-5">
           <h2 id="datos" className="text-xl font-semibold">{textos.titulos.datosHerramienta}</h2>
-          <FormularioHerramienta herramienta={h} />
+          <FormularioHerramienta herramienta={h} lugares={[]} />
         </section>
       ) : null}
     </div>

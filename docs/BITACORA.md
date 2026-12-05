@@ -223,6 +223,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 | 2026-12-05 | Alta de empresas desde el panel (ADR 034): migración `20261205002100_alta_empresas.sql`. |
 | 2026-12-05 | Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035): migración `20261205002200_solicitudes.sql`. |
 | 2026-12-05 | Herramientas con código, asignaciones y préstamos (ADR 036): migración `20261205002300_herramientas.sql`, tarea programada `gior-prestamos` (cada hora, minuto 23). |
+| 2026-12-05 | Herramientas: el alta pide dónde se guarda y no cómo se entrega; cambiar de lugar (ADR 037): migración `20261205002400_herramientas_lugar.sql`. |
 | 2026-12-05 | Decididos con el dueño: marca editable (sistema, empresa, local), auditorías de herramientas y el orden de trabajo (ver §9). |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

@@ -1,7 +1,8 @@
 # Herramientas
 
-**Para qué sirve:** llevar cada herramienta con su código (va en el QR), saber quién la tiene, prestarla con fecha de
-devolución o dejarla a cargo de un técnico, y registrar cómo vuelve. Todo con la firma del técnico.
+**Para qué sirve:** llevar cada herramienta con su código (va en el QR) y el lugar donde se guarda (pañol, depósito o
+taller), saber quién la tiene, prestarla con fecha de devolución o dejarla a cargo de un técnico, y registrar cómo
+vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma del técnico.
 **Quién la ve:** permiso `herramientas.ver` o `herramientas.administrar` (el técnico ve solo las que tiene o tuvo) ·
 **Cómo se llega:** Personal › Herramientas (`/admin/herramientas`)
 
@@ -10,7 +11,7 @@ devolución o dejarla a cargo de un técnico, y registrar cómo vuelve. Todo con
 |---|---|---|---|
 | Qué tiene cada uno | Botón | Abre "Qué tiene cada técnico" | — |
 | Nueva herramienta | Botón | Abre el alta | Sin permiso `herramientas.administrar` |
-| Tabla: Código, Nombre, Estado, Quién la tiene, Devolver antes del, Marca, Número de serie, Cómo se entrega | Tabla | Herramientas. El código abre la ficha | — |
+| Tabla: Código, Nombre, Estado, Dónde está, Devolver antes del, Marca, Número de serie, Dónde se guarda | Tabla | Herramientas. "Dónde está" muestra el técnico que la tiene o, si nadie la tiene, su lugar. El código abre la ficha | — |
 | Estado "Disponible" | Insignia verde | En el pañol, se puede entregar | — |
 | Estado "Asignada" | Insignia azul | A cargo de un técnico, sin fecha de devolución | — |
 | Estado "Prestada" | Insignia azul | Prestada con fecha de devolución | — |
@@ -22,25 +23,25 @@ devolución o dejarla a cargo de un técnico, y registrar cómo vuelve. Todo con
 ### Nueva herramienta / Datos de la herramienta
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Código | Texto | Código único (va en el QR). Se guarda en mayúsculas | — |
+| Código | Texto | Código único (va en la etiqueta QR). Se guarda en mayúsculas | — |
 | Nombre de la herramienta | Texto | Nombre | — |
 | Marca | Texto (opcional) | Marca | — |
 | Número de serie | Texto (opcional) | Número de serie | — |
-| Cómo se entrega | Lista | Asignación o préstamo / Solo préstamo / Solo asignación | — |
-| Plazo del préstamo (días) | Número | Fecha de devolución que se propone al prestar (1 a 365) | — |
+| Dónde se guarda | Lista | Pañol, depósito o taller donde queda cuando nadie la tiene (se cargan en Stock › Depósitos) | Al editar: se cambia con "Cambiar de lugar" |
 | Notas | Texto (opcional) | Datos extra (ejemplo: calibración) | — |
 | Nueva herramienta / Guardar | Botón | Guarda | — |
 
 ### Ficha de la herramienta
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Quién la tiene | Sección | Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo, y los datos de la herramienta | Siempre |
-| Historial | Sección | Entregas, devoluciones, préstamos extendidos y cambios de estado, con firma y huella SHA-256 | Siempre |
+| Dónde está | Sección | Si alguien la tiene: Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo. Si no: su lugar. Abajo, Dónde se guarda y los datos | Siempre |
+| Historial | Sección | Entregas, devoluciones, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256 | Siempre |
 | Entregar: Técnico, Asignación o préstamo, Devolver antes del, Motivo, Nombre de quien recibe, Firma, Firmo escribiendo mi nombre, Entregar y firmar | Campos y botón | Entrega la herramienta con la firma del técnico | Pañol, con la herramienta "Disponible" |
 | Devolución: Cómo volvió, Notas, Nombre de quien devuelve, Firma, Registrar devolución | Campos y botón | Registra la devolución | Pañol, si alguien la tiene |
 | Extender préstamo: Nueva fecha de devolución, Motivo, Extender préstamo | Campos y botón | Corre la fecha de devolución | Pañol, si está prestada |
+| Cambiar de lugar: Nuevo lugar, Motivo, Cambiar de lugar | Campos y botón | Pasa la herramienta a otro pañol, depósito o taller | Pañol, si nadie la tiene |
 | Cambiar estado: Nuevo estado, Motivo, Cambiar estado | Campos y botón | Pasa a Disponible, En reparación, De baja o Extraviada | Pañol, si nadie la tiene |
-| Datos de la herramienta | Formulario | Editar código, nombre, marca, serie, modalidad, plazo y notas | Pañol |
+| Datos de la herramienta | Formulario | Editar código, nombre, marca, serie y notas | Pañol |
 
 ### Qué tiene cada técnico (`/admin/herramientas/a-cargo`)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -53,15 +54,15 @@ devolución o dejarla a cargo de un técnico, y registrar cómo vuelve. Todo con
 ### Dar de alta una herramienta (pañol)
 1. Tocá **Nueva herramienta**.
 2. Completá **Código** (ejemplo: `TAL-02`), **Nombre de la herramienta** (ejemplo: `Taladro percutor`), y si querés **Marca** y **Número de serie**.
-3. Elegí **Cómo se entrega** y el **Plazo del préstamo (días)** (ejemplo: `7`).
+3. Elegí **Dónde se guarda** (ejemplo: `Pañol central`).
 4. Tocá **Nueva herramienta**.
-**Resultado:** "Listo. Se guardó la herramienta." Queda "Disponible".
+**Resultado:** "Listo. Se guardó la herramienta." Queda "Disponible" en su lugar. Todavía no la tiene nadie: para dársela a un técnico, ver "Prestar o asignar".
 **Captura:** `gestion/herramientas/nueva`
 
 ### Prestar o asignar (pañol)
 1. Abrí la herramienta "Disponible".
 2. En **Entregar**, elegí el **Técnico** y **Asignación o préstamo**.
-3. Si es préstamo, revisá **Devolver antes del** (viene con el plazo de la herramienta). Si querés, escribí el **Motivo** (ejemplo: `Obra Palermo`).
+3. Si es préstamo, revisá **Devolver antes del** (viene con 7 días). Si querés, escribí el **Motivo** (ejemplo: `Obra Palermo`).
 4. El técnico firma en el recuadro **Firma** (o marcá **Firmo escribiendo mi nombre**).
 5. Tocá **Entregar y firmar**.
 **Resultado:** "Listo. La herramienta quedó a cargo del técnico." Queda "Prestada" o "Asignada" y al técnico le llega el aviso.
@@ -80,8 +81,15 @@ devolución o dejarla a cargo de un técnico, y registrar cómo vuelve. Todo con
 3. Si no volvió bien, contá qué pasó en **Notas** (ejemplo: `Se trabó el mecanismo`).
 4. El técnico firma (si no la devolvió, no firma).
 5. Tocá **Registrar devolución**.
-**Resultado:** "Listo. Se registró la devolución." Bien → Disponible; Dañada o Incompleta → En reparación; No la devolvió → Extraviada.
+**Resultado:** "Listo. Se registró la devolución." Vuelve a su lugar. Bien → Disponible; Dañada o Incompleta → En reparación; No la devolvió → Extraviada.
 **Captura:** `gestion/herramientas/devolver`
+
+### Cambiar de lugar (pañol)
+1. Abrí una herramienta que nadie tenga.
+2. En **Cambiar de lugar**, elegí el **Nuevo lugar** (ejemplo: `Taller Barracas`) y, si querés, el **Motivo**.
+3. Tocá **Cambiar de lugar**.
+**Resultado:** "Listo. Se cambió el lugar." Queda en el historial como "Cambio de lugar".
+**Captura:** `gestion/herramientas/lugar`
 
 ### Reparar, dar de baja o marcar extraviada (pañol)
 1. Abrí una herramienta que nadie tenga.
@@ -106,16 +114,18 @@ devolución o dejarla a cargo de un técnico, y registrar cómo vuelve. Todo con
 | Escribí el nombre. | Falta el nombre | Completalo |
 | Hasta 30 letras, números, punto, guion o guion bajo. | Código vacío o con otros signos | Corregilo |
 | Ya hay una herramienta con ese código. | Código repetido | Usá otro |
-| Entre 1 y 365 días. | Plazo fuera de rango | Corregilo |
+| Elegí dónde se guarda. | Alta sin lugar | Elegí el pañol, depósito o taller |
+| Elegí otro lugar. | Cambiar al mismo lugar | Elegí otro |
+| Primero cargá un pañol, depósito o taller en Stock › Depósitos. | No hay lugares cargados | Cargá uno en Stock |
 | Elegí a quién se la das. | Falta el técnico | Elegilo |
 | Dibujá la firma en el recuadro. | Falta la firma | Firmá o marcá "Firmo escribiendo mi nombre" |
 | Tiene que ser una fecha futura. | Fecha de devolución pasada | Elegí otra |
-| Esta herramienta no se entrega de esa forma. | La modalidad no está permitida | Elegí la otra |
 | Contá qué le pasó. | Dañada, incompleta o no devuelta sin nota | Escribí la nota |
 | Contá el motivo. | Cambiar estado sin motivo | Escribilo |
 | Primero registrá la devolución. | Cambiar el estado de algo que alguien tiene | Registrá la devolución |
 
 ## Datos demo
+- Lugares: Pañol central y Taller Barracas.
 - TAL-01 Taladro percutor: prestado a Tomás Técnico (vence en 2 días).
 - PIN-01 Pinza amperométrica: prestada a Tamara Técnica, **préstamo vencido**.
 - MAN-01 Juego de manómetros: asignado a Tomás Técnico.

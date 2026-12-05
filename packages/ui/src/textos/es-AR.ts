@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    moverHerramienta: 'Cambiar de lugar',
     nuevaHerramienta: 'Nueva herramienta',
     entregarHerramienta: 'Entregar y firmar',
     registrarDevolucion: 'Registrar devolución',
@@ -174,11 +175,11 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
-    modalidadHerramienta: 'Cómo se entrega',
-    plazoPrestamo: 'Plazo del préstamo (días)',
+    lugarHerramienta: 'Dónde se guarda',
+    dondeEsta: 'Dónde está',
+    nuevoLugar: 'Nuevo lugar',
     tipoEntregaHerr: 'Asignación o préstamo',
     devolverAntes: 'Devolver antes del',
-    quienLaTiene: 'Quién la tiene',
     comoVolvio: 'Cómo volvió',
     nuevaDevolucion: 'Nueva fecha de devolución',
     nuevoEstadoHerr: 'Nuevo estado',
@@ -443,6 +444,7 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    sinLugar: 'Sin lugar',
     herrDisponible: 'Disponible',
     prestada: 'Prestada',
     enReparacion: 'En reparación',
@@ -533,6 +535,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    moverHerramienta: 'Cambiar de lugar',
     herramientas: 'Herramientas',
     nuevaHerramienta: 'Nueva herramienta',
     entregarHerramienta: 'Entregar',
@@ -649,6 +652,8 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    herramientaMovida: 'Listo. Se cambió el lugar.',
+    sinLugares: 'Primero cargá un pañol, depósito o taller en Stock › Depósitos.',
     sinHerramientas: 'Todavía no hay herramientas.',
     herramientaGuardada: 'Listo. Se guardó la herramienta.',
     herramientaEntregada: 'Listo. La herramienta quedó a cargo del técnico.',
@@ -817,9 +822,11 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
-    herramientas: 'Cada herramienta tiene su código (va en el QR). Se asigna a un técnico o se presta con fecha de devolución.',
-    modalidadHerramienta: 'Asignación: queda a cargo del técnico. Préstamo: vuelve al pañol en una fecha.',
-    devolverAntes: 'Si lo dejás vacío, se usa el plazo de la herramienta.',
+    herramientas: 'Cada herramienta tiene su código y su lugar. Desde su ficha se presta o se asigna a un técnico.',
+    modalidadHerramienta: 'Asignación: queda a cargo del técnico. Préstamo: vuelve a su lugar en una fecha.',
+    lugarHerramienta: 'Pañol, depósito o taller donde queda cuando nadie la tiene. Darla a un técnico se hace después.',
+    codigoHerramienta: 'Va en la etiqueta QR. Letras, números, punto o guion.',
+    devolverAntes: 'Viene con 7 días. Cambiala si hace falta.',
     comoVolvio: 'Dañada o incompleta va a reparación. Si no la devolvió, queda extraviada y no firma.',
     aCargo: 'Lo que tiene cada técnico ahora y la ropa y EPP que recibió. Revisalo antes de dar de baja a alguien.',
     estadoHerramienta: 'Para mandarla a reparar, darla de baja o marcarla extraviada. Contá el motivo.',

@@ -7,12 +7,10 @@ import { firmaValida, type Trazos } from '@gior/shared';
 import {
   ESTADOS_DEVOLUCION,
   ESTADOS_HERRAMIENTA,
-  MODALIDADES_HERRAMIENTA,
   repositorio,
   type DatosRecepcion,
   type EstadoDevolucion,
   type EstadoHerramienta,
-  type ModalidadHerramienta,
 } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
@@ -35,27 +33,17 @@ const esquemaHerramienta = z.object({
   nombre: z.string().trim().min(1, 'Escribí el nombre.').max(120, 'Usá hasta 120 caracteres.'),
   marca: textoOpcional(60, 'Marca'),
   nroSerie: textoOpcional(60, 'Número de serie'),
-  modalidad: z.enum(MODALIDADES_HERRAMIENTA as unknown as [ModalidadHerramienta, ...ModalidadHerramienta[]]),
-  plazoDias: z
-    .string()
-    .trim()
-    .transform((v, ctx) => {
-      const n = Number(v);
-      if (!Number.isInteger(n) || n < 1 || n > 365) {
-        ctx.addIssue({ code: 'custom', message: 'Entre 1 y 365 días.' });
-        return z.NEVER;
-      }
-      return n;
-    }),
   notas: textoOpcional(500, 'Notas'),
+  depositoId: z.string().transform((v) => v || null),
 });
 
 export async function guardarHerramienta(_previo: EstadoHerramientaForm, formulario: FormData): Promise<EstadoHerramientaForm> {
-  const r = esquemaHerramienta.safeParse(leer(formulario, ['codigo', 'nombre', 'marca', 'nroSerie', 'modalidad', 'plazoDias', 'notas']));
+  const r = esquemaHerramienta.safeParse(leer(formulario, ['codigo', 'nombre', 'marca', 'nroSerie', 'notas', 'depositoId']));
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: REVISA };
   const emp = await empresaId();
   if (!emp) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id') ?? '') || null;
+  if (!id && !r.data.depositoId) return { errores: { depositoId: 'Elegí dónde se guarda.' }, mensaje: REVISA };
   const version = id ? Number(formulario.get('version')) : null;
   const res = await (await repositorio()).guardarHerramienta(emp, id, { ...r.data, codigo: r.data.codigo.toUpperCase() }, version);
   if (!res.ok) return { mensaje: res.mensaje };
@@ -150,4 +138,18 @@ export async function cambiarEstadoHerramienta(
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/herramientas');
   redirect(`/admin/herramientas/${encodeURIComponent(id)}?estado=1`);
+}
+
+export async function moverHerramienta(
+  id: string, version: number, _previo: EstadoHerramientaForm, formulario: FormData,
+): Promise<EstadoHerramientaForm> {
+  const depositoId = String(formulario.get('depositoId') ?? '');
+  if (!depositoId) return { errores: { depositoId: 'Elegí el nuevo lugar.' }, mensaje: REVISA };
+  const comentario = String(formulario.get('comentario') ?? '').trim().slice(0, 300) || null;
+  const emp = await empresaId();
+  if (!emp) return { mensaje: 'Elegí una empresa.' };
+  const res = await (await repositorio()).moverHerramienta(emp, id, depositoId, comentario, version);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/herramientas');
+  redirect(`/admin/herramientas/${encodeURIComponent(id)}?movida=1`);
 }

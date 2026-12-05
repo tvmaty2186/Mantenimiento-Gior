@@ -20,11 +20,22 @@ test.describe('Herramientas', () => {
     await expect(page.getByText('Escribí el nombre.')).toBeVisible();
     await page.getByLabel('Código').fill(codigo);
     await page.getByLabel('Nombre de la herramienta').fill('Llave dinamométrica');
-    await page.getByLabel('Plazo del préstamo (días)').fill('2');
+    // Al crearla solo se dice dónde se guarda: darla a un técnico es otro paso.
+    await expect(page.getByLabel('Asignación o préstamo')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Nueva herramienta' }).click();
+    await expect(page.getByText('Elegí dónde se guarda.')).toBeVisible();
+    await page.getByLabel('Dónde se guarda').selectOption({ label: 'Pañol central' });
     await page.getByRole('button', { name: 'Nueva herramienta' }).click();
     await expect(page.getByText('Listo. Se guardó la herramienta.')).toBeVisible();
     await expect(page.getByRole('heading', { name: `${codigo} · Llave dinamométrica` })).toBeVisible();
     const url = page.url();
+    await expect(page.getByRole('region', { name: 'Dónde está' }).getByText('Pañol central').first()).toBeVisible();
+
+    // Cambiar de lugar: queda en el historial.
+    await page.getByLabel('Nuevo lugar').selectOption({ label: 'Taller Barracas' });
+    await page.getByRole('button', { name: 'Cambiar de lugar' }).click();
+    await expect(page.getByText('Listo. Se cambió el lugar.')).toBeVisible();
+    await expect(page.getByText('Cambio de lugar')).toBeVisible();
 
     // Préstamo: sin firma no se puede.
     const entregar = page.getByRole('region', { name: 'Entregar' });
@@ -60,6 +71,8 @@ test.describe('Herramientas', () => {
     await expect(page.getByText('Listo. Se cambió el estado.')).toBeVisible();
     await page.goto(url);
     await expect(page.getByRole('heading', { name: 'Entregar', level: 2 })).toBeVisible();
+    // Volvió a su lugar.
+    await expect(page.getByRole('region', { name: 'Dónde está' }).getByText('Taller Barracas').first()).toBeVisible();
 
     // El técnico recibió el aviso.
     await ingresar(page, 'tecnico@demo.gior');

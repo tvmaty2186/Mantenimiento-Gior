@@ -122,12 +122,16 @@ export interface HerramientaResumen {
   modalidad: ModalidadHerramienta;
   plazoDias: number;
   estado: EstadoHerramienta;
+  /** Dónde se guarda cuando nadie la tiene (pañol, depósito o taller). */
+  depositoId: string | null;
+  depositoNombre: string | null;
   tenencia: TenenciaHerramienta | null;
 }
 
 export interface MovimientoHerramienta {
-  tipo: 'entrega' | 'devolucion' | 'extension' | 'estado';
+  tipo: 'entrega' | 'devolucion' | 'extension' | 'estado' | 'traslado';
   estado: EstadoHerramienta;
+  depositoNombre: string | null;
   tecnicoNombre: string | null;
   nombreFirma: string | null;
   firma: Trazos | null;
@@ -145,14 +149,14 @@ export interface Herramienta extends HerramientaResumen {
   historial: MovimientoHerramienta[];
 }
 
+/** Datos propios de la herramienta. El lugar se elige al crearla; después se cambia con moverHerramienta. */
 export interface DatosHerramienta {
   codigo: string;
   nombre: string;
   marca: string | null;
   nroSerie: string | null;
-  modalidad: ModalidadHerramienta;
-  plazoDias: number;
   notas: string | null;
+  depositoId: string | null;
 }
 
 export interface DatosEntregaHerramienta {
@@ -946,6 +950,8 @@ export interface Repositorio {
   devolverHerramienta(empresaId: string, asignacionId: string, datos: DatosDevolucion): Promise<Resultado<{ estado: EstadoHerramienta }>>;
   extenderPrestamo(empresaId: string, asignacionId: string, vence: string, motivo: string | null): Promise<Resultado>;
   cambiarEstadoHerramienta(empresaId: string, id: string, estado: EstadoHerramienta, comentario: string | null, version: number): Promise<Resultado>;
+  /** Cambia dónde se guarda (solo si nadie la tiene). */
+  moverHerramienta(empresaId: string, id: string, depositoId: string, comentario: string | null, version: number): Promise<Resultado>;
   /** Lo que tiene a cargo cada técnico (el técnico ve solo lo suyo). */
   aCargo(empresaId: string): Promise<ACargoTecnico[]>;
   /** Todas las empresas (solo superadministrador, ADR 034). */

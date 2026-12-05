@@ -1,18 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { CalendarPlus, Hammer, PackageCheck, RefreshCw, Save, Undo2 } from 'lucide-react';
+import { CalendarPlus, Hammer, MapPin, PackageCheck, RefreshCw, Save, Undo2 } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, PanelFirma, Selector, textos } from '@gior/ui';
 import {
   ESTADOS_DEVOLUCION,
-  MODALIDADES_HERRAMIENTA,
   type EstadoDevolucion,
   type EstadoHerramienta,
   type Herramienta,
-  type ModalidadHerramienta,
   type TipoEntregaHerramienta,
 } from '@/lib/datos/tipos';
-import { ESTADO_DEVOLUCION, ESTADO_HERRAMIENTA, MODALIDAD_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
+import { ESTADO_DEVOLUCION, ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import {
   cambiarEstadoHerramienta,
@@ -20,11 +18,14 @@ import {
   entregarHerramienta,
   extenderPrestamo,
   guardarHerramienta,
+  moverHerramienta,
   type EstadoHerramientaForm,
 } from './acciones';
 
-/** Alta o edición de los datos de una herramienta. */
-export function FormularioHerramienta({ herramienta }: { herramienta?: Herramienta }) {
+type Lugar = { id: string; nombre: string };
+
+/** Alta o edición de los datos de una herramienta. Al crearla se elige dónde se guarda; entregarla es otra cosa. */
+export function FormularioHerramienta({ herramienta, lugares }: { herramienta?: Herramienta; lugares: Lugar[] }) {
   const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(guardarHerramienta, {});
   const e = estado.errores ?? {};
   return (
@@ -37,7 +38,7 @@ export function FormularioHerramienta({ herramienta }: { herramienta?: Herramien
         </>
       ) : null}
       <div className="grid gap-5 md:grid-cols-2">
-        <Campo etiqueta={textos.etiquetas.codigo} error={e.codigo}>
+        <Campo etiqueta={textos.etiquetas.codigo} ayuda={textos.ayudas.codigoHerramienta} error={e.codigo}>
           <Entrada name="codigo" maxLength={30} autoCapitalize="characters" autoComplete="off" defaultValue={herramienta?.codigo ?? ''} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.nombreHerramienta} error={e.nombre}>
@@ -49,18 +50,18 @@ export function FormularioHerramienta({ herramienta }: { herramienta?: Herramien
         <Campo etiqueta={textos.etiquetas.nroSerie} opcional error={e.nroSerie}>
           <Entrada name="nroSerie" maxLength={60} autoComplete="off" defaultValue={herramienta?.nroSerie ?? ''} />
         </Campo>
-        <Campo etiqueta={textos.etiquetas.modalidadHerramienta} ayuda={textos.ayudas.modalidadHerramienta} error={e.modalidad}>
-          <Selector name="modalidad" defaultValue={herramienta?.modalidad ?? 'ambas'}>
-            {MODALIDADES_HERRAMIENTA.map((m: ModalidadHerramienta) => (
-              <option key={m} value={m}>
-                {MODALIDAD_HERRAMIENTA[m]}
-              </option>
-            ))}
-          </Selector>
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.plazoPrestamo} error={e.plazoDias}>
-          <Entrada name="plazoDias" inputMode="numeric" maxLength={3} defaultValue={String(herramienta?.plazoDias ?? 7)} />
-        </Campo>
+        {herramienta ? null : (
+          <Campo etiqueta={textos.etiquetas.lugarHerramienta} ayuda={textos.ayudas.lugarHerramienta} error={e.depositoId}>
+            <Selector name="depositoId" defaultValue={lugares.length === 1 ? lugares[0]!.id : ''}>
+              <option value="">—</option>
+              {lugares.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.nombre}
+                </option>
+              ))}
+            </Selector>
+          </Campo>
+        )}
       </div>
       <Campo etiqueta={textos.etiquetas.notas} opcional error={e.notas}>
         <AreaTexto name="notas" maxLength={500} defaultValue={herramienta?.notas ?? ''} />
@@ -68,6 +69,37 @@ export function FormularioHerramienta({ herramienta }: { herramienta?: Herramien
       <div>
         <Boton type="submit" icono={herramienta ? <Save className="size-5" /> : <Hammer className="size-5" />} cargando={enviando}>
           {herramienta ? textos.botones.guardar : textos.botones.nuevaHerramienta}
+        </Boton>
+      </div>
+    </form>
+  );
+}
+
+/** Cambiar dónde se guarda (solo si nadie la tiene). */
+export function MoverHerramienta({ id, version, lugares }: { id: string; version: number; lugares: Lugar[] }) {
+  const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(moverHerramienta.bind(null, id, version), {});
+  const e = estado.errores ?? {};
+  return (
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
+      {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
+      <div className="grid gap-5 md:grid-cols-2">
+        <Campo etiqueta={textos.etiquetas.nuevoLugar} error={e.depositoId}>
+          <Selector name="depositoId" defaultValue="">
+            <option value="">—</option>
+            {lugares.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nombre}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+        <Campo etiqueta={textos.etiquetas.motivo} opcional error={e.comentario}>
+          <Entrada name="comentario" maxLength={300} autoComplete="off" />
+        </Campo>
+      </div>
+      <div>
+        <Boton type="submit" variante="secundario" icono={<MapPin className="size-5" />} cargando={enviando}>
+          {textos.botones.moverHerramienta}
         </Boton>
       </div>
     </form>
@@ -107,20 +139,18 @@ function Firma({ errores, etiquetaNombre, nombre }: { errores: Record<string, st
 /** Entregar: elegir técnico, asignación o préstamo (con fecha) y que el técnico firme. */
 export function EntregarHerramienta({
   id,
-  modalidad,
   venceSugerido,
   tecnicos,
 }: {
   id: string;
-  modalidad: ModalidadHerramienta;
   /** Valor para el campo de fecha y hora (plazo de la herramienta). */
   venceSugerido: string;
   tecnicos: Array<{ id: string; nombre: string }>;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(entregarHerramienta.bind(null, id), {});
   const e = estado.errores ?? {};
-  const opciones: TipoEntregaHerramienta[] = modalidad === 'ambas' ? ['prestamo', 'asignacion'] : [modalidad];
-  const [tipo, setTipo] = useState<TipoEntregaHerramienta>(opciones[0]!);
+  const opciones: TipoEntregaHerramienta[] = ['prestamo', 'asignacion'];
+  const [tipo, setTipo] = useState<TipoEntregaHerramienta>('prestamo');
   const [tecnico, setTecnico] = useState('');
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">

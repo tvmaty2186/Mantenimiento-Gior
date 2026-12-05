@@ -470,7 +470,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 const COLUMNAS_HERRAMIENTA =
-  'id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, ' +
+  'id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, deposito_id, depositos!herramientas_deposito_id_fkey (nombre), ' +
   'asignaciones_herramienta (id, tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, version)';
 
 function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen {
@@ -478,6 +478,8 @@ function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen
   return {
     id: f.id, codigo: f.codigo, nombre: f.nombre, marca: f.marca, nroSerie: f.nro_serie, modalidad: f.modalidad, plazoDias: f.plazo_dias,
     estado: f.estado,
+    depositoId: f.deposito_id ?? null,
+    depositoNombre: f.depositos?.nombre ?? null,
     tenencia: a
       ? {
           asignacionId: a.id, tecnicoId: a.tecnico_id, tecnicoNombre: n.get(a.tecnico_id) ?? '', modalidad: a.modalidad, motivo: a.motivo,
@@ -1502,7 +1504,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('herramientas')
-      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, herramienta_movimientos (tipo, estado, tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido)`)
+      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, herramienta_movimientos (tipo, estado, deposito_id, depositos!herramienta_movimientos_deposito_id_fkey (nombre), tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido)`)
       .eq('empresa_id', empresaId)
       .eq('id', id)
       .is('asignaciones_herramienta.devuelta_en', null)
@@ -1519,7 +1521,7 @@ export const repositorioSupabase: Repositorio = {
       notas: f.notas,
       version: f.version,
       historial: movs.map((m: any) => ({
-        tipo: m.tipo, estado: m.estado, tecnicoNombre: m.tecnico_id ? n.get(m.tecnico_id) ?? '' : null, nombreFirma: m.nombre_firma,
+        tipo: m.tipo, estado: m.estado, depositoNombre: m.depositos?.nombre ?? null, tecnicoNombre: m.tecnico_id ? n.get(m.tecnico_id) ?? '' : null, nombreFirma: m.nombre_firma,
         firma: m.firma, firmaEscrita: m.firma_escrita, comentario: m.comentario, venceEn: m.vence_en,
         usuarioNombre: n.get(m.usuario_id) ?? '', horaServidor: m.hora_servidor, hash: m.hash_contenido,
       })),
@@ -1528,9 +1530,9 @@ export const repositorioSupabase: Repositorio = {
 
   async guardarHerramienta(empresaId, id, d, version) {
     const sb = await clienteServidor();
-    const fila = { codigo: d.codigo, nombre: d.nombre, marca: d.marca, nro_serie: d.nroSerie, modalidad: d.modalidad, plazo_dias: d.plazoDias, notas: d.notas };
+    const fila = { codigo: d.codigo, nombre: d.nombre, marca: d.marca, nro_serie: d.nroSerie, notas: d.notas };
     if (id === null) {
-      const { data, error } = await sb.from('herramientas').insert({ empresa_id: empresaId, ...fila }).select('id').single();
+      const { data, error } = await sb.from('herramientas').insert({ empresa_id: empresaId, ...fila, deposito_id: d.depositoId }).select('id').single();
       if (error) return error.code === '23505' ? { ok: false, codigo: 'validacion', mensaje: 'Ya hay una herramienta con ese código.' } : traducir(error);
       return { ok: true, datos: { id: data.id as string } };
     }
@@ -1574,12 +1576,19 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: undefined };
   },
 
+  async moverHerramienta(_empresaId, id, depositoId, comentario, version) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('mover_herramienta', { p_herramienta: id, p_deposito: depositoId, p_comentario: comentario, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
   async aCargo(empresaId) {
     const sb = await clienteServidor();
     const [herr, recib] = await Promise.all([
       sb
         .from('asignaciones_herramienta')
-        .select('herramientas!inner (id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado), id, tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, version')
+        .select('herramientas!inner (id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, deposito_id, depositos!herramientas_deposito_id_fkey (nombre)), id, tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, version')
         .eq('empresa_id', empresaId)
         .is('devuelta_en', null)
         .limit(2000),

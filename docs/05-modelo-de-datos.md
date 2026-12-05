@@ -157,7 +157,8 @@ firma escrita, ítems, entregado_por, hora_servidor, hash_contenido). `depositos
 **Implementado (ADR 036):** `herramientas` (código, nombre, marca, nro_serie, modalidad, plazo_dias, estado),
 `asignaciones_herramienta` (tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, devuelta_en,
 estado_devolucion, nota; una abierta por herramienta) y `herramienta_movimientos` (inmutable: entrega, devolución,
-extensión o estado, con firma, hora del servidor y hash). `epp_entregados` sigue pendiente: hoy la ropa y el EPP
+extensión, estado o traslado, con firma, lugar, hora del servidor y hash). ADR 037: `herramientas.deposito_id` = dónde
+se guarda (pañol, depósito o taller); asignación o préstamo se elige al entregar. `epp_entregados` sigue pendiente: hoy la ropa y el EPP
 recibidos salen de las entregas firmadas.
 
 **Regla:** registrar una entrega es una única transacción SQL que crea la entrega, sus ítems, los movimientos de stock,

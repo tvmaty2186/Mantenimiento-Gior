@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { HerramientaResumen } from '@/lib/datos/tipos';
-import { ESTADO_HERRAMIENTA, MODALIDAD_HERRAMIENTA } from '@/componentes/estados';
+import { ESTADO_HERRAMIENTA } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
@@ -50,7 +50,12 @@ export function TablaHerramientas({
           ),
         anchoContenido: 170,
       },
-      { id: 'quien', titulo: textos.etiquetas.quienLaTiene, valor: (h) => h.tenencia?.tecnicoNombre ?? '' },
+      {
+        id: 'donde',
+        titulo: textos.etiquetas.dondeEsta,
+        valor: (h) => h.tenencia?.tecnicoNombre ?? h.depositoNombre ?? '',
+        anchoMin: 180,
+      },
       {
         id: 'vence',
         titulo: textos.etiquetas.devolverAntes,
@@ -60,7 +65,7 @@ export function TablaHerramientas({
       },
       { id: 'marca', titulo: textos.etiquetas.marca, valor: (h) => h.marca ?? '' },
       { id: 'serie', titulo: textos.etiquetas.nroSerie, valor: (h) => h.nroSerie ?? '', celda: (h) => <span className="numeros">{h.nroSerie ?? ''}</span> },
-      { id: 'modalidad', titulo: textos.etiquetas.modalidadHerramienta, tipo: 'estado', valor: (h) => MODALIDAD_HERRAMIENTA[h.modalidad] },
+      { id: 'lugar', titulo: textos.etiquetas.lugarHerramienta, valor: (h) => h.depositoNombre ?? '' },
     ],
     [ahora],
   );
