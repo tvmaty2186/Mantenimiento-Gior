@@ -114,6 +114,8 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    estadoOt: 'Estado de la OT',
+    estadoTicket: 'Estado del ticket',
     email: 'Email',
     contrasena: 'Contraseña',
     empresa: 'Empresa',
@@ -253,6 +255,10 @@ export const textos = {
     turnos: 'Turnos y guardias',
     tickets: 'Tickets',
     agenda: 'Agenda',
+    operacion: 'Operación',
+    personal: 'Personal',
+    activos: 'Activos',
+    configuracion: 'Configuración',
   },
   estados: {
     activo: 'Activo',

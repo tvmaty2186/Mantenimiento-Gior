@@ -22,7 +22,7 @@ export function Traslado({
     iniciar(() => accion(datos));
   };
   return (
-    <section aria-labelledby="trasladar" className="rounded-xl border border-borde bg-superficie p-5">
+    <section aria-labelledby="trasladar" className="hoja p-5">
       <h2 id="trasladar" className="text-xl font-semibold">{textos.titulos.trasladar}</h2>
       <p className="mt-1 text-texto-2">{textos.ayudas.trasladoEquipo}</p>
       <form onSubmit={enviar} className="mt-4 flex flex-col gap-5" noValidate>

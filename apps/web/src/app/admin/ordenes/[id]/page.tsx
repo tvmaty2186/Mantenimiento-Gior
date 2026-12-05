@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { Alerta, Insignia, textos } from '@gior/ui';
+import { Alerta, BarraEstados, Insignia, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -23,12 +23,15 @@ const CON_ASIGNACION: EstadoOrden[] = ['nueva', 'asignada', 'pausada', 'devuelta
 
 function Seccion({ id, titulo, children }: { id: string; titulo: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-xl border border-borde bg-superficie p-5">
+    <section aria-labelledby={id} className="flex flex-col gap-4 hoja p-5">
       <h2 id={id} className="text-xl font-semibold">{titulo}</h2>
       {children}
     </section>
   );
 }
+
+/** Pasos del flujo normal de una OT para la barra de estados (pausada, devuelta y cancelada se ven con su insignia). */
+const FLUJO_OT: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'finalizada', 'validada'];
 
 export default async function PaginaOrden({
   params,
@@ -83,6 +86,13 @@ export default async function PaginaOrden({
           </span>
         }
       />
+      {FLUJO_OT.includes(orden.estado) ? (
+        <BarraEstados
+          etiqueta={textos.etiquetas.estadoOt}
+          actual={orden.estado}
+          pasos={FLUJO_OT.map((e) => ({ id: e, texto: ESTADO_ORDEN[e].texto }))}
+        />
+      ) : null}
       {creada ? <Alerta tono="exito">{textos.mensajes.ordenCreada}</Alerta> : null}
       {cambioEstado ? <Alerta tono="exito">{textos.mensajes.estadoCambiado}</Alerta> : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}

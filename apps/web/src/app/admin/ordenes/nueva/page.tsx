@@ -35,7 +35,7 @@ export default async function PaginaNuevaOrden({
         </BotonEnlace>
       </div>
       <Encabezado titulo={textos.titulos.nuevaOrden} />
-      <section className="rounded-xl border border-borde bg-superficie p-5">
+      <section className="hoja p-5">
         <FormularioOrden
           locales={activos.map((l) => ({ id: l.id, nombre: l.nombre }))}
           areas={areas.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre }))}

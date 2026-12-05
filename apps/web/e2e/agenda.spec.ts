@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, irAlMenu } from './ayudas';
 
 test.describe('Agenda de órdenes', () => {
   test('el coordinador ve las OT de la semana por técnico, con su turno', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await ingresar(page, 'coordinador@demo.gior');
-    await page.getByRole('navigation', { name: 'Menú principal' }).getByRole('link', { name: 'Agenda' }).click();
+    await irAlMenu(page, 'Operación', 'Agenda');
     await expect(page.getByRole('heading', { name: 'Agenda de órdenes' })).toBeVisible();
     const grilla = page.getByRole('table', { name: 'Agenda de órdenes' });
     const tomas = grilla.getByRole('row', { name: /Tomás Técnico/ });

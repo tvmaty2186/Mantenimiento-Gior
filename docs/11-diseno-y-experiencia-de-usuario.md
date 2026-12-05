@@ -84,12 +84,14 @@ y app (React Native). Está prohibido usar valores sueltos ("números mágicos")
 | `info` | Información neutra | "Sin conexión: se guardará en el celular" |
 | `neutro` | Estados sin juicio | "Borrador", "Nueva" |
 
+- **Paleta del panel (ADR 018, estilo Odoo):** `marca` ciruela `#714b67`, `acento` verde azulado `#017e84`,
+  lienzo gris `#f3f4f6` y contenido en hojas blancas (`.hoja`).
 - **Modo oscuro** en panel y app (respeta la preferencia del sistema), con los mismos contrastes mínimos.
 - **Modo alto contraste / sol** en la app: activable con un toque.
 
 ### 3.4 Bordes, radios y sombras
 
-- Radio: 8 px en campos y botones, 12 px en tarjetas, 16 px en hojas inferiores (bottom sheets).
+- Radio: 4 px en campos y botones, 6 px en tarjetas (`.hoja`), 16 px en hojas inferiores (bottom sheets) de la app.
 - Bordes de campos con contraste 3:1 contra el fondo (los campos deben distinguirse sin depender de la sombra).
 - Sombras solo para elevar (menús, diálogos); no como decoración.
 
@@ -190,8 +192,8 @@ Recortar con "…" **solo** se usa con datos variables; nunca en textos fijos de
 |--------|-------|--------|
 | Celular chico | 320–359 px | Una columna, botones a ancho completo |
 | Celular | 360–599 px | Una columna; tablas como tarjetas |
-| Tablet | 600–1023 px | Dos columnas donde sirva; menú lateral plegable |
-| Escritorio | 1024–1439 px | Menú lateral fijo, lista + detalle |
+| Tablet | 600–1023 px | Dos columnas donde sirva; menú desplegable con el botón "Menú" |
+| Escritorio | 1024–1439 px | Barra superior con menús desplegables, lista + detalle |
 | Escritorio ancho | ≥ 1440 px | Ancho máximo de contenido 1440 px; no estirar textos a lo ancho de toda la pantalla |
 
 - Largo de línea de párrafos: máximo ~75 caracteres.
@@ -242,7 +244,7 @@ textos de prueba largos.
 | Datos | Tabla estilo Excel (autofiltro, orden, ancho automático y ajustable, vistas guardadas; ver §14) que pasa a tarjetas en celular; tarjeta; lista; ficha de detalle; línea de tiempo (trazabilidad) |
 | Estado | Etiqueta de estado (color + ícono + texto), barra de progreso, indicador de sincronización, banner de "sin conexión", indicador de ubicación |
 | Respuesta | Mensaje breve (toast), alerta en página, diálogo de confirmación, hoja inferior (celular), esqueleto de carga, estado vacío, página de error |
-| Navegación | Menú lateral (panel), pestañas inferiores (app), migas de pan, pestañas, paginación por "cargar más" |
+| Navegación | Barra superior con desplegables y barra de estados (panel), pestañas inferiores (app), migas de pan, pestañas, paginación por "cargar más" |
 | Mapas | Mapa con marcador ajustable, marcador de local con radio, marcador de técnico |
 | Filtros | Barra de filtros con chips, filtros guardados |
 
@@ -255,8 +257,9 @@ Storybook y sus pruebas, no dentro de una pantalla.
 
 ### 9.1 Panel de gestión (escritorio)
 
-- **Estructura:** menú lateral por módulos (según permisos) + encabezado con empresa activa, buscador global,
-  notificaciones y usuario.
+- **Estructura (ADR 018):** barra superior de color marca con menús desplegables por grupo (Operación, Personal,
+  Activos, Configuración, según permisos), empresa activa y usuario. Inicio es una grilla de aplicaciones.
+  Las fichas con flujo (OT, ticket) muestran la **barra de estados** con el paso actual.
 - **Lista + detalle:** listados con filtros arriba y detalle en panel lateral o página propia; volver no pierde filtros ni posición.
 - **Acciones masivas:** seleccionar varias filas → barra de acciones (asignar, cambiar estado, exportar).
 - **Formularios largos** en secciones con índice lateral; guardado automático de borradores.

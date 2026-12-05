@@ -40,7 +40,7 @@ export default async function PaginaEtiqueta({ params }: { params: Promise<{ id:
         <BotonImprimir />
       </div>
       <div className="print:hidden">
-        <h1 className="text-2xl font-bold sm:text-3xl">{textos.titulos.etiquetaQr}</h1>
+        <h1 className="text-xl font-semibold sm:text-2xl">{textos.titulos.etiquetaQr}</h1>
         <p className="mt-1 text-texto-2">{textos.ayudas.etiquetaQr}</p>
       </div>
       {/* Etiqueta de 6 × 8 cm aprox. al imprimir */}

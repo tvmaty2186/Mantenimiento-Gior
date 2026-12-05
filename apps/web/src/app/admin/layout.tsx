@@ -1,11 +1,22 @@
-import { LogOut } from 'lucide-react';
+import Link from 'next/link';
+import { LayoutGrid, LogOut } from 'lucide-react';
 import { Alerta, Boton, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
-import { Navegacion } from '@/componentes/Navegacion';
+import { NavegacionBarra } from '@/componentes/Navegacion';
 import { menuVisible } from '@/componentes/menu';
 import { SelectorEmpresa } from '@/componentes/SelectorEmpresa';
 import { MenuMovil } from '@/componentes/MenuMovil';
 import { salir } from './acciones';
+
+/** Iniciales para el avatar de la barra (como en Odoo). */
+function iniciales(nombre: string) {
+  return nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join('');
+}
 
 export default async function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const { sesion, empresas, empresa, permisos, modo } = await contexto();
@@ -26,20 +37,33 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         </div>
       ) : null}
 
-      <header className="z-40 border-b border-borde bg-fondo md:sticky md:top-0 print:hidden">
-        <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+      {/* Barra superior al estilo Odoo (ADR 018): marca, menús desplegables y usuario. */}
+      <header className="z-40 bg-marca text-sobre-marca shadow-sm md:sticky md:top-0 print:hidden">
+        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
           <MenuMovil items={items} />
-          <p className="whitespace-nowrap text-lg font-bold text-marca">Mantenimiento Gior</p>
+          <Link href="/admin" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold sm:h-10 hover:bg-marca-hover">
+            <LayoutGrid aria-hidden="true" className="size-5" />
+            Mantenimiento Gior
+          </Link>
+          <div className="hidden lg:block">
+            <NavegacionBarra items={items} />
+          </div>
           <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3">
             {empresa && empresas.length > 1 ? <SelectorEmpresa empresas={empresas} actual={empresa.id} /> : null}
             {empresa && empresas.length === 1 ? (
-              <p className="truncate text-base text-texto-2">{empresa.nombre}</p>
+              <p className="hidden truncate text-base sm:block">{empresa.nombre}</p>
             ) : null}
-            <p className="hidden max-w-[220px] truncate text-base sm:block" title={sesion.email}>
-              {sesion.nombre}
+            <p className="hidden max-w-[220px] items-center gap-2 sm:flex" title={sesion.email}>
+              <span
+                aria-hidden="true"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-acento text-sm font-bold text-sobre-marca"
+              >
+                {iniciales(sesion.nombre)}
+              </span>
+              <span className="truncate">{sesion.nombre}</span>
             </p>
             <form action={salir}>
-              <Boton type="submit" variante="secundario" icono={<LogOut className="size-5" />}>
+              <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />}>
                 {textos.botones.salir}
               </Boton>
             </form>
@@ -47,16 +71,9 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         </div>
       </header>
 
-      <div className="flex flex-1">
-        <aside className="hidden w-64 shrink-0 border-r border-borde bg-superficie p-4 lg:block print:hidden">
-          <div className="sticky top-20">
-            <Navegacion items={items} />
-          </div>
-        </aside>
-        <main id="contenido" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          {empresa ? children : <Alerta tono="alerta">{textos.mensajes.sinEmpresa}</Alerta>}
-        </main>
-      </div>
+      <main id="contenido" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        {empresa ? children : <Alerta tono="alerta">{textos.mensajes.sinEmpresa}</Alerta>}
+      </main>
     </div>
   );
 }

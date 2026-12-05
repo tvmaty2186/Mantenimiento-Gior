@@ -88,12 +88,12 @@ export default async function PaginaEquipo({
         />
       ) : null}
       {puede(permisos, 'equipos.editar') ? (
-        <section aria-labelledby="etiqueta" className="flex flex-col gap-4 rounded-xl border border-borde bg-superficie p-5">
+        <section aria-labelledby="etiqueta" className="flex flex-col gap-4 hoja p-5">
           <h2 id="etiqueta" className="text-xl font-semibold">{textos.titulos.etiquetaQr}</h2>
           <EtiquetaEquipo key={equipo.codigoQr} equipo={{ id: equipo.id, version: equipo.version, codigoQr: equipo.codigoQr }} />
         </section>
       ) : null}
-      <section aria-labelledby="historial" className="rounded-xl border border-borde bg-superficie p-5">
+      <section aria-labelledby="historial" className="hoja p-5">
         <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historialTraslados}</h2>
         {traslados.length === 0 ? (
           <p className="mt-3 text-texto-2">{textos.mensajes.sinTraslados}</p>

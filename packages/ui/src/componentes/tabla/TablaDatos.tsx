@@ -246,7 +246,7 @@ export function TablaDatos<F>({
       </div>
 
       <div
-        className="relative min-w-0 overflow-auto rounded-lg border border-borde"
+        className="relative min-w-0 overflow-auto rounded border border-borde"
         style={{ maxHeight: alturaMaxima }}
         tabIndex={0}
         role="region"
@@ -571,7 +571,7 @@ function MenuAutofiltro<F>({
       ref={ref}
       role="dialog"
       aria-label={`Autofiltro de ${col.titulo}`}
-      className="fixed z-50 flex max-h-[min(480px,80vh)] flex-col gap-3 overflow-auto rounded-lg border border-borde-campo bg-fondo p-3 text-base font-normal shadow-xl"
+      className="fixed z-50 flex max-h-[min(480px,80vh)] flex-col gap-3 overflow-auto rounded border border-borde-campo bg-fondo p-3 text-base font-normal shadow-xl"
       style={{ width: ANCHO, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
     >
       {ordenable ? (
@@ -597,7 +597,7 @@ function MenuAutofiltro<F>({
             value={contiene}
             onChange={(e) => setContiene(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && aplicar()}
-            className="h-11 rounded-lg border border-borde-campo bg-fondo px-3 sm:h-10"
+            className="h-11 rounded border border-borde-campo bg-fondo px-3 sm:h-10"
           />
         </label>
       ) : null}
@@ -609,7 +609,7 @@ function MenuAutofiltro<F>({
             type="search"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            className="h-11 rounded-lg border border-borde-campo bg-fondo px-3 sm:h-10"
+            className="h-11 rounded border border-borde-campo bg-fondo px-3 sm:h-10"
           />
         </label>
         <ul className="flex max-h-56 flex-col overflow-auto rounded border border-borde">

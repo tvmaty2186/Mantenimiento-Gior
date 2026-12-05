@@ -54,7 +54,7 @@ export default async function PaginaTecnico({ params }: { params: Promise<{ id: 
           ) : null
         }
       />
-      <section aria-labelledby="perfil" className="rounded-xl border border-borde bg-superficie p-5">
+      <section aria-labelledby="perfil" className="hoja p-5">
         <h2 id="perfil" className="mb-4 text-xl font-semibold">{textos.titulos.fichaTecnico}</h2>
         {editable ? (
           <PerfilTecnico
@@ -76,7 +76,7 @@ export default async function PaginaTecnico({ params }: { params: Promise<{ id: 
         )}
       </section>
       {verTurnos ? (
-        <section aria-labelledby="proximos" className="rounded-xl border border-borde bg-superficie p-5">
+        <section aria-labelledby="proximos" className="hoja p-5">
           <h2 id="proximos" className="mb-4 text-xl font-semibold">{textos.titulos.proximosTurnos}</h2>
           {turnos.length === 0 ? (
             <p className="text-texto-2">{textos.mensajes.sinProximosTurnos}</p>

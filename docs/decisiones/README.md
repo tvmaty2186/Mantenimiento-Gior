@@ -22,3 +22,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [015](015-etiquetas-qr-asignables.md) | Etiquetas QR asignables (rollos ya impresos) | Aceptada |
 | [016](016-tecnicos-especialidades-y-turnos.md) | Técnicos: especialidades, locales y turnos con guardias | Aceptada |
 | [017](017-tickets-de-locales.md) | Tickets de locales con especialidad, hilo y OT | Aceptada |
+| [018](018-estilo-visual-tipo-odoo.md) | Estilo visual del panel inspirado en Odoo | Aceptada |

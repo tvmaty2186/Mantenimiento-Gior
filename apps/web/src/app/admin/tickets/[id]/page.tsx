@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Bot, Info } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { Alerta, Insignia, cx, textos } from '@gior/ui';
-import { repositorio } from '@/lib/datos';
+import { Alerta, BarraEstados, Insignia, cx, textos } from '@gior/ui';
+import { repositorio, type EstadoTicket } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
@@ -23,6 +23,9 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactN
     </div>
   );
 }
+
+/** Pasos del flujo normal del ticket (rechazado y unido se ven con su insignia). */
+const FLUJO_TICKET: EstadoTicket[] = ['abierto', 'en_revision', 'convertido_en_ot', 'resuelto', 'cerrado'];
 
 export default async function PaginaTicket({
   params,
@@ -58,11 +61,18 @@ export default async function PaginaTicket({
         </Link>
       </p>
       <Encabezado titulo={`${codigoTicket(ticket.numero)} · ${ticket.titulo}`} />
+      {FLUJO_TICKET.includes(ticket.estado) ? (
+        <BarraEstados
+          etiqueta={textos.etiquetas.estadoTicket}
+          actual={ticket.estado}
+          pasos={FLUJO_TICKET.map((e) => ({ id: e, texto: ESTADO_TICKET[e].texto }))}
+        />
+      ) : null}
       {q.creado ? <Alerta tono="exito">{textos.mensajes.ticketCreado}</Alerta> : null}
       {q.clasificado ? <Alerta tono="exito">{textos.mensajes.ticketActualizado}</Alerta> : null}
       {q.estado ? <Alerta tono="exito">{textos.mensajes.estadoTicketCambiado}</Alerta> : null}
 
-      <section aria-labelledby="datos-ticket" className="rounded-xl border border-borde bg-superficie p-5">
+      <section aria-labelledby="datos-ticket" className="hoja p-5">
         <h2 id="datos-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.datosTicket}</h2>
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Dato etiqueta={textos.etiquetas.estado}>
@@ -96,7 +106,7 @@ export default async function PaginaTicket({
         {ticket.descripcion ? <p className="mt-4 whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
       </section>
 
-      <section aria-labelledby="acciones-ticket" className="rounded-xl border border-borde bg-superficie p-5">
+      <section aria-labelledby="acciones-ticket" className="hoja p-5">
         <h2 id="acciones-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.gestionTicket}</h2>
         {ticket.estado === 'cerrado' ? <p className="mb-4 text-texto-2">{textos.mensajes.ticketCerradoAviso}</p> : null}
         <AccionesTicket
@@ -117,7 +127,7 @@ export default async function PaginaTicket({
         ) : null}
       </section>
 
-      <section aria-labelledby="conversacion" className="rounded-xl border border-borde bg-superficie p-5">
+      <section aria-labelledby="conversacion" className="hoja p-5">
         <h2 id="conversacion" className="mb-4 text-xl font-semibold">{textos.titulos.conversacion}</h2>
         {mensajes.length === 0 ? <p className="mb-4 text-texto-2">{textos.mensajes.sinMensajes}</p> : null}
         <ol className="mb-6 flex flex-col gap-3">

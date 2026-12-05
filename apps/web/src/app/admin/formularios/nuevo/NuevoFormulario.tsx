@@ -17,7 +17,7 @@ export function NuevoFormulario({ areas }: { areas: Array<{ id: string; nombre: 
     });
   };
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-5 rounded-xl border border-borde bg-superficie p-5">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-5 hoja p-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <Campo etiqueta={textos.etiquetas.nombre} error={e.nombre}>
         <Entrada name="nombre" maxLength={120} placeholder="Por ejemplo: Control de cámara frigorífica" />

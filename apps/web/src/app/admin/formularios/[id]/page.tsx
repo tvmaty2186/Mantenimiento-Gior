@@ -38,7 +38,7 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
         puedeEditar={puedeEditar}
         puedePublicar={puede(permisos, 'formularios.publicar')}
       />
-      <section aria-labelledby="versiones" className="rounded-xl border border-borde bg-superficie p-5">
+      <section aria-labelledby="versiones" className="hoja p-5">
         <h2 id="versiones" className="text-xl font-semibold">{textos.titulos.versiones}</h2>
         {versiones.length === 0 ? (
           <p className="mt-3 text-texto-2">{textos.mensajes.sinVersiones}</p>

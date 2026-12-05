@@ -2,7 +2,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cx } from '../cx';
 
-export type VarianteBoton = 'principal' | 'secundario' | 'terciario' | 'peligro';
+/** `barra`: para usar sobre la barra superior de color marca. */
+export type VarianteBoton = 'principal' | 'secundario' | 'terciario' | 'peligro' | 'barra';
 export type TamanoBoton = 'compacto' | 'normal' | 'grande';
 
 export interface BotonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
@@ -19,9 +20,11 @@ export interface BotonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>
 
 const VARIANTES: Record<VarianteBoton, string> = {
   principal: 'bg-marca text-sobre-marca hover:bg-marca-hover border border-transparent',
-  secundario: 'bg-fondo text-marca border border-marca hover:bg-marca-suave',
+  // Estilo Odoo: secundario gris con texto oscuro (ADR 018).
+  secundario: 'bg-superficie-2 text-texto border border-borde hover:bg-borde',
   terciario: 'bg-transparent text-marca border border-transparent hover:bg-marca-suave',
   peligro: 'bg-peligro text-fondo hover:bg-peligro-hover border border-transparent',
+  barra: 'bg-transparent text-sobre-marca border border-sobre-marca/40 hover:bg-marca-hover',
 };
 
 // Alto: 44 px en pantallas chicas (área táctil) y 40 px en escritorio; relleno horizontal ≥ 16 px.
@@ -32,7 +35,7 @@ const TAMANOS: Record<TamanoBoton, string> = {
 };
 
 const BASE =
-  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold ' +
+  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded font-semibold ' +
   'min-w-[88px] select-none transition-colors';
 
 /** Clases de botón para usar en enlaces que se ven como botones (p. ej. `next/link`). */

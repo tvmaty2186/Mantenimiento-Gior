@@ -25,7 +25,7 @@ export default async function PaginaRoles() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold sm:text-3xl">{textos.titulos.roles}</h1>
+          <h1 className="text-xl font-semibold sm:text-2xl">{textos.titulos.roles}</h1>
           <p className="mt-1 max-w-3xl text-texto-2">{textos.ayudas.alcances}</p>
         </div>
       </div>

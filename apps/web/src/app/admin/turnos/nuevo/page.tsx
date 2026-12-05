@@ -34,7 +34,7 @@ export default async function PaginaNuevoTurno({
         </Link>
       </p>
       <Encabezado titulo={textos.titulos.nuevoTurno} ayuda={textos.ayudas.turnos} />
-      <section className="rounded-xl border border-borde bg-superficie p-5">
+      <section className="hoja p-5">
         <FormularioTurno
           personas={personal}
           areas={areas.filter((a) => a.activo)}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, irAlMenu } from './ayudas';
 
 /** "AAAA-MM-DD" del lunes de la semana de hoy + n semanas (hora de Argentina). */
 function lunesMas(semanas: number): string {
@@ -52,7 +52,10 @@ test.describe('Técnicos: especialidades y locales', () => {
 
   test('el técnico no ve la pantalla de técnicos', async ({ page }) => {
     await ingresar(page, 'tecnico@demo.gior');
-    await expect(page.getByRole('navigation', { name: 'Menú principal' }).getByRole('link', { name: 'Técnicos' })).toHaveCount(0);
+    const menu = page.getByRole('navigation', { name: 'Menú principal' });
+    await menu.getByRole('button', { name: 'Personal' }).click();
+    await expect(menu.getByRole('link', { name: 'Turnos y guardias' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Técnicos' })).toHaveCount(0);
     const r = await page.goto('/admin/tecnicos');
     expect(r?.status()).toBe(404);
   });
@@ -127,7 +130,7 @@ test.describe('Turnos y guardias', () => {
 
   test('el técnico ve solo sus turnos y no puede cargar', async ({ page }) => {
     await ingresar(page, 'tecnico@demo.gior');
-    await page.getByRole('navigation', { name: 'Menú principal' }).getByRole('link', { name: 'Turnos y guardias' }).click();
+    await irAlMenu(page, 'Personal', 'Turnos y guardias');
     await expect(page.getByRole('heading', { name: 'Mis turnos' })).toBeVisible();
     await expect(page.getByText('Trabajo').first()).toBeVisible();
     await expect(page.getByText('Tamara Técnica')).toHaveCount(0);

@@ -33,7 +33,7 @@ export default async function PaginaNuevoTicket({
       {activos.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinLocalesTicket}</Alerta>
       ) : (
-        <section className="rounded-xl border border-borde bg-superficie p-5">
+        <section className="hoja p-5">
           <FormularioTicket
             locales={activos.map((l) => ({ id: l.id, nombre: l.nombre }))}
             equipos={equipos.filter((e) => e.activo).map((e) => ({ id: e.id, nombre: e.nombre, localId: e.localId }))}

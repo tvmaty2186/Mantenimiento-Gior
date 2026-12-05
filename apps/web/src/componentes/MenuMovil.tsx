@@ -15,7 +15,7 @@ export function MenuMovil({ items }: { items: ItemMenu[] }) {
   return (
     <>
       <Boton
-        variante="secundario"
+        variante="barra"
         aria-expanded={abierto}
         aria-controls="menu-movil"
         onClick={() => setAbierto((a) => !a)}
@@ -25,7 +25,7 @@ export function MenuMovil({ items }: { items: ItemMenu[] }) {
         {abierto ? textos.botones.cerrar : textos.botones.abrirMenu}
       </Boton>
       {abierto ? (
-        <div id="menu-movil" className="order-last basis-full border-t border-borde pt-3 lg:hidden">
+        <div id="menu-movil" className="order-last -mx-4 -mb-2 basis-full border-t border-borde bg-fondo px-4 py-3 lg:hidden">
           <Navegacion items={items} />
         </div>
       ) : null}

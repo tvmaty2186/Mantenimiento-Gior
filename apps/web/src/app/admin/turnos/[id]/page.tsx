@@ -33,7 +33,7 @@ export default async function PaginaTurno({ params }: { params: Promise<{ id: st
       <Encabezado titulo={editable ? textos.titulos.editarTurno : turno.usuarioNombre} />
       {editable ? (
         <>
-          <section className="rounded-xl border border-borde bg-superficie p-5">
+          <section className="hoja p-5">
             <FormularioTurno
               key={turno.version}
               turno={turno}
@@ -44,7 +44,7 @@ export default async function PaginaTurno({ params }: { params: Promise<{ id: st
           <BorrarTurno id={turno.id} semana={semana} />
         </>
       ) : (
-        <section className="flex flex-wrap items-center gap-3 rounded-xl border border-borde bg-superficie p-5">
+        <section className="flex flex-wrap items-center gap-3 hoja p-5">
           <Insignia tono={TIPO_TURNO[turno.tipo].tono}>{TIPO_TURNO[turno.tipo].texto}</Insignia>
           <span className="numeros">{horarioTurno(turno)}</span>
           {turno.nota ? <p className="basis-full text-texto-2">{turno.nota}</p> : null}

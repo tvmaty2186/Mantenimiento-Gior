@@ -28,7 +28,7 @@ export function NuevoRol({ roles }: { roles: { id: string; nombre: string }[] })
   }
 
   return (
-    <section aria-labelledby="nuevo-rol" className="rounded-xl border border-borde bg-superficie p-5">
+    <section aria-labelledby="nuevo-rol" className="hoja p-5">
       <h2 id="nuevo-rol" className="text-xl font-semibold">{textos.titulos.nuevoRol}</h2>
       <form action={accion} className="mt-4 flex flex-col gap-5" noValidate>
         {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}

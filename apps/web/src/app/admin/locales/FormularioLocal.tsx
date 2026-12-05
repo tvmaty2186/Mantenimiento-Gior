@@ -87,7 +87,7 @@ export function FormularioLocal({
       {!editable ? <Alerta tono="info">{textos.mensajes.sinPermisoEditarDatos}</Alerta> : null}
 
       <fieldset disabled={!editable || guardando} className="flex min-w-0 flex-col gap-6">
-        <section aria-labelledby="datos-local" className="rounded-xl border border-borde bg-superficie p-5">
+        <section aria-labelledby="datos-local" className="hoja p-5">
           <h2 id="datos-local" className="text-xl font-semibold">{textos.titulos.datosLocal}</h2>
           <div className="mt-4 grid gap-5 md:grid-cols-2">
             <Campo etiqueta={textos.etiquetas.nombre} error={e.nombre}>
@@ -109,7 +109,7 @@ export function FormularioLocal({
           </div>
         </section>
 
-        <section aria-labelledby="ubicacion-local" className="rounded-xl border border-borde bg-superficie p-5">
+        <section aria-labelledby="ubicacion-local" className="hoja p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="ubicacion-local" className="text-xl font-semibold">{textos.etiquetas.ubicacion}</h2>
             {estadoUbicacion ? <Insignia tono={estadoUbicacion.tono}>{estadoUbicacion.texto}</Insignia> : null}

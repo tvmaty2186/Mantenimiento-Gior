@@ -92,7 +92,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
         {semana.length === 0 ? <Alerta tono="info">{textos.mensajes.sinOrdenesSemana}</Alerta> : null}
 
         {general ? (
-          <div className="hidden overflow-x-auto rounded-xl border border-borde bg-fondo md:block">
+          <div className="hidden overflow-x-auto rounded-md border border-borde bg-fondo md:block">
             <table className="w-full min-w-[60rem] table-fixed border-collapse">
               <caption className="sr-only">{textos.titulos.agenda}</caption>
               <thead>
@@ -137,7 +137,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
             const lista = delDia(general ? semana : deFila(sesion.usuarioId), d);
             const misTurnos = general ? [] : turnosDe(sesion.usuarioId, d);
             return (
-              <li key={d} className="rounded-xl border border-borde bg-fondo p-4">
+              <li key={d} className="rounded-md border border-borde bg-fondo p-4">
                 <h3 className="font-semibold first-letter:uppercase">{diaLargo(d)}</h3>
                 {misTurnos.map((t) => (
                   <p key={t.id} className="text-sm text-texto-2">{resumenTurno(t)}</p>
@@ -165,7 +165,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
       </section>
 
       {sinFecha.length > 0 ? (
-        <section aria-labelledby="sin-fecha" className="rounded-xl border border-borde bg-superficie p-5">
+        <section aria-labelledby="sin-fecha" className="hoja p-5">
           <h2 id="sin-fecha" className="text-xl font-semibold">{textos.titulos.sinFecha}</h2>
           <ul className="mt-3 flex flex-col divide-y divide-borde">
             {sinFecha.map((o) => (

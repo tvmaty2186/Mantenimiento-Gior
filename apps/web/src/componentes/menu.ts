@@ -5,23 +5,34 @@ export interface ItemMenu {
   href: string;
   texto: string;
   icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda';
+  /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
+  grupo?: GrupoMenu;
 }
+
+export type GrupoMenu = 'operacion' | 'personal' | 'activos' | 'configuracion';
+
+export const GRUPOS_MENU: Array<{ id: GrupoMenu; texto: string }> = [
+  { id: 'operacion', texto: textos.menu.operacion },
+  { id: 'personal', texto: textos.menu.personal },
+  { id: 'activos', texto: textos.menu.activos },
+  { id: 'configuracion', texto: textos.menu.configuracion },
+];
 
 /** Menú principal. Cada ítem se muestra solo si el usuario tiene el permiso indicado. */
 /** `permiso`: hace falta ese permiso; `algunPermiso`: alcanza con uno de la lista. */
 export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: CodigoPermiso[] }> = [
   { href: '/admin', texto: textos.menu.inicio, icono: 'inicio' },
-  { href: '/admin/tickets', texto: textos.menu.tickets, icono: 'tickets', permiso: 'tickets.ver' },
-  { href: '/admin/ordenes', texto: textos.menu.ordenes, icono: 'ordenes', permiso: 'ordenes.ver' },
-  { href: '/admin/agenda', texto: textos.menu.agenda, icono: 'agenda', permiso: 'agenda.ver' },
-  { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', permiso: 'turnos.ver' },
-  { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
-  { href: '/admin/locales', texto: textos.menu.locales, icono: 'locales', permiso: 'locales.ver' },
-  { href: '/admin/equipos', texto: textos.menu.equipos, icono: 'equipos', permiso: 'equipos.ver' },
-  { href: '/admin/formularios', texto: textos.menu.formularios, icono: 'formularios', permiso: 'formularios.ver' },
-  { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', permiso: 'configuracion.administrar' },
-  { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', algunPermiso: ['locales.crear', 'equipos.crear'] },
-  { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', permiso: 'roles.ver' },
+  { href: '/admin/tickets', texto: textos.menu.tickets, icono: 'tickets', grupo: 'operacion', permiso: 'tickets.ver' },
+  { href: '/admin/ordenes', texto: textos.menu.ordenes, icono: 'ordenes', grupo: 'operacion', permiso: 'ordenes.ver' },
+  { href: '/admin/agenda', texto: textos.menu.agenda, icono: 'agenda', grupo: 'operacion', permiso: 'agenda.ver' },
+  { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver' },
+  { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', grupo: 'personal', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
+  { href: '/admin/locales', texto: textos.menu.locales, icono: 'locales', grupo: 'activos', permiso: 'locales.ver' },
+  { href: '/admin/equipos', texto: textos.menu.equipos, icono: 'equipos', grupo: 'activos', permiso: 'equipos.ver' },
+  { href: '/admin/formularios', texto: textos.menu.formularios, icono: 'formularios', grupo: 'configuracion', permiso: 'formularios.ver' },
+  { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar' },
+  { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', grupo: 'configuracion', algunPermiso: ['locales.crear', 'equipos.crear'] },
+  { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver' },
 ];
 
 /** Ítems del menú que el usuario puede ver según sus permisos. */
@@ -30,5 +41,5 @@ export function menuVisible(permisos: PermisosEfectivos): ItemMenu[] {
     (i) =>
       (!i.permiso || puede(permisos, i.permiso)) &&
       (!i.algunPermiso || i.algunPermiso.some((p) => puede(permisos, p))),
-  ).map(({ href, texto, icono }) => ({ href, texto, icono }));
+  ).map(({ href, texto, icono, grupo }) => (grupo ? { href, texto, icono, grupo } : { href, texto, icono }));
 }

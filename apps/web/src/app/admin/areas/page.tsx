@@ -31,7 +31,7 @@ export default async function PaginaAreas() {
     <div className="flex max-w-4xl flex-col gap-6">
       <Encabezado titulo={textos.titulos.areas} ayuda={textos.ayudas.areas} />
       <NuevaArea />
-      <ul className="flex flex-col divide-y divide-borde rounded-xl border border-borde bg-fondo">
+      <ul className="flex flex-col divide-y divide-borde rounded-md border border-borde bg-fondo">
         {areas.map((a) => (
           <FilaArea key={`${a.id}-${a.version}`} area={a} detalle={detalle(a.id)} editable />
         ))}

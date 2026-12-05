@@ -66,7 +66,7 @@ export function Campo({ etiqueta, ayuda, error, opcional, className, children }:
 }
 
 const BASE_CONTROL =
-  'block w-full min-w-0 rounded-lg border border-borde-campo bg-fondo px-3 text-base text-texto ' +
+  'block w-full min-w-0 rounded border border-borde-campo bg-fondo px-3 text-base text-texto ' +
   'placeholder:text-texto-2 aria-[invalid=true]:border-peligro aria-[invalid=true]:border-2 ' +
   'disabled:cursor-not-allowed disabled:bg-superficie-2';
 
@@ -89,7 +89,7 @@ export function EntradaContrasena({ className, id, ...props }: Omit<InputHTMLAtt
   return (
     <div
       className={cx(
-        'flex w-full min-w-0 items-stretch rounded-lg border border-borde-campo bg-fondo sm:h-10',
+        'flex w-full min-w-0 items-stretch rounded border border-borde-campo bg-fondo sm:h-10',
         'has-[[aria-invalid=true]]:border-2 has-[[aria-invalid=true]]:border-peligro',
         'has-[:disabled]:bg-superficie-2',
         className,

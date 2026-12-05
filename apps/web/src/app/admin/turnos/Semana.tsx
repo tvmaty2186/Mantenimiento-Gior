@@ -55,7 +55,7 @@ export function Semana({
   return (
     <>
       {mostrarPersona ? (
-        <div className="hidden overflow-x-auto rounded-xl border border-borde bg-fondo md:block">
+        <div className="hidden overflow-x-auto rounded-md border border-borde bg-fondo md:block">
           <table className="w-full min-w-[60rem] table-fixed border-collapse">
             <caption className="sr-only">{textos.titulos.turnos}</caption>
             <thead>
@@ -95,7 +95,7 @@ export function Semana({
         {dias.map((d) => {
           const delDia = turnos.filter((t) => tocaDia(t, d));
           return (
-            <li key={d} className="rounded-xl border border-borde bg-fondo p-4">
+            <li key={d} className="rounded-md border border-borde bg-fondo p-4">
               <h3 className="font-semibold first-letter:uppercase">{diaLargo(d)}</h3>
               {delDia.length === 0 ? (
                 <p className="mt-1 text-texto-2">—</p>
@@ -131,7 +131,7 @@ export function Semana({
 /** Quién está de guardia en este momento. */
 export function DeGuardia({ turnos }: { turnos: Turno[] }) {
   return (
-    <section aria-labelledby="de-guardia" className="rounded-xl border border-borde bg-superficie p-5">
+    <section aria-labelledby="de-guardia" className="hoja p-5">
       <h2 id="de-guardia" className="text-xl font-semibold">{textos.titulos.deGuardia}</h2>
       {turnos.length === 0 ? (
         <p className="mt-2 text-texto-2">{textos.mensajes.nadieDeGuardia}</p>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, irAlMenu } from './ayudas';
 
 test.describe('Tickets de los locales', () => {
   test.beforeEach(async ({ page }) => {
@@ -8,7 +8,7 @@ test.describe('Tickets de los locales', () => {
 
   test('el encargado crea un ticket eligiendo la especialidad y escribe en el hilo', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
-    await page.getByRole('navigation', { name: 'Menú principal' }).getByRole('link', { name: 'Tickets' }).click();
+    await irAlMenu(page, 'Operación', 'Tickets');
     // Solo ve los tickets de su local.
     await expect(page.getByText('Pierde agua la bacha de la cocina')).toBeVisible();
     await expect(page.getByText('Salta la térmica del tablero')).toHaveCount(0);

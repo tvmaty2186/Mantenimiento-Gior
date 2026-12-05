@@ -7,3 +7,4 @@ export { Alerta } from './componentes/Alerta';
 export { TablaDatos, type Columna, type TablaDatosProps } from './componentes/tabla/TablaDatos';
 export * from './componentes/tabla/logica';
 export { textos, LIMITES } from './textos/es-AR';
+export { BarraEstados, type PasoEstado } from './componentes/BarraEstados';

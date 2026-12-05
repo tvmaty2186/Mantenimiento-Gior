@@ -1,51 +1,76 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Insignia, textos } from '@gior/ui';
+import {
+  CalendarClock,
+  CalendarDays,
+  ClipboardCheck,
+  ClipboardList,
+  FileUp,
+  HardHat,
+  Home,
+  Layers,
+  ShieldCheck,
+  Store,
+  Ticket,
+  Wrench,
+} from 'lucide-react';
+import { textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
-import { menuVisible } from '@/componentes/menu';
+import { menuVisible, type ItemMenu } from '@/componentes/menu';
 
 export const metadata: Metadata = { title: 'Inicio' };
 
+/** Ícono y color de fondo de cada "aplicación" de la grilla (estilo Odoo, ADR 018). Íconos blancos: contraste ≥ 4,5:1. */
+const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
+  inicio: { Icono: Home, fondo: '#714b67' },
+  tickets: { Icono: Ticket, fondo: '#b4234a' },
+  ordenes: { Icono: ClipboardCheck, fondo: '#017e84' },
+  agenda: { Icono: CalendarDays, fondo: '#1d6fa5' },
+  turnos: { Icono: CalendarClock, fondo: '#5b4bb7' },
+  tecnicos: { Icono: HardHat, fondo: '#a1531a' },
+  locales: { Icono: Store, fondo: '#2f7a3b' },
+  equipos: { Icono: Wrench, fondo: '#475569' },
+  formularios: { Icono: ClipboardList, fondo: '#8a3c8f' },
+  areas: { Icono: Layers, fondo: '#0f6e5c' },
+  importar: { Icono: FileUp, fondo: '#3f5d9c' },
+  roles: { Icono: ShieldCheck, fondo: '#7a4b2a' },
+};
+
 export default async function PaginaInicio() {
   const { sesion, empresa, permisos } = await contexto();
+  const apps = menuVisible(permisos).filter((i) => i.href !== '/admin');
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{textos.titulos.inicio}</h1>
+    <div className="mx-auto flex max-w-4xl flex-col gap-8">
+      <div className="text-center">
+        <h1 className="text-xl font-semibold sm:text-2xl">{textos.titulos.inicio}</h1>
         <p className="mt-1 text-texto-2">
           Hola, {sesion.nombre}. Estás trabajando en <strong className="text-texto">{empresa?.nombre}</strong>.
         </p>
       </div>
-      <section aria-labelledby="estado-titulo" className="rounded-xl border border-borde bg-superficie p-5">
-        <h2 id="estado-titulo" className="text-xl font-semibold">Estado del sistema</h2>
-        <ul className="mt-4 flex flex-col gap-3">
-          <li className="flex flex-wrap items-center gap-3">
-            <Insignia tono="exito">Disponible</Insignia>
-            <span>Usuarios, roles y permisos</span>
-          </li>
-          <li className="flex flex-wrap items-center gap-3">
-            <Insignia tono="exito">Disponible</Insignia>
-            <span>Locales con ubicación, equipos con etiqueta QR y áreas</span>
-          </li>
-          <li className="flex flex-wrap items-center gap-3">
-            <Insignia tono="neutro">Próximamente</Insignia>
-            <span>Invitar usuarios, documentos e importar desde Excel (Fase 1)</span>
-          </li>
-          <li className="flex flex-wrap items-center gap-3">
-            <Insignia tono="neutro">Próximamente</Insignia>
-            <span>Formularios, órdenes de trabajo y agenda (Fase 2)</span>
-          </li>
+      <nav aria-label="Aplicaciones">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-6">
+          {apps.map((i) => {
+            const { Icono, fondo } = APPS[i.icono];
+            return (
+              <li key={i.href}>
+                <Link
+                  href={i.href}
+                  className="group flex flex-col items-center gap-2 rounded p-2 text-center hover:bg-fondo"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: fondo }}
+                    className="flex size-16 items-center justify-center rounded-lg text-white shadow-md transition-transform group-hover:-translate-y-0.5"
+                  >
+                    <Icono className="size-8" />
+                  </span>
+                  <span className="text-base font-semibold [overflow-wrap:anywhere]">{i.texto}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-      </section>
-      <ul className="flex flex-col gap-2">
-        {menuVisible(permisos).filter((i) => i.href !== '/admin').map((i) => (
-          <li key={i.href}>
-            <Link href={i.href} className="font-semibold text-marca underline underline-offset-4">
-              Ir a {i.texto.toLowerCase()}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      </nav>
     </div>
   );
 }

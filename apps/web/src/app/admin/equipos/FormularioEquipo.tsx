@@ -42,7 +42,7 @@ export function FormularioEquipo({
       {!editable ? <Alerta tono="info">{textos.mensajes.sinPermisoEditarDatos}</Alerta> : null}
 
       <fieldset disabled={!editable || guardando} className="min-w-0">
-        <section aria-labelledby="datos-equipo" className="rounded-xl border border-borde bg-superficie p-5">
+        <section aria-labelledby="datos-equipo" className="hoja p-5">
           <h2 id="datos-equipo" className="text-xl font-semibold">{textos.titulos.datosEquipo}</h2>
           <div className="mt-4 grid gap-5 md:grid-cols-2">
             <Campo etiqueta={textos.etiquetas.nombre} error={e.nombre} className="md:col-span-2">

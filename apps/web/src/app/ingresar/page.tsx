@@ -22,7 +22,7 @@ export default function PaginaIngreso() {
           </p>
         </Alerta>
       ) : null}
-      <div className="rounded-xl border border-borde bg-superficie p-5 sm:p-6">
+      <div className="hoja p-5 sm:p-6">
         <FormularioIngreso />
       </div>
     </main>

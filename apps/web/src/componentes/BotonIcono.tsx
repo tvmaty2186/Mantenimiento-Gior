@@ -22,7 +22,7 @@ export function BotonIcono({
       aria-label={etiqueta}
       title={etiqueta}
       className={cx(
-        'inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-borde bg-fondo sm:size-10',
+        'inline-flex size-11 shrink-0 items-center justify-center rounded border border-borde bg-fondo sm:size-10',
         peligro ? 'text-peligro hover:bg-peligro-suave' : 'text-texto hover:bg-superficie-2',
         'disabled:cursor-not-allowed disabled:opacity-40',
         className,

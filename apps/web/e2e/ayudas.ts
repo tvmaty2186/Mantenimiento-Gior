@@ -164,3 +164,10 @@ export async function controlarAccesibilidad(page: Page) {
   const graves = resultado.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`);
   expect(graves).toEqual([]);
 }
+
+/** Abre un menú desplegable de la barra superior (estilo Odoo) y entra a una opción. */
+export async function irAlMenu(page: Page, grupo: string, opcion: string) {
+  const menu = page.getByRole('navigation', { name: 'Menú principal' });
+  await menu.getByRole('button', { name: grupo }).click();
+  await menu.getByRole('link', { name: opcion }).click();
+}

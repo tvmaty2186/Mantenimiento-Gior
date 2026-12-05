@@ -18,7 +18,7 @@ export function NuevaArea() {
     });
   };
   return (
-    <section aria-labelledby="nueva-area" className="rounded-xl border border-borde bg-superficie p-5">
+    <section aria-labelledby="nueva-area" className="hoja p-5">
       <h2 id="nueva-area" className="text-xl font-semibold">{textos.botones.nuevaArea}</h2>
       <form onSubmit={enviar} className="mt-4 flex flex-col gap-5" noValidate>
         {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}

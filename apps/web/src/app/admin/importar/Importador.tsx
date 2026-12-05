@@ -66,7 +66,7 @@ export function Importador({ tipos }: { tipos: TipoImportacion[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={revisar} className="flex flex-col gap-5 rounded-xl border border-borde bg-superficie p-5" noValidate>
+      <form onSubmit={revisar} className="flex flex-col gap-5 hoja p-5" noValidate>
         <div className="grid gap-5 md:grid-cols-2">
           <Campo etiqueta={textos.etiquetas.queImportar} ayuda={tipo === 'equipos' ? textos.ayudas.importarEquipos : undefined}>
             <Selector
@@ -142,7 +142,7 @@ export function Importador({ tipos }: { tipos: TipoImportacion[] }) {
               <Alerta tono="exito" titulo={`Las ${revision.total} filas están bien.`}>
                 Revisá las primeras y tocá Importar para guardarlas.
               </Alerta>
-              <ul className="flex flex-col divide-y divide-borde rounded-xl border border-borde">
+              <ul className="flex flex-col divide-y divide-borde rounded-md border border-borde">
                 {revision.muestra?.map((m) => (
                   <li key={m.numero} className="flex flex-wrap gap-x-3 px-4 py-2">
                     <span className="numeros text-texto-2">Fila {m.numero}</span>

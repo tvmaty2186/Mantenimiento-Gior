@@ -327,7 +327,7 @@ export function Constructor({
         <VistaPrevia definicion={def} />
       ) : (
         <>
-          <section aria-labelledby="datos-generales" className="flex flex-col gap-5 rounded-xl border border-borde bg-superficie p-5">
+          <section aria-labelledby="datos-generales" className="flex flex-col gap-5 hoja p-5">
             <h2 id="datos-generales" className="text-xl font-semibold">{textos.titulos.datosFormulario}</h2>
             <Campo etiqueta={textos.etiquetas.nombre} error={erroresDatos.nombre}>
               <Entrada value={datos.nombre} maxLength={120} onChange={(e) => setDatos({ ...datos, nombre: e.target.value })} />
@@ -354,7 +354,7 @@ export function Constructor({
                 key={s.id}
                 aria-label={s.titulo || `Sección ${si + 1}`}
                 className={cx(
-                  'flex flex-col gap-4 rounded-xl border bg-superficie p-5',
+                  'flex flex-col gap-4 rounded-md border bg-fondo p-5 shadow-sm',
                   problemasDe(s.id).length > 0 ? 'border-2 border-peligro' : 'border-borde',
                 )}
               >
@@ -534,7 +534,7 @@ function VistaPrevia({ definicion }: { definicion: DefinicionFormulario }) {
       <div
         data-prueba="vista-previa"
         className={cx(
-          'w-full rounded-xl border border-borde bg-fondo p-5',
+          'w-full rounded-md border border-borde bg-fondo p-5',
           tamano === 'celular' && 'mx-auto max-w-[390px] rounded-[2rem] border-[10px] border-texto-2 p-4',
         )}
       >
