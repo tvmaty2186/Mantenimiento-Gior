@@ -7,6 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { BotonExportar } from '@/componentes/BotonExportar';
 import { TablaOrdenes } from './TablaOrdenes';
 
 export const metadata: Metadata = { title: 'Órdenes de trabajo' };
@@ -27,11 +28,14 @@ export default async function PaginaOrdenes() {
         titulo={textos.titulos.ordenes}
         ayuda={textos.ayudas.ordenes}
         acciones={
-          puede(permisos, 'ordenes.crear', 'locales_asignados') ? (
-            <BotonEnlace href="/admin/ordenes/nueva" icono={<Plus className="size-5" />}>
-              {textos.botones.nuevaOrden}
-            </BotonEnlace>
-          ) : null
+          <>
+            {puede(permisos, 'ordenes.crear', 'locales_asignados') ? (
+              <BotonEnlace href="/admin/ordenes/nueva" icono={<Plus className="size-5" />}>
+                {textos.botones.nuevaOrden}
+              </BotonEnlace>
+            ) : null}
+            <BotonExportar que="ordenes" permisos={permisos} />
+          </>
         }
       />
       {ordenes.length === 0 ? (

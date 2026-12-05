@@ -7,6 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { BotonExportar } from '@/componentes/BotonExportar';
 import { GenerarAhora } from './GenerarAhora';
 import { TablaPlanes } from './TablaPlanes';
 
@@ -31,14 +32,17 @@ export default async function PaginaPlanes({ searchParams }: { searchParams: Pro
         titulo={textos.titulos.planes}
         ayuda={textos.ayudas.planes}
         acciones={
-          administra ? (
-            <>
-              <BotonEnlace href="/admin/planes/nuevo" icono={<Plus className="size-5" />}>
-                {textos.botones.nuevoPlan}
-              </BotonEnlace>
-              <GenerarAhora />
-            </>
-          ) : null
+          <>
+            {administra ? (
+              <>
+                <BotonEnlace href="/admin/planes/nuevo" icono={<Plus className="size-5" />}>
+                  {textos.botones.nuevoPlan}
+                </BotonEnlace>
+                <GenerarAhora />
+              </>
+            ) : null}
+            <BotonExportar que="planes" permisos={permisos} />
+          </>
         }
       />
       {n !== null && Number.isInteger(n) ? <Alerta tono={n > 0 ? 'exito' : 'info'}>{textoGeneradas(n)}</Alerta> : null}

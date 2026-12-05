@@ -10,6 +10,7 @@ export function BotonEnlace({
   tamano = 'normal',
   className,
   externo = false,
+  descarga = false,
   children,
 }: {
   href: string;
@@ -19,6 +20,8 @@ export function BotonEnlace({
   className?: string;
   /** Abre otra página (fuera del panel) en una pestaña nueva. */
   externo?: boolean;
+  /** Baja un archivo (ruta del servidor): enlace común, sin precarga de Next. */
+  descarga?: boolean;
   children: string;
 }) {
   const contenido = (
@@ -28,6 +31,13 @@ export function BotonEnlace({
     </>
   );
   const clases = cx(clasesBoton({ variante, tamano }), className);
+  if (descarga) {
+    return (
+      <a href={href} download className={clases}>
+        {contenido}
+      </a>
+    );
+  }
   return externo ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={clases}>
       {contenido}

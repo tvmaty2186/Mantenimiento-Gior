@@ -7,6 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { BotonExportar } from '@/componentes/BotonExportar';
 import { TablaTickets } from './TablaTickets';
 
 export const metadata: Metadata = { title: 'Tickets' };
@@ -24,11 +25,14 @@ export default async function PaginaTickets() {
         titulo={textos.titulos.tickets}
         ayuda={textos.ayudas.tickets}
         acciones={
-          puede(permisos, 'tickets.crear', 'locales_asignados') ? (
-            <BotonEnlace href="/admin/tickets/nuevo" icono={<Plus className="size-5" />}>
-              {textos.botones.nuevoTicket}
-            </BotonEnlace>
-          ) : null
+          <>
+            {puede(permisos, 'tickets.crear', 'locales_asignados') ? (
+              <BotonEnlace href="/admin/tickets/nuevo" icono={<Plus className="size-5" />}>
+                {textos.botones.nuevoTicket}
+              </BotonEnlace>
+            ) : null}
+            <BotonExportar que="tickets" permisos={permisos} />
+          </>
         }
       />
       {tickets.length === 0 ? (

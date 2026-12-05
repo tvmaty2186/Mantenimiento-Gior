@@ -7,6 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { BotonExportar } from '@/componentes/BotonExportar';
 import { TablaEquipos } from './TablaEquipos';
 
 export const metadata: Metadata = { title: 'Equipos' };
@@ -26,11 +27,14 @@ export default async function PaginaEquipos() {
       <Encabezado
         titulo={textos.titulos.equipos}
         acciones={
-          puede(permisos, 'equipos.crear') ? (
-            <BotonEnlace href="/admin/equipos/nuevo" icono={<Plus className="size-5" />}>
-              {textos.botones.nuevoEquipo}
-            </BotonEnlace>
-          ) : null
+          <>
+            {puede(permisos, 'equipos.crear') ? (
+              <BotonEnlace href="/admin/equipos/nuevo" icono={<Plus className="size-5" />}>
+                {textos.botones.nuevoEquipo}
+              </BotonEnlace>
+            ) : null}
+            <BotonExportar que="equipos" permisos={permisos} />
+          </>
         }
       />
       {equipos.length === 0 ? (

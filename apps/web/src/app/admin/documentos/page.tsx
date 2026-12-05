@@ -7,6 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { BotonExportar } from '@/componentes/BotonExportar';
 import { diaDe } from '@/lib/fechas';
 import { TablaDocumentos } from './TablaDocumentos';
 
@@ -33,11 +34,14 @@ export default async function PaginaDocumentos() {
         titulo={textos.titulos.documentos}
         ayuda={textos.ayudas.documentos}
         acciones={
-          puedeCargar ? (
-            <BotonEnlace href="/admin/documentos/nuevo" icono={<Plus className="size-5" />}>
-              {textos.botones.nuevoDocumento}
-            </BotonEnlace>
-          ) : null
+          <>
+            {puedeCargar ? (
+              <BotonEnlace href="/admin/documentos/nuevo" icono={<Plus className="size-5" />}>
+                {textos.botones.nuevoDocumento}
+              </BotonEnlace>
+            ) : null}
+            <BotonExportar que="documentos" permisos={permisos} />
+          </>
         }
       />
       {vencidos > 0 ? (

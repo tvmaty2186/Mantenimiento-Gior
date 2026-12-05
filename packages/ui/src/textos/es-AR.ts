@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    exportarExcel: 'Exportar a Excel',
     firmarConformidad: 'Firmar conformidad',
     borrarFirma: 'Borrar firma',
     nuevoDocumento: 'Nuevo documento',

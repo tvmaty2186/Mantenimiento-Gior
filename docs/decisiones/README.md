@@ -28,3 +28,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [021](021-tablero-de-indicadores.md) | Tablero de indicadores calculado al abrir | Aceptada |
 | [022](022-documentos-con-vencimiento.md) | Documentos con vencimiento (sin archivo por ahora) | Aceptada |
 | [023](023-conformidad-firmada.md) | Conformidad del encargado con firma dibujada | Aceptada |
+| [024](024-exportar-a-excel.md) | Exportar listados a Excel | Aceptada |

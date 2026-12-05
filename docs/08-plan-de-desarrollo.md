@@ -146,7 +146,8 @@ Conformidad del encargado con firma dibujada o escrita y calificación, desde el
 
 **Avance (2026-12-05):** hecho el tablero general (ADR 021): OT abiertas, vencidas, para validar,
 tickets abiertos, cumplimiento preventivo de 90 días, OT abiertas por local y lista de vencidas.
-Falta: tiempos de respuesta, repuestos, herramientas/EPP, visitas y exportación.
+Exportar a Excel OT, tickets, documentos, planes y equipos: hecho (ADR 024).
+Falta: tiempos de respuesta, repuestos, herramientas/EPP, visitas y PDF.
 
 ## Fase 8 – Agente de IA (a definir)
 
