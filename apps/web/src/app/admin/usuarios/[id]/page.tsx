@@ -1,0 +1,78 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, Send } from 'lucide-react';
+import { puede } from '@gior/shared';
+import { Alerta, Boton, textos } from '@gior/ui';
+import { repositorio } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { Encabezado } from '@/componentes/Encabezado';
+import { FormularioUsuario } from '../FormularioUsuario';
+import { reenviar } from '../acciones';
+
+export const metadata: Metadata = { title: 'Usuario' };
+
+export default async function PaginaUsuario({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ reenviado?: string; error?: string }>;
+}) {
+  const { empresa, permisos, sesion } = await contexto();
+  if (!empresa || !puede(permisos, 'usuarios.ver')) notFound();
+  const id = decodeURIComponent((await params).id);
+  const q = await searchParams;
+  const repo = await repositorio();
+  const [usuarios, rolesAsignables, locales] = await Promise.all([
+    repo.usuariosEmpresa(empresa.id),
+    repo.rolesAsignables(empresa.id),
+    repo.locales(empresa.id),
+  ]);
+  const u = usuarios.find((x) => x.membresiaId === id);
+  if (!u) notFound();
+  const esVos = u.usuarioId === sesion.usuarioId;
+  // El rol actual siempre aparece en la lista, aunque quien edita no lo pueda dar.
+  const roles = rolesAsignables.some((r) => r.id === u.rolId)
+    ? rolesAsignables
+    : [{ id: u.rolId, nombre: u.rolNombre, usaLocales: false }, ...rolesAsignables];
+  const nombre = `${u.nombre} ${u.apellido}`.trim() || u.email;
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <div>
+        <BotonEnlace href="/admin/usuarios" variante="terciario" icono={<ArrowLeft className="size-5" />}>
+          {textos.botones.volver}
+        </BotonEnlace>
+      </div>
+      <Encabezado
+        titulo={nombre}
+        ayuda={u.email}
+        acciones={
+          !u.ultimoIngreso && u.activo && puede(permisos, 'usuarios.invitar') ? (
+            <form action={reenviar}>
+              <input type="hidden" name="membresiaId" value={u.membresiaId} />
+              <input type="hidden" name="usuarioId" value={u.usuarioId} />
+              <Boton type="submit" variante="secundario" icono={<Send className="size-5" />}>
+                {textos.botones.reenviarMail}
+              </Boton>
+            </form>
+          ) : null
+        }
+      />
+      {q.reenviado ? <Alerta tono="exito">{textos.mensajes.invitacionReenviada}</Alerta> : null}
+      {q.error ? <Alerta tono="peligro">{q.error.slice(0, 200)}</Alerta> : null}
+      {esVos ? <Alerta tono="info">{textos.mensajes.esVos}</Alerta> : null}
+      <section className="hoja p-5">
+        <FormularioUsuario
+          modo="editar"
+          roles={roles}
+          locales={locales.filter((l) => l.activo || u.locales.includes(l.id)).map((l) => ({ id: l.id, nombre: l.nombre }))}
+          valores={{ membresiaId: u.membresiaId, version: u.version, rolId: u.rolId, locales: u.locales, activo: u.activo }}
+          esVos={esVos}
+          puedeEditar={puede(permisos, 'usuarios.editar')}
+          puedeDesactivar={puede(permisos, 'usuarios.desactivar')}
+        />
+      </section>
+    </div>
+  );
+}

@@ -86,6 +86,23 @@ function traducir(error: ErrorPostgres): { ok: false; codigo: CodigoError; mensa
   }
 }
 
+/** Error de la Edge Function "invitar": el cuerpo trae { error, codigo } en español. */
+async function errorDeFuncion(error: unknown): Promise<{ ok: false; codigo: CodigoError; mensaje: string }> {
+  const contexto = (error as { context?: Response }).context;
+  try {
+    const cuerpo = contexto ? await contexto.json() : null;
+    if (cuerpo?.error) {
+      const codigo: CodigoError = cuerpo.codigo === '42501' ? 'sin_permiso' : cuerpo.codigo === 'mail' ? 'error' : 'validacion';
+      const mensaje = cuerpo.codigo === '23505' ? 'Esa persona ya es parte de la empresa.' : String(cuerpo.error);
+      return { ok: false, codigo, mensaje };
+    }
+  } catch {
+    // sin cuerpo legible
+  }
+  console.error('Error en la función invitar', error);
+  return { ok: false, codigo: 'error', mensaje: 'No se pudo completar la invitación. Probá de nuevo en unos minutos.' };
+}
+
 const COLUMNAS_LOCAL =
   'id, nombre, codigo, direccion, telefono, horario, lat, lng, radio_m, activo, ubicacion_estado, ubicacion_origen, version';
 const COLUMNAS_EQUIPO =
@@ -1350,6 +1367,89 @@ export const repositorioSupabase: Repositorio = {
     if (ids) q = q.in('id', ids);
     const { error } = await q;
     if (error) throw error;
+  },
+
+  async usuariosEmpresa(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('usuarios_empresa', { p_empresa: empresaId });
+    if (error) {
+      if (error.code === '42501') return [];
+      throw error;
+    }
+    return (data ?? []).map((f: any) => ({
+      membresiaId: f.membresia_id, usuarioId: f.usuario_id, nombre: f.nombre, apellido: f.apellido, email: f.email ?? '',
+      rolId: f.rol_id, rolNombre: f.rol_nombre, locales: f.locales ?? [], activo: f.activo, ultimoIngreso: f.ultimo_ingreso,
+      version: f.version,
+    }));
+  },
+
+  async rolesAsignables(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('roles_asignables', { p_empresa: empresaId });
+    if (error) {
+      if (error.code === '42501') return [];
+      throw error;
+    }
+    return (data ?? []).map((f: any) => ({ id: f.id, nombre: f.nombre, usaLocales: f.usa_locales }));
+  },
+
+  async invitacionesPendientes(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('invitaciones')
+      .select('id, email, nombre, creado_en, version, roles (nombre)')
+      .eq('empresa_id', empresaId)
+      .eq('estado', 'pendiente')
+      .order('creado_en', { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((f: any) => ({
+      id: f.id, email: f.email, nombre: f.nombre, rolNombre: f.roles?.nombre ?? '', creadoEn: f.creado_en, version: f.version,
+    }));
+  },
+
+  async invitarUsuario(empresaId, d, urlBienvenida) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.functions.invoke('invitar', {
+      body: { empresa: empresaId, email: d.email, nombre: d.nombre, rol: d.rolId, locales: d.locales, redirigirA: urlBienvenida },
+    });
+    if (error) return errorDeFuncion(error);
+    return { ok: true, datos: { resultado: data?.resultado === 'agregado' ? 'agregado' : 'invitado' } };
+  },
+
+  async reenviarInvitacion(empresaId, usuarioId, urlBienvenida) {
+    const sb = await clienteServidor();
+    const { error } = await sb.functions.invoke('invitar', {
+      body: { accion: 'reenviar', empresa: empresaId, usuario: usuarioId, redirigirA: urlBienvenida },
+    });
+    if (error) return errorDeFuncion(error);
+    return { ok: true };
+  },
+
+  async cancelarInvitacion(_empresaId, id, version) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('cancelar_invitacion', { p_invitacion: id, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async guardarMembresia(_empresaId, membresiaId, d, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('guardar_membresia', {
+      p_membresia: membresiaId, p_rol: d.rolId, p_locales: d.locales, p_activo: d.activo, p_version: version,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { version: data as number } };
+  },
+
+  async definirContrasena(accessToken, refreshToken, contrasena) {
+    const sb = await clienteServidor();
+    const s = await sb.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+    if (s.error) return { ok: false, codigo: 'credenciales', mensaje: 'El enlace venció o ya se usó. Pedí que te inviten de nuevo.' };
+    const { error } = await sb.auth.updateUser({ password: contrasena });
+    if (error) {
+      return { ok: false, codigo: 'validacion', mensaje: error.code === 'weak_password' ? 'La contraseña es muy débil: usá al menos 8 caracteres.' : 'No pudimos guardar la contraseña. Probá de nuevo.' };
+    }
+    return { ok: true };
   },
 
   async preferenciasAvisos(empresaId) {

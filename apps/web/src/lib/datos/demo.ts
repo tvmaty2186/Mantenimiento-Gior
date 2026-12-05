@@ -86,6 +86,12 @@ export const CONTRASENA_DEMO = 'demo1234';
 interface UsuarioDemo extends Sesion {
   membresias: Record<string, string>; // empresaId -> rolId
   locales?: Record<string, string[]>; // empresaId -> locales asignados
+  /** Empresas donde está desactivado (ADR 031). */
+  inactivo?: Record<string, boolean>;
+  versiones?: Record<string, number>;
+  /** Invitado desde el panel: no entró todavía hasta que ingresa. */
+  invitado?: boolean;
+  ultimoIngreso?: string;
 }
 
 type LocalDemo = Omit<Local, 'cantidadEquipos'> & { empresaId: string };
@@ -828,7 +834,7 @@ async function usuarioActual(): Promise<UsuarioDemo | null> {
 
 async function permisosDe(empresaId: string): Promise<Partial<Record<CodigoPermiso, Alcance>>> {
   const u = await usuarioActual();
-  const rolId = u?.membresias[empresaId];
+  const rolId = u?.inactivo?.[empresaId] ? undefined : u?.membresias[empresaId];
   const rol = rolId ? estado().roles.get(rolId) : undefined;
   return rol?.activo ? rol.permisos : {};
 }
@@ -1072,7 +1078,7 @@ const opcionesCrearOrden = { sinDespacho: false };
 
 /** Personas con un permiso sobre el local (como privado.usuarios_con_permiso). */
 function alcanceDemo(u: UsuarioDemo, empresaId: string, permiso: CodigoPermiso) {
-  const rol = u.membresias[empresaId] ? estado().roles.get(u.membresias[empresaId]!) : undefined;
+  const rol = u.membresias[empresaId] && !u.inactivo?.[empresaId] ? estado().roles.get(u.membresias[empresaId]!) : undefined;
   return rol?.activo ? rol.permisos[permiso] : undefined;
 }
 function usuariosConPermiso(permiso: CodigoPermiso, empresaId: string, localId: string | null) {
@@ -1247,6 +1253,7 @@ export const repositorioDemo: Repositorio = {
       return { ok: false, codigo: 'credenciales', mensaje: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.' };
     }
     (await cookies()).set(COOKIE_SESION, u.usuarioId, { httpOnly: true, sameSite: 'lax', path: '/' });
+    u.ultimoIngreso = new Date().toISOString();
     return { ok: true };
   },
 
@@ -1262,7 +1269,7 @@ export const repositorioDemo: Repositorio = {
   async empresas() {
     const u = await usuarioActual();
     if (!u) return [];
-    return estado().empresas.filter((e) => e.id in u.membresias);
+    return estado().empresas.filter((e) => e.id in u.membresias && !u.inactivo?.[e.id]);
   },
 
   async misPermisos(empresaId) {
@@ -2273,6 +2280,102 @@ export const repositorioDemo: Repositorio = {
     for (const n of estado().notificaciones) {
       if (n.empresaId === empresaId && n.usuarioId === u?.usuarioId && (!ids || ids.includes(n.id))) n.leida = true;
     }
+  },
+
+  async usuariosEmpresa(empresaId) {
+    if (!(await puedeEn(empresaId, 'usuarios.ver'))) return [];
+    return estado().usuarios
+      .filter((u) => u.membresias[empresaId])
+      .map((u) => ({
+        membresiaId: `m-${u.usuarioId}`, usuarioId: u.usuarioId, nombre: u.nombre, apellido: '', email: u.email,
+        rolId: u.membresias[empresaId]!, rolNombre: estado().roles.get(u.membresias[empresaId]!)?.nombre ?? '',
+        locales: [...(u.locales?.[empresaId] ?? [])], activo: !u.inactivo?.[empresaId],
+        ultimoIngreso: u.ultimoIngreso ?? (u.invitado ? null : '2026-12-01T12:00:00.000Z'), version: u.versiones?.[empresaId] ?? 1,
+      }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async rolesAsignables(empresaId) {
+    if (!(await puedeEn(empresaId, 'usuarios.invitar')) && !(await puedeEn(empresaId, 'usuarios.editar'))) return [];
+    const mios = await permisosDe(empresaId);
+    return [...estado().roles.values()]
+      .filter((r) => r.empresaId === empresaId && r.activo)
+      .filter((r) => Object.entries(r.permisos).every(([p, a]) => {
+        const m = mios[p as CodigoPermiso];
+        return m !== undefined && RANGO[m] >= RANGO[a as Alcance];
+      }))
+      .map((r) => ({ id: r.id, nombre: r.nombre, usaLocales: Object.values(r.permisos).includes('locales_asignados') }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async invitacionesPendientes() {
+    // En la demo la persona se crea al invitar: no quedan invitaciones pendientes.
+    return [];
+  },
+
+  async invitarUsuario(empresaId, d) {
+    if (!(await puedeEn(empresaId, 'usuarios.invitar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para invitar usuarios.' };
+    const email = d.email.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, codigo: 'validacion', mensaje: 'Escribí un email válido.' };
+    if (!(await this.rolesAsignables(empresaId)).some((r) => r.id === d.rolId)) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés dar este rol: tiene permisos que no tenés.' };
+    }
+    if (d.locales.some((l) => estado().locales.get(l)?.empresaId !== empresaId)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Uno de los locales no es de la empresa.' };
+    }
+    const existente = estado().usuarios.find((u) => u.email === email);
+    if (existente?.membresias[empresaId]) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona ya es parte de la empresa.' };
+    const u: UsuarioDemo = existente ?? { usuarioId: `usr-${crypto.randomUUID()}`, email, nombre: d.nombre.trim() || email.split('@')[0]!, membresias: {}, invitado: true };
+    if (!existente) estado().usuarios.push(u);
+    u.membresias[empresaId] = d.rolId;
+    u.locales = { ...(u.locales ?? {}), [empresaId]: [...new Set(d.locales)] };
+    return { ok: true, datos: { resultado: existente ? 'agregado' : 'invitado' } };
+  },
+
+  async reenviarInvitacion(empresaId, usuarioId) {
+    if (!(await puedeEn(empresaId, 'usuarios.invitar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para invitar usuarios.' };
+    const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
+    if (!u || u.ultimoIngreso || !u.invitado) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona ya entró al sistema.' };
+    return { ok: true };
+  },
+
+  async cancelarInvitacion() {
+    return SIN_PERMISO;
+  },
+
+  async guardarMembresia(empresaId, membresiaId, d, version) {
+    const yo = await usuarioActual();
+    const u = estado().usuarios.find((x) => `m-${x.usuarioId}` === membresiaId && !!x.membresias[empresaId]);
+    if (!u || !(await puedeEn(empresaId, 'usuarios.ver'))) return SIN_PERMISO;
+    if ((u.versiones?.[empresaId] ?? 1) !== version) return CONFLICTO;
+    const cambiaRol = d.rolId !== u.membresias[empresaId];
+    const cambiaActivo = d.activo === !!u.inactivo?.[empresaId];
+    const cambiaLocales = [...(u.locales?.[empresaId] ?? [])].sort().join() !== [...new Set(d.locales)].sort().join();
+    if (u.usuarioId === yo?.usuarioId && (cambiaRol || !d.activo)) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés cambiar tu propio rol ni desactivarte.' };
+    }
+    if ((cambiaRol || cambiaLocales) && !(await puedeEn(empresaId, 'usuarios.editar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar el rol de este usuario.' };
+    }
+    if (cambiaActivo && !(await puedeEn(empresaId, 'usuarios.desactivar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para activar o desactivar usuarios.' };
+    }
+    if (cambiaRol && !(await this.rolesAsignables(empresaId)).some((r) => r.id === d.rolId)) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés dar este rol: tiene permisos que no tenés.' };
+    }
+    if (d.locales.some((l) => estado().locales.get(l)?.empresaId !== empresaId)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Uno de los locales no es de la empresa.' };
+    }
+    u.membresias[empresaId] = d.rolId;
+    u.locales = { ...(u.locales ?? {}), [empresaId]: [...new Set(d.locales)] };
+    u.inactivo = { ...(u.inactivo ?? {}), [empresaId]: !d.activo };
+    const nueva = version + 1;
+    u.versiones = { ...(u.versiones ?? {}), [empresaId]: nueva };
+    return { ok: true, datos: { version: nueva } };
+  },
+
+  async definirContrasena() {
+    return { ok: false, codigo: 'error', mensaje: 'En la demo no hace falta: la contraseña es demo1234.' };
   },
 
   async preferenciasAvisos(empresaId) {

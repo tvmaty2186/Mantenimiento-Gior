@@ -16,6 +16,9 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    invitar: 'Invitar',
+    reenviarMail: 'Reenviar mail',
+    guardarYEntrar: 'Guardar y entrar',
     buscarCerca: 'Buscar técnico cerca',
     ocultarCerca: 'Ocultar cercanos',
     verTodos: 'Ver todos',
@@ -153,6 +156,12 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    rol: 'Rol',
+    ultimoIngreso: 'Último ingreso',
+    localesACargo: 'Locales a cargo',
+    puedeEntrar: 'Puede entrar',
+    nuevaContrasena: 'Nueva contraseña',
+    repetirContrasena: 'Repetir contraseña',
     atencion: 'Atención',
     modoDespacho: 'Cómo se asignan',
     ticketsAOt: 'Pasar tickets solos a OT',
@@ -358,6 +367,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    usuarios: 'Usuarios',
     despacho: 'Despacho',
     seguimiento: 'Seguimiento GPS',
     sitios: 'Sitios',
@@ -384,6 +394,7 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    sinEntrar: 'Todavía no entró',
     programada: 'Programada',
     inmediata: 'Inmediata',
     manual: 'Manual',
@@ -461,6 +472,10 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    usuarios: 'Usuarios',
+    invitarPersona: 'Invitar a una persona',
+    invitacionesPendientes: 'Invitaciones sin enviar',
+    bienvenida: 'Te damos la bienvenida',
     misAvisos: 'Mis avisos',
     avisoMisTareas: 'Mis tareas',
     avisoEntregas: 'Herramientas y entregas',
@@ -558,6 +573,15 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    usuarioInvitado: 'Listo. Le mandamos el mail de invitación.',
+    usuarioAgregado: 'Ya tenía cuenta: la sumamos a la empresa.',
+    usuarioGuardado: 'Listo. Se guardaron los cambios.',
+    invitacionReenviada: 'Le volvimos a mandar el mail.',
+    invitacionCancelada: 'Se canceló la invitación.',
+    sinUsuarios: 'Todavía no hay usuarios.',
+    enlaceInvalido: 'El enlace venció o ya se usó. Pedí que te inviten de nuevo.',
+    contrasenasDistintas: 'Las contraseñas no coinciden.',
+    esVos: 'Sos vos: no podés cambiar tu rol ni desactivarte.',
     avisosGuardados: 'Guardamos tus avisos.',
     sinAvisosParaElegir: 'Con tu rol no hay avisos para elegir.',
     configDespachoGuardada: 'Guardamos cómo se asignan las tareas.',
@@ -697,6 +721,10 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    usuarios: 'Invitá a cada persona por mail. Entra con su propia contraseña.',
+    localesACargo: 'Para encargados: marcá los locales que tiene a cargo.',
+    bienvenida: 'Elegí tu contraseña para entrar. Mínimo 8 caracteres.',
+    rolInvitacion: 'Solo aparecen los roles que podés dar.',
     misAvisos: 'Marcá los avisos que querés recibir. Los urgentes conviene dejarlos.',
     avisoMiLocal: 'Si ves toda la empresa, estos vienen apagados: prendé los que te interesen.',
     despacho: 'Automático: el sistema elige al técnico por especialidad, zona, turno y cercanía. Manual: lo elige quien gestiona.',

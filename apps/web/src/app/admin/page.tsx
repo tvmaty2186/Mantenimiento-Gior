@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Store,
   Ticket,
+  Users,
   Wrench,
 } from 'lucide-react';
 import { textos } from '@gior/ui';
@@ -37,6 +38,7 @@ const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
   seguimiento: { Icono: Navigation, fondo: '#1e5f74' },
   sitios: { Icono: MapPinned, fondo: '#6d4c2f' },
   despacho: { Icono: Workflow, fondo: '#3f5d8a' },
+  usuarios: { Icono: Users, fondo: '#5b4a8a' },
   entregas: { Icono: HandHelping, fondo: '#8b3a3a' },
   tickets: { Icono: Ticket, fondo: '#b4234a' },
   ordenes: { Icono: ClipboardCheck, fondo: '#017e84' },

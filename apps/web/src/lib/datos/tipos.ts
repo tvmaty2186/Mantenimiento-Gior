@@ -600,6 +600,43 @@ export interface Turno extends DatosTurno {
 
 export type CodigoError = 'credenciales' | 'sin_permiso' | 'conflicto' | 'ultimo_admin' | 'validacion' | 'error';
 
+/** Persona de la empresa (ADR 031). `ultimoIngreso` null: todavía no entró (invitación sin aceptar). */
+export interface UsuarioEmpresa {
+  membresiaId: string;
+  usuarioId: string;
+  nombre: string;
+  apellido: string;
+  email: string;
+  rolId: string;
+  rolNombre: string;
+  locales: string[];
+  activo: boolean;
+  ultimoIngreso: string | null;
+  version: number;
+}
+
+export interface RolAsignable {
+  id: string;
+  nombre: string;
+  usaLocales: boolean;
+}
+
+export interface InvitacionPendiente {
+  id: string;
+  email: string;
+  nombre: string;
+  rolNombre: string;
+  creadoEn: string;
+  version: number;
+}
+
+export interface DatosInvitacion {
+  email: string;
+  nombre: string;
+  rolId: string;
+  locales: string[];
+}
+
 export type Resultado<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { datos: T }))
   | { ok: false; codigo: CodigoError; mensaje: string };
@@ -714,6 +751,18 @@ export interface Repositorio {
   /** Marca como leídas las indicadas (o todas si `ids` es null). */
   leerNotificaciones(empresaId: string, ids: string[] | null): Promise<void>;
   /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */
+  usuariosEmpresa(empresaId: string): Promise<UsuarioEmpresa[]>;
+  rolesAsignables(empresaId: string): Promise<RolAsignable[]>;
+  invitacionesPendientes(empresaId: string): Promise<InvitacionPendiente[]>;
+  /** Invita por mail (o suma a la empresa si ya tiene cuenta). `urlBienvenida`: adonde lleva el mail. */
+  invitarUsuario(empresaId: string, datos: DatosInvitacion, urlBienvenida: string): Promise<Resultado<{ resultado: 'agregado' | 'invitado' }>>;
+  reenviarInvitacion(empresaId: string, usuarioId: string, urlBienvenida: string): Promise<Resultado>;
+  cancelarInvitacion(empresaId: string, id: string, version: number): Promise<Resultado>;
+  guardarMembresia(
+    empresaId: string, membresiaId: string, datos: { rolId: string; locales: string[]; activo: boolean }, version: number,
+  ): Promise<Resultado<{ version: number }>>;
+  /** Primera contraseña de quien llega por el mail de invitación (solo Supabase). */
+  definirContrasena(accessToken: string, refreshToken: string, contrasena: string): Promise<Resultado>;
   preferenciasAvisos(empresaId: string): Promise<Record<string, boolean>>;
   guardarPreferenciasAvisos(empresaId: string, valores: Record<string, boolean>): Promise<Resultado>;
   orden(empresaId: string, id: string): Promise<Orden | null>;
