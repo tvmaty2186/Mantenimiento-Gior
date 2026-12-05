@@ -1,4 +1,4 @@
-import type { Alcance, CodigoPermiso } from '@gior/shared';
+import type { Alcance, CodigoPermiso, DefinicionFormulario } from '@gior/shared';
 
 export interface Sesion {
   usuarioId: string;
@@ -93,6 +93,36 @@ export interface Traslado {
   por: string | null;
 }
 
+export type EstadoFormulario = 'borrador' | 'publicado' | 'archivado';
+
+/** Datos generales de un formulario (la definición va aparte). */
+export interface DatosFormulario {
+  nombre: string;
+  descripcion: string | null;
+  areaId: string | null;
+}
+
+export interface FormularioResumen extends DatosFormulario {
+  id: string;
+  areaNombre: string | null;
+  estado: EstadoFormulario;
+  versionPublicada: number | null;
+  cambiosSinPublicar: boolean;
+  cantidadCampos: number;
+  actualizadoEn: string; // ISO
+  version: number;
+}
+
+export interface Formulario extends FormularioResumen {
+  borrador: DefinicionFormulario;
+}
+
+export interface VersionFormulario {
+  numero: number;
+  publicadaEn: string; // ISO
+  cantidadCampos: number;
+}
+
 export type CodigoError = 'credenciales' | 'sin_permiso' | 'conflicto' | 'ultimo_admin' | 'validacion' | 'error';
 
 export type Resultado<T = undefined> =
@@ -128,6 +158,22 @@ export interface Repositorio {
   importarEquipos(empresaId: string, filas: DatosEquipo[]): Promise<Resultado<{ cantidad: number }>>;
   /** Busca un equipo por el código de su etiqueta QR (solo si el usuario puede verlo). */
   equipoPorQr(codigoQr: string): Promise<{ id: string; empresaId: string } | null>;
+  formularios(empresaId: string): Promise<FormularioResumen[]>;
+  formulario(empresaId: string, id: string): Promise<Formulario | null>;
+  /** Crea un formulario en borrador (definición ya validada por el servidor). */
+  crearFormulario(empresaId: string, datos: DatosFormulario, definicion: DefinicionFormulario): Promise<Resultado<{ id: string }>>;
+  /** Guarda datos generales y borrador. No cambia la versión publicada. */
+  guardarFormulario(
+    empresaId: string,
+    id: string,
+    datos: DatosFormulario,
+    definicion: DefinicionFormulario,
+    version: number,
+  ): Promise<Resultado<{ version: number }>>;
+  /** Congela el borrador como versión nueva. Devuelve el número de versión publicada. */
+  publicarFormulario(empresaId: string, id: string, version: number): Promise<Resultado<{ numero: number }>>;
+  archivarFormulario(empresaId: string, id: string, version: number, archivar: boolean): Promise<Resultado>;
+  versionesFormulario(empresaId: string, id: string): Promise<VersionFormulario[]>;
   preferencia(clave: string, empresaId: string | null): Promise<unknown>;
   guardarPreferencia(clave: string, valor: unknown, empresaId: string | null): Promise<void>;
 }

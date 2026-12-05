@@ -1,12 +1,21 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import { CODIGOS_PERMISO, PERMISOS, type Alcance, type CodigoPermiso } from '@gior/shared';
+import {
+  CODIGOS_PERMISO,
+  PERMISOS,
+  todosLosCampos,
+  type Alcance,
+  type CodigoPermiso,
+  type DefinicionFormulario,
+} from '@gior/shared';
 import type {
   Area,
   DatosEquipo,
   DatosLocal,
   EmpresaResumen,
   Equipo,
+  Formulario,
+  FormularioResumen,
   Local,
   PermisoAsignado,
   Repositorio,
@@ -14,6 +23,7 @@ import type {
   RolConPermisos,
   Sesion,
   Traslado,
+  VersionFormulario,
 } from './tipos';
 
 /**
@@ -33,6 +43,10 @@ interface UsuarioDemo extends Sesion {
 
 type LocalDemo = Omit<Local, 'cantidadEquipos'> & { empresaId: string };
 type EquipoDemo = Omit<Equipo, 'localNombre' | 'areaNombre'> & { empresaId: string };
+type FormularioDemo = Omit<Formulario, 'areaNombre' | 'cantidadCampos'> & {
+  empresaId: string;
+  versiones: Array<{ numero: number; publicadaEn: string; definicion: DefinicionFormulario }>;
+};
 
 interface EstadoDemo {
   empresas: EmpresaResumen[];
@@ -44,6 +58,7 @@ interface EstadoDemo {
   equipos: Map<string, EquipoDemo>;
   traslados: Array<Traslado & { equipoId: string }>;
   contadores: Map<string, number>;
+  formularios: Map<string, FormularioDemo>;
 }
 
 const todos = (alcance: Alcance) =>
@@ -125,6 +140,7 @@ function crearEstado(): EstadoDemo {
     roles,
     preferencias: new Map(),
     ...estructura,
+    formularios: crearFormularios(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -211,6 +227,90 @@ function crearEstructura() {
   return { locales, areas, equipos, traslados: [] as Array<Traslado & { equipoId: string }>, contadores };
 }
 
+/** Formularios de ejemplo: uno publicado con condiciones, uno en borrador y uno archivado. */
+function crearFormularios() {
+  const formularios = new Map<string, FormularioDemo>();
+  const camara: DefinicionFormulario = {
+    version_esquema: 1,
+    secciones: [
+      {
+        id: 's_general',
+        titulo: 'Estado general',
+        campos: [
+          { id: 'c_funciona', tipo: 'si_no', etiqueta: '¿El equipo funciona?', obligatorio: true, config: {} },
+          {
+            id: 'c_falla', tipo: 'texto_largo', etiqueta: 'Describí la falla', obligatorio: true, config: { max_largo: 2000 },
+            condicion: { campo: 'c_funciona', operador: 'igual', valor: false, accion: 'mostrar' },
+          },
+          {
+            id: 'c_temp', tipo: 'medicion', etiqueta: 'Temperatura interior', obligatorio: true,
+            ayuda: 'Medila con el termómetro de la puerta.', config: { unidad: '°C', min_ok: -2, max_ok: 4, decimales: 1 },
+          },
+        ],
+      },
+      {
+        id: 's_control',
+        titulo: 'Controles',
+        campos: [
+          {
+            id: 'c_check', tipo: 'checklist', etiqueta: 'Revisión', obligatorio: true,
+            config: {
+              permitir_na: true,
+              items: [
+                { id: 'o_burletes', texto: 'Burletes de la puerta' },
+                { id: 'o_condensador', texto: 'Condensador limpio' },
+                { id: 'o_ventilador', texto: 'Ventiladores funcionando' },
+              ],
+            },
+          },
+          {
+            id: 'c_foto', tipo: 'imagen', etiqueta: 'Foto del problema', obligatorio: false,
+            config: { max: 5, origen: ['camara', 'galeria'] },
+            condicion: { campo: 'c_check', operador: 'fuera_de_rango', accion: 'obligar' },
+          },
+          { id: 'c_obs', tipo: 'texto_corto', etiqueta: 'Observaciones', obligatorio: false, config: { max_largo: 200 } },
+        ],
+      },
+    ],
+  };
+  const visita: DefinicionFormulario = {
+    version_esquema: 1,
+    secciones: [
+      {
+        id: 's_visita',
+        titulo: 'Visita',
+        campos: [
+          {
+            id: 'c_tipo', tipo: 'opcion_unica', etiqueta: 'Tipo de trabajo', obligatorio: true,
+            config: { opciones: [{ id: 'o_rep', texto: 'Reparación' }, { id: 'o_aj', texto: 'Ajuste' }, { id: 'o_cambio', texto: 'Cambio de pieza' }] },
+          },
+          { id: 'c_horas', tipo: 'numero', etiqueta: 'Horas trabajadas', obligatorio: false, config: { min: 0, max: 24, decimales: 1 } },
+          { id: 'c_firma', tipo: 'firma', etiqueta: 'Firma del encargado', obligatorio: true, config: {} },
+        ],
+      },
+    ],
+  };
+  const vacio: DefinicionFormulario = { version_esquema: 1, secciones: [{ id: 's_1', titulo: 'Sección 1', campos: [] }] };
+  const base = (id: string, empresaId: string, nombre: string, extra: Partial<FormularioDemo>): FormularioDemo => ({
+    id, empresaId, nombre, descripcion: null, areaId: null, estado: 'borrador', versionPublicada: null,
+    cambiosSinPublicar: true, actualizadoEn: '2026-11-20T12:00:00.000Z', version: 1, borrador: vacio, versiones: [], ...extra,
+  });
+  formularios.set('frm-camara', base('frm-camara', 'emp-demo-1', 'Control de cámara frigorífica', {
+    descripcion: 'Control mensual de temperatura y estado.', areaId: 'area-0', estado: 'publicado', versionPublicada: 1,
+    cambiosSinPublicar: false, borrador: camara, version: 2,
+    versiones: [{ numero: 1, publicadaEn: '2026-11-20T12:00:00.000Z', definicion: structuredClone(camara) }],
+  }));
+  formularios.set('frm-visita', base('frm-visita', 'emp-demo-1', 'Visita correctiva', {
+    descripcion: 'Registro de una reparación.', borrador: visita,
+  }));
+  formularios.set('frm-viejo', base('frm-viejo', 'emp-demo-1', 'Checklist de apertura (anterior)', {
+    estado: 'archivado', versionPublicada: 1, cambiosSinPublicar: false, borrador: visita,
+    versiones: [{ numero: 1, publicadaEn: '2026-06-01T12:00:00.000Z', definicion: structuredClone(visita) }],
+  }));
+  formularios.set('frm-cafe', base('frm-cafe', 'emp-demo-2', 'Limpieza de cafetera', { borrador: vacio }));
+  return formularios;
+}
+
 // Un solo estado por proceso (sobrevive a recargas en desarrollo).
 const global = globalThis as unknown as { __giorDemo?: EstadoDemo };
 const estado = () => (global.__giorDemo ??= crearEstado());
@@ -262,6 +362,15 @@ function aEquipo(e: EquipoDemo): Equipo {
     ...resto,
     localNombre: estado().locales.get(e.localId)?.nombre ?? '',
     areaNombre: e.areaId ? estado().areas.get(e.areaId)?.nombre ?? null : null,
+  };
+}
+
+function aFormulario(f: FormularioDemo): Formulario {
+  const { empresaId: _e, versiones: _v, ...resto } = f;
+  return {
+    ...structuredClone(resto),
+    areaNombre: f.areaId ? estado().areas.get(f.areaId)?.nombre ?? null : null,
+    cantidadCampos: todosLosCampos(f.borrador).length,
   };
 }
 
@@ -558,6 +667,90 @@ export const repositorioDemo: Repositorio = {
     const e = [...estado().equipos.values()].find((x) => x.codigoQr === codigoQr);
     if (!e || !(await puedeEn(e.empresaId, 'equipos.ver', e.localId))) return null;
     return { id: e.id, empresaId: e.empresaId };
+  },
+
+  async formularios(empresaId): Promise<FormularioResumen[]> {
+    if (!(await puedeEn(empresaId, 'formularios.ver'))) return [];
+    return [...estado().formularios.values()]
+      .filter((f) => f.empresaId === empresaId)
+      .map((f) => {
+        const { borrador: _b, ...resumen } = aFormulario(f);
+        return resumen;
+      })
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async formulario(empresaId, id) {
+    const f = estado().formularios.get(id);
+    if (!f || f.empresaId !== empresaId || !(await puedeEn(empresaId, 'formularios.ver'))) return null;
+    return aFormulario(f);
+  },
+
+  async crearFormulario(empresaId, datos, definicion) {
+    if (!(await puedeEn(empresaId, 'formularios.editar'))) return SIN_PERMISO;
+    if (datos.areaId && estado().areas.get(datos.areaId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El área no pertenece a la empresa del formulario.' };
+    }
+    const id = `frm-${crypto.randomUUID()}`;
+    estado().formularios.set(id, {
+      ...datos, id, empresaId, estado: 'borrador', versionPublicada: null, cambiosSinPublicar: true,
+      actualizadoEn: new Date().toISOString(), version: 1, borrador: structuredClone(definicion), versiones: [],
+    });
+    return { ok: true, datos: { id } };
+  },
+
+  async guardarFormulario(empresaId, id, datos, definicion, version) {
+    const f = estado().formularios.get(id);
+    if (!f || f.empresaId !== empresaId || !(await puedeEn(empresaId, 'formularios.editar'))) return SIN_PERMISO;
+    if (f.version !== version) return CONFLICTO;
+    if (datos.areaId && estado().areas.get(datos.areaId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El área no pertenece a la empresa del formulario.' };
+    }
+    const cambio = JSON.stringify(f.borrador) !== JSON.stringify(definicion);
+    Object.assign(f, datos, {
+      borrador: structuredClone(definicion),
+      cambiosSinPublicar: f.cambiosSinPublicar || cambio,
+      actualizadoEn: new Date().toISOString(),
+      version: f.version + 1,
+    });
+    return { ok: true, datos: { version: f.version } };
+  },
+
+  async publicarFormulario(empresaId, id, version) {
+    const f = estado().formularios.get(id);
+    if (!f || f.empresaId !== empresaId || !(await puedeEn(empresaId, 'formularios.publicar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para publicar este formulario.' };
+    }
+    if (f.version !== version) return CONFLICTO;
+    if (todosLosCampos(f.borrador).length === 0) {
+      return { ok: false, codigo: 'validacion', mensaje: 'No se puede publicar un formulario sin preguntas.' };
+    }
+    if (f.versionPublicada !== null && !f.cambiosSinPublicar && f.estado === 'publicado') {
+      return { ok: false, codigo: 'validacion', mensaje: 'No hay cambios para publicar.' };
+    }
+    const numero = (f.versionPublicada ?? 0) + 1;
+    f.versiones.push({ numero, publicadaEn: new Date().toISOString(), definicion: structuredClone(f.borrador) });
+    Object.assign(f, { estado: 'publicado', versionPublicada: numero, cambiosSinPublicar: false, version: f.version + 1 });
+    return { ok: true, datos: { numero } };
+  },
+
+  async archivarFormulario(empresaId, id, version, archivar) {
+    const f = estado().formularios.get(id);
+    if (!f || f.empresaId !== empresaId || !(await puedeEn(empresaId, 'formularios.publicar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para archivar este formulario.' };
+    }
+    if (f.version !== version) return CONFLICTO;
+    f.estado = archivar ? 'archivado' : f.versionPublicada === null ? 'borrador' : 'publicado';
+    f.version += 1;
+    return { ok: true };
+  },
+
+  async versionesFormulario(empresaId, id): Promise<VersionFormulario[]> {
+    const f = estado().formularios.get(id);
+    if (!f || f.empresaId !== empresaId || !(await puedeEn(empresaId, 'formularios.ver'))) return [];
+    return f.versiones
+      .map((v) => ({ numero: v.numero, publicadaEn: v.publicadaEn, cantidadCampos: todosLosCampos(v.definicion).length }))
+      .reverse();
   },
 
   async preferencia(clave, empresaId) {

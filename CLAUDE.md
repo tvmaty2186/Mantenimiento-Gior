@@ -6,6 +6,8 @@ Sistema de gestión de mantenimiento para locales gastronómicos: panel web, app
 ## Estructura
 
 - `packages/shared` – catálogo de permisos (`src/permisos.ts`), validaciones y lógica compartida.
+  Formularios dinámicos: `src/formularios.ts` es la ÚNICA fuente de reglas (tipos de campo, condiciones,
+  validación de definiciones y respuestas) para panel, app y servidor (ADR 013).
 - `supabase/migrations` – migraciones SQL (única forma de cambiar la base).
 - `supabase/tests/database` – pruebas pgTAP (seguridad, RLS, reglas).
 - `supabase/tests/stub` – entorno mínimo de Supabase SOLO para pruebas locales/CI.

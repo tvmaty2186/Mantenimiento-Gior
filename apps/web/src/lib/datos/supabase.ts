@@ -1,5 +1,5 @@
 import 'server-only';
-import { esCodigoPermiso, type Alcance, type CodigoPermiso } from '@gior/shared';
+import { esCodigoPermiso, todosLosCampos, type Alcance, type CodigoPermiso, type DefinicionFormulario } from '@gior/shared';
 import { clienteServidor } from '../supabase/servidor';
 import type {
   Area,
@@ -8,6 +8,8 @@ import type {
   DatosLocal,
   Equipo,
   EstadoEquipo,
+  EstadoFormulario,
+  Formulario,
   EstadoUbicacion,
   Local,
   Repositorio,
@@ -95,7 +97,25 @@ const aEquipo = (f: any): Equipo => ({
   localNombre: f.locales?.nombre ?? '',
   areaNombre: f.areas_gestion?.nombre ?? null,
 });
+const aFormulario = (f: any): Formulario => ({
+  id: f.id,
+  nombre: f.nombre,
+  descripcion: f.descripcion,
+  areaId: f.area_gestion_id,
+  areaNombre: f.areas_gestion?.nombre ?? null,
+  estado: f.estado as EstadoFormulario,
+  versionPublicada: f.version_publicada,
+  cambiosSinPublicar: f.cambios_sin_publicar,
+  cantidadCampos: todosLosCampos(f.borrador as DefinicionFormulario).length,
+  actualizadoEn: f.actualizado_en,
+  version: f.version,
+  borrador: f.borrador as DefinicionFormulario,
+});
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+const COLUMNAS_FORMULARIO =
+  'id, nombre, descripcion, area_gestion_id, estado, version_publicada, cambios_sin_publicar, borrador, actualizado_en, version, ' +
+  'areas_gestion (nombre)';
 
 const filaLocal = (d: DatosLocal) => ({
   nombre: d.nombre,
@@ -373,6 +393,83 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data } = await sb.from('equipos').select('id, empresa_id').eq('codigo_qr', codigoQr).maybeSingle();
     return data ? { id: data.id as string, empresaId: data.empresa_id as string } : null;
+  },
+
+  async formularios(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('formularios').select(COLUMNAS_FORMULARIO).eq('empresa_id', empresaId).order('nombre');
+    if (error) throw error;
+    return (data ?? []).map((f) => {
+      const { borrador: _b, ...resumen } = aFormulario(f);
+      return resumen;
+    });
+  },
+
+  async formulario(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data } = await sb.from('formularios').select(COLUMNAS_FORMULARIO).eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    return data ? aFormulario(data) : null;
+  },
+
+  async crearFormulario(empresaId, datos, definicion) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('formularios')
+      .insert({
+        empresa_id: empresaId,
+        nombre: datos.nombre,
+        descripcion: datos.descripcion,
+        area_gestion_id: datos.areaId,
+        borrador: definicion,
+      })
+      .select('id')
+      .single();
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data.id as string } };
+  },
+
+  async guardarFormulario(empresaId, id, datos, definicion, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('formularios')
+      .update({ nombre: datos.nombre, descripcion: datos.descripcion, area_gestion_id: datos.areaId, borrador: definicion, version })
+      .eq('id', id)
+      .eq('empresa_id', empresaId)
+      .select('version')
+      .maybeSingle();
+    if (error) return traducir(error);
+    if (!data) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para modificar este formulario.' };
+    return { ok: true, datos: { version: data.version as number } };
+  },
+
+  async publicarFormulario(_empresaId, id, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('publicar_formulario', { p_formulario: id, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: { numero: data as number } };
+  },
+
+  async archivarFormulario(_empresaId, id, version, archivar) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('archivar_formulario', { p_formulario: id, p_version: version, p_archivar: archivar });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async versionesFormulario(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('formulario_versiones')
+      .select('numero, publicada_en, definicion')
+      .eq('empresa_id', empresaId)
+      .eq('formulario_id', id)
+      .order('numero', { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((v) => ({
+      numero: v.numero as number,
+      publicadaEn: v.publicada_en as string,
+      cantidadCampos: todosLosCampos(v.definicion as DefinicionFormulario).length,
+    }));
   },
 
   async preferencia(clave, empresaId) {

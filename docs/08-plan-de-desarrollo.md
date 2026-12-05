@@ -47,6 +47,11 @@ lógica en `packages/shared/src/importacion.ts`).
 
 ## Fase 2 – Formularios y órdenes de trabajo (3–4 semanas)
 
+**Avance (2026-12-05):** hecho el constructor de formularios (ADR 013): secciones, los 18 tipos de campo con su
+configuración, condiciones, duplicar/reordenar/eliminar, vista previa computadora/celular con "Probar envío",
+borrador, publicar con versiones congeladas y archivar; con RLS + pgTAP y pruebas e2e.
+Falta: respuestas guardadas (`respuestas_formulario`), OTs correctivas, agenda, PDF, arrastrar y soltar.
+
 **Entregables**
 - Constructor de formularios: secciones, todos los tipos de campo, configuración por campo, condicionales,
   vista previa web/celular, versionado y estados.

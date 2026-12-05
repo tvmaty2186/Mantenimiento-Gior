@@ -17,3 +17,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [010](010-sistema-de-diseno.md) | Sistema de diseño propio con verificación automática de textos y espacios | Aceptada |
 | [011](011-modo-demo-y-repositorio.md) | Modo demo en memoria y acceso a datos por repositorio | Aceptada |
 | [012](012-ubicacion-locales-y-qr-equipos.md) | Ubicación de locales calculada por el servidor y QR aleatorio | Aceptada |
+| [013](013-constructor-de-formularios.md) | Constructor de formularios: borrador, versiones y reglas compartidas | Aceptada |

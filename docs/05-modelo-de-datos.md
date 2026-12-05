@@ -56,13 +56,17 @@ empresas ─┬─< locales ─┬─< equipos ─┬─< ordenes_trabajo >─�
 
 | Tabla | Campos principales |
 |-------|--------------------|
-| `formularios` | empresa_id, nombre, descripcion, area_gestion_id, estado (`borrador`/`publicado`/`archivado`), version_actual_id |
+| `formularios` | empresa_id, nombre, descripcion, area_gestion_id, estado (`borrador`/`publicado`/`archivado`), **borrador jsonb** (lo único editable), version_publicada, cambios_sin_publicar, version (ADR 013) |
 | `formulario_versiones` (inmutable una vez publicada) | formulario_id, numero, **definicion jsonb** (secciones, campos, condiciones), publicada_en, publicada_por |
 | `campos_biblioteca` | empresa_id, nombre, definicion_campo jsonb (campos reutilizables) |
 | `respuestas_formulario` | empresa_id, formulario_version_id, contexto (`ot`/`ticket`/`solicitud`/`tarea_local`), contexto_id, equipo_id, local_id, **valores jsonb**, estado (`borrador`/`enviada`), no_conforme bool, sello_ubicacion_id, enviada_en |
 | `adjuntos` | empresa_id, entidad, entidad_id, campo_id, tipo (`imagen`/`archivo`/`firma`), ruta_storage, mime, tamano, hash |
 
 ### Estructura de la definición de un formulario (jsonb, resumida)
+
+Esquema completo y reglas en `packages/shared/src/formularios.ts`. Operadores de condición: `igual`, `distinto`,
+`es_alguno_de`, `tiene_valor`, `fuera_de_rango`; acciones: `mostrar` (oculta si no se cumple) u `obligar`.
+Una condición solo puede depender de una pregunta anterior.
 
 ```json
 {
@@ -72,9 +76,9 @@ empresas ─┬─< locales ─┬─< equipos ─┬─< ordenes_trabajo >─�
       "titulo": "Estado general",
       "campos": [
         { "id": "c1", "tipo": "si_no", "etiqueta": "¿El equipo funciona?", "obligatorio": true },
-        { "id": "c2", "tipo": "imagen", "etiqueta": "Foto de la falla",
+        { "id": "c2", "tipo": "imagen", "etiqueta": "Foto de la falla", "obligatorio": true,
           "config": { "max": 5, "origen": ["camara", "galeria"] },
-          "condicion": { "mostrar_si": { "campo": "c1", "igual": false }, "obligatorio_si_visible": true } },
+          "condicion": { "campo": "c1", "operador": "igual", "valor": false, "accion": "mostrar" } },
         { "id": "c3", "tipo": "medicion", "etiqueta": "Temperatura interior",
           "config": { "unidad": "°C", "min_ok": 2, "max_ok": 5 } },
         { "id": "c4", "tipo": "archivo", "etiqueta": "Informe del fabricante",

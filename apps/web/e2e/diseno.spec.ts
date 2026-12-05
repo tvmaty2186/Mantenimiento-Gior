@@ -15,6 +15,9 @@ const PANTALLAS = [
   { ruta: '/admin/equipos/eq-emp-demo-1-1/etiqueta', nombre: 'Etiqueta QR', conSesion: true },
   { ruta: '/admin/areas', nombre: 'Áreas', conSesion: true },
   { ruta: '/admin/importar', nombre: 'Importar', conSesion: true },
+  { ruta: '/admin/formularios', nombre: 'Formularios', conSesion: true },
+  { ruta: '/admin/formularios/nuevo', nombre: 'Nuevo formulario', conSesion: true },
+  { ruta: '/admin/formularios/frm-camara', nombre: 'Constructor de formulario', conSesion: true },
 ] as const;
 
 for (const pantalla of PANTALLAS) {

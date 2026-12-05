@@ -1,6 +1,6 @@
 import type { TonoEstado } from '@gior/ui';
 import { textos } from '@gior/ui/textos';
-import type { EstadoEquipo, EstadoUbicacion } from '@/lib/datos/tipos';
+import type { EstadoEquipo, EstadoFormulario, EstadoUbicacion } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -14,6 +14,12 @@ export const ESTADO_EQUIPO: Record<EstadoEquipo, { tono: TonoEstado; texto: stri
   con_falla: { tono: 'alerta', texto: textos.estados.conFalla },
   fuera_de_servicio: { tono: 'peligro', texto: textos.estados.fueraDeServicio },
   de_baja: { tono: 'neutro', texto: textos.estados.deBaja },
+};
+
+export const ESTADO_FORMULARIO: Record<EstadoFormulario, { tono: TonoEstado; texto: string }> = {
+  borrador: { tono: 'neutro', texto: textos.estados.borrador },
+  publicado: { tono: 'exito', texto: textos.estados.publicado },
+  archivado: { tono: 'alerta', texto: textos.estados.archivado },
 };
 
 export const fechaCorta = (iso: string | null) =>
