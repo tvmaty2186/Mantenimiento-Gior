@@ -258,6 +258,78 @@ export interface OtParaConformidad {
   puedeFirmar: boolean;
 }
 
+export const CATEGORIAS_ARTICULO = ['repuesto', 'insumo', 'herramienta', 'epp', 'ropa', 'otro'] as const;
+export type CategoriaArticulo = (typeof CATEGORIAS_ARTICULO)[number];
+export const TIPOS_DEPOSITO = ['central', 'secundario', 'movil_tecnico'] as const;
+export type TipoDeposito = (typeof TIPOS_DEPOSITO)[number];
+
+/** Artículo del catálogo de stock (ADR 025). */
+export interface DatosArticulo {
+  codigo: string;
+  nombre: string;
+  categoria: CategoriaArticulo;
+  unidad: string;
+  marca: string | null;
+  descripcion: string | null;
+  stockMinimo: number;
+  activo: boolean;
+}
+
+export interface Articulo extends DatosArticulo {
+  id: string;
+  /** Suma de todos los depósitos. */
+  stockTotal: number;
+  version: number;
+}
+
+export interface DatosDeposito {
+  nombre: string;
+  tipo: TipoDeposito;
+  /** Solo en el depósito móvil (caja o camioneta del técnico). */
+  tecnicoId: string | null;
+  activo: boolean;
+}
+
+export interface Deposito extends DatosDeposito {
+  id: string;
+  tecnicoNombre: string | null;
+  version: number;
+}
+
+export interface SaldoStock {
+  articuloId: string;
+  depositoId: string;
+  cantidad: number;
+}
+
+export type TipoMovimientoStock = 'ingreso' | 'egreso' | 'ajuste' | 'transferencia_salida' | 'transferencia_entrada';
+
+/** Movimiento inmutable de stock. La cantidad lleva signo (+ entra, − sale). */
+export interface MovimientoStock {
+  id: string;
+  grupoId: string;
+  articuloId: string;
+  articuloNombre: string;
+  unidad: string;
+  depositoId: string;
+  depositoNombre: string;
+  tipo: TipoMovimientoStock;
+  cantidad: number;
+  motivo: string | null;
+  registradoPorNombre: string;
+  creadoEn: string;
+}
+
+/** Lo que se carga en "Registrar movimiento". Ajuste: `cantidad` es lo que se contó. */
+export interface DatosMovimiento {
+  tipo: 'ingreso' | 'egreso' | 'ajuste' | 'transferencia';
+  articuloId: string;
+  depositoId: string;
+  cantidad: number;
+  destinoId: string | null;
+  motivo: string | null;
+}
+
 export type EstadoRespuesta = 'borrador' | 'enviada';
 
 /** Respuesta de un formulario de la OT (ADR 019). */
@@ -457,6 +529,16 @@ export interface Repositorio {
   conformidades(empresaId: string, ordenId: string): Promise<Conformidad[]>;
   otParaConformidad(empresaId: string, ordenId: string): Promise<OtParaConformidad | null>;
   firmarConformidad(empresaId: string, ordenId: string, datos: DatosConformidad): Promise<Resultado<{ id: string }>>;
+  /** Stock (ADR 025): catálogo, depósitos, saldos y movimientos. */
+  articulos(empresaId: string): Promise<Articulo[]>;
+  articulo(empresaId: string, id: string): Promise<Articulo | null>;
+  guardarArticulo(empresaId: string, id: string | null, datos: DatosArticulo, version: number | null): Promise<Resultado<{ id: string }>>;
+  depositos(empresaId: string): Promise<Deposito[]>;
+  guardarDeposito(empresaId: string, id: string | null, datos: DatosDeposito, version: number | null): Promise<Resultado<{ id: string }>>;
+  saldosStock(empresaId: string): Promise<SaldoStock[]>;
+  /** Los más nuevos primero (hasta 200). */
+  movimientosStock(empresaId: string, filtro?: { articuloId?: string }): Promise<MovimientoStock[]>;
+  moverStock(empresaId: string, datos: DatosMovimiento): Promise<Resultado<{ grupoId: string | null }>>;
   orden(empresaId: string, id: string): Promise<Orden | null>;
   /** Crea la OT con sus equipos (del mismo local) y formularios publicados, todo junto. */
   crearOrden(

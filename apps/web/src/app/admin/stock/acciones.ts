@@ -1,0 +1,109 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { CATEGORIAS_ARTICULO, TIPOS_DEPOSITO, repositorio, type CategoriaArticulo, type TipoDeposito } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
+
+export interface EstadoStock {
+  mensaje?: string;
+  errores?: Record<string, string>;
+}
+
+/** Número con coma o punto, hasta dos decimales. */
+const cantidad = (min: number, mensaje: string) =>
+  z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      const n = Number(v.replace(',', '.'));
+      if (v === '' || !Number.isFinite(n) || n < min || n > 9_999_999 || Math.round(n * 100) / 100 !== n) {
+        ctx.addIssue({ code: 'custom', message: mensaje });
+        return z.NEVER;
+      }
+      return n;
+    });
+
+const esquemaArticulo = z.object({
+  codigo: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._-]{1,30}$/, 'Usá letras, números, punto o guion (hasta 30), sin espacios.'),
+  nombre: z.string().trim().min(1, 'Poné el nombre del artículo.').max(120, 'Usá hasta 120 caracteres.'),
+  categoria: z.enum(CATEGORIAS_ARTICULO as unknown as [CategoriaArticulo, ...CategoriaArticulo[]], { message: 'Elegí la categoría.' }),
+  unidad: z.string().trim().min(1, 'Poné la unidad (ej.: u, m, caja).').max(12, 'Usá hasta 12 caracteres.'),
+  marca: textoOpcional(60, 'Marca'),
+  descripcion: textoOpcional(1000, 'Descripción'),
+  stockMinimo: cantidad(0, 'Poné un número de 0 en adelante (hasta 2 decimales).'),
+});
+
+export async function guardarArticulo(_previo: EstadoStock, formulario: FormData): Promise<EstadoStock> {
+  const r = esquemaArticulo.safeParse(leer(formulario, ['codigo', 'nombre', 'categoria', 'unidad', 'marca', 'descripcion', 'stockMinimo']));
+  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id') ?? '') || null;
+  const version = id ? Number(formulario.get('version')) : null;
+  const repo = await repositorio();
+  const res = await repo.guardarArticulo(empresa.id, id, { ...r.data, activo: formulario.get('activo') === 'si' }, version);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/stock');
+  redirect(`/admin/stock/articulos/${res.datos.id}?${id ? 'guardado' : 'creado'}=1`);
+}
+
+const esquemaDeposito = z
+  .object({
+    nombre: z.string().trim().min(1, 'Poné el nombre del depósito.').max(80, 'Usá hasta 80 caracteres.'),
+    tipo: z.enum(TIPOS_DEPOSITO as unknown as [TipoDeposito, ...TipoDeposito[]], { message: 'Elegí el tipo.' }),
+    tecnicoId: z.string().transform((v) => v || null),
+  })
+  .transform((d) => ({ ...d, tecnicoId: d.tipo === 'movil_tecnico' ? d.tecnicoId : null }))
+  .refine((d) => d.tipo !== 'movil_tecnico' || d.tecnicoId, { path: ['tecnicoId'], message: 'Elegí el técnico a cargo.' });
+
+export async function guardarDeposito(_previo: EstadoStock, formulario: FormData): Promise<EstadoStock> {
+  const r = esquemaDeposito.safeParse(leer(formulario, ['nombre', 'tipo', 'tecnicoId']));
+  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id') ?? '') || null;
+  const version = id ? Number(formulario.get('version')) : null;
+  const repo = await repositorio();
+  const res = await repo.guardarDeposito(empresa.id, id, { ...r.data, activo: formulario.get('activo') === 'si' }, version);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/stock');
+  redirect('/admin/stock/depositos?guardado=1');
+}
+
+const esquemaMovimiento = z
+  .object({
+    tipo: z.enum(['ingreso', 'egreso', 'ajuste', 'transferencia'], { message: 'Elegí el tipo de movimiento.' }),
+    articuloId: z.string().min(1, 'Elegí el artículo.'),
+    depositoId: z.string().min(1, 'Elegí el depósito.'),
+    cantidad: cantidad(0, 'Poné una cantidad mayor que cero (hasta 2 decimales).'),
+    destinoId: z.string().transform((v) => v || null),
+    motivo: textoOpcional(300, 'Motivo'),
+  })
+  .superRefine((d, ctx) => {
+    if (d.tipo !== 'ajuste' && d.cantidad === 0) {
+      ctx.addIssue({ code: 'custom', path: ['cantidad'], message: 'Poné una cantidad mayor que cero (hasta 2 decimales).' });
+    }
+    if (d.tipo === 'transferencia' && (!d.destinoId || d.destinoId === d.depositoId)) {
+      ctx.addIssue({ code: 'custom', path: ['destinoId'], message: 'Elegí otro depósito como destino.' });
+    }
+    if (d.tipo === 'ajuste' && !d.motivo) ctx.addIssue({ code: 'custom', path: ['motivo'], message: 'Contá el motivo del ajuste.' });
+  })
+  .transform((d) => ({ ...d, destinoId: d.tipo === 'transferencia' ? d.destinoId : null }));
+
+export async function moverStock(_previo: EstadoStock, formulario: FormData): Promise<EstadoStock> {
+  const r = esquemaMovimiento.safeParse(leer(formulario, ['tipo', 'articuloId', 'depositoId', 'cantidad', 'destinoId', 'motivo']));
+  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const res = await repo.moverStock(empresa.id, r.data);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/stock');
+  redirect(`/admin/stock/articulos/${r.data.articuloId}?${res.datos.grupoId ? 'movimiento' : 'sinCambios'}=1`);
+}

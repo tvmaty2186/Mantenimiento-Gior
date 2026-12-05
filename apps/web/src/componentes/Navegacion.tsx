@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarClock, FileText, Gauge, Repeat, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, FileUp, HardHat, Home, Layers, ShieldCheck, Store, Ticket, Wrench } from 'lucide-react';
+import { CalendarClock, FileText, Package, Gauge, Repeat, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, FileUp, HardHat, Home, Layers, ShieldCheck, Store, Ticket, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';
 import { GRUPOS_MENU, type ItemMenu } from './menu';
 
-const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText };
+const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package };
 
 const esActual = (ruta: string, href: string) => (href === '/admin' ? ruta === '/admin' : ruta.startsWith(href));
 

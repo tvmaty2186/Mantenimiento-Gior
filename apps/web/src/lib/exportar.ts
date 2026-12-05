@@ -2,6 +2,7 @@ import 'server-only';
 import { estadoDocumento, textoFrecuencia, type CodigoPermiso } from '@gior/shared';
 import type { Repositorio } from '@/lib/datos';
 import {
+  CATEGORIA_ARTICULO,
   CATEGORIA_DOCUMENTO,
   ESTADO_DOCUMENTO,
   ESTADO_EQUIPO,
@@ -10,6 +11,7 @@ import {
   PRIORIDAD_ORDEN,
   codigoOrden,
   codigoTicket,
+  estadoStock,
 } from '@/componentes/estados';
 import { diaDe } from '@/lib/fechas';
 
@@ -106,6 +108,21 @@ export const EXPORTACIONES: Record<string, Exportacion<unknown>> = {
       { titulo: 'Especialidad', valor: (p) => p.areaNombre },
       { titulo: 'Formulario', valor: (p) => p.formularioNombre, ancho: 28 },
       { titulo: 'OT generadas', valor: (p) => p.generadas },
+    ],
+  }),
+  stock: definir({
+    nombre: 'stock',
+    permisos: ['stock.ver'],
+    cargar: (repo, empresa) => repo.articulos(empresa),
+    columnas: [
+      { titulo: 'Código', valor: (a) => a.codigo, ancho: 14 },
+      { titulo: 'Artículo', valor: (a) => a.nombre, ancho: 30 },
+      { titulo: 'Estado', valor: (a) => (a.activo ? estadoStock(a.stockTotal, a.stockMinimo).texto : 'Inactivo') },
+      { titulo: 'Stock total', valor: (a) => a.stockTotal },
+      { titulo: 'Stock mínimo', valor: (a) => a.stockMinimo },
+      { titulo: 'Unidad', valor: (a) => a.unidad },
+      { titulo: 'Categoría', valor: (a) => CATEGORIA_ARTICULO[a.categoria] },
+      { titulo: 'Marca', valor: (a) => a.marca },
     ],
   }),
   equipos: definir({

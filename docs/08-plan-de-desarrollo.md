@@ -124,6 +124,10 @@ Conformidad del encargado con firma dibujada o escrita y calificación, desde el
 
 ## Fase 6 – Solicitudes, stock, herramientas y entregas (4–5 semanas)
 
+**Avance (2026-12-05):** hecho el stock base (ADR 025): artículos, depósitos (incluido el móvil del técnico),
+movimientos inmutables (ingreso, egreso, transferencia, ajuste por recuento), alertas de mínimo y exportación.
+Falta: solicitudes, reservas, herramientas y préstamos, EPP, entregas con firma y comprobante.
+
 **Entregables**
 - Tipos de solicitud configurables con referencias requeridas; áreas de la organización y reglas de derivación.
 - Solicitudes desde la app; verificación automática de stock; derivación a depósito o Compras; bandejas por área.

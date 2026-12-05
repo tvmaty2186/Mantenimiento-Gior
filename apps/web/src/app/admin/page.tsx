@@ -11,6 +11,7 @@ import {
   HardHat,
   Home,
   Layers,
+  Package,
   Repeat,
   ShieldCheck,
   Store,
@@ -28,6 +29,7 @@ const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
   inicio: { Icono: Home, fondo: '#714b67' },
   tablero: { Icono: Gauge, fondo: '#334155' },
   documentos: { Icono: FileText, fondo: '#9a3412' },
+  stock: { Icono: Package, fondo: '#0e7490' },
   tickets: { Icono: Ticket, fondo: '#b4234a' },
   ordenes: { Icono: ClipboardCheck, fondo: '#017e84' },
   agenda: { Icono: CalendarDays, fondo: '#1d6fa5' },
@@ -46,7 +48,7 @@ export default async function PaginaInicio() {
   const { sesion, empresa, permisos } = await contexto();
   const apps = menuVisible(permisos).filter((i) => i.href !== '/admin');
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8">
+    <div className="flex w-full flex-col gap-8">
       <div className="text-center">
         <h1 className="text-xl font-semibold sm:text-2xl">{textos.titulos.inicio}</h1>
         <p className="mt-1 text-texto-2">

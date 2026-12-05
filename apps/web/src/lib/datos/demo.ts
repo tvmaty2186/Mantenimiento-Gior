@@ -35,6 +35,11 @@ import type {
   Documento,
   Conformidad,
   OtParaConformidad,
+  Articulo,
+  DatosArticulo,
+  DatosDeposito,
+  Deposito,
+  MovimientoStock,
   RespuestaFormulario,
   EstadoOrden,
   Formulario,
@@ -103,9 +108,18 @@ interface EstadoDemo {
   planes: Map<string, PlanDemo>;
   documentos: Map<string, DocumentoDemo>;
   conformidades: Map<string, ConformidadDemo>;
+  articulos: Map<string, ArticuloDemo>;
+  depositos: Map<string, DepositoDemo>;
+  movimientos: MovimientoDemo[];
 }
 
 type PlanDemo = DatosPlan & { id: string; empresaId: string; generadas: number; version: number };
+type ArticuloDemo = DatosArticulo & { id: string; empresaId: string; version: number };
+type DepositoDemo = DatosDeposito & { id: string; empresaId: string; version: number };
+type MovimientoDemo = Omit<MovimientoStock, 'articuloNombre' | 'unidad' | 'depositoNombre' | 'registradoPorNombre'> & {
+  empresaId: string;
+  registradoPor: string;
+};
 type ConformidadDemo = Omit<Conformidad, 'registradoPorNombre'> & { empresaId: string; otId: string; registradoPor: string };
 type DocumentoDemo = DatosDocumento & { id: string; empresaId: string; actualizadoEn: string; version: number };
 
@@ -215,6 +229,7 @@ function crearEstado(): EstadoDemo {
     planes: crearPlanes(),
     documentos: crearDocumentos(),
     conformidades: new Map(),
+    ...crearStock(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -598,6 +613,46 @@ function crearPlanes() {
   });
   return planes;
 }
+
+/** Stock de ejemplo: un artículo bajo el mínimo y uno sin stock, para ver las alertas. */
+function crearStock() {
+  const articulos = new Map<string, ArticuloDemo>();
+  const depositos = new Map<string, DepositoDemo>();
+  const movimientos: MovimientoDemo[] = [];
+  const art = (id: string, codigo: string, nombre: string, datos: Partial<DatosArticulo> = {}) =>
+    articulos.set(id, {
+      id, empresaId: 'emp-demo-1', codigo, nombre, categoria: 'repuesto', unidad: 'u', marca: null, descripcion: null,
+      stockMinimo: 0, activo: true, version: 1, ...datos,
+    });
+  art('art-burlete', 'BUR-01', 'Burlete de cámara', { unidad: 'm', stockMinimo: 5 });
+  art('art-filtro', 'FIL-CAM', 'Filtro de campana', { stockMinimo: 4, marca: 'Franke' });
+  art('art-termica', 'TER-16', 'Térmica 16 A', { stockMinimo: 2, marca: 'Schneider' });
+  art('art-guantes', 'GUA-NIT', 'Guantes de nitrilo', { categoria: 'epp', unidad: 'caja', stockMinimo: 3 });
+  art('art-desengrasante', 'DES-5L', 'Desengrasante 5 L', { categoria: 'insumo', stockMinimo: 2 });
+  depositos.set('dep-central', { id: 'dep-central', empresaId: 'emp-demo-1', nombre: 'Pañol central', tipo: 'central', tecnicoId: null, activo: true, version: 1 });
+  depositos.set('dep-tomas', { id: 'dep-tomas', empresaId: 'emp-demo-1', nombre: 'Camioneta de Tomás', tipo: 'movil_tecnico', tecnicoId: 'usr-tec', activo: true, version: 1 });
+  let n = 0;
+  const mov = (articuloId: string, depositoId: string, tipo: MovimientoDemo['tipo'], cantidad: number, motivo: string | null, grupoId = `g-${n + 1}`) => {
+    n += 1;
+    movimientos.push({
+      id: `mov-${n}`, grupoId, empresaId: 'emp-demo-1', articuloId, depositoId, tipo, cantidad, motivo,
+      registradoPor: 'usr-admin', creadoEn: `2026-11-${String(10 + n).padStart(2, '0')}T13:00:00.000Z`,
+    });
+  };
+  mov('art-burlete', 'dep-central', 'ingreso', 20, 'Compra');
+  mov('art-filtro', 'dep-central', 'ingreso', 6, 'Compra');
+  mov('art-guantes', 'dep-central', 'ingreso', 10, 'Compra');
+  mov('art-desengrasante', 'dep-central', 'ingreso', 8, 'Compra');
+  mov('art-filtro', 'dep-central', 'egreso', -4, 'Cambio de filtros en Palermo');
+  mov('art-burlete', 'dep-central', 'transferencia_salida', -6, 'Para la camioneta', 'g-trf');
+  mov('art-burlete', 'dep-tomas', 'transferencia_entrada', 6, 'Para la camioneta', 'g-trf');
+  return { articulos, depositos, movimientos };
+}
+
+const saldoDemo = (articuloId: string, depositoId?: string) =>
+  estado().movimientos
+    .filter((m) => m.articuloId === articuloId && (!depositoId || m.depositoId === depositoId))
+    .reduce((t, m) => Math.round((t + m.cantidad) * 100) / 100, 0);
 
 /** Documentos de ejemplo: uno vencido, uno por vencer y otros vigentes o sin vencimiento. */
 function crearDocumentos() {
@@ -1543,6 +1598,139 @@ export const repositorioDemo: Repositorio = {
     if (actual.version !== version) return CONFLICTO;
     Object.assign(actual, d, { actualizadoEn: ahora, version: actual.version + 1 });
     return { ok: true, datos: { id } };
+  },
+
+  async articulos(empresaId) {
+    if (!(await puedeEn(empresaId, 'stock.ver')) && !(await puedeEn(empresaId, 'articulos.administrar'))) return [];
+    return [...estado().articulos.values()]
+      .filter((a) => a.empresaId === empresaId)
+      .map(({ empresaId: _e, ...a }) => ({ ...a, stockTotal: saldoDemo(a.id) }))
+      .sort((a, b) => Number(b.activo) - Number(a.activo) || a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async articulo(empresaId, id) {
+    return (await this.articulos(empresaId)).find((a) => a.id === id) ?? null;
+  },
+
+  async guardarArticulo(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'articulos.administrar'))) return SIN_PERMISO;
+    const e = estado();
+    const codigo = datos.codigo.toUpperCase();
+    if ([...e.articulos.values()].some((a) => a.empresaId === empresaId && a.codigo === codigo && a.id !== id)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un registro con ese nombre o código.' };
+    }
+    if (id === null) {
+      const nuevo = `art-${crypto.randomUUID()}`;
+      e.articulos.set(nuevo, { ...datos, codigo, id: nuevo, empresaId, version: 1 });
+      return { ok: true, datos: { id: nuevo } };
+    }
+    const a = e.articulos.get(id);
+    if (!a || a.empresaId !== empresaId) return SIN_PERMISO;
+    if (a.version !== version) return CONFLICTO;
+    Object.assign(a, datos, { codigo, version: a.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async depositos(empresaId) {
+    if (!(await puedeEn(empresaId, 'stock.ver')) && !(await puedeEn(empresaId, 'articulos.administrar'))) return [];
+    return [...estado().depositos.values()]
+      .filter((d) => d.empresaId === empresaId)
+      .map(({ empresaId: _e, ...d }) => ({
+        ...d,
+        tecnicoNombre: d.tecnicoId ? estado().usuarios.find((u) => u.usuarioId === d.tecnicoId)?.nombre ?? null : null,
+      }))
+      .sort((a, b) => Number(b.activo) - Number(a.activo) || a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async guardarDeposito(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'articulos.administrar'))) return SIN_PERMISO;
+    const e = estado();
+    if ((datos.tipo === 'movil_tecnico') !== !!datos.tecnicoId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El depósito móvil tiene que tener un técnico (y los otros, no).' };
+    }
+    if (datos.tecnicoId && !e.usuarios.find((u) => u.usuarioId === datos.tecnicoId)?.membresias[empresaId]) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El técnico no es de la empresa.' };
+    }
+    if ([...e.depositos.values()].some((d) => d.empresaId === empresaId && d.nombre === datos.nombre && d.id !== id)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un registro con ese nombre o código.' };
+    }
+    if (id === null) {
+      const nuevo = `dep-${crypto.randomUUID()}`;
+      e.depositos.set(nuevo, { ...datos, id: nuevo, empresaId, version: 1 });
+      return { ok: true, datos: { id: nuevo } };
+    }
+    const d = e.depositos.get(id);
+    if (!d || d.empresaId !== empresaId) return SIN_PERMISO;
+    if (d.version !== version) return CONFLICTO;
+    Object.assign(d, datos, { version: d.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async saldosStock(empresaId) {
+    if (!(await puedeEn(empresaId, 'stock.ver'))) return [];
+    const saldos = new Map<string, { articuloId: string; depositoId: string; cantidad: number }>();
+    for (const m of estado().movimientos) {
+      if (m.empresaId !== empresaId) continue;
+      const k = `${m.articuloId}|${m.depositoId}`;
+      const s = saldos.get(k) ?? { articuloId: m.articuloId, depositoId: m.depositoId, cantidad: 0 };
+      s.cantidad = Math.round((s.cantidad + m.cantidad) * 100) / 100;
+      saldos.set(k, s);
+    }
+    return [...saldos.values()];
+  },
+
+  async movimientosStock(empresaId, filtro = {}) {
+    if (!(await puedeEn(empresaId, 'stock.ver'))) return [];
+    const e = estado();
+    return e.movimientos
+      .filter((m) => m.empresaId === empresaId && (!filtro.articuloId || m.articuloId === filtro.articuloId))
+      .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn) || b.id.localeCompare(a.id))
+      .slice(0, 200)
+      .map(({ empresaId: _e, registradoPor, ...m }) => ({
+        ...m,
+        articuloNombre: e.articulos.get(m.articuloId)?.nombre ?? '',
+        unidad: e.articulos.get(m.articuloId)?.unidad ?? '',
+        depositoNombre: e.depositos.get(m.depositoId)?.nombre ?? '',
+        registradoPorNombre: e.usuarios.find((u) => u.usuarioId === registradoPor)?.nombre ?? '',
+      }));
+  },
+
+  async moverStock(empresaId, d) {
+    // Como public.mover_stock().
+    if (!(await puedeEn(empresaId, d.tipo === 'ajuste' ? 'stock.ajustar' : 'stock.mover'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para mover stock.' };
+    }
+    const e = estado();
+    const u = await usuarioActual();
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    const art = e.articulos.get(d.articuloId);
+    if (!art || art.empresaId !== empresaId || !art.activo) return error('Elegí un artículo activo de la empresa.');
+    const dep = e.depositos.get(d.depositoId);
+    if (!dep || dep.empresaId !== empresaId || !dep.activo) return error('Elegí un depósito activo de la empresa.');
+    if (!(d.cantidad >= 0) || (d.tipo !== 'ajuste' && d.cantidad === 0)) return error('La cantidad tiene que ser mayor que cero.');
+    if (d.tipo === 'transferencia') {
+      const destino = d.destinoId ? e.depositos.get(d.destinoId) : undefined;
+      if (!destino || destino.empresaId !== empresaId || !destino.activo || destino.id === dep.id) {
+        return error('Elegí otro depósito activo como destino.');
+      }
+    }
+    if (d.tipo === 'ajuste' && !d.motivo) return error('Contá el motivo del ajuste.');
+    const saldo = saldoDemo(art.id, dep.id);
+    if ((d.tipo === 'egreso' || d.tipo === 'transferencia') && d.cantidad > saldo) {
+      return error(`No hay stock suficiente en el depósito (hay ${saldo.toLocaleString('es-AR')}).`);
+    }
+    if (d.tipo === 'ajuste' && d.cantidad === saldo) return { ok: true, datos: { grupoId: null } };
+    const grupoId = `g-${crypto.randomUUID()}`;
+    const base = { grupoId, empresaId, articuloId: art.id, motivo: d.motivo, registradoPor: u?.usuarioId ?? '', creadoEn: new Date().toISOString() };
+    const nuevo = (depositoId: string, tipo: MovimientoDemo['tipo'], cantidad: number) =>
+      e.movimientos.push({ ...base, id: `mov-${crypto.randomUUID()}`, depositoId, tipo, cantidad });
+    if (d.tipo === 'ingreso') nuevo(dep.id, 'ingreso', d.cantidad);
+    else if (d.tipo === 'egreso') nuevo(dep.id, 'egreso', -d.cantidad);
+    else if (d.tipo === 'transferencia') {
+      nuevo(dep.id, 'transferencia_salida', -d.cantidad);
+      nuevo(d.destinoId!, 'transferencia_entrada', d.cantidad);
+    } else nuevo(dep.id, 'ajuste', Math.round((d.cantidad - saldo) * 100) / 100);
+    return { ok: true, datos: { grupoId } };
   },
 
   async conformidades(empresaId, ordenId) {

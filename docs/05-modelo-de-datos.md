@@ -133,7 +133,7 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 | `articulos` | empresa_id, codigo, nombre, categoria, unidad, marca, compatibilidad (equipos/modelos), stock_minimo, es_herramienta, es_epp, foto |
 | `depositos` | empresa_id, nombre, tipo (`central`/`secundario`/`movil_tecnico`), responsable_area_id, tecnico_id |
 | `stock_movimientos` (inmutable) | empresa_id, articulo_id, deposito_id, tipo (`ingreso`/`egreso`/`transferencia_salida`/`transferencia_entrada`/`ajuste`/`reserva`/`liberacion`/`consumo_ot`), cantidad, referencia (solicitud/entrega/OT), motivo |
-| `stock_saldos` (vista) | articulo_id, deposito_id, cantidad_fisica, cantidad_reservada, disponible |
+| `stock_saldos` (vista, `security_invoker`) | empresa_id, articulo_id, deposito_id, cantidad (suma de movimientos). Reservado y disponible: pendiente (ADR 025). |
 | `herramientas` | empresa_id, articulo_id, codigo_qr, nro_serie, estado (`disponible`/`asignada`/`prestada`/`en_reparacion`/`baja`/`extraviada`), **modalidad_permitida** (`asignacion`/`prestamo`/`ambas`), plazo_prestamo_por_defecto, deposito_id |
 | `asignaciones_herramienta` | herramienta_id, tecnico_id, **modalidad** (`asignacion`/`prestamo`), entrega_id, devolucion_entrega_id, asignada_en, **devolucion_prevista_en** (préstamos), extensiones (historial), devuelta_en, recibida_por (pañolero), estado_devolucion (`ok`/`danada`/`incompleta`/`no_devuelta`), ot_id, local_id, motivo |
 | `epp_entregados` | tecnico_id, articulo_id, talle, entrega_id, reponer_en |

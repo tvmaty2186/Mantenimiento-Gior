@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
 import type { CategoriaDocumento, EstadoDocumento } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { CategoriaArticulo, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -87,3 +87,36 @@ export const CATEGORIA_DOCUMENTO: Record<CategoriaDocumento, string> = {
   plano: 'Plano',
   otro: 'Otro',
 };
+
+export const CATEGORIA_ARTICULO: Record<CategoriaArticulo, string> = {
+  repuesto: 'Repuesto',
+  insumo: 'Insumo',
+  herramienta: 'Herramienta',
+  epp: 'EPP',
+  ropa: 'Ropa de trabajo',
+  otro: 'Otro',
+};
+
+export const TIPO_DEPOSITO: Record<TipoDeposito, string> = {
+  central: 'Central',
+  secundario: 'Secundario',
+  movil_tecnico: 'Móvil del técnico',
+};
+
+export const TIPO_MOVIMIENTO: Record<TipoMovimientoStock, string> = {
+  ingreso: 'Ingreso',
+  egreso: 'Egreso',
+  ajuste: 'Ajuste',
+  transferencia_salida: 'Transferencia (sale)',
+  transferencia_entrada: 'Transferencia (entra)',
+};
+
+/** Estado del stock de un artículo frente a su mínimo. */
+export function estadoStock(total: number, minimo: number): { tono: TonoEstado; texto: string } {
+  if (total <= 0) return { tono: 'peligro', texto: textos.estados.sinStock };
+  if (total < minimo) return { tono: 'alerta', texto: textos.estados.bajoMinimo };
+  return { tono: 'exito', texto: textos.estados.conStock };
+}
+
+/** Cantidad con coma decimal y la unidad (ej.: "5,5 m"). */
+export const cantidadConUnidad = (n: number, unidad: string) => `${n.toLocaleString('es-AR', { maximumFractionDigits: 2 })} ${unidad}`;

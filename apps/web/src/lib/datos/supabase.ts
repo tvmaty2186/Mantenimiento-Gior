@@ -7,6 +7,10 @@ import type {
   DatosDocumento,
   Documento,
   Conformidad,
+  Articulo,
+  DatosArticulo,
+  DatosDeposito,
+  Deposito,
   FormularioOrden,
   EstadoRespuesta,
   Area,
@@ -132,6 +136,58 @@ const COLUMNAS_ORDEN =
   'id, numero, tipo, local_id, area_gestion_id, prioridad, titulo, descripcion, estado, programada_para, vence_en, ' +
   'iniciada_en, finalizada_en, validada_en, creado_en, version, plan_id, locales (nombre), areas_gestion (nombre), ' +
   'ot_tecnicos (usuario_id, principal)';
+const COLUMNAS_ARTICULO = 'id, codigo, nombre, categoria, unidad, marca, descripcion, stock_minimo, activo, version';
+
+function aArticulo(f: any, total: number): Articulo {
+  return {
+    id: f.id,
+    codigo: f.codigo,
+    nombre: f.nombre,
+    categoria: f.categoria,
+    unidad: f.unidad,
+    marca: f.marca,
+    descripcion: f.descripcion,
+    stockMinimo: Number(f.stock_minimo),
+    activo: f.activo,
+    stockTotal: total,
+    version: f.version,
+  };
+}
+
+const filaArticulo = (d: DatosArticulo) => ({
+  codigo: d.codigo,
+  nombre: d.nombre,
+  categoria: d.categoria,
+  unidad: d.unidad,
+  marca: d.marca,
+  descripcion: d.descripcion,
+  stock_minimo: d.stockMinimo,
+  activo: d.activo,
+});
+
+function aDeposito(f: any): Deposito {
+  return {
+    id: f.id,
+    nombre: f.nombre,
+    tipo: f.tipo,
+    tecnicoId: f.tecnico_id,
+    tecnicoNombre: f.usuarios?.nombre ?? null,
+    activo: f.activo,
+    version: f.version,
+  };
+}
+
+const filaDeposito = (d: DatosDeposito) => ({ nombre: d.nombre, tipo: d.tipo, tecnico_id: d.tecnicoId, activo: d.activo });
+
+/** Totales por artículo a partir de la vista stock_saldos. */
+async function totalesStock(sb: Awaited<ReturnType<typeof clienteServidor>>, empresaId: string) {
+  const { data, error } = await sb.from('stock_saldos').select('articulo_id, cantidad').eq('empresa_id', empresaId);
+  if (error) throw error;
+  const t = new Map<string, number>();
+  for (const f of data ?? []) t.set(f.articulo_id, Math.round(((t.get(f.articulo_id) ?? 0) + Number(f.cantidad)) * 100) / 100);
+  return t;
+}
+
 const COLUMNAS_CONFORMIDAD =
   'id, firmante_usuario_id, nombre_firmante, cargo, conforme, calificacion, comentario, firma, firma_escrita, estado_ot, ' +
   'hora_servidor, hash_contenido, registrado:usuarios!conformidades_registrado_por_fkey (nombre)';
@@ -868,6 +924,120 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.from('ot_comentarios').insert({ empresa_id: empresaId, ot_id: id, texto, interno });
     if (error) return traducir(error);
     return { ok: true };
+  },
+
+  async articulos(empresaId) {
+    const sb = await clienteServidor();
+    const [{ data, error }, totales] = await Promise.all([
+      sb.from('articulos').select(COLUMNAS_ARTICULO).eq('empresa_id', empresaId).order('activo', { ascending: false }).order('nombre'),
+      totalesStock(sb, empresaId),
+    ]);
+    if (error) throw error;
+    return (data ?? []).map((f) => aArticulo(f, totales.get(f.id) ?? 0));
+  },
+
+  async articulo(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('articulos').select(COLUMNAS_ARTICULO).eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const totales = await totalesStock(sb, empresaId);
+    return aArticulo(data, totales.get(id) ?? 0);
+  },
+
+  async guardarArticulo(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    if (id === null) {
+      const { data, error } = await sb.from('articulos').insert({ empresa_id: empresaId, ...filaArticulo(datos) }).select('id').single();
+      if (error) return traducir(error);
+      return { ok: true, datos: { id: data.id as string } };
+    }
+    const { data, error } = await sb
+      .from('articulos')
+      .update({ ...filaArticulo(datos), version })
+      .eq('empresa_id', empresaId)
+      .eq('id', id)
+      .select('id');
+    if (error) return traducir(error);
+    if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar este artículo.' };
+    return { ok: true, datos: { id } };
+  },
+
+  async depositos(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('depositos')
+      .select('id, nombre, tipo, tecnico_id, activo, version, usuarios (nombre)')
+      .eq('empresa_id', empresaId)
+      .order('activo', { ascending: false })
+      .order('nombre');
+    if (error) throw error;
+    return (data ?? []).map(aDeposito);
+  },
+
+  async guardarDeposito(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    if (id === null) {
+      const { data, error } = await sb.from('depositos').insert({ empresa_id: empresaId, ...filaDeposito(datos) }).select('id').single();
+      if (error) return traducir(error);
+      return { ok: true, datos: { id: data.id as string } };
+    }
+    const { data, error } = await sb
+      .from('depositos')
+      .update({ ...filaDeposito(datos), version })
+      .eq('empresa_id', empresaId)
+      .eq('id', id)
+      .select('id');
+    if (error) return traducir(error);
+    if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar este depósito.' };
+    return { ok: true, datos: { id } };
+  },
+
+  async saldosStock(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('stock_saldos').select('articulo_id, deposito_id, cantidad').eq('empresa_id', empresaId);
+    if (error) throw error;
+    return (data ?? []).map((f) => ({ articuloId: f.articulo_id, depositoId: f.deposito_id, cantidad: Number(f.cantidad) }));
+  },
+
+  async movimientosStock(empresaId, filtro = {}) {
+    const sb = await clienteServidor();
+    let q = sb
+      .from('stock_movimientos')
+      .select('id, grupo_id, articulo_id, deposito_id, tipo, cantidad, motivo, creado_en, articulos (nombre, unidad), depositos (nombre), usuarios (nombre)')
+      .eq('empresa_id', empresaId);
+    if (filtro.articuloId) q = q.eq('articulo_id', filtro.articuloId);
+    const { data, error } = await q.order('creado_en', { ascending: false }).limit(200);
+    if (error) throw error;
+    return (data ?? []).map((f: any) => ({
+      id: f.id,
+      grupoId: f.grupo_id,
+      articuloId: f.articulo_id,
+      articuloNombre: f.articulos?.nombre ?? '',
+      unidad: f.articulos?.unidad ?? '',
+      depositoId: f.deposito_id,
+      depositoNombre: f.depositos?.nombre ?? '',
+      tipo: f.tipo,
+      cantidad: Number(f.cantidad),
+      motivo: f.motivo,
+      registradoPorNombre: f.usuarios?.nombre ?? '',
+      creadoEn: f.creado_en,
+    }));
+  },
+
+  async moverStock(empresaId, d) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('mover_stock', {
+      p_empresa: empresaId,
+      p_tipo: d.tipo,
+      p_articulo: d.articuloId,
+      p_deposito: d.depositoId,
+      p_cantidad: d.cantidad,
+      p_destino: d.destinoId,
+      p_motivo: d.motivo,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { grupoId: (data as string | null) ?? null } };
   },
 
   async conformidades(empresaId, ordenId) {
