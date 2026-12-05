@@ -123,7 +123,7 @@ darle una membresía con su rol en la empresa.
 **Cambiar la base:** crear una migración NUEVA en `supabase/migrations/<fecha>_<nombre>.sql` (nunca editar una
 publicada), con su prueba pgTAP. Para aplicarla en Supabase:
 - con el flujo **GitHub → Actions → Publicar base de datos** (requiere los secretos `SUPABASE_ACCESS_TOKEN`,
-  `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` y que el código esté en `main`), o
+  `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` ), o
 - con la Supabase CLI: `supabase link --project-ref mzzpqkwwnkpaykokwikq` y `supabase db push`.
 
 **Publicar el panel** (mientras Vercel no esté unido a GitHub), desde una copia limpia del código:
@@ -158,7 +158,7 @@ Excel, stock y movimientos, seguimiento GPS en horario laboral, sitios (oficinas
 entregas a técnicos con aviso al llegar, avisos (campanita), mapa con puntos de interés y "Buscar técnico cerca".
 
 **Falta:** app de técnicos (Expo) con GPS y notificaciones push; invitaciones por mail desde el panel; archivos en
-Supabase Storage; correo propio (SMTP, ej. Resend); unir Vercel a GitHub; pasar el código a la rama `main`;
+Supabase Storage; correo propio (SMTP, ej. Resend); unir Vercel a GitHub;
 copias de seguridad (plan Pro de Supabase).
 
 ## 10. Historial
@@ -169,5 +169,6 @@ copias de seguridad (plan Pro de Supabase).
 | 2026-12-05 | GPS, sitios, entregas y avisos (ADR 027); mapa con puntos de interés y técnicos cerca. |
 | 2026-12-05 | Cuentas creadas: Supabase, Vercel, Expo (Google Play ya existía). |
 | 2026-12-05 | Base publicada en Supabase (17 migraciones, pg_cron, Auth sin registro abierto). Panel publicado en Vercel (ADR 028). |
+| 2026-12-05 | Código pasado a la rama `main` (la rama de trabajo era `ccr-3d797079-lplndv`). |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

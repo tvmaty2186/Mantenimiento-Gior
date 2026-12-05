@@ -16,7 +16,7 @@ editor de Supabase no es práctico.
 4. Los pasos para la persona están en `docs/12-puesta-en-marcha.md`, cortos y en orden.
 
 ## Consecuencias
-- Se publica desde `main`: hace falta llevar el trabajo de la rama de desarrollo a `main` (por PR) antes del primer uso.
+- Se publica desde `main` (el código se pasó a `main` el 2026-12-05).
 - El primer superadministrador se marca una vez con SQL; después todo se maneja desde el panel.
 - Las migraciones se probaron en PostgreSQL 16 con el entorno mínimo de pruebas; la primera publicación en
   Supabase real puede mostrar diferencias (extensiones, esquemas propios de Supabase) que se corrigen con una migración nueva.
