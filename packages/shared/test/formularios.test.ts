@@ -1,0 +1,221 @@
+import { describe, expect, it } from 'vitest';
+import {
+  TIPOS_CAMPO,
+  configInicial,
+  definicionInicial,
+  duplicarCampo,
+  evaluarCondiciones,
+  nuevoCampo,
+  validarDefinicion,
+  validarRespuesta,
+  type DefinicionFormulario,
+} from '../src/formularios';
+
+/** Formulario de ejemplo: control de cámara frigorífica. */
+function ejemplo(): DefinicionFormulario {
+  return {
+    version_esquema: 1,
+    secciones: [
+      {
+        id: 's_1',
+        titulo: 'Estado general',
+        campos: [
+          { id: 'c_funciona', tipo: 'si_no', etiqueta: '¿El equipo funciona?', obligatorio: true, config: {} },
+          {
+            id: 'c_foto',
+            tipo: 'imagen',
+            etiqueta: 'Foto de la falla',
+            obligatorio: false,
+            config: { max: 3, origen: ['camara', 'galeria'] },
+            condicion: { campo: 'c_funciona', operador: 'igual', valor: false, accion: 'mostrar' },
+          },
+          {
+            id: 'c_temp',
+            tipo: 'medicion',
+            etiqueta: 'Temperatura interior',
+            obligatorio: true,
+            config: { unidad: '°C', min_ok: 2, max_ok: 5, decimales: 1 },
+          },
+          {
+            id: 'c_motivo',
+            tipo: 'texto_largo',
+            etiqueta: 'Motivo de la temperatura fuera de rango',
+            obligatorio: false,
+            config: { max_largo: 500 },
+            condicion: { campo: 'c_temp', operador: 'fuera_de_rango', accion: 'obligar' },
+          },
+          {
+            id: 'c_tipo',
+            tipo: 'opcion_unica',
+            etiqueta: 'Tipo de gas',
+            obligatorio: false,
+            config: { opciones: [{ id: 'o_r404', texto: 'R404A' }, { id: 'o_r134', texto: 'R134a' }] },
+          },
+          {
+            id: 'c_check',
+            tipo: 'checklist',
+            etiqueta: 'Controles',
+            obligatorio: true,
+            config: { items: [{ id: 'o_burletes', texto: 'Burletes' }, { id: 'o_luz', texto: 'Luz interior' }], permitir_na: true },
+          },
+        ],
+      },
+    ],
+  };
+}
+
+describe('definición del formulario', () => {
+  it('acepta una definición correcta y completa valores por defecto', () => {
+    const d = ejemplo();
+    delete (d.secciones[0]!.campos[2]!.config as { decimales?: number }).decimales;
+    const r = validarDefinicion(d);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect((r.definicion.secciones[0]!.campos[2]!.config as { decimales: number }).decimales).toBe(1);
+  });
+
+  it('todos los tipos tienen configuración inicial válida', () => {
+    const d = definicionInicial();
+    d.secciones[0]!.campos = TIPOS_CAMPO.map((t) => nuevoCampo(t, `Campo ${t}`));
+    expect(validarDefinicion(d)).toEqual({ ok: true, definicion: expect.anything() });
+  });
+
+  it('rechaza condiciones que miran preguntas posteriores (evita ciclos)', () => {
+    const d = ejemplo();
+    d.secciones[0]!.campos[0]!.condicion = { campo: 'c_temp', operador: 'tiene_valor', accion: 'mostrar' };
+    const r = validarDefinicion(d);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.problemas[0]).toMatchObject({ ref: 'c_funciona', mensaje: expect.stringMatching(/pregunta anterior/) });
+  });
+
+  it('rechaza condiciones con opciones que ya no existen', () => {
+    const d = ejemplo();
+    d.secciones[0]!.campos.push({
+      id: 'c_x', tipo: 'texto_corto', etiqueta: 'Detalle', obligatorio: false, config: { max_largo: 100 },
+      condicion: { campo: 'c_tipo', operador: 'igual', valor: 'o_borrada', accion: 'mostrar' },
+    });
+    const r = validarDefinicion(d);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.problemas[0]?.mensaje).toMatch(/opción que ya no existe/);
+  });
+
+  it('detecta opciones repetidas, ids repetidos y rangos invertidos', () => {
+    const d = ejemplo();
+    const campos = d.secciones[0]!.campos;
+    (campos[4]!.config as { opciones: { id: string; texto: string }[] }).opciones.push({ id: 'o_otro', texto: 'r404a' });
+    (campos[2]!.config as { min_ok?: number }).min_ok = 10;
+    campos.push({ ...campos[0]!, condicion: undefined });
+    const r = validarDefinicion(d);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      const m = r.problemas.map((p) => p.mensaje).join('\n');
+      expect(m).toMatch(/"R404A"|"r404a"/);
+      expect(m).toMatch(/rango aceptable está invertido/);
+      expect(m).toMatch(/repite un identificador/);
+    }
+  });
+
+  it('explica en español los errores de esquema y señala el campo', () => {
+    const d = ejemplo();
+    d.secciones[0]!.campos[4]!.config = { opciones: [] };
+    const r = validarDefinicion(d);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.problemas[0]).toEqual({ ref: 'c_tipo', mensaje: 'Agregá al menos una opción.' });
+  });
+
+  it('rechaza un formulario sin secciones', () => {
+    const r = validarDefinicion({ version_esquema: 1, secciones: [] });
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('condiciones', () => {
+  it('muestra la foto solo si el equipo no funciona', () => {
+    const d = ejemplo();
+    expect(evaluarCondiciones(d, {}).get('c_foto')?.visible).toBe(false);
+    expect(evaluarCondiciones(d, { c_funciona: true }).get('c_foto')?.visible).toBe(false);
+    expect(evaluarCondiciones(d, { c_funciona: false }).get('c_foto')?.visible).toBe(true);
+  });
+
+  it('obliga el motivo solo si la temperatura está fuera de rango', () => {
+    const d = ejemplo();
+    expect(evaluarCondiciones(d, { c_temp: 4 }).get('c_motivo')).toEqual({ visible: true, obligatorio: false });
+    expect(evaluarCondiciones(d, { c_temp: 8 }).get('c_motivo')).toEqual({ visible: true, obligatorio: true });
+  });
+
+  it('si la pregunta de la que depende está oculta, la condición no se cumple (en cadena)', () => {
+    const d = ejemplo();
+    d.secciones[0]!.campos.splice(2, 0, {
+      id: 'c_detalle_foto', tipo: 'texto_corto', etiqueta: 'Detalle de la foto', obligatorio: false, config: { max_largo: 100 },
+      condicion: { campo: 'c_foto', operador: 'tiene_valor', accion: 'mostrar' },
+    });
+    const valores = { c_funciona: true, c_foto: [{ adjunto_id: 'a1' }] };
+    expect(evaluarCondiciones(d, valores).get('c_detalle_foto')?.visible).toBe(false);
+  });
+});
+
+describe('respuestas', () => {
+  const completa = {
+    c_funciona: true,
+    c_temp: 3.5,
+    c_check: { o_burletes: 'ok', o_luz: 'na' },
+  } as const;
+
+  it('una respuesta completa es válida y conforme', () => {
+    const r = validarRespuesta(ejemplo(), { ...completa }, 'enviar');
+    expect(r).toMatchObject({ ok: true, noConforme: false, errores: {} });
+  });
+
+  it('al enviar exige los obligatorios visibles; como borrador no', () => {
+    expect(validarRespuesta(ejemplo(), {}, 'borrador').ok).toBe(true);
+    const r = validarRespuesta(ejemplo(), {}, 'enviar');
+    expect(Object.keys(r.errores).sort()).toEqual(['c_check', 'c_funciona', 'c_temp']);
+  });
+
+  it('una medición fuera de rango marca la respuesta como no conforme y obliga el motivo', () => {
+    const r = validarRespuesta(ejemplo(), { ...completa, c_temp: 9 }, 'enviar');
+    expect(r.ok).toBe(false);
+    expect(r.errores).toEqual({ c_motivo: 'Este dato es obligatorio.' });
+    expect(r.noConforme).toBe(true);
+    const r2 = validarRespuesta(ejemplo(), { ...completa, c_temp: 9, c_motivo: 'Puerta abierta' }, 'enviar');
+    expect(r2).toMatchObject({ ok: true, noConforme: true, camposNoConformes: ['c_temp'] });
+  });
+
+  it('un ítem del checklist con falla es no conforme; el checklist obligatorio debe estar completo', () => {
+    expect(validarRespuesta(ejemplo(), { ...completa, c_check: { o_burletes: 'no_ok', o_luz: 'ok' } }, 'enviar').noConforme).toBe(true);
+    const r = validarRespuesta(ejemplo(), { ...completa, c_check: { o_burletes: 'ok' } }, 'enviar');
+    expect(r.errores.c_check).toMatch(/todos los ítems/);
+  });
+
+  it('descarta valores de campos ocultos y de campos desconocidos', () => {
+    const r = validarRespuesta(ejemplo(), { ...completa, c_foto: [{ adjunto_id: 'a1' }], hackeo: 'x' }, 'enviar');
+    expect(r.ok).toBe(true);
+    expect(r.valores).not.toHaveProperty('c_foto');
+    expect(r.valores).not.toHaveProperty('hackeo');
+  });
+
+  it('valida el tipo de cada valor', () => {
+    const r = validarRespuesta(ejemplo(), { ...completa, c_temp: 3.55, c_tipo: 'o_inexistente', c_funciona: 'si' as never }, 'enviar');
+    expect(r.errores).toMatchObject({
+      c_funciona: 'Elegí Sí o No.',
+      c_temp: 'Usá hasta 1 decimales.',
+      c_tipo: 'Elegí una de las opciones.',
+    });
+  });
+});
+
+describe('ayudas del constructor', () => {
+  it('duplicar un campo genera ids nuevos también en las opciones y quita la condición', () => {
+    const original = ejemplo().secciones[0]!.campos[4]!;
+    original.condicion = { campo: 'c_funciona', operador: 'tiene_valor', accion: 'mostrar' };
+    const copia = duplicarCampo(original);
+    expect(copia.id).not.toBe(original.id);
+    expect(copia.etiqueta).toBe('Tipo de gas (copia)');
+    expect(copia.condicion).toBeUndefined();
+    const ids = (c: typeof copia) => (c.config as { opciones: { id: string }[] }).opciones.map((o) => o.id);
+    expect(ids(copia).some((i) => ids(original).includes(i))).toBe(false);
+  });
+
+  it('config inicial de opciones trae dos opciones', () => {
+    expect((configInicial('lista') as { opciones: unknown[] }).opciones).toHaveLength(2);
+  });
+});
