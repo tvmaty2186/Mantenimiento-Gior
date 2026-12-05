@@ -163,22 +163,47 @@ Supabase → Table Editor / SQL Editor para mirar datos (cuidado: el SQL Editor 
 6. Cada decisión nueva: un ADR y actualizar `docs/` en el mismo cambio.
 7. Ramas separadas y CI como árbitro (doc 09 §8).
 
-## 9. Qué está hecho y qué falta (al 2026-12-05)
-**Hecho (panel + base):** empresas, locales con ubicación y QR, equipos y etiquetas QR, áreas, roles y permisos,
-constructor de formularios, órdenes de trabajo, tickets, agenda, técnicos con especialidades y turnos, planes
-preventivos automáticos, tablero de indicadores, documentos con vencimiento, conformidad firmada, exportar/importar
-Excel, stock y movimientos, seguimiento GPS en horario laboral, sitios (oficinas, talleres, depósitos, pañoles),
-entregas a técnicos con aviso al llegar, avisos (campanita), mapa con puntos de interés y "Buscar técnico cerca",
-despacho de OTs y tickets manual o automático, con atención programada o inmediata (ADR 029),
-avisos por persona con "Mis avisos" (ADR 030),
-usuarios e invitaciones por mail desde el panel (ADR 032),
-herramientas con código, préstamos con firma y "Qué tiene cada técnico" (ADR 036).
+## 9. Qué está hecho, qué se decidió y qué sigue (al 2026-12-05)
+**Hecho (panel + base, publicado):** empresas (alta por el superadministrador, ADR 034), locales con ubicación y QR,
+equipos y etiquetas QR, áreas, roles y permisos, constructor de formularios, órdenes de trabajo, tickets, agenda,
+técnicos con especialidades y turnos, planes preventivos automáticos, tablero de indicadores, documentos con
+vencimiento, conformidad firmada, exportar/importar Excel, stock y movimientos, seguimiento GPS en horario laboral,
+sitios, entregas a técnicos con aviso al llegar, avisos (campanita), mapa con "Buscar técnico cerca", despacho de OTs
+y tickets (ADR 029), "Mis avisos" (ADR 030), usuarios e invitaciones por mail (ADR 032), solicitudes de ropa, EPP,
+herramientas, repuestos y compras (ADR 035), herramientas con código, préstamos con firma y "Qué tiene cada técnico"
+(ADR 036).
 
-**Decidido no hacer:** doble verificación al entrar (ADR 033).
+**Decidido no hacer:** doble verificación al entrar (ADR 033). Editar el link (dominio) desde el panel: es riesgoso
+(Vercel, Supabase Auth y los mails dependen de él) y se configura una sola vez cuando haya dominio propio.
 
-**Falta:** tipos y áreas de solicitud configurables, reserva y descuento de stock al entregar (ADR 035); QR imprimible, PDF y vencimiento de EPP (ADR 036); app de técnicos (Expo) con GPS y notificaciones push; archivos en
-Supabase Storage; correo propio (SMTP, ej. Resend);
-copias de seguridad (plan Pro de Supabase).
+**Decidido con el dueño (falta hacerlo):**
+- **Marca:** nombre y logo del sistema editables por el superadministrador (login, menú, pestaña y mails). Después,
+  nombre e imagen propios por empresa y por local.
+- **Auditorías de herramientas:** las manda quien tenga permiso (pañol, administración, encargado) a uno, varios o
+  todos los técnicos. Primera vez = inventario inicial: el técnico carga descripción, foto de cámara, si es asignada o
+  préstamo y el estado; queda "por validar" hasta que el pañol lo aprueba. Las siguientes: la lista sale de lo
+  asignado por el pañol + lo validado; por cada herramienta foto nueva obligatoria, estado (bien / dañada /
+  incompleta) y situación (la tengo / la perdí / la presté a otro técnico, que la tiene que confirmar), más "tengo otra
+  que no está en la lista". Plazo para responder de **24 h como mínimo** (sin plazos cortos: pueden estar trabajando).
+  Programadas: cuántas por mes y en qué horario, días al azar. Contra trampas: hora del servidor, GPS y la foto
+  nueva al lado de la anterior. El pañol revisa las diferencias y confirma; recién ahí cambia el estado.
+  Foto solo con cámara: se garantiza en la app (en la web del celular no se puede forzar).
+
+**Sigue, en este orden:**
+1. Archivos y fotos en Supabase Storage (buckets privados, URLs firmadas): lo necesitan la marca y las auditorías.
+2. Marca: sistema, después empresas y locales.
+3. Auditorías de herramientas (web para el celular primero).
+4. App de técnicos (Expo): OTs, formularios, fotos solo con cámara, GPS, push, sin conexión, auditorías.
+5. Reportes en PDF y Excel (comprobantes de entregas y préstamos incluidos).
+6. Agente de IA (al final).
+
+**Otros pendientes:** solicitudes v2 (tipos y áreas configurables, reservar y descontar stock al entregar, fotos);
+herramientas: etiqueta QR imprimible, entregar herramientas desde una solicitud, vencimiento y reposición de EPP,
+aviso al desactivar un técnico que tiene cosas a cargo.
+
+**Solo lo puede hacer el dueño:** correo propio (SMTP, ej. Resend) para que los mails no caigan en spam y no haya
+límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
+desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Historial
 | Fecha | Qué se hizo |
@@ -194,8 +219,10 @@ copias de seguridad (plan Pro de Supabase).
 | 2026-12-05 | Avisos por persona (ADR 030): migración `20261205001900_avisos.sql`, tarea programada `gior-vencimientos` (todos los días 08:17). El rol Encargado ve las OTs de sus locales. |
 | 2026-12-05 | Usuarios e invitaciones (ADR 032): migración `20261205002000_usuarios_invitaciones.sql`, Edge Function `invitar`, página `/bienvenida`, URL permitida en Auth. |
 
-> Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
 | 2026-12-05 | Vercel unido a GitHub (estaba unido por error a `gior-videos`): `main` se publica sola. |
 | 2026-12-05 | Alta de empresas desde el panel (ADR 034): migración `20261205002100_alta_empresas.sql`. |
 | 2026-12-05 | Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035): migración `20261205002200_solicitudes.sql`. |
-| 2026-12-05 | Herramientas con código, asignaciones y préstamos (ADR 036): migración `20261205002300_herramientas.sql`. |
+| 2026-12-05 | Herramientas con código, asignaciones y préstamos (ADR 036): migración `20261205002300_herramientas.sql`, tarea programada `gior-prestamos` (cada hora, minuto 23). |
+| 2026-12-05 | Decididos con el dueño: marca editable (sistema, empresa, local), auditorías de herramientas y el orden de trabajo (ver §9). |
+
+> Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
