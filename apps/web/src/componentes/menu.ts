@@ -4,7 +4,7 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
 }
@@ -22,6 +22,7 @@ export const GRUPOS_MENU: Array<{ id: GrupoMenu; texto: string }> = [
 /** `permiso`: hace falta ese permiso; `algunPermiso`: alcanza con uno de la lista. */
 export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: CodigoPermiso[] }> = [
   { href: '/admin', texto: textos.menu.inicio, icono: 'inicio' },
+  { href: '/admin/tablero', texto: textos.menu.tablero, icono: 'tablero', permiso: 'reportes.ver' },
   { href: '/admin/tickets', texto: textos.menu.tickets, icono: 'tickets', grupo: 'operacion', permiso: 'tickets.ver' },
   { href: '/admin/ordenes', texto: textos.menu.ordenes, icono: 'ordenes', grupo: 'operacion', permiso: 'ordenes.ver' },
   { href: '/admin/agenda', texto: textos.menu.agenda, icono: 'agenda', grupo: 'operacion', permiso: 'agenda.ver' },

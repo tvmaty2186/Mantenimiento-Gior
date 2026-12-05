@@ -532,6 +532,18 @@ function crearOrdenes() {
     iniciadaEn: '2026-12-02T14:00:00.000Z', finalizadaEn: '2026-12-02T15:10:00.000Z',
     pasos: [['asignada', null], ['en_curso', null], ['finalizada', null]],
   });
+  // Preventivas pasadas, para que el tablero muestre cumplimiento y una OT vencida.
+  const hoy = diaDe(new Date());
+  orden('ot-7', 'emp-demo-1', 'loc-recoleta', 'Control de matafuegos', {
+    tipo: 'preventiva', areaId: 'area-2', asignados: [{ id: 'usr-tec2', principal: true }],
+    programadaPara: inicioDia(sumarDias(hoy, -30), '09:00'), venceEn: inicioDia(sumarDias(hoy, -27), '18:00'),
+    pasos: [['asignada', null], ['en_curso', null], ['finalizada', null], ['validada', null]],
+  });
+  orden('ot-8', 'emp-demo-1', 'loc-caballito', 'Limpieza de desagües', {
+    tipo: 'preventiva', areaId: 'area-4', asignados: [{ id: 'usr-tec2', principal: true }],
+    programadaPara: inicioDia(sumarDias(hoy, -10), '09:00'), venceEn: inicioDia(sumarDias(hoy, -7), '18:00'),
+    pasos: [['asignada', null]],
+  });
   orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
   return ordenes;
 }

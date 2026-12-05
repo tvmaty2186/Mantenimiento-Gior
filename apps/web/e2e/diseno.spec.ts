@@ -18,6 +18,7 @@ const PANTALLAS = [
   { ruta: '/admin/tecnicos/usr-tec', nombre: 'Ficha de técnico', conSesion: true },
   { ruta: '/admin/turnos', nombre: 'Turnos y guardias', conSesion: true },
   { ruta: '/admin/agenda', nombre: 'Agenda', conSesion: true },
+  { ruta: '/admin/tablero', nombre: 'Tablero', conSesion: true },
   { ruta: '/admin/planes', nombre: 'Planes preventivos', conSesion: true },
   { ruta: '/admin/planes/nuevo', nombre: 'Nuevo plan', conSesion: true },
   { ruta: '/admin/planes/plan-camara', nombre: 'Ficha de plan', conSesion: true },

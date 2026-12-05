@@ -25,3 +25,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [018](018-estilo-visual-tipo-odoo.md) | Estilo visual del panel inspirado en Odoo | Aceptada |
 | [019](019-respuestas-de-formularios.md) | Respuestas de formularios en las OT | Aceptada |
 | [020](020-planes-preventivos.md) | Planes preventivos con fechas calculadas | Aceptada |
+| [021](021-tablero-de-indicadores.md) | Tablero de indicadores calculado al abrir | Aceptada |

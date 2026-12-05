@@ -143,6 +143,10 @@ calificación, notificaciones push y la PWA propia del encargado.
 - Tablero general, cumplimiento preventivo, tiempos de respuesta y resolución, repuestos por equipo/local,
   herramientas y EPP por técnico, visitas y alertas de ubicación. Exportación PDF/Excel.
 
+**Avance (2026-12-05):** hecho el tablero general (ADR 021): OT abiertas, vencidas, para validar,
+tickets abiertos, cumplimiento preventivo de 90 días, OT abiertas por local y lista de vencidas.
+Falta: tiempos de respuesta, repuestos, herramientas/EPP, visitas y exportación.
+
 ## Fase 8 – Agente de IA (a definir)
 
 **Entregables**

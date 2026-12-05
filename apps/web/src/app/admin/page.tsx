@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   FileUp,
+  Gauge,
   HardHat,
   Home,
   Layers,
@@ -24,6 +25,7 @@ export const metadata: Metadata = { title: 'Inicio' };
 /** Ícono y color de fondo de cada "aplicación" de la grilla (estilo Odoo, ADR 018). Íconos blancos: contraste ≥ 4,5:1. */
 const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
   inicio: { Icono: Home, fondo: '#714b67' },
+  tablero: { Icono: Gauge, fondo: '#334155' },
   tickets: { Icono: Ticket, fondo: '#b4234a' },
   ordenes: { Icono: ClipboardCheck, fondo: '#017e84' },
   agenda: { Icono: CalendarDays, fondo: '#1d6fa5' },

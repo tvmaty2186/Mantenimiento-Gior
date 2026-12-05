@@ -122,6 +122,11 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    otAbiertas: 'OT abiertas',
+    porValidar: 'Para validar',
+    ticketsAbiertos: 'Tickets abiertos',
+    preventivasAlDia: 'Preventivas hechas (90 días)',
+    vencio: 'Venció',
     frecuencia: 'Frecuencia',
     cada: 'Cada',
     primeraFecha: 'Primera fecha',
@@ -261,6 +266,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    tablero: 'Tablero',
     planes: 'Preventivos',
     inicio: 'Inicio',
     roles: 'Roles y permisos',
@@ -281,6 +287,8 @@ export const textos = {
   },
   estados: {
     sinEmpezar: 'Sin empezar',
+    hayVencidas: 'Hay vencidas',
+    alDia: 'Al día',
     enviado: 'Enviado',
     conFallas: 'Con fallas',
     activo: 'Activo',
@@ -330,6 +338,9 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    tablero: 'Tablero',
+    otPorLocal: 'OT abiertas por local',
+    otVencidas: 'OT vencidas',
     planes: 'Planes preventivos',
     nuevoPlan: 'Nuevo plan preventivo',
     queHacer: 'Qué hacer',
@@ -388,6 +399,9 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinVencidas: 'No hay OT vencidas.',
+    sinAbiertas: 'No hay OT abiertas.',
+    sinPreventivas: 'Sin preventivas en los últimos 90 días',
     planCreado: 'Plan creado.',
     planGuardado: 'Guardamos el plan.',
     sinPlanes: 'Todavía no hay planes preventivos.',
@@ -486,6 +500,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    tablero: 'Cómo viene el mantenimiento hoy. Los números se actualizan al abrir la página.',
     planes: 'Cada plan crea sus OT solo, unos días antes de la fecha. También podés generarlas ahora.',
     anticipacion: 'Cuántos días antes de la fecha se crea la OT, para poder asignarla.',
     tolerancia: 'Días después de la fecha en que la OT pasa a estar vencida.',

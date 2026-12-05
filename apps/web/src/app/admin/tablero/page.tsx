@@ -1,0 +1,166 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { puede } from '@gior/shared';
+import { Insignia, textos } from '@gior/ui';
+import { repositorio, type EstadoOrden, type OrdenResumen } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { Encabezado } from '@/componentes/Encabezado';
+import { PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
+import { fechaHora } from '@/lib/fechas';
+
+export const metadata: Metadata = { title: 'Tablero' };
+
+const ABIERTAS: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'];
+const HECHAS: EstadoOrden[] = ['finalizada', 'validada'];
+const DIA_MS = 24 * 3600_000;
+
+/** Número grande con su etiqueta (doc dataviz: un valor suelto es un número, no un gráfico). */
+function Indicador({ etiqueta, valor, href, children }: { etiqueta: string; valor: string; href?: string; children?: React.ReactNode }) {
+  const contenido = (
+    <>
+      <span className="text-base font-semibold text-texto-2">{etiqueta}</span>
+      <span className="numeros text-4xl font-semibold leading-none">{valor}</span>
+      {children}
+    </>
+  );
+  const clases = 'hoja flex min-h-32 flex-col justify-between gap-3 p-5';
+  return href ? (
+    <Link href={href} className={`${clases} hover:border-marca`}>
+      {contenido}
+    </Link>
+  ) : (
+    <div className={clases}>{contenido}</div>
+  );
+}
+
+/** Cuenta OT por estado, vencidas y cumplimiento de preventivas a partir de las OT que el usuario puede ver. */
+function calcular(ordenes: OrdenResumen[], ahora: number) {
+  const abiertas = ordenes.filter((o) => ABIERTAS.includes(o.estado));
+  const vencidas = abiertas
+    .filter((o) => o.venceEn && new Date(o.venceEn).getTime() < ahora)
+    .sort((a, b) => (a.venceEn ?? '').localeCompare(b.venceEn ?? ''));
+  const preventivas = ordenes.filter((o) => {
+    if (o.tipo !== 'preventiva' || o.estado === 'cancelada' || !o.programadaPara) return false;
+    const t = new Date(o.programadaPara).getTime();
+    return t <= ahora && t >= ahora - 90 * DIA_MS;
+  });
+  const hechas = preventivas.filter((o) => HECHAS.includes(o.estado)).length;
+  const porLocal = new Map<string, number>();
+  for (const o of abiertas) porLocal.set(o.localNombre, (porLocal.get(o.localNombre) ?? 0) + 1);
+  return {
+    abiertas: abiertas.length,
+    porValidar: ordenes.filter((o) => o.estado === 'finalizada').length,
+    vencidas,
+    preventivas: preventivas.length,
+    cumplimiento: preventivas.length ? Math.round((hechas / preventivas.length) * 100) : null,
+    porLocal: [...porLocal.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')),
+  };
+}
+
+export default async function PaginaTablero() {
+  const { empresa, permisos } = await contexto();
+  if (!empresa || !puede(permisos, 'reportes.ver')) notFound();
+  const repo = await repositorio();
+  const [ordenes, tickets] = await Promise.all([
+    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+  ]);
+  const d = calcular(ordenes, Date.now());
+  const ticketsAbiertos = tickets.filter((t) => t.estado === 'abierto' || t.estado === 'en_revision').length;
+  const maximo = Math.max(1, ...d.porLocal.map(([, n]) => n));
+
+  return (
+    <div className="flex max-w-6xl flex-col gap-6">
+      <Encabezado titulo={textos.titulos.tablero} ayuda={textos.ayudas.tablero} />
+
+      <section aria-label={textos.titulos.tablero} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Indicador etiqueta={textos.etiquetas.otAbiertas} valor={String(d.abiertas)} href="/admin/ordenes" />
+        <Indicador etiqueta={textos.titulos.otVencidas} valor={String(d.vencidas.length)}>
+          {d.vencidas.length > 0 ? (
+            <span>
+              <Insignia tono="peligro">{textos.estados.hayVencidas}</Insignia>
+            </span>
+          ) : (
+            <span>
+              <Insignia tono="exito">{textos.estados.alDia}</Insignia>
+            </span>
+          )}
+        </Indicador>
+        <Indicador etiqueta={textos.etiquetas.porValidar} valor={String(d.porValidar)} href="/admin/ordenes" />
+        <Indicador etiqueta={textos.etiquetas.ticketsAbiertos} valor={String(ticketsAbiertos)} href="/admin/tickets" />
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section aria-labelledby="cumplimiento" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="cumplimiento" className="text-xl font-semibold">{textos.etiquetas.preventivasAlDia}</h2>
+          {d.cumplimiento === null ? (
+            <p className="text-texto-2">{textos.mensajes.sinPreventivas}</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <p className="numeros text-4xl font-semibold leading-none">{d.cumplimiento} %</p>
+              {/* Medidor: pista y relleno de la misma escala (marca), con el valor también en texto. */}
+              <div
+                role="meter"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={d.cumplimiento}
+                aria-label={textos.etiquetas.preventivasAlDia}
+                className="h-3 w-full overflow-hidden rounded bg-marca-suave"
+              >
+                <div className="h-full rounded bg-marca" style={{ width: `${d.cumplimiento}%` }} />
+              </div>
+              <p className="text-sm text-texto-2">
+                {Math.round(((d.cumplimiento ?? 0) * d.preventivas) / 100)} de {d.preventivas}
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section aria-labelledby="por-local" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="por-local" className="text-xl font-semibold">{textos.titulos.otPorLocal}</h2>
+          {d.porLocal.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinAbiertas}</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {d.porLocal.map(([local, n]) => (
+                <li key={local} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]">
+                  <span className="truncate font-semibold" title={local}>
+                    {local}
+                  </span>
+                  <span className="order-last col-span-2 h-3 rounded bg-superficie-2 sm:order-none sm:col-span-1" aria-hidden="true">
+                    <span className="block h-full rounded bg-marca" style={{ width: `${(n / maximo) * 100}%` }} />
+                  </span>
+                  <span className="numeros text-right font-semibold">{n}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <section aria-labelledby="vencidas" className="hoja flex flex-col gap-4 p-5">
+        <h2 id="vencidas" className="text-xl font-semibold">{textos.titulos.otVencidas}</h2>
+        {d.vencidas.length === 0 ? (
+          <p className="text-texto-2">{textos.mensajes.sinVencidas}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-borde">
+            {d.vencidas.slice(0, 20).map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
+                <Link href={`/admin/ordenes/${o.id}`} className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0">
+                  {codigoOrden(o.numero)}
+                </Link>
+                <span className="min-w-0 flex-1 basis-48 [overflow-wrap:anywhere]">{o.titulo}</span>
+                <span className="text-texto-2">{o.localNombre}</span>
+                <Insignia tono={PRIORIDAD_ORDEN[o.prioridad].tono}>{PRIORIDAD_ORDEN[o.prioridad].texto}</Insignia>
+                <span className="numeros text-sm text-texto-2">
+                  {textos.etiquetas.vencio}: {o.venceEn ? fechaHora(o.venceEn) : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
