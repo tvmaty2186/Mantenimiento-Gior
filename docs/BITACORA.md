@@ -117,6 +117,15 @@ CLAUDE.md           Reglas obligatorias para trabajar en el proyecto (también p
 
 ## 7. Cómo se hacen las cosas más comunes
 
+**Crear una empresa** (mientras no haya pantalla): Supabase → SQL Editor, haciéndose pasar por el superadministrador:
+```sql
+begin;
+select set_config('request.jwt.claims', '{"sub":"ID-DEL-SUPERADMIN","role":"authenticated"}', true);
+select public.crear_empresa('NOMBRE', 'ID-DEL-ADMINISTRADOR-DE-LA-EMPRESA');
+commit;
+```
+Copia los roles de plantilla y deja a esa persona como Administrador.
+
 **Agregar una persona:** Supabase → Authentication → Users → Add user (marcar *Auto Confirm User*) → en el panel,
 darle una membresía con su rol en la empresa.
 
@@ -157,7 +166,7 @@ preventivos automáticos, tablero de indicadores, documentos con vencimiento, co
 Excel, stock y movimientos, seguimiento GPS en horario laboral, sitios (oficinas, talleres, depósitos, pañoles),
 entregas a técnicos con aviso al llegar, avisos (campanita), mapa con puntos de interés y "Buscar técnico cerca".
 
-**Falta:** app de técnicos (Expo) con GPS y notificaciones push; invitaciones por mail desde el panel; archivos en
+**Falta:** pantalla para que el superadministrador cree empresas (hoy se hace con SQL, ver §7); app de técnicos (Expo) con GPS y notificaciones push; invitaciones por mail desde el panel; archivos en
 Supabase Storage; correo propio (SMTP, ej. Resend); unir Vercel a GitHub;
 copias de seguridad (plan Pro de Supabase).
 
@@ -169,6 +178,7 @@ copias de seguridad (plan Pro de Supabase).
 | 2026-12-05 | GPS, sitios, entregas y avisos (ADR 027); mapa con puntos de interés y técnicos cerca. |
 | 2026-12-05 | Cuentas creadas: Supabase, Vercel, Expo (Google Play ya existía). |
 | 2026-12-05 | Base publicada en Supabase (17 migraciones, pg_cron, Auth sin registro abierto). Panel publicado en Vercel (ADR 028). |
+| 2026-12-05 | Primer usuario (dueño) creado y marcado superadministrador; empresa **Gior** creada con él como Administrador. |
 | 2026-12-05 | Código pasado a la rama `main` (la rama de trabajo era `ccr-3d797079-lplndv`). |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
