@@ -89,4 +89,43 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(fila.getByText('Pañol')).toBeVisible();
     await expect(fila.getByText('Depósito', { exact: true })).toBeVisible();
   });
+
+  test('buscar técnico cerca para asignar una OT y para un ticket', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/ordenes/ot-1');
+    await page.getByRole('button', { name: 'Buscar técnico cerca' }).click();
+    const cerca = page.getByRole('region', { name: 'Técnicos cerca' });
+    await expect(cerca.getByRole('columnheader', { name: 'Distancia' })).toBeVisible();
+    const filas = cerca.getByRole('row');
+    await expect(filas).toHaveCount(3);
+    // Cada fila tiene distancia (los dos técnicos mandaron posición hoy).
+    await expect(filas.nth(1).getByRole('cell').nth(3)).toHaveText(/\d+(,\d)? k?m/);
+    // Elegir desde la lista marca al técnico en la asignación.
+    const asignacion = page.getByRole('group', { name: 'Técnicos', exact: true });
+    const tamara = asignacion.getByLabel(/Tamara Técnica/);
+    const antes = await tamara.isChecked();
+    await cerca.getByLabel('Elegir Tamara Técnica').setChecked(!antes);
+    await expect(tamara).toBeChecked({ checked: !antes });
+
+    await page.goto('/admin/tickets/tk-1');
+    await page.getByRole('button', { name: 'Buscar técnico cerca' }).click();
+    await expect(page.getByRole('region', { name: 'Técnicos cerca' }).getByRole('cell', { name: 'Tomás Técnico' })).toBeVisible();
+  });
+
+  test('el mapa muestra los puntos de interés y se pueden ocultar por tipo', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/seguimiento');
+    const leyenda = page.getByRole('group', { name: 'Mostrar en el mapa' });
+    for (const tipo of ['Técnicos', 'Locales', 'Oficinas', 'Talleres', 'Depósitos', 'Pañoles']) {
+      await expect(leyenda.getByLabel(tipo)).toBeChecked();
+    }
+    const mapa = page.getByRole('region', { name: 'Seguimiento GPS' });
+    await expect(mapa.locator('.gior-poi', { hasText: /^L$/ }).first()).toBeVisible();
+    await expect(mapa.locator('.gior-poi', { hasText: 'TP' })).toBeVisible();
+    await leyenda.getByLabel('Locales').uncheck();
+    await expect(mapa.locator('.gior-poi', { hasText: /^L$/ })).toHaveCount(0);
+    await expect(mapa.locator('.gior-poi', { hasText: 'TP' })).toBeVisible();
+    await leyenda.getByLabel('Ver nombres').check();
+    await expect(mapa.getByText('Oficina Palermo')).toBeVisible();
+  });
 });

@@ -6,6 +6,7 @@ import { puede } from '@gior/shared';
 import { Alerta, BarraEstados, Insignia, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
@@ -63,6 +64,7 @@ export default async function PaginaOrden({
     repo.otParaConformidad(empresa.id, id),
     repo.conformidades(empresa.id, id),
   ]);
+  const cercanos = puedeAsignar ? await tecnicosCercanos(repo, empresa.id, permisos, orden) : null;
   const completa = puedeCompletarFormularios(orden, sesion.usuarioId, permisos);
   const acciones: Array<'validada' | 'devuelta' | 'cancelada'> = [];
   if (orden.estado === 'finalizada' && coordina('ordenes.validar')) acciones.push('validada', 'devuelta');
@@ -137,7 +139,9 @@ export default async function PaginaOrden({
 
       <Seccion id="asignacion" titulo={textos.titulos.asignacion}>
         {puedeAsignar ? (
-          <Asignacion orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }} tecnicos={sugerirTecnicos(tecnicos, orden, areas)} />
+          <Asignacion orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }} tecnicos={sugerirTecnicos(tecnicos, orden, areas)}
+            {...(cercanos ? { cercanos: { lista: cercanos.lista, aviso: avisoCercanos(cercanos) } } : {})}
+          />
         ) : orden.asignados.length === 0 ? (
           <p className="text-texto-2">{textos.mensajes.sinAsignados}</p>
         ) : (

@@ -6,6 +6,8 @@ import { puede } from '@gior/shared';
 import { Alerta, BarraEstados, Insignia, cx, textos } from '@gior/ui';
 import { repositorio, type EstadoTicket } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
+import { TecnicosCerca } from '@/componentes/TecnicosCerca';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
@@ -51,6 +53,7 @@ export default async function PaginaTicket({
     ticket.otId ? repo.conformidades(empresa.id, ticket.otId) : Promise.resolve([]),
   ]);
   const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
+  const cercanos = gestiona && abierto ? await tecnicosCercanos(repo, empresa.id, permisos, ticket) : null;
   const otros = todos
     .filter((t) => t.id !== ticket.id && !['rechazado', 'unido', 'cerrado'].includes(t.estado))
     .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
@@ -131,6 +134,11 @@ export default async function PaginaTicket({
           puedeCerrar={puedeCerrar}
           otros={otros}
         />
+        {cercanos ? (
+          <div className="mt-6 border-t border-borde pt-6">
+            <TecnicosCerca lista={cercanos.lista} aviso={avisoCercanos(cercanos)} />
+          </div>
+        ) : null}
         {gestiona && abierto ? (
           <div className="mt-6 border-t border-borde pt-6">
             <FormularioTicket

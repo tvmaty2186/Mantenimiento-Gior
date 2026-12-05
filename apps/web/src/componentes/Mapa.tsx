@@ -1,20 +1,25 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { Map as MapaLeaflet } from 'leaflet';
-import { textos } from '@gior/ui';
+import { Casilla, textos } from '@gior/ui';
+import type { TipoSitio } from '@gior/shared';
 import { BotonIcono } from './BotonIcono';
 
-/** Zona con radio: un sitio de la gestión o un local. */
+/** Clase de punto de interés: un local o un tipo de sitio de la gestión. */
+export type ClasePunto = 'local' | TipoSitio;
+
+/** Punto de interés con radio: un local o un sitio de la gestión (que puede tener varios tipos). */
 export interface ZonaMapa {
   id: string;
   nombre: string;
   lat: number;
   lng: number;
   radioM: number;
-  clase?: 'sitio' | 'local';
+  /** El primero define el color y la letra; con cualquiera encendido en la leyenda, se muestra. */
+  clases: ClasePunto[];
 }
 
 /** Persona en el mapa (última posición de un técnico). */
@@ -27,13 +32,28 @@ export interface MarcadorMapa {
   atenuado?: boolean;
 }
 
-// Colores con contraste ≥ 3:1 sobre el mapa claro (doc 11).
-const COLOR = { sitio: '#0e7490', local: '#2f7a3b', tecnico: '#714b67', recorrido: '#714b67' } as const;
+/**
+ * Color y letra de cada clase. Color + letra + nombre en la leyenda: el tipo nunca depende solo del color (doc 11).
+ * Colores oscuros con texto blanco (contraste ≥ 4,5:1).
+ */
+const ESTILO: Record<ClasePunto | 'tecnico', { color: string; letra: string; texto: string }> = {
+  local: { color: '#2f7a3b', letra: 'L', texto: 'Locales' },
+  oficina: { color: '#1d6fa5', letra: 'O', texto: 'Oficinas' },
+  taller: { color: '#a1531a', letra: 'T', texto: 'Talleres' },
+  deposito: { color: '#6b5b16', letra: 'D', texto: 'Depósitos' },
+  panol: { color: '#0e7490', letra: 'P', texto: 'Pañoles' },
+  otro: { color: '#475569', letra: 'S', texto: 'Otros sitios' },
+  tecnico: { color: '#714b67', letra: '', texto: 'Técnicos' },
+};
+const ORDEN: Array<ClasePunto | 'tecnico'> = ['tecnico', 'local', 'oficina', 'taller', 'deposito', 'panol', 'otro'];
 const TESELAS = process.env.NEXT_PUBLIC_MAPA_TESELAS || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
+const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 /**
- * Mapa (Leaflet + OpenStreetMap, ADR 027). Los controles son botones propios (44 px en celular) y la atribución
- * va abajo como texto. Todo lo que muestra el mapa también está en una tabla o lista en la misma pantalla.
+ * Mapa (Leaflet + OpenStreetMap, ADR 027). Muestra los puntos de interés (locales, oficinas, talleres, depósitos,
+ * pañoles) con su radio, los técnicos y un recorrido. La leyenda permite prender y apagar cada tipo y los nombres.
+ * Los controles son botones propios (44 px en celular) y la atribución va abajo como texto.
  */
 export function Mapa({
   etiqueta,
@@ -50,60 +70,84 @@ export function Mapa({
 }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
-  const datos = JSON.stringify({ zonas, marcadores, recorrido });
+  const presentes = useMemo(() => {
+    const clases = new Set<ClasePunto | 'tecnico'>(zonas.flatMap((z) => z.clases));
+    if (marcadores.length) clases.add('tecnico');
+    return ORDEN.filter((c) => clases.has(c));
+  }, [zonas, marcadores]);
+  const [ocultas, setOcultas] = useState<Array<ClasePunto | 'tecnico'>>([]);
+  const [nombres, setNombres] = useState(false);
+  const datos = JSON.stringify({ zonas, marcadores, recorrido, ocultas, nombres });
+  const primeraVez = useRef(true);
 
   useEffect(() => {
     let cancelado = false;
     void import('leaflet').then((L) => {
       if (cancelado || !contenedor.current) return;
-      const { zonas: z, marcadores: m, recorrido: r } = JSON.parse(datos) as {
+      const d = JSON.parse(datos) as {
         zonas: ZonaMapa[];
         marcadores: MarcadorMapa[];
         recorrido: Array<[number, number]>;
+        ocultas: string[];
+        nombres: boolean;
       };
+      // Al prender o apagar capas se conserva la vista que eligió la persona.
+      const vista = mapa.current && !primeraVez.current ? { centro: mapa.current.getCenter(), zoom: mapa.current.getZoom() } : null;
       mapa.current?.remove();
       const mp = L.map(contenedor.current, { zoomControl: false, attributionControl: false, scrollWheelZoom: false });
       mapa.current = mp;
       L.tileLayer(TESELAS, { maxZoom: 19 }).addTo(mp);
       const puntos: Array<[number, number]> = [];
-      for (const zona of z) {
-        const color = COLOR[zona.clase ?? 'sitio'];
-        L.circle([zona.lat, zona.lng], { radius: zona.radioM, color, weight: 2, fillOpacity: 0.12 })
-          .bindTooltip(zona.nombre)
+      const etiquetaFija = { permanent: d.nombres, direction: 'top' as const, offset: [0, -12] as [number, number] };
+      for (const zona of d.zonas) {
+        if (zona.clases.every((c) => d.ocultas.includes(c))) continue;
+        const estilo = ESTILO[zona.clases[0] ?? 'otro'];
+        L.circle([zona.lat, zona.lng], { radius: zona.radioM, color: estilo.color, weight: 2, fillOpacity: 0.1, interactive: false }).addTo(mp);
+        const html = `<span class="gior-poi" style="background:${estilo.color}">${zona.clases.map((c) => ESTILO[c].letra).join('')}</span>`;
+        L.marker([zona.lat, zona.lng], {
+          icon: L.divIcon({ html, className: '', iconSize: [0, 0] }),
+          keyboard: false,
+          title: zona.nombre,
+          alt: zona.nombre,
+        })
+          .bindTooltip(escapar(zona.nombre), etiquetaFija)
           .addTo(mp);
-        L.circleMarker([zona.lat, zona.lng], { radius: 5, color, weight: 2, fillOpacity: 1 }).bindTooltip(zona.nombre).addTo(mp);
         puntos.push([zona.lat, zona.lng]);
       }
-      if (r.length > 1) {
-        L.polyline(r, { color: COLOR.recorrido, weight: 3, opacity: 0.8 }).addTo(mp);
-        L.circleMarker(r[0]!, { radius: 6, color: COLOR.recorrido, weight: 2, fillColor: '#ffffff', fillOpacity: 1 }).addTo(mp);
-        puntos.push(...r);
+      if (d.recorrido.length > 1 && !d.ocultas.includes('tecnico')) {
+        L.polyline(d.recorrido, { color: ESTILO.tecnico.color, weight: 3, opacity: 0.8, interactive: false }).addTo(mp);
+        L.circleMarker(d.recorrido[0]!, { radius: 6, color: ESTILO.tecnico.color, weight: 2, fillColor: '#ffffff', fillOpacity: 1 }).addTo(mp);
+        puntos.push(...d.recorrido);
       }
-      for (const p of m) {
-        L.circleMarker([p.lat, p.lng], {
-          radius: 9,
-          color: '#ffffff',
-          weight: 2,
-          fillColor: COLOR.tecnico,
-          fillOpacity: p.atenuado ? 0.45 : 1,
-        })
-          .bindTooltip(p.nombre, { permanent: true, direction: 'right', offset: [10, 0] })
-          .addTo(mp);
-        puntos.push([p.lat, p.lng]);
+      if (!d.ocultas.includes('tecnico')) {
+        for (const p of d.marcadores) {
+          L.circleMarker([p.lat, p.lng], { radius: 9, color: '#ffffff', weight: 2, fillColor: ESTILO.tecnico.color, fillOpacity: p.atenuado ? 0.45 : 1 })
+            .bindTooltip(escapar(p.nombre), { permanent: true, direction: 'right', offset: [10, 0] })
+            .addTo(mp);
+          puntos.push([p.lat, p.lng]);
+        }
       }
-      if (puntos.length === 0) mp.setView([-34.6037, -58.3816], 11);
+      if (vista) mp.setView(vista.centro, vista.zoom);
+      else if (puntos.length === 0) mp.setView([-34.6037, -58.3816], 11);
       else if (puntos.length === 1) mp.setView(puntos[0]!, 16);
       else mp.fitBounds(L.latLngBounds(puntos), { padding: [32, 32], maxZoom: 17 });
+      primeraVez.current = false;
     });
     return () => {
       cancelado = true;
-      mapa.current?.remove();
-      mapa.current = null;
     };
   }, [datos]);
 
+  useEffect(
+    () => () => {
+      mapa.current?.remove();
+      mapa.current = null;
+    },
+    [],
+  );
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <div className="relative">
         <div
           ref={contenedor}
@@ -116,6 +160,30 @@ export function Mapa({
           <BotonIcono etiqueta={textos.botones.alejar} icono={<Minus className="size-5" />} onClick={() => mapa.current?.zoomOut()} />
         </div>
       </div>
+      {presentes.length > 0 ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-base font-semibold">{textos.etiquetas.mostrarEnMapa}</legend>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {presentes.map((c) => (
+              <span key={c} className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={c === 'tecnico' ? 'size-4 rounded-full border-2 border-white shadow' : 'gior-poi'}
+                  style={{ background: ESTILO[c].color }}
+                >
+                  {ESTILO[c].letra}
+                </span>
+                <Casilla
+                  etiqueta={ESTILO[c].texto}
+                  checked={!ocultas.includes(c)}
+                  onChange={(e) => setOcultas((o) => (e.target.checked ? o.filter((x) => x !== c) : [...o, c]))}
+                />
+              </span>
+            ))}
+            <Casilla etiqueta={textos.etiquetas.verNombres} checked={nombres} onChange={(e) => setNombres(e.target.checked)} />
+          </div>
+        </fieldset>
+      ) : null}
       <p className="text-sm text-texto-2">{textos.mensajes.atribucionMapa}</p>
     </div>
   );

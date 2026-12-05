@@ -16,6 +16,8 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    buscarCerca: 'Buscar técnico cerca',
+    ocultarCerca: 'Ocultar cercanos',
     verTodos: 'Ver todos',
     acercar: 'Acercar',
     alejar: 'Alejar',
@@ -151,6 +153,10 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    distancia: 'Distancia',
+    elegir: 'Elegir',
+    mostrarEnMapa: 'Mostrar en el mapa',
+    verNombres: 'Ver nombres',
     tecnico: 'Técnico',
     tipos: 'Tipos',
     seguirTecnicos: 'Seguir a los técnicos',
@@ -372,6 +378,8 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    coincide: 'Coincide',
+    noCoincide: 'No coincide',
     enViaje: 'En viaje',
     entregaPendiente: 'Pendiente',
     entregada: 'Entregada',
@@ -443,6 +451,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    tecnicosCerca: 'Técnicos cerca',
     seguimiento: 'Seguimiento GPS',
     configSeguimiento: 'Configurar seguimiento',
     recorridoDeHoy: 'Recorrido de hoy',
@@ -530,6 +539,8 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    localSinUbicacion: 'El local no tiene ubicación: se ordena solo por especialidad.',
+    sinPermisoUbicacion: 'No podés ver ubicaciones: se ordena solo por especialidad.',
     entregaActualizada: 'Listo. Se guardó la entrega.',
     atribucionMapa: 'Mapa: © colaboradores de OpenStreetMap',
     sitioGuardado: 'Listo. Se guardó el sitio.',
@@ -662,6 +673,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    tecnicosCerca: 'Primero los de la especialidad de la tarea; entre ellos, los más cerca según su última posición de hoy.',
     seguimiento: 'Dónde está cada técnico y su recorrido de hoy. Solo se sigue en los días y horas de trabajo configurados.',
     configSeguimiento: 'Fuera de estos días y horas el celular no manda la posición y la base no la guarda.',
     intervaloSeg: 'Entre 30 y 3600. Cada 120 s es un buen equilibrio entre precisión y batería.',

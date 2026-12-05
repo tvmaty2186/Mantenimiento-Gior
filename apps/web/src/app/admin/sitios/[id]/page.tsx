@@ -32,7 +32,7 @@ export default async function PaginaSitio({ params }: { params: Promise<{ id: st
         </section>
         <section aria-labelledby="mapa-sitio" className="hoja flex flex-col gap-4 p-5">
           <h2 id="mapa-sitio" className="text-xl font-semibold">{textos.titulos.mapa}</h2>
-          <Mapa etiqueta={sitio.nombre} zonas={[{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lng: sitio.lng, radioM: sitio.radioM }]} />
+          <Mapa etiqueta={sitio.nombre} zonas={[{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lng: sitio.lng, radioM: sitio.radioM, clases: sitio.tipos }]} />
         </section>
       </div>
     </div>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Settings } from 'lucide-react';
 import { puede, puntoMasCercano, type PuntoConRadio } from '@gior/shared';
+import { puntosDeInteres } from '@/lib/puntos';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { modoDemo, repositorio, type PosicionTecnico } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -50,12 +51,7 @@ export default async function PaginaSeguimiento({
     repo.locales(empresa.id),
     repo.posiciones(empresa.id, inicioDia(hoy), inicioDia(sumarDias(hoy, 1))),
   ]);
-  const lugares: Array<PuntoConRadio & { clase: 'sitio' | 'local' }> = [
-    ...sitios.filter((s) => s.activo).map((s) => ({ id: s.id, nombre: s.nombre, lat: s.lat, lng: s.lng, radioM: s.radioM, clase: 'sitio' as const })),
-    ...locales
-      .filter((l) => l.activo && l.lat !== null && l.lng !== null)
-      .map((l) => ({ id: l.id, nombre: l.nombre, lat: l.lat!, lng: l.lng!, radioM: l.radioM, clase: 'local' as const })),
-  ];
+  const lugares = puntosDeInteres(sitios, locales);
 
   // Última posición de cada técnico (las posiciones vienen de la más vieja a la más nueva).
   const ultimas = new Map<string, PosicionTecnico>();

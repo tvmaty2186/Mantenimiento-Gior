@@ -10,6 +10,7 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { TIPO_SITIO } from '@/componentes/estados';
 import { Mapa } from '@/componentes/Mapa';
+import { puntosDeInteres } from '@/lib/puntos';
 
 export const metadata: Metadata = { title: 'Sitios' };
 
@@ -17,7 +18,8 @@ export default async function PaginaSitios({ searchParams }: { searchParams: Pro
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'configuracion.administrar')) notFound();
   const { guardado } = await searchParams;
-  const sitios = await (await repositorio()).sitios(empresa.id);
+  const repo = await repositorio();
+  const [sitios, locales] = await Promise.all([repo.sitios(empresa.id), repo.locales(empresa.id)]);
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
@@ -58,7 +60,7 @@ export default async function PaginaSitios({ searchParams }: { searchParams: Pro
             <h2 id="mapa-sitios" className="text-xl font-semibold">{textos.titulos.mapa}</h2>
             <Mapa
               etiqueta={textos.titulos.sitios}
-              zonas={sitios.filter((s) => s.activo).map((s) => ({ id: s.id, nombre: s.nombre, lat: s.lat, lng: s.lng, radioM: s.radioM }))}
+              zonas={puntosDeInteres(sitios, locales)}
             />
           </section>
         </div>

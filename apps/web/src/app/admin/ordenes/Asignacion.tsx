@@ -5,15 +5,19 @@ import { Save } from 'lucide-react';
 import { Alerta, Boton, Campo, Casilla, Selector, textos } from '@gior/ui';
 import type { Persona } from '@/lib/datos/tipos';
 import type { TecnicoSugerido } from './sugerencias';
+import type { TecnicoCercano } from '@/lib/cercanos';
+import { TecnicosCerca } from '@/componentes/TecnicosCerca';
 import { useEnvio } from '@/componentes/useEnvio';
 import { asignarTecnicos, type EstadoAccion } from './acciones';
 
 export function Asignacion({
   orden,
   tecnicos,
+  cercanos,
 }: {
   orden: { id: string; version: number; asignados: Array<{ id: string; principal: boolean }> };
   tecnicos: Array<Persona & Partial<TecnicoSugerido>>;
+  cercanos?: { lista: TecnicoCercano[]; aviso: string | null };
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoAccion>(asignarTecnicos, {});
   const [elegidos, setElegidos] = useState<string[]>(orden.asignados.map((a) => a.id));
@@ -26,6 +30,14 @@ export function Asignacion({
       {estado.ok ? <Alerta tono="exito">{textos.mensajes.asignacionGuardada}</Alerta> : null}
       <input type="hidden" name="id" value={orden.id} />
       <input type="hidden" name="version" value={orden.version} />
+      {cercanos ? (
+        <TecnicosCerca
+          lista={cercanos.lista}
+          aviso={cercanos.aviso}
+          elegidos={elegidos}
+          alElegir={(id, si) => setElegidos((x) => (si ? [...new Set([...x, id])] : x.filter((y) => y !== id)))}
+        />
+      ) : null}
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1.5 font-semibold">{textos.etiquetas.tecnicos}</legend>
         {tecnicos.map((t) => (
