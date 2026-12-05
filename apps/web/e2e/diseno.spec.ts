@@ -17,6 +17,7 @@ const PANTALLAS = [
   { ruta: '/admin/tecnicos', nombre: 'Técnicos', conSesion: true },
   { ruta: '/admin/tecnicos/usr-tec', nombre: 'Ficha de técnico', conSesion: true },
   { ruta: '/admin/turnos', nombre: 'Turnos y guardias', conSesion: true },
+  { ruta: '/admin/agenda', nombre: 'Agenda', conSesion: true },
   { ruta: '/admin/tickets', nombre: 'Tickets', conSesion: true },
   { ruta: '/admin/tickets/nuevo', nombre: 'Nuevo ticket', conSesion: true },
   { ruta: '/admin/tickets/tk-1', nombre: 'Ficha de ticket abierto', conSesion: true },

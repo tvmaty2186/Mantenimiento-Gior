@@ -57,7 +57,7 @@ interface UsuarioDemo extends Sesion {
 
 type LocalDemo = Omit<Local, 'cantidadEquipos'> & { empresaId: string };
 type EquipoDemo = Omit<Equipo, 'localNombre' | 'areaNombre'> & { empresaId: string };
-interface OrdenDemo extends Omit<Orden, 'localNombre' | 'areaNombre' | 'tecnicos' | 'equipos' | 'formularios' | 'asignados'> {
+interface OrdenDemo extends Omit<Orden, 'localNombre' | 'areaNombre' | 'tecnicos' | 'tecnicoIds' | 'equipos' | 'formularios' | 'asignados'> {
   empresaId: string;
   equipos: string[];
   formularios: Array<{ id: string; version: number }>;
@@ -455,14 +455,17 @@ function crearOrdenes() {
     });
   };
   const tec = [{ id: 'usr-tec', principal: true }];
+  // Fechas de la semana actual, para que la agenda siempre tenga trabajo.
+  const lunes = lunesDe(diaDe(new Date()));
+  const el = (dia: number, hora: string) => inicioDia(sumarDias(lunes, dia), hora);
   orden('ot-1', 'emp-demo-1', 'loc-palermo', 'Freidora no calienta', {
     prioridad: 'alta', areaId: 'area-1', equipos: ['eq-emp-demo-1-3'], asignados: tec,
     descripcion: 'El encargado avisa que la cuba derecha no llega a temperatura.',
-    programadaPara: '2026-12-08T13:00:00.000Z', venceEn: '2026-12-09T21:00:00.000Z', pasos: [['asignada', null]],
+    programadaPara: el(1, '10:00'), venceEn: el(2, '18:00'), pasos: [['asignada', null]],
   });
   orden('ot-2', 'emp-demo-1', 'loc-belgrano', 'Termotanque sin agua caliente', {
     prioridad: 'urgente', areaId: 'area-4', equipos: ['eq-emp-demo-1-7'], asignados: tec,
-    iniciadaEn: '2026-12-04T14:00:00.000Z', pasos: [['asignada', null], ['en_curso', null]],
+    programadaPara: el(0, '09:00'), iniciadaEn: '2026-12-04T14:00:00.000Z', pasos: [['asignada', null], ['en_curso', null]],
   });
   orden('ot-3', 'emp-demo-1', 'loc-palermo', 'Cámara con temperatura alta', {
     areaId: 'area-0', equipos: ['eq-emp-demo-1-1'], formularios: [{ id: 'frm-camara', version: 1 }], asignados: tec,
@@ -471,7 +474,7 @@ function crearOrdenes() {
     comentarios: [{ id: 'c-1', fecha: '2026-12-03T16:30:00.000Z', texto: 'Cambié el burlete de la puerta.', interno: false, por: 'Tomás Técnico' }],
   });
   orden('ot-4', 'emp-demo-1', 'loc-recoleta', 'Revisar pérdida del lavavajillas', {
-    prioridad: 'baja', equipos: ['eq-emp-demo-1-10'],
+    prioridad: 'baja', equipos: ['eq-emp-demo-1-10'], programadaPara: el(3, '15:00'),
   });
   orden('ot-5', 'emp-demo-1', 'loc-caballito', 'Plancha con encendido intermitente', {
     areaId: 'area-3', equipos: ['eq-emp-demo-1-8'], asignados: [{ id: 'usr-tec2', principal: true }],
@@ -560,6 +563,7 @@ function aOrden(o: OrdenDemo): Orden {
     localNombre: estado().locales.get(o.localId)?.nombre ?? '',
     areaNombre: o.areaId ? estado().areas.get(o.areaId)?.nombre ?? null : null,
     tecnicos: ordenados.map((a) => nombreUsuario(a.id)),
+    tecnicoIds: ordenados.map((a) => a.id),
     asignados: ordenados.map((a) => ({ ...a, nombre: nombreUsuario(a.id) })),
     equipos: equipos.flatMap((id) => {
       const e = estado().equipos.get(id);

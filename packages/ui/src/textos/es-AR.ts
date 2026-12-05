@@ -238,6 +238,7 @@ export const textos = {
     creadoPor: 'Creado por',
     ordenTrabajo: 'Orden de trabajo',
     ticketOrigen: 'Ticket de origen',
+    sinAsignar: 'Sin asignar',
   },
   menu: {
     inicio: 'Inicio',
@@ -251,6 +252,7 @@ export const textos = {
     tecnicos: 'Técnicos',
     turnos: 'Turnos y guardias',
     tickets: 'Tickets',
+    agenda: 'Agenda',
   },
   estados: {
     activo: 'Activo',
@@ -347,6 +349,9 @@ export const textos = {
     datosTicket: 'Datos del ticket',
     conversacion: 'Conversación',
     gestionTicket: 'Gestión del ticket',
+    agenda: 'Agenda de órdenes',
+    miAgenda: 'Mi agenda',
+    sinFecha: 'Sin fecha programada',
   },
   mensajes: {
     credencialesInvalidas: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.',
@@ -435,6 +440,7 @@ export const textos = {
     sinOtrosTickets: 'No hay otros tickets abiertos para unir.',
     ticketCerradoAviso: 'Este ticket está cerrado.',
     sinLocalesTicket: 'No tenés locales asignados para crear tickets.',
+    sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
     modoDemo:
@@ -459,6 +465,8 @@ export const textos = {
     nuevoTicket: 'Contá qué pasa y elegí la especialidad: así llega a quien corresponde.',
     especialidadTicket: 'Si no sabés cuál es, dejalo vacío y lo elige administración.',
     equipoTicket: 'Opcional: el equipo que falla, si es uno.',
+    agenda: 'Órdenes programadas por técnico y día, con su turno. Para programar, editá la fecha en la OT.',
+    miAgenda: 'Tus órdenes programadas en la semana.',
     etiquetaQr: 'Pegala en el equipo. Al escanearla, la app abre la ficha de este equipo.',
     importar:
       'Descargá la plantilla, completala y subila. Primero se revisa todo; se guarda solo si no hay errores.',

@@ -154,6 +154,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
     version: f.version,
     asignados,
     tecnicos: asignados.map((a) => a.nombre),
+    tecnicoIds: asignados.map((a) => a.id),
     ticketId: f.ticket_id ?? null,
     equipos: (f.ot_equipos ?? []).map((e: any) => e.equipos).filter(Boolean),
     formularios: (f.ot_formularios ?? []).map((x: any) => ({

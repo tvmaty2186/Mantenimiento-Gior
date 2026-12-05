@@ -157,6 +157,7 @@ export interface OrdenResumen extends DatosOrden {
   areaNombre: string | null;
   estado: EstadoOrden;
   tecnicos: string[]; // nombres
+  tecnicoIds: string[];
   creadoEn: string;
   version: number;
 }

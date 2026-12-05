@@ -55,7 +55,9 @@ OTs correctivas (ADR 014): crear (desde la lista o la ficha del equipo), equipos
 validar / devolver / cancelar con motivo, comentarios (internos) e historial; con RLS + pgTAP y e2e.
 Técnicos con especialidades y locales, turnos y guardias (grilla semanal, "de guardia ahora", repetir por días,
 "mis turnos" para el técnico) y sugerencia de técnicos al asignar una OT (ADR 016).
-Falta: respuestas guardadas (`respuestas_formulario`), agenda de OT, PDF, arrastrar y soltar.
+Agenda de órdenes (`/admin/agenda`): semana por técnico con su turno, fila "Sin asignar", lista "Sin fecha
+programada" y "Mi agenda" para el técnico (permiso `agenda.ver`; se programa con la fecha de la OT).
+Falta: respuestas guardadas (`respuestas_formulario`), PDF, arrastrar y soltar en la agenda.
 
 **Entregables**
 - Constructor de formularios: secciones, todos los tipos de campo, configuración por campo, condicionales,
