@@ -64,3 +64,39 @@ El sistema se desarrolla y mantiene con fuerte apoyo de Claude Code. Para que ca
 - Sentry en web, app y funciones: alertas por errores nuevos.
 - Registro de tareas programadas (preventivos generados, notificaciones enviadas) con alertas si fallan.
 - Revisión mensual: backups, dependencias, alertas de seguridad, uso de los planes de los proveedores.
+
+## 8. Método de trabajo con agentes de IA
+
+### 8.1 Roles
+
+| Rol | Quién | Responsabilidad |
+|-----|-------|-----------------|
+| Dueño del producto | Persona responsable de Gior | Decide prioridades, prueba cada fase terminada en staging y aprueba lo que pasa a `main` |
+| Gerente | Sesión principal de Claude Code | Divide la fase en tareas chicas, define primero los contratos comunes (migraciones, permisos, tipos, nombres), reparte, integra y mantiene la documentación |
+| Constructores | Agentes de Claude Code (2 a 4 en paralelo) | Una tarea cada uno, en su propia rama, con código **y** pruebas |
+| Revisor | Agente distinto del que construyó | Revisión de código, seguridad (`/security-review`) y diseño (lista de §13 del doc 11) |
+| Árbitro | CI en GitHub Actions | Si una prueba falla, el cambio no entra, sin excepciones |
+
+### 8.2 Cuándo paralelizar
+
+- **Fase 0: un solo agente, secuencial.** Todo depende de la base (auth, roles, permisos, RLS, sistema de diseño).
+- **Desde la Fase 1:** paralelizar solo tareas independientes (módulos que no comparten archivos ni migraciones).
+- Máximo 3–4 constructores simultáneos: más agentes aumentan conflictos y consumo sin ganar velocidad real.
+
+### 8.3 Reglas para evitar choques
+
+- El gerente define y fusiona **primero** los contratos compartidos (tablas, permisos del catálogo, tipos) y recién
+  después lanza a los constructores.
+- El gerente **asigna los nombres/números de migración**; cada constructor solo crea las migraciones que le tocan.
+- Dos tareas que tocan los mismos archivos se hacen en secuencia, no en paralelo.
+- Cada constructor lee `CLAUDE.md` y la sección de `docs/` de su módulo antes de empezar.
+- Ningún agente fusiona su propio trabajo en `main`.
+
+### 8.4 Ciclo de una tarea
+
+1. **Gerente** crea la tarea: objetivo, requerimientos (códigos RF/RNF), archivos que puede tocar, criterios de aceptación.
+2. **Constructor** la implementa en su rama, con pruebas, y abre PR.
+3. **CI** corre lint, tipos, pruebas unitarias, de base de datos, e2e y controles de diseño.
+4. **Revisor** revisa; si hay observaciones, vuelve al constructor.
+5. **Gerente** integra y actualiza la documentación si cambió algo.
+6. **Al cierre de cada fase**, el dueño del producto prueba en staging y aprueba el pase a producción.
