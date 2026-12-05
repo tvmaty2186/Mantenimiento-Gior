@@ -65,4 +65,39 @@ test.describe('Documentos', () => {
     await page.goto('/admin/documentos');
     await expect(page.getByText(/documentos? vencidos?\./)).toHaveCount(0);
   });
+  test('subir archivos: versión nueva, tipo real y permisos', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/documentos/doc-hab-palermo');
+    const archivos = page.getByRole('region', { name: 'Archivos' });
+    await expect(archivos.getByText('habilitacion-2026.pdf')).toBeVisible();
+    await expect(archivos.getByText('Actual')).toHaveCount(1);
+    // El archivo se abre desde el panel.
+    const [ventana] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Abrir archivo' }).click()]);
+    const resp = await ventana.request.get(ventana.url());
+    expect(resp.headers()['content-type']).toBe('application/pdf');
+    await ventana.close();
+
+    await page.goto('/admin/documentos/doc-matafuegos-recoleta');
+    await expect(archivos.getByText('Todavía no hay archivos subidos.')).toBeVisible();
+    // Un archivo que dice ser PDF pero no lo es: no se sube.
+    await archivos.getByLabel('Archivo nuevo').setInputFiles({ name: 'truco.pdf', mimeType: 'application/pdf', buffer: Buffer.from('<html>hola</html>') });
+    await archivos.getByRole('button', { name: 'Subir archivo' }).click();
+    await expect(archivos.getByText('Ese tipo no se puede subir. Usá PDF, foto, Word o Excel.')).toBeVisible();
+    // Más de 4 MB: avisa antes de enviar.
+    await archivos.getByLabel('Archivo nuevo').setInputFiles({ name: 'grande.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(4 * 1024 * 1024 + 1, 37) });
+    await archivos.getByRole('button', { name: 'Subir archivo' }).click();
+    await expect(archivos.getByText(/pesa más de 4 MB/)).toBeVisible();
+    // Una foto JPG de verdad.
+    await archivos.getByLabel('Archivo nuevo').setInputFiles({ name: 'carga-matafuegos.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70]) });
+    await archivos.getByRole('button', { name: 'Subir archivo' }).click();
+    await expect(page.getByText('Archivo subido.')).toBeVisible();
+    await expect(archivos.getByText('carga-matafuegos.jpg')).toBeVisible();
+    await expect(archivos.getByText('Subido por: Ana Administradora')).toBeVisible();
+
+    // El técnico no puede abrir archivos de documentos.
+    await page.context().clearCookies();
+    await ingresar(page, 'tecnico@demo.gior');
+    const r = await page.request.get('/admin/archivos/arch-seguro');
+    expect(r.status()).toBe(404);
+  });
 });

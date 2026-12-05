@@ -5,6 +5,7 @@ import {
   type Atencion,
   esCodigoPermiso,
   normalizarCodigoQr,
+  TIPOS_ARCHIVO,
   todosLosCampos,
   type Alcance,
   type CodigoPermiso,
@@ -1839,6 +1840,53 @@ export const repositorioSupabase: Repositorio = {
     if (error) return traducir(error);
     if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar este documento.' };
     return { ok: true, datos: { id } };
+  },
+
+  async archivos(empresaId, entidad, entidadId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('archivos')
+      .select('id, nombre, tipo_mime, tamano, sha256, subido_por, creado_en')
+      .eq('empresa_id', empresaId)
+      .eq('entidad', entidad)
+      .eq('entidad_id', entidadId)
+      .order('creado_en', { ascending: false });
+    if (error) throw error;
+    const n = await nombres(empresaId, (data ?? []).map((a) => a.subido_por as string));
+    return (data ?? []).map((a) => ({
+      id: a.id as string, nombre: a.nombre as string, tipoMime: a.tipo_mime as string, tamano: a.tamano as number,
+      sha256: a.sha256 as string, subidoPorNombre: n.get(a.subido_por as string) ?? null, creadoEn: a.creado_en as string,
+    }));
+  },
+
+  async subirArchivo(empresaId, entidad, entidadId, archivo) {
+    const sb = await clienteServidor();
+    // Primero el archivo (la política de Storage mira la ruta), después el registro (que exige el archivo subido).
+    const ruta = `${empresaId}/${entidad}/${entidadId}/${crypto.randomUUID()}.${TIPOS_ARCHIVO[archivo.tipoMime]}`;
+    const { error: errorSubida } = await sb.storage
+      .from('archivos')
+      .upload(ruta, archivo.bytes, { contentType: archivo.tipoMime, upsert: false });
+    if (errorSubida) return { ok: false, codigo: 'sin_permiso', mensaje: 'No se pudo subir el archivo. Revisá tu permiso y volvé a intentar.' };
+    const { data, error } = await sb
+      .from('archivos')
+      .insert({
+        empresa_id: empresaId, entidad, entidad_id: entidadId, ruta, nombre: archivo.nombre,
+        tipo_mime: archivo.tipoMime, tamano: archivo.bytes.byteLength, sha256: archivo.sha256,
+      })
+      .select('id')
+      .single();
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data.id as string } };
+  },
+
+  async abrirArchivo(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data } = await sb.from('archivos').select('ruta, nombre').eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    if (!data) return null;
+    // URL firmada de 60 segundos: alcanza para abrirlo y no sirve para compartirlo.
+    const { data: firmada, error } = await sb.storage.from('archivos').createSignedUrl(data.ruta as string, 60);
+    if (error || !firmada) return null;
+    return { tipo: 'url', url: firmada.signedUrl };
   },
 
   async planes(empresaId) {

@@ -114,8 +114,10 @@ como **funciones SQL** (RPC) para ejecutarse en una sola transacción.
 - Cada pocos minutos: reintentos de notificaciones, expiración de consultas de ubicación.
 
 ### 4.7 Archivos
-- Buckets privados por tipo (fotos, documentos, firmas, comprobantes).
-- Ruta con `empresa_id` como prefijo; políticas de Storage atadas a los mismos permisos que las tablas.
+- Bucket privado `archivos` (ADR 038). Ruta `{empresa_id}/{entidad}/{id}/{uuid}.{ext}`; políticas de Storage
+  atadas a los mismos permisos que la entidad (por ahora documentos). Registro inmutable en `public.archivos`.
+- Se sube desde el servidor con la sesión del usuario (tipo real por contenido, hasta 4 MB, SHA-256) y se abre con
+  una URL firmada de 60 segundos (`/admin/archivos/{id}`).
 
 ## 5. Entornos
 

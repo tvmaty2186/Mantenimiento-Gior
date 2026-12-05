@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-05 | gestion/documentos.md | Nueva ficha. La ficha del documento suma la sección Archivos: subir PDF, foto, Word o Excel (hasta 4 MB), ver versiones y abrir (ADR 038). |
 | 2026-12-05 | gestion/herramientas.md | El alta pide "Dónde se guarda" y ya no "Cómo se entrega" ni el plazo. Nuevo: Cambiar de lugar. La tabla muestra "Dónde está" (ADR 037). |
 | 2026-12-05 | gestion/herramientas.md, gestion/mis-avisos.md | Nueva: Herramientas (alta, prestar o asignar con firma, extender, devolución, estados) y Qué tiene cada técnico. Mis avisos suma 4 avisos de herramientas (ADR 036). |
 | 2026-12-05 | gestion/solicitudes.md, gestion/mis-avisos.md | Nueva: Solicitudes (pedir, aprobar, compras, preparar entrega). Mis avisos suma el grupo Solicitudes (ADR 035). |

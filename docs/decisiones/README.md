@@ -42,3 +42,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [035](035-solicitudes.md) | Solicitudes de ropa, EPP, herramientas, repuestos y compras | Aceptada |
 | [036](036-herramientas-y-prestamos.md) | Herramientas con código, asignaciones y préstamos | Aceptada |
 | [037](037-herramientas-alta-separada-y-lugar.md) | Herramientas: el alta no es la entrega, y cada una tiene su lugar | Aceptada |
+| [038](038-archivos-en-storage.md) | Archivos en Supabase Storage: privados, versionados y con URL firmada corta | Aceptada |

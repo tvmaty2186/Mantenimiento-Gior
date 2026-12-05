@@ -11,6 +11,7 @@ export function BotonEnlace({
   className,
   externo = false,
   descarga = false,
+  etiquetaAccesible,
   children,
 }: {
   href: string;
@@ -22,6 +23,8 @@ export function BotonEnlace({
   externo?: boolean;
   /** Baja un archivo (ruta del servidor): enlace común, sin precarga de Next. */
   descarga?: boolean;
+  /** Nombre completo para lectores de pantalla cuando el texto visible es corto ("Ver"). */
+  etiquetaAccesible?: string;
   children: string;
 }) {
   const contenido = (
@@ -39,7 +42,7 @@ export function BotonEnlace({
     );
   }
   return externo ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={clases}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={clases} aria-label={etiquetaAccesible}>
       {contenido}
     </a>
   ) : (

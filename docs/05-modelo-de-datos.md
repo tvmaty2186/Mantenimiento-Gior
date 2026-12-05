@@ -169,6 +169,7 @@ las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no
 | Tabla | Campos principales |
 |-------|--------------------|
 | `documentos` | empresa_id, local_id (null = de la empresa), equipo_id (fija el local), nombre, **categoria** (enum: habilitación, certificado, seguro, contrato, manual, garantía, plano, otro), numero, emitido_en, vence_en, aviso_dias, enlace (https), notas, activo, version. El estado (vigente / por vencer / vencido / no vence) se calcula al leer (ADR 022). |
+| `archivos` (inmutable) | empresa_id, entidad (`documento`), entidad_id, ruta en Storage (`{empresa}/{entidad}/{id}/{uuid}.{ext}`, única), nombre, tipo_mime (tipo real), tamano (hasta 4 MB), sha256, subido_por, creado_en. Uno nuevo es una versión nueva; el más nuevo es el actual (ADR 038). |
 | `documento_versiones` (pendiente, con Storage) | documento_id, numero, ruta_storage, subido_por |
 | `notificaciones` | empresa_id, usuario_id, tipo, titulo, cuerpo, enlace, entidad, entidad_id, leida_en (ADR 027; el envío push sale del evento `notificacion.creada`) |
 | `preferencias_notificacion` | usuario_id, tipo, email bool, push bool |

@@ -10,6 +10,7 @@ import type {
   TipoSitio,
   Trazos,
   Valores,
+  TipoArchivo,
 } from '@gior/shared';
 
 export interface Sesion {
@@ -433,6 +434,32 @@ export interface Documento extends DatosDocumento {
   actualizadoEn: string;
   version: number;
 }
+
+/** Archivo guardado en Storage (ADR 038). Inmutable: uno nuevo es una versión nueva. */
+export type EntidadArchivo = 'documento';
+
+export interface Archivo {
+  id: string;
+  nombre: string;
+  tipoMime: string;
+  tamano: number;
+  sha256: string;
+  subidoPorNombre: string | null;
+  creadoEn: string;
+}
+
+/** Ya validado en el servidor: tipo real por contenido, tamaño y huella. */
+export interface ArchivoNuevo {
+  nombre: string;
+  tipoMime: TipoArchivo;
+  bytes: Uint8Array;
+  sha256: string;
+}
+
+/** Para mostrarlo: una URL firmada corta (Supabase) o el contenido (demo). */
+export type ArchivoAbierto =
+  | { tipo: 'url'; url: string }
+  | { tipo: 'datos'; datos: Uint8Array; mime: string; nombre: string };
 
 /** Conformidad del encargado sobre una OT (ADR 023). Inmutable: una corrección es una firma nueva. */
 export interface DatosConformidad {
@@ -886,6 +913,11 @@ export interface Repositorio {
     datos: DatosDocumento,
     version: number | null,
   ): Promise<Resultado<{ id: string }>>;
+  /** Archivos de una entidad, el más nuevo primero (solo los que el usuario puede ver). */
+  archivos(empresaId: string, entidad: EntidadArchivo, entidadId: string): Promise<Archivo[]>;
+  /** Sube el archivo y lo registra. Quién puede subir sale de la entidad. */
+  subirArchivo(empresaId: string, entidad: EntidadArchivo, entidadId: string, archivo: ArchivoNuevo): Promise<Resultado<{ id: string }>>;
+  abrirArchivo(empresaId: string, id: string): Promise<ArchivoAbierto | null>;
   /** Conformidades de la OT, la más nueva primero. */
   conformidades(empresaId: string, ordenId: string): Promise<Conformidad[]>;
   otParaConformidad(empresaId: string, ordenId: string): Promise<OtParaConformidad | null>;

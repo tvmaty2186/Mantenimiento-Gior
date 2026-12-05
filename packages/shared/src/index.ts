@@ -8,3 +8,4 @@ export * from './firmas';
 export * from './ubicacion';
 export * from './despacho';
 export * from './avisos';
+export * from './archivos';

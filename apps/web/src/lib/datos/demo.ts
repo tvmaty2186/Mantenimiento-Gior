@@ -43,6 +43,7 @@ import type {
   DatosPlan,
   Plan,
   DatosDocumento,
+  EntidadArchivo,
   Documento,
   Conformidad,
   OtParaConformidad,
@@ -147,6 +148,7 @@ interface EstadoDemo {
   respuestas: Map<string, RespuestaFormulario & { enviadaPorId: string | null }>;
   planes: Map<string, PlanDemo>;
   documentos: Map<string, DocumentoDemo>;
+  archivos: Map<string, ArchivoDemo>;
   conformidades: Map<string, ConformidadDemo>;
   articulos: Map<string, ArticuloDemo>;
   depositos: Map<string, DepositoDemo>;
@@ -235,6 +237,10 @@ type MovimientoDemo = Omit<MovimientoStock, 'articuloNombre' | 'unidad' | 'depos
 };
 type ConformidadDemo = Omit<Conformidad, 'registradoPorNombre'> & { empresaId: string; otId: string; registradoPor: string };
 type DocumentoDemo = DatosDocumento & { id: string; empresaId: string; actualizadoEn: string; version: number };
+type ArchivoDemo = {
+  id: string; empresaId: string; entidad: EntidadArchivo; entidadId: string; nombre: string; tipoMime: string;
+  datos: Uint8Array; sha256: string; subidoPor: string; creadoEn: string;
+};
 
 type TurnoDemo = DatosTurno & { id: string; empresaId: string; version: number };
 
@@ -347,6 +353,7 @@ function crearEstado(): EstadoDemo {
     respuestas: crearRespuestas(),
     planes: crearPlanes(),
     documentos: crearDocumentos(),
+    archivos: crearArchivos(),
     conformidades: new Map(),
     ...crearStock(),
     ...crearSeguimiento(),
@@ -805,6 +812,53 @@ function crearDocumentos() {
   });
   doc('doc-cafe', 'emp-demo-2', { nombre: 'Habilitación del café', categoria: 'habilitacion', localId: 'loc-cafe-centro' });
   return docs;
+}
+
+/** PDF mínimo de una página con un texto, para los archivos de ejemplo. */
+function pdfDemo(texto: string): Uint8Array {
+  const contenido = `BT /F1 18 Tf 60 760 Td (${texto}) Tj ET`;
+  const objetos = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${contenido.length} >>\nstream\n${contenido}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objetos.forEach((o, i) => {
+    offsets.push(pdf.length);
+    pdf += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n`;
+  for (const o of offsets) pdf += `${String(o).padStart(10, '0')} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objetos.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(pdf);
+}
+
+/** Archivos de ejemplo: la habilitación con dos versiones y el seguro con una; los demás sin archivo. */
+function crearArchivos() {
+  const archivos = new Map<string, ArchivoDemo>();
+  const arch = (id: string, entidadId: string, nombre: string, texto: string, creadoEn: string) => {
+    const datos = pdfDemo(texto);
+    archivos.set(id, {
+      id, empresaId: 'emp-demo-1', entidad: 'documento', entidadId, nombre, tipoMime: 'application/pdf', datos,
+      sha256: createHash('sha256').update(datos).digest('hex'), subidoPor: 'usr-admin', creadoEn,
+    });
+  };
+  arch('arch-hab-2025', 'doc-hab-palermo', 'habilitacion-2025.pdf', 'Habilitacion municipal 2025', '2025-11-20T13:00:00.000Z');
+  arch('arch-hab-2026', 'doc-hab-palermo', 'habilitacion-2026.pdf', 'Habilitacion municipal 2026', '2026-11-18T14:30:00.000Z');
+  arch('arch-seguro', 'doc-seguro', 'poliza-rc.pdf', 'Poliza de responsabilidad civil', '2026-04-02T12:00:00.000Z');
+  return archivos;
+}
+
+/** Como privado.puede_ver_entidad / puede_subir_entidad de la base. */
+async function puedeArchivoEn(empresaId: string, entidad: EntidadArchivo, entidadId: string, accion: 'ver' | 'subir') {
+  if (entidad !== 'documento') return false;
+  const d = estado().documentos.get(entidadId);
+  if (!d || d.empresaId !== empresaId) return false;
+  return (await puedeEn(empresaId, 'documentos.administrar')) || (await puedeEn(empresaId, accion === 'ver' ? 'documentos.ver' : 'documentos.subir', d.localId));
 }
 
 function aDocumento(d: DocumentoDemo): Documento {
@@ -2193,6 +2247,34 @@ export const repositorioDemo: Repositorio = {
     if (actual.version !== version) return CONFLICTO;
     Object.assign(actual, d, { actualizadoEn: ahora, version: actual.version + 1 });
     return { ok: true, datos: { id } };
+  },
+
+  async archivos(empresaId, entidad, entidadId) {
+    if (!(await puedeArchivoEn(empresaId, entidad, entidadId, 'ver'))) return [];
+    return [...estado().archivos.values()]
+      .filter((a) => a.empresaId === empresaId && a.entidad === entidad && a.entidadId === entidadId)
+      .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+      .map((a) => ({
+        id: a.id, nombre: a.nombre, tipoMime: a.tipoMime, tamano: a.datos.byteLength, sha256: a.sha256,
+        subidoPorNombre: nombreDe(a.subidoPor) || null, creadoEn: a.creadoEn,
+      }));
+  },
+
+  async subirArchivo(empresaId, entidad, entidadId, archivo) {
+    const u = await usuarioActual();
+    if (!u || !(await puedeArchivoEn(empresaId, entidad, entidadId, 'subir'))) return SIN_PERMISO;
+    const id = `arch-${crypto.randomUUID()}`;
+    estado().archivos.set(id, {
+      id, empresaId, entidad, entidadId, nombre: archivo.nombre, tipoMime: archivo.tipoMime, datos: archivo.bytes,
+      sha256: archivo.sha256, subidoPor: u.usuarioId, creadoEn: new Date().toISOString(),
+    });
+    return { ok: true, datos: { id } };
+  },
+
+  async abrirArchivo(empresaId, id) {
+    const a = estado().archivos.get(id);
+    if (!a || a.empresaId !== empresaId || !(await puedeArchivoEn(empresaId, a.entidad, a.entidadId, 'ver'))) return null;
+    return { tipo: 'datos', datos: a.datos, mime: a.tipoMime, nombre: a.nombre };
   },
 
   async articulos(empresaId) {

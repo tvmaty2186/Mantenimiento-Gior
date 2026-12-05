@@ -12,6 +12,8 @@ const cabecerasSeguridad = [
 const config: NextConfig = {
   transpilePackages: ['@gior/ui', '@gior/shared'],
   poweredByHeader: false,
+  // Archivos de hasta 4 MB (ADR 038) más lo que agrega el formulario. Vercel acepta hasta 4,5 MB por pedido.
+  experimental: { serverActions: { bodySizeLimit: '4.4mb' } },
   async headers() {
     return [{ source: '/:path*', headers: cabecerasSeguridad }];
   },
