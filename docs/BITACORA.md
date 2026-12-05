@@ -52,9 +52,10 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 - **Variables de entorno:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
   Opcionales: `GIOR_URL_PUBLICA` (dirección para los QR), `NEXT_PUBLIC_MAPA_TESELAS` (otro proveedor de mapas).
   **Nunca** cargar `GIOR_MODO_DEMO` en producción (el panel se niega a arrancar).
-- **Todavía no está unido a GitHub**: la app de Vercel en GitHub no tiene acceso a este repositorio.
-  Hoy se publica a mano (ver §7). Para publicar solo en cada cambio: GitHub → Settings → Applications → Vercel →
-  Configure → sumar `Mantenimiento-Gior`; luego en Vercel → Settings → Git → conectar el repositorio.
+- **Unido a GitHub** (`tvmaty2186/Mantenimiento-Gior`, rama de producción `main`): cada cambio en `main` se publica
+  solo; las otras ramas generan una vista previa. Si se desconecta: GitHub → Settings → Applications → Vercel →
+  Configure → que tenga acceso a `Mantenimiento-Gior`; luego Vercel → Settings → Git → conectar el repositorio.
+  Ojo: **no** unirlo a `gior-videos` (es el repositorio de los videos).
 - Hobby es para uso no comercial: cuando se use en los locales de verdad, pasar a Pro.
 
 ## 3. Lenguajes y herramientas
@@ -144,7 +145,7 @@ publicada), con su prueba pgTAP. Para aplicarla en Supabase:
   `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` ), o
 - con la Supabase CLI: `supabase link --project-ref mzzpqkwwnkpaykokwikq` y `supabase db push`.
 
-**Publicar el panel** (mientras Vercel no esté unido a GitHub), desde una copia limpia del código:
+**Publicar el panel a mano** (solo si hace falta sin pasar por `main`), desde una copia limpia del código:
 ```bash
 git archive HEAD | tar -x -C /tmp/gior && cd /tmp/gior
 vercel link --project mantenimiento-gior   # o copiar .vercel/project.json
@@ -181,7 +182,7 @@ usuarios e invitaciones por mail desde el panel (ADR 032).
 **Decidido no hacer:** doble verificación al entrar (ADR 033).
 
 **Falta:** solicitudes de ropa, herramientas y compras (y sus avisos); pantalla para que el superadministrador cree empresas (hoy se hace con SQL, ver §7); app de técnicos (Expo) con GPS y notificaciones push; archivos en
-Supabase Storage; correo propio (SMTP, ej. Resend); unir Vercel a GitHub;
+Supabase Storage; correo propio (SMTP, ej. Resend);
 copias de seguridad (plan Pro de Supabase).
 
 ## 10. Historial
@@ -199,3 +200,4 @@ copias de seguridad (plan Pro de Supabase).
 | 2026-12-05 | Usuarios e invitaciones (ADR 032): migración `20261205002000_usuarios_invitaciones.sql`, Edge Function `invitar`, página `/bienvenida`, URL permitida en Auth. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
+| 2026-12-05 | Vercel unido a GitHub (estaba unido por error a `gior-videos`): `main` se publica sola. |
