@@ -86,7 +86,7 @@ export const CONTRASENA_DEMO = 'demo1234';
 interface UsuarioDemo extends Sesion {
   membresias: Record<string, string>; // empresaId -> rolId
   locales?: Record<string, string[]>; // empresaId -> locales asignados
-  /** Empresas donde está desactivado (ADR 031). */
+  /** Empresas donde está desactivado (ADR 032). */
   inactivo?: Record<string, boolean>;
   versiones?: Record<string, number>;
   /** Invitado desde el panel: no entró todavía hasta que ingresa. */

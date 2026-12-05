@@ -5,7 +5,7 @@ import { FormularioBienvenida } from './FormularioBienvenida';
 
 export const metadata: Metadata = { title: 'Bienvenida' };
 
-/** Adonde lleva el mail de invitación (o de "elegir contraseña"): la persona elige su contraseña (ADR 031). */
+/** Adonde lleva el mail de invitación (o de "elegir contraseña"): la persona elige su contraseña (ADR 032). */
 export default function PaginaBienvenida() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">

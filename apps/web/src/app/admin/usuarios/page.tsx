@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: 'Usuarios' };
 
 const CLAVE_PREFERENCIAS = 'tabla:usuarios';
 
-/** Personas de la empresa e invitaciones (ADR 031). */
+/** Personas de la empresa e invitaciones (ADR 032). */
 export default async function PaginaUsuarios({
   searchParams,
 }: {

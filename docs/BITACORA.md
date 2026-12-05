@@ -41,8 +41,9 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   - Site URL: `https://mantenimiento-gior.vercel.app`; URL permitidas: `https://mantenimiento-gior.vercel.app/**`.
   - **Registro abierto desactivado**: nadie se crea una cuenta solo. Las cuentas se crean invitando desde el panel
     (Configuración → Usuarios) o en Authentication → Users → Add user.
-  - Mails de invitación y de elegir contraseña en español (Authentication → Email Templates).
-- **Edge Functions:** `invitar` (manda las invitaciones; ADR 031).
+  - Los mails (invitación, elegir contraseña) salen con el texto en inglés de Supabase: para cambiarlos a español
+    hace falta un SMTP propio (ej. Resend). El correo incluido manda **2 mails por hora** como máximo.
+- **Edge Functions:** `invitar` (manda las invitaciones; ADR 032).
   - Contraseñas de 8 caracteres o más.
 - **Extensiones:** `pgcrypto`, `pg_cron` (tarea diaria `gior-ot-preventivas` a las 9:05 UTC = 6:05 Argentina).
 
@@ -130,7 +131,7 @@ commit;
 Copia los roles de plantilla y deja a esa persona como Administrador.
 
 **Agregar una persona:** en el panel, **Configuración → Usuarios → Invitar** (email, rol y locales). Le llega un
-mail de Supabase que la lleva a `/bienvenida` para elegir su contraseña (ADR 031). Si no llega: "Reenviar mail"
+mail de Supabase que la lleva a `/bienvenida` para elegir su contraseña (ADR 032). Si no llega: "Reenviar mail"
 en su ficha. El mail lo manda la Edge Function `invitar` (Supabase → Edge Functions).
 
 **Publicar la Edge Function `invitar`** (después de cambiar `supabase/functions/invitar/index.ts`):
@@ -175,7 +176,7 @@ Excel, stock y movimientos, seguimiento GPS en horario laboral, sitios (oficinas
 entregas a técnicos con aviso al llegar, avisos (campanita), mapa con puntos de interés y "Buscar técnico cerca",
 despacho de OTs y tickets manual o automático, con atención programada o inmediata (ADR 029),
 avisos por persona con "Mis avisos" (ADR 030),
-usuarios e invitaciones por mail desde el panel (ADR 031).
+usuarios e invitaciones por mail desde el panel (ADR 032).
 
 **Falta:** solicitudes de ropa, herramientas y compras (y sus avisos); pantalla para que el superadministrador cree empresas (hoy se hace con SQL, ver §7); app de técnicos (Expo) con GPS y notificaciones push; archivos en
 Supabase Storage; correo propio (SMTP, ej. Resend); unir Vercel a GitHub;
@@ -193,6 +194,6 @@ copias de seguridad (plan Pro de Supabase).
 | 2026-12-05 | Código pasado a la rama `main` (la rama de trabajo era `ccr-3d797079-lplndv`). |
 | 2026-12-05 | Despacho de tareas (ADR 029): migración `20261205001800_despacho.sql` y tarea programada `gior-inmediatas` (cada 5 min). |
 | 2026-12-05 | Avisos por persona (ADR 030): migración `20261205001900_avisos.sql`, tarea programada `gior-vencimientos` (todos los días 08:17). El rol Encargado ve las OTs de sus locales. |
-| 2026-12-05 | Usuarios e invitaciones (ADR 031): migración `20261205002000_usuarios_invitaciones.sql`, Edge Function `invitar`, página `/bienvenida`, URL permitida en Auth. |
+| 2026-12-05 | Usuarios e invitaciones (ADR 032): migración `20261205002000_usuarios_invitaciones.sql`, Edge Function `invitar`, página `/bienvenida`, URL permitida en Auth. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

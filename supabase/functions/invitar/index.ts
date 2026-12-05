@@ -1,4 +1,4 @@
-// Edge Function "invitar" (ADR 031).
+// Edge Function "invitar" (ADR 032).
 // La clave de servicio la pone Supabase en el entorno de la función: nunca sale de Supabase ni llega al panel.
 // 1. Con la sesión de quien invita llama a public.invitar_usuario (ahí se controlan permisos y roles).
 // 2. Si la persona no tiene cuenta, Supabase Auth le manda el mail de invitación.

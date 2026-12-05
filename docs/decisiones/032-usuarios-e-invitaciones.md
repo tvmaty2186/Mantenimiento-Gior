@@ -1,4 +1,4 @@
-# ADR 031 – Usuarios e invitaciones por mail desde el panel
+# ADR 032 – Usuarios e invitaciones por mail desde el panel
 
 **Fecha:** 2026-12-05 · **Estado:** aceptada
 
@@ -24,5 +24,6 @@ locales, sin que la clave de servicio de Supabase salga de Supabase (CLAUDE.md, 
 
 ## Consecuencias
 - En Supabase (Authentication → URL Configuration) tiene que estar permitida `https://mantenimiento-gior.vercel.app/**`.
-- El correo incluido en Supabase manda pocos mails por hora: para uso real, configurar SMTP propio (ej. Resend).
+- El correo incluido en Supabase manda 2 mails por hora y en inglés (el plan gratis no deja cambiar el texto):
+  para uso real, configurar SMTP propio (ej. Resend) y los textos en español.
 - La función se publica con la API de gestión de Supabase (ver BITACORA §7).

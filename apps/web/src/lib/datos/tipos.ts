@@ -600,7 +600,7 @@ export interface Turno extends DatosTurno {
 
 export type CodigoError = 'credenciales' | 'sin_permiso' | 'conflicto' | 'ultimo_admin' | 'validacion' | 'error';
 
-/** Persona de la empresa (ADR 031). `ultimoIngreso` null: todavía no entró (invitación sin aceptar). */
+/** Persona de la empresa (ADR 032). `ultimoIngreso` null: todavía no entró (invitación sin aceptar). */
 export interface UsuarioEmpresa {
   membresiaId: string;
   usuarioId: string;

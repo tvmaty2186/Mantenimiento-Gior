@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ingresar, irAlMenu } from './ayudas';
 
-/** Usuarios e invitaciones (ADR 031). */
+/** Usuarios e invitaciones (ADR 032). */
 test.describe('Usuarios', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
