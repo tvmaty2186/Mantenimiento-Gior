@@ -1,0 +1,72 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useMemo } from 'react';
+import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
+import type { OrdenResumen } from '@/lib/datos/tipos';
+import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
+import { fechaHora } from '@/lib/fechas';
+import { guardarPreferencia } from '../acciones';
+
+export function TablaOrdenes({
+  ordenes,
+  preferencias,
+  clavePreferencias,
+  mostrarLocal = true,
+}: {
+  ordenes: OrdenResumen[];
+  preferencias: PreferenciasTabla | undefined;
+  clavePreferencias: string;
+  mostrarLocal?: boolean;
+}) {
+  const columnas = useMemo<Columna<OrdenResumen>[]>(() => {
+    const lista: Array<Columna<OrdenResumen> | false> = [
+      {
+        id: 'numero',
+        titulo: textos.etiquetas.numero,
+        fija: true,
+        valor: (o) => codigoOrden(o.numero),
+        celda: (o) => (
+          <Link href={`/admin/ordenes/${o.id}`} className="font-semibold text-marca underline underline-offset-4">
+            {codigoOrden(o.numero)}
+          </Link>
+        ),
+        anchoMin: 120,
+      },
+      { id: 'titulo', titulo: textos.etiquetas.titulo, valor: (o) => o.titulo },
+      mostrarLocal && { id: 'local', titulo: textos.etiquetas.local, valor: (o) => o.localNombre },
+      {
+        id: 'prioridad',
+        titulo: textos.etiquetas.prioridad,
+        tipo: 'estado',
+        valor: (o) => PRIORIDAD_ORDEN[o.prioridad].texto,
+        celda: (o) => <Insignia tono={PRIORIDAD_ORDEN[o.prioridad].tono}>{PRIORIDAD_ORDEN[o.prioridad].texto}</Insignia>,
+        anchoContenido: 110,
+      },
+      {
+        id: 'estado',
+        titulo: textos.etiquetas.estado,
+        tipo: 'estado',
+        valor: (o) => ESTADO_ORDEN[o.estado].texto,
+        celda: (o) => <Insignia tono={ESTADO_ORDEN[o.estado].tono}>{ESTADO_ORDEN[o.estado].texto}</Insignia>,
+        anchoContenido: 120,
+      },
+      { id: 'tecnicos', titulo: textos.etiquetas.tecnicos, valor: (o) => o.tecnicos.join(', ') },
+      { id: 'programada', titulo: textos.etiquetas.programadaPara, valor: (o) => fechaHora(o.programadaPara) },
+      { id: 'vence', titulo: textos.etiquetas.venceEn, valor: (o) => fechaHora(o.venceEn) },
+      { id: 'area', titulo: textos.etiquetas.area, valor: (o) => o.areaNombre },
+    ];
+    return lista.filter((c): c is Columna<OrdenResumen> => c !== false);
+  }, [mostrarLocal]);
+  const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
+  return (
+    <TablaDatos
+      etiqueta={textos.titulos.ordenes}
+      columnas={columnas}
+      filas={ordenes}
+      idFila={(o) => o.id}
+      preferencias={preferencias}
+      alCambiarPreferencias={guardar}
+    />
+  );
+}

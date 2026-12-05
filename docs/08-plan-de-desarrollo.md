@@ -33,6 +33,7 @@ orientativas y se ajustan al avanzar.
 etiqueta QR imprimible, todo con RLS + pgTAP y pruebas e2e. Falta: mapa interactivo (necesita clave de mapas),
 invitar usuarios (necesita Supabase), documentos (Storage), fotos de equipos.
 Importar locales y equipos desde Excel: hecho (plantilla, revisión fila por fila, guardado todo o nada;
+Etiquetas QR de rollos ya impresos: se escanean o escriben y quedan asignadas al equipo, también al crearlo (ADR 015).
 lógica en `packages/shared/src/importacion.ts`).
 
 **Entregables**
@@ -50,7 +51,9 @@ lógica en `packages/shared/src/importacion.ts`).
 **Avance (2026-12-05):** hecho el constructor de formularios (ADR 013): secciones, los 18 tipos de campo con su
 configuración, condiciones, duplicar/reordenar/eliminar, vista previa computadora/celular con "Probar envío",
 borrador, publicar con versiones congeladas y archivar; con RLS + pgTAP y pruebas e2e.
-Falta: respuestas guardadas (`respuestas_formulario`), OTs correctivas, agenda, PDF, arrastrar y soltar.
+OTs correctivas (ADR 014): crear (desde la lista o la ficha del equipo), equipos y formularios, asignar técnicos,
+validar / devolver / cancelar con motivo, comentarios (internos) e historial; con RLS + pgTAP y e2e.
+Falta: respuestas guardadas (`respuestas_formulario`), agenda, PDF, arrastrar y soltar.
 
 **Entregables**
 - Constructor de formularios: secciones, todos los tipos de campo, configuración por campo, condicionales,

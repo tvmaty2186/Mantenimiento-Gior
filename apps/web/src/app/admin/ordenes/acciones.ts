@@ -1,0 +1,129 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { repositorio, PRIORIDADES_ORDEN, type EstadoOrden, type PrioridadOrden } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { desdeEntradaFechaHora } from '@/lib/fechas';
+import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
+
+const fechaHoraOpcional = z.string().transform((v, ctx) => {
+  const r = desdeEntradaFechaHora(v);
+  if (r === undefined) {
+    ctx.addIssue({ code: 'custom', message: 'Ingresá una fecha y hora válidas.' });
+    return z.NEVER;
+  }
+  return r;
+});
+
+const esquemaDatos = z
+  .object({
+    titulo: z.string().trim().min(1, 'Contá en pocas palabras qué hay que hacer.').max(120, 'Usá hasta 120 caracteres.'),
+    descripcion: textoOpcional(4000, 'Descripción'),
+    prioridad: z.enum(PRIORIDADES_ORDEN as [PrioridadOrden, ...PrioridadOrden[]], { message: 'Elegí la prioridad.' }),
+    areaId: z.string().transform((v) => v || null),
+    programadaPara: fechaHoraOpcional,
+    venceEn: fechaHoraOpcional,
+  })
+  .superRefine((d, ctx) => {
+    if (d.programadaPara && d.venceEn && d.venceEn < d.programadaPara) {
+      ctx.addIssue({ code: 'custom', path: ['venceEn'], message: 'El vencimiento no puede ser antes de la fecha programada.' });
+    }
+  });
+
+const CAMPOS = ['titulo', 'descripcion', 'prioridad', 'areaId', 'programadaPara', 'venceEn'] as const;
+
+export interface EstadoAccion {
+  ok?: boolean;
+  mensaje?: string;
+  errores?: Record<string, string>;
+}
+
+const rutas = (id?: string) => {
+  revalidatePath('/admin/ordenes');
+  if (id) revalidatePath(`/admin/ordenes/${id}`);
+};
+
+export async function crearOrden(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const localId = String(formulario.get('localId') ?? '');
+  const r = esquemaDatos.safeParse(leer(formulario, CAMPOS));
+  const errores = r.success ? {} : erroresPorCampo(r.error);
+  if (!localId) errores.localId = 'Elegí el local.';
+  if (!r.success || !localId) return { errores, mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const equipos = formulario.getAll('equipos').map(String).filter(Boolean);
+  const formularios = formulario.getAll('formularios').map(String).filter(Boolean);
+  const repo = await repositorio();
+  const resultado = await repo.crearOrden(empresa.id, localId, r.data, equipos, formularios);
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  rutas();
+  redirect(`/admin/ordenes/${resultado.datos.id}?creada=1`);
+}
+
+export async function guardarOrden(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const r = esquemaDatos.safeParse(leer(formulario, CAMPOS));
+  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  const resultado = await repo.guardarOrden(empresa.id, id, r.data, Number(formulario.get('version')));
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  rutas(id);
+  return { ok: true };
+}
+
+export async function asignarTecnicos(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const tecnicos = formulario.getAll('tecnicos').map(String).filter(Boolean);
+  const principal = String(formulario.get('principal') ?? '') || null;
+  const repo = await repositorio();
+  const resultado = await repo.asignarTecnicos(
+    empresa.id,
+    id,
+    tecnicos,
+    principal && tecnicos.includes(principal) ? principal : null,
+    Number(formulario.get('version')),
+  );
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  rutas(id);
+  return { ok: true };
+}
+
+const ESTADOS_PANEL: EstadoOrden[] = ['validada', 'devuelta', 'cancelada'];
+
+/** Desde el panel solo se valida, se devuelve o se cancela; ejecutar es de la app (con ubicación). */
+export async function cambiarEstado(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const estado = String(formulario.get('estado')) as EstadoOrden;
+  if (!ESTADOS_PANEL.includes(estado)) return { mensaje: 'Este cambio de estado no está permitido.' };
+  const motivo = String(formulario.get('motivo') ?? '').trim();
+  if (estado !== 'validada' && motivo.length < 3) return { errores: { motivo: 'Contá el motivo (al menos 3 letras).' } };
+  if (motivo.length > 500) return { errores: { motivo: 'Usá hasta 500 caracteres.' } };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  const resultado = await repo.cambiarEstadoOrden(empresa.id, id, estado, motivo || null, Number(formulario.get('version')));
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  rutas(id);
+  // Las acciones cambian según el estado: el aviso se muestra arriba de la página.
+  redirect(`/admin/ordenes/${id}?estado=1`);
+}
+
+export async function comentar(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const texto = String(formulario.get('texto') ?? '').trim();
+  if (texto.length === 0) return { errores: { texto: 'Escribí el comentario.' } };
+  if (texto.length > 2000) return { errores: { texto: 'Usá hasta 2000 caracteres.' } };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  const resultado = await repo.comentarOrden(empresa.id, id, texto, formulario.get('interno') === 'on');
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  rutas(id);
+  return { ok: true };
+}

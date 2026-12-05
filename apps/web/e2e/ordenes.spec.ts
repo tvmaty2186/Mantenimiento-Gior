@@ -1,0 +1,109 @@
+import { expect, test } from '@playwright/test';
+import { ingresar } from './ayudas';
+
+test.describe('Órdenes de trabajo', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('crear una OT desde la ficha del equipo y asignar dos técnicos', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/equipos/eq-emp-demo-1-2');
+    await page.getByRole('link', { name: 'Nueva OT' }).click();
+    // El local y el equipo vienen elegidos.
+    await expect(page.getByLabel('Local', { exact: true })).toHaveValue('loc-palermo');
+    await expect(page.getByLabel(/Horno convector/)).toBeChecked();
+    await page.getByLabel('Título', { exact: true }).fill('Horno no enciende');
+    await page.getByLabel('Prioridad').selectOption('urgente');
+    await page.getByLabel('Control de cámara frigorífica').check();
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+
+    await expect(page).toHaveURL(/\/admin\/ordenes\/ot-.+\?creada=1/);
+    await expect(page.getByRole('heading', { level: 1, name: /OT-\d{6} · Horno no enciende/ })).toBeVisible();
+    await expect(page.getByText('La OT se creó.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Horno convector/ })).toBeVisible();
+
+    await page.getByLabel('Tomás Técnico').check();
+    await page.getByLabel('Tamara Técnica').check();
+    await page.getByLabel('Técnico principal').selectOption({ label: 'Tamara Técnica' });
+    await page.getByRole('button', { name: 'Guardar asignación' }).click();
+    await expect(page.getByText('La asignación se guardó.')).toBeVisible();
+    await expect(page.getByText('Asignada', { exact: true }).first()).toBeVisible();
+
+    await page.goto('/admin/ordenes');
+    await expect(page.getByRole('row', { name: /Horno no enciende/ })).toContainText('Tamara Técnica, Tomás Técnico');
+  });
+
+  test('un título vacío marca el error sin borrar lo escrito', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/ordenes/nueva');
+    await page.getByLabel('Local', { exact: true }).selectOption('loc-belgrano');
+    await page.getByLabel('Descripción').fill('Pierde agua por abajo');
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByText('Contá en pocas palabras qué hay que hacer.')).toBeVisible();
+    await expect(page.getByLabel('Descripción')).toHaveValue('Pierde agua por abajo');
+    await expect(page.getByText('Cámara de congelados')).toBeVisible();
+  });
+
+  test('validar una OT finalizada', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/ordenes/ot-6');
+    await page.getByRole('button', { name: 'Validar' }).click();
+    await expect(page.getByText('El estado de la OT cambió.')).toBeVisible();
+    await expect(page.getByText('Esta OT está cerrada: ya no se puede modificar.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Guardar OT' })).toHaveCount(0);
+  });
+
+  test('devolver exige motivo y queda en el historial', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/ordenes/ot-3');
+    await page.getByRole('button', { name: 'Devolver al técnico' }).click();
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(page.getByText('Contá el motivo (al menos 3 letras).')).toBeVisible();
+    await page.getByLabel('Motivo').fill('Falta la foto del burlete nuevo');
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(page.getByText('El estado de la OT cambió.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Historial' }).getByText('Falta la foto del burlete nuevo')).toBeVisible();
+  });
+
+  test('comentario interno: lo ve la coordinación, no el técnico', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/ordenes/ot-2');
+    await page.getByRole('textbox', { name: 'Comentario' }).fill('Consultar garantía con Rheem');
+    await page.getByLabel('Interno (no lo ve el técnico)').check();
+    await page.getByRole('button', { name: 'Agregar comentario' }).click();
+    await expect(page.getByText('El comentario se agregó.')).toBeVisible();
+    await expect(page.getByText('Consultar garantía con Rheem')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Comentario' })).toHaveValue('');
+
+    await page.context().clearCookies();
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.goto('/admin/ordenes/ot-2');
+    await expect(page.getByRole('heading', { level: 1, name: /Termotanque/ })).toBeVisible();
+    await expect(page.getByText('Consultar garantía con Rheem')).toHaveCount(0);
+    await expect(page.getByLabel('Interno (no lo ve el técnico)')).toHaveCount(0);
+  });
+
+  test('el técnico ve solo sus OTs y no puede asignar ni validar', async ({ page }) => {
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.goto('/admin/ordenes');
+    await expect(page.getByRole('link', { name: 'Nueva OT' })).toHaveCount(0);
+    await expect(page.getByText('Freidora no calienta')).toBeVisible();
+    await expect(page.getByText('Cambiar térmica del tablero')).toHaveCount(0);
+    const r = await page.goto('/admin/ordenes/ot-6');
+    expect(r?.status()).toBe(404);
+    await page.goto('/admin/ordenes/ot-1');
+    await expect(page.getByRole('button', { name: 'Guardar asignación' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Guardar OT' })).toHaveCount(0);
+  });
+
+  test('cancelar una OT nueva con motivo', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/ordenes/ot-4');
+    await page.getByRole('button', { name: 'Cancelar OT' }).click();
+    await page.getByLabel('Motivo').fill('Lo resolvió el proveedor del equipo');
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(page.getByText('El estado de la OT cambió.')).toBeVisible();
+    await expect(page.getByText('Cancelada', { exact: true }).first()).toBeVisible();
+  });
+});

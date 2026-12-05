@@ -16,6 +16,10 @@ const PANTALLAS = [
   { ruta: '/admin/areas', nombre: 'Áreas', conSesion: true },
   { ruta: '/admin/importar', nombre: 'Importar', conSesion: true },
   { ruta: '/admin/formularios', nombre: 'Formularios', conSesion: true },
+  { ruta: '/admin/ordenes', nombre: 'Órdenes de trabajo', conSesion: true },
+  { ruta: '/admin/ordenes/nueva?local=loc-palermo', nombre: 'Nueva OT', conSesion: true },
+  { ruta: '/admin/ordenes/ot-3', nombre: 'Ficha de OT finalizada', conSesion: true },
+  { ruta: '/admin/ordenes/ot-1', nombre: 'Ficha de OT asignada', conSesion: true },
   { ruta: '/admin/formularios/nuevo', nombre: 'Nuevo formulario', conSesion: true },
   { ruta: '/admin/formularios/frm-camara', nombre: 'Constructor de formulario', conSesion: true },
 ] as const;

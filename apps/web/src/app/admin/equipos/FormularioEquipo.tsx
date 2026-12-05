@@ -1,10 +1,12 @@
 'use client';
 
-import { useActionState, useTransition, type FormEvent } from 'react';
+import { useActionState, useCallback, useState, useTransition, type FormEvent } from 'react';
+import { normalizarCodigoQr } from '@gior/shared';
 import { Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
 import { ESTADOS_EQUIPO, type Area, type Equipo } from '@/lib/datos/tipos';
 import { ESTADO_EQUIPO } from '@/componentes/estados';
+import { EscanerQr } from '@/componentes/EscanerQr';
 import { guardarEquipo, type EstadoFormulario } from './acciones';
 
 /** Alta y edición de un equipo. El local se elige al crear; después se cambia con un traslado. */
@@ -108,6 +110,7 @@ export function FormularioEquipo({
             <Campo etiqueta={textos.etiquetas.notas} opcional error={e.notas} className="md:col-span-2">
               <AreaTexto name="notas" defaultValue={equipo?.notas ?? ''} maxLength={2000} />
             </Campo>
+            {!equipo ? <EtiquetaPreimpresa error={e.etiqueta} /> : null}
             <Casilla name="activo" etiqueta={textos.etiquetas.activo} defaultChecked={equipo?.activo ?? true} />
           </div>
         </section>
@@ -121,5 +124,31 @@ export function FormularioEquipo({
         </div>
       ) : null}
     </form>
+  );
+}
+
+/** Al crear: código de una etiqueta ya impresa (opcional), escrito, con lector o con la cámara. */
+function EtiquetaPreimpresa({ error }: { error: string | undefined }) {
+  const [codigo, setCodigo] = useState('');
+  const leido = useCallback((t: string) => setCodigo(normalizarCodigoQr(t) ?? t.trim()), []);
+  return (
+    <div className="flex flex-col gap-3 md:col-span-2">
+      <Campo etiqueta={textos.etiquetas.etiquetaPreimpresa} opcional ayuda={textos.ayudas.etiquetaPreimpresa} error={error}>
+        <Entrada
+          name="etiqueta"
+          value={codigo}
+          onChange={(ev) => setCodigo(ev.target.value)}
+          onKeyDown={(ev) => {
+            // Los lectores de QR terminan con Enter: que no envíe el formulario.
+            if (ev.key === 'Enter') ev.preventDefault();
+          }}
+          maxLength={300}
+          autoComplete="off"
+          spellCheck={false}
+          className="max-w-md font-mono"
+        />
+      </Campo>
+      <EscanerQr alLeer={leido} />
+    </div>
   );
 }

@@ -13,7 +13,7 @@ una etiqueta QR pegada: si el QR fuera el código visible (EQ-000001) o el id in
   - cargada desde el panel por alguien con `locales.validar_ubicacion` → **validada**; si no → **provisoria**;
   - validar una provisoria exige el mismo permiso; cualquier otro cambio de estado desde el cliente se rechaza.
   - La captura desde la app (Fase 3) pondrá el origen `tecnico` mediante una función propia, con la precisión del GPS.
-- El QR de cada equipo es un token aleatorio de 32 caracteres que genera la base y no se puede editar.
+- El QR de cada equipo es un token aleatorio de 32 caracteres que genera la base y no se puede editar. Ampliado por el [ADR 015](015-etiquetas-qr-asignables.md): también se puede asignar una etiqueta ya impresa.
   La etiqueta apunta a `<url pública>/e/<token>`: si la persona no puede ver ese equipo, no se revela que existe.
 - Mientras no haya clave de mapas, el panel acepta coordenadas a mano o "Usar mi ubicación" (GPS del navegador) y
   ofrece un enlace a OpenStreetMap para revisarlas. El mapa interactivo con pin arrastrable llega con la clave.

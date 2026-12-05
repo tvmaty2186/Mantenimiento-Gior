@@ -1,5 +1,5 @@
 import 'server-only';
-import { esCodigoPermiso, todosLosCampos, type Alcance, type CodigoPermiso, type DefinicionFormulario } from '@gior/shared';
+import { esCodigoPermiso, normalizarCodigoQr, todosLosCampos, type Alcance, type CodigoPermiso, type DefinicionFormulario } from '@gior/shared';
 import { clienteServidor } from '../supabase/servidor';
 import type {
   Area,
@@ -9,7 +9,10 @@ import type {
   Equipo,
   EstadoEquipo,
   EstadoFormulario,
+  EstadoOrden,
   Formulario,
+  Orden,
+  PrioridadOrden,
   EstadoUbicacion,
   Local,
   Repositorio,
@@ -112,6 +115,70 @@ const aFormulario = (f: any): Formulario => ({
   borrador: f.borrador as DefinicionFormulario,
 });
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+const COLUMNAS_ORDEN =
+  'id, numero, tipo, local_id, area_gestion_id, prioridad, titulo, descripcion, estado, programada_para, vence_en, ' +
+  'iniciada_en, finalizada_en, validada_en, creado_en, version, locales (nombre), areas_gestion (nombre), ' +
+  'ot_tecnicos (usuario_id, principal)';
+const COLUMNAS_ORDEN_DETALLE =
+  COLUMNAS_ORDEN + ', ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
+function aOrden(f: any, nombres: Map<string, string>): Orden {
+  const asignados = ((f.ot_tecnicos ?? []) as Array<{ usuario_id: string; principal: boolean }>)
+    .map((t) => ({ id: t.usuario_id, principal: t.principal, nombre: nombres.get(t.usuario_id) ?? '' }))
+    .sort((a, b) => Number(b.principal) - Number(a.principal));
+  return {
+    id: f.id,
+    numero: Number(f.numero),
+    tipo: f.tipo,
+    localId: f.local_id,
+    localNombre: f.locales?.nombre ?? '',
+    areaId: f.area_gestion_id,
+    areaNombre: f.areas_gestion?.nombre ?? null,
+    prioridad: f.prioridad as PrioridadOrden,
+    titulo: f.titulo,
+    descripcion: f.descripcion,
+    estado: f.estado as EstadoOrden,
+    programadaPara: f.programada_para,
+    venceEn: f.vence_en,
+    iniciadaEn: f.iniciada_en,
+    finalizadaEn: f.finalizada_en,
+    validadaEn: f.validada_en,
+    creadoEn: f.creado_en,
+    version: f.version,
+    asignados,
+    tecnicos: asignados.map((a) => a.nombre),
+    equipos: (f.ot_equipos ?? []).map((e: any) => e.equipos).filter(Boolean),
+    formularios: (f.ot_formularios ?? []).map((x: any) => ({
+      id: x.formulario_id,
+      nombre: x.formularios?.nombre ?? '',
+      version: x.formulario_versiones?.numero ?? 0,
+    })),
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** Nombres de personas de la empresa (la tabla de usuarios solo la ve quien tiene usuarios.ver). */
+async function nombres(empresaId: string, ids: Array<string | null | undefined>): Promise<Map<string, string>> {
+  const unicos = [...new Set(ids.filter((x): x is string => !!x))];
+  if (unicos.length === 0) return new Map();
+  const sb = await clienteServidor();
+  const { data } = await sb.rpc('nombres_usuarios', { p_empresa: empresaId, p_ids: unicos });
+  return new Map(((data ?? []) as Array<{ id: string; nombre: string }>).map((u) => [u.id, u.nombre]));
+}
+
+const filaOrden = (d: {
+  titulo: string; descripcion: string | null; prioridad: PrioridadOrden; areaId: string | null;
+  programadaPara: string | null; venceEn: string | null;
+}) => ({
+  titulo: d.titulo,
+  descripcion: d.descripcion,
+  prioridad: d.prioridad,
+  area_gestion_id: d.areaId,
+  programada_para: d.programadaPara,
+  vence_en: d.venceEn,
+});
 
 const COLUMNAS_FORMULARIO =
   'id, nombre, descripcion, area_gestion_id, estado, version_publicada, cambios_sin_publicar, borrador, actualizado_en, version, ' +
@@ -388,10 +455,18 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { cantidad: filas.length } };
   },
 
-  async equipoPorQr(codigoQr) {
-    if (!/^[0-9a-f]{32}$/.test(codigoQr)) return null;
+  async asignarQrEquipo(_empresaId, id, codigo, version) {
     const sb = await clienteServidor();
-    const { data } = await sb.from('equipos').select('id, empresa_id').eq('codigo_qr', codigoQr).maybeSingle();
+    const { data, error } = await sb.rpc('asignar_qr_equipo', { p_equipo: id, p_codigo: codigo, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: { version: data as number } };
+  },
+
+  async equipoPorQr(codigoQr) {
+    const codigo = normalizarCodigoQr(codigoQr);
+    if (!codigo) return null;
+    const sb = await clienteServidor();
+    const { data } = await sb.from('equipos').select('id, empresa_id').eq('codigo_qr', codigo).maybeSingle();
     return data ? { id: data.id as string, empresaId: data.empresa_id as string } : null;
   },
 
@@ -470,6 +545,139 @@ export const repositorioSupabase: Repositorio = {
       publicadaEn: v.publicada_en as string,
       cantidadCampos: todosLosCampos(v.definicion as DefinicionFormulario).length,
     }));
+  },
+
+  async ordenes(empresaId, filtro = {}) {
+    const sb = await clienteServidor();
+    let ids: string[] | null = null;
+    if (filtro.equipoId) {
+      const { data } = await sb.from('ot_equipos').select('ot_id').eq('empresa_id', empresaId).eq('equipo_id', filtro.equipoId);
+      ids = (data ?? []).map((x) => x.ot_id as string);
+      if (ids.length === 0) return [];
+    }
+    let consulta = sb.from('ordenes_trabajo').select(COLUMNAS_ORDEN).eq('empresa_id', empresaId);
+    if (filtro.localId) consulta = consulta.eq('local_id', filtro.localId);
+    if (ids) consulta = consulta.in('id', ids);
+    const { data, error } = await consulta.order('numero', { ascending: false }).limit(2000);
+    if (error) throw error;
+    const filas = data ?? [];
+    const mapa = await nombres(
+      empresaId,
+      filas.flatMap((f) => ((f as { ot_tecnicos?: Array<{ usuario_id: string }> }).ot_tecnicos ?? []).map((t) => t.usuario_id)),
+    );
+    return filas.map((f) => {
+      const { equipos: _e, formularios: _f, asignados: _a, iniciadaEn: _i, finalizadaEn: _fi, validadaEn: _v, ...r } = aOrden(f, mapa);
+      return r;
+    });
+  },
+
+  async orden(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data } = await sb.from('ordenes_trabajo').select(COLUMNAS_ORDEN_DETALLE).eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    if (!data) return null;
+    const mapa = await nombres(empresaId, ((data as { ot_tecnicos?: Array<{ usuario_id: string }> }).ot_tecnicos ?? []).map((t) => t.usuario_id));
+    return aOrden(data, mapa);
+  },
+
+  async crearOrden(empresaId, localId, datos, equipos, formularios) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('crear_orden_trabajo', {
+      p_empresa: empresaId,
+      p_local: localId,
+      p_titulo: datos.titulo,
+      p_descripcion: datos.descripcion,
+      p_prioridad: datos.prioridad,
+      p_area: datos.areaId,
+      p_programada: datos.programadaPara,
+      p_vence: datos.venceEn,
+      p_equipos: equipos,
+      p_formularios: formularios,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data as string } };
+  },
+
+  async guardarOrden(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('ordenes_trabajo')
+      .update({ ...filaOrden(datos), version })
+      .eq('id', id)
+      .eq('empresa_id', empresaId)
+      .select('version')
+      .maybeSingle();
+    if (error) return traducir(error);
+    if (!data) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para modificar esta OT.' };
+    return { ok: true, datos: { version: data.version as number } };
+  },
+
+  async asignarTecnicos(_empresaId, id, tecnicos, principal, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('asignar_tecnicos_ot', {
+      p_ot: id, p_tecnicos: tecnicos, p_principal: principal, p_version: version,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { version: data as number } };
+  },
+
+  async cambiarEstadoOrden(_empresaId, id, estado, motivo, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('cambiar_estado_ot', { p_ot: id, p_estado: estado, p_motivo: motivo, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: { version: data as number } };
+  },
+
+  async historialOrden(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('ot_historial')
+      .select('id, creado_en, estado_anterior, estado_nuevo, motivo, creado_por')
+      .eq('empresa_id', empresaId)
+      .eq('ot_id', id)
+      .order('creado_en', { ascending: false });
+    if (error) throw error;
+    const mapa = await nombres(empresaId, (data ?? []).map((h) => h.creado_por as string | null));
+    return (data ?? []).map((h) => ({
+      id: h.id as string,
+      fecha: h.creado_en as string,
+      de: h.estado_anterior as EstadoOrden | null,
+      a: h.estado_nuevo as EstadoOrden,
+      motivo: h.motivo as string | null,
+      por: mapa.get(h.creado_por as string) ?? null,
+    }));
+  },
+
+  async comentariosOrden(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('ot_comentarios')
+      .select('id, creado_en, texto, interno, creado_por')
+      .eq('empresa_id', empresaId)
+      .eq('ot_id', id)
+      .order('creado_en');
+    if (error) throw error;
+    const mapa = await nombres(empresaId, (data ?? []).map((c) => c.creado_por as string | null));
+    return (data ?? []).map((c) => ({
+      id: c.id as string,
+      fecha: c.creado_en as string,
+      texto: c.texto as string,
+      interno: c.interno as boolean,
+      por: mapa.get(c.creado_por as string) ?? null,
+    }));
+  },
+
+  async comentarOrden(empresaId, id, texto, interno) {
+    const sb = await clienteServidor();
+    const { error } = await sb.from('ot_comentarios').insert({ empresa_id: empresaId, ot_id: id, texto, interno });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async tecnicos(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('tecnicos_empresa', { p_empresa: empresaId });
+    if (error) throw error;
+    return (data ?? []) as Array<{ id: string; nombre: string }>;
   },
 
   async preferencia(clave, empresaId) {

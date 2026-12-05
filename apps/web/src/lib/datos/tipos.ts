@@ -123,6 +123,68 @@ export interface VersionFormulario {
   cantidadCampos: number;
 }
 
+export type EstadoOrden =
+  | 'nueva' | 'asignada' | 'en_curso' | 'pausada' | 'finalizada' | 'validada' | 'devuelta' | 'cancelada';
+export const ESTADOS_ORDEN: readonly EstadoOrden[] = [
+  'nueva', 'asignada', 'en_curso', 'pausada', 'finalizada', 'validada', 'devuelta', 'cancelada',
+];
+export type PrioridadOrden = 'baja' | 'media' | 'alta' | 'urgente';
+export const PRIORIDADES_ORDEN: readonly PrioridadOrden[] = ['baja', 'media', 'alta', 'urgente'];
+
+/** Datos editables de una OT (el local se elige al crearla y no cambia). */
+export interface DatosOrden {
+  titulo: string;
+  descripcion: string | null;
+  prioridad: PrioridadOrden;
+  areaId: string | null;
+  programadaPara: string | null; // ISO
+  venceEn: string | null; // ISO
+}
+
+export interface OrdenResumen extends DatosOrden {
+  id: string;
+  numero: number;
+  tipo: 'preventiva' | 'correctiva';
+  localId: string;
+  localNombre: string;
+  areaNombre: string | null;
+  estado: EstadoOrden;
+  tecnicos: string[]; // nombres
+  creadoEn: string;
+  version: number;
+}
+
+export interface Orden extends OrdenResumen {
+  equipos: Array<{ id: string; codigo: string; nombre: string }>;
+  formularios: Array<{ id: string; nombre: string; version: number }>;
+  asignados: Array<{ id: string; nombre: string; principal: boolean }>;
+  iniciadaEn: string | null;
+  finalizadaEn: string | null;
+  validadaEn: string | null;
+}
+
+export interface PasoHistorialOrden {
+  id: string;
+  fecha: string;
+  de: EstadoOrden | null;
+  a: EstadoOrden;
+  motivo: string | null;
+  por: string | null;
+}
+
+export interface ComentarioOrden {
+  id: string;
+  fecha: string;
+  texto: string;
+  interno: boolean;
+  por: string | null;
+}
+
+export interface Persona {
+  id: string;
+  nombre: string;
+}
+
 export type CodigoError = 'credenciales' | 'sin_permiso' | 'conflicto' | 'ultimo_admin' | 'validacion' | 'error';
 
 export type Resultado<T = undefined> =
@@ -156,6 +218,8 @@ export interface Repositorio {
   /** Alta masiva desde una planilla: se guardan todas las filas o ninguna. */
   importarLocales(empresaId: string, filas: DatosLocal[]): Promise<Resultado<{ cantidad: number }>>;
   importarEquipos(empresaId: string, filas: DatosEquipo[]): Promise<Resultado<{ cantidad: number }>>;
+  /** Asigna una etiqueta ya impresa (código escaneado o escrito) o genera una nueva al azar (codigo = null). */
+  asignarQrEquipo(empresaId: string, id: string, codigo: string | null, version: number): Promise<Resultado<{ version: number }>>;
   /** Busca un equipo por el código de su etiqueta QR (solo si el usuario puede verlo). */
   equipoPorQr(codigoQr: string): Promise<{ id: string; empresaId: string } | null>;
   formularios(empresaId: string): Promise<FormularioResumen[]>;
@@ -174,6 +238,37 @@ export interface Repositorio {
   publicarFormulario(empresaId: string, id: string, version: number): Promise<Resultado<{ numero: number }>>;
   archivarFormulario(empresaId: string, id: string, version: number, archivar: boolean): Promise<Resultado>;
   versionesFormulario(empresaId: string, id: string): Promise<VersionFormulario[]>;
+  ordenes(empresaId: string, filtro?: { localId?: string; equipoId?: string }): Promise<OrdenResumen[]>;
+  orden(empresaId: string, id: string): Promise<Orden | null>;
+  /** Crea la OT con sus equipos (del mismo local) y formularios publicados, todo junto. */
+  crearOrden(
+    empresaId: string,
+    localId: string,
+    datos: DatosOrden,
+    equipos: string[],
+    formularios: string[],
+  ): Promise<Resultado<{ id: string }>>;
+  guardarOrden(empresaId: string, id: string, datos: DatosOrden, version: number): Promise<Resultado<{ version: number }>>;
+  /** Reemplaza la lista de técnicos. nueva → asignada (o vuelve a nueva si queda vacía). */
+  asignarTecnicos(
+    empresaId: string,
+    id: string,
+    tecnicos: string[],
+    principal: string | null,
+    version: number,
+  ): Promise<Resultado<{ version: number }>>;
+  cambiarEstadoOrden(
+    empresaId: string,
+    id: string,
+    estado: EstadoOrden,
+    motivo: string | null,
+    version: number,
+  ): Promise<Resultado<{ version: number }>>;
+  historialOrden(empresaId: string, id: string): Promise<PasoHistorialOrden[]>;
+  comentariosOrden(empresaId: string, id: string): Promise<ComentarioOrden[]>;
+  comentarOrden(empresaId: string, id: string, texto: string, interno: boolean): Promise<Resultado>;
+  /** Personas que pueden ejecutar órdenes (para asignar). */
+  tecnicos(empresaId: string): Promise<Persona[]>;
   preferencia(clave: string, empresaId: string | null): Promise<unknown>;
   guardarPreferencia(clave: string, valor: unknown, empresaId: string | null): Promise<void>;
 }

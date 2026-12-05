@@ -18,3 +18,5 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [011](011-modo-demo-y-repositorio.md) | Modo demo en memoria y acceso a datos por repositorio | Aceptada |
 | [012](012-ubicacion-locales-y-qr-equipos.md) | Ubicación de locales calculada por el servidor y QR aleatorio | Aceptada |
 | [013](013-constructor-de-formularios.md) | Constructor de formularios: borrador, versiones y reglas compartidas | Aceptada |
+| [014](014-ordenes-de-trabajo.md) | Órdenes de trabajo: estado controlado por el servidor | Aceptada |
+| [015](015-etiquetas-qr-asignables.md) | Etiquetas QR asignables (rollos ya impresos) | Aceptada |

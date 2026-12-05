@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { normalizarCodigoQr } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
 import { repositorio, ESTADOS_EQUIPO, type EstadoEquipo } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { erroresPorCampo, fechaOpcional, leer, textoOpcional } from '@/lib/validacion';
@@ -49,8 +51,18 @@ export async function guardarEquipo(_previo: EstadoFormulario, formulario: FormD
   const id = String(formulario.get('id') ?? '') || null;
   const version = id ? Number(formulario.get('version')) : null;
   const repo = await repositorio();
+  const textoEtiqueta = id ? '' : String(formulario.get('etiqueta') ?? '').trim();
+  const etiqueta = textoEtiqueta ? normalizarCodigoQr(textoEtiqueta) : null;
+  if (textoEtiqueta && !etiqueta) return { errores: { etiqueta: textos.mensajes.etiquetaInvalida }, mensaje: 'Revisá los campos marcados.' };
   const resultado = await repo.guardarEquipo(empresa.id, id, r.data, version);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
+  if (!id && etiqueta) {
+    const asignada = await repo.asignarQrEquipo(empresa.id, resultado.datos.id, etiqueta, 1);
+    if (!asignada.ok) {
+      revalidatePath('/admin/equipos');
+      redirect(`/admin/equipos/${resultado.datos.id}?creado=1&etiqueta=error`);
+    }
+  }
   revalidatePath('/admin/equipos');
   revalidatePath('/admin/locales', 'layout');
   if (!id) redirect(`/admin/equipos/${resultado.datos.id}?creado=1`);
@@ -76,4 +88,18 @@ export async function trasladarEquipo(_previo: EstadoFormulario, formulario: For
   revalidatePath('/admin/equipos');
   revalidatePath('/admin/locales', 'layout');
   return { ok: true };
+}
+
+export async function asignarEtiqueta(_previo: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {
+  const generar = formulario.get('accion') === 'generar';
+  const codigo = generar ? null : normalizarCodigoQr(String(formulario.get('codigo') ?? ''));
+  if (!generar && !codigo) return { errores: { codigo: textos.mensajes.etiquetaInvalida } };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  const resultado = await repo.asignarQrEquipo(empresa.id, id, codigo, Number(formulario.get('version')));
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  revalidatePath(`/admin/equipos/${id}`);
+  redirect(`/admin/equipos/${id}?etiqueta=${generar ? 'generada' : 'asignada'}`);
 }

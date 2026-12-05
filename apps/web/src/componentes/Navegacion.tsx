@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ClipboardList, FileUp, Home, Layers, ShieldCheck, Store, Wrench } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, FileUp, Home, Layers, ShieldCheck, Store, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';
 import type { ItemMenu } from './menu';
 
 
-const ICONOS = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList };
+const ICONOS = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck };
 
 export function Navegacion({ items }: { items: ItemMenu[] }) {
   const ruta = usePathname();

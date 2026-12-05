@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, QrCode } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, QrCode } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -10,6 +10,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_EQUIPO, fechaCorta } from '@/componentes/estados';
 import { FormularioEquipo } from '../FormularioEquipo';
 import { Traslado } from '../Traslado';
+import { EtiquetaEquipo } from '../EtiquetaEquipo';
 
 export const metadata: Metadata = { title: 'Equipo' };
 
@@ -18,12 +19,12 @@ export default async function PaginaEquipo({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string }>;
+  searchParams: Promise<{ creado?: string; etiqueta?: string }>;
 }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'equipos.ver')) notFound();
   const { id } = await params;
-  const { creado } = await searchParams;
+  const { creado, etiqueta } = await searchParams;
   const repo = await repositorio();
   const equipo = await repo.equipo(empresa.id, id);
   if (!equipo) notFound();
@@ -51,12 +52,25 @@ export default async function PaginaEquipo({
           </span>
         }
         acciones={
-          <BotonEnlace href={`/admin/equipos/${id}/etiqueta`} variante="secundario" icono={<QrCode className="size-5" />}>
-            {textos.botones.imprimirEtiqueta}
-          </BotonEnlace>
+          <>
+            {puede(permisos, 'ordenes.crear', 'locales_asignados') ? (
+              <BotonEnlace
+                href={`/admin/ordenes/nueva?local=${equipo.localId}&equipo=${equipo.id}`}
+                icono={<ClipboardCheck className="size-5" />}
+              >
+                {textos.botones.nuevaOrden}
+              </BotonEnlace>
+            ) : null}
+            <BotonEnlace href={`/admin/equipos/${id}/etiqueta`} variante="secundario" icono={<QrCode className="size-5" />}>
+              {textos.botones.imprimirEtiqueta}
+            </BotonEnlace>
+          </>
         }
       />
       {creado ? <Alerta tono="exito">{textos.mensajes.equipoGuardado}</Alerta> : null}
+      {etiqueta === 'asignada' ? <Alerta tono="exito">{textos.mensajes.etiquetaAsignada}</Alerta> : null}
+      {etiqueta === 'generada' ? <Alerta tono="exito">{textos.mensajes.etiquetaGenerada}</Alerta> : null}
+      {etiqueta === 'error' ? <Alerta tono="alerta">{textos.mensajes.etiquetaNoAsignada}</Alerta> : null}
       <FormularioEquipo
         equipo={equipo}
         locales={[]}
@@ -68,6 +82,12 @@ export default async function PaginaEquipo({
           equipo={{ id: equipo.id, version: equipo.version, localId: equipo.localId }}
           locales={locales.filter((l) => l.activo).map((l) => ({ id: l.id, nombre: l.nombre }))}
         />
+      ) : null}
+      {puede(permisos, 'equipos.editar') ? (
+        <section aria-labelledby="etiqueta" className="flex flex-col gap-4 rounded-xl border border-borde bg-superficie p-5">
+          <h2 id="etiqueta" className="text-xl font-semibold">{textos.titulos.etiquetaQr}</h2>
+          <EtiquetaEquipo key={equipo.codigoQr} equipo={{ id: equipo.id, version: equipo.version, codigoQr: equipo.codigoQr }} />
+        </section>
       ) : null}
       <section aria-labelledby="historial" className="rounded-xl border border-borde bg-superficie p-5">
         <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historialTraslados}</h2>

@@ -2,6 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import {
   CODIGOS_PERMISO,
+  normalizarCodigoQr,
   PERMISOS,
   todosLosCampos,
   type Alcance,
@@ -14,8 +15,13 @@ import type {
   DatosLocal,
   EmpresaResumen,
   Equipo,
+  ComentarioOrden,
+  EstadoOrden,
   Formulario,
   FormularioResumen,
+  Orden,
+  OrdenResumen,
+  PasoHistorialOrden,
   Local,
   PermisoAsignado,
   Repositorio,
@@ -43,6 +49,14 @@ interface UsuarioDemo extends Sesion {
 
 type LocalDemo = Omit<Local, 'cantidadEquipos'> & { empresaId: string };
 type EquipoDemo = Omit<Equipo, 'localNombre' | 'areaNombre'> & { empresaId: string };
+interface OrdenDemo extends Omit<Orden, 'localNombre' | 'areaNombre' | 'tecnicos' | 'equipos' | 'formularios' | 'asignados'> {
+  empresaId: string;
+  equipos: string[];
+  formularios: Array<{ id: string; version: number }>;
+  asignados: Array<{ id: string; principal: boolean }>;
+  historial: PasoHistorialOrden[];
+  comentarios: ComentarioOrden[];
+}
 type FormularioDemo = Omit<Formulario, 'areaNombre' | 'cantidadCampos'> & {
   empresaId: string;
   versiones: Array<{ numero: number; publicadaEn: string; definicion: DefinicionFormulario }>;
@@ -59,6 +73,7 @@ interface EstadoDemo {
   traslados: Array<Traslado & { equipoId: string }>;
   contadores: Map<string, number>;
   formularios: Map<string, FormularioDemo>;
+  ordenes: Map<string, OrdenDemo>;
 }
 
 const todos = (alcance: Alcance) =>
@@ -141,6 +156,7 @@ function crearEstado(): EstadoDemo {
     preferencias: new Map(),
     ...estructura,
     formularios: crearFormularios(),
+    ordenes: crearOrdenes(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -152,6 +168,10 @@ function crearEstado(): EstadoDemo {
       },
       {
         usuarioId: 'usr-tec', nombre: 'Tomás Técnico', email: 'tecnico@demo.gior',
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Técnico') },
+      },
+      {
+        usuarioId: 'usr-tec2', nombre: 'Tamara Técnica', email: 'tecnico2@demo.gior',
         membresias: { 'emp-demo-1': rol('emp-demo-1', 'Técnico') },
       },
       {
@@ -311,6 +331,66 @@ function crearFormularios() {
   return formularios;
 }
 
+/** Órdenes de trabajo de ejemplo en distintos estados. */
+function crearOrdenes() {
+  const ordenes = new Map<string, OrdenDemo>();
+  let n = 0;
+  const orden = (
+    id: string,
+    empresaId: string,
+    localId: string,
+    titulo: string,
+    extra: Partial<OrdenDemo> & { pasos?: Array<[EstadoOrden, string | null]> } = {},
+  ) => {
+    const { pasos = [], ...resto } = extra;
+    n += 1;
+    const creadoEn = `2026-11-${String(10 + n).padStart(2, '0')}T12:00:00.000Z`;
+    const historial: PasoHistorialOrden[] = [{ id: `${id}-h0`, fecha: creadoEn, de: null, a: 'nueva', motivo: null, por: 'Carlos Coordinador' }];
+    let anterior: EstadoOrden = 'nueva';
+    pasos.forEach(([a, motivo], i) => {
+      historial.push({ id: `${id}-h${i + 1}`, fecha: creadoEn, de: anterior, a, motivo, por: a === 'validada' || a === 'asignada' ? 'Carlos Coordinador' : 'Tomás Técnico' });
+      anterior = a;
+    });
+    ordenes.set(id, {
+      id, empresaId, localId, titulo, numero: empresaId === 'emp-demo-1' ? n : 1, tipo: 'correctiva', descripcion: null,
+      prioridad: 'media', areaId: null, programadaPara: null, venceEn: null, estado: anterior, creadoEn, version: 1,
+      equipos: [], formularios: [], asignados: [], iniciadaEn: null, finalizadaEn: null, validadaEn: null,
+      historial, comentarios: [], ...resto,
+    });
+  };
+  const tec = [{ id: 'usr-tec', principal: true }];
+  orden('ot-1', 'emp-demo-1', 'loc-palermo', 'Freidora no calienta', {
+    prioridad: 'alta', areaId: 'area-1', equipos: ['eq-emp-demo-1-3'], asignados: tec,
+    descripcion: 'El encargado avisa que la cuba derecha no llega a temperatura.',
+    programadaPara: '2026-12-08T13:00:00.000Z', venceEn: '2026-12-09T21:00:00.000Z', pasos: [['asignada', null]],
+  });
+  orden('ot-2', 'emp-demo-1', 'loc-belgrano', 'Termotanque sin agua caliente', {
+    prioridad: 'urgente', areaId: 'area-4', equipos: ['eq-emp-demo-1-7'], asignados: tec,
+    iniciadaEn: '2026-12-04T14:00:00.000Z', pasos: [['asignada', null], ['en_curso', null]],
+  });
+  orden('ot-3', 'emp-demo-1', 'loc-palermo', 'Cámara con temperatura alta', {
+    areaId: 'area-0', equipos: ['eq-emp-demo-1-1'], formularios: [{ id: 'frm-camara', version: 1 }], asignados: tec,
+    iniciadaEn: '2026-12-03T14:00:00.000Z', finalizadaEn: '2026-12-03T16:30:00.000Z',
+    pasos: [['asignada', null], ['en_curso', null], ['pausada', 'Falta el burlete'], ['en_curso', null], ['finalizada', null]],
+    comentarios: [{ id: 'c-1', fecha: '2026-12-03T16:30:00.000Z', texto: 'Cambié el burlete de la puerta.', interno: false, por: 'Tomás Técnico' }],
+  });
+  orden('ot-4', 'emp-demo-1', 'loc-recoleta', 'Revisar pérdida del lavavajillas', {
+    prioridad: 'baja', equipos: ['eq-emp-demo-1-10'],
+  });
+  orden('ot-5', 'emp-demo-1', 'loc-caballito', 'Plancha con encendido intermitente', {
+    areaId: 'area-3', equipos: ['eq-emp-demo-1-8'], asignados: [{ id: 'usr-tec2', principal: true }],
+    iniciadaEn: '2026-11-20T14:00:00.000Z', finalizadaEn: '2026-11-20T15:00:00.000Z', validadaEn: '2026-11-21T12:00:00.000Z',
+    pasos: [['asignada', null], ['en_curso', null], ['finalizada', null], ['validada', null]],
+  });
+  orden('ot-6', 'emp-demo-1', 'loc-belgrano', 'Cambiar térmica del tablero', {
+    prioridad: 'alta', areaId: 'area-2', equipos: ['eq-emp-demo-1-6'], asignados: [{ id: 'usr-tec2', principal: true }],
+    iniciadaEn: '2026-12-02T14:00:00.000Z', finalizadaEn: '2026-12-02T15:10:00.000Z',
+    pasos: [['asignada', null], ['en_curso', null], ['finalizada', null]],
+  });
+  orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
+  return ordenes;
+}
+
 // Un solo estado por proceso (sobrevive a recargas en desarrollo).
 const global = globalThis as unknown as { __giorDemo?: EstadoDemo };
 const estado = () => (global.__giorDemo ??= crearEstado());
@@ -372,6 +452,49 @@ function aFormulario(f: FormularioDemo): Formulario {
     areaNombre: f.areaId ? estado().areas.get(f.areaId)?.nombre ?? null : null,
     cantidadCampos: todosLosCampos(f.borrador).length,
   };
+}
+
+const nombreUsuario = (id: string) => estado().usuarios.find((u) => u.usuarioId === id)?.nombre ?? '';
+
+function aOrden(o: OrdenDemo): Orden {
+  const { empresaId: _e, historial: _h, comentarios: _c, equipos, formularios, asignados, ...resto } = o;
+  const ordenados = [...asignados].sort((a, b) => Number(b.principal) - Number(a.principal));
+  return {
+    ...resto,
+    localNombre: estado().locales.get(o.localId)?.nombre ?? '',
+    areaNombre: o.areaId ? estado().areas.get(o.areaId)?.nombre ?? null : null,
+    tecnicos: ordenados.map((a) => nombreUsuario(a.id)),
+    asignados: ordenados.map((a) => ({ ...a, nombre: nombreUsuario(a.id) })),
+    equipos: equipos.flatMap((id) => {
+      const e = estado().equipos.get(id);
+      return e ? [{ id, codigo: e.codigo, nombre: e.nombre }] : [];
+    }),
+    formularios: formularios.map((f) => ({ ...f, nombre: estado().formularios.get(f.id)?.nombre ?? '' })),
+  };
+}
+
+/** Como privado.puede_en_ot(): empresa, local asignado o técnico asignado a la OT. */
+async function puedeEnOrden(o: OrdenDemo, permiso: CodigoPermiso): Promise<boolean> {
+  if (await puedeEn(o.empresaId, permiso, o.localId)) return true;
+  const u = await usuarioActual();
+  const alcance = (await permisosDe(o.empresaId))[permiso];
+  return !!alcance && !!u && o.asignados.some((a) => a.id === u.usuarioId);
+}
+
+/** Como privado.es_tecnico(): miembro con un rol que tiene ordenes.ejecutar. */
+const esTecnico = (usuarioId: string, empresaId: string) => {
+  const u = estado().usuarios.find((x) => x.usuarioId === usuarioId);
+  const rolId = u?.membresias[empresaId];
+  return !!rolId && !!estado().roles.get(rolId)?.permisos['ordenes.ejecutar'];
+};
+
+/** Transiciones del doc 07 §1 y el permiso que pide cada una. */
+function permisoTransicion(de: EstadoOrden, a: EstadoOrden): CodigoPermiso | null {
+  if (['asignada', 'pausada', 'devuelta'].includes(de) && a === 'en_curso') return 'ordenes.ejecutar';
+  if (de === 'en_curso' && (a === 'pausada' || a === 'finalizada')) return 'ordenes.ejecutar';
+  if (de === 'finalizada' && (a === 'validada' || a === 'devuelta')) return 'ordenes.validar';
+  if ((de === 'nueva' || de === 'asignada') && a === 'cancelada') return 'ordenes.crear';
+  return null;
 }
 
 function aplicarUbicacion(l: LocalDemo, datos: DatosLocal, puedeValidar: boolean, nuevo: boolean) {
@@ -663,8 +786,31 @@ export const repositorioDemo: Repositorio = {
     return { ok: true, datos: { cantidad: creados.length } };
   },
 
+  async asignarQrEquipo(empresaId, id, codigo, version) {
+    const e = estado().equipos.get(id);
+    if (!e || e.empresaId !== empresaId || !(await puedeEn(empresaId, 'equipos.editar', e.localId))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar la etiqueta de este equipo.' };
+    }
+    if (e.version !== version) return CONFLICTO;
+    const nuevo = codigo === null ? crypto.randomUUID().replaceAll('-', '') : normalizarCodigoQr(codigo);
+    if (!nuevo) {
+      return {
+        ok: false, codigo: 'validacion',
+        mensaje: 'El código de la etiqueta no es válido: usá de 3 a 64 letras, números, punto, guion o guion bajo.',
+      };
+    }
+    if (nuevo === e.codigoQr) return { ok: false, codigo: 'validacion', mensaje: 'El equipo ya tiene esa etiqueta.' };
+    if ([...estado().equipos.values()].some((x) => x.codigoQr === nuevo)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Esa etiqueta ya está en uso en otro equipo. Usá otra.' };
+    }
+    e.codigoQr = nuevo;
+    e.version += 1;
+    return { ok: true, datos: { version: e.version } };
+  },
+
   async equipoPorQr(codigoQr) {
-    const e = [...estado().equipos.values()].find((x) => x.codigoQr === codigoQr);
+    const codigo = normalizarCodigoQr(codigoQr);
+    const e = [...estado().equipos.values()].find((x) => x.codigoQr === codigo);
     if (!e || !(await puedeEn(e.empresaId, 'equipos.ver', e.localId))) return null;
     return { id: e.id, empresaId: e.empresaId };
   },
@@ -751,6 +897,161 @@ export const repositorioDemo: Repositorio = {
     return f.versiones
       .map((v) => ({ numero: v.numero, publicadaEn: v.publicadaEn, cantidadCampos: todosLosCampos(v.definicion).length }))
       .reverse();
+  },
+
+  async ordenes(empresaId, filtro = {}): Promise<OrdenResumen[]> {
+    const visibles: OrdenResumen[] = [];
+    for (const o of estado().ordenes.values()) {
+      if (o.empresaId !== empresaId) continue;
+      if (filtro.localId && o.localId !== filtro.localId) continue;
+      if (filtro.equipoId && !o.equipos.includes(filtro.equipoId)) continue;
+      if (!(await puedeEnOrden(o, 'ordenes.ver'))) continue;
+      const { equipos: _e, formularios: _f, asignados: _a, iniciadaEn: _i, finalizadaEn: _fi, validadaEn: _v, ...r } = aOrden(o);
+      visibles.push(r);
+    }
+    return visibles.sort((a, b) => b.numero - a.numero);
+  },
+
+  async orden(empresaId, id) {
+    const o = estado().ordenes.get(id);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return null;
+    return aOrden(o);
+  },
+
+  async crearOrden(empresaId, localId, datos, equipos, formularios) {
+    if (!(await puedeEn(empresaId, 'ordenes.crear', localId))) return SIN_PERMISO;
+    const local = estado().locales.get(localId);
+    if (!local || local.empresaId !== empresaId) return { ok: false, codigo: 'validacion', mensaje: 'El local no pertenece a la empresa de la OT.' };
+    if (datos.areaId && estado().areas.get(datos.areaId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El área no pertenece a la empresa de la OT.' };
+    }
+    if (equipos.some((e) => estado().equipos.get(e)?.localId !== localId)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El equipo no está en el local de la OT.' };
+    }
+    const forms: Array<{ id: string; version: number }> = [];
+    for (const f of formularios) {
+      const x = estado().formularios.get(f);
+      if (!x || x.empresaId !== empresaId || x.estado !== 'publicado' || !x.versionPublicada) {
+        return { ok: false, codigo: 'validacion', mensaje: 'Solo se pueden usar formularios publicados de la empresa.' };
+      }
+      forms.push({ id: f, version: x.versionPublicada });
+    }
+    const numero = Math.max(0, ...[...estado().ordenes.values()].filter((o) => o.empresaId === empresaId).map((o) => o.numero)) + 1;
+    const id = `ot-${crypto.randomUUID()}`;
+    const ahora = new Date().toISOString();
+    const u = await usuarioActual();
+    estado().ordenes.set(id, {
+      ...datos, id, empresaId, localId, numero, tipo: 'correctiva', estado: 'nueva', creadoEn: ahora, version: 1,
+      equipos: [...new Set(equipos)], formularios: forms, asignados: [], iniciadaEn: null, finalizadaEn: null, validadaEn: null,
+      historial: [{ id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: u?.nombre ?? null }],
+      comentarios: [],
+    });
+    return { ok: true, datos: { id } };
+  },
+
+  async guardarOrden(empresaId, id, datos, version) {
+    const o = estado().ordenes.get(id);
+    if (!o || o.empresaId !== empresaId || !(await puedeEn(empresaId, 'ordenes.crear', o.localId))) return SIN_PERMISO;
+    if (o.version !== version) return CONFLICTO;
+    if (o.estado === 'validada' || o.estado === 'cancelada') {
+      return { ok: false, codigo: 'validacion', mensaje: 'Una OT validada o cancelada ya no se puede modificar.' };
+    }
+    if (datos.areaId && estado().areas.get(datos.areaId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El área no pertenece a la empresa de la OT.' };
+    }
+    Object.assign(o, datos, { version: o.version + 1 });
+    return { ok: true, datos: { version: o.version } };
+  },
+
+  async asignarTecnicos(empresaId, id, tecnicos, principal, version) {
+    const o = estado().ordenes.get(id);
+    if (!o || o.empresaId !== empresaId || !(await puedeEn(empresaId, 'ordenes.asignar', o.localId))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para asignar técnicos a esta OT.' };
+    }
+    if (o.version !== version) return CONFLICTO;
+    const lista = [...new Set(tecnicos)];
+    if (!['nueva', 'asignada', 'pausada', 'devuelta'].includes(o.estado)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'En este estado no se pueden cambiar los técnicos.' };
+    }
+    if ((o.estado === 'pausada' || o.estado === 'devuelta') && lista.length === 0) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Una OT empezada tiene que tener al menos un técnico.' };
+    }
+    if (lista.some((t) => !esTecnico(t, empresaId))) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Una de las personas elegidas no puede ejecutar órdenes en esta empresa.' };
+    }
+    if (principal && !lista.includes(principal)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El técnico principal tiene que estar entre los asignados.' };
+    }
+    const p = principal ?? lista[0];
+    o.asignados = lista.map((t) => ({ id: t, principal: t === p }));
+    const nuevo: EstadoOrden =
+      o.estado === 'nueva' && lista.length > 0 ? 'asignada' : o.estado === 'asignada' && lista.length === 0 ? 'nueva' : o.estado;
+    if (nuevo !== o.estado) {
+      const u = await usuarioActual();
+      o.historial.push({ id: crypto.randomUUID(), fecha: new Date().toISOString(), de: o.estado, a: nuevo, motivo: null, por: u?.nombre ?? null });
+      o.estado = nuevo;
+    }
+    o.version += 1;
+    return { ok: true, datos: { version: o.version } };
+  },
+
+  async cambiarEstadoOrden(empresaId, id, nuevo, motivo, version) {
+    const o = estado().ordenes.get(id);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return SIN_PERMISO;
+    if (o.version !== version) return CONFLICTO;
+    const permiso = permisoTransicion(o.estado, nuevo);
+    if (!permiso) return { ok: false, codigo: 'validacion', mensaje: 'Este cambio de estado no está permitido.' };
+    const u = await usuarioActual();
+    if (permiso === 'ordenes.ejecutar') {
+      if (!u || !o.asignados.some((a) => a.id === u.usuarioId) || !(await puedeEnOrden(o, permiso))) {
+        return { ok: false, codigo: 'sin_permiso', mensaje: 'Solo un técnico asignado puede ejecutar esta OT.' };
+      }
+    } else if (!(await puedeEn(empresaId, permiso, o.localId))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer este cambio en la OT.' };
+    }
+    const m = motivo?.trim() || null;
+    if (['pausada', 'devuelta', 'cancelada'].includes(nuevo) && (!m || m.length < 3)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Contá el motivo (al menos 3 letras).' };
+    }
+    const ahora = new Date().toISOString();
+    if (nuevo === 'en_curso') o.iniciadaEn ??= ahora;
+    if (nuevo === 'finalizada') o.finalizadaEn = ahora;
+    if (nuevo === 'devuelta') o.finalizadaEn = null;
+    if (nuevo === 'validada') o.validadaEn = ahora;
+    o.historial.push({ id: crypto.randomUUID(), fecha: ahora, de: o.estado, a: nuevo, motivo: m, por: u?.nombre ?? null });
+    o.estado = nuevo;
+    o.version += 1;
+    return { ok: true, datos: { version: o.version } };
+  },
+
+  async historialOrden(empresaId, id) {
+    const o = estado().ordenes.get(id);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return [];
+    return [...o.historial].reverse();
+  },
+
+  async comentariosOrden(empresaId, id) {
+    const o = estado().ordenes.get(id);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return [];
+    const veInternos = await puedeEn(empresaId, 'ordenes.ver', o.localId);
+    return o.comentarios.filter((c) => veInternos || !c.interno);
+  },
+
+  async comentarOrden(empresaId, id, texto, interno) {
+    const o = estado().ordenes.get(id);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return SIN_PERMISO;
+    if (interno && !(await puedeEn(empresaId, 'ordenes.ver', o.localId))) return SIN_PERMISO;
+    const u = await usuarioActual();
+    o.comentarios.push({ id: crypto.randomUUID(), fecha: new Date().toISOString(), texto, interno, por: u?.nombre ?? null });
+    return { ok: true };
+  },
+
+  async tecnicos(empresaId) {
+    if (!(await permisosDe(empresaId))['ordenes.ver']) return [];
+    return estado()
+      .usuarios.filter((u) => esTecnico(u.usuarioId, empresaId))
+      .map((u) => ({ id: u.usuarioId, nombre: u.nombre }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   },
 
   async preferencia(clave, empresaId) {

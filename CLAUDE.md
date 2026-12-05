@@ -26,7 +26,7 @@ Sistema de gestión de mantenimiento para locales gastronómicos: panel web, app
 - `pnpm --filter @gior/shared gen:sql-permisos` – genera el SQL del catálogo de permisos.
 - Panel en modo demo (sin Supabase): `GIOR_MODO_DEMO=1 pnpm --filter @gior/web build` y luego
   `GIOR_MODO_DEMO=1 pnpm --filter @gior/web start`. Usuarios: `admin@demo.gior`, `coordinador@demo.gior`,
-  `tecnico@demo.gior`, `encargado@demo.gior` (solo el local Palermo), contraseña `demo1234`.
+  `tecnico@demo.gior`, `tecnico2@demo.gior`, `encargado@demo.gior` (solo el local Palermo), contraseña `demo1234`.
   Datos nuevos del panel: agregarlos a la interfaz `Repositorio` y a sus DOS implementaciones (demo y Supabase).
 - `pnpm --filter @gior/web e2e` – flujos y controles de diseño (doc 11 §13) con Playwright, después del build demo.
   En este contenedor: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
