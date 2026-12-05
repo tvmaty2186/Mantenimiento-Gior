@@ -119,6 +119,14 @@ Una condición solo puede depender de una pregunta anterior.
 
 Distancia y `dentro_radio` se calculan en el servidor (trigger/función) comparando con `locales.lat/lng/radio_m`.
 
+**Implementado (ADR 027):**
+
+| Tabla | Campos principales |
+|-------|--------------------|
+| `sitios` | empresa_id, nombre, **tipos[]** (`oficina`/`taller`/`deposito`/`panol`/`otro`, uno o más), direccion, lat, lng, radio_m, activo, version |
+| `config_seguimiento` | empresa_id (clave), activo, intervalo_seg, distancia_m, dias[] (1 = lunes), hora_desde, hora_hasta (hora de Argentina) |
+| `ubicaciones_tecnico` (inmutable) | empresa_id, usuario_id, lat, lng, precision_m, velocidad_mps, bateria, simulada, origen (`seguimiento`/`consulta`/`accion`), registrada_en, recibida_en, sin_conexion. Solo con `registrar_ubicacion()`. |
+
 ## 7. Solicitudes, stock, herramientas, entregas
 
 | Tabla | Campos principales |
@@ -140,6 +148,11 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 | `entregas` (inmutable) | empresa_id, numero, tipo (`entrega`/`devolucion`), entrega_usuario_id, recibe_usuario_id, solicitud_id, destino (`local`/`equipo`/`ot`/`personal`), local_id, equipo_id, ot_id, firma_adjunto_id, sello_ubicacion_id, hora_servidor, **hash_contenido**, comprobante_pdf_ruta, corrige_entrega_id |
 | `entrega_items` (inmutable) | entrega_id, articulo_id, herramienta_id, cantidad, talle |
 
+**Implementado (ADR 027):** `entregas_programadas` (empresa_id, numero, tecnico_id, sitio_id, nota, estado
+`pendiente`/`entregada`/`cancelada`, avisado_cerca_en, entregada_en, motivo_cancelacion), `entregas_programadas_items`
+(articulo_id o descripción libre, categoría, cantidad) y `entrega_recepciones` (inmutable: nombre de quien recibe, firma o
+firma escrita, ítems, entregado_por, hora_servidor, hash_contenido). `depositos.sitio_id` ubica un depósito en un sitio.
+
 **Regla:** registrar una entrega es una única transacción SQL que crea la entrega, sus ítems, los movimientos de stock,
 las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no se guarda nada.
 
@@ -149,7 +162,7 @@ las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no
 |-------|--------------------|
 | `documentos` | empresa_id, local_id (null = de la empresa), equipo_id (fija el local), nombre, **categoria** (enum: habilitación, certificado, seguro, contrato, manual, garantía, plano, otro), numero, emitido_en, vence_en, aviso_dias, enlace (https), notas, activo, version. El estado (vigente / por vencer / vencido / no vence) se calcula al leer (ADR 022). |
 | `documento_versiones` (pendiente, con Storage) | documento_id, numero, ruta_storage, subido_por |
-| `notificaciones` | usuario_id, tipo, titulo, cuerpo, enlace, leida_en, canales_enviados |
+| `notificaciones` | empresa_id, usuario_id, tipo, titulo, cuerpo, enlace, entidad, entidad_id, leida_en (ADR 027; el envío push sale del evento `notificacion.creada`) |
 | `preferencias_notificacion` | usuario_id, tipo, email bool, push bool |
 | `preferencias_usuario` | usuario_id, empresa_id (null = general), **clave** (ej. `tabla:ordenes_trabajo`, `general`, `agenda`), **valor jsonb** (anchos, orden y visibilidad de columnas, filtros, orden, densidad, tema…), version_esquema, actualizado_en. Única por (usuario, empresa, clave). |
 | `vistas_guardadas` | empresa_id, tabla, nombre, configuracion jsonb, propietario_id, compartida_con_rol_id, predeterminada bool |

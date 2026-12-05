@@ -75,6 +75,10 @@ Falta: PDF, arrastrar y soltar en la agenda.
 
 ## Fase 3 – App de técnicos (4–6 semanas)
 
+**Avance (2026-12-05), del lado del servidor y el panel (ADR 027):** sitios de la gestión, seguimiento GPS en
+horario laboral (configuración, registro de posiciones, mapa en vivo y recorrido del día), notificaciones y avisos de
+llegada. Falta la app Expo que manda las posiciones y recibe los push.
+
 **Entregables**
 - App Expo: inicio de sesión, términos y condiciones con aceptación registrada, lista de OTs, mapa.
 - Push de OTs asignadas.
@@ -126,7 +130,8 @@ Conformidad del encargado con firma dibujada o escrita y calificación, desde el
 
 **Avance (2026-12-05):** hecho el stock base (ADR 025): artículos, depósitos (incluido el móvil del técnico),
 movimientos inmutables (ingreso, egreso, transferencia, ajuste por recuento), alertas de mínimo y exportación.
-Falta: solicitudes, reservas, herramientas y préstamos, EPP, entregas con firma y comprobante.
+Hechas también las entregas programadas a técnicos con firma de recepción y aviso al llegar al sitio (ADR 027).
+Falta: solicitudes, reservas, descontar stock al entregar, herramientas y préstamos, EPP por técnico y comprobante PDF.
 
 **Entregables**
 - Tipos de solicitud configurables con referencias requeridas; áreas de la organización y reglas de derivación.

@@ -1,7 +1,20 @@
 import 'server-only';
-import { esCodigoPermiso, normalizarCodigoQr, todosLosCampos, type Alcance, type CodigoPermiso, type DefinicionFormulario, type Valores } from '@gior/shared';
+import {
+  CONFIG_SEGUIMIENTO_INICIAL,
+  esCodigoPermiso,
+  normalizarCodigoQr,
+  todosLosCampos,
+  type Alcance,
+  type CodigoPermiso,
+  type DefinicionFormulario,
+  type Valores,
+} from '@gior/shared';
 import { clienteServidor } from '../supabase/servidor';
 import type {
+  DatosSitio,
+  Entrega,
+  EntregaResumen,
+  Sitio,
   DatosPlan,
   Plan,
   DatosDocumento,
@@ -186,6 +199,65 @@ async function totalesStock(sb: Awaited<ReturnType<typeof clienteServidor>>, emp
   const t = new Map<string, number>();
   for (const f of data ?? []) t.set(f.articulo_id, Math.round(((t.get(f.articulo_id) ?? 0) + Number(f.cantidad)) * 100) / 100);
   return t;
+}
+
+
+const COLUMNAS_SITIO = 'id, nombre, tipos, direccion, lat, lng, radio_m, activo, version';
+const aSitio = (f: any): Sitio => ({
+  id: f.id,
+  nombre: f.nombre,
+  tipos: f.tipos ?? [],
+  direccion: f.direccion,
+  lat: Number(f.lat),
+  lng: Number(f.lng),
+  radioM: f.radio_m,
+  activo: f.activo,
+  version: f.version,
+});
+const filaSitio = (d: DatosSitio) => ({
+  nombre: d.nombre,
+  tipos: d.tipos,
+  direccion: d.direccion,
+  lat: d.lat,
+  lng: d.lng,
+  radio_m: d.radioM,
+  activo: d.activo,
+});
+
+const COLUMNAS_ENTREGA =
+  'id, numero, tecnico_id, sitio_id, nota, estado, avisado_cerca_en, entregada_en, motivo_cancelacion, creado_en, creado_por, version, ' +
+  'sitios (nombre), entregas_programadas_items (orden, articulo_id, descripcion, categoria, cantidad, articulos (nombre, codigo, unidad, categoria))';
+function aEntrega(f: any, n: Map<string, string>): Entrega & EntregaResumen {
+  const items = [...(f.entregas_programadas_items ?? [])]
+    .sort((a: any, b: any) => a.orden - b.orden)
+    .map((i: any) => ({
+      articuloId: i.articulo_id,
+      descripcion: i.descripcion,
+      categoria: i.articulos?.categoria ?? i.categoria,
+      cantidad: Number(i.cantidad),
+      nombre: i.articulos?.nombre ?? i.descripcion ?? '',
+      codigo: i.articulos?.codigo ?? null,
+      unidad: i.articulos?.unidad ?? 'u',
+    }));
+  return {
+    id: f.id,
+    numero: Number(f.numero),
+    tecnicoId: f.tecnico_id,
+    tecnicoNombre: n.get(f.tecnico_id) ?? '',
+    sitioId: f.sitio_id,
+    sitioNombre: f.sitios?.nombre ?? '',
+    estado: f.estado,
+    cantidadItems: items.length,
+    avisadoCercaEn: f.avisado_cerca_en,
+    creadoEn: f.creado_en,
+    creadoPorNombre: n.get(f.creado_por) ?? '',
+    nota: f.nota,
+    items,
+    entregadaEn: f.entregada_en,
+    motivoCancelacion: f.motivo_cancelacion,
+    recepcion: null,
+    version: f.version,
+  };
 }
 
 const COLUMNAS_CONFORMIDAD =
@@ -1038,6 +1110,207 @@ export const repositorioSupabase: Repositorio = {
     });
     if (error) return traducir(error);
     return { ok: true, datos: { grupoId: (data as string | null) ?? null } };
+  },
+
+  async sitios(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('sitios').select(COLUMNAS_SITIO).eq('empresa_id', empresaId).order('activo', { ascending: false }).order('nombre');
+    if (error) throw error;
+    return (data ?? []).map(aSitio);
+  },
+
+  async guardarSitio(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    if (id === null) {
+      const { data, error } = await sb.from('sitios').insert({ empresa_id: empresaId, ...filaSitio(datos) }).select('id').single();
+      if (error) return traducir(error);
+      return { ok: true, datos: { id: data.id as string } };
+    }
+    const { data, error } = await sb.from('sitios').update({ ...filaSitio(datos), version }).eq('empresa_id', empresaId).eq('id', id).select('id');
+    if (error) return traducir(error);
+    if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar este sitio.' };
+    return { ok: true, datos: { id } };
+  },
+
+  async configSeguimiento(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('config_seguimiento')
+      .select('activo, intervalo_seg, distancia_m, dias, hora_desde, hora_hasta, version')
+      .eq('empresa_id', empresaId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return { ...CONFIG_SEGUIMIENTO_INICIAL, version: null };
+    return {
+      activo: data.activo,
+      intervaloSeg: data.intervalo_seg,
+      distanciaM: data.distancia_m,
+      dias: data.dias,
+      horaDesde: String(data.hora_desde).slice(0, 5),
+      horaHasta: String(data.hora_hasta).slice(0, 5),
+      version: data.version,
+    };
+  },
+
+  async guardarConfigSeguimiento(empresaId, d, version) {
+    const sb = await clienteServidor();
+    const fila = {
+      activo: d.activo,
+      intervalo_seg: d.intervaloSeg,
+      distancia_m: d.distanciaM,
+      dias: d.dias,
+      hora_desde: d.horaDesde,
+      hora_hasta: d.horaHasta,
+    };
+    const { error } =
+      version === null
+        ? await sb.from('config_seguimiento').insert({ empresa_id: empresaId, ...fila })
+        : await sb.from('config_seguimiento').update({ ...fila, version }).eq('empresa_id', empresaId);
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async posiciones(empresaId, desde, hasta, usuarioId) {
+    const sb = await clienteServidor();
+    let q = sb
+      .from('ubicaciones_tecnico')
+      .select('id, usuario_id, lat, lng, precision_m, origen, simulada, sin_conexion, registrada_en, usuarios (nombre)')
+      .eq('empresa_id', empresaId)
+      .gte('registrada_en', desde)
+      .lt('registrada_en', hasta);
+    if (usuarioId) q = q.eq('usuario_id', usuarioId);
+    const { data, error } = await q.order('registrada_en').limit(5000);
+    if (error) throw error;
+    return (data ?? []).map((f: any) => ({
+      id: f.id,
+      usuarioId: f.usuario_id,
+      usuarioNombre: f.usuarios?.nombre ?? '',
+      lat: Number(f.lat),
+      lng: Number(f.lng),
+      precisionM: f.precision_m === null ? null : Number(f.precision_m),
+      origen: f.origen,
+      simulada: f.simulada,
+      sinConexion: f.sin_conexion,
+      registradaEn: f.registrada_en,
+    }));
+  },
+
+  async registrarPosicion(empresaId, d, simularComo) {
+    // Con la base real solo se registra la posición propia (la manda la app del técnico).
+    if (simularComo) return { ok: false, codigo: 'sin_permiso', mensaje: 'Solo se puede simular en el modo demo.' };
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('registrar_ubicacion', {
+      p_empresa: empresaId,
+      p_lat: d.lat,
+      p_lng: d.lng,
+      p_precision: d.precisionM,
+      p_origen: d.origen,
+      p_simulada: d.simulada,
+    });
+    if (error) return traducir(error);
+    const r = data as { guardada: boolean; avisos: number; motivo?: string };
+    return { ok: true, datos: r };
+  },
+
+  async entregas(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('entregas_programadas').select(COLUMNAS_ENTREGA).eq('empresa_id', empresaId).order('numero', { ascending: false });
+    if (error) throw error;
+    const filas = (data ?? []) as any[];
+    const n = await nombres(empresaId, filas.flatMap((f) => [f.tecnico_id, f.creado_por]));
+    return filas.map((f) => {
+      const { nota: _n, items: _i, entregadaEn: _e, motivoCancelacion: _m, recepcion: _r, version: _v, ...resumen } = aEntrega(f, n);
+      return resumen;
+    });
+  },
+
+  async entrega(empresaId, id) {
+    const sb = await clienteServidor();
+    const [{ data, error }, rec] = await Promise.all([
+      sb.from('entregas_programadas').select(COLUMNAS_ENTREGA).eq('empresa_id', empresaId).eq('id', id).maybeSingle(),
+      sb.from('entrega_recepciones').select('nombre_recibe, firma, firma_escrita, hora_servidor, entregado_por, hash_contenido').eq('entrega_id', id).maybeSingle(),
+    ]);
+    if (error) throw error;
+    if (!data) return null;
+    const f = data as any;
+    const r = rec.data as any;
+    const n = await nombres(empresaId, [f.tecnico_id, f.creado_por, r?.entregado_por]);
+    return {
+      ...aEntrega(f, n),
+      recepcion: r
+        ? {
+            nombreRecibe: r.nombre_recibe,
+            firma: r.firma,
+            firmaEscrita: r.firma_escrita,
+            horaServidor: r.hora_servidor,
+            entregadoPorNombre: n.get(r.entregado_por) ?? '',
+            hash: r.hash_contenido,
+          }
+        : null,
+    };
+  },
+
+  async guardarEntrega(empresaId, id, d, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('guardar_entrega_programada', {
+      p_empresa: empresaId,
+      p_id: id,
+      p_tecnico: d.tecnicoId,
+      p_sitio: d.sitioId,
+      p_nota: d.nota,
+      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, categoria: i.categoria, cantidad: i.cantidad })),
+      p_version: version,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data as string } };
+  },
+
+  async entregar(_empresaId, id, d) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('entregar_programada', {
+      p_entrega: id,
+      p_nombre: d.nombre,
+      p_firma: d.firmaEscrita ? null : d.firma,
+      p_firma_escrita: d.firmaEscrita,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async cancelarEntrega(_empresaId, id, motivo, version) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('cancelar_entrega_programada', { p_entrega: id, p_motivo: motivo, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async notificaciones(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('notificaciones')
+      .select('id, tipo, titulo, cuerpo, enlace, leida_en, creado_en')
+      .eq('empresa_id', empresaId)
+      .order('creado_en', { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    return (data ?? []).map((f: any) => ({
+      id: f.id,
+      tipo: f.tipo,
+      titulo: f.titulo,
+      cuerpo: f.cuerpo,
+      enlace: f.enlace,
+      leida: f.leida_en !== null,
+      creadoEn: f.creado_en,
+    }));
+  },
+
+  async leerNotificaciones(empresaId, ids) {
+    const sb = await clienteServidor();
+    // La política solo deja tocar las propias. version no se manda: no hace falta bloqueo optimista para "leída".
+    let q = sb.from('notificaciones').update({ leida_en: new Date().toISOString() }).eq('empresa_id', empresaId).is('leida_en', null);
+    if (ids) q = q.in('id', ids);
+    const { error } = await q;
+    if (error) throw error;
   },
 
   async conformidades(empresaId, ordenId) {

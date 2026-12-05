@@ -1,0 +1,92 @@
+import { expect, test } from '@playwright/test';
+import { ingresar, irAlMenu } from './ayudas';
+
+test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('programar una entrega, avisar al llegar al pañol y firmar la recepción', async ({ page }) => {
+    await ingresar(page);
+    await irAlMenu(page, 'Personal', 'Entregas');
+    await expect(page.getByRole('heading', { name: 'Entregas a técnicos', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Nueva entrega' }).click();
+    await expect(page.getByRole('heading', { name: 'Nueva entrega', level: 1 })).toBeVisible();
+    await page.getByLabel('Técnico').selectOption({ label: 'Tamara Técnica' });
+    await page.getByLabel('Dónde retira').selectOption({ label: 'Taller y pañol Barracas' });
+    await page.getByLabel(/^Artículo 1/).selectOption({ label: 'GUA-NIT · Guantes de nitrilo' });
+    await page.getByLabel(/^Cantidad/).fill('1');
+    await page.getByRole('button', { name: 'Agregar renglón' }).click();
+    await page.getByLabel(/^Descripción/).nth(1).fill('Taladro percutor');
+    await page.getByLabel('Categoría').nth(1).selectOption({ label: 'Herramienta' });
+    await page.getByRole('button', { name: 'Nueva entrega' }).click();
+    await expect(page.getByText('Listo. Le avisamos al técnico.')).toBeVisible();
+    await expect(page.getByText('Taladro percutor')).toBeVisible();
+    const url = page.url();
+
+    // Simulamos que el celular de Tamara llega al pañol: avisa a los dos.
+    await irAlMenu(page, 'Personal', 'Seguimiento GPS');
+    await page.getByLabel('Técnico').selectOption({ label: 'Tamara Técnica' });
+    await page.getByLabel('Lugar').selectOption({ label: 'Taller y pañol Barracas' });
+    await page.getByRole('button', { name: 'Simular llegada' }).click();
+    await expect(page.getByText(/Se avisó de \d+ entregas?\./)).toBeVisible();
+    await page.getByRole('link', { name: /^Avisos/ }).click();
+    await expect(page.getByRole('link', { name: 'Tamara Técnica está en Taller y pañol Barracas' }).first()).toBeVisible();
+
+    // La técnica ve su aviso.
+    await ingresar(page, 'tecnico2@demo.gior');
+    await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    await expect(page.getByRole('link', { name: 'Tenés cosas para retirar' }).first()).toBeVisible();
+    await page.getByRole('link', { name: 'Estás en Taller y pañol Barracas: retirá tu entrega' }).first().click();
+    await expect(page.getByText('Taladro percutor')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Registrar entrega' })).toHaveCount(0);
+
+    // En el pañol, firma al recibir.
+    await ingresar(page);
+    await page.goto(url);
+    await page.getByLabel('Firmo escribiendo mi nombre').check();
+    await page.getByRole('button', { name: 'Registrar entrega' }).click();
+    await expect(page.getByText('Listo. La entrega quedó firmada.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Recepción firmada' })).toBeVisible();
+    await expect(page.getByText(/SHA-256: [0-9a-f]{64}/)).toBeVisible();
+  });
+
+  test('ver el recorrido de hoy y configurar el horario', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/seguimiento');
+    await expect(page.getByRole('region', { name: 'Seguimiento GPS' })).toBeVisible();
+    const lista = page.getByRole('region', { name: 'Última posición' });
+    await expect(lista.getByText('Tomás Técnico')).toBeVisible();
+    await lista.getByRole('listitem').filter({ hasText: 'Tomás Técnico' }).getByRole('link', { name: 'Ver recorrido' }).click();
+    await expect(page.getByRole('heading', { name: 'Recorrido de hoy: Tomás Técnico', level: 2 }).last()).toBeVisible();
+    await expect(page.getByRole('table').getByText('Palermo Soho')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Configurar' }).click();
+    await page.getByLabel('Sábado').check();
+    await page.getByLabel('Hasta').fill('20:00');
+    await page.getByLabel(/^Enviar posición cada/).fill('10');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Mínimo 30 s.')).toBeVisible();
+    await page.getByLabel(/^Enviar posición cada/).fill('90');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Listo. Se guardó la configuración.')).toBeVisible();
+  });
+
+  test('cargar un sitio que es depósito y pañol a la vez', async ({ page }) => {
+    await ingresar(page);
+    await irAlMenu(page, 'Configuración', 'Sitios');
+    await page.getByRole('link', { name: 'Nuevo sitio' }).click();
+    await page.getByLabel('Nombre').fill('Depósito Norte');
+    await page.getByLabel('Latitud').fill('-34,5');
+    await page.getByLabel('Longitud').fill('-58.5');
+    await page.getByRole('button', { name: 'Nuevo sitio' }).click();
+    await expect(page.getByText('Elegí al menos un tipo.')).toBeVisible();
+    await page.getByLabel('Depósito').check();
+    await page.getByLabel('Pañol').check();
+    await page.getByRole('button', { name: 'Nuevo sitio' }).click();
+    await expect(page.getByText('Listo. Se guardó el sitio.')).toBeVisible();
+    const fila = page.getByRole('listitem').filter({ hasText: 'Depósito Norte' });
+    await expect(fila.getByText('Pañol')).toBeVisible();
+    await expect(fila.getByText('Depósito', { exact: true })).toBeVisible();
+  });
+});

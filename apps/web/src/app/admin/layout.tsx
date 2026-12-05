@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { LayoutGrid, LogOut } from 'lucide-react';
+import { Bell, LayoutGrid, LogOut } from 'lucide-react';
 import { Alerta, Boton, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
+import { repositorio } from '@/lib/datos';
 import { NavegacionBarra } from '@/componentes/Navegacion';
 import { menuVisible } from '@/componentes/menu';
 import { SelectorEmpresa } from '@/componentes/SelectorEmpresa';
@@ -21,6 +22,7 @@ function iniciales(nombre: string) {
 export default async function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const { sesion, empresas, empresa, permisos, modo } = await contexto();
   const items = menuVisible(permisos);
+  const sinLeer = empresa ? (await (await repositorio()).notificaciones(empresa.id)).filter((n) => !n.leida).length : 0;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -62,6 +64,24 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
               </span>
               <span className="truncate">{sesion.nombre}</span>
             </p>
+            {empresa ? (
+              <Link
+                href="/admin/avisos"
+                aria-label={sinLeer > 0 ? `${textos.titulos.avisos}: ${sinLeer} ${textos.estados.sinLeer.toLowerCase()}` : textos.titulos.avisos}
+                title={textos.titulos.avisos}
+                className="relative inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover sm:size-10"
+              >
+                <Bell aria-hidden="true" className="size-5" />
+                {sinLeer > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="numeros absolute -right-0.5 -top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-peligro px-1 text-xs font-bold leading-5 text-white"
+                  >
+                    {sinLeer > 9 ? '9+' : sinLeer}
+                  </span>
+                ) : null}
+              </Link>
+            ) : null}
             <form action={salir}>
               <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />}>
                 {textos.botones.salir}

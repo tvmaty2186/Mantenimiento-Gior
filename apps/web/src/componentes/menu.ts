@@ -4,7 +4,7 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
 }
@@ -27,6 +27,8 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/ordenes', texto: textos.menu.ordenes, icono: 'ordenes', grupo: 'operacion', permiso: 'ordenes.ver' },
   { href: '/admin/agenda', texto: textos.menu.agenda, icono: 'agenda', grupo: 'operacion', permiso: 'agenda.ver' },
   { href: '/admin/planes', texto: textos.menu.planes, icono: 'planes', grupo: 'operacion', algunPermiso: ['planes.ver', 'planes.administrar'] },
+  { href: '/admin/seguimiento', texto: textos.menu.seguimiento, icono: 'seguimiento', grupo: 'personal', permiso: 'tecnicos.consultar_ubicacion' },
+  { href: '/admin/entregas', texto: textos.menu.entregas, icono: 'entregas', grupo: 'personal', algunPermiso: ['entregas.ver', 'entregas.registrar'] },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver' },
   { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', grupo: 'personal', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
   { href: '/admin/locales', texto: textos.menu.locales, icono: 'locales', grupo: 'activos', permiso: 'locales.ver' },
@@ -35,6 +37,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/documentos', texto: textos.menu.documentos, icono: 'documentos', grupo: 'activos', algunPermiso: ['documentos.ver', 'documentos.administrar'] },
   { href: '/admin/formularios', texto: textos.menu.formularios, icono: 'formularios', grupo: 'configuracion', permiso: 'formularios.ver' },
   { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar' },
+  { href: '/admin/sitios', texto: textos.menu.sitios, icono: 'sitios', grupo: 'configuracion', permiso: 'configuracion.administrar' },
   { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', grupo: 'configuracion', algunPermiso: ['locales.crear', 'equipos.crear'] },
   { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver' },
 ];

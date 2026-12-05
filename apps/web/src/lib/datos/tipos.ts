@@ -1,4 +1,14 @@
-import type { Alcance, CategoriaDocumento, CodigoPermiso, DefinicionFormulario, FrecuenciaPlan, Trazos, Valores } from '@gior/shared';
+import type {
+  Alcance,
+  CategoriaDocumento,
+  CodigoPermiso,
+  ConfigSeguimiento,
+  DefinicionFormulario,
+  FrecuenciaPlan,
+  TipoSitio,
+  Trazos,
+  Valores,
+} from '@gior/shared';
 
 export interface Sesion {
   usuarioId: string;
@@ -320,6 +330,121 @@ export interface MovimientoStock {
   creadoEn: string;
 }
 
+/** Sitio de la gestión de mantenimiento: oficina, taller, depósito o pañol, con ubicación y radio (ADR 027). */
+export interface DatosSitio {
+  nombre: string;
+  /** Uno o más: el pañol y el taller pueden estar en el mismo lugar. */
+  tipos: TipoSitio[];
+  direccion: string | null;
+  lat: number;
+  lng: number;
+  radioM: number;
+  activo: boolean;
+}
+
+export interface Sitio extends DatosSitio {
+  id: string;
+  version: number;
+}
+
+export type MotivoPosicion = 'seguimiento' | 'consulta' | 'accion';
+
+/** Posición que mandó el celular de un técnico (evidencia inmutable). */
+export interface PosicionTecnico {
+  id: string;
+  usuarioId: string;
+  usuarioNombre: string;
+  lat: number;
+  lng: number;
+  precisionM: number | null;
+  origen: MotivoPosicion;
+  simulada: boolean;
+  sinConexion: boolean;
+  registradaEn: string;
+}
+
+export interface DatosPosicion {
+  lat: number;
+  lng: number;
+  precisionM: number | null;
+  origen: MotivoPosicion;
+  simulada: boolean;
+}
+
+export type ConfigSeguimientoGuardada = ConfigSeguimiento & { version: number | null };
+
+export const ESTADOS_ENTREGA = ['pendiente', 'entregada', 'cancelada'] as const;
+export type EstadoEntrega = (typeof ESTADOS_ENTREGA)[number];
+
+/** Renglón de una entrega: un artículo del catálogo o una descripción libre (una herramienta, por ejemplo). */
+export interface ItemEntrega {
+  articuloId: string | null;
+  descripcion: string | null;
+  categoria: CategoriaArticulo;
+  cantidad: number;
+}
+
+export interface ItemEntregaVista extends ItemEntrega {
+  nombre: string;
+  codigo: string | null;
+  unidad: string;
+}
+
+export interface DatosEntrega {
+  tecnicoId: string;
+  sitioId: string;
+  nota: string | null;
+  items: ItemEntrega[];
+}
+
+export interface EntregaResumen {
+  id: string;
+  numero: number;
+  tecnicoId: string;
+  tecnicoNombre: string;
+  sitioId: string;
+  sitioNombre: string;
+  estado: EstadoEntrega;
+  cantidadItems: number;
+  avisadoCercaEn: string | null;
+  creadoEn: string;
+  creadoPorNombre: string;
+}
+
+export interface RecepcionEntrega {
+  nombreRecibe: string;
+  firma: Trazos | null;
+  firmaEscrita: boolean;
+  horaServidor: string;
+  entregadoPorNombre: string;
+  hash: string;
+}
+
+export interface Entrega extends EntregaResumen {
+  nota: string | null;
+  items: ItemEntregaVista[];
+  entregadaEn: string | null;
+  motivoCancelacion: string | null;
+  recepcion: RecepcionEntrega | null;
+  version: number;
+}
+
+export interface DatosRecepcion {
+  nombre: string;
+  firma: Trazos | null;
+  firmaEscrita: boolean;
+}
+
+export interface Notificacion {
+  id: string;
+  tipo: string;
+  titulo: string;
+  cuerpo: string | null;
+  enlace: string | null;
+  leida: boolean;
+  creadoEn: string;
+}
+
 /** Lo que se carga en "Registrar movimiento". Ajuste: `cantidad` es lo que se contó. */
 export interface DatosMovimiento {
   tipo: 'ingreso' | 'egreso' | 'ajuste' | 'transferencia';
@@ -539,6 +664,32 @@ export interface Repositorio {
   /** Los más nuevos primero (hasta 200). */
   movimientosStock(empresaId: string, filtro?: { articuloId?: string }): Promise<MovimientoStock[]>;
   moverStock(empresaId: string, datos: DatosMovimiento): Promise<Resultado<{ grupoId: string | null }>>;
+  /** Sitios de la gestión (ADR 027). */
+  sitios(empresaId: string): Promise<Sitio[]>;
+  guardarSitio(empresaId: string, id: string | null, datos: DatosSitio, version: number | null): Promise<Resultado<{ id: string }>>;
+  /** Seguimiento GPS: configuración y posiciones (de más vieja a más nueva) entre dos instantes ISO. */
+  configSeguimiento(empresaId: string): Promise<ConfigSeguimientoGuardada>;
+  guardarConfigSeguimiento(empresaId: string, datos: ConfigSeguimiento, version: number | null): Promise<Resultado>;
+  posiciones(empresaId: string, desde: string, hasta: string, usuarioId?: string): Promise<PosicionTecnico[]>;
+  /**
+   * Guarda una posición del usuario actual (lo hace la app). `simularComo` solo existe en el modo demo,
+   * para probar los avisos de cercanía sin celular.
+   */
+  registrarPosicion(
+    empresaId: string,
+    datos: DatosPosicion,
+    simularComo?: string,
+  ): Promise<Resultado<{ guardada: boolean; avisos: number; motivo?: string }>>;
+  /** Entregas a técnicos (herramientas, insumos, EPP). */
+  entregas(empresaId: string): Promise<EntregaResumen[]>;
+  entrega(empresaId: string, id: string): Promise<Entrega | null>;
+  guardarEntrega(empresaId: string, id: string | null, datos: DatosEntrega, version: number | null): Promise<Resultado<{ id: string }>>;
+  entregar(empresaId: string, id: string, datos: DatosRecepcion): Promise<Resultado>;
+  cancelarEntrega(empresaId: string, id: string, motivo: string, version: number): Promise<Resultado>;
+  /** Avisos del usuario actual, los más nuevos primero (hasta 100). */
+  notificaciones(empresaId: string): Promise<Notificacion[]>;
+  /** Marca como leídas las indicadas (o todas si `ids` es null). */
+  leerNotificaciones(empresaId: string, ids: string[] | null): Promise<void>;
   orden(empresaId: string, id: string): Promise<Orden | null>;
   /** Crea la OT con sus equipos (del mismo local) y formularios publicados, todo junto. */
   crearOrden(

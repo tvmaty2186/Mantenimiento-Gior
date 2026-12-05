@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
-import type { CategoriaDocumento, EstadoDocumento } from '@gior/shared';
+import type { CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { CategoriaArticulo, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { CategoriaArticulo, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -120,3 +120,19 @@ export function estadoStock(total: number, minimo: number): { tono: TonoEstado; 
 
 /** Cantidad con coma decimal y la unidad (ej.: "5,5 m"). */
 export const cantidadConUnidad = (n: number, unidad: string) => `${n.toLocaleString('es-AR', { maximumFractionDigits: 2 })} ${unidad}`;
+
+export const TIPO_SITIO: Record<TipoSitio, string> = {
+  oficina: 'Oficina',
+  taller: 'Taller',
+  deposito: 'Depósito',
+  panol: 'Pañol',
+  otro: 'Otro',
+};
+
+export const ESTADO_ENTREGA: Record<EstadoEntrega, { tono: TonoEstado; texto: string }> = {
+  pendiente: { tono: 'alerta', texto: textos.estados.entregaPendiente },
+  entregada: { tono: 'exito', texto: textos.estados.entregada },
+  cancelada: { tono: 'neutro', texto: textos.estados.cancelada },
+};
+
+export const codigoEntrega = (numero: number) => `ENT-${String(numero).padStart(6, '0')}`;

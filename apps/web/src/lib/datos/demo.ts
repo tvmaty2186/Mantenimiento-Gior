@@ -12,6 +12,12 @@ import {
   firmaValida,
   type Valores,
   fechaPlan,
+  CONFIG_SEGUIMIENTO_INICIAL,
+  distanciaMetros,
+  enHorarioSeguimiento,
+  HORAS_ENTRE_AVISOS,
+  PRECISION_MAXIMA_AVISO,
+  type ConfigSeguimiento,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import type {
@@ -40,6 +46,13 @@ import type {
   DatosDeposito,
   Deposito,
   MovimientoStock,
+  DatosSitio,
+  EntregaResumen,
+  ItemEntrega,
+  Notificacion,
+  PosicionTecnico,
+  RecepcionEntrega,
+  Sitio,
   RespuestaFormulario,
   EstadoOrden,
   Formulario,
@@ -111,6 +124,29 @@ interface EstadoDemo {
   articulos: Map<string, ArticuloDemo>;
   depositos: Map<string, DepositoDemo>;
   movimientos: MovimientoDemo[];
+  sitios: Map<string, Sitio & { empresaId: string }>;
+  seguimiento: Map<string, ConfigSeguimiento & { version: number }>;
+  posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
+  entregas: Map<string, EntregaDemo>;
+  notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
+}
+
+interface EntregaDemo {
+  id: string;
+  empresaId: string;
+  numero: number;
+  tecnicoId: string;
+  sitioId: string;
+  nota: string | null;
+  estado: EntregaResumen['estado'];
+  items: ItemEntrega[];
+  avisadoCercaEn: string | null;
+  entregadaEn: string | null;
+  motivoCancelacion: string | null;
+  recepcion: (Omit<RecepcionEntrega, 'entregadoPorNombre'> & { entregadoPor: string }) | null;
+  creadoEn: string;
+  creadoPor: string;
+  version: number;
 }
 
 type PlanDemo = DatosPlan & { id: string; empresaId: string; generadas: number; version: number };
@@ -150,6 +186,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'ordenes.ver': 'empresa', 'ordenes.crear': 'empresa', 'ordenes.asignar': 'empresa', 'ordenes.validar': 'empresa',
       'planes.ver': 'empresa', 'planes.administrar': 'empresa', 'tickets.ver': 'empresa', 'tickets.gestionar': 'empresa',
       'agenda.ver': 'empresa', 'agenda.editar': 'empresa', 'tecnicos.ver': 'empresa', 'tecnicos.administrar': 'empresa',
+      'entregas.ver': 'empresa', 'entregas.registrar': 'empresa',
       'turnos.ver': 'empresa', 'turnos.editar': 'empresa',
       'tecnicos.consultar_ubicacion': 'empresa', 'visitas.auditar': 'empresa', 'solicitudes.ver': 'empresa',
       'solicitudes.aprobar': 'empresa', 'documentos.ver': 'empresa', 'reportes.ver': 'empresa', 'reportes.exportar': 'empresa',
@@ -230,6 +267,7 @@ function crearEstado(): EstadoDemo {
     documentos: crearDocumentos(),
     conformidades: new Map(),
     ...crearStock(),
+    ...crearSeguimiento(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -925,6 +963,98 @@ function aplicarUbicacion(l: LocalDemo, datos: DatosLocal, puedeValidar: boolean
     l.ubicacionOrigen = 'panel';
     l.ubicacionEstado = puedeValidar ? 'validada' : 'provisoria';
   }
+}
+
+
+/**
+ * Sitios de la gestión, seguimiento y entregas de ejemplo (ADR 027): el taller y el pañol comparten lugar en
+ * Barracas; la oficina está en Palermo. Tomás tiene una entrega pendiente en el taller; Tamara ya recibió una.
+ */
+function crearSeguimiento() {
+  const sitios = new Map<string, Sitio & { empresaId: string }>();
+  const sitio = (id: string, datos: DatosSitio) => sitios.set(id, { ...datos, id, empresaId: 'emp-demo-1', version: 1 });
+  sitio('sit-taller', { nombre: 'Taller y pañol Barracas', tipos: ['taller', 'panol'], direccion: 'Av. Montes de Oca 1500, CABA', lat: -34.6455, lng: -58.377, radioM: 120, activo: true });
+  sitio('sit-oficina', { nombre: 'Oficina Palermo', tipos: ['oficina'], direccion: 'Gorriti 4800, CABA', lat: -34.5905, lng: -58.4285, radioM: 80, activo: true });
+  sitio('sit-deposito', { nombre: 'Depósito Avellaneda', tipos: ['deposito'], direccion: 'Av. Mitre 900, Avellaneda', lat: -34.6635, lng: -58.3655, radioM: 150, activo: true });
+
+  // Recorrido de hoy: cada 10 minutos durante las últimas 2 horas (Tomás: Palermo → Belgrano; Tamara: Barracas → Recoleta).
+  const posiciones: EstadoDemo['posiciones'] = [];
+  const ahora = Date.now();
+  const recorrido = (usuarioId: string, desde: [number, number], hasta: [number, number]) => {
+    for (let i = 0; i <= 12; i += 1) {
+      const t = i / 12;
+      posiciones.push({
+        id: `pos-${usuarioId}-${i}`, empresaId: 'emp-demo-1', usuarioId,
+        lat: Math.round((desde[0] + (hasta[0] - desde[0]) * t) * 1e6) / 1e6,
+        lng: Math.round((desde[1] + (hasta[1] - desde[1]) * t) * 1e6) / 1e6,
+        precisionM: 12, origen: 'seguimiento', simulada: false, sinConexion: false,
+        registradaEn: new Date(ahora - (12 - i) * 600_000 - 60_000).toISOString(),
+      });
+    }
+  };
+  recorrido('usr-tec', [-34.5885, -58.4305], [-34.5627, -58.4565]);
+  recorrido('usr-tec2', [-34.6455, -58.377], [-34.5875, -58.3935]);
+
+  const creadoEn = new Date(ahora - 3 * 3600_000).toISOString();
+  const entregas = new Map<string, EntregaDemo>();
+  entregas.set('ent-1', {
+    id: 'ent-1', empresaId: 'emp-demo-1', numero: 1, tecnicoId: 'usr-tec', sitioId: 'sit-taller', nota: 'Para el cambio de burletes de Palermo',
+    estado: 'pendiente',
+    items: [
+      { articuloId: 'art-guantes', descripcion: null, categoria: 'epp', cantidad: 2 },
+      { articuloId: null, descripcion: 'Pinza amperométrica', categoria: 'herramienta', cantidad: 1 },
+    ],
+    avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn, creadoPor: 'usr-admin', version: 1,
+  });
+  entregas.set('ent-2', {
+    id: 'ent-2', empresaId: 'emp-demo-1', numero: 2, tecnicoId: 'usr-tec2', sitioId: 'sit-taller', nota: null, estado: 'entregada',
+    items: [{ articuloId: null, descripcion: 'Ropa de trabajo talle M', categoria: 'ropa', cantidad: 2 }],
+    avisadoCercaEn: creadoEn, entregadaEn: creadoEn, motivoCancelacion: null,
+    recepcion: { nombreRecibe: 'Tamara Técnica', firma: null, firmaEscrita: true, horaServidor: creadoEn, entregadoPor: 'usr-admin', hash: 'a'.repeat(64) },
+    creadoEn, creadoPor: 'usr-admin', version: 2,
+  });
+  return {
+    sitios,
+    seguimiento: new Map([['emp-demo-1', { ...CONFIG_SEGUIMIENTO_INICIAL, activo: true, version: 1 }]]),
+    posiciones,
+    entregas,
+    notificaciones: [
+      {
+        id: 'not-1', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', tipo: 'entrega.asignada', titulo: 'Tenés cosas para retirar',
+        cuerpo: 'Entrega 1 en Taller y pañol Barracas: 2 caja Guantes de nitrilo, 1 u Pinza amperométrica.',
+        enlace: '/admin/entregas/ent-1', leida: false, creadoEn,
+      },
+    ] as EstadoDemo['notificaciones'],
+  };
+}
+
+const nombreDe = (usuarioId: string) => estado().usuarios.find((u) => u.usuarioId === usuarioId)?.nombre ?? '';
+
+/** Igual que privado.items_entrega + resumen_items de la base. */
+function itemsVista(items: ItemEntrega[]) {
+  return items.map((i) => {
+    const a = i.articuloId ? estado().articulos.get(i.articuloId) : undefined;
+    return { ...i, nombre: a?.nombre ?? i.descripcion ?? '', codigo: a?.codigo ?? null, unidad: a?.unidad ?? 'u', categoria: a?.categoria ?? i.categoria };
+  });
+}
+function resumenItems(items: ItemEntrega[]) {
+  const v = itemsVista(items);
+  return v.slice(0, 3).map((i) => `${i.cantidad.toLocaleString('es-AR')} ${i.unidad} ${i.nombre}`).join(', ') + (v.length > 3 ? ` y ${v.length - 3} más` : '');
+}
+
+function notificarDemo(empresaId: string, usuarioId: string, tipo: string, titulo: string, cuerpo: string, enlace: string) {
+  estado().notificaciones.push({
+    id: `not-${crypto.randomUUID()}`, empresaId, usuarioId, tipo, titulo: titulo.slice(0, 80), cuerpo: cuerpo.slice(0, 300),
+    enlace, leida: false, creadoEn: new Date().toISOString(),
+  });
+}
+
+function aEntregaResumen(e: EntregaDemo): EntregaResumen {
+  return {
+    id: e.id, numero: e.numero, tecnicoId: e.tecnicoId, tecnicoNombre: nombreDe(e.tecnicoId), sitioId: e.sitioId,
+    sitioNombre: estado().sitios.get(e.sitioId)?.nombre ?? '', estado: e.estado, cantidadItems: e.items.length,
+    avisadoCercaEn: e.avisadoCercaEn, creadoEn: e.creadoEn, creadoPorNombre: nombreDe(e.creadoPor),
+  };
 }
 
 export const repositorioDemo: Repositorio = {
@@ -1731,6 +1861,200 @@ export const repositorioDemo: Repositorio = {
       nuevo(d.destinoId!, 'transferencia_entrada', d.cantidad);
     } else nuevo(dep.id, 'ajuste', Math.round((d.cantidad - saldo) * 100) / 100);
     return { ok: true, datos: { grupoId } };
+  },
+
+  async sitios(empresaId) {
+    const p = await permisosDe(empresaId);
+    if (!p['configuracion.administrar'] && !p['tecnicos.consultar_ubicacion'] && !p['stock.ver'] && !p['entregas.ver']) return [];
+    return [...estado().sitios.values()]
+      .filter((x) => x.empresaId === empresaId)
+      .map(({ empresaId: _e, ...x }) => ({ ...x, tipos: [...x.tipos] }))
+      .sort((a, b) => Number(b.activo) - Number(a.activo) || a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async guardarSitio(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+    const e = estado();
+    if (datos.tipos.length === 0) return { ok: false, codigo: 'validacion', mensaje: 'Elegí al menos un tipo.' };
+    if ([...e.sitios.values()].some((x) => x.empresaId === empresaId && x.nombre === datos.nombre && x.id !== id)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un registro con ese nombre o código.' };
+    }
+    const tipos = [...new Set(datos.tipos)];
+    if (id === null) {
+      const nuevo = `sit-${crypto.randomUUID()}`;
+      e.sitios.set(nuevo, { ...datos, tipos, id: nuevo, empresaId, version: 1 });
+      return { ok: true, datos: { id: nuevo } };
+    }
+    const x = e.sitios.get(id);
+    if (!x || x.empresaId !== empresaId) return SIN_PERMISO;
+    if (x.version !== version) return CONFLICTO;
+    Object.assign(x, datos, { tipos, version: x.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async configSeguimiento(empresaId) {
+    const c = estado().seguimiento.get(empresaId);
+    return c ? { ...c, dias: [...c.dias] } : { ...CONFIG_SEGUIMIENTO_INICIAL, version: null };
+  },
+
+  async guardarConfigSeguimiento(empresaId, datos, version) {
+    if (!(await puedeEn(empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+    const actual = estado().seguimiento.get(empresaId);
+    if ((actual?.version ?? null) !== version) return CONFLICTO;
+    estado().seguimiento.set(empresaId, { ...datos, dias: [...datos.dias].sort(), version: (actual?.version ?? 0) + 1 });
+    return { ok: true, datos: undefined };
+  },
+
+  async posiciones(empresaId, desde, hasta, usuarioId) {
+    const u = await usuarioActual();
+    const todas = await puedeEn(empresaId, 'tecnicos.consultar_ubicacion');
+    return estado().posiciones
+      .filter((x) => x.empresaId === empresaId && (todas || x.usuarioId === u?.usuarioId) && (!usuarioId || x.usuarioId === usuarioId))
+      .filter((x) => x.registradaEn >= desde && x.registradaEn < hasta)
+      .sort((a, b) => a.registradaEn.localeCompare(b.registradaEn))
+      .map(({ empresaId: _e, ...x }) => ({ ...x, usuarioNombre: nombreDe(x.usuarioId) }));
+  },
+
+  async registrarPosicion(empresaId, d, simularComo) {
+    // Como public.registrar_ubicacion(). En la demo, quien administra puede simular la llegada de un técnico.
+    const u = await usuarioActual();
+    if (!u) return SIN_PERMISO;
+    if (simularComo && !(await puedeEn(empresaId, 'tecnicos.consultar_ubicacion'))) return SIN_PERMISO;
+    const usuarioId = simularComo ?? u.usuarioId;
+    const e = estado();
+    if (!e.usuarios.find((x) => x.usuarioId === usuarioId)?.membresias[empresaId]) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No sos parte de la empresa.' };
+    }
+    const ahora = new Date();
+    if (d.origen === 'seguimiento') {
+      const config = e.seguimiento.get(empresaId);
+      if (!config || !enHorarioSeguimiento(config, ahora)) return { ok: true, datos: { guardada: false, avisos: 0, motivo: 'fuera_de_horario' } };
+    }
+    e.posiciones.push({
+      id: `pos-${crypto.randomUUID()}`, empresaId, usuarioId, lat: d.lat, lng: d.lng, precisionM: d.precisionM, origen: d.origen,
+      simulada: d.simulada, sinConexion: false, registradaEn: ahora.toISOString(),
+    });
+    let avisos = 0;
+    if (d.simulada || d.precisionM === null || d.precisionM > PRECISION_MAXIMA_AVISO) return { ok: true, datos: { guardada: true, avisos } };
+    const limite = new Date(ahora.getTime() - HORAS_ENTRE_AVISOS * 3600_000).toISOString();
+    for (const ent of e.entregas.values()) {
+      const sitio = e.sitios.get(ent.sitioId);
+      if (ent.empresaId !== empresaId || ent.tecnicoId !== usuarioId || ent.estado !== 'pendiente' || !sitio?.activo) continue;
+      if (ent.avisadoCercaEn && ent.avisadoCercaEn >= limite) continue;
+      if (distanciaMetros(d.lat, d.lng, sitio.lat, sitio.lng) > sitio.radioM) continue;
+      const resumen = resumenItems(ent.items);
+      notificarDemo(empresaId, usuarioId, 'entrega.cerca', `Estás en ${sitio.nombre}: retirá tu entrega`, `Entrega ${ent.numero}: ${resumen}.`, `/admin/entregas/${ent.id}`);
+      if (ent.creadoPor !== usuarioId) {
+        notificarDemo(empresaId, ent.creadoPor, 'entrega.cerca', `${nombreDe(usuarioId)} está en ${sitio.nombre}`,
+          `No te olvides de darle la entrega ${ent.numero}: ${resumen}.`, `/admin/entregas/${ent.id}`);
+      }
+      ent.avisadoCercaEn = ahora.toISOString();
+      ent.version += 1;
+      avisos += 1;
+    }
+    return { ok: true, datos: { guardada: true, avisos } };
+  },
+
+  async entregas(empresaId) {
+    const u = await usuarioActual();
+    const p = await permisosDe(empresaId);
+    const todas = p['entregas.registrar'] === 'empresa' || p['entregas.ver'] === 'empresa';
+    if (!todas && !p['entregas.ver']) return [];
+    return [...estado().entregas.values()]
+      .filter((x) => x.empresaId === empresaId && (todas || x.tecnicoId === u?.usuarioId))
+      .sort((a, b) => b.numero - a.numero)
+      .map(aEntregaResumen);
+  },
+
+  async entrega(empresaId, id) {
+    if (!(await this.entregas(empresaId)).some((x) => x.id === id)) return null;
+    const x = estado().entregas.get(id)!;
+    const recepcion = x.recepcion ? (({ entregadoPor, ...r }) => ({ ...r, entregadoPorNombre: nombreDe(entregadoPor) }))(x.recepcion) : null;
+    return {
+      ...aEntregaResumen(x), nota: x.nota, items: itemsVista(x.items), entregadaEn: x.entregadaEn,
+      motivoCancelacion: x.motivoCancelacion, recepcion, version: x.version,
+    };
+  },
+
+  async guardarEntrega(empresaId, id, d, version) {
+    // Como public.guardar_entrega_programada().
+    if (!(await puedeEn(empresaId, 'entregas.registrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
+    const e = estado();
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    if (d.items.length < 1 || d.items.length > 50) return error('Cargá entre 1 y 50 cosas para entregar.');
+    if (!esTecnico(d.tecnicoId, empresaId)) return error('Elegí un técnico de la empresa.');
+    const sitio = e.sitios.get(d.sitioId);
+    if (!sitio || sitio.empresaId !== empresaId || !sitio.activo) return error('Elegí un sitio activo de la empresa.');
+    for (const i of d.items) {
+      const a = i.articuloId ? e.articulos.get(i.articuloId) : undefined;
+      if (i.articuloId && (!a || a.empresaId !== empresaId || !a.activo)) return error('Elegí artículos activos de la empresa.');
+      if (!i.articuloId && !i.descripcion?.trim()) return error('Cada renglón lleva un artículo o una descripción.');
+      if (!(i.cantidad > 0)) return error('La cantidad tiene que ser mayor que cero.');
+    }
+    const items = d.items.map((i) => ({ ...i, descripcion: i.articuloId ? null : i.descripcion!.trim(), cantidad: Math.round(i.cantidad * 100) / 100 }));
+    const u = await usuarioActual();
+    if (id === null) {
+      const numero = Math.max(0, ...[...e.entregas.values()].filter((x) => x.empresaId === empresaId).map((x) => x.numero)) + 1;
+      const nuevo = `ent-${crypto.randomUUID()}`;
+      e.entregas.set(nuevo, {
+        id: nuevo, empresaId, numero, tecnicoId: d.tecnicoId, sitioId: d.sitioId, nota: d.nota, estado: 'pendiente', items,
+        avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn: new Date().toISOString(),
+        creadoPor: u?.usuarioId ?? '', version: 1,
+      });
+      notificarDemo(empresaId, d.tecnicoId, 'entrega.asignada', 'Tenés cosas para retirar',
+        `Entrega ${numero} en ${sitio.nombre}: ${resumenItems(items)}.`, `/admin/entregas/${nuevo}`);
+      return { ok: true, datos: { id: nuevo } };
+    }
+    const x = e.entregas.get(id);
+    if (!x || x.empresaId !== empresaId) return error('La entrega no existe.');
+    if (x.estado !== 'pendiente') return error('La entrega ya está cerrada.');
+    if (x.version !== version) return CONFLICTO;
+    Object.assign(x, { tecnicoId: d.tecnicoId, sitioId: d.sitioId, nota: d.nota, items, version: x.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async entregar(empresaId, id, d) {
+    if (!(await puedeEn(empresaId, 'entregas.registrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
+    const x = estado().entregas.get(id);
+    if (!x || x.empresaId !== empresaId) return SIN_PERMISO;
+    if (x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'La entrega ya está cerrada.' };
+    if (d.nombre.trim().length < 2) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre de quien recibe.' };
+    if (!d.firmaEscrita && !firmaValida(d.firma)) return { ok: false, codigo: 'validacion', mensaje: 'Falta la firma de quien recibe.' };
+    const u = await usuarioActual();
+    const ahora = new Date().toISOString();
+    const hash = createHash('sha256').update(JSON.stringify([id, x.tecnicoId, d.nombre, d.firma, d.firmaEscrita, x.items])).digest('hex');
+    x.recepcion = { nombreRecibe: d.nombre.trim(), firma: d.firmaEscrita ? null : d.firma, firmaEscrita: d.firmaEscrita, horaServidor: ahora, entregadoPor: u?.usuarioId ?? '', hash };
+    Object.assign(x, { estado: 'entregada', entregadaEn: ahora, version: x.version + 1 });
+    return { ok: true, datos: undefined };
+  },
+
+  async cancelarEntrega(empresaId, id, motivo, version) {
+    if (!(await puedeEn(empresaId, 'entregas.registrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
+    const x = estado().entregas.get(id);
+    if (!x || x.empresaId !== empresaId) return SIN_PERMISO;
+    if (x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'La entrega ya está cerrada.' };
+    if (!motivo.trim()) return { ok: false, codigo: 'validacion', mensaje: 'Contá el motivo.' };
+    if (x.version !== version) return CONFLICTO;
+    Object.assign(x, { estado: 'cancelada', motivoCancelacion: motivo.trim().slice(0, 300), version: x.version + 1 });
+    notificarDemo(empresaId, x.tecnicoId, 'entrega.cancelada', 'Se canceló una entrega', `Entrega ${x.numero}: ${motivo.trim().slice(0, 200)}`, `/admin/entregas/${x.id}`);
+    return { ok: true, datos: undefined };
+  },
+
+  async notificaciones(empresaId) {
+    const u = await usuarioActual();
+    if (!u?.membresias[empresaId]) return [];
+    return estado().notificaciones
+      .filter((n) => n.empresaId === empresaId && n.usuarioId === u.usuarioId)
+      .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+      .slice(0, 100)
+      .map(({ empresaId: _e, usuarioId: _u, ...n }) => ({ ...n }));
+  },
+
+  async leerNotificaciones(empresaId, ids) {
+    const u = await usuarioActual();
+    for (const n of estado().notificaciones) {
+      if (n.empresaId === empresaId && n.usuarioId === u?.usuarioId && (!ids || ids.includes(n.id))) n.leida = true;
+    }
   },
 
   async conformidades(empresaId, ordenId) {

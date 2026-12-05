@@ -5,3 +5,4 @@ export * from './etiquetas';
 export * from './planes';
 export * from './documentos';
 export * from './firmas';
+export * from './ubicacion';
