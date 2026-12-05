@@ -1,0 +1,164 @@
+/*
+ * Tokens del sistema de diseño (docs/11-diseno-y-experiencia-de-usuario.md §3).
+ * Se importa desde cada app DESPUÉS de `@import "tailwindcss";`.
+ * Todos los colores cumplen contraste AA (texto 4,5:1; bordes de controles 3:1).
+ */
+
+:root {
+  --gior-fondo: #ffffff;
+  --gior-superficie: #f8fafc;
+  --gior-superficie-2: #eef2f7;
+  --gior-texto: #0f172a;
+  --gior-texto-2: #475569;
+  --gior-borde: #e2e8f0;
+  --gior-borde-campo: #64748b;
+  --gior-foco: #1d4ed8;
+
+  --gior-marca: #1d4ed8;
+  --gior-marca-hover: #1e40af;
+  --gior-sobre-marca: #ffffff;
+  --gior-marca-suave: #eff6ff;
+
+  --gior-exito: #15803d;
+  --gior-exito-suave: #f0fdf4;
+  --gior-alerta: #b45309;
+  --gior-alerta-suave: #fffbeb;
+  --gior-peligro: #b91c1c;
+  --gior-peligro-hover: #991b1b;
+  --gior-peligro-suave: #fef2f2;
+  --gior-info: #0369a1;
+  --gior-info-suave: #f0f9ff;
+  --gior-neutro: #475569;
+  --gior-neutro-suave: #f1f5f9;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    --gior-fondo: #0b1220;
+    --gior-superficie: #111a2e;
+    --gior-superficie-2: #1a2540;
+    --gior-texto: #f1f5f9;
+    --gior-texto-2: #cbd5e1;
+    --gior-borde: #26324d;
+    --gior-borde-campo: #94a3b8;
+    --gior-foco: #93c5fd;
+    --gior-marca: #93c5fd;
+    --gior-marca-hover: #bfdbfe;
+    --gior-sobre-marca: #0b1220;
+    --gior-marca-suave: #172554;
+    --gior-exito: #86efac;
+    --gior-exito-suave: #052e16;
+    --gior-alerta: #fcd34d;
+    --gior-alerta-suave: #3b2a06;
+    --gior-peligro: #fca5a5;
+    --gior-peligro-hover: #fecaca;
+    --gior-peligro-suave: #3f0d0d;
+    --gior-info: #7dd3fc;
+    --gior-info-suave: #082f49;
+    --gior-neutro: #cbd5e1;
+    --gior-neutro-suave: #1e293b;
+    color-scheme: dark;
+  }
+}
+
+:root[data-tema='oscuro'] {
+  --gior-fondo: #0b1220;
+  --gior-superficie: #111a2e;
+  --gior-superficie-2: #1a2540;
+  --gior-texto: #f1f5f9;
+  --gior-texto-2: #cbd5e1;
+  --gior-borde: #26324d;
+  --gior-borde-campo: #94a3b8;
+  --gior-foco: #93c5fd;
+  --gior-marca: #93c5fd;
+  --gior-marca-hover: #bfdbfe;
+  --gior-sobre-marca: #0b1220;
+  --gior-marca-suave: #172554;
+  --gior-exito: #86efac;
+  --gior-exito-suave: #052e16;
+  --gior-alerta: #fcd34d;
+  --gior-alerta-suave: #3b2a06;
+  --gior-peligro: #fca5a5;
+  --gior-peligro-hover: #fecaca;
+  --gior-peligro-suave: #3f0d0d;
+  --gior-info: #7dd3fc;
+  --gior-info-suave: #082f49;
+  --gior-neutro: #cbd5e1;
+  --gior-neutro-suave: #1e293b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-fondo: var(--gior-fondo);
+  --color-superficie: var(--gior-superficie);
+  --color-superficie-2: var(--gior-superficie-2);
+  --color-texto: var(--gior-texto);
+  --color-texto-2: var(--gior-texto-2);
+  --color-borde: var(--gior-borde);
+  --color-borde-campo: var(--gior-borde-campo);
+  --color-foco: var(--gior-foco);
+  --color-marca: var(--gior-marca);
+  --color-marca-hover: var(--gior-marca-hover);
+  --color-sobre-marca: var(--gior-sobre-marca);
+  --color-marca-suave: var(--gior-marca-suave);
+  --color-exito: var(--gior-exito);
+  --color-exito-suave: var(--gior-exito-suave);
+  --color-alerta: var(--gior-alerta);
+  --color-alerta-suave: var(--gior-alerta-suave);
+  --color-peligro: var(--gior-peligro);
+  --color-peligro-hover: var(--gior-peligro-hover);
+  --color-peligro-suave: var(--gior-peligro-suave);
+  --color-info: var(--gior-info);
+  --color-info-suave: var(--gior-info-suave);
+  --color-neutro: var(--gior-neutro);
+  --color-neutro-suave: var(--gior-neutro-suave);
+
+  /* Escala tipográfica (doc 11 §3.2) */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--gior-fondo);
+    color: var(--gior-texto);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  /* Foco siempre visible (doc 11 §6). */
+  :focus-visible {
+    outline: 2px solid var(--gior-foco);
+    outline-offset: 2px;
+  }
+  /* Cifras tabulares en datos numéricos. */
+  .numeros {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

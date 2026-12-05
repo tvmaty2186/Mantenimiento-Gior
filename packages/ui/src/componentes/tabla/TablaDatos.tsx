@@ -1,0 +1,682 @@
+'use client';
+
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as KeyboardEventReact,
+  type PointerEvent as PointerEventReact,
+  type ReactNode,
+} from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Filter, X } from 'lucide-react';
+import { cx } from '../../cx';
+import { textos } from '../../textos/es-AR';
+import { Boton } from '../Boton';
+import {
+  adaptarPreferencias,
+  alternarOrden,
+  anchoAutomatico,
+  anchoMinimo,
+  filtrar,
+  filtroActivo,
+  LIMITES_ANCHO,
+  ordenar,
+  textoDe,
+  valoresDistintos,
+  VACIAS,
+  type ColumnaLogica,
+  type FiltroColumna,
+  type OrdenColumna,
+  type PreferenciasTabla,
+  type TipoColumna,
+} from './logica';
+
+export interface Columna<F> extends ColumnaLogica<F> {
+  /** Título en una línea, ≤ 32 caracteres. */
+  titulo: string;
+  /** Contenido personalizado de la celda (por defecto, el texto). */
+  celda?: (fila: F) => ReactNode;
+  /** Ancho de referencia para la medición automática cuando la celda no es texto (p. ej. un selector). */
+  anchoContenido?: number;
+  anchoMin?: number;
+  anchoMax?: number;
+  /** Fija la columna a la izquierda al desplazarse horizontalmente (solo la primera). */
+  fija?: boolean;
+  ordenable?: boolean;
+  filtrable?: boolean;
+  alinear?: 'izquierda' | 'derecha' | 'centro';
+}
+
+export interface TablaDatosProps<F> {
+  /** Nombre accesible de la tabla. */
+  etiqueta: string;
+  columnas: readonly Columna<F>[];
+  filas: readonly F[];
+  idFila: (fila: F) => string;
+  preferencias?: PreferenciasTabla | undefined;
+  /** Se llama (con demora) cada vez que el usuario cambia la vista: se guarda en sus preferencias. */
+  alCambiarPreferencias?: (p: PreferenciasTabla) => void;
+  /** Clases por fila (p. ej. resaltar filas modificadas). */
+  claseFila?: (fila: F) => string | undefined;
+  /** Filas de agrupación: se muestra un subtítulo cuando cambia el valor (solo sin orden manual). */
+  grupo?: (fila: F) => string;
+  densidad?: 'comoda' | 'compacta';
+  alturaMaxima?: string;
+}
+
+const ALINEAR = { izquierda: 'text-left', derecha: 'text-right', centro: 'text-center' } as const;
+const DEMORA_GUARDADO_MS = 400;
+
+function alineacionPorTipo(tipo: TipoColumna | undefined): 'izquierda' | 'derecha' | 'centro' {
+  return tipo === 'numero' ? 'derecha' : tipo === 'estado' || tipo === 'si_no' ? 'centro' : 'izquierda';
+}
+
+/** Mide texto con la misma fuente que la tabla (para el ancho automático). */
+function crearMedidor(elemento: HTMLElement | null) {
+  const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  const ctx = canvas?.getContext('2d') ?? null;
+  const estilo = elemento ? getComputedStyle(elemento) : null;
+  const fuenteBase = estilo ? `${estilo.fontSize} ${estilo.fontFamily}` : '16px sans-serif';
+  return (texto: string, negrita = false) => {
+    if (!ctx) return texto.length * 9;
+    ctx.font = `${negrita ? '600 ' : ''}${fuenteBase}`;
+    return ctx.measureText(texto).width;
+  };
+}
+
+/**
+ * Tabla del sistema (doc 11 §14): ordenar y autofiltro en cada título, ancho automático y
+ * ajustable (arrastrar o doble clic), encabezado y primera columna fijos, preferencias guardadas.
+ */
+export function TablaDatos<F>({
+  etiqueta,
+  columnas,
+  filas,
+  idFila,
+  preferencias,
+  alCambiarPreferencias,
+  claseFila,
+  grupo,
+  densidad = 'comoda',
+  alturaMaxima = '70vh',
+}: TablaDatosProps<F>) {
+  const idsColumnas = useMemo(() => columnas.map((c) => c.id), [columnas]);
+  const [prefs, setPrefs] = useState<PreferenciasTabla>(() => adaptarPreferencias(preferencias, idsColumnas));
+  const [anchosAuto, setAnchosAuto] = useState<Record<string, number>>({});
+  const [anchosTitulo, setAnchosTitulo] = useState<Record<string, number>>({});
+  const [filtroAbierto, setFiltroAbierto] = useState<string | null>(null);
+  const tablaRef = useRef<HTMLTableElement>(null);
+  const primerRender = useRef(true);
+
+  // Guardado automático de preferencias (con demora para no guardar en cada movimiento).
+  useEffect(() => {
+    if (primerRender.current) {
+      primerRender.current = false;
+      return;
+    }
+    if (!alCambiarPreferencias) return;
+    const t = setTimeout(() => alCambiarPreferencias(prefs), DEMORA_GUARDADO_MS);
+    return () => clearTimeout(t);
+  }, [prefs, alCambiarPreferencias]);
+
+  // Ancho automático según contenido (se recalcula si cambian columnas o datos).
+  const calcularAnchos = useCallback(() => {
+    const medir = crearMedidor(tablaRef.current);
+    const muestra = filas.slice(0, 200);
+    const auto: Record<string, number> = {};
+    const titulos: Record<string, number> = {};
+    for (const col of columnas) {
+      const anchoTitulo = medir(col.titulo, true);
+      titulos[col.id] = anchoTitulo;
+      const contenido = col.anchoContenido !== undefined
+        ? [col.anchoContenido]
+        : muestra.map((f) => medir(textoDe(col, f)));
+      auto[col.id] = anchoAutomatico({
+        anchoTitulo,
+        anchosContenido: contenido,
+        tipo: col.tipo ?? 'texto',
+        min: col.anchoMin,
+        max: col.anchoMax,
+      });
+    }
+    setAnchosAuto(auto);
+    setAnchosTitulo(titulos);
+  }, [columnas, filas]);
+
+  useLayoutEffect(() => {
+    calcularAnchos();
+    // Recalcular cuando la fuente termina de cargar.
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      void document.fonts.ready.then(calcularAnchos);
+    }
+  }, [calcularAnchos]);
+
+  const anchoDe = (col: Columna<F>) =>
+    prefs.anchos?.[col.id] ?? anchosAuto[col.id] ?? col.anchoMin ?? LIMITES_ANCHO[col.tipo ?? 'texto'].min;
+
+  const orden = prefs.orden ?? [];
+  const filtros = prefs.filtros ?? {};
+  const filasVisibles = useMemo(
+    () => ordenar(filtrar(filas, columnas, filtros), columnas, orden),
+    [filas, columnas, filtros, orden],
+  );
+  const filtrosActivos = Object.entries(filtros).filter(([, f]) => filtroActivo(f));
+
+  const actualizar = (cambio: (p: PreferenciasTabla) => PreferenciasTabla) => setPrefs((p) => cambio(p));
+
+  const fijarFiltro = (id: string, f: FiltroColumna | undefined) =>
+    actualizar((p) => {
+      const nuevos = { ...(p.filtros ?? {}) };
+      if (f && filtroActivo(f)) nuevos[id] = f;
+      else delete nuevos[id];
+      return { ...p, filtros: nuevos };
+    });
+
+  const fijarAncho = (id: string, ancho: number) =>
+    actualizar((p) => ({ ...p, anchos: { ...(p.anchos ?? {}), [id]: Math.round(ancho) } }));
+
+  const ajustarAlContenido = (id: string) =>
+    actualizar((p) => {
+      const anchos = { ...(p.anchos ?? {}) };
+      delete anchos[id];
+      return { ...p, anchos };
+    });
+
+  const anchoTotal = columnas.reduce((s, c) => s + anchoDe(c), 0);
+  const altoFila = densidad === 'compacta' ? 'h-11 sm:h-10' : 'h-12';
+  const ordenManual = orden.length > 0;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      {/* Barra: resultado, filtros activos y acciones de la vista */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="numeros whitespace-nowrap text-sm text-texto-2" aria-live="polite">
+          Mostrando {filasVisibles.length.toLocaleString('es-AR')} de {filas.length.toLocaleString('es-AR')}
+        </p>
+        <ul className="flex min-w-0 flex-wrap gap-2" aria-label="Filtros activos">
+          {filtrosActivos.map(([id, f]) => {
+            const col = columnas.find((c) => c.id === id);
+            if (!col) return null;
+            const detalle = f.contiene ? `contiene “${f.contiene}”` : `${f.valores?.length ?? 0} valores`;
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={() => fijarFiltro(id, undefined)}
+                  className="inline-flex h-11 max-w-[280px] items-center gap-2 whitespace-nowrap rounded-full border border-marca bg-marca-suave px-3 text-sm text-texto sm:h-8"
+                  aria-label={`Quitar filtro de ${col.titulo}`}
+                >
+                  <span className="truncate">{col.titulo}: {detalle}</span>
+                  <X aria-hidden="true" className="size-4 shrink-0" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {filtrosActivos.length > 0 ? (
+            <Boton variante="terciario" tamano="compacto" onClick={() => actualizar((p) => ({ ...p, filtros: {} }))}>
+              {textos.botones.borrarFiltros}
+            </Boton>
+          ) : null}
+          <Boton
+            variante="terciario"
+            tamano="compacto"
+            onClick={() => actualizar((p) => ({ ...p, anchos: {} }))}
+            title="Ajusta cada columna a su contenido"
+          >
+            {textos.botones.ajustarColumnas}
+          </Boton>
+          <Boton variante="terciario" tamano="compacto" onClick={() => setPrefs({ version: 1 })}>
+            {textos.botones.restablecerVista}
+          </Boton>
+        </div>
+      </div>
+
+      <div
+        className="relative min-w-0 overflow-auto rounded-lg border border-borde"
+        style={{ maxHeight: alturaMaxima }}
+        tabIndex={0}
+        role="region"
+        aria-label={etiqueta}
+      >
+        <table
+          ref={tablaRef}
+          className="table-fixed border-separate border-spacing-0 text-base"
+          style={{ width: anchoTotal, minWidth: '100%' }}
+        >
+          <colgroup>
+            {columnas.map((c) => (
+              <col key={c.id} style={{ width: anchoDe(c) }} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr>
+              {columnas.map((col, i) => (
+                <Encabezado
+                  key={col.id}
+                  col={col}
+                  fija={!!col.fija && i === 0}
+                  orden={orden}
+                  filtro={filtros[col.id]}
+                  abierto={filtroAbierto === col.id}
+                  alAbrir={(abrir) => setFiltroAbierto(abrir ? col.id : null)}
+                  alOrdenar={(multiple) => actualizar((p) => ({ ...p, orden: alternarOrden(p.orden ?? [], col.id, multiple) }))}
+                  alFijarOrden={(dir) => actualizar((p) => ({ ...p, orden: dir ? [{ id: col.id, dir }] : (p.orden ?? []).filter((o) => o.id !== col.id) }))}
+                  alFiltrar={(f) => fijarFiltro(col.id, f)}
+                  valores={valoresDistintos(filas, col)}
+                  ancho={anchoDe(col)}
+                  anchoMinimo={anchoMinimo(anchosTitulo[col.id] ?? col.titulo.length * 9, col.anchoMin)}
+                  alRedimensionar={(a) => fijarAncho(col.id, a)}
+                  alAjustar={() => ajustarAlContenido(col.id)}
+                  ajustarTexto={prefs.ajustarTexto?.includes(col.id) ?? false}
+                  alAjustarTexto={(si) =>
+                    actualizar((p) => {
+                      const lista = new Set(p.ajustarTexto ?? []);
+                      if (si) lista.add(col.id);
+                      else lista.delete(col.id);
+                      return { ...p, ajustarTexto: [...lista] };
+                    })
+                  }
+                />
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filasVisibles.length === 0 ? (
+              <tr>
+                <td colSpan={columnas.length} className="px-3 py-8 text-center text-texto-2">
+                  {textos.mensajes.sinResultados}
+                </td>
+              </tr>
+            ) : null}
+            {filasVisibles.map((fila, indice) => {
+              const g = grupo && !ordenManual ? grupo(fila) : undefined;
+              const gAnterior = grupo && !ordenManual && indice > 0 ? grupo(filasVisibles[indice - 1] as F) : undefined;
+              return (
+                <FilaConGrupo
+                  key={idFila(fila)}
+                  grupo={g !== undefined && g !== gAnterior ? g : undefined}
+                  columnas={columnas.length}
+                >
+                  <tr className={cx('group', claseFila?.(fila))}>
+                    {columnas.map((col, i) => {
+                      const ajustar = prefs.ajustarTexto?.includes(col.id) ?? false;
+                      const texto = textoDe(col, fila);
+                      return (
+                        <td
+                          key={col.id}
+                          className={cx(
+                            'border-b border-borde bg-fondo px-3 align-middle group-hover:bg-superficie',
+                            altoFila,
+                            ALINEAR[col.alinear ?? alineacionPorTipo(col.tipo)],
+                            col.tipo === 'numero' && 'numeros',
+                            col.fija && i === 0 && 'sticky left-0 z-10 border-r',
+                            ajustar ? 'whitespace-normal break-words py-2' : 'truncate whitespace-nowrap',
+                          )}
+                          title={!col.celda && !ajustar && texto ? texto : undefined}
+                        >
+                          {col.celda ? col.celda(fila) : texto}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </FilaConGrupo>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function FilaConGrupo({ grupo, columnas, children }: { grupo: string | undefined; columnas: number; children: ReactNode }) {
+  return (
+    <>
+      {grupo !== undefined ? (
+        <tr>
+          <th
+            colSpan={columnas}
+            scope="colgroup"
+            className="h-10 border-b border-borde bg-superficie-2 px-3 text-left text-sm font-semibold text-texto"
+          >
+            <span className="sticky left-3">{grupo}</span>
+          </th>
+        </tr>
+      ) : null}
+      {children}
+    </>
+  );
+}
+
+interface EncabezadoProps<F> {
+  col: Columna<F>;
+  fija: boolean;
+  orden: readonly OrdenColumna[];
+  filtro: FiltroColumna | undefined;
+  abierto: boolean;
+  alAbrir: (abrir: boolean) => void;
+  alOrdenar: (multiple: boolean) => void;
+  alFijarOrden: (dir: 'asc' | 'desc' | null) => void;
+  alFiltrar: (f: FiltroColumna | undefined) => void;
+  valores: string[];
+  ancho: number;
+  anchoMinimo: number;
+  alRedimensionar: (ancho: number) => void;
+  alAjustar: () => void;
+  ajustarTexto: boolean;
+  alAjustarTexto: (si: boolean) => void;
+}
+
+function Encabezado<F>(p: EncabezadoProps<F>) {
+  const { col } = p;
+  const botonFiltroRef = useRef<HTMLButtonElement>(null);
+  const indiceOrden = p.orden.findIndex((o) => o.id === col.id);
+  const dir = indiceOrden >= 0 ? p.orden[indiceOrden]?.dir : undefined;
+  const ordenable = col.ordenable !== false;
+  const filtrable = col.filtrable !== false;
+  const activo = filtroActivo(p.filtro);
+  const ariaSort = dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none';
+
+  // Redimensionar arrastrando el borde
+  const inicio = useRef<{ x: number; ancho: number } | null>(null);
+  const alPresionar = (e: PointerEventReact<HTMLDivElement>) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    inicio.current = { x: e.clientX, ancho: p.ancho };
+  };
+  const alMover = (e: PointerEventReact<HTMLDivElement>) => {
+    if (!inicio.current) return;
+    p.alRedimensionar(Math.max(p.anchoMinimo, inicio.current.ancho + e.clientX - inicio.current.x));
+  };
+  const alSoltar = () => {
+    inicio.current = null;
+  };
+  const alTeclaBorde = (e: KeyboardEventReact<HTMLDivElement>) => {
+    const paso = e.shiftKey ? 40 : 10;
+    if (e.key === 'ArrowRight') p.alRedimensionar(p.ancho + paso);
+    else if (e.key === 'ArrowLeft') p.alRedimensionar(Math.max(p.anchoMinimo, p.ancho - paso));
+    else if (e.key === 'Enter') p.alAjustar();
+    else return;
+    e.preventDefault();
+  };
+
+  const IconoOrden = dir === 'asc' ? ArrowUp : dir === 'desc' ? ArrowDown : ArrowUpDown;
+
+  return (
+    <th
+      scope="col"
+      aria-sort={ordenable ? ariaSort : undefined}
+      className={cx(
+        'sticky top-0 z-20 border-b-2 border-borde-campo bg-superficie-2 p-0 text-left align-middle font-semibold',
+        p.fija && 'left-0 z-30 border-r',
+      )}
+    >
+      <div className="flex h-11 items-center gap-1 pl-3 pr-3 sm:h-10">
+        {ordenable ? (
+          <button
+            type="button"
+            onClick={(e) => p.alOrdenar(e.shiftKey)}
+            className="inline-flex h-11 min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap rounded text-left sm:h-8"
+            title={`Ordenar por ${col.titulo} (Mayús + clic para ordenar por varias columnas)`}
+          >
+            <span className="truncate">{col.titulo}</span>
+            <span aria-hidden="true" className={cx('inline-flex shrink-0 items-center', dir ? 'text-marca' : 'text-texto-2')}>
+              <IconoOrden className="size-4" />
+              {dir && p.orden.length > 1 ? <span className="numeros text-xs">{indiceOrden + 1}</span> : null}
+            </span>
+          </button>
+        ) : (
+          <span className="min-w-0 flex-1 truncate whitespace-nowrap">{col.titulo}</span>
+        )}
+        {filtrable ? (
+          <button
+            ref={botonFiltroRef}
+            type="button"
+            onClick={() => p.alAbrir(!p.abierto)}
+            aria-haspopup="dialog"
+            aria-expanded={p.abierto}
+            aria-label={`Autofiltro de ${col.titulo}${activo ? ' (filtrado)' : ''}`}
+            className={cx(
+              'inline-flex size-11 shrink-0 items-center justify-center rounded border sm:size-7',
+              activo ? 'border-marca bg-marca text-sobre-marca' : 'border-borde-campo bg-fondo text-texto',
+            )}
+          >
+            {activo ? <Filter aria-hidden="true" className="size-4" /> : <ChevronDown aria-hidden="true" className="size-4" />}
+          </button>
+        ) : null}
+      </div>
+      {/* Borde para redimensionar: arrastrar, doble clic para ajustar, flechas con teclado */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={`Ancho de ${col.titulo}`}
+        aria-valuenow={Math.round(p.ancho)}
+        aria-valuemin={Math.round(p.anchoMinimo)}
+        tabIndex={0}
+        onPointerDown={alPresionar}
+        onPointerMove={alMover}
+        onPointerUp={alSoltar}
+        onDoubleClick={p.alAjustar}
+        onKeyDown={alTeclaBorde}
+        title="Arrastrá para cambiar el ancho. Doble clic: ajustar al contenido."
+        className="absolute right-0 top-0 h-full w-2 cursor-col-resize touch-none hover:bg-marca focus-visible:bg-marca"
+      />
+      {p.abierto && filtrable ? (
+        <MenuAutofiltro
+          col={col}
+          ancla={botonFiltroRef.current}
+          valores={p.valores}
+          filtro={p.filtro}
+          ordenable={ordenable}
+          dir={dir}
+          alCerrar={() => {
+            p.alAbrir(false);
+            botonFiltroRef.current?.focus();
+          }}
+          alFijarOrden={p.alFijarOrden}
+          alFiltrar={p.alFiltrar}
+          ajustarTexto={p.ajustarTexto}
+          alAjustarTexto={p.alAjustarTexto}
+        />
+      ) : null}
+    </th>
+  );
+}
+
+function MenuAutofiltro<F>({
+  col,
+  ancla,
+  valores,
+  filtro,
+  ordenable,
+  dir,
+  alCerrar,
+  alFijarOrden,
+  alFiltrar,
+  ajustarTexto,
+  alAjustarTexto,
+}: {
+  col: Columna<F>;
+  ancla: HTMLElement | null;
+  valores: string[];
+  filtro: FiltroColumna | undefined;
+  ordenable: boolean;
+  dir: 'asc' | 'desc' | undefined;
+  alCerrar: () => void;
+  alFijarOrden: (dir: 'asc' | 'desc' | null) => void;
+  alFiltrar: (f: FiltroColumna | undefined) => void;
+  ajustarTexto: boolean;
+  alAjustarTexto: (si: boolean) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [busqueda, setBusqueda] = useState('');
+  const [contiene, setContiene] = useState(filtro?.contiene ?? '');
+  const [elegidos, setElegidos] = useState<Set<string>>(() => new Set(filtro?.valores ?? valores));
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const ANCHO = 300;
+
+  // Posición fija debajo del botón, sin salir de la pantalla.
+  useLayoutEffect(() => {
+    if (!ancla) return;
+    const r = ancla.getBoundingClientRect();
+    const left = Math.max(8, Math.min(r.right - ANCHO, window.innerWidth - ANCHO - 8));
+    const altoMenu = ref.current?.offsetHeight ?? 420;
+    const top = r.bottom + 4 + altoMenu > window.innerHeight ? Math.max(8, r.top - altoMenu - 4) : r.bottom + 4;
+    setPos({ top, left });
+  }, [ancla]);
+
+  useEffect(() => {
+    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && alCerrar();
+    const alClic = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node) && !ancla?.contains(e.target as Node)) alCerrar();
+    };
+    document.addEventListener('keydown', alTeclear);
+    document.addEventListener('mousedown', alClic);
+    ref.current?.querySelector<HTMLElement>('input, button')?.focus();
+    return () => {
+      document.removeEventListener('keydown', alTeclear);
+      document.removeEventListener('mousedown', alClic);
+    };
+  }, [alCerrar, ancla]);
+
+  const visibles = valores.filter((v) => v.toLowerCase().includes(busqueda.toLowerCase()));
+  const todos = visibles.every((v) => elegidos.has(v));
+
+  const aplicar = () => {
+    const f: FiltroColumna = {};
+    if (elegidos.size !== valores.length) f.valores = valores.filter((v) => elegidos.has(v));
+    if (contiene.trim()) f.contiene = contiene.trim();
+    alFiltrar(filtroActivo(f) ? f : undefined);
+    alCerrar();
+  };
+
+  const esTexto = (col.tipo ?? 'texto') === 'texto';
+
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-label={`Autofiltro de ${col.titulo}`}
+      className="fixed z-50 flex max-h-[min(480px,80vh)] flex-col gap-3 overflow-auto rounded-lg border border-borde-campo bg-fondo p-3 text-base font-normal shadow-xl"
+      style={{ width: ANCHO, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
+    >
+      {ordenable ? (
+        <div className="flex flex-col gap-1">
+          <BotonMenu activo={dir === 'asc'} onClick={() => { alFijarOrden('asc'); alCerrar(); }}>
+            <ArrowUp aria-hidden="true" className="size-4 shrink-0" /> {textos.botones.ordenarAsc}
+          </BotonMenu>
+          <BotonMenu activo={dir === 'desc'} onClick={() => { alFijarOrden('desc'); alCerrar(); }}>
+            <ArrowDown aria-hidden="true" className="size-4 shrink-0" /> {textos.botones.ordenarDesc}
+          </BotonMenu>
+          {dir ? (
+            <BotonMenu onClick={() => { alFijarOrden(null); alCerrar(); }}>
+              <X aria-hidden="true" className="size-4 shrink-0" /> {textos.botones.quitarOrden}
+            </BotonMenu>
+          ) : null}
+        </div>
+      ) : null}
+
+      {esTexto ? (
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-semibold">{textos.etiquetas.contiene}</span>
+          <input
+            value={contiene}
+            onChange={(e) => setContiene(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && aplicar()}
+            className="h-11 rounded-lg border border-borde-campo bg-fondo px-3 sm:h-10"
+          />
+        </label>
+      ) : null}
+
+      <div className="flex flex-col gap-2">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-semibold">{textos.etiquetas.buscar}</span>
+          <input
+            type="search"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            className="h-11 rounded-lg border border-borde-campo bg-fondo px-3 sm:h-10"
+          />
+        </label>
+        <ul className="flex max-h-56 flex-col overflow-auto rounded border border-borde">
+          <li>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 font-semibold hover:bg-superficie sm:min-h-9">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0"
+                checked={todos}
+                onChange={() =>
+                  setElegidos((s) => {
+                    const n = new Set(s);
+                    for (const v of visibles) {
+                      if (todos) n.delete(v);
+                      else n.add(v);
+                    }
+                    return n;
+                  })
+                }
+              />
+              <span>{textos.botones.seleccionarTodo}</span>
+            </label>
+          </li>
+          {visibles.map((v) => (
+            <li key={v}>
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 hover:bg-superficie sm:min-h-9">
+                <input
+                  type="checkbox"
+                  className="size-5 shrink-0"
+                  checked={elegidos.has(v)}
+                  onChange={() =>
+                    setElegidos((s) => {
+                      const n = new Set(s);
+                      if (n.has(v)) n.delete(v);
+                      else n.add(v);
+                      return n;
+                    })
+                  }
+                />
+                <span className={cx('min-w-0 break-words', v === VACIAS && 'italic text-texto-2')}>{v}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {esTexto ? (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" className="size-5 shrink-0" checked={ajustarTexto} onChange={(e) => alAjustarTexto(e.target.checked)} />
+          <span>Ajustar texto en la columna</span>
+        </label>
+      ) : null}
+
+      <div className="flex flex-wrap justify-end gap-2">
+        <Boton variante="secundario" tamano="compacto" onClick={() => { alFiltrar(undefined); alCerrar(); }}>
+          {textos.botones.borrarFiltros}
+        </Boton>
+        <Boton tamano="compacto" onClick={aplicar}>
+          {textos.botones.aplicar}
+        </Boton>
+      </div>
+    </div>
+  );
+}
+
+function BotonMenu({ activo, onClick, children }: { activo?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cx(
+        'flex h-11 items-center gap-2 whitespace-nowrap rounded px-3 text-left hover:bg-superficie sm:h-9',
+        activo && 'font-semibold text-marca',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
