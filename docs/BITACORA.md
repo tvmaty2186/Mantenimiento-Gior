@@ -175,7 +175,7 @@ usuarios e invitaciones por mail desde el panel (ADR 032).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033).
 
-**Falta:** solicitudes de ropa, herramientas y compras (y sus avisos); app de técnicos (Expo) con GPS y notificaciones push; archivos en
+**Falta:** tipos y áreas de solicitud configurables, reserva y descuento de stock al entregar (ADR 035); app de técnicos (Expo) con GPS y notificaciones push; archivos en
 Supabase Storage; correo propio (SMTP, ej. Resend);
 copias de seguridad (plan Pro de Supabase).
 
@@ -196,3 +196,4 @@ copias de seguridad (plan Pro de Supabase).
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
 | 2026-12-05 | Vercel unido a GitHub (estaba unido por error a `gior-videos`): `main` se publica sola. |
 | 2026-12-05 | Alta de empresas desde el panel (ADR 034): migración `20261205002100_alta_empresas.sql`. |
+| 2026-12-05 | Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035): migración `20261205002200_solicitudes.sql`. |

@@ -17,6 +17,7 @@ const TITULO_GRUPO: Record<GrupoAviso, string> = {
   mis_tickets: textos.titulos.avisoMisTickets,
   mi_local: textos.titulos.avisoMiLocal,
   gestion: textos.titulos.avisoGestion,
+  solicitudes: textos.titulos.avisoSolicitudes,
   panol: textos.titulos.avisoPanol,
   documentos: textos.titulos.avisoDocumentos,
 };

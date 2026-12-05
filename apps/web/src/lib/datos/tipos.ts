@@ -25,6 +25,72 @@ export interface EmpresaResumen {
   nombre: string;
 }
 
+/** Solicitudes de ropa, EPP, herramientas, repuestos, insumos y compras (ADR 035). */
+export const CATEGORIAS_SOLICITUD = ['ropa', 'epp', 'herramienta', 'repuesto', 'insumo', 'compra'] as const;
+export type CategoriaSolicitud = (typeof CATEGORIAS_SOLICITUD)[number];
+export const ESTADOS_SOLICITUD = ['nueva', 'en_compras', 'en_panol', 'para_retirar', 'entregada', 'rechazada', 'cancelada'] as const;
+export type EstadoSolicitud = (typeof ESTADOS_SOLICITUD)[number];
+export type AccionSolicitud = 'aprobar' | 'rechazar' | 'cancelar' | 'a_compras' | 'a_panol' | 'comentar';
+
+export interface ItemSolicitud {
+  articuloId: string | null;
+  descripcion: string;
+  unidad: string;
+  cantidad: number;
+  talle: string | null;
+}
+
+export interface SolicitudResumen {
+  id: string;
+  numero: number;
+  categoria: CategoriaSolicitud;
+  solicitanteId: string;
+  solicitanteNombre: string;
+  paraId: string;
+  paraNombre: string;
+  localId: string | null;
+  localNombre: string | null;
+  urgente: boolean;
+  estado: EstadoSolicitud;
+  /** "2 par Guantes, 1 u Gorra". */
+  resumen: string;
+  creadoEn: string;
+}
+
+export interface MovimientoSolicitud {
+  estado: EstadoSolicitud;
+  comentario: string | null;
+  usuarioNombre: string;
+  creadoEn: string;
+}
+
+export interface Solicitud extends SolicitudResumen {
+  motivo: string | null;
+  otId: string | null;
+  entregaId: string | null;
+  items: ItemSolicitud[];
+  historial: MovimientoSolicitud[];
+  version: number;
+}
+
+export interface DatosSolicitud {
+  categoria: CategoriaSolicitud;
+  /** null: para quien la pide. */
+  paraId: string | null;
+  localId: string | null;
+  urgente: boolean;
+  motivo: string | null;
+  items: Array<{ articuloId: string | null; descripcion: string | null; cantidad: number; talle: string | null }>;
+}
+
+export interface ArticuloCatalogo {
+  id: string;
+  codigo: string;
+  nombre: string;
+  categoria: CategoriaArticulo;
+  unidad: string;
+}
+
 /** Empresa vista por el superadministrador (ADR 034). */
 export interface EmpresaGior {
   id: string;
@@ -773,6 +839,17 @@ export interface Repositorio {
   leerNotificaciones(empresaId: string, ids: string[] | null): Promise<void>;
   /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */
   usuariosEmpresa(empresaId: string): Promise<UsuarioEmpresa[]>;
+  /** Solicitudes que ve la persona (ADR 035), las más nuevas primero. */
+  solicitudes(empresaId: string): Promise<SolicitudResumen[]>;
+  solicitud(empresaId: string, id: string): Promise<Solicitud | null>;
+  /** Artículos activos para pedir (no hace falta ver el stock). */
+  catalogoSolicitudes(empresaId: string): Promise<ArticuloCatalogo[]>;
+  crearSolicitud(empresaId: string, datos: DatosSolicitud): Promise<Resultado<{ id: string }>>;
+  cambiarEstadoSolicitud(
+    empresaId: string, id: string, accion: AccionSolicitud, comentario: string | null, version: number,
+  ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
+  /** El pañol arma la entrega programada con los renglones (ADR 027). */
+  prepararEntregaSolicitud(empresaId: string, id: string, sitioId: string, nota: string | null, version: number): Promise<Resultado<{ entregaId: string }>>;
   /** Todas las empresas (solo superadministrador, ADR 034). */
   empresasGior(): Promise<EmpresaGior[]>;
   /** Crea la empresa y, si se indica, invita a su primer administrador. */

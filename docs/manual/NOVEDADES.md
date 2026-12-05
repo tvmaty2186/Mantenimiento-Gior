@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-05 | gestion/solicitudes.md, gestion/mis-avisos.md | Nueva: Solicitudes (pedir, aprobar, compras, preparar entrega). Mis avisos suma el grupo Solicitudes (ADR 035). |
 | 2026-12-05 | gestion/empresas.md | Nueva: Empresas, alta con su primer administrador, editar, desactivar y trabajar en ella (ADR 034). |
 | 2026-12-05 | gestion/usuarios.md, gestion/bienvenida.md | Nuevas: Usuarios (invitar, editar, reenviar mail) y elegir contraseña (ADR 032). |
 | 2026-12-05 | gestion/mis-avisos.md | Nueva: Mis avisos (ADR 030). |

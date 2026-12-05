@@ -23,6 +23,7 @@ import {
   type ConfigSeguimiento,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
+import { resumenItems as resumenItemsSolicitud } from './solicitudes';
 import type {
   Area,
   DatosEquipo,
@@ -69,6 +70,10 @@ import type {
   Resultado,
   RolConPermisos,
   Sesion,
+  SolicitudResumen,
+  CategoriaSolicitud,
+  EstadoSolicitud,
+  ItemSolicitud,
   Traslado,
   VersionFormulario,
 } from './tipos';
@@ -143,7 +148,26 @@ interface EstadoDemo {
   avisos: Map<string, boolean>;
   posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
   entregas: Map<string, EntregaDemo>;
+  solicitudes: Map<string, SolicitudDemo>;
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
+}
+
+interface SolicitudDemo {
+  id: string;
+  empresaId: string;
+  numero: number;
+  categoria: CategoriaSolicitud;
+  solicitanteId: string;
+  paraId: string;
+  localId: string | null;
+  urgente: boolean;
+  motivo: string | null;
+  estado: EstadoSolicitud;
+  entregaId: string | null;
+  items: ItemSolicitud[];
+  historial: Array<{ estado: EstadoSolicitud; comentario: string | null; usuarioId: string | null; creadoEn: string }>;
+  creadoEn: string;
+  version: number;
 }
 
 interface EntregaDemo {
@@ -1039,6 +1063,7 @@ function crearSeguimiento() {
   });
   return {
     sitios,
+    solicitudes: crearSolicitudes(ahora),
     seguimiento: new Map([['emp-demo-1', { ...CONFIG_SEGUIMIENTO_INICIAL, activo: true, version: 1 }]]),
     despacho: new Map(),
     avisos: new Map(),
@@ -1052,6 +1077,42 @@ function crearSeguimiento() {
       },
     ] as EstadoDemo['notificaciones'],
   };
+}
+
+/** Solicitudes de ejemplo en todos los estados (ADR 035). */
+function crearSolicitudes(ahora: number) {
+  const m = new Map<string, SolicitudDemo>();
+  const hace = (h: number) => new Date(ahora - h * 3600_000).toISOString();
+  const sol = (
+    numero: number, datos: Pick<SolicitudDemo, 'categoria' | 'solicitanteId' | 'items'> & Partial<SolicitudDemo>,
+    pasos: Array<[EstadoSolicitud, string | null, string | null]>,
+  ) => {
+    const id = `sol-${numero}`;
+    const creadoEn = hace(48 - numero * 4);
+    m.set(id, {
+      id, empresaId: 'emp-demo-1', numero, paraId: datos.solicitanteId, localId: null, urgente: false, motivo: null, entregaId: null,
+      creadoEn, version: pasos.length, ...datos,
+      estado: pasos[pasos.length - 1]![0],
+      historial: pasos.map(([estado, comentario, usuarioId], i) => ({ estado, comentario, usuarioId, creadoEn: hace(48 - numero * 4 - i) })),
+    });
+  };
+  const it = (descripcion: string, cantidad: number, unidad = 'u', articuloId: string | null = null, talle: string | null = null) =>
+    ({ articuloId, descripcion, unidad, cantidad, talle });
+  sol(1, { categoria: 'ropa', solicitanteId: 'usr-tec', motivo: 'La camisa se rompió en una guardia', items: [it('Camisa de trabajo', 2, 'u', null, 'L')] },
+    [['nueva', null, 'usr-tec']]);
+  sol(2, { categoria: 'insumo', solicitanteId: 'usr-tec2', localId: 'loc-belgrano', items: [it('Desengrasante 5 L', 2, 'u', 'art-desengrasante')] },
+    [['nueva', null, 'usr-tec2'], ['en_panol', null, 'usr-coord']]);
+  sol(3, { categoria: 'herramienta', solicitanteId: 'usr-tec2', urgente: true, motivo: 'Para medir consumo de las cámaras', items: [it('Pinza amperométrica', 1)] },
+    [['nueva', null, 'usr-tec2'], ['en_compras', null, 'usr-coord'], ['en_compras', 'Pedida al proveedor, llega el jueves', 'usr-admin']]);
+  sol(4, { categoria: 'epp', solicitanteId: 'usr-tec', entregaId: 'ent-1', items: [it('Guantes de nitrilo', 2, 'caja', 'art-guantes'), it('Pinza amperométrica', 1)] },
+    [['nueva', null, 'usr-tec'], ['en_panol', null, 'usr-coord'], ['para_retirar', null, 'usr-admin']]);
+  sol(5, { categoria: 'ropa', solicitanteId: 'usr-tec2', entregaId: 'ent-2', items: [it('Ropa de trabajo talle M', 2)] },
+    [['nueva', null, 'usr-tec2'], ['en_panol', null, 'usr-coord'], ['para_retirar', null, 'usr-admin'], ['entregada', null, 'usr-admin']]);
+  sol(6, { categoria: 'compra', solicitanteId: 'usr-tec', localId: 'loc-palermo', items: [it('Escalera de 7 escalones', 1)] },
+    [['nueva', null, 'usr-tec'], ['rechazada', 'Ya hay una en el local', 'usr-coord']]);
+  sol(7, { categoria: 'repuesto', solicitanteId: 'usr-tec', items: [it('Filtro de campana', 1, 'u', 'art-filtro')] },
+    [['nueva', null, 'usr-tec'], ['cancelada', null, 'usr-tec']]);
+  return m;
 }
 
 const nombreDe = (usuarioId: string) => estado().usuarios.find((u) => u.usuarioId === usuarioId)?.nombre ?? '';
@@ -1254,6 +1315,65 @@ function ticketAlDespachoDemo(t: TicketDemo) {
   mensajeSistema(t, `Se creó la ${codigoOt(numero)} automáticamente`, null);
   avisosOtCreadaDemo(e.ordenes.get(id)!, t.creadoPor);
   despacharDemo(e.ordenes.get(id)!);
+}
+
+// ---- Solicitudes (ADR 035): como las funciones de la base.
+const codigoSolicitud = (n: number) => `SOL-${String(n).padStart(6, '0')}`;
+
+/** Stock en pañol y depósitos (sin las cajas de los técnicos). */
+const disponibleDemo = (articuloId: string) =>
+  [...estado().depositos.values()].filter((d) => d.activo && d.tipo !== 'movil_tecnico').reduce((t, d) => t + saldoDemo(articuloId, d.id), 0);
+
+/** Como privado.tiene_permiso() con propietario. */
+async function tienePermisoDemo(empresaId: string, permiso: CodigoPermiso, localId: string | null, propietario: string) {
+  const u = await usuarioActual();
+  const a = (await permisosDe(empresaId))[permiso];
+  if (a === 'empresa') return true;
+  if (a === 'locales_asignados') return (!!localId && !!u?.locales?.[empresaId]?.includes(localId)) || propietario === u?.usuarioId;
+  return a === 'propio' && propietario === u?.usuarioId;
+}
+
+async function puedeVerSolicitudDemo(x: SolicitudDemo, usuarioId: string) {
+  return x.solicitanteId === usuarioId || x.paraId === usuarioId || tienePermisoDemo(x.empresaId, 'solicitudes.ver', x.localId, x.paraId);
+}
+
+function aSolicitudResumenDemo(x: SolicitudDemo): SolicitudResumen {
+  return {
+    id: x.id, numero: x.numero, categoria: x.categoria, solicitanteId: x.solicitanteId, solicitanteNombre: nombreDe(x.solicitanteId),
+    paraId: x.paraId, paraNombre: nombreDe(x.paraId), localId: x.localId,
+    localNombre: x.localId ? estado().locales.get(x.localId)?.nombre ?? null : null,
+    urgente: x.urgente, estado: x.estado, resumen: resumenItemsSolicitud(x.items), creadoEn: x.creadoEn,
+  };
+}
+
+function avisosSolicitudDemo(x: SolicitudDemo, comentario: string | null, actor: string | null) {
+  const cod = codigoSolicitud(x.numero);
+  const enlace = `/admin/solicitudes/${x.id}`;
+  const titulo = {
+    nueva: `Nueva solicitud ${cod}`, en_panol: `Solicitud ${cod} en el pañol`, en_compras: `Solicitud ${cod} en compras`,
+    para_retirar: `Solicitud ${cod}: lista para retirar`, entregada: `Solicitud ${cod} entregada`,
+    rechazada: `Rechazaron la solicitud ${cod}`, cancelada: `Se canceló la solicitud ${cod}`,
+  }[x.estado];
+  if (x.estado === 'nueva') {
+    avisarConPermisoDemo('solicitudes.aprobar', x.empresaId, x.localId, { tipo: 'solicitud.nueva', titulo, cuerpo: x.motivo ?? 'Hay que aprobarla.', enlace }, actor);
+    return;
+  }
+  if (x.estado === 'en_panol') avisarConPermisoDemo('entregas.registrar', x.empresaId, null, { tipo: 'solicitud.panol', titulo, cuerpo: comentario ?? 'Hay que prepararla.', enlace }, actor);
+  if (x.estado === 'en_compras') avisarConPermisoDemo('solicitudes.gestionar_area', x.empresaId, null, { tipo: 'solicitud.compras', titulo, cuerpo: comentario ?? 'Falta stock: hay que conseguirlo.', enlace }, actor);
+  for (const u of new Set([x.solicitanteId, x.paraId])) {
+    if (u !== actor) notificarDemo(x.empresaId, u, 'solicitud.estado', titulo, comentario ?? 'Mirá el detalle en la solicitud.', enlace);
+  }
+}
+
+/** Como privado.solicitud_sigue_entrega(): firmada → entregada; cancelada → vuelve al pañol. */
+function solicitudSigueEntregaDemo(e: EntregaDemo, actor: string | null) {
+  for (const x of estado().solicitudes.values()) {
+    if (x.entregaId !== e.id || x.estado !== 'para_retirar') continue;
+    const entregada = e.estado === 'entregada';
+    Object.assign(x, { estado: entregada ? 'entregada' : 'en_panol', entregaId: entregada ? x.entregaId : null });
+    x.historial.push({ estado: x.estado, comentario: entregada ? null : `Entrega cancelada: ${e.motivoCancelacion}`, usuarioId: actor, creadoEn: new Date().toISOString() });
+    avisosSolicitudDemo(x, null, actor);
+  }
 }
 
 export const repositorioDemo: Repositorio = {
@@ -2261,6 +2381,7 @@ export const repositorioDemo: Repositorio = {
     const hash = createHash('sha256').update(JSON.stringify([id, x.tecnicoId, d.nombre, d.firma, d.firmaEscrita, x.items])).digest('hex');
     x.recepcion = { nombreRecibe: d.nombre.trim(), firma: d.firmaEscrita ? null : d.firma, firmaEscrita: d.firmaEscrita, horaServidor: ahora, entregadoPor: u?.usuarioId ?? '', hash };
     Object.assign(x, { estado: 'entregada', entregadaEn: ahora, version: x.version + 1 });
+    solicitudSigueEntregaDemo(x, u?.usuarioId ?? null);
     if (x.creadoPor !== u?.usuarioId) {
       notificarDemo(empresaId, x.creadoPor, 'entrega.recibida', `${nombreDe(x.tecnicoId) || 'El técnico'} recibió la entrega ${x.numero}`, '', `/admin/entregas/${x.id}`);
     }
@@ -2275,6 +2396,7 @@ export const repositorioDemo: Repositorio = {
     if (!motivo.trim()) return { ok: false, codigo: 'validacion', mensaje: 'Contá el motivo.' };
     if (x.version !== version) return CONFLICTO;
     Object.assign(x, { estado: 'cancelada', motivoCancelacion: motivo.trim().slice(0, 300), version: x.version + 1 });
+    solicitudSigueEntregaDemo(x, (await usuarioActual())?.usuarioId ?? null);
     notificarDemo(empresaId, x.tecnicoId, 'entrega.cancelada', 'Se canceló una entrega', `Entrega ${x.numero}: ${motivo.trim().slice(0, 200)}`, `/admin/entregas/${x.id}`);
     return { ok: true, datos: undefined };
   },
@@ -2294,6 +2416,125 @@ export const repositorioDemo: Repositorio = {
     for (const n of estado().notificaciones) {
       if (n.empresaId === empresaId && n.usuarioId === u?.usuarioId && (!ids || ids.includes(n.id))) n.leida = true;
     }
+  },
+
+  async solicitudes(empresaId) {
+    const u = await usuarioActual();
+    if (!u) return [];
+    const visibles: SolicitudDemo[] = [];
+    for (const x of estado().solicitudes.values()) {
+      if (x.empresaId === empresaId && (await puedeVerSolicitudDemo(x, u.usuarioId))) visibles.push(x);
+    }
+    return visibles.sort((a, b) => b.numero - a.numero).map(aSolicitudResumenDemo);
+  },
+
+  async solicitud(empresaId, id) {
+    const u = await usuarioActual();
+    const x = estado().solicitudes.get(id);
+    if (!u || !x || x.empresaId !== empresaId || !(await puedeVerSolicitudDemo(x, u.usuarioId))) return null;
+    return {
+      ...aSolicitudResumenDemo(x), motivo: x.motivo, otId: null, entregaId: x.entregaId, items: x.items.map((i) => ({ ...i })),
+      historial: x.historial.map((h) => ({ estado: h.estado, comentario: h.comentario, usuarioNombre: h.usuarioId ? nombreDe(h.usuarioId) : '', creadoEn: h.creadoEn })),
+      version: x.version,
+    };
+  },
+
+  async catalogoSolicitudes(empresaId) {
+    const p = await permisosDe(empresaId);
+    if (!p['solicitudes.crear'] && !p['solicitudes.ver']) return [];
+    return [...estado().articulos.values()]
+      .filter((a) => a.empresaId === empresaId && a.activo)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+      .map((a) => ({ id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad }));
+  },
+
+  async crearSolicitud(empresaId, d) {
+    // Como public.crear_solicitud().
+    const u = await usuarioActual();
+    if (!u) return SIN_PERMISO;
+    const para = d.paraId ?? u.usuarioId;
+    if (!(await tienePermisoDemo(empresaId, 'solicitudes.crear', d.localId, para))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para pedir esto.' };
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    const e = estado();
+    if (!e.usuarios.some((x) => x.usuarioId === para && x.membresias[empresaId] && !x.inactivo?.[empresaId])) return error('Elegí una persona de la empresa.');
+    if (d.localId && e.locales.get(d.localId)?.empresaId !== empresaId) return error('El local no es de la empresa.');
+    if (d.items.length < 1 || d.items.length > 30) return error('Cargá entre 1 y 30 renglones.');
+    const items: ItemSolicitud[] = [];
+    for (const i of d.items) {
+      const a = i.articuloId ? e.articulos.get(i.articuloId) : undefined;
+      if (i.articuloId && (!a || a.empresaId !== empresaId || !a.activo)) return error('Elegí artículos activos de la empresa.');
+      if (!a && !i.descripcion?.trim()) return error('Cada renglón lleva un artículo o una descripción.');
+      if (!(i.cantidad > 0)) return error('La cantidad tiene que ser mayor que cero.');
+      items.push({ articuloId: a?.id ?? null, descripcion: a?.nombre ?? i.descripcion!.trim().slice(0, 120), unidad: a?.unidad ?? 'u',
+        cantidad: Math.round(i.cantidad * 100) / 100, talle: i.talle?.trim().slice(0, 10) || null });
+    }
+    const numero = Math.max(0, ...[...e.solicitudes.values()].filter((x) => x.empresaId === empresaId).map((x) => x.numero)) + 1;
+    const id = `sol-${crypto.randomUUID()}`;
+    const ahora = new Date().toISOString();
+    const x: SolicitudDemo = {
+      id, empresaId, numero, categoria: d.categoria, solicitanteId: u.usuarioId, paraId: para, localId: d.localId, urgente: d.urgente,
+      motivo: d.motivo?.trim().slice(0, 500) || null, estado: 'nueva', entregaId: null, items,
+      historial: [{ estado: 'nueva', comentario: null, usuarioId: u.usuarioId, creadoEn: ahora }], creadoEn: ahora, version: 1,
+    };
+    e.solicitudes.set(id, x);
+    avisosSolicitudDemo(x, null, u.usuarioId);
+    return { ok: true, datos: { id } };
+  },
+
+  async cambiarEstadoSolicitud(empresaId, id, accion, comentario, version) {
+    // Como public.cambiar_estado_solicitud().
+    const u = await usuarioActual();
+    const x = estado().solicitudes.get(id);
+    if (!u || !x || x.empresaId !== empresaId || !(await puedeVerSolicitudDemo(x, u.usuarioId))) return { ok: false, codigo: 'sin_permiso', mensaje: 'La solicitud no existe.' };
+    if (x.version !== version) return CONFLICTO;
+    const aprueba = await puedeEn(empresaId, 'solicitudes.aprobar', x.localId);
+    const compras = await puedeEn(empresaId, 'solicitudes.gestionar_area');
+    const panol = await puedeEn(empresaId, 'entregas.registrar');
+    const propia = [x.solicitanteId, x.paraId].includes(u.usuarioId);
+    const abierta = !['entregada', 'rechazada', 'cancelada'].includes(x.estado);
+    const ok = {
+      aprobar: x.estado === 'nueva' && aprueba,
+      rechazar: (x.estado === 'nueva' && aprueba) || (x.estado === 'en_compras' && compras) || (x.estado === 'en_panol' && panol),
+      cancelar: ['nueva', 'en_compras', 'en_panol'].includes(x.estado) && propia,
+      a_compras: x.estado === 'en_panol' && panol,
+      a_panol: x.estado === 'en_compras' && compras,
+      comentar: abierta && (propia || aprueba || compras || panol),
+    }[accion];
+    if (!ok) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés hacer esto con la solicitud en este momento.' };
+    const c = comentario?.trim().slice(0, 500) || null;
+    if (['rechazar', 'a_compras', 'comentar'].includes(accion) && !c) return { ok: false, codigo: 'validacion', mensaje: 'Escribí un comentario.' };
+    const nuevo: EstadoSolicitud =
+      accion === 'aprobar' ? (x.items.every((i) => i.articuloId && disponibleDemo(i.articuloId) >= i.cantidad) ? 'en_panol' : 'en_compras')
+      : accion === 'rechazar' ? 'rechazada' : accion === 'cancelar' ? 'cancelada' : accion === 'a_compras' ? 'en_compras'
+      : accion === 'a_panol' ? 'en_panol' : x.estado;
+    x.historial.push({ estado: nuevo, comentario: c, usuarioId: u.usuarioId, creadoEn: new Date().toISOString() });
+    if (accion !== 'comentar') {
+      Object.assign(x, { estado: nuevo, version: x.version + 1 });
+      avisosSolicitudDemo(x, c, u.usuarioId);
+    }
+    return { ok: true, datos: { estado: nuevo } };
+  },
+
+  async prepararEntregaSolicitud(empresaId, id, sitioId, nota, version) {
+    const x = estado().solicitudes.get(id);
+    if (!(await puedeEn(empresaId, 'entregas.registrar')) || !x || x.empresaId !== empresaId) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
+    }
+    if (x.version !== version) return CONFLICTO;
+    if (x.estado !== 'en_panol') return { ok: false, codigo: 'validacion', mensaje: 'La solicitud no está en el pañol.' };
+    const r = await repositorioDemo.guardarEntrega(empresaId, null, {
+      tecnicoId: x.paraId, sitioId, nota: nota?.trim() || codigoSolicitud(x.numero),
+      items: x.items.map((i) => ({
+        articuloId: i.articuloId, descripcion: i.articuloId ? null : `${i.descripcion}${i.talle ? ` (talle ${i.talle})` : ''}`,
+        categoria: x.categoria === 'compra' ? 'otro' : x.categoria, cantidad: i.cantidad,
+      })),
+    }, null);
+    if (!r.ok) return r;
+    const u = await usuarioActual();
+    Object.assign(x, { estado: 'para_retirar', entregaId: r.datos.id, version: x.version + 1 });
+    x.historial.push({ estado: 'para_retirar', comentario: nota?.trim() || null, usuarioId: u?.usuarioId ?? null, creadoEn: new Date().toISOString() });
+    avisosSolicitudDemo(x, null, u?.usuarioId ?? null);
+    return { ok: true, datos: { entregaId: r.datos.id } };
   },
 
   async empresasGior() {

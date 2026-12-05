@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
 import type { Atencion, CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { CategoriaArticulo, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -141,3 +141,25 @@ export const ESTADO_ENTREGA: Record<EstadoEntrega, { tono: TonoEstado; texto: st
 };
 
 export const codigoEntrega = (numero: number) => `ENT-${String(numero).padStart(6, '0')}`;
+
+/** Solicitudes (ADR 035). */
+export const CATEGORIA_SOLICITUD: Record<CategoriaSolicitud, string> = {
+  ropa: 'Ropa de trabajo',
+  epp: 'EPP',
+  herramienta: 'Herramienta',
+  repuesto: 'Repuesto',
+  insumo: 'Insumo',
+  compra: 'Compra',
+};
+
+export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { tono: TonoEstado; texto: string }> = {
+  nueva: { tono: 'info', texto: textos.estados.nueva },
+  en_panol: { tono: 'alerta', texto: textos.estados.enPanol },
+  en_compras: { tono: 'alerta', texto: textos.estados.enCompras },
+  para_retirar: { tono: 'info', texto: textos.estados.paraRetirar },
+  entregada: { tono: 'exito', texto: textos.estados.entregada },
+  rechazada: { tono: 'peligro', texto: textos.estados.solRechazada },
+  cancelada: { tono: 'neutro', texto: textos.estados.cancelada },
+};
+
+export const codigoSolicitud = (numero: number) => `SOL-${String(numero).padStart(6, '0')}`;

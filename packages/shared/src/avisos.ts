@@ -10,7 +10,7 @@
  */
 import type { Alcance, CodigoPermiso, PermisosEfectivos } from './permisos';
 
-export const GRUPOS_AVISO = ['mis_tareas', 'entregas', 'mis_tickets', 'mi_local', 'gestion', 'panol', 'documentos'] as const;
+export const GRUPOS_AVISO = ['mis_tareas', 'entregas', 'mis_tickets', 'mi_local', 'gestion', 'solicitudes', 'panol', 'documentos'] as const;
 export type GrupoAviso = (typeof GRUPOS_AVISO)[number];
 
 export type DestinoAviso = 'propio' | 'gestion' | 'local';
@@ -46,6 +46,11 @@ export const TIPOS_AVISO = {
   'ot.sin_tecnico': { grupo: 'gestion', etiqueta: 'El sistema no encontró técnico', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.sin_atender': { grupo: 'gestion', etiqueta: 'Una urgencia no empezó a tiempo', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
+  // Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035).
+  'solicitud.estado': { grupo: 'solicitudes', etiqueta: 'Cambia el estado de mi solicitud', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
+  'solicitud.nueva': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para aprobar', permisos: ['solicitudes.aprobar'], destino: 'gestion' },
+  'solicitud.panol': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para preparar', permisos: ['entregas.registrar'], destino: 'gestion' },
+  'solicitud.compras': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para comprar', permisos: ['solicitudes.gestionar_area'], destino: 'gestion' },
   // Pañol, administración y compras.
   'entrega.recibida': { grupo: 'panol', etiqueta: 'El técnico recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
   'stock.bajo_minimo': { grupo: 'panol', etiqueta: 'Un artículo quedó bajo el mínimo', permisos: ['stock.mover', 'stock.ajustar'], destino: 'gestion' },

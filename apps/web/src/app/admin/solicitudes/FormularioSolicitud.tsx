@@ -1,0 +1,152 @@
+'use client';
+
+import { useState } from 'react';
+import { Plus, Send, Trash2 } from 'lucide-react';
+import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
+import { CATEGORIAS_SOLICITUD, type ArticuloCatalogo } from '@/lib/datos/tipos';
+import { CATEGORIA_SOLICITUD } from '@/componentes/estados';
+import { BotonIcono } from '@/componentes/BotonIcono';
+import { useEnvio } from '@/componentes/useEnvio';
+import { crearSolicitud, type EstadoSolicitudForm } from './acciones';
+
+interface Renglon {
+  clave: number;
+  articuloId: string;
+  descripcion: string;
+  cantidad: string;
+  talle: string;
+}
+
+/** Pedido de ropa, EPP, herramientas, repuestos, insumos o compras (ADR 035). */
+export function FormularioSolicitud({
+  articulos,
+  personas,
+  locales,
+  yo,
+}: {
+  articulos: ArticuloCatalogo[];
+  /** Vacío: solo puede pedir para sí. */
+  personas: Array<{ id: string; nombre: string }>;
+  locales: Array<{ id: string; nombre: string }>;
+  yo: string;
+}) {
+  const { estado, enviar, enviando } = useEnvio<EstadoSolicitudForm>(crearSolicitud, {});
+  const e = estado.errores ?? {};
+  const vacio = (clave: number): Renglon => ({ clave, articuloId: '', descripcion: '', cantidad: '1', talle: '' });
+  const [renglones, setRenglones] = useState<Renglon[]>([vacio(0)]);
+  const [siguiente, setSiguiente] = useState(1);
+  const cambiar = (clave: number, cambios: Partial<Renglon>) =>
+    setRenglones((rs) => rs.map((r) => (r.clave === clave ? { ...r, ...cambios } : r)));
+
+  return (
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
+      {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
+      <div className="grid gap-5 md:grid-cols-3">
+        <Campo etiqueta={textos.etiquetas.tipoSolicitud} error={e.categoria}>
+          <Selector name="categoria" defaultValue="">
+            <option value="">—</option>
+            {CATEGORIAS_SOLICITUD.map((c) => (
+              <option key={c} value={c}>
+                {CATEGORIA_SOLICITUD[c]}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+        {personas.length > 0 ? (
+          <Campo etiqueta={textos.etiquetas.paraQuien} error={e.paraId}>
+            <Selector name="paraId" defaultValue={yo}>
+              {personas.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nombre}
+                </option>
+              ))}
+            </Selector>
+          </Campo>
+        ) : null}
+        <Campo etiqueta={textos.etiquetas.local} opcional error={e.localId}>
+          <Selector name="localId" defaultValue="">
+            <option value="">—</option>
+            {locales.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nombre}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+      </div>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1.5 text-xl font-semibold">{textos.etiquetas.queSePide}</legend>
+        <p className="text-texto-2">{textos.ayudas.renglonSolicitud}</p>
+        <ol className="flex flex-col gap-4">
+          {renglones.map((r, n) => (
+            <li
+              key={r.clave}
+              className="grid items-end gap-3 rounded border border-borde p-3 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+            >
+              <input type="hidden" name="renglon" value={r.clave} />
+              <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={e[`articuloId-${r.clave}`]}>
+                <Selector name={`articuloId-${r.clave}`} value={r.articuloId} onChange={(ev) => cambiar(r.clave, { articuloId: ev.target.value })}>
+                  <option value="">—</option>
+                  {articulos.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.codigo} · {a.nombre}
+                    </option>
+                  ))}
+                </Selector>
+              </Campo>
+              <Campo etiqueta={textos.etiquetas.descripcion} opcional={!!r.articuloId} error={e[`descripcion-${r.clave}`]}>
+                <Entrada
+                  name={`descripcion-${r.clave}`}
+                  maxLength={120}
+                  disabled={!!r.articuloId}
+                  value={r.articuloId ? '' : r.descripcion}
+                  onChange={(ev) => cambiar(r.clave, { descripcion: ev.target.value })}
+                />
+              </Campo>
+              <Campo etiqueta={textos.etiquetas.cantidad} error={e[`cantidad-${r.clave}`]}>
+                <Entrada name={`cantidad-${r.clave}`} inputMode="decimal" value={r.cantidad} onChange={(ev) => cambiar(r.clave, { cantidad: ev.target.value })} />
+              </Campo>
+              <Campo etiqueta={textos.etiquetas.talle} opcional error={e[`talle-${r.clave}`]}>
+                <Entrada name={`talle-${r.clave}`} maxLength={10} value={r.talle} onChange={(ev) => cambiar(r.clave, { talle: ev.target.value })} />
+              </Campo>
+              <div className="flex md:pb-0.5">
+                <BotonIcono
+                  etiqueta={`${textos.botones.quitar} ${n + 1}`}
+                  icono={<Trash2 className="size-5" />}
+                  peligro
+                  disabled={renglones.length === 1}
+                  onClick={() => setRenglones((rs) => rs.filter((x) => x.clave !== r.clave))}
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div>
+          <Boton
+            type="button"
+            variante="secundario"
+            icono={<Plus className="size-5" />}
+            disabled={renglones.length >= 30}
+            onClick={() => {
+              setRenglones((rs) => [...rs, vacio(siguiente)]);
+              setSiguiente((x) => x + 1);
+            }}
+          >
+            {textos.botones.agregarRenglon}
+          </Boton>
+        </div>
+      </fieldset>
+
+      <Campo etiqueta={textos.etiquetas.motivo} opcional error={e.motivo}>
+        <AreaTexto name="motivo" maxLength={500} />
+      </Campo>
+      <Casilla name="urgente" value="si" etiqueta={textos.etiquetas.esUrgente} />
+      <div>
+        <Boton type="submit" icono={<Send className="size-5" />} cargando={enviando}>
+          {textos.botones.enviarSolicitud}
+        </Boton>
+      </div>
+    </form>
+  );
+}

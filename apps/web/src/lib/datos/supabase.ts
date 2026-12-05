@@ -12,8 +12,10 @@ import {
   type Valores,
 } from '@gior/shared';
 import { clienteServidor } from '../supabase/servidor';
+import { resumenItems } from './solicitudes';
 import type {
   DatosSitio,
+  EstadoSolicitud,
   Entrega,
   EntregaResumen,
   Sitio,
@@ -242,6 +244,26 @@ const filaSitio = (d: DatosSitio) => ({
   radio_m: d.radioM,
   activo: d.activo,
 });
+
+const COLUMNAS_SOLICITUD =
+  'id, numero, categoria, solicitante_id, para_usuario_id, local_id, urgente, estado, creado_en, locales (nombre), ' +
+  'solicitud_items (orden, articulo_id, descripcion, unidad, cantidad, talle)';
+
+function itemsSolicitud(f: any) {
+  return [...(f.solicitud_items ?? [])]
+    .sort((a: any, b: any) => a.orden - b.orden)
+    .map((i: any) => ({ articuloId: i.articulo_id, descripcion: i.descripcion, unidad: i.unidad, cantidad: Number(i.cantidad), talle: i.talle }));
+}
+
+function aSolicitudResumen(f: any, n: Map<string, string>) {
+  return {
+    id: f.id, numero: Number(f.numero), categoria: f.categoria,
+    solicitanteId: f.solicitante_id, solicitanteNombre: n.get(f.solicitante_id) ?? '',
+    paraId: f.para_usuario_id, paraNombre: n.get(f.para_usuario_id) ?? '',
+    localId: f.local_id, localNombre: f.locales?.nombre ?? null,
+    urgente: f.urgente, estado: f.estado, resumen: resumenItems(itemsSolicitud(f)), creadoEn: f.creado_en,
+  };
+}
 
 const COLUMNAS_ENTREGA =
   'id, numero, tecnico_id, sitio_id, nota, estado, avisado_cerca_en, entregada_en, motivo_cancelacion, creado_en, creado_por, version, ' +
@@ -1370,6 +1392,71 @@ export const repositorioSupabase: Repositorio = {
     if (ids) q = q.in('id', ids);
     const { error } = await q;
     if (error) throw error;
+  },
+
+  async solicitudes(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('solicitudes').select(COLUMNAS_SOLICITUD).eq('empresa_id', empresaId).order('numero', { ascending: false }).limit(500);
+    if (error) throw error;
+    const filas = (data ?? []) as any[];
+    const n = await nombres(empresaId, filas.flatMap((f) => [f.solicitante_id, f.para_usuario_id]));
+    return filas.map((f) => aSolicitudResumen(f, n));
+  },
+
+  async solicitud(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('solicitudes')
+      .select(`${COLUMNAS_SOLICITUD}, motivo, ot_id, entrega_id, version, solicitud_historial (estado, comentario, usuario_id, creado_en)`)
+      .eq('empresa_id', empresaId)
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const f = data as any;
+    const hist = [...(f.solicitud_historial ?? [])].sort((a: any, b: any) => a.creado_en.localeCompare(b.creado_en));
+    const n = await nombres(empresaId, [f.solicitante_id, f.para_usuario_id, ...hist.map((h: any) => h.usuario_id)]);
+    return {
+      ...aSolicitudResumen(f, n),
+      motivo: f.motivo,
+      otId: f.ot_id,
+      entregaId: f.entrega_id,
+      items: itemsSolicitud(f),
+      historial: hist.map((h: any) => ({ estado: h.estado, comentario: h.comentario, usuarioNombre: n.get(h.usuario_id) ?? '', creadoEn: h.creado_en })),
+      version: f.version,
+    };
+  },
+
+  async catalogoSolicitudes(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('catalogo_solicitudes', { p_empresa: empresaId });
+    if (error) throw error;
+    return ((data ?? []) as any[]).map((a) => ({ id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad }));
+  },
+
+  async crearSolicitud(empresaId, d) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('crear_solicitud', {
+      p_empresa: empresaId, p_categoria: d.categoria, p_para: d.paraId, p_local: d.localId, p_ot: null,
+      p_urgente: d.urgente, p_motivo: d.motivo,
+      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, cantidad: i.cantidad, talle: i.talle })),
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data as string } };
+  },
+
+  async cambiarEstadoSolicitud(_empresaId, id, accion, comentario, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('cambiar_estado_solicitud', { p_solicitud: id, p_accion: accion, p_comentario: comentario, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: { estado: data as EstadoSolicitud } };
+  },
+
+  async prepararEntregaSolicitud(_empresaId, id, sitioId, nota, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('preparar_entrega_solicitud', { p_solicitud: id, p_sitio: sitioId, p_nota: nota, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: { entregaId: data as string } };
   },
 
   async empresasGior() {

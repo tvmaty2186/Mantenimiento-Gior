@@ -16,6 +16,14 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    nuevaSolicitud: 'Nueva solicitud',
+    enviarSolicitud: 'Enviar solicitud',
+    aprobar: 'Aprobar',
+    pasarACompras: 'Pasar a compras',
+    llegoAlPanol: 'Llegó: al pañol',
+    prepararEntrega: 'Preparar entrega',
+    cancelarSolicitud: 'Cancelar solicitud',
+    verEntrega: 'Ver entrega',
     nuevaEmpresa: 'Nueva empresa',
     crearEmpresa: 'Crear empresa',
     trabajarAca: 'Trabajar en esta',
@@ -160,6 +168,13 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    talle: 'Talle',
+    paraQuien: 'Para quién',
+    pedidoPor: 'Pedido por',
+    queSePide: 'Qué se pide',
+    tipoSolicitud: 'Qué tipo de pedido',
+    enPanolStock: 'En pañol',
+    esUrgente: 'Es urgente',
     cuit: 'Cuit',
     nombreEmpresa: 'Nombre de la empresa',
     administracion: 'Quién la administra',
@@ -379,6 +394,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    solicitudes: 'Solicitudes',
     empresas: 'Empresas',
     usuarios: 'Usuarios',
     despacho: 'Despacho',
@@ -407,6 +423,10 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    enPanol: 'En el pañol',
+    enCompras: 'En compras',
+    paraRetirar: 'Para retirar',
+    solRechazada: 'Rechazada',
     activa: 'Activa',
     inactiva: 'Inactiva',
     sinAdministrador: 'Sin responsable',
@@ -488,6 +508,8 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    solicitudes: 'Solicitudes',
+    nuevaSolicitud: 'Nueva solicitud',
     empresas: 'Empresas',
     nuevaEmpresa: 'Nueva empresa',
     primerAdministrador: 'Primer administrador',
@@ -502,6 +524,7 @@ export const textos = {
     avisoMisTickets: 'Mis tickets',
     avisoMiLocal: 'Mi local y sus técnicos',
     avisoGestion: 'Gestión de tareas',
+    avisoSolicitudes: 'Solicitudes',
     avisoPanol: 'Pañol y stock',
     avisoDocumentos: 'Documentos',
     despacho: 'Despacho de tareas',
@@ -593,6 +616,11 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    solicitudCreada: 'Listo. Enviamos la solicitud.',
+    solicitudActualizada: 'Listo. Se actualizó la solicitud.',
+    entregaPreparada: 'Listo. Armamos la entrega y le avisamos para que la retire.',
+    sinSolicitudes: 'Todavía no hay solicitudes.',
+    faltaStock: 'No alcanza el stock de algún renglón: al aprobarla va a compras.',
     empresaCreada: 'Listo. Creamos la empresa.',
     empresaCreadaInvitado: 'Listo. Creamos la empresa y le mandamos el mail al administrador.',
     empresaCreadaAgregado: 'Listo. Creamos la empresa; el administrador ya tenía cuenta.',
@@ -748,6 +776,9 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    solicitudes: 'Pedí ropa, EPP, herramientas, repuestos o insumos. Si hay stock lo prepara el pañol; si no, compras.',
+    renglonSolicitud: 'Elegí un artículo del catálogo o escribí qué necesitás.',
+    accionesSolicitud: 'Para rechazar o pasar a compras, escribí un comentario. Queda en el historial.',
     empresas: 'Cada empresa es un cliente con sus locales, equipos y personas. Solo vos (superadministrador) las creás.',
     primerAdministrador: 'Le llega un mail para elegir su contraseña. Si lo dejás vacío, lo invitás después.',
     cuit: 'Opcional. 11 números, con o sin guiones.',
