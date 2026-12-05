@@ -36,7 +36,14 @@ Antes el plan (doc 07, ADR de geolocalización) solo tomaba la ubicación en acc
 7. **Mapa**: Leaflet con mapas de OpenStreetMap (gratis). La dirección de los mapas se cambia con `NEXT_PUBLIC_MAPA_TESELAS`
    (para usar un proveedor pago si crece el uso). Controles propios de 44 px y atribución como texto; todo lo del mapa
    también está en una lista o tabla.
-8. En el modo demo hay un botón **Simular llegada** para probar los avisos sin celular.
+8. **Puntos de interés en el mapa**: locales, oficinas, talleres, depósitos, pañoles y otros sitios, cada tipo con
+   color **y letra** (L, O, T, D, P, S); un sitio con varios tipos muestra todas sus letras (ej. "TP"). Debajo del mapa,
+   la leyenda "Mostrar en el mapa" prende y apaga cada tipo y los nombres; al cambiarla se conserva la vista.
+9. **Buscar técnico cerca**: al asignar una OT (y al gestionar un ticket abierto) el botón muestra la lista de técnicos
+   ordenada por: 1) especialidad que coincide con el área de la tarea, 2) distancia al local según su última posición
+   de las últimas 12 horas, 3) si ya trabaja en ese local, 4) nombre. Sin ubicación del local o sin permiso
+   `tecnicos.consultar_ubicacion` se ordena solo por especialidad y se avisa. Desde la lista se elige al técnico.
+10. En el modo demo hay un botón **Simular llegada** para probar los avisos sin celular.
 
 ## Consecuencias
 - La app del técnico (Fase 3) solo tiene que leer `config_seguimiento`, mandar posiciones con `registrar_ubicacion()`

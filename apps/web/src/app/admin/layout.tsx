@@ -75,7 +75,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
                 {sinLeer > 0 ? (
                   <span
                     aria-hidden="true"
-                    className="numeros absolute -right-0.5 -top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-peligro px-1 text-xs font-bold leading-5 text-white"
+                    className="numeros absolute right-0.5 top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-peligro px-1 text-xs font-bold leading-5 text-white"
                   >
                     {sinLeer > 9 ? '9+' : sinLeer}
                   </span>

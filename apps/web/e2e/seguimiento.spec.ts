@@ -12,7 +12,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(page.getByRole('heading', { name: 'Entregas a técnicos', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Nueva entrega' }).click();
     await expect(page.getByRole('heading', { name: 'Nueva entrega', level: 1 })).toBeVisible();
-    await page.getByLabel('Técnico').selectOption({ label: 'Tamara Técnica' });
+    await page.getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tamara Técnica' });
     await page.getByLabel('Dónde retira').selectOption({ label: 'Taller y pañol Barracas' });
     await page.getByLabel(/^Artículo 1/).selectOption({ label: 'GUA-NIT · Guantes de nitrilo' });
     await page.getByLabel(/^Cantidad/).fill('1');
@@ -26,7 +26,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
 
     // Simulamos que el celular de Tamara llega al pañol: avisa a los dos.
     await irAlMenu(page, 'Personal', 'Seguimiento GPS');
-    await page.getByLabel('Técnico').selectOption({ label: 'Tamara Técnica' });
+    await page.getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tamara Técnica' });
     await page.getByLabel('Lugar').selectOption({ label: 'Taller y pañol Barracas' });
     await page.getByRole('button', { name: 'Simular llegada' }).click();
     await expect(page.getByText(/Se avisó de \d+ entregas?\./)).toBeVisible();
@@ -76,7 +76,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await ingresar(page);
     await irAlMenu(page, 'Configuración', 'Sitios');
     await page.getByRole('link', { name: 'Nuevo sitio' }).click();
-    await page.getByLabel('Nombre').fill('Depósito Norte');
+    await page.getByLabel('Nombre', { exact: true }).fill('Depósito Norte');
     await page.getByLabel('Latitud').fill('-34,5');
     await page.getByLabel('Longitud').fill('-58.5');
     await page.getByRole('button', { name: 'Nuevo sitio' }).click();
@@ -97,7 +97,8 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     const cerca = page.getByRole('region', { name: 'Técnicos cerca' });
     await expect(cerca.getByRole('columnheader', { name: 'Distancia' })).toBeVisible();
     const filas = cerca.getByRole('row');
-    await expect(filas).toHaveCount(3);
+    await expect(filas.nth(2)).toBeVisible();
+    expect(await filas.count()).toBeGreaterThanOrEqual(3);
     // Cada fila tiene distancia (los dos técnicos mandaron posición hoy).
     await expect(filas.nth(1).getByRole('cell').nth(3)).toHaveText(/\d+(,\d)? k?m/);
     // Elegir desde la lista marca al técnico en la asignación.

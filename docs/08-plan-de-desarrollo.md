@@ -77,7 +77,8 @@ Falta: PDF, arrastrar y soltar en la agenda.
 
 **Avance (2026-12-05), del lado del servidor y el panel (ADR 027):** sitios de la gestión, seguimiento GPS en
 horario laboral (configuración, registro de posiciones, mapa en vivo y recorrido del día), notificaciones y avisos de
-llegada. Falta la app Expo que manda las posiciones y recibe los push.
+llegada, mapa con puntos de interés (locales, oficinas, talleres, depósitos, pañoles) y "Buscar técnico cerca"
+al asignar OTs y gestionar tickets. Falta la app Expo que manda las posiciones y recibe los push.
 
 **Entregables**
 - App Expo: inicio de sesión, términos y condiciones con aceptación registrada, lista de OTs, mapa.
