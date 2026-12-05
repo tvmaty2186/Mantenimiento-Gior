@@ -8,6 +8,8 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioEmpresa, FormularioInvitarAdmin } from '../FormularioEmpresa';
 import { trabajarEn } from './trabajar';
+import { SeccionImagen } from '@/componentes/SeccionImagen';
+import { guardarLogoEmpresa } from '../../marca/accionesImagen';
 
 export const metadata: Metadata = { title: 'Empresa' };
 
@@ -22,16 +24,23 @@ export default async function PaginaEmpresa({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; invitado?: string; error?: string }>;
+  searchParams: Promise<{ creada?: string; invitado?: string; error?: string; imagen?: string }>;
 }) {
-  const { sesion } = await contexto();
+  const { sesion, empresas } = await contexto();
   if (!sesion.esSuperadmin) notFound();
   const id = decodeURIComponent((await params).id);
   const q = await searchParams;
   const e = (await (await repositorio()).empresasGior()).find((x) => x.id === id);
   if (!e) notFound();
   const sinAdmin = e.administradores.length === 0 && e.invitados.length === 0;
-  const aviso = q.creada ? AVISO_CREADA[q.creada] : q.invitado ? textos.mensajes.adminInvitado : null;
+  const aviso = q.creada
+    ? AVISO_CREADA[q.creada]
+    : q.invitado
+      ? textos.mensajes.adminInvitado
+      : q.imagen
+        ? textos.mensajes.imagenGuardada
+        : null;
+  const logoUrl = empresas.find((x) => x.id === id)?.logoUrl ?? null;
   return (
     <div className="flex w-full flex-col gap-6">
       <div>
@@ -59,6 +68,15 @@ export default async function PaginaEmpresa({
       <section className="hoja p-5">
         <FormularioEmpresa modo="editar" valores={{ id: e.id, nombre: e.nombre, cuit: e.cuit, activo: e.activo, version: e.version }} />
       </section>
+      {e.activo ? (
+        <SeccionImagen
+          titulo={textos.titulos.logoEmpresa}
+          ayuda={textos.ayudas.logoEmpresa}
+          url={logoUrl}
+          alt={`${textos.titulos.logoEmpresa}: ${e.nombre}`}
+          accion={guardarLogoEmpresa.bind(null, e.id)}
+        />
+      ) : null}
       <section aria-labelledby="administracion" className="hoja flex flex-col gap-4 p-5">
         <h2 id="administracion" className="text-xl font-semibold">{textos.etiquetas.administracion}</h2>
         {e.administradores.length + e.invitados.length > 0 ? (

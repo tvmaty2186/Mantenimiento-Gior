@@ -12,7 +12,8 @@ import {
   type DefinicionFormulario,
   type Valores,
 } from '@gior/shared';
-import { clienteServidor } from '../supabase/servidor';
+import { clienteServidor, configSupabase } from '../supabase/servidor';
+import { MARCA_INICIAL } from './marca';
 import { resumenItems } from './solicitudes';
 import { ordenarACargo } from './herramientas';
 import type {
@@ -111,14 +112,22 @@ async function errorDeFuncion(error: unknown): Promise<{ ok: false; codigo: Codi
 }
 
 const COLUMNAS_LOCAL =
-  'id, nombre, codigo, direccion, telefono, horario, lat, lng, radio_m, activo, ubicacion_estado, ubicacion_origen, version';
+  'id, nombre, codigo, direccion, telefono, horario, lat, lng, radio_m, activo, ubicacion_estado, ubicacion_origen, version, imagen_ruta';
 const COLUMNAS_EQUIPO =
   'id, local_id, area_gestion_id, codigo, codigo_qr, nombre, tipo, marca, modelo, nro_serie, fecha_instalacion, ' +
   'garantia_hasta, ubicacion_interna, estado, notas, activo, version, locales (nombre), areas_gestion (nombre)';
 
+const SIN_PERMISO_IMAGEN = { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar esta imagen.' } as const;
+
+/** URL pública de una imagen del bucket 'marca' (ADR 039 y 040). */
+function urlMarca(ruta: string | null | undefined): string | null {
+  return ruta ? `${configSupabase().url}/storage/v1/object/public/marca/${ruta}` : null;
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía (se generan con la cuenta). */
 const aLocal = (f: any, cantidadEquipos = 0): Local => ({
   id: f.id,
+  imagenUrl: urlMarca(f.imagen_ruta),
   nombre: f.nombre,
   codigo: f.codigo,
   direccion: f.direccion,
@@ -634,9 +643,9 @@ export const repositorioSupabase: Repositorio = {
 
   async empresas() {
     const sb = await clienteServidor();
-    const { data, error } = await sb.from('empresas').select('id, nombre').eq('activo', true).order('nombre');
+    const { data, error } = await sb.from('empresas').select('id, nombre, logo_ruta').eq('activo', true).order('nombre');
     if (error) throw error;
-    return data ?? [];
+    return (data ?? []).map((e) => ({ id: e.id as string, nombre: e.nombre as string, logoUrl: urlMarca(e.logo_ruta as string | null) }));
   },
 
   async misPermisos(empresaId) {
@@ -1840,6 +1849,54 @@ export const repositorioSupabase: Repositorio = {
     if (error) return traducir(error);
     if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar este documento.' };
     return { ok: true, datos: { id } };
+  },
+
+  async marca() {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('marca_sistema').maybeSingle();
+    if (error || !data) return { nombre: MARCA_INICIAL, logoUrl: null, version: 0 };
+    const m = data as { nombre: string; logo_ruta: string | null; version: number };
+    return {
+      nombre: m.nombre,
+      logoUrl: urlMarca(m.logo_ruta),
+      version: m.version,
+    };
+  },
+
+  async guardarMarca(datos, version) {
+    const sb = await clienteServidor();
+    const { data: actual } = await sb.rpc('marca_sistema').maybeSingle();
+    let ruta = datos.quitarLogo ? null : ((actual as { logo_ruta: string | null } | null)?.logo_ruta ?? null);
+    if (datos.logo) {
+      ruta = `sistema/${crypto.randomUUID()}.${TIPOS_ARCHIVO[datos.logo.tipoMime]}`;
+      const { error } = await sb.storage.from('marca').upload(ruta, datos.logo.bytes, { contentType: datos.logo.tipoMime, upsert: false });
+      if (error) return { ok: false, codigo: 'sin_permiso', mensaje: 'No se pudo subir el logo. Volvé a intentar.' };
+    }
+    const { data, error } = await sb.rpc('guardar_marca', { p_nombre: datos.nombre, p_logo_ruta: ruta, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: { version: data as number } };
+  },
+
+  async guardarImagen(destino, imagen) {
+    const sb = await clienteServidor();
+    const id = destino.tipo === 'empresa' ? destino.empresaId : destino.localId;
+    let ruta: string | null = null;
+    if (imagen) {
+      ruta = `${destino.tipo}/${id}/${crypto.randomUUID()}.${TIPOS_ARCHIVO[imagen.tipoMime]}`;
+      const { error } = await sb.storage.from('marca').upload(ruta, imagen.bytes, { contentType: imagen.tipoMime, upsert: false });
+      if (error) return { ok: false, codigo: 'sin_permiso', mensaje: 'No se pudo subir la imagen. Revisá tu permiso y volvé a intentar.' };
+    }
+    const { data, error } =
+      destino.tipo === 'empresa'
+        ? await sb.from('empresas').update({ logo_ruta: ruta }).eq('id', id).select('id')
+        : await sb.from('locales').update({ imagen_ruta: ruta }).eq('empresa_id', destino.empresaId).eq('id', id).select('id');
+    if (error) return traducir(error);
+    if (!data || data.length === 0) return SIN_PERMISO_IMAGEN;
+    return { ok: true, datos: null };
+  },
+
+  async logoMarca() {
+    return null;
   },
 
   async archivos(empresaId, entidad, entidadId) {

@@ -8,6 +8,8 @@ import { menuVisible } from '@/componentes/menu';
 import { SelectorEmpresa } from '@/componentes/SelectorEmpresa';
 import { MenuMovil } from '@/componentes/MenuMovil';
 import { salir } from './acciones';
+import { marcaActual } from '@/lib/marca';
+import { LogoMarca } from '@/componentes/LogoMarca';
 
 /** Iniciales para el avatar de la barra (como en Odoo). */
 function iniciales(nombre: string) {
@@ -22,6 +24,7 @@ function iniciales(nombre: string) {
 export default async function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const { sesion, empresas, empresa, permisos, modo } = await contexto();
   const items = menuVisible(permisos, sesion.esSuperadmin);
+  const marca = await marcaActual();
   const sinLeer = empresa ? (await (await repositorio()).notificaciones(empresa.id)).filter((n) => !n.leida).length : 0;
 
   return (
@@ -44,14 +47,17 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
           <MenuMovil items={items} />
           <Link href="/admin" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold sm:h-10 hover:bg-marca-hover">
-            <LayoutGrid aria-hidden="true" className="size-5" />
-            Mantenimiento Gior
+            <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
           </Link>
           <div className="hidden lg:block">
             <NavegacionBarra items={items} />
           </div>
           <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3">
             {empresa && empresas.length > 1 ? <SelectorEmpresa empresas={empresas} actual={empresa.id} /> : null}
+            {empresa?.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- logo de la empresa (ADR 040)
+              <img src={empresa.logoUrl} alt={empresas.length > 1 ? `${textos.titulos.logoEmpresa}: ${empresa.nombre}` : ''} className="hidden h-8 w-auto max-w-24 rounded bg-superficie object-contain sm:block" />
+            ) : null}
             {empresa && empresas.length === 1 ? (
               <p className="hidden truncate text-base sm:block">{empresa.nombre}</p>
             ) : null}

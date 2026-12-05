@@ -191,7 +191,7 @@ herramientas, repuestos y compras (ADR 035), herramientas con código, préstamo
 
 **Sigue, en este orden:**
 1. ~~Archivos y fotos en Supabase Storage~~ (hecho, ADR 038: documentos). Falta sumar fotos de OTs, tickets y formularios.
-2. Marca: sistema, después empresas y locales.
+2. ~~Marca: sistema, empresas y locales~~ (hecho, ADR 039 y 040).
 3. Auditorías de herramientas (web para el celular primero).
 4. App de técnicos (Expo): OTs, formularios, fotos solo con cámara, GPS, push, sin conexión, auditorías.
 5. Reportes en PDF y Excel (comprobantes de entregas y préstamos incluidos).
@@ -225,6 +225,8 @@ desarrollador de Apple (solo para publicar en iPhone).
 | 2026-12-05 | Herramientas con código, asignaciones y préstamos (ADR 036): migración `20261205002300_herramientas.sql`, tarea programada `gior-prestamos` (cada hora, minuto 23). |
 | 2026-12-05 | Herramientas: el alta pide dónde se guarda y no cómo se entrega; cambiar de lugar (ADR 037): migración `20261205002400_herramientas_lugar.sql`. |
 | 2026-12-05 | Archivos en Supabase Storage (ADR 038): migración `20261205002500_archivos.sql`, bucket privado `archivos` (4 MB). Primer uso: archivos de documentos. |
+| 2026-12-05 | Marca del sistema (ADR 039): migración `20261205002600_marca.sql`, bucket público `marca` (logos, 1 MB). Pantalla Configuración › Marca. |
+| 2026-12-05 | Logo de empresa e imagen de local (ADR 040): migración `20261205002700_marca_empresas_locales.sql`. |
 | 2026-12-05 | Decididos con el dueño: marca editable (sistema, empresa, local), auditorías de herramientas y el orden de trabajo (ver §9). |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

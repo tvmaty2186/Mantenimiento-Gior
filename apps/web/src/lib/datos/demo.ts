@@ -1,6 +1,8 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
 import { cookies } from 'next/headers';
+import { MARCA_INICIAL } from './marca';
 import {
   CODIGOS_PERMISO,
   normalizarCodigoQr,
@@ -111,9 +113,9 @@ interface UsuarioDemo extends Sesion {
   esSuperadmin?: boolean;
 }
 
-type EmpresaDemo = EmpresaResumen & { cuit: string | null; activo: boolean; creadoEn: string; version: number };
+type EmpresaDemo = Omit<EmpresaResumen, 'logoUrl'> & { cuit: string | null; activo: boolean; creadoEn: string; version: number };
 
-type LocalDemo = Omit<Local, 'cantidadEquipos'> & { empresaId: string };
+type LocalDemo = Omit<Local, 'cantidadEquipos' | 'imagenUrl'> & { empresaId: string };
 type EquipoDemo = Omit<Equipo, 'localNombre' | 'areaNombre'> & { empresaId: string };
 interface OrdenDemo extends Omit<Orden, 'localNombre' | 'areaNombre' | 'tecnicos' | 'tecnicoIds' | 'equipos' | 'formularios' | 'asignados'> {
   empresaId: string;
@@ -149,6 +151,9 @@ interface EstadoDemo {
   planes: Map<string, PlanDemo>;
   documentos: Map<string, DocumentoDemo>;
   archivos: Map<string, ArchivoDemo>;
+  marca: { nombre: string; logo: { datos: Uint8Array; mime: string } | null; version: number };
+  /** Logos de empresas e imágenes de locales. Clave: "empresa:id" o "local:id" (ADR 040). */
+  imagenes: Map<string, { datos: Uint8Array; mime: string; version: number }>;
   conformidades: Map<string, ConformidadDemo>;
   articulos: Map<string, ArticuloDemo>;
   depositos: Map<string, DepositoDemo>;
@@ -354,6 +359,8 @@ function crearEstado(): EstadoDemo {
     planes: crearPlanes(),
     documentos: crearDocumentos(),
     archivos: crearArchivos(),
+    marca: { nombre: MARCA_INICIAL, logo: null, version: 1 },
+    imagenes: crearImagenes(),
     conformidades: new Map(),
     ...crearStock(),
     ...crearSeguimiento(),
@@ -837,6 +844,61 @@ function pdfDemo(texto: string): Uint8Array {
   return new TextEncoder().encode(pdf);
 }
 
+/** PNG de ejemplo: un rectángulo de color con una franja más clara (para logos e imágenes demo). */
+function pngDemo(ancho: number, alto: number, [r, g, b]: [number, number, number]): Uint8Array {
+  const crc = (datos: Uint8Array) => {
+    let c = ~0;
+    for (const x of datos) {
+      c ^= x;
+      for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+    }
+    return ~c >>> 0;
+  };
+  const bloque = (tipo: string, datos: Uint8Array) => {
+    const b = new Uint8Array(12 + datos.length);
+    const v = new DataView(b.buffer);
+    v.setUint32(0, datos.length);
+    b.set(new TextEncoder().encode(tipo), 4);
+    b.set(datos, 8);
+    v.setUint32(8 + datos.length, crc(b.subarray(4, 8 + datos.length)));
+    return b;
+  };
+  const cab = new Uint8Array(13);
+  const vc = new DataView(cab.buffer);
+  vc.setUint32(0, ancho);
+  vc.setUint32(4, alto);
+  cab.set([8, 2, 0, 0, 0], 8);
+  const filas = new Uint8Array(alto * (1 + ancho * 3));
+  for (let y = 0; y < alto; y++) {
+    const claro = y > alto * 0.4 && y < alto * 0.6;
+    for (let x = 0; x < ancho; x++) {
+      const i = y * (1 + ancho * 3) + 1 + x * 3;
+      filas.set(claro ? [255, 255, 255] : [r, g, b], i);
+    }
+  }
+  const partes = [
+    new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    bloque('IHDR', cab),
+    bloque('IDAT', new Uint8Array(deflateSync(filas))),
+    bloque('IEND', new Uint8Array()),
+  ];
+  const total = new Uint8Array(partes.reduce((t, p) => t + p.length, 0));
+  let o = 0;
+  for (const p of partes) {
+    total.set(p, o);
+    o += p.length;
+  }
+  return total;
+}
+
+/** Logo de la empresa demo e imagen de Palermo; los demás locales y la otra empresa sin imagen. */
+function crearImagenes() {
+  return new Map([
+    ['empresa:emp-demo-1', { datos: pngDemo(96, 48, [113, 75, 103]), mime: 'image/png', version: 1 }],
+    ['local:loc-palermo', { datos: pngDemo(240, 140, [47, 122, 59]), mime: 'image/png', version: 1 }],
+  ]);
+}
+
 /** Archivos de ejemplo: la habilitación con dos versiones y el seguro con una; los demás sin archivo. */
 function crearArchivos() {
   const archivos = new Map<string, ArchivoDemo>();
@@ -989,7 +1051,12 @@ const CONFLICTO = {
 function aLocal(l: LocalDemo): Local {
   const { empresaId: _e, ...resto } = l;
   const cantidadEquipos = [...estado().equipos.values()].filter((e) => e.localId === l.id && e.activo).length;
-  return { ...resto, cantidadEquipos };
+  return { ...resto, cantidadEquipos, imagenUrl: urlImagenDemo(`local:${l.id}`) };
+}
+
+function urlImagenDemo(clave: string): string | null {
+  const i = estado().imagenes.get(clave);
+  return i ? `/marca/logo?clave=${encodeURIComponent(clave)}&v=${i.version}` : null;
 }
 
 function aEquipo(e: EquipoDemo): Equipo {
@@ -1589,7 +1656,7 @@ export const repositorioDemo: Repositorio = {
     if (!u) return [];
     return estado()
       .empresas.filter((e) => e.activo && (u.esSuperadmin || (e.id in u.membresias && !u.inactivo?.[e.id])))
-      .map((e) => ({ id: e.id, nombre: e.nombre }));
+      .map((e) => ({ id: e.id, nombre: e.nombre, logoUrl: urlImagenDemo(`empresa:${e.id}`) }));
   },
 
   async misPermisos(empresaId) {
@@ -2247,6 +2314,47 @@ export const repositorioDemo: Repositorio = {
     if (actual.version !== version) return CONFLICTO;
     Object.assign(actual, d, { actualizadoEn: ahora, version: actual.version + 1 });
     return { ok: true, datos: { id } };
+  },
+
+  async marca() {
+    const m = estado().marca;
+    return { nombre: m.nombre, logoUrl: m.logo ? `/marca/logo?clave=sistema&v=${m.version}` : null, version: m.version };
+  },
+
+  async guardarMarca(datos, version) {
+    const u = await usuarioActual();
+    if (!u?.esSuperadmin) return SIN_PERMISO;
+    const m = estado().marca;
+    if (m.version !== version) return CONFLICTO;
+    m.nombre = datos.nombre.trim();
+    if (datos.logo) m.logo = { datos: datos.logo.bytes, mime: datos.logo.tipoMime };
+    else if (datos.quitarLogo) m.logo = null;
+    m.version += 1;
+    return { ok: true, datos: { version: m.version } };
+  },
+
+  async guardarImagen(destino, imagen) {
+    const u = await usuarioActual();
+    const e = estado();
+    let clave: string;
+    if (destino.tipo === 'empresa') {
+      if (!u?.esSuperadmin && !(await puedeEn(destino.empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+      clave = `empresa:${destino.empresaId}`;
+    } else {
+      const l = e.locales.get(destino.localId);
+      if (!l || l.empresaId !== destino.empresaId || !(await puedeEn(destino.empresaId, 'locales.editar', l.id))) return SIN_PERMISO;
+      clave = `local:${l.id}`;
+    }
+    const antes = e.imagenes.get(clave)?.version ?? 0;
+    if (imagen) e.imagenes.set(clave, { datos: imagen.bytes, mime: imagen.tipoMime, version: antes + 1 });
+    else e.imagenes.delete(clave);
+    return { ok: true, datos: null };
+  },
+
+  async logoMarca(clave) {
+    if (clave === 'sistema') return estado().marca.logo;
+    const i = estado().imagenes.get(clave);
+    return i ? { datos: i.datos, mime: i.mime } : null;
   },
 
   async archivos(empresaId, entidad, entidadId) {

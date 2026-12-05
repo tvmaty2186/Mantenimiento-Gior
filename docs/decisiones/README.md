@@ -43,3 +43,5 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [036](036-herramientas-y-prestamos.md) | Herramientas con código, asignaciones y préstamos | Aceptada |
 | [037](037-herramientas-alta-separada-y-lugar.md) | Herramientas: el alta no es la entrega, y cada una tiene su lugar | Aceptada |
 | [038](038-archivos-en-storage.md) | Archivos en Supabase Storage: privados, versionados y con URL firmada corta | Aceptada |
+| [039](039-marca-del-sistema.md) | Marca del sistema: nombre y logo editables por el superadministrador | Aceptada |
+| [040](040-logo-de-empresa-e-imagen-de-local.md) | Logo de cada empresa e imagen de cada local | Aceptada |

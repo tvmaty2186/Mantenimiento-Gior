@@ -9,6 +9,8 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioLocal } from '../FormularioLocal';
 import { TablaEquipos } from '../../equipos/TablaEquipos';
+import { SeccionImagen } from '@/componentes/SeccionImagen';
+import { guardarImagenLocal } from '../../marca/accionesImagen';
 
 export const metadata: Metadata = { title: 'Local' };
 
@@ -19,12 +21,12 @@ export default async function PaginaLocal({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string }>;
+  searchParams: Promise<{ creado?: string; imagen?: string }>;
 }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'locales.ver')) notFound();
   const { id } = await params;
-  const { creado } = await searchParams;
+  const { creado, imagen } = await searchParams;
   const repo = await repositorio();
   const local = await repo.local(empresa.id, id);
   if (!local) notFound();
@@ -43,6 +45,14 @@ export default async function PaginaLocal({
       </div>
       <Encabezado titulo={local.nombre} ayuda={local.direccion ?? undefined} />
       {creado ? <Alerta tono="exito">{textos.mensajes.localGuardado}</Alerta> : null}
+      {imagen ? <Alerta tono="exito">{textos.mensajes.imagenGuardada}</Alerta> : null}
+      <SeccionImagen
+        titulo={textos.titulos.imagenLocal}
+        ayuda={textos.ayudas.imagenLocal}
+        url={local.imagenUrl}
+        alt={`${textos.titulos.imagenLocal}: ${local.nombre}`}
+        accion={puede(permisos, 'locales.editar') ? guardarImagenLocal.bind(null, local.id) : null}
+      />
       <FormularioLocal
         local={local}
         editable={puede(permisos, 'locales.editar')}

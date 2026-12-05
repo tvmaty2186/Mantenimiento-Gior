@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './globals.css';
+import { marcaActual } from '@/lib/marca';
 
-export const metadata: Metadata = {
-  title: { default: 'Mantenimiento Gior', template: '%s · Mantenimiento Gior' },
-  description: 'Gestión de mantenimiento para locales gastronómicos',
-};
+/** El nombre y el logo del sistema los elige el superadministrador (ADR 039). */
+export async function generateMetadata(): Promise<Metadata> {
+  const marca = await marcaActual();
+  return {
+    title: { default: marca.nombre, template: `%s · ${marca.nombre}` },
+    description: 'Gestión de mantenimiento para locales gastronómicos',
+    ...(marca.logoUrl ? { icons: { icon: marca.logoUrl } } : {}),
+  };
+}
 
 export const viewport: Viewport = {
   width: 'device-width',

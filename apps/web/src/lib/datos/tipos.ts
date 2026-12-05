@@ -24,6 +24,8 @@ export interface Sesion {
 export interface EmpresaResumen {
   id: string;
   nombre: string;
+  /** Logo propio de la empresa (ADR 040). */
+  logoUrl: string | null;
 }
 
 /** Solicitudes de ropa, EPP, herramientas, repuestos, insumos y compras (ADR 035). */
@@ -236,6 +238,8 @@ export interface DatosLocal {
 
 export interface Local extends DatosLocal {
   id: string;
+  /** Imagen del local: foto del frente o su logo (ADR 040). */
+  imagenUrl: string | null;
   ubicacionEstado: EstadoUbicacion;
   ubicacionOrigen: 'panel' | 'tecnico' | null;
   version: number;
@@ -460,6 +464,23 @@ export interface ArchivoNuevo {
 export type ArchivoAbierto =
   | { tipo: 'url'; url: string }
   | { tipo: 'datos'; datos: Uint8Array; mime: string; nombre: string };
+
+/** Marca del sistema (ADR 039): nombre y logo. El logo es una URL pública (o una ruta del panel en demo). */
+export interface Marca {
+  nombre: string;
+  logoUrl: string | null;
+  version: number;
+}
+
+export interface DatosMarca {
+  nombre: string;
+  /** Logo nuevo ya validado (PNG, JPG o WEBP, hasta 1 MB). */
+  logo: { tipoMime: 'image/png' | 'image/jpeg' | 'image/webp'; bytes: Uint8Array } | null;
+  quitarLogo: boolean;
+}
+
+/** Dónde va una imagen de marca: el logo de una empresa o la imagen de un local (ADR 040). */
+export type DestinoImagen = { tipo: 'empresa'; empresaId: string } | { tipo: 'local'; empresaId: string; localId: string };
 
 /** Conformidad del encargado sobre una OT (ADR 023). Inmutable: una corrección es una firma nueva. */
 export interface DatosConformidad {
@@ -913,6 +934,14 @@ export interface Repositorio {
     datos: DatosDocumento,
     version: number | null,
   ): Promise<Resultado<{ id: string }>>;
+  /** Marca del sistema. Se puede leer sin sesión (pantalla de ingreso). */
+  marca(): Promise<Marca>;
+  /** Solo el superadministrador. */
+  guardarMarca(datos: DatosMarca, version: number): Promise<Resultado<{ version: number }>>;
+  /** Logo de empresa o imagen de local. Sin imagen (null) la quita. */
+  guardarImagen(destino: DestinoImagen, imagen: DatosMarca['logo']): Promise<Resultado<null>>;
+  /** Solo demo: una imagen de marca guardada en memoria ("sistema", "empresa:id" o "local:id"). Con Supabase sale de Storage. */
+  logoMarca(clave: string): Promise<{ datos: Uint8Array; mime: string } | null>;
   /** Archivos de una entidad, el más nuevo primero (solo los que el usuario puede ver). */
   archivos(empresaId: string, entidad: EntidadArchivo, entidadId: string): Promise<Archivo[]>;
   /** Sube el archivo y lo registra. Quién puede subir sale de la entidad. */

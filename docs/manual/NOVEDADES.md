@@ -5,6 +5,8 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-05 | gestion/empresas.md, gestion/locales.md | Logo de la empresa (ficha de la empresa, se ve en la barra) e Imagen del local (ficha del local). Nueva ficha de Locales (ADR 040). |
+| 2026-12-05 | gestion/marca.md | Nueva: Marca del sistema (nombre y logo). El nombre y el logo se ven en el ingreso, la bienvenida, la barra y la pestaña (ADR 039). |
 | 2026-12-05 | gestion/documentos.md | Nueva ficha. La ficha del documento suma la sección Archivos: subir PDF, foto, Word o Excel (hasta 4 MB), ver versiones y abrir (ADR 038). |
 | 2026-12-05 | gestion/herramientas.md | El alta pide "Dónde se guarda" y ya no "Cómo se entrega" ni el plazo. Nuevo: Cambiar de lugar. La tabla muestra "Dónde está" (ADR 037). |
 | 2026-12-05 | gestion/herramientas.md, gestion/mis-avisos.md | Nueva: Herramientas (alta, prestar o asignar con firma, extender, devolución, estados) y Qué tiene cada técnico. Mis avisos suma 4 avisos de herramientas (ADR 036). |

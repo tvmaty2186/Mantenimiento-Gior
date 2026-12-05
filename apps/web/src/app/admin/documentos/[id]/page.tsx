@@ -99,11 +99,14 @@ export default async function PaginaDocumento({
                     <span className="font-semibold [overflow-wrap:anywhere]">{a.nombre}</span>
                     {n === 0 ? <Insignia tono="exito">{textos.estados.archivoActual}</Insignia> : null}
                   </span>
-                  <span className="text-sm text-texto-2">
+                  <span className="flex flex-wrap gap-x-3 text-sm text-texto-2">
                     <span className="numeros">{fechaHora(a.creadoEn)}</span>
-                    {' · '}
                     <span className="numeros">{tamanoLegible(a.tamano)}</span>
-                    {a.subidoPorNombre ? ` · ${textos.etiquetas.subidoPor}: ${a.subidoPorNombre}` : null}
+                    {a.subidoPorNombre ? (
+                      <span className="[overflow-wrap:anywhere]">
+                        {textos.etiquetas.subidoPor}: {a.subidoPorNombre}
+                      </span>
+                    ) : null}
                   </span>
                 </div>
                 <BotonEnlace href={`/admin/archivos/${a.id}`} variante="secundario" icono={<ExternalLink className="size-5" />} externo etiquetaAccesible={`${textos.botones.verArchivo} ${a.nombre}`}>
