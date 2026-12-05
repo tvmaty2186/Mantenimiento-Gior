@@ -178,6 +178,8 @@ despacho de OTs y tickets manual o automático, con atención programada o inmed
 avisos por persona con "Mis avisos" (ADR 030),
 usuarios e invitaciones por mail desde el panel (ADR 032).
 
+**Decidido no hacer:** doble verificación al entrar (ADR 033).
+
 **Falta:** solicitudes de ropa, herramientas y compras (y sus avisos); pantalla para que el superadministrador cree empresas (hoy se hace con SQL, ver §7); app de técnicos (Expo) con GPS y notificaciones push; archivos en
 Supabase Storage; correo propio (SMTP, ej. Resend); unir Vercel a GitHub;
 copias de seguridad (plan Pro de Supabase).

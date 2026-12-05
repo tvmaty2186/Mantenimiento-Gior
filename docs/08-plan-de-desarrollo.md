@@ -11,7 +11,7 @@ orientativas y se ajustan al avanzar.
 - Monorepo (pnpm + Turborepo) con `apps/web`, `packages/shared`, `packages/db`, `supabase/`.
 - Supabase local funcionando; proyecto de staging creado.
 - CI en GitHub Actions: lint, typecheck, pruebas unitarias, pruebas de base de datos.
-- Autenticación: inicio de sesión, invitaciones por email, MFA para administradores.
+- Autenticación: inicio de sesión, invitaciones por email (sin doble verificación, ADR 033).
 - Tablas: `empresas`, `usuarios`, `membresias`, `membresia_locales`, `permisos`, `roles`, `rol_permisos`, `auditoria`.
 - Función `tiene_permiso` y RLS base; trigger de auditoría genérico.
 - Pantalla de roles: crear/copiar/editar roles y **matriz de permisos** con alcances.

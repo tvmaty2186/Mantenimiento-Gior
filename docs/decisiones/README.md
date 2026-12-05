@@ -37,3 +37,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [030](030-avisos-por-persona.md) | Avisos por persona: quién recibe qué y cada uno elige | Aceptada |
 | [031](031-manual-de-usuario-y-material-para-videos.md) | Manual técnico de usuario y material para videos tutoriales | Aceptada |
 | [032](032-usuarios-e-invitaciones.md) | Usuarios e invitaciones por mail desde el panel | Aceptada |
+| [033](033-sin-doble-verificacion.md) | Sin doble verificación (MFA) al entrar | Aceptada |

@@ -11,7 +11,7 @@
                     ┌────────────────────────────────────────────────┐
                     │ Supabase                                        │
                     │  • PostgreSQL + RLS (seguridad por filas)       │
-                    │  • Auth (usuarios, MFA, invitaciones)           │
+                    │  • Auth (usuarios, invitaciones)                │
                     │  • Storage privado (fotos, archivos, firmas)    │
                     │  • Edge Functions (push, PDFs, tareas programadas)│
                     │  • Cron (generación de preventivos, alertas)    │

@@ -7,7 +7,7 @@
 | RNF-SEG-01 | Aislamiento total entre empresas: ningún usuario puede leer ni modificar datos de una empresa a la que no pertenece. Se garantiza en la **base de datos** (RLS), no solo en la interfaz. |
 | RNF-SEG-02 | Toda tabla con datos de negocio tiene RLS activado y al menos una prueba automática de aislamiento. |
 | RNF-SEG-03 | Comunicación cifrada (HTTPS/TLS) en todos los canales. Datos en reposo cifrados por el proveedor. |
-| RNF-SEG-04 | Contraseñas gestionadas por el proveedor de autenticación (nunca en tablas propias). MFA para roles administrativos. |
+| RNF-SEG-04 | Contraseñas gestionadas por el proveedor de autenticación (nunca en tablas propias). Sin doble verificación (ADR 033). |
 | RNF-SEG-05 | Archivos en almacenamiento privado; acceso solo con URLs firmadas de corta duración (ej. 10 min). |
 | RNF-SEG-06 | Validación de entrada en cliente **y** servidor con los mismos esquemas. Límite de tamaño y tipo de archivo verificado en servidor. |
 | RNF-SEG-07 | La clave de servicio (acceso total a la base) nunca llega al navegador ni a la app; solo se usa en funciones de servidor. |

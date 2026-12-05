@@ -95,7 +95,7 @@ En la interfaz, el mismo catálogo define qué menús y botones se muestran (car
 ## 3. Autenticación
 
 - Supabase Auth con email y contraseña; política de contraseñas fuertes.
-- **MFA (TOTP) obligatorio** para roles con permisos de `usuarios.*`, `roles.*` o `configuracion.*`.
+- **Sin doble verificación** (decisión de la dueña, ADR 033): email y contraseña.
 - Alta solo por invitación con enlace de un solo uso y vencimiento.
 - Sesión de la app guardada en almacenamiento seguro del dispositivo (Keychain/Keystore).
 - Al desactivar un usuario: se revocan sus sesiones y tokens push.

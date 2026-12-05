@@ -36,7 +36,7 @@ Prioridad: **A** = imprescindible para la fase en que se construye, **B** = impo
 | RF-USR-08 | Menús, pantallas y botones se muestran según los permisos del usuario. | A |
 | RF-USR-09 | No se puede eliminar ni dejar sin permisos al último administrador de una empresa. | A |
 | RF-USR-10 | Ficha del técnico: datos, especialidades (áreas de gestión), zona, herramientas/EPP a cargo, historial. | A |
-| RF-USR-11 | Doble factor de autenticación (MFA) obligatorio para roles con permisos administrativos. | A |
+| RF-USR-11 | ~~Doble factor de autenticación (MFA) para roles administrativos.~~ Descartado (ADR 033). | – |
 | RF-USR-12 | Desactivar un usuario corta su acceso de inmediato en web y app. | A |
 
 ## RF-FRM – Constructor de formularios
