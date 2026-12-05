@@ -1,0 +1,29 @@
+-- Ayudas para las pruebas pgTAP. Se incluyen con: \ir ../helpers/comunes.psql
+create schema if not exists pruebas;
+
+-- Crea un usuario de autenticación (y su perfil por trigger). Devuelve el id.
+create or replace function pruebas.crear_usuario(p_email text, p_superadmin boolean default false)
+returns uuid language plpgsql as $$
+declare v_id uuid;
+begin
+  insert into auth.users (email, raw_user_meta_data)
+  values (p_email, jsonb_build_object('nombre', split_part(p_email, '@', 1)))
+  returning id into v_id;
+  if p_superadmin then
+    update public.usuarios set es_superadmin = true where id = v_id;
+  end if;
+  return v_id;
+end $$;
+
+-- Simula una sesión de ese usuario (usar luego: set local role authenticated).
+create or replace function pruebas.como(p_usuario uuid) returns void language sql as $$
+  select set_config('request.jwt.claims',
+                    json_build_object('sub', p_usuario, 'role', 'authenticated')::text, true);
+$$;
+
+create or replace function pruebas.rol(p_empresa uuid, p_nombre text) returns uuid language sql as $$
+  select id from public.roles where empresa_id = p_empresa and nombre = p_nombre;
+$$;
+
+grant usage on schema pruebas to authenticated;
+grant execute on all functions in schema pruebas to authenticated;
