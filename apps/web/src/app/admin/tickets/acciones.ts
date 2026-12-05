@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { TIPOS_ATENCION } from '@gior/shared';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoTicket, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
@@ -12,6 +13,7 @@ const esquemaTexto = {
   descripcion: textoOpcional(4000, 'Descripción'),
   urgencia: z.enum(PRIORIDADES_ORDEN as [PrioridadOrden, ...PrioridadOrden[]], { message: 'Elegí la urgencia.' }),
   areaId: z.string().transform((v) => v || null),
+  atencion: z.enum(TIPOS_ATENCION).catch('programada'),
 };
 
 const esquemaNuevo = z.object({
@@ -32,7 +34,7 @@ const rutas = (id?: string) => {
 };
 
 export async function crearTicket(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {
-  const r = esquemaNuevo.safeParse(leer(formulario, ['titulo', 'descripcion', 'urgencia', 'areaId', 'localId', 'equipoId']));
+  const r = esquemaNuevo.safeParse(leer(formulario, ['titulo', 'descripcion', 'urgencia', 'areaId', 'atencion', 'localId', 'equipoId']));
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
@@ -45,7 +47,7 @@ export async function crearTicket(_previo: EstadoTicketForm, formulario: FormDat
 
 /** Administración corrige especialidad, urgencia y textos. */
 export async function clasificarTicket(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {
-  const r = z.object(esquemaTexto).safeParse(leer(formulario, ['titulo', 'descripcion', 'urgencia', 'areaId']));
+  const r = z.object(esquemaTexto).safeParse(leer(formulario, ['titulo', 'descripcion', 'urgencia', 'areaId', 'atencion']));
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };

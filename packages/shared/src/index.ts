@@ -6,3 +6,4 @@ export * from './planes';
 export * from './documentos';
 export * from './firmas';
 export * from './ubicacion';
+export * from './despacho';

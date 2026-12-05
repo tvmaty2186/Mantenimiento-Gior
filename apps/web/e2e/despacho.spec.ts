@@ -1,0 +1,75 @@
+import { expect, test, type Page } from '@playwright/test';
+import { ingresar, irAlMenu } from './ayudas';
+
+/** Despacho de OTs y tickets (ADR 029). */
+async function modo(page: Page, texto: 'Manual' | 'Automático') {
+  await ingresar(page);
+  await irAlMenu(page, 'Configuración', 'Despacho');
+  await expect(page.getByRole('heading', { name: 'Despacho de tareas', level: 1 })).toBeVisible();
+  await page.getByLabel('Cómo se asignan').selectOption({ label: texto });
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page).toHaveURL(/guardado=1/);
+  await expect(page.getByText('Guardamos cómo se asignan las tareas.')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+}
+
+test.describe('Despacho de tareas', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  // La demo es una sola para todas las pruebas: se vuelve a manual aunque la prueba falle.
+  test.afterEach(async ({ browser }, info) => {
+    if (!info.title.includes('automático')) return;
+    const otra = await browser.newPage();
+    await modo(otra, 'Manual');
+    await otra.close();
+  });
+
+  test('en automático la OT y el ticket se asignan solos y recién ahí avisan al técnico', async ({ page }) => {
+    await modo(page, 'Automático');
+    await page.goto('/admin/ordenes/nueva');
+    await page.getByLabel('Local', { exact: true }).selectOption('loc-palermo');
+    await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría (despacho)');
+    await page.getByLabel('Área (opcional)').selectOption({ label: 'Refrigeración' });
+    await expect(page.getByLabel('Atención', { exact: true })).toHaveValue('programada');
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Cámara no enfría \(despacho\)/ })).toBeVisible();
+    const asignacion = page.getByRole('region', { name: 'Técnicos asignados' });
+    await expect(asignacion.getByText('La asignó el sistema:')).toBeVisible();
+    await expect(asignacion).toContainText('cubre el local');
+    await expect(asignacion.getByLabel('Tomás Técnico')).toBeChecked();
+    const codigo = (await page.getByRole('heading', { level: 1 }).textContent())!.match(/OT-\d{6}/)![0];
+
+    // Al técnico le llega el aviso.
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    await expect(page.getByRole('link', { name: `Te asignaron la ${codigo}` })).toBeVisible();
+
+    // El local pide asistencia inmediata: el ticket pasa solo a OT.
+    await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/admin/tickets/nuevo');
+    await page.getByLabel('Qué pasa').fill('Se cortó la luz de la cocina');
+    await page.getByLabel(/Especialidad que necesitás/).selectOption({ label: 'Electricidad' });
+    await page.getByLabel('Atención', { exact: true }).selectOption({ label: 'Inmediata' });
+    await page.getByRole('button', { name: 'Enviar ticket' }).click();
+    const datos = page.getByRole('region', { name: 'Datos del ticket' });
+    await expect(datos).toContainText('Con OT');
+    await expect(datos).toContainText('Inmediata');
+  });
+
+  test('en manual una OT inmediata queda para asignar y avisa a quien gestiona', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/ordenes/nueva');
+    await page.getByLabel('Local', { exact: true }).selectOption('loc-belgrano');
+    await page.getByLabel('Título', { exact: true }).fill('Pierde gas la hornalla');
+    await page.getByLabel('Atención', { exact: true }).selectOption({ label: 'Inmediata' });
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ })).toBeVisible();
+    await expect(page.getByText('Inmediata').first()).toBeVisible();
+    await expect(page.getByText('La asignó el sistema:')).toHaveCount(0);
+    const codigo = (await page.getByRole('heading', { level: 1 }).textContent())!.match(/OT-\d{6}/)![0];
+    await page.getByRole('link', { name: /^Avisos/ }).click();
+    await expect(page.getByRole('link', { name: `Urgente para asignar: ${codigo}` })).toBeVisible();
+  });
+});

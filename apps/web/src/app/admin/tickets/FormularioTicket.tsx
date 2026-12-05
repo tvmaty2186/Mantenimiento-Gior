@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Save, Send } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
 import { PRIORIDADES_ORDEN, type Ticket } from '@/lib/datos/tipos';
-import { PRIORIDAD_ORDEN } from '@/componentes/estados';
+import { TIPOS_ATENCION } from '@gior/shared';
+import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { clasificarTicket, crearTicket, type EstadoTicketForm } from './acciones';
 
@@ -83,6 +84,15 @@ export function FormularioTicket({
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.nombre}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+        <Campo etiqueta={textos.etiquetas.atencion} error={e.atencion} ayuda={textos.ayudas.atencion}>
+          <Selector name="atencion" defaultValue={ticket?.atencion ?? 'programada'}>
+            {TIPOS_ATENCION.map((a) => (
+              <option key={a} value={a}>
+                {ATENCION[a].texto}
               </option>
             ))}
           </Selector>

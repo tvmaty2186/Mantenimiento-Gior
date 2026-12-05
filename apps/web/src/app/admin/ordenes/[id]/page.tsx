@@ -5,11 +5,12 @@ import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, BarraEstados, Insignia, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden } from '@/lib/datos';
+import type { AsignacionAutomatica, TipoTurno } from '@/lib/datos/tipos';
 import { contexto } from '@/lib/contexto';
 import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
+import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, TIPO_TURNO, codigoOrden } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { AccionesOrden } from '../AccionesOrden';
 import { Asignacion } from '../Asignacion';
@@ -35,6 +36,15 @@ function Seccion({ id, titulo, children }: { id: string; titulo: string; childre
 
 /** Pasos del flujo normal de una OT para la barra de estados (pausada, devuelta y cancelada se ven con su insignia). */
 const FLUJO_OT: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'finalizada', 'validada'];
+
+/** Por qué la eligió el sistema (ADR 029): zona, turno, distancia y carga. */
+function motivosAsignacion(a: AsignacionAutomatica) {
+  const m: string[] = [a.cobertura === 'local' ? 'cubre el local' : 'cubre todos los locales'];
+  if (a.turno && a.turno in TIPO_TURNO) m.push(TIPO_TURNO[a.turno as TipoTurno].texto.toLowerCase());
+  if (a.distanciaM !== null) m.push(a.distanciaM < 1000 ? `a ${a.distanciaM} m` : `a ${(a.distanciaM / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
+  m.push(a.carga === 1 ? '1 OT abierta' : `${a.carga} OT abiertas`);
+  return m.join(' · ');
+}
 
 export default async function PaginaOrden({
   params,
@@ -71,6 +81,10 @@ export default async function PaginaOrden({
   if ((orden.estado === 'nueva' || orden.estado === 'asignada') && coordina('ordenes.crear')) acciones.push('cancelada');
   const estado = ESTADO_ORDEN[orden.estado];
   const prioridad = PRIORIDAD_ORDEN[orden.prioridad];
+  const automatica =
+    orden.asignacionAutomatica && orden.asignados.some((a) => a.id === orden.asignacionAutomatica!.usuarioId)
+      ? orden.asignacionAutomatica
+      : null;
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -85,6 +99,7 @@ export default async function PaginaOrden({
           <span className="inline-flex flex-wrap items-center gap-3">
             <Insignia tono={estado.tono}>{estado.texto}</Insignia>
             <Insignia tono={prioridad.tono}>{prioridad.texto}</Insignia>
+            {orden.atencion === 'inmediata' ? <Insignia tono={ATENCION.inmediata.tono}>{ATENCION.inmediata.texto}</Insignia> : null}
             <span>{orden.localNombre}</span>
             {orden.planId && (puede(permisos, 'planes.ver') || puede(permisos, 'planes.administrar')) ? (
               <Link href={`/admin/planes/${orden.planId}`} className="text-marca underline underline-offset-4">
@@ -154,6 +169,11 @@ export default async function PaginaOrden({
             ))}
           </ul>
         )}
+        {automatica ? (
+          <p className="text-sm">
+            <span className="font-semibold">{textos.mensajes.asignadaSistema}:</span> {motivosAsignacion(automatica)}
+          </p>
+        ) : null}
         {!cerrada ? <p className="text-sm text-texto-2">{textos.mensajes.ejecucionEnApp}</p> : null}
       </Seccion>
 

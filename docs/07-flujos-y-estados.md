@@ -16,7 +16,7 @@ sello de ubicación. Las transiciones no listadas no están permitidas (se valid
 
 | Transición | Quién | Condiciones |
 |-----------|-------|-------------|
-| nueva → asignada | `ordenes.asignar` | Al menos un técnico. Envía push. |
+| nueva → asignada | `ordenes.asignar` o el sistema (despacho automático) | Al menos un técnico. Recién ahí avisa al técnico (urgente si es inmediata). Ver §1.1. |
 | asignada → en_curso | Técnico asignado | Ubicación activa; check-in en el local (o confirmar ubicación si el local no tiene). Sello `inicio_ot`. |
 | en_curso → pausada | Técnico | Motivo obligatorio (falta repuesto, local cerrado, requiere otro técnico…). |
 | pausada → en_curso | Técnico | Nuevo sello de ubicación. |
@@ -24,6 +24,14 @@ sello de ubicación. Las transiciones no listadas no están permitidas (se valid
 | finalizada → validada | `ordenes.validar` | Revisión de coordinación. Cierra el ticket asociado. |
 | finalizada → devuelta | `ordenes.validar` | Comentario obligatorio; notifica al técnico. |
 | nueva/asignada → cancelada | `ordenes.crear` | Motivo obligatorio. |
+
+### 1.1 Despacho (ADR 029)
+- Toda OT y ticket entra al sistema de gestión con **atención** `programada` o `inmediata`.
+- **Manual:** la OT queda `nueva` y la asigna una persona. Si es inmediata, avisa "Urgente para asignar".
+- **Automático:** el sistema elige por especialidad, cobertura del local, disponibilidad (turnos, vacaciones),
+  guardia, carga y cercanía. Sin nadie apto, avisa "Sin técnico disponible".
+- Inmediata sin empezar pasado el tiempo configurado: avisa una vez a quien gestiona.
+- En automático, un ticket con especialidad pasa solo a OT (si está activado) y se despacha igual.
 
 ## 2. Ticket de local
 

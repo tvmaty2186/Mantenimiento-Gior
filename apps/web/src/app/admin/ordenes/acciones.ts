@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { validarRespuesta, type Valores } from '@gior/shared';
+import { TIPOS_ATENCION, validarRespuesta, type Valores } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoOrden, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -25,6 +25,7 @@ const esquemaDatos = z
     descripcion: textoOpcional(4000, 'Descripción'),
     prioridad: z.enum(PRIORIDADES_ORDEN as [PrioridadOrden, ...PrioridadOrden[]], { message: 'Elegí la prioridad.' }),
     areaId: z.string().transform((v) => v || null),
+    atencion: z.enum(TIPOS_ATENCION).catch('programada'),
     programadaPara: fechaHoraOpcional,
     venceEn: fechaHoraOpcional,
   })
@@ -34,7 +35,7 @@ const esquemaDatos = z
     }
   });
 
-const CAMPOS = ['titulo', 'descripcion', 'prioridad', 'areaId', 'programadaPara', 'venceEn'] as const;
+const CAMPOS = ['titulo', 'descripcion', 'prioridad', 'areaId', 'atencion', 'programadaPara', 'venceEn'] as const;
 
 export interface EstadoAccion {
   ok?: boolean;

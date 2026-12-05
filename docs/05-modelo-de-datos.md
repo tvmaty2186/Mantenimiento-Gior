@@ -96,7 +96,8 @@ Una condición solo puede depender de una pregunta anterior.
 |-------|--------------------|
 | `planes_mantenimiento` | empresa_id, titulo, descripcion, local_id, equipo_id, area_gestion_id, formulario_id, prioridad, **frecuencia** (diaria/semanal/mensual/trimestral/semestral/anual) × **cada**, fecha_inicio, hora, anticipacion_dias, tolerancia_dias, activo, generadas, proxima_fecha (calculada), version. Las OT llevan `plan_id` (única por plan y fecha). ADR 020. Pendiente: varios equipos por plan, cálculo desde la fecha realizada, técnico sugerido |
 | `plan_equipos` | plan_id, equipo_id |
-| `ordenes_trabajo` | empresa_id, numero, tipo (`preventiva`/`correctiva`), origen (`manual`/`plan`/`ticket`/`no_conformidad`), plan_id, ticket_id, local_id, area_gestion_id, prioridad, descripcion, estado, fecha_programada, vence_en (SLA), validada_por |
+| `ordenes_trabajo` | empresa_id, numero, tipo (`preventiva`/`correctiva`), origen (`manual`/`plan`/`ticket`/`no_conformidad`), plan_id, ticket_id, local_id, area_gestion_id, prioridad, descripcion, estado, fecha_programada, vence_en (SLA), validada_por, **atencion** (`programada`/`inmediata`), asignacion_automatica (jsonb: por qué la eligió el sistema) |
+| `config_despacho` | empresa_id (PK), modo (`manual`/`automatico`), tickets_a_ot, minutos_respuesta (ADR 029) |
 | `ot_equipos` | ot_id, equipo_id |
 | `ot_tecnicos` | ot_id, usuario_id, principal bool |
 | `tecnico_especialidades` | empresa_id, usuario_id, area_gestion_id. Especialidades del técnico (las áreas son las especialidades). Solo con `guardar_perfil_tecnico` (ADR 016). |

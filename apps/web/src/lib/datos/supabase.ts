@@ -1,6 +1,8 @@
 import 'server-only';
 import {
+  CONFIG_DESPACHO_INICIAL,
   CONFIG_SEGUIMIENTO_INICIAL,
+  type Atencion,
   esCodigoPermiso,
   normalizarCodigoQr,
   todosLosCampos,
@@ -146,7 +148,7 @@ const aFormulario = (f: any): Formulario => ({
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 const COLUMNAS_ORDEN =
-  'id, numero, tipo, local_id, area_gestion_id, prioridad, titulo, descripcion, estado, programada_para, vence_en, ' +
+  'id, numero, tipo, local_id, area_gestion_id, prioridad, atencion, titulo, descripcion, estado, programada_para, vence_en, ' +
   'iniciada_en, finalizada_en, validada_en, creado_en, version, plan_id, locales (nombre), areas_gestion (nombre), ' +
   'ot_tecnicos (usuario_id, principal)';
 const COLUMNAS_ARTICULO = 'id, codigo, nombre, categoria, unidad, marca, descripcion, stock_minimo, activo, version';
@@ -371,7 +373,7 @@ const filaPlan = (d: DatosPlan) => ({
 });
 
 const COLUMNAS_ORDEN_DETALLE =
-  COLUMNAS_ORDEN + ', ticket_id, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
+  COLUMNAS_ORDEN + ', ticket_id, asignacion_automatica, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 function aOrden(f: any, nombres: Map<string, string>): Orden {
@@ -387,6 +389,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
     areaId: f.area_gestion_id,
     areaNombre: f.areas_gestion?.nombre ?? null,
     prioridad: f.prioridad as PrioridadOrden,
+    atencion: (f.atencion ?? 'programada') as Atencion,
     titulo: f.titulo,
     descripcion: f.descripcion,
     estado: f.estado as EstadoOrden,
@@ -402,6 +405,16 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
     tecnicoIds: asignados.map((a) => a.id),
     ticketId: f.ticket_id ?? null,
     planId: f.plan_id ?? null,
+    asignacionAutomatica: f.asignacion_automatica
+      ? {
+          usuarioId: f.asignacion_automatica.usuario_id,
+          cobertura: f.asignacion_automatica.cobertura,
+          turno: f.asignacion_automatica.turno ?? null,
+          distanciaM: f.asignacion_automatica.distancia_m ?? null,
+          carga: Number(f.asignacion_automatica.carga ?? 0),
+          en: f.asignacion_automatica.en,
+        }
+      : null,
     equipos: (f.ot_equipos ?? []).map((e: any) => e.equipos).filter(Boolean),
     formularios: (f.ot_formularios ?? []).map((x: any) => ({
       id: x.formulario_id,
@@ -423,8 +436,9 @@ async function nombres(empresaId: string, ids: Array<string | null | undefined>)
 
 const filaOrden = (d: {
   titulo: string; descripcion: string | null; prioridad: PrioridadOrden; areaId: string | null;
-  programadaPara: string | null; venceEn: string | null;
+  programadaPara: string | null; venceEn: string | null; atencion?: Atencion;
 }) => ({
+  ...(d.atencion ? { atencion: d.atencion } : {}),
   titulo: d.titulo,
   descripcion: d.descripcion,
   prioridad: d.prioridad,
@@ -490,7 +504,7 @@ async function conNombres(sb: ClienteSb, empresaId: string, filas: Array<Record<
 }
 
 const COLUMNAS_TICKET =
-  'id, numero, local_id, equipo_id, area_gestion_id, titulo, descripcion, urgencia, estado, ot_id, unido_a_id, motivo, ' +
+  'id, numero, local_id, equipo_id, area_gestion_id, titulo, descripcion, urgencia, atencion, estado, ot_id, unido_a_id, motivo, ' +
   'resuelto_en, version, creado_en, creado_por, locales (nombre), equipos (nombre), areas_gestion (nombre), ' +
   'ot:ordenes_trabajo!tickets_ot_id_fkey (numero), unido:tickets!tickets_unido_a_id_fkey (numero)';
 
@@ -508,6 +522,7 @@ function aTicket(f: any, nombresPorId: Map<string, string>): Ticket {
     titulo: f.titulo,
     descripcion: f.descripcion,
     urgencia: f.urgencia as PrioridadOrden,
+    atencion: (f.atencion ?? 'programada') as Atencion,
     estado: f.estado as EstadoTicket,
     creadoEn: f.creado_en,
     creadoPor: f.creado_por,
@@ -917,6 +932,7 @@ export const repositorioSupabase: Repositorio = {
       p_vence: datos.venceEn,
       p_equipos: equipos,
       p_formularios: formularios,
+      p_atencion: datos.atencion ?? 'programada',
     });
     if (error) return traducir(error);
     return { ok: true, datos: { id: data as string } };
@@ -1166,6 +1182,29 @@ export const repositorioSupabase: Repositorio = {
       version === null
         ? await sb.from('config_seguimiento').insert({ empresa_id: empresaId, ...fila })
         : await sb.from('config_seguimiento').update({ ...fila, version }).eq('empresa_id', empresaId);
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async configDespacho(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('config_despacho')
+      .select('modo, tickets_a_ot, minutos_respuesta, version')
+      .eq('empresa_id', empresaId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return { ...CONFIG_DESPACHO_INICIAL, version: null };
+    return { modo: data.modo, ticketsAOt: data.tickets_a_ot, minutosRespuesta: data.minutos_respuesta, version: data.version };
+  },
+
+  async guardarConfigDespacho(empresaId, d, version) {
+    const sb = await clienteServidor();
+    const fila = { modo: d.modo, tickets_a_ot: d.ticketsAOt, minutos_respuesta: d.minutosRespuesta };
+    const { error } =
+      version === null
+        ? await sb.from('config_despacho').insert({ empresa_id: empresaId, ...fila })
+        : await sb.from('config_despacho').update({ ...fila, version }).eq('empresa_id', empresaId);
     if (error) return traducir(error);
     return { ok: true, datos: undefined };
   },
@@ -1611,7 +1650,7 @@ export const repositorioSupabase: Repositorio = {
       .from('tickets')
       .insert({
         empresa_id: empresaId, local_id: datos.localId, equipo_id: datos.equipoId, area_gestion_id: datos.areaId,
-        titulo: datos.titulo, descripcion: datos.descripcion, urgencia: datos.urgencia,
+        titulo: datos.titulo, descripcion: datos.descripcion, urgencia: datos.urgencia, atencion: datos.atencion ?? 'programada',
       })
       .select('id')
       .single();
@@ -1623,7 +1662,10 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('tickets')
-      .update({ area_gestion_id: datos.areaId, urgencia: datos.urgencia, titulo: datos.titulo, descripcion: datos.descripcion, version })
+      .update({
+        area_gestion_id: datos.areaId, urgencia: datos.urgencia, titulo: datos.titulo, descripcion: datos.descripcion,
+        ...(datos.atencion ? { atencion: datos.atencion } : {}), version,
+      })
       .eq('id', id)
       .eq('empresa_id', empresaId)
       .select('id');

@@ -12,7 +12,10 @@ import {
   firmaValida,
   type Valores,
   fechaPlan,
+  CONFIG_DESPACHO_INICIAL,
   CONFIG_SEGUIMIENTO_INICIAL,
+  candidatosDespacho,
+  type ConfigDespacho,
   distanciaMetros,
   enHorarioSeguimiento,
   HORAS_ENTRE_AVISOS,
@@ -126,6 +129,7 @@ interface EstadoDemo {
   movimientos: MovimientoDemo[];
   sitios: Map<string, Sitio & { empresaId: string }>;
   seguimiento: Map<string, ConfigSeguimiento & { version: number }>;
+  despacho: Map<string, ConfigDespacho & { version: number }>;
   posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
   entregas: Map<string, EntregaDemo>;
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
@@ -564,7 +568,7 @@ function crearOrdenes() {
     });
     ordenes.set(id, {
       id, empresaId, localId, titulo, numero: empresaId === 'emp-demo-1' ? n : 1, tipo: 'correctiva', descripcion: null,
-      prioridad: 'media', areaId: null, programadaPara: null, venceEn: null, estado: anterior, creadoEn, version: 1,
+      prioridad: 'media', atencion: 'programada', areaId: null, programadaPara: null, venceEn: null, estado: anterior, creadoEn, version: 1,
       equipos: [], formularios: [], asignados: [], iniciadaEn: null, finalizadaEn: null, validadaEn: null,
       historial, comentarios: [], ...resto,
     });
@@ -772,7 +776,7 @@ function generarPlan(p: PlanDemo): number {
       const ahora = new Date().toISOString();
       ordenes.set(id, {
         id, empresaId: p.empresaId, localId: p.localId, numero, tipo: 'preventiva', titulo: p.titulo, descripcion: p.descripcion,
-        prioridad: p.prioridad, areaId: p.areaId, programadaPara,
+        prioridad: p.prioridad, atencion: 'programada', areaId: p.areaId, programadaPara,
         venceEn: new Date(new Date(inicioDia(sumarDias(fecha, p.toleranciaDias + 1), '00:00')).getTime() - 60_000).toISOString(),
         estado: 'nueva', creadoEn: ahora, version: 1, planId: p.id,
         equipos: p.equipoId ? [p.equipoId] : [],
@@ -1016,6 +1020,7 @@ function crearSeguimiento() {
   return {
     sitios,
     seguimiento: new Map([['emp-demo-1', { ...CONFIG_SEGUIMIENTO_INICIAL, activo: true, version: 1 }]]),
+    despacho: new Map(),
     posiciones,
     entregas,
     notificaciones: [
@@ -1055,6 +1060,115 @@ function aEntregaResumen(e: EntregaDemo): EntregaResumen {
     sitioNombre: estado().sitios.get(e.sitioId)?.nombre ?? '', estado: e.estado, cantidadItems: e.items.length,
     avisadoCercaEn: e.avisadoCercaEn, creadoEn: e.creadoEn, creadoPorNombre: nombreDe(e.creadoPor),
   };
+}
+
+const codigoOt = (n: number) => `OT-${String(n).padStart(6, '0')}`;
+const opcionesCrearOrden = { sinDespacho: false };
+
+/** Personas con un permiso sobre el local (como privado.usuarios_con_permiso). */
+function usuariosConPermiso(permiso: CodigoPermiso, empresaId: string, localId: string) {
+  return estado().usuarios.filter((u) => {
+    const rol = u.membresias[empresaId] ? estado().roles.get(u.membresias[empresaId]!) : undefined;
+    const a = rol?.activo ? rol.permisos[permiso] : undefined;
+    return a === 'empresa' || (a === 'locales_asignados' && !!u.locales?.[empresaId]?.includes(localId));
+  });
+}
+
+function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: string) {
+  for (const u of usuariosConPermiso('ordenes.asignar', o.empresaId, o.localId)) {
+    notificarDemo(o.empresaId, u.usuarioId, tipo, titulo, cuerpo, `/admin/ordenes/${o.id}`);
+  }
+}
+
+/** Aviso al técnico: recién cuando queda asignado (ADR 029). */
+function avisarTecnicoDemo(o: OrdenDemo, usuarioId: string) {
+  const local = estado().locales.get(o.localId)?.nombre ?? '';
+  const urgente = o.atencion === 'inmediata';
+  const cuando = !urgente && o.programadaPara
+    ? ` · ${new Date(o.programadaPara).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`
+    : '';
+  notificarDemo(o.empresaId, usuarioId, urgente ? 'ot.asignada_urgente' : 'ot.asignada',
+    urgente ? `Urgente: ${codigoOt(o.numero)} en ${local}` : `Te asignaron la ${codigoOt(o.numero)}`,
+    `${o.titulo} · ${local}${cuando}`, `/admin/ordenes/${o.id}`);
+}
+
+/** Como privado.candidatos_despacho(). */
+function candidatosDemo(o: Pick<OrdenDemo, 'empresaId' | 'localId' | 'areaId' | 'atencion' | 'programadaPara'>) {
+  const e = estado();
+  const momento = o.atencion === 'inmediata' || !o.programadaPara ? new Date() : new Date(o.programadaPara);
+  const turnosEmpresa = [...e.turnos.values()].filter((t) => t.empresaId === o.empresaId);
+  const usaTurnos = turnosEmpresa.some(
+    (t) => Date.parse(t.fin) > momento.getTime() - 30 * 86400_000 && Date.parse(t.inicio) < momento.getTime() + 30 * 86400_000,
+  );
+  const local = e.locales.get(o.localId);
+  const tecnicos = e.usuarios
+    .filter((u) => esTecnico(u.usuarioId, o.empresaId))
+    .map((u) => {
+      const perfil = e.perfiles.get(`${o.empresaId}|${u.usuarioId}`);
+      const ultima = e.posiciones.filter((p) => p.empresaId === o.empresaId && p.usuarioId === u.usuarioId && !p.simulada).at(-1);
+      return {
+        id: u.usuarioId,
+        especialidades: perfil?.especialidades ?? [],
+        locales: perfil?.locales ?? [],
+        turnos: turnosEmpresa.filter((t) => t.usuarioId === u.usuarioId),
+        ultimaPosicion: ultima ? { lat: ultima.lat, lng: ultima.lng, en: ultima.registradaEn } : null,
+        carga: [...e.ordenes.values()].filter(
+          (x) => x.empresaId === o.empresaId && ['asignada', 'en_curso', 'pausada', 'devuelta'].includes(x.estado)
+            && x.asignados.some((a) => a.id === u.usuarioId),
+        ).length,
+      };
+    });
+  return candidatosDespacho(
+    tecnicos,
+    { localId: o.localId, areaId: o.areaId, atencion: o.atencion, momento, local: local?.lat != null && local.lng != null ? { lat: local.lat, lng: local.lng } : null },
+    usaTurnos,
+  );
+}
+
+/** Como privado.despachar_ot(): automático asigna; si no hay nadie o es manual e inmediata, avisa a la gestión. */
+function despacharDemo(o: OrdenDemo) {
+  if (o.estado !== 'nueva' || o.asignados.length > 0) return;
+  const cod = codigoOt(o.numero);
+  if ((estado().despacho.get(o.empresaId)?.modo ?? 'manual') === 'manual') {
+    if (o.atencion === 'inmediata') avisarGestoresDemo(o, 'ot.inmediata', `Urgente para asignar: ${cod}`, o.titulo);
+    return;
+  }
+  const c = candidatosDemo(o).find((x) => x.apto);
+  if (!c) {
+    avisarGestoresDemo(o, 'ot.sin_tecnico', `Sin técnico disponible: ${cod}`, `${o.titulo}. Asignala a mano.`);
+    return;
+  }
+  const ahora = new Date().toISOString();
+  o.asignados = [{ id: c.id, principal: true }];
+  o.historial.push({ id: crypto.randomUUID(), fecha: ahora, de: 'nueva', a: 'asignada', motivo: null, por: 'Sistema' });
+  o.estado = 'asignada';
+  o.version += 1;
+  o.asignacionAutomatica = {
+    usuarioId: c.id, cobertura: c.cobertura, turno: c.turno, distanciaM: c.distanciaM === null ? null : Math.round(c.distanciaM), carga: c.carga, en: ahora,
+  };
+  avisarTecnicoDemo(o, c.id);
+}
+
+/** Como privado.ticket_al_despacho(): en automático, un ticket con especialidad pasa solo a OT. */
+function ticketAlDespachoDemo(t: TicketDemo) {
+  const cfg = estado().despacho.get(t.empresaId);
+  if (cfg?.modo !== 'automatico' || !cfg.ticketsAOt || !t.areaId || t.estado !== 'abierto') return;
+  const e = estado();
+  const numero = Math.max(0, ...[...e.ordenes.values()].filter((o) => o.empresaId === t.empresaId).map((o) => o.numero)) + 1;
+  const id = `ot-${crypto.randomUUID()}`;
+  const ahora = new Date().toISOString();
+  e.ordenes.set(id, {
+    id, empresaId: t.empresaId, localId: t.localId, numero, tipo: 'correctiva', titulo: t.titulo, descripcion: t.descripcion,
+    prioridad: t.urgencia, atencion: t.atencion ?? 'programada', areaId: t.areaId, programadaPara: null, venceEn: null,
+    estado: 'nueva', creadoEn: ahora, version: 1, ticketId: t.id,
+    equipos: t.equipoId ? [t.equipoId] : [], formularios: [], asignados: [], iniciadaEn: null, finalizadaEn: null, validadaEn: null,
+    historial: [{ id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: 'Sistema' }], comentarios: [],
+  });
+  t.estado = 'convertido_en_ot';
+  t.otId = id;
+  t.version += 1;
+  mensajeSistema(t, `Se creó la ${codigoOt(numero)} automáticamente`, null);
+  despacharDemo(e.ordenes.get(id)!);
 }
 
 export const repositorioDemo: Repositorio = {
@@ -1503,11 +1617,12 @@ export const repositorioDemo: Repositorio = {
     const ahora = new Date().toISOString();
     const u = await usuarioActual();
     estado().ordenes.set(id, {
-      ...datos, id, empresaId, localId, numero, tipo: 'correctiva', estado: 'nueva', creadoEn: ahora, version: 1,
+      ...datos, atencion: datos.atencion ?? 'programada', id, empresaId, localId, numero, tipo: 'correctiva', estado: 'nueva', creadoEn: ahora, version: 1,
       equipos: [...new Set(equipos)], formularios: forms, asignados: [], iniciadaEn: null, finalizadaEn: null, validadaEn: null,
       historial: [{ id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: u?.nombre ?? null }],
       comentarios: [],
     });
+    if (!opcionesCrearOrden.sinDespacho) despacharDemo(estado().ordenes.get(id)!);
     return { ok: true, datos: { id } };
   },
 
@@ -1545,7 +1660,9 @@ export const repositorioDemo: Repositorio = {
       return { ok: false, codigo: 'validacion', mensaje: 'El técnico principal tiene que estar entre los asignados.' };
     }
     const p = principal ?? lista[0];
+    const antes = new Set(o.asignados.map((a) => a.id));
     o.asignados = lista.map((t) => ({ id: t, principal: t === p }));
+    for (const t of lista) if (!antes.has(t)) avisarTecnicoDemo(o, t);
     const nuevo: EstadoOrden =
       o.estado === 'nueva' && lista.length > 0 ? 'asignada' : o.estado === 'asignada' && lista.length === 0 ? 'nueva' : o.estado;
     if (nuevo !== o.estado) {
@@ -1902,6 +2019,19 @@ export const repositorioDemo: Repositorio = {
     const actual = estado().seguimiento.get(empresaId);
     if ((actual?.version ?? null) !== version) return CONFLICTO;
     estado().seguimiento.set(empresaId, { ...datos, dias: [...datos.dias].sort(), version: (actual?.version ?? 0) + 1 });
+    return { ok: true, datos: undefined };
+  },
+
+  async configDespacho(empresaId) {
+    const c = estado().despacho.get(empresaId);
+    return c ? { ...c } : { ...CONFIG_DESPACHO_INICIAL, version: null };
+  },
+
+  async guardarConfigDespacho(empresaId, datos, version) {
+    if (!(await puedeEn(empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+    const actual = estado().despacho.get(empresaId);
+    if ((actual?.version ?? null) !== version) return CONFLICTO;
+    estado().despacho.set(empresaId, { ...datos, version: (actual?.version ?? 0) + 1 });
     return { ok: true, datos: undefined };
   },
 
@@ -2285,8 +2415,10 @@ export const repositorioDemo: Repositorio = {
     const id = `tk-${crypto.randomUUID()}`;
     e.tickets.set(id, {
       ...datos, id, numero, empresaId, estado: 'abierto', creadoEn: new Date().toISOString(), creadoPor: u?.usuarioId ?? null,
+      atencion: datos.atencion ?? 'programada',
       otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1, mensajes: [],
     });
+    ticketAlDespachoDemo(e.tickets.get(id)!);
     return { ok: true, datos: { id } };
   },
 
@@ -2359,7 +2491,7 @@ export const repositorioDemo: Repositorio = {
     }
     const r = await this.crearOrden(
       empresaId, t.localId,
-      { titulo: t.titulo, descripcion: t.descripcion, prioridad: t.urgencia, areaId: t.areaId, programadaPara: null, venceEn: null },
+      { titulo: t.titulo, descripcion: t.descripcion, prioridad: t.urgencia, areaId: t.areaId, programadaPara: null, venceEn: null, atencion: t.atencion ?? 'programada' },
       t.equipoId ? [t.equipoId] : [], [],
     );
     if (!r.ok) return r;

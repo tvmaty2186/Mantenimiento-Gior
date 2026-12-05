@@ -1,5 +1,5 @@
 import type { TonoEstado } from '@gior/ui';
-import type { CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
+import type { Atencion, CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import type { CategoriaArticulo, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
@@ -39,6 +39,11 @@ export const PRIORIDAD_ORDEN: Record<PrioridadOrden, { tono: TonoEstado; texto: 
   media: { tono: 'info', texto: textos.estados.media },
   alta: { tono: 'alerta', texto: textos.estados.alta },
   urgente: { tono: 'peligro', texto: textos.estados.urgente },
+};
+
+export const ATENCION: Record<Atencion, { tono: TonoEstado; texto: string }> = {
+  programada: { tono: 'neutro', texto: textos.estados.programada },
+  inmediata: { tono: 'peligro', texto: textos.estados.inmediata },
 };
 
 /** OT-000001 */
