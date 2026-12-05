@@ -20,3 +20,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [013](013-constructor-de-formularios.md) | Constructor de formularios: borrador, versiones y reglas compartidas | Aceptada |
 | [014](014-ordenes-de-trabajo.md) | Órdenes de trabajo: estado controlado por el servidor | Aceptada |
 | [015](015-etiquetas-qr-asignables.md) | Etiquetas QR asignables (rollos ya impresos) | Aceptada |
+| [016](016-tecnicos-especialidades-y-turnos.md) | Técnicos: especialidades, locales y turnos con guardias | Aceptada |

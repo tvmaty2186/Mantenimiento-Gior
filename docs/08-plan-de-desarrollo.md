@@ -53,7 +53,9 @@ configuración, condiciones, duplicar/reordenar/eliminar, vista previa computado
 borrador, publicar con versiones congeladas y archivar; con RLS + pgTAP y pruebas e2e.
 OTs correctivas (ADR 014): crear (desde la lista o la ficha del equipo), equipos y formularios, asignar técnicos,
 validar / devolver / cancelar con motivo, comentarios (internos) e historial; con RLS + pgTAP y e2e.
-Falta: respuestas guardadas (`respuestas_formulario`), agenda, PDF, arrastrar y soltar.
+Técnicos con especialidades y locales, turnos y guardias (grilla semanal, "de guardia ahora", repetir por días,
+"mis turnos" para el técnico) y sugerencia de técnicos al asignar una OT (ADR 016).
+Falta: respuestas guardadas (`respuestas_formulario`), agenda de OT, PDF, arrastrar y soltar.
 
 **Entregables**
 - Constructor de formularios: secciones, todos los tipos de campo, configuración por campo, condicionales,

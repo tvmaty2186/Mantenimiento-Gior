@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Save } from 'lucide-react';
 import { Alerta, Boton, Campo, Casilla, Selector, textos } from '@gior/ui';
 import type { Persona } from '@/lib/datos/tipos';
+import type { TecnicoSugerido } from './sugerencias';
 import { useEnvio } from '@/componentes/useEnvio';
 import { asignarTecnicos, type EstadoAccion } from './acciones';
 
@@ -12,7 +13,7 @@ export function Asignacion({
   tecnicos,
 }: {
   orden: { id: string; version: number; asignados: Array<{ id: string; principal: boolean }> };
-  tecnicos: Persona[];
+  tecnicos: Array<Persona & Partial<TecnicoSugerido>>;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoAccion>(asignarTecnicos, {});
   const [elegidos, setElegidos] = useState<string[]>(orden.asignados.map((a) => a.id));
@@ -33,6 +34,7 @@ export function Asignacion({
             name="tecnicos"
             value={t.id}
             etiqueta={t.nombre}
+            {...(t.motivo ? { ayuda: `${textos.etiquetas.sugerido}: ${t.motivo}` } : {})}
             checked={elegidos.includes(t.id)}
             onChange={(e) => setElegidos((x) => (e.target.checked ? [...x, t.id] : x.filter((y) => y !== t.id)))}
           />

@@ -12,6 +12,7 @@ import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estado
 import { fechaHora } from '@/lib/fechas';
 import { AccionesOrden } from '../AccionesOrden';
 import { Asignacion } from '../Asignacion';
+import { sugerirTecnicos } from '../sugerencias';
 import { FormularioOrden } from '../FormularioOrden';
 import { NuevoComentario } from '../NuevoComentario';
 
@@ -50,7 +51,7 @@ export default async function PaginaOrden({
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
   const [areas, tecnicos, historial, comentarios] = await Promise.all([
     repo.areas(empresa.id),
-    puedeAsignar ? repo.tecnicos(empresa.id) : Promise.resolve([]),
+    puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
     repo.comentariosOrden(empresa.id, id),
   ]);
@@ -109,7 +110,7 @@ export default async function PaginaOrden({
 
       <Seccion id="asignacion" titulo={textos.titulos.asignacion}>
         {puedeAsignar ? (
-          <Asignacion orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }} tecnicos={tecnicos} />
+          <Asignacion orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }} tecnicos={sugerirTecnicos(tecnicos, orden, areas)} />
         ) : orden.asignados.length === 0 ? (
           <p className="text-texto-2">{textos.mensajes.sinAsignados}</p>
         ) : (

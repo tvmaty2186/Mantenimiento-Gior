@@ -1,0 +1,99 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { CalendarClock } from 'lucide-react';
+import { puede } from '@gior/shared';
+import { Insignia, textos } from '@gior/ui';
+import { repositorio } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { Encabezado } from '@/componentes/Encabezado';
+import { TIPO_TURNO } from '@/componentes/estados';
+import { diaDe, diaCorto, inicioDia, sumarDias } from '@/lib/fechas';
+import { horarioTurno } from '@/lib/turnos';
+import { PerfilTecnico } from '../PerfilTecnico';
+
+export const metadata: Metadata = { title: 'Técnico' };
+
+export default async function PaginaTecnico({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { empresa, permisos } = await contexto();
+  if (!empresa || !(puede(permisos, 'tecnicos.ver') || puede(permisos, 'tecnicos.administrar'))) notFound();
+  const repo = await repositorio();
+  const hoy = diaDe(new Date());
+  const verTurnos = puede(permisos, 'turnos.ver', 'empresa');
+  const [tecnicos, areas, locales, turnos] = await Promise.all([
+    repo.tecnicosDetalle(empresa.id),
+    repo.areas(empresa.id),
+    repo.locales(empresa.id),
+    verTurnos ? repo.turnos(empresa.id, inicioDia(hoy), inicioDia(sumarDias(hoy, 14)), id) : [],
+  ]);
+  const tecnico = tecnicos.find((t) => t.id === id);
+  if (!tecnico) notFound();
+  const editable = puede(permisos, 'tecnicos.administrar');
+  // Las inactivas solo aparecen si el técnico ya las tiene.
+  const opcionesAreas = areas.filter((a) => a.activo || tecnico.especialidades.includes(a.id));
+  const opcionesLocales = locales.filter((l) => l.activo || tecnico.locales.includes(l.id));
+  const nombres = (ids: string[], lista: Array<{ id: string; nombre: string }>) =>
+    lista.filter((x) => ids.includes(x.id)).map((x) => x.nombre);
+
+  return (
+    <div className="flex max-w-5xl flex-col gap-6">
+      <p>
+        <Link href="/admin/tecnicos" className="text-marca underline underline-offset-4">
+          {textos.titulos.tecnicos}
+        </Link>
+      </p>
+      <Encabezado
+        titulo={tecnico.nombre}
+        acciones={
+          verTurnos ? (
+            <BotonEnlace href="/admin/turnos" variante="secundario" icono={<CalendarClock className="size-5" />}>
+              {textos.botones.verTurnos}
+            </BotonEnlace>
+          ) : null
+        }
+      />
+      <section aria-labelledby="perfil" className="rounded-xl border border-borde bg-superficie p-5">
+        <h2 id="perfil" className="mb-4 text-xl font-semibold">{textos.titulos.fichaTecnico}</h2>
+        {editable ? (
+          <PerfilTecnico
+            tecnico={tecnico}
+            areas={opcionesAreas}
+            locales={opcionesLocales}
+          />
+        ) : (
+          <dl className="grid gap-4 md:grid-cols-2">
+            <div>
+              <dt className="font-semibold">{textos.etiquetas.especialidades}</dt>
+              <dd className="text-texto-2">{nombres(tecnico.especialidades, areas).join(', ') || textos.mensajes.sinEspecialidades}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">{textos.etiquetas.localesTrabajo}</dt>
+              <dd className="text-texto-2">{nombres(tecnico.locales, locales).join(', ')}</dd>
+            </div>
+          </dl>
+        )}
+      </section>
+      {verTurnos ? (
+        <section aria-labelledby="proximos" className="rounded-xl border border-borde bg-superficie p-5">
+          <h2 id="proximos" className="mb-4 text-xl font-semibold">{textos.titulos.proximosTurnos}</h2>
+          {turnos.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinProximosTurnos}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-borde">
+              {turnos.map((t) => (
+                <li key={t.id} className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 py-2">
+                  <span className="numeros w-28 shrink-0 font-semibold">{diaCorto(diaDe(t.inicio))}</span>
+                  <Insignia tono={TIPO_TURNO[t.tipo].tono}>{TIPO_TURNO[t.tipo].texto}</Insignia>
+                  <span className="numeros">{horarioTurno(t)}</span>
+                  {t.nota ? <span className="min-w-0 text-texto-2 [overflow-wrap:anywhere]">{t.nota}</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+}

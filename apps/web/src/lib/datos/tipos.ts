@@ -55,6 +55,13 @@ export interface Area {
   nombre: string;
   color: string;
   activo: boolean;
+  version: number;
+}
+
+export interface DatosArea {
+  nombre: string;
+  color: string;
+  activo: boolean;
 }
 
 /** Datos editables de un equipo (el local se cambia con un traslado). */
@@ -161,6 +168,8 @@ export interface Orden extends OrdenResumen {
   iniciadaEn: string | null;
   finalizadaEn: string | null;
   validadaEn: string | null;
+  /** Ticket del que salió la OT (si salió de uno). */
+  ticketId?: string | null;
 }
 
 export interface PasoHistorialOrden {
@@ -183,6 +192,75 @@ export interface ComentarioOrden {
 export interface Persona {
   id: string;
   nombre: string;
+}
+
+export const ESTADOS_TICKET = ['abierto', 'en_revision', 'convertido_en_ot', 'resuelto', 'cerrado', 'rechazado', 'unido'] as const;
+export type EstadoTicket = (typeof ESTADOS_TICKET)[number];
+
+/** Lo que carga el local al crear un ticket. `areaId` = especialidad que necesita. */
+export interface DatosTicket {
+  localId: string;
+  equipoId: string | null;
+  areaId: string | null;
+  titulo: string;
+  descripcion: string | null;
+  urgencia: PrioridadOrden;
+}
+
+export interface TicketResumen extends DatosTicket {
+  id: string;
+  numero: number;
+  localNombre: string;
+  equipoNombre: string | null;
+  areaNombre: string | null;
+  estado: EstadoTicket;
+  creadoEn: string;
+  creadoPorNombre: string;
+  otId: string | null;
+  otNumero: number | null;
+}
+
+export interface Ticket extends TicketResumen {
+  creadoPor: string | null;
+  motivo: string | null;
+  unidoAId: string | null;
+  unidoANumero: number | null;
+  resueltoEn: string | null;
+  version: number;
+}
+
+export interface MensajeTicket {
+  id: string;
+  autorNombre: string;
+  autorTipo: 'usuario' | 'sistema' | 'agente_ia';
+  texto: string;
+  creadoEn: string;
+}
+
+/** Persona de la empresa con sus especialidades (áreas) y locales de trabajo (ADR 016). */
+export interface Tecnico extends Persona {
+  especialidades: string[];
+  locales: string[];
+}
+
+export const TIPOS_TURNO = ['trabajo', 'guardia_activa', 'guardia_pasiva', 'vacaciones', 'licencia', 'franco'] as const;
+export type TipoTurno = (typeof TIPOS_TURNO)[number];
+
+export interface DatosTurno {
+  usuarioId: string;
+  tipo: TipoTurno;
+  /** ISO 8601 con zona. */
+  inicio: string;
+  fin: string;
+  areaId: string | null;
+  nota: string | null;
+}
+
+export interface Turno extends DatosTurno {
+  id: string;
+  usuarioNombre: string;
+  areaNombre: string | null;
+  version: number;
 }
 
 export type CodigoError = 'credenciales' | 'sin_permiso' | 'conflicto' | 'ultimo_admin' | 'validacion' | 'error';
@@ -209,6 +287,7 @@ export interface Repositorio {
   validarUbicacion(empresaId: string, id: string, version: number): Promise<Resultado>;
   areas(empresaId: string): Promise<Area[]>;
   crearArea(empresaId: string, nombre: string, color: string): Promise<Resultado>;
+  guardarArea(empresaId: string, id: string, datos: DatosArea, version: number): Promise<Resultado>;
   equipos(empresaId: string, localId?: string): Promise<Equipo[]>;
   equipo(empresaId: string, id: string): Promise<Equipo | null>;
   /** Crea (id = null) o modifica un equipo. Al modificar, el local no cambia (usar trasladarEquipo). */
@@ -269,6 +348,39 @@ export interface Repositorio {
   comentarOrden(empresaId: string, id: string, texto: string, interno: boolean): Promise<Resultado>;
   /** Personas que pueden ejecutar órdenes (para asignar). */
   tecnicos(empresaId: string): Promise<Persona[]>;
+  /** Personas activas de la empresa (para turnos). Sin permisos de equipo, solo uno mismo. */
+  personal(empresaId: string): Promise<Array<Persona & { esTecnico: boolean }>>;
+  /** Técnicos con sus especialidades y locales (todos, o solo uno mismo según permisos). */
+  tecnicosDetalle(empresaId: string): Promise<Tecnico[]>;
+  /** Reemplaza especialidades y locales de un técnico. */
+  guardarPerfilTecnico(empresaId: string, usuarioId: string, especialidades: string[], locales: string[]): Promise<Resultado>;
+  /** Turnos que se cruzan con [desde, hasta). Con alcance propio, solo los de uno. */
+  turnos(empresaId: string, desde: string, hasta: string, usuarioId?: string): Promise<Turno[]>;
+  turno(empresaId: string, id: string): Promise<Turno | null>;
+  /** Crea (id = null) o modifica un turno. */
+  guardarTurno(empresaId: string, id: string | null, datos: DatosTurno, version: number | null): Promise<Resultado<{ id: string }>>;
+  borrarTurno(empresaId: string, id: string): Promise<Resultado>;
+  tickets(empresaId: string): Promise<TicketResumen[]>;
+  ticket(empresaId: string, id: string): Promise<Ticket | null>;
+  crearTicket(empresaId: string, datos: DatosTicket): Promise<Resultado<{ id: string }>>;
+  /** Administración clasifica: especialidad, urgencia, título y descripción. */
+  clasificarTicket(
+    empresaId: string,
+    id: string,
+    datos: Pick<DatosTicket, 'areaId' | 'urgencia' | 'titulo' | 'descripcion'>,
+    version: number,
+  ): Promise<Resultado>;
+  cambiarEstadoTicket(
+    empresaId: string,
+    id: string,
+    estado: EstadoTicket,
+    motivo: string | null,
+    version: number,
+    unidoA?: string | null,
+  ): Promise<Resultado>;
+  convertirTicketEnOt(empresaId: string, id: string, version: number): Promise<Resultado<{ otId: string }>>;
+  mensajesTicket(empresaId: string, id: string): Promise<MensajeTicket[]>;
+  enviarMensajeTicket(empresaId: string, id: string, texto: string): Promise<Resultado>;
   preferencia(clave: string, empresaId: string | null): Promise<unknown>;
   guardarPreferencia(clave: string, valor: unknown, empresaId: string | null): Promise<void>;
 }

@@ -9,9 +9,17 @@ import {
   type CodigoPermiso,
   type DefinicionFormulario,
 } from '@gior/shared';
+import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import type {
   Area,
   DatosEquipo,
+  DatosTurno,
+  EstadoTicket,
+  MensajeTicket,
+  Ticket,
+  TicketResumen,
+  TipoTurno,
+  Turno,
   DatosLocal,
   EmpresaResumen,
   Equipo,
@@ -74,7 +82,25 @@ interface EstadoDemo {
   contadores: Map<string, number>;
   formularios: Map<string, FormularioDemo>;
   ordenes: Map<string, OrdenDemo>;
+  /** empresaId|usuarioId → especialidades (áreas) y locales del técnico. */
+  perfiles: Map<string, { especialidades: string[]; locales: string[] }>;
+  turnos: Map<string, TurnoDemo>;
+  tickets: Map<string, TicketDemo>;
 }
+
+type TurnoDemo = DatosTurno & { id: string; empresaId: string; version: number };
+
+interface MensajeDemo {
+  id: string;
+  autorId: string | null;
+  autorTipo: MensajeTicket['autorTipo'];
+  texto: string;
+  creadoEn: string;
+}
+type TicketDemo = Omit<Ticket, 'localNombre' | 'equipoNombre' | 'areaNombre' | 'creadoPorNombre' | 'otNumero' | 'unidoANumero'> & {
+  empresaId: string;
+  mensajes: MensajeDemo[];
+};
 
 const todos = (alcance: Alcance) =>
   Object.fromEntries(CODIGOS_PERMISO.map((c) => [c, alcance])) as Record<CodigoPermiso, Alcance>;
@@ -88,7 +114,8 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'locales.ver': 'empresa', 'equipos.ver': 'empresa', 'usuarios.ver': 'empresa', 'formularios.ver': 'empresa',
       'ordenes.ver': 'empresa', 'ordenes.crear': 'empresa', 'ordenes.asignar': 'empresa', 'ordenes.validar': 'empresa',
       'planes.ver': 'empresa', 'planes.administrar': 'empresa', 'tickets.ver': 'empresa', 'tickets.gestionar': 'empresa',
-      'agenda.ver': 'empresa', 'agenda.editar': 'empresa', 'tecnicos.ver': 'empresa',
+      'agenda.ver': 'empresa', 'agenda.editar': 'empresa', 'tecnicos.ver': 'empresa', 'tecnicos.administrar': 'empresa',
+      'turnos.ver': 'empresa', 'turnos.editar': 'empresa',
       'tecnicos.consultar_ubicacion': 'empresa', 'visitas.auditar': 'empresa', 'solicitudes.ver': 'empresa',
       'solicitudes.aprobar': 'empresa', 'documentos.ver': 'empresa', 'reportes.ver': 'empresa', 'reportes.exportar': 'empresa',
     },
@@ -99,7 +126,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
     permisos: {
       'locales.ver': 'empresa', 'equipos.ver': 'empresa', 'formularios.ver': 'empresa', 'ordenes.ver': 'propio',
       'ordenes.ejecutar': 'propio', 'agenda.ver': 'propio', 'solicitudes.ver': 'propio', 'solicitudes.crear': 'propio',
-      'herramientas.ver': 'propio', 'entregas.ver': 'propio',
+      'herramientas.ver': 'propio', 'entregas.ver': 'propio', 'turnos.ver': 'propio',
     },
   },
   {
@@ -157,6 +184,12 @@ function crearEstado(): EstadoDemo {
     ...estructura,
     formularios: crearFormularios(),
     ordenes: crearOrdenes(),
+    perfiles: new Map([
+      ['emp-demo-1|usr-tec', { especialidades: ['area-0', 'area-2'], locales: ['loc-palermo', 'loc-belgrano'] }],
+      ['emp-demo-1|usr-tec2', { especialidades: ['area-1', 'area-3', 'area-4'], locales: ['loc-belgrano', 'loc-caballito', 'loc-recoleta'] }],
+    ]),
+    turnos: crearTurnos(),
+    tickets: crearTickets(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -181,6 +214,69 @@ function crearEstado(): EstadoDemo {
       },
     ],
   };
+}
+
+/** Tickets de ejemplo hechos por los locales. */
+function crearTickets(): Map<string, TicketDemo> {
+  const tickets = new Map<string, TicketDemo>();
+  const hace = (horas: number) => new Date(Date.now() - horas * 3600_000).toISOString();
+  const ticket = (id: string, numero: number, datos: Partial<TicketDemo> & Pick<TicketDemo, 'localId' | 'titulo'>, mensajes: Array<[string | null, string, number]> = []) => {
+    tickets.set(id, {
+      id, numero, empresaId: 'emp-demo-1', equipoId: null, areaId: null, descripcion: null, urgencia: 'media', estado: 'abierto',
+      creadoEn: hace(30), creadoPor: 'usr-enc', otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1,
+      ...datos,
+      mensajes: mensajes.map(([autor, texto, horas], i) => ({
+        id: `${id}-m${i}`, autorId: autor, autorTipo: autor ? 'usuario' : 'sistema', texto, creadoEn: hace(horas),
+      })),
+    });
+  };
+  ticket('tk-1', 1, {
+    localId: 'loc-palermo', areaId: 'area-4', titulo: 'Pierde agua la bacha de la cocina', urgencia: 'alta',
+    descripcion: 'Gotea debajo de la bacha grande y se moja el piso.', creadoEn: hace(3),
+  }, [['usr-enc', 'Pusimos un balde, pero se llena rápido.', 2]]);
+  ticket('tk-2', 2, {
+    localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-4', areaId: 'area-0', titulo: 'La heladera de postres hace ruido',
+    estado: 'resuelto', resueltoEn: hace(20), creadoEn: hace(72), version: 4,
+  }, [[null, 'En revisión', 70], [null, 'Resuelto: la OT se terminó y se validó', 20]]);
+  ticket('tk-3', 3, {
+    localId: 'loc-belgrano', areaId: 'area-2', titulo: 'Salta la térmica del tablero', estado: 'en_revision',
+    creadoPor: 'usr-coord', creadoEn: hace(10), version: 2,
+  }, [[null, 'En revisión', 9]]);
+  ticket('tk-4', 4, {
+    localId: 'loc-recoleta', titulo: 'Cambiar foco del depósito', estado: 'rechazado', creadoPor: 'usr-coord',
+    motivo: 'Lo resuelve el personal del local.', version: 2, creadoEn: hace(50),
+  }, [[null, 'Rechazado: Lo resuelve el personal del local.', 48]]);
+  return tickets;
+}
+
+/** Turnos de ejemplo en la semana actual y la siguiente (hora de Argentina). */
+function crearTurnos(): Map<string, TurnoDemo> {
+  const turnos = new Map<string, TurnoDemo>();
+  const lunes = lunesDe(diaDe(new Date()));
+  let n = 0;
+  const turno = (usuarioId: string, tipo: TipoTurno, dia: number, desde: string, dias: number, hasta: string, extra: Partial<TurnoDemo> = {}) => {
+    const id = `turno-${++n}`;
+    turnos.set(id, {
+      id, empresaId: 'emp-demo-1', usuarioId, tipo, areaId: null, nota: null, version: 1,
+      inicio: inicioDia(sumarDias(lunes, dia), desde), fin: inicioDia(sumarDias(lunes, dia + dias), hasta), ...extra,
+    });
+  };
+  for (let d = 0; d < 5; d++) {
+    turno('usr-tec', 'trabajo', d, '08:00', 0, '16:00');
+    turno('usr-tec2', 'trabajo', d, '12:00', 0, '20:00');
+  }
+  turno('usr-tec', 'guardia_activa', 5, '08:00', 0, '20:00', { areaId: 'area-0', nota: 'Cubre cámaras de todos los locales' });
+  turno('usr-tec2', 'franco', 5, '00:00', 2, '00:00');
+  turno('usr-tec2', 'guardia_pasiva', 5, '08:00', 2, '08:00', { nota: 'Atiende llamados urgentes' });
+  turno('usr-tec', 'vacaciones', 7, '00:00', 5, '00:00');
+  // Guardia que cubre "ahora", para ver el cuadro "De guardia ahora".
+  const hora = Math.floor(Date.now() / 3600_000) * 3600_000;
+  turnos.set('turno-ahora', {
+    id: 'turno-ahora', empresaId: 'emp-demo-1', usuarioId: 'usr-coord', tipo: 'guardia_activa', areaId: null,
+    nota: 'Coordinación de urgencias', version: 1,
+    inicio: new Date(hora - 2 * 3600_000).toISOString(), fin: new Date(hora + 6 * 3600_000).toISOString(),
+  });
+  return turnos;
 }
 
 /** Locales, áreas y equipos de ejemplo. */
@@ -210,9 +306,9 @@ function crearEstructura() {
   const colores = ['#0284c7', '#ea580c', '#ca8a04', '#dc2626', '#16a34a'];
   ['Refrigeración', 'Gas', 'Electricidad', 'Cocción', 'Agua y sanitarios'].forEach((nombre, i) => {
     const id = `area-${i}`;
-    areas.set(id, { id, empresaId: 'emp-demo-1', nombre, color: colores[i]!, activo: true });
+    areas.set(id, { id, empresaId: 'emp-demo-1', nombre, color: colores[i]!, activo: true, version: 1 });
   });
-  areas.set('area-cafe', { id: 'area-cafe', empresaId: 'emp-demo-2', nombre: 'Máquinas de café', color: '#7c2d12', activo: true });
+  areas.set('area-cafe', { id: 'area-cafe', empresaId: 'emp-demo-2', nombre: 'Máquinas de café', color: '#7c2d12', activo: true, version: 1 });
 
   const equipos = new Map<string, EquipoDemo>();
   const contadores = new Map<string, number>();
@@ -473,6 +569,46 @@ function aOrden(o: OrdenDemo): Orden {
   };
 }
 
+function aTicket(t: TicketDemo): Ticket {
+  const { empresaId: _e, mensajes: _m, ...resto } = t;
+  const e = estado();
+  return {
+    ...resto,
+    localNombre: e.locales.get(t.localId)?.nombre ?? '',
+    equipoNombre: t.equipoId ? e.equipos.get(t.equipoId)?.nombre ?? null : null,
+    areaNombre: t.areaId ? e.areas.get(t.areaId)?.nombre ?? null : null,
+    creadoPorNombre: t.creadoPor ? nombreUsuario(t.creadoPor) : '',
+    otNumero: t.otId ? e.ordenes.get(t.otId)?.numero ?? null : null,
+    unidoANumero: t.unidoAId ? e.tickets.get(t.unidoAId)?.numero ?? null : null,
+  };
+}
+
+/** Como la política tickets_ver: tickets.ver en el local, o quien lo creó. */
+async function puedeVerTicket(t: TicketDemo): Promise<boolean> {
+  if (await puedeEn(t.empresaId, 'tickets.ver', t.localId)) return true;
+  const u = await usuarioActual();
+  return !!(await permisosDe(t.empresaId))['tickets.ver'] && t.creadoPor === u?.usuarioId;
+}
+
+const TEXTO_ESTADO_TICKET: Record<EstadoTicket, string> = {
+  abierto: 'Abierto', en_revision: 'En revisión', convertido_en_ot: 'Con OT', resuelto: 'Resuelto',
+  cerrado: 'Cerrado', rechazado: 'Rechazado', unido: 'Unido a otro',
+};
+const codigoTicket = (n: number) => `TK-${String(n).padStart(6, '0')}`;
+
+function mensajeSistema(t: TicketDemo, texto: string, autorId: string | null) {
+  t.mensajes.push({ id: crypto.randomUUID(), autorId, autorTipo: 'sistema', texto, creadoEn: new Date().toISOString() });
+}
+
+function aTurno(t: TurnoDemo): Turno {
+  const { empresaId: _e, ...resto } = t;
+  return {
+    ...resto,
+    usuarioNombre: nombreUsuario(t.usuarioId),
+    areaNombre: t.areaId ? estado().areas.get(t.areaId)?.nombre ?? null : null,
+  };
+}
+
 /** Como privado.puede_en_ot(): empresa, local asignado o técnico asignado a la OT. */
 async function puedeEnOrden(o: OrdenDemo, permiso: CodigoPermiso): Promise<boolean> {
   if (await puedeEn(o.empresaId, permiso, o.localId)) return true;
@@ -667,7 +803,20 @@ export const repositorioDemo: Repositorio = {
     );
     if (existe) return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un área con ese nombre.' };
     const id = `area-${crypto.randomUUID()}`;
-    estado().areas.set(id, { id, empresaId, nombre, color, activo: true });
+    estado().areas.set(id, { id, empresaId, nombre, color, activo: true, version: 1 });
+    return { ok: true };
+  },
+
+  async guardarArea(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+    const a = estado().areas.get(id);
+    if (!a || a.empresaId !== empresaId) return SIN_PERMISO;
+    if (a.version !== version) return CONFLICTO;
+    const repetida = [...estado().areas.values()].some(
+      (x) => x.empresaId === empresaId && x.id !== id && x.nombre.toLowerCase() === datos.nombre.toLowerCase(),
+    );
+    if (repetida) return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un área con ese nombre.' };
+    Object.assign(a, datos, { version: a.version + 1 });
     return { ok: true };
   },
 
@@ -1021,6 +1170,15 @@ export const repositorioDemo: Repositorio = {
     o.historial.push({ id: crypto.randomUUID(), fecha: ahora, de: o.estado, a: nuevo, motivo: m, por: u?.nombre ?? null });
     o.estado = nuevo;
     o.version += 1;
+    // El ticket sigue a su OT (como privado.ot_a_ticket()).
+    const t = [...estado().tickets.values()].find((x) => x.otId === o.id && x.estado === 'convertido_en_ot');
+    if (t && (nuevo === 'validada' || nuevo === 'cancelada')) {
+      t.estado = nuevo === 'validada' ? 'resuelto' : 'en_revision';
+      t.resueltoEn = nuevo === 'validada' ? ahora : null;
+      if (nuevo === 'cancelada') t.otId = null;
+      t.version += 1;
+      mensajeSistema(t, nuevo === 'validada' ? 'Resuelto: la OT se terminó y se validó' : 'La OT se canceló: el ticket vuelve a revisión', u?.usuarioId ?? null);
+    }
     return { ok: true, datos: { version: o.version } };
   },
 
@@ -1052,6 +1210,229 @@ export const repositorioDemo: Repositorio = {
       .usuarios.filter((u) => esTecnico(u.usuarioId, empresaId))
       .map((u) => ({ id: u.usuarioId, nombre: u.nombre }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async personal(empresaId) {
+    const u = await usuarioActual();
+    const p = await permisosDe(empresaId);
+    const todos = !!(p['tecnicos.ver'] || p['tecnicos.administrar'] || p['turnos.ver'] === 'empresa' || p['turnos.editar']);
+    return estado()
+      .usuarios.filter((x) => x.membresias[empresaId] && (todos || x.usuarioId === u?.usuarioId))
+      .map((x) => ({ id: x.usuarioId, nombre: x.nombre, esTecnico: esTecnico(x.usuarioId, empresaId) }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async tecnicosDetalle(empresaId) {
+    const u = await usuarioActual();
+    const p = await permisosDe(empresaId);
+    const todos = !!(p['tecnicos.ver'] || p['tecnicos.administrar'] || p['ordenes.asignar'] || p['turnos.ver'] === 'empresa');
+    return estado()
+      .usuarios.filter((x) => esTecnico(x.usuarioId, empresaId) && (todos || x.usuarioId === u?.usuarioId))
+      .map((x) => {
+        const perfil = estado().perfiles.get(`${empresaId}|${x.usuarioId}`);
+        return { id: x.usuarioId, nombre: x.nombre, especialidades: [...(perfil?.especialidades ?? [])], locales: [...(perfil?.locales ?? [])] };
+      })
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async guardarPerfilTecnico(empresaId, usuarioId, especialidades, locales) {
+    if (!(await puedeEn(empresaId, 'tecnicos.administrar'))) return SIN_PERMISO;
+    if (!esTecnico(usuarioId, empresaId)) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no es técnico de la empresa.' };
+    const e = estado();
+    if (especialidades.some((id) => e.areas.get(id)?.empresaId !== empresaId)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Alguna especialidad no es de la empresa.' };
+    }
+    if (locales.some((id) => e.locales.get(id)?.empresaId !== empresaId)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Algún local no es de la empresa.' };
+    }
+    e.perfiles.set(`${empresaId}|${usuarioId}`, { especialidades: [...new Set(especialidades)], locales: [...new Set(locales)] });
+    return { ok: true };
+  },
+
+  async turnos(empresaId, desde, hasta, usuarioId) {
+    const u = await usuarioActual();
+    const alcance = (await permisosDe(empresaId))['turnos.ver'];
+    if (!alcance || !u) return [];
+    const ini = Date.parse(desde);
+    const fin = Date.parse(hasta);
+    return [...estado().turnos.values()]
+      .filter((t) => t.empresaId === empresaId && (alcance === 'empresa' || t.usuarioId === u.usuarioId))
+      .filter((t) => usuarioId === undefined || t.usuarioId === usuarioId)
+      .filter((t) => Date.parse(t.inicio) < fin && Date.parse(t.fin) > ini)
+      .sort((a, b) => a.inicio.localeCompare(b.inicio))
+      .map(aTurno);
+  },
+
+  async turno(empresaId, id) {
+    const u = await usuarioActual();
+    const t = estado().turnos.get(id);
+    const alcance = (await permisosDe(empresaId))['turnos.ver'];
+    if (!t || t.empresaId !== empresaId || !alcance || !u) return null;
+    if (alcance !== 'empresa' && t.usuarioId !== u.usuarioId) return null;
+    return aTurno(t);
+  },
+
+  async guardarTurno(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'turnos.editar'))) return SIN_PERMISO;
+    const e = estado();
+    const previo = id ? e.turnos.get(id) : undefined;
+    if (id && (!previo || previo.empresaId !== empresaId)) return SIN_PERMISO;
+    if (previo && previo.version !== version) return CONFLICTO;
+    const validacion = (mensaje: string) => ({ ok: false, codigo: 'validacion', mensaje }) as const;
+    if (Date.parse(datos.fin) <= Date.parse(datos.inicio)) return validacion('El fin tiene que ser después del inicio.');
+    if (!e.usuarios.find((x) => x.usuarioId === datos.usuarioId)?.membresias[empresaId]) {
+      return validacion('La persona no es de la empresa.');
+    }
+    const pisa = [...e.turnos.values()].some(
+      (t) =>
+        t.empresaId === empresaId && t.usuarioId === datos.usuarioId && t.id !== id &&
+        Date.parse(t.inicio) < Date.parse(datos.fin) && Date.parse(t.fin) > Date.parse(datos.inicio) &&
+        !((t.tipo === 'franco' && datos.tipo === 'guardia_pasiva') || (t.tipo === 'guardia_pasiva' && datos.tipo === 'franco')),
+    );
+    if (pisa) return validacion('Ese horario se pisa con otro turno de la misma persona.');
+    const nuevoId = id ?? `turno-${crypto.randomUUID()}`;
+    e.turnos.set(nuevoId, { ...datos, id: nuevoId, empresaId, version: (previo?.version ?? 0) + 1 });
+    return { ok: true, datos: { id: nuevoId } };
+  },
+
+  async borrarTurno(empresaId, id) {
+    if (!(await puedeEn(empresaId, 'turnos.editar'))) return SIN_PERMISO;
+    const t = estado().turnos.get(id);
+    if (!t || t.empresaId !== empresaId) return SIN_PERMISO;
+    estado().turnos.delete(id);
+    return { ok: true };
+  },
+
+  async tickets(empresaId) {
+    const lista = [...estado().tickets.values()].filter((t) => t.empresaId === empresaId);
+    const visibles: TicketResumen[] = [];
+    for (const t of lista) if (await puedeVerTicket(t)) visibles.push(aTicket(t));
+    return visibles.sort((a, b) => b.numero - a.numero);
+  },
+
+  async ticket(empresaId, id) {
+    const t = estado().tickets.get(id);
+    if (!t || t.empresaId !== empresaId || !(await puedeVerTicket(t))) return null;
+    return aTicket(t);
+  },
+
+  async crearTicket(empresaId, datos) {
+    if (!(await puedeEn(empresaId, 'tickets.crear', datos.localId))) return SIN_PERMISO;
+    const e = estado();
+    if (e.locales.get(datos.localId)?.empresaId !== empresaId) return { ok: false, codigo: 'validacion', mensaje: 'El local no pertenece a la empresa del ticket.' };
+    if (datos.equipoId && e.equipos.get(datos.equipoId)?.localId !== datos.localId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El equipo no es de ese local.' };
+    }
+    if (datos.areaId && e.areas.get(datos.areaId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La especialidad no es de la empresa.' };
+    }
+    const u = await usuarioActual();
+    const numero = Math.max(0, ...[...e.tickets.values()].filter((t) => t.empresaId === empresaId).map((t) => t.numero)) + 1;
+    const id = `tk-${crypto.randomUUID()}`;
+    e.tickets.set(id, {
+      ...datos, id, numero, empresaId, estado: 'abierto', creadoEn: new Date().toISOString(), creadoPor: u?.usuarioId ?? null,
+      otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1, mensajes: [],
+    });
+    return { ok: true, datos: { id } };
+  },
+
+  async clasificarTicket(empresaId, id, datos, version) {
+    const t = estado().tickets.get(id);
+    if (!t || t.empresaId !== empresaId || !(await puedeEn(empresaId, 'tickets.gestionar', t.localId))) return SIN_PERMISO;
+    if (t.version !== version) return CONFLICTO;
+    if (['cerrado', 'rechazado', 'unido'].includes(t.estado)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Un ticket cerrado, rechazado o unido ya no se puede modificar.' };
+    }
+    if (datos.areaId && estado().areas.get(datos.areaId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La especialidad no es de la empresa.' };
+    }
+    Object.assign(t, datos, { version: t.version + 1 });
+    return { ok: true };
+  },
+
+  async cambiarEstadoTicket(empresaId, id, nuevo, motivo, version, unidoA = null) {
+    const t = estado().tickets.get(id);
+    if (!t || t.empresaId !== empresaId || !(await puedeVerTicket(t))) return SIN_PERMISO;
+    if (t.version !== version) return CONFLICTO;
+    const u = await usuarioActual();
+    const gestion = await puedeEn(empresaId, 'tickets.gestionar', t.localId);
+    const local = (await puedeEn(empresaId, 'tickets.crear', t.localId)) || t.creadoPor === u?.usuarioId;
+    const m = motivo?.trim() || null;
+    const validacion = (mensaje: string) => ({ ok: false, codigo: 'validacion', mensaje }) as const;
+    let destino: TicketDemo | undefined;
+    if (t.estado === 'abierto' && nuevo === 'en_revision') {
+      if (!gestion) return SIN_PERMISO;
+    } else if (['abierto', 'en_revision'].includes(t.estado) && nuevo === 'rechazado') {
+      if (!gestion) return SIN_PERMISO;
+      if (!m || m.length < 3) return validacion('Contá el motivo del rechazo.');
+    } else if (['abierto', 'en_revision'].includes(t.estado) && nuevo === 'unido') {
+      if (!gestion) return SIN_PERMISO;
+      destino = unidoA ? estado().tickets.get(unidoA) : undefined;
+      if (!destino || destino.empresaId !== empresaId || destino.id === t.id || ['rechazado', 'unido', 'cerrado'].includes(destino.estado)) {
+        return validacion('Elegí un ticket abierto de la misma empresa para unirlo.');
+      }
+    } else if (t.estado === 'resuelto' && (nuevo === 'cerrado' || nuevo === 'en_revision')) {
+      if (!gestion && !local) return SIN_PERMISO;
+      if (nuevo === 'en_revision') {
+        if (!m || m.length < 3) return validacion('Contá por qué sigue el problema.');
+        if (t.resueltoEn && Date.parse(t.resueltoEn) < Date.now() - 7 * 86400_000) return validacion('Pasaron más de 7 días: creá un ticket nuevo.');
+      }
+    } else {
+      return validacion('Ese cambio de estado no está permitido.');
+    }
+    const anterior = t.estado;
+    t.estado = nuevo;
+    if (['rechazado', 'unido', 'en_revision'].includes(nuevo)) t.motivo = m;
+    if (nuevo === 'unido') t.unidoAId = unidoA;
+    t.version += 1;
+    const texto =
+      anterior === 'resuelto' && nuevo === 'en_revision' ? 'Reabierto'
+      : nuevo === 'unido' && destino ? `Unido al ticket ${codigoTicket(destino.numero)}`
+      : TEXTO_ESTADO_TICKET[nuevo];
+    mensajeSistema(t, m ? `${texto}: ${m}` : texto, u?.usuarioId ?? null);
+    return { ok: true };
+  },
+
+  async convertirTicketEnOt(empresaId, id, version) {
+    const t = estado().tickets.get(id);
+    if (!t || t.empresaId !== empresaId) return SIN_PERMISO;
+    if (!(await puedeEn(empresaId, 'tickets.gestionar', t.localId)) || !(await puedeEn(empresaId, 'ordenes.crear', t.localId))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para crear la OT de este ticket.' };
+    }
+    if (t.version !== version) return CONFLICTO;
+    if (!['abierto', 'en_revision'].includes(t.estado)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Este ticket ya no se puede convertir en OT.' };
+    }
+    const r = await this.crearOrden(
+      empresaId, t.localId,
+      { titulo: t.titulo, descripcion: t.descripcion, prioridad: t.urgencia, areaId: t.areaId, programadaPara: null, venceEn: null },
+      t.equipoId ? [t.equipoId] : [], [],
+    );
+    if (!r.ok) return r;
+    const o = estado().ordenes.get(r.datos.id)!;
+    o.ticketId = t.id;
+    t.estado = 'convertido_en_ot';
+    t.otId = o.id;
+    t.version += 1;
+    const u = await usuarioActual();
+    mensajeSistema(t, `Se creó la OT-${String(o.numero).padStart(6, '0')}`, u?.usuarioId ?? null);
+    return { ok: true, datos: { otId: o.id } };
+  },
+
+  async mensajesTicket(empresaId, id) {
+    const t = estado().tickets.get(id);
+    if (!t || t.empresaId !== empresaId || !(await puedeVerTicket(t))) return [];
+    return t.mensajes.map((m) => ({
+      id: m.id, autorNombre: m.autorId ? nombreUsuario(m.autorId) : '', autorTipo: m.autorTipo, texto: m.texto, creadoEn: m.creadoEn,
+    }));
+  },
+
+  async enviarMensajeTicket(empresaId, id, texto) {
+    const t = estado().tickets.get(id);
+    if (!t || t.empresaId !== empresaId || !(await puedeVerTicket(t))) return SIN_PERMISO;
+    const u = await usuarioActual();
+    t.mensajes.push({ id: crypto.randomUUID(), autorId: u?.usuarioId ?? null, autorTipo: 'usuario', texto, creadoEn: new Date().toISOString() });
+    return { ok: true };
   },
 
   async preferencia(clave, empresaId) {

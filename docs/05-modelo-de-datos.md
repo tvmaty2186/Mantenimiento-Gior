@@ -99,6 +99,9 @@ Una condición solo puede depender de una pregunta anterior.
 | `ordenes_trabajo` | empresa_id, numero, tipo (`preventiva`/`correctiva`), origen (`manual`/`plan`/`ticket`/`no_conformidad`), plan_id, ticket_id, local_id, area_gestion_id, prioridad, descripcion, estado, fecha_programada, vence_en (SLA), validada_por |
 | `ot_equipos` | ot_id, equipo_id |
 | `ot_tecnicos` | ot_id, usuario_id, principal bool |
+| `tecnico_especialidades` | empresa_id, usuario_id, area_gestion_id. Especialidades del técnico (las áreas son las especialidades). Solo con `guardar_perfil_tecnico` (ADR 016). |
+| `tecnico_locales` | empresa_id, usuario_id, local_id. Locales donde trabaja (no da permisos). |
+| `turnos` | empresa_id, usuario_id, **tipo** (`trabajo`/`guardia_activa`/`guardia_pasiva`/`vacaciones`/`licencia`/`franco`), inicio, fin, area_gestion_id, nota, version. Sin superposición por persona (salvo guardia pasiva sobre franco). |
 | `ot_formularios` | ot_id, formulario_version_id, respuesta_id |
 | `ot_estados_historial` (inmutable) | ot_id, estado_anterior, estado_nuevo, motivo, usuario_id, sello_ubicacion_id |
 | `ot_comentarios` | ot_id, usuario_id, texto, interno bool |

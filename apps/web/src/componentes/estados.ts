@@ -1,6 +1,6 @@
 import type { TonoEstado } from '@gior/ui';
 import { textos } from '@gior/ui/textos';
-import type { EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, PrioridadOrden } from '@/lib/datos/tipos';
+import type { EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -45,3 +45,13 @@ export const codigoOrden = (numero: number) => `OT-${String(numero).padStart(6, 
 
 export const fechaCorta = (iso: string | null) =>
   iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('es-AR') : '';
+
+/** Tipo de turno: texto, tono de la insignia y clases del bloque en la grilla semanal (borde de color + fondo suave). */
+export const TIPO_TURNO: Record<TipoTurno, { tono: TonoEstado; texto: string; bloque: string }> = {
+  trabajo: { tono: 'info', texto: textos.estados.trabajo, bloque: 'border-l-info bg-info-suave' },
+  guardia_activa: { tono: 'peligro', texto: textos.estados.guardiaActiva, bloque: 'border-l-peligro bg-peligro-suave' },
+  guardia_pasiva: { tono: 'alerta', texto: textos.estados.guardiaPasiva, bloque: 'border-l-alerta bg-alerta-suave' },
+  vacaciones: { tono: 'exito', texto: textos.estados.vacaciones, bloque: 'border-l-exito bg-exito-suave' },
+  licencia: { tono: 'neutro', texto: textos.estados.licencia, bloque: 'border-l-neutro bg-neutro-suave' },
+  franco: { tono: 'neutro', texto: textos.estados.franco, bloque: 'border-l-borde-campo bg-superficie' },
+};

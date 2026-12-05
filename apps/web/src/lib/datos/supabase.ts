@@ -18,6 +18,11 @@ import type {
   Repositorio,
   Resultado,
   RolConPermisos,
+  TipoTurno,
+  Turno,
+  EstadoTicket,
+  MensajeTicket,
+  Ticket,
 } from './tipos';
 
 interface ErrorPostgres {
@@ -27,7 +32,7 @@ interface ErrorPostgres {
 }
 
 /** Los errores de reglas propias vienen en español; los de Postgres (en inglés) no se muestran. */
-const esMensajePropio = (m: string) => /[áéíóúñ¿]|^(No |El |La |Un |Una |Los |Las |Sin |Solo )/.test(m);
+const esMensajePropio = (m: string) => /[áéíóúñ¿]|^(No |El |La |Un |Una |Los |Las |Sin |Solo |Ese |Esa )/.test(m);
 
 /** Traduce los errores de la base a mensajes para la persona (los de reglas ya vienen en español). */
 function traducir(error: ErrorPostgres): { ok: false; codigo: CodigoError; mensaje: string } {
@@ -121,7 +126,7 @@ const COLUMNAS_ORDEN =
   'iniciada_en, finalizada_en, validada_en, creado_en, version, locales (nombre), areas_gestion (nombre), ' +
   'ot_tecnicos (usuario_id, principal)';
 const COLUMNAS_ORDEN_DETALLE =
-  COLUMNAS_ORDEN + ', ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
+  COLUMNAS_ORDEN + ', ticket_id, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 function aOrden(f: any, nombres: Map<string, string>): Orden {
@@ -149,6 +154,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
     version: f.version,
     asignados,
     tecnicos: asignados.map((a) => a.nombre),
+    ticketId: f.ticket_id ?? null,
     equipos: (f.ot_equipos ?? []).map((e: any) => e.equipos).filter(Boolean),
     formularios: (f.ot_formularios ?? []).map((x: any) => ({
       id: x.formulario_id,
@@ -211,6 +217,64 @@ const filaEquipo = (d: DatosEquipo) => ({
   notas: d.notas,
   activo: d.activo,
 });
+
+const COLUMNAS_TURNO = 'id, usuario_id, tipo, inicio, fin, area_gestion_id, nota, version, areas_gestion(nombre)';
+
+type ClienteSb = Awaited<ReturnType<typeof clienteServidor>>;
+
+async function conNombres(sb: ClienteSb, empresaId: string, filas: Array<Record<string, unknown>>): Promise<Turno[]> {
+  const ids = [...new Set(filas.map((f) => f.usuario_id as string))];
+  const { data } = ids.length
+    ? await sb.rpc('nombres_usuarios', { p_empresa: empresaId, p_ids: ids })
+    : { data: [] as Array<{ id: string; nombre: string }> };
+  const nombre = new Map(((data ?? []) as Array<{ id: string; nombre: string }>).map((p) => [p.id, p.nombre]));
+  return filas.map((f) => ({
+    id: f.id as string,
+    usuarioId: f.usuario_id as string,
+    usuarioNombre: nombre.get(f.usuario_id as string) ?? '',
+    tipo: f.tipo as TipoTurno,
+    inicio: f.inicio as string,
+    fin: f.fin as string,
+    areaId: (f.area_gestion_id as string | null) ?? null,
+    areaNombre: ((f.areas_gestion as { nombre: string } | null) ?? null)?.nombre ?? null,
+    nota: (f.nota as string | null) ?? null,
+    version: f.version as number,
+  }));
+}
+
+const COLUMNAS_TICKET =
+  'id, numero, local_id, equipo_id, area_gestion_id, titulo, descripcion, urgencia, estado, ot_id, unido_a_id, motivo, ' +
+  'resuelto_en, version, creado_en, creado_por, locales (nombre), equipos (nombre), areas_gestion (nombre), ' +
+  'ot:ordenes_trabajo!tickets_ot_id_fkey (numero), unido:tickets!tickets_unido_a_id_fkey (numero)';
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
+function aTicket(f: any, nombresPorId: Map<string, string>): Ticket {
+  return {
+    id: f.id,
+    numero: Number(f.numero),
+    localId: f.local_id,
+    localNombre: f.locales?.nombre ?? '',
+    equipoId: f.equipo_id,
+    equipoNombre: f.equipos?.nombre ?? null,
+    areaId: f.area_gestion_id,
+    areaNombre: f.areas_gestion?.nombre ?? null,
+    titulo: f.titulo,
+    descripcion: f.descripcion,
+    urgencia: f.urgencia as PrioridadOrden,
+    estado: f.estado as EstadoTicket,
+    creadoEn: f.creado_en,
+    creadoPor: f.creado_por,
+    creadoPorNombre: nombresPorId.get(f.creado_por) ?? '',
+    otId: f.ot_id,
+    otNumero: f.ot?.numero != null ? Number(f.ot.numero) : null,
+    motivo: f.motivo,
+    unidoAId: f.unido_a_id,
+    unidoANumero: f.unido?.numero != null ? Number(f.unido.numero) : null,
+    resueltoEn: f.resuelto_en,
+    version: f.version,
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export const repositorioSupabase: Repositorio = {
   modo: 'supabase',
@@ -356,7 +420,7 @@ export const repositorioSupabase: Repositorio = {
 
   async areas(empresaId) {
     const sb = await clienteServidor();
-    const { data, error } = await sb.from('areas_gestion').select('id, nombre, color, activo').eq('empresa_id', empresaId).order('nombre');
+    const { data, error } = await sb.from('areas_gestion').select('id, nombre, color, activo, version').eq('empresa_id', empresaId).order('nombre');
     if (error) throw error;
     return (data ?? []) as Area[];
   },
@@ -365,6 +429,19 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { error } = await sb.from('areas_gestion').insert({ empresa_id: empresaId, nombre, color });
     if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async guardarArea(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('areas_gestion')
+      .update({ nombre: datos.nombre, color: datos.color, activo: datos.activo, version })
+      .eq('id', id)
+      .eq('empresa_id', empresaId)
+      .select('id');
+    if (error) return traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
     return { ok: true };
   },
 
@@ -678,6 +755,174 @@ export const repositorioSupabase: Repositorio = {
     const { data, error } = await sb.rpc('tecnicos_empresa', { p_empresa: empresaId });
     if (error) throw error;
     return (data ?? []) as Array<{ id: string; nombre: string }>;
+  },
+
+  async personal(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('personal_empresa', { p_empresa: empresaId });
+    if (error) throw error;
+    return ((data ?? []) as Array<{ id: string; nombre: string; es_tecnico: boolean }>).map((p) => ({
+      id: p.id,
+      nombre: p.nombre,
+      esTecnico: p.es_tecnico,
+    }));
+  },
+
+  async tecnicosDetalle(empresaId) {
+    const sb = await clienteServidor();
+    const [personal, esp, loc] = await Promise.all([
+      sb.rpc('personal_empresa', { p_empresa: empresaId }),
+      sb.from('tecnico_especialidades').select('usuario_id, area_gestion_id').eq('empresa_id', empresaId),
+      sb.from('tecnico_locales').select('usuario_id, local_id').eq('empresa_id', empresaId),
+    ]);
+    if (personal.error) throw personal.error;
+    if (esp.error) throw esp.error;
+    if (loc.error) throw loc.error;
+    const personas = ((personal.data ?? []) as Array<{ id: string; nombre: string; es_tecnico: boolean }>).filter((p) => p.es_tecnico);
+    return personas.map((p) => ({
+      id: p.id,
+      nombre: p.nombre,
+      especialidades: (esp.data ?? []).filter((x) => x.usuario_id === p.id).map((x) => x.area_gestion_id as string),
+      locales: (loc.data ?? []).filter((x) => x.usuario_id === p.id).map((x) => x.local_id as string),
+    }));
+  },
+
+  async guardarPerfilTecnico(empresaId, usuarioId, especialidades, locales) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('guardar_perfil_tecnico', {
+      p_empresa: empresaId, p_usuario: usuarioId, p_especialidades: especialidades, p_locales: locales,
+    });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async turnos(empresaId, desde, hasta, usuarioId) {
+    const sb = await clienteServidor();
+    let consulta = sb.from('turnos').select(COLUMNAS_TURNO).eq('empresa_id', empresaId).lt('inicio', hasta).gt('fin', desde);
+    if (usuarioId) consulta = consulta.eq('usuario_id', usuarioId);
+    const { data, error } = await consulta.order('inicio');
+    if (error) throw error;
+    return conNombres(sb, empresaId, data ?? []);
+  },
+
+  async turno(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('turnos').select(COLUMNAS_TURNO).eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data ? (await conNombres(sb, empresaId, [data]))[0] ?? null : null;
+  },
+
+  async guardarTurno(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    const fila = {
+      usuario_id: datos.usuarioId, tipo: datos.tipo, inicio: datos.inicio, fin: datos.fin,
+      area_gestion_id: datos.areaId, nota: datos.nota,
+    };
+    if (id === null) {
+      const { data, error } = await sb.from('turnos').insert({ ...fila, empresa_id: empresaId }).select('id').single();
+      if (error) return traducir(error);
+      return { ok: true, datos: { id: data.id as string } };
+    }
+    const { data, error } = await sb.from('turnos').update({ ...fila, version }).eq('id', id).eq('empresa_id', empresaId).select('id');
+    if (error) return traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    return { ok: true, datos: { id } };
+  },
+
+  async borrarTurno(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('turnos').delete().eq('id', id).eq('empresa_id', empresaId).select('id');
+    if (error) return traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    return { ok: true };
+  },
+
+  async tickets(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('tickets').select(COLUMNAS_TICKET).eq('empresa_id', empresaId).order('numero', { ascending: false });
+    if (error) throw error;
+    const filas = (data ?? []) as unknown as Array<Record<string, unknown>>;
+    const n = await nombres(empresaId, filas.map((f) => f.creado_por as string | null));
+    return filas.map((f) => aTicket(f, n));
+  },
+
+  async ticket(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('tickets').select(COLUMNAS_TICKET).eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const fila = data as unknown as Record<string, unknown>;
+    return aTicket(fila, await nombres(empresaId, [fila.creado_por as string | null]));
+  },
+
+  async crearTicket(empresaId, datos) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('tickets')
+      .insert({
+        empresa_id: empresaId, local_id: datos.localId, equipo_id: datos.equipoId, area_gestion_id: datos.areaId,
+        titulo: datos.titulo, descripcion: datos.descripcion, urgencia: datos.urgencia,
+      })
+      .select('id')
+      .single();
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data.id as string } };
+  },
+
+  async clasificarTicket(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('tickets')
+      .update({ area_gestion_id: datos.areaId, urgencia: datos.urgencia, titulo: datos.titulo, descripcion: datos.descripcion, version })
+      .eq('id', id)
+      .eq('empresa_id', empresaId)
+      .select('id');
+    if (error) return traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    return { ok: true };
+  },
+
+  async cambiarEstadoTicket(_empresaId, id, estadoNuevo, motivo, version, unidoA = null) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('cambiar_estado_ticket', {
+      p_ticket: id, p_estado: estadoNuevo, p_motivo: motivo, p_version: version, p_unido_a: unidoA,
+    });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async convertirTicketEnOt(_empresaId, id, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('convertir_ticket_en_ot', { p_ticket: id, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: { otId: data as string } };
+  },
+
+  async mensajesTicket(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('ticket_mensajes')
+      .select('id, autor_id, autor_tipo, texto, creado_en')
+      .eq('empresa_id', empresaId)
+      .eq('ticket_id', id)
+      .order('creado_en');
+    if (error) throw error;
+    const filas = data ?? [];
+    const n = await nombres(empresaId, filas.map((f) => f.autor_id as string | null));
+    return filas.map((f) => ({
+      id: f.id as string,
+      autorNombre: n.get(f.autor_id as string) ?? '',
+      autorTipo: f.autor_tipo as MensajeTicket['autorTipo'],
+      texto: f.texto as string,
+      creadoEn: f.creado_en as string,
+    }));
+  },
+
+  async enviarMensajeTicket(empresaId, id, texto) {
+    const sb = await clienteServidor();
+    const { error } = await sb.from('ticket_mensajes').insert({ empresa_id: empresaId, ticket_id: id, texto });
+    if (error) return traducir(error);
+    return { ok: true };
   },
 
   async preferencia(clave, empresaId) {

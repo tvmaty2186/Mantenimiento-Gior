@@ -76,8 +76,12 @@ export const PERMISOS = {
   'agenda.editar': { modulo: 'agenda', descripcion: 'Editar agenda', alcances: [E, L] },
   // Técnicos y visitas
   'tecnicos.ver': { modulo: 'tecnicos', descripcion: 'Ver técnicos', alcances: [E] },
+  'tecnicos.administrar': { modulo: 'tecnicos', descripcion: 'Editar especialidades y locales', alcances: [E] },
   'tecnicos.consultar_ubicacion': { modulo: 'tecnicos', descripcion: 'Consultar ubicación de técnicos', alcances: [E] },
   'visitas.auditar': { modulo: 'tecnicos', descripcion: 'Auditar visitas y ubicaciones', alcances: [E, L] },
+  // Turnos y guardias
+  'turnos.ver': { modulo: 'turnos', descripcion: 'Ver turnos y guardias', alcances: [E, P] },
+  'turnos.editar': { modulo: 'turnos', descripcion: 'Cargar turnos y guardias', alcances: [E] },
   // Solicitudes
   'solicitudes.ver': { modulo: 'solicitudes', descripcion: 'Ver solicitudes', alcances: [E, L, P] },
   'solicitudes.crear': { modulo: 'solicitudes', descripcion: 'Crear solicitudes', alcances: [E, L, P] },
@@ -166,6 +170,7 @@ export const ETIQUETA_MODULO: Record<string, string> = {
   tickets: 'Tickets',
   agenda: 'Agenda',
   tecnicos: 'Técnicos y visitas',
+  turnos: 'Turnos y guardias',
   solicitudes: 'Solicitudes',
   stock: 'Stock',
   herramientas: 'Herramientas',

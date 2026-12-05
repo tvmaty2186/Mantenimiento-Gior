@@ -1,0 +1,139 @@
+import { expect, test } from '@playwright/test';
+import { ingresar } from './ayudas';
+
+/** "AAAA-MM-DD" del lunes de la semana de hoy + n semanas (hora de Argentina). */
+function lunesMas(semanas: number): string {
+  const hoy = new Date(Date.now() - 3 * 3600_000);
+  const dow = (hoy.getUTCDay() + 6) % 7;
+  return new Date(hoy.getTime() + (semanas * 7 - dow) * 86400_000).toISOString().slice(0, 10);
+}
+const sumar = (dia: string, n: number) => new Date(Date.parse(`${dia}T00:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);
+
+test.describe('Técnicos: especialidades y locales', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('ver la lista y cambiar especialidades y locales de un técnico', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/tecnicos');
+    const tabla = page.getByRole('table');
+    await expect(tabla.getByRole('row', { name: /Tomás Técnico/ })).toContainText('Electricidad, Refrigeración');
+    await tabla.getByRole('link', { name: 'Tamara Técnica' }).click();
+    await expect(page.getByRole('heading', { name: 'Tamara Técnica' })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Refrigeración' }).check();
+    await page.getByRole('checkbox', { name: 'Palermo Soho' }).check();
+    await page.getByRole('button', { name: 'Guardar técnico' }).click();
+    await expect(page.getByText('Las especialidades y los locales se guardaron.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('checkbox', { name: 'Refrigeración' })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Palermo Soho' })).toBeChecked();
+  });
+
+  test('editar una especialidad de la lista', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/areas');
+    await expect(page.getByRole('heading', { name: 'Áreas y especialidades' })).toBeVisible();
+    const fila = page.getByRole('listitem').filter({ hasText: 'Agua y sanitarios' });
+    await fila.getByRole('button', { name: 'Editar' }).click();
+    await page.getByLabel('Nombre', { exact: true }).last().fill('Plomería');
+    await page.getByRole('button', { name: 'Guardar área' }).click();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Plomería' })).toBeVisible();
+    await expect(page.getByText('Agua y sanitarios')).toHaveCount(0);
+  });
+
+  test('al asignar una OT se sugieren técnicos por especialidad y local', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/ordenes/ot-1');
+    // OT de Gas en Palermo: Tamara tiene Gas; Tomás trabaja en Palermo.
+    await expect(page.getByText('Sugerido: Gas', { exact: false }).first()).toBeVisible();
+    await expect(page.getByText('Sugerido: trabaja en el local')).toBeVisible();
+  });
+
+  test('el técnico no ve la pantalla de técnicos', async ({ page }) => {
+    await ingresar(page, 'tecnico@demo.gior');
+    await expect(page.getByRole('navigation', { name: 'Menú principal' }).getByRole('link', { name: 'Técnicos' })).toHaveCount(0);
+    const r = await page.goto('/admin/tecnicos');
+    expect(r?.status()).toBe(404);
+  });
+});
+
+test.describe('Turnos y guardias', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('ver la semana y quién está de guardia ahora', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/turnos');
+    const guardia = page.getByRole('region', { name: 'De guardia ahora' });
+    await expect(guardia).toContainText('Carlos Coordinador');
+    await expect(guardia).toContainText('Guardia activa');
+    const grilla = page.getByRole('table', { name: 'Turnos y guardias' });
+    await expect(grilla.getByRole('row', { name: /Tomás Técnico/ })).toContainText('Trabajo');
+    await expect(grilla.getByRole('row', { name: /Tamara Técnica/ })).toContainText('Guardia pasiva');
+    await page.getByRole('link', { name: 'Semana siguiente' }).click();
+    await expect(grilla.getByRole('row', { name: /Tomás Técnico/ })).toContainText('Vacaciones');
+  });
+
+  test('cargar un turno repetido, editarlo y borrarlo', async ({ page }) => {
+    await ingresar(page);
+    const lunes = lunesMas(3);
+    await page.goto('/admin/turnos');
+    await page.getByRole('link', { name: 'Cargar turno' }).click();
+    await page.getByLabel('Persona').selectOption({ label: 'Tamara Técnica' });
+    await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia pasiva' });
+    await expect(page.getByText(/Puede caer en un franco/)).toBeVisible();
+    await page.getByLabel('Desde', { exact: true }).fill(`${lunes}T20:00`);
+    await page.getByLabel('Hasta', { exact: true }).fill(`${sumar(lunes, 1)}T08:00`);
+    await page.getByLabel(/Repetir todos los días hasta/).fill(sumar(lunes, 2));
+    await page.getByRole('button', { name: 'Cargar turno' }).click();
+    await expect(page.getByText('Se cargaron los turnos.')).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`semana=${lunes}`));
+    const fila = page.getByRole('table', { name: 'Turnos y guardias' }).getByRole('row', { name: /Tamara Técnica/ });
+    // 3 guardias que cruzan la medianoche: aparecen en 4 días.
+    await expect(fila.getByRole('link')).toHaveCount(6);
+
+    await fila.getByRole('link').first().click();
+    await expect(page.getByRole('heading', { name: 'Editar turno' })).toBeVisible();
+    await page.getByLabel('Nota').fill('Cubre Belgrano y Caballito');
+    await page.getByRole('button', { name: 'Guardar turno' }).click();
+    await expect(page.getByText('Se cargaron los turnos.')).toBeVisible();
+
+    await fila.getByRole('link').first().click();
+    await expect(page.getByLabel('Nota')).toHaveValue('Cubre Belgrano y Caballito');
+    await page.getByRole('button', { name: 'Borrar turno' }).click();
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(page.getByText('El turno se borró.')).toBeVisible();
+    await expect(fila.getByRole('link')).toHaveCount(4);
+  });
+
+  test('no deja cargar turnos que se pisan', async ({ page }) => {
+    await ingresar(page);
+    const lunes = lunesMas(0);
+    await page.goto('/admin/turnos/nuevo');
+    await page.getByLabel('Persona').selectOption({ label: 'Tomás Técnico' });
+    await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia activa' });
+    await page.getByLabel('Desde', { exact: true }).fill(`${lunes}T10:00`);
+    await page.getByLabel('Hasta', { exact: true }).fill(`${lunes}T12:00`);
+    await page.getByRole('button', { name: 'Cargar turno' }).click();
+    await expect(page.getByText('Ese horario se pisa con otro turno de la misma persona.')).toBeVisible();
+    await expect(page.getByLabel('Desde', { exact: true })).toHaveValue(`${lunes}T10:00`);
+
+    await page.getByLabel('Hasta', { exact: true }).fill(`${lunes}T09:00`);
+    await page.getByRole('button', { name: 'Cargar turno' }).click();
+    await expect(page.getByText('Tiene que terminar después de empezar.')).toBeVisible();
+  });
+
+  test('el técnico ve solo sus turnos y no puede cargar', async ({ page }) => {
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.getByRole('navigation', { name: 'Menú principal' }).getByRole('link', { name: 'Turnos y guardias' }).click();
+    await expect(page.getByRole('heading', { name: 'Mis turnos' })).toBeVisible();
+    await expect(page.getByText('Trabajo').first()).toBeVisible();
+    await expect(page.getByText('Tamara Técnica')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Cargar turno' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'De guardia ahora' })).toHaveCount(0);
+    const r = await page.goto('/admin/turnos/nuevo');
+    expect(r?.status()).toBe(404);
+  });
+});
