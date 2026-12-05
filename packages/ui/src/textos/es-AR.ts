@@ -34,6 +34,8 @@ export const textos = {
     ordenarAsc: 'Ordenar A → Z',
     ordenarDesc: 'Ordenar Z → A',
     quitarOrden: 'Quitar orden',
+    mostrarContrasena: 'Mostrar contraseña',
+    ocultarContrasena: 'Ocultar contraseña',
   },
   etiquetas: {
     email: 'Email',

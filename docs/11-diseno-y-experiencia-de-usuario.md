@@ -135,6 +135,7 @@ Esta sección responde a la necesidad de que **los textos entren bien, no se enc
 | Errores | Debajo del campo, en rojo + ícono + texto que explica **cómo corregir** ("Ingresá una temperatura entre −30 y 10 °C"). Se valida al salir del campo, no mientras se escribe. El error **empuja** el contenido hacia abajo, nunca lo tapa. |
 | Teclado correcto | Numérico para números, de email para emails, de teléfono para teléfonos. |
 | Unidad visible | Mediciones muestran la unidad pegada al campo ("°C", "bar", "A"). |
+| **Contraseñas: siempre con "ver contraseña"** | Todo campo de contraseña (ingreso, cambio, creación, PIN) lleva dentro del cuadro un botón con ícono de ojo para mostrarla u ocultarla (nombre accesible "Mostrar contraseña" / "Ocultar contraseña", 44 × 44 px en celular). Empieza oculta. Ayuda a escribirla bien, sobre todo a personas con dislexia. En web lo resuelve `Entrada type="password"` (no hay forma de hacerla sin el botón); en la app, el componente equivalente. |
 
 ### 4.3 Presupuesto de largo de textos
 
@@ -315,6 +316,7 @@ para componentes). Si alguna falla, el cambio no se acepta.
 | Contraste y accesibilidad | axe-core sin violaciones de nivel AA |
 | Largo de textos fijos | Prueba unitaria sobre `es-AR.ts` con los límites de §4.3 |
 | Regresión visual | Capturas comparadas contra la versión aprobada |
+| Contraseña sin botón para verla | Cada `input[type=password]` tiene un botón visible con `aria-controls` hacia ese campo |
 
 **Matriz de prueba:** anchos 320, 360, 390, 768, 1024, 1440 px × tema claro y oscuro × letra al 100 % y 200 %,
 con **datos de prueba extremos** (nombres de 80 caracteres, números grandes, listas vacías y con 1.000 elementos).
@@ -362,6 +364,7 @@ El ancho mínimo de cada columna incluye el botón de autofiltro de 44 px y crec
 - [ ] Ningún texto se sale de su caja ni toca bordes; nada se superpone.
 - [ ] Probado en 320 px y en escritorio, claro/oscuro, letra al 200 %.
 - [ ] Textos nuevos en `es-AR.ts`, con voseo, cortos y dentro del límite.
+- [ ] Todo campo de contraseña tiene el botón para ver la contraseña.
 - [ ] Estados cubiertos: cargando, vacío, error, sin conexión, sin permiso.
 - [ ] Una acción principal clara; destructivas con confirmación.
 - [ ] Accesible con teclado y lector de pantalla; contraste AA (axe sin errores).

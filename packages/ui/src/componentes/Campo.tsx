@@ -4,13 +4,15 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  useState,
   type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { cx } from '../cx';
+import { textos } from '../textos/es-AR';
 
 interface CampoProps {
   /** Etiqueta siempre visible, arriba del campo, en una línea (≤ 32 caracteres). */
@@ -66,8 +68,54 @@ const BASE_CONTROL =
   'placeholder:text-texto-2 aria-[invalid=true]:border-peligro aria-[invalid=true]:border-2 ' +
   'disabled:cursor-not-allowed disabled:bg-superficie-2';
 
+/**
+ * Campo de texto. Si es `type="password"`, siempre se dibuja con el botón para ver la contraseña
+ * (regla del doc 11 §6): no hay forma de hacer un campo de contraseña sin ese botón.
+ */
 export function Entrada({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  if (props.type === 'password') return <EntradaContrasena className={className} {...props} />;
   return <input className={cx(BASE_CONTROL, 'h-11 sm:h-10', className)} {...props} />;
+}
+
+/** Contraseña con botón "Mostrar / Ocultar" (ojo) dentro del mismo cuadro, sin encimarse con el texto. */
+export function EntradaContrasena({ className, id, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const [visible, setVisible] = useState(false);
+  const idPropio = useId();
+  const idInput = id ?? idPropio;
+  const etiqueta = visible ? textos.botones.ocultarContrasena : textos.botones.mostrarContrasena;
+  const Icono = visible ? EyeOff : Eye;
+  return (
+    <div
+      className={cx(
+        'flex w-full min-w-0 items-stretch rounded-lg border border-borde-campo bg-fondo sm:h-10',
+        'has-[[aria-invalid=true]]:border-2 has-[[aria-invalid=true]]:border-peligro',
+        'has-[:disabled]:bg-superficie-2',
+        className,
+      )}
+    >
+      <input
+        {...props}
+        id={idInput}
+        type={visible ? 'text' : 'password'}
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        className="h-11 min-w-0 flex-1 rounded-l-lg border-0 sm:h-auto bg-transparent px-3 text-base text-texto placeholder:text-texto-2 disabled:cursor-not-allowed"
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={etiqueta}
+        aria-pressed={visible}
+        aria-controls={idInput}
+        title={etiqueta}
+        disabled={props.disabled}
+        className="flex h-11 w-11 shrink-0 items-center sm:h-auto justify-center rounded-r-lg text-texto-2 hover:bg-superficie-2 hover:text-texto"
+      >
+        <Icono aria-hidden="true" className="size-5" />
+      </button>
+    </div>
+  );
 }
 
 export function Selector({

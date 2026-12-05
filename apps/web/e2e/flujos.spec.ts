@@ -9,6 +9,20 @@ test('contraseña incorrecta muestra un mensaje claro', async ({ page }) => {
   await expect(page.getByText('Email o contraseña incorrectos')).toBeVisible();
 });
 
+test('el botón del ojo muestra y oculta la contraseña', async ({ page }) => {
+  await page.goto('/ingresar');
+  const campo = page.locator('input[name="contrasena"]');
+  await campo.fill('secreta123');
+  await expect(campo).toHaveAttribute('type', 'password');
+
+  await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
+  await expect(campo).toHaveAttribute('type', 'text');
+  await expect(campo).toHaveValue('secreta123');
+
+  await page.getByRole('button', { name: 'Ocultar contraseña' }).click();
+  await expect(campo).toHaveAttribute('type', 'password');
+});
+
 test('sin sesión, el panel manda a ingresar', async ({ page }) => {
   await page.goto('/admin/roles');
   await expect(page).toHaveURL(/\/ingresar/);

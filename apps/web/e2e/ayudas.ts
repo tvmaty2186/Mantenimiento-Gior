@@ -24,6 +24,7 @@ export interface Problema {
  * 4. Ningún elemento interactivo encimado sobre otro.
  * 5. En pantallas angostas (< 600 px) los objetivos táctiles miden al menos 44 px de alto.
  * 6. La página no tiene desplazamiento horizontal (las tablas se desplazan dentro de su caja).
+ * 7. Todo campo de contraseña tiene su botón para ver la contraseña.
  */
 export async function controlarDiseno(page: Page): Promise<Problema[]> {
   // Esperar la fuente y dos cuadros: los anchos automáticos se recalculan con la fuente real.
@@ -41,6 +42,14 @@ export async function controlarDiseno(page: Page): Promise<Problema[]> {
     };
     const nombre = (el: Element) =>
       `${el.tagName.toLowerCase()}「${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)}」`;
+
+    // 7. Contraseñas con botón para verla
+    for (const campo of document.querySelectorAll<HTMLInputElement>('input[type="password"]')) {
+      const boton = campo.id ? document.querySelector(`button[aria-controls="${CSS.escape(campo.id)}"]`) : null;
+      if (!boton || !visible(boton)) {
+        problemas.push({ regla: 'contrasena-sin-ver', detalle: campo.name || campo.id || 'contraseña' });
+      }
+    }
 
     // 6. Sin desplazamiento horizontal de la página
     const doc = document.documentElement;

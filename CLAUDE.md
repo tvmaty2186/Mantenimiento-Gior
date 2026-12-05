@@ -41,8 +41,10 @@ Sistema de gestión de mantenimiento para locales gastronómicos: panel web, app
 6. **Textos de interfaz** en español rioplatense (voseo), cortos y dentro de los límites del doc 11.
 7. **Interfaz**: respetar el doc 11 (botones en una línea, nada encimado, tablas estilo Excel, preferencias guardadas).
 8. Documentar decisiones nuevas como ADR y actualizar `docs/` en el mismo cambio.
-9. **Pantalla nueva del panel**: agregarla a `apps/web/e2e/diseno.spec.ts` (controles de diseño en todos los anchos).
-10. Nunca exportar valores que no sean componentes desde archivos `'use client'` si los usa el servidor
+9. **Contraseñas**: siempre con botón para verla (ojo). Usar `Entrada type="password"` o `EntradaContrasena` de
+   `@gior/ui`, nunca un `<input type="password">` suelto. Lo mismo en la app móvil (doc 11 §4.2).
+10. **Pantalla nueva del panel**: agregarla a `apps/web/e2e/diseno.spec.ts` (controles de diseño en todos los anchos).
+11. Nunca exportar valores que no sean componentes desde archivos `'use client'` si los usa el servidor
     (el servidor recibe una referencia, no el valor; ver `src/componentes/menu.ts`).
 
 ## Método de trabajo
