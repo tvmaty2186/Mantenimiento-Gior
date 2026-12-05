@@ -30,6 +30,12 @@ En el repositorio: **Settings → Secrets and variables → Actions → New repo
 **Actions → Publicar base de datos → Run workflow**. Aplica todas las migraciones de `supabase/migrations`
 (con RLS, permisos y auditoría). Se vuelve a correr cada vez que se agregan migraciones; solo aplica las nuevas.
 Requisito: el código tiene que estar en la rama `main` (el flujo manual de GitHub se lanza desde la rama principal).
+Antes de la primera publicación se activa **pg_cron** (Database → Extensions) para que se programe la generación diaria
+de OTs preventivas.
+
+**Estado (2026-12-05):** proyecto `mantenimiento gior` (us-east-1, Postgres 17) con las 17 migraciones aplicadas por la
+API de administración de Supabase, registradas en `supabase_migrations.schema_migrations` (así `supabase db push` solo
+aplica las nuevas). pg_cron activo, RLS en las 70 tablas de `public`.
 
 ## 4. Primer usuario (superadministrador)
 1. Supabase → **Authentication → Users → Add user** (email y contraseña, marcar "Auto confirm").
