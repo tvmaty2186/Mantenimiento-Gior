@@ -16,6 +16,10 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    nuevoDocumento: 'Nuevo documento',
+    cargarDocumento: 'Cargar documento',
+    guardarDocumento: 'Guardar documento',
+    abrirArchivo: 'Abrir archivo',
     nuevoPlan: 'Nuevo plan',
     generarAhora: 'Generar OT ahora',
     guardarPlan: 'Guardar plan',
@@ -122,6 +126,15 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    categoria: 'Categoría',
+    numeroDocumento: 'Número o referencia',
+    emitidoEn: 'Fecha de emisión',
+    avisoDias: 'Avisar con (días antes)',
+    enlaceArchivo: 'Enlace al archivo',
+    deQueEs: 'De qué es',
+    todaLaEmpresa: 'Toda la empresa',
+    documentoActivo: 'Documento en uso',
+    documentosPorVencer: 'Documentos a renovar',
     otAbiertas: 'OT abiertas',
     porValidar: 'Para validar',
     ticketsAbiertos: 'Tickets abiertos',
@@ -266,6 +279,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    documentos: 'Documentos',
     tablero: 'Tablero',
     planes: 'Preventivos',
     inicio: 'Inicio',
@@ -286,6 +300,10 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    vigente: 'Vigente',
+    porVencer: 'Por vencer',
+    documentoVencido: 'Vencido',
+    sinVencimiento: 'No vence',
     sinEmpezar: 'Sin empezar',
     hayVencidas: 'Hay vencidas',
     alDia: 'Al día',
@@ -338,6 +356,10 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    documentos: 'Documentos',
+    nuevoDocumento: 'Nuevo documento',
+    datosDocumento: 'Datos del documento',
+    vencimiento: 'Vencimiento',
     tablero: 'Tablero',
     otPorLocal: 'OT abiertas por local',
     otVencidas: 'OT vencidas',
@@ -399,6 +421,10 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinDocumentos: 'Todavía no hay documentos cargados.',
+    documentoCreado: 'Se cargó el documento.',
+    documentoGuardado: 'Se guardaron los cambios del documento.',
+    sinDocumentosARenovar: 'No hay documentos vencidos ni por vencer.',
     sinVencidas: 'No hay OT vencidas.',
     sinAbiertas: 'No hay OT abiertas.',
     sinPreventivas: 'Sin preventivas en los últimos 90 días',
@@ -500,6 +526,10 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    documentos: 'Habilitaciones, seguros, certificados y manuales. Te avisamos antes de que venzan.',
+    avisoDias: 'Desde cuántos días antes del vencimiento se marca como “Por vencer”.',
+    enlaceArchivo: 'Por ahora pegá un enlace (https) al archivo. Pronto vas a poder subirlo acá.',
+    deQueEs: 'Sin local ni equipo, el documento es de toda la empresa.',
     tablero: 'Cómo viene el mantenimiento hoy. Los números se actualizan al abrir la página.',
     planes: 'Cada plan crea sus OT solo, unos días antes de la fecha. También podés generarlas ahora.',
     anticipacion: 'Cuántos días antes de la fecha se crea la OT, para poder asignarla.',

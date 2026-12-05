@@ -31,7 +31,8 @@ orientativas y se ajustan al avanzar.
 **Avance (2026-12-05, sin cuentas todavía):** hecho locales con ubicación (coordenadas, radio, provisoria/validada,
 "usar mi ubicación", enlace al mapa), áreas de gestión, equipos con código automático, traslados con historial y
 etiqueta QR imprimible, todo con RLS + pgTAP y pruebas e2e. Falta: mapa interactivo (necesita clave de mapas),
-invitar usuarios (necesita Supabase), documentos (Storage), fotos de equipos.
+invitar usuarios (necesita Supabase), subir archivos de documentos (Storage), fotos de equipos.
+Documentos con vencimiento: hecho (ADR 022) con datos, enlace y aviso; el archivo se sube cuando esté Storage.
 Importar locales y equipos desde Excel: hecho (plantilla, revisión fila por fila, guardado todo o nada;
 Etiquetas QR de rollos ya impresos: se escanean o escriben y quedan asignadas al equipo, también al crearlo (ADR 015).
 lógica en `packages/shared/src/importacion.ts`).

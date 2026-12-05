@@ -29,6 +29,8 @@ import type {
   FormularioOrden,
   DatosPlan,
   Plan,
+  DatosDocumento,
+  Documento,
   RespuestaFormulario,
   EstadoOrden,
   Formulario,
@@ -95,9 +97,11 @@ interface EstadoDemo {
   /** Respuestas de formularios de OT. Clave: id del vínculo OT–formulario (`ot-id|frm-id`). */
   respuestas: Map<string, RespuestaFormulario & { enviadaPorId: string | null }>;
   planes: Map<string, PlanDemo>;
+  documentos: Map<string, DocumentoDemo>;
 }
 
 type PlanDemo = DatosPlan & { id: string; empresaId: string; generadas: number; version: number };
+type DocumentoDemo = DatosDocumento & { id: string; empresaId: string; actualizadoEn: string; version: number };
 
 type TurnoDemo = DatosTurno & { id: string; empresaId: string; version: number };
 
@@ -203,6 +207,7 @@ function crearEstado(): EstadoDemo {
     tickets: crearTickets(),
     respuestas: crearRespuestas(),
     planes: crearPlanes(),
+    documentos: crearDocumentos(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -574,6 +579,53 @@ function crearPlanes() {
     frecuencia: 'semanal', cada: 2, fechaInicio: sumarDias(hoy, 1), activo: false,
   });
   return planes;
+}
+
+/** Documentos de ejemplo: uno vencido, uno por vencer y otros vigentes o sin vencimiento. */
+function crearDocumentos() {
+  const hoy = diaDe(new Date());
+  const docs = new Map<string, DocumentoDemo>();
+  const doc = (id: string, empresaId: string, datos: Partial<DatosDocumento> & Pick<DatosDocumento, 'nombre' | 'categoria'>) =>
+    docs.set(id, {
+      id, empresaId, localId: null, equipoId: null, numero: null, emitidoEn: null, venceEn: null, avisoDias: 30,
+      enlace: null, notas: null, activo: true, actualizadoEn: '2026-11-15T12:00:00.000Z', version: 1, ...datos,
+    });
+  doc('doc-seguro', 'emp-demo-1', {
+    nombre: 'Seguro de responsabilidad civil', categoria: 'seguro', numero: 'RC-558120',
+    emitidoEn: sumarDias(hoy, -245), venceEn: sumarDias(hoy, 120),
+  });
+  doc('doc-hab-palermo', 'emp-demo-1', {
+    nombre: 'Habilitación municipal', categoria: 'habilitacion', localId: 'loc-palermo', numero: 'HAB-2231/22',
+    venceEn: sumarDias(hoy, 12), notas: 'Pedir turno en la comuna con un mes de anticipación.',
+  });
+  doc('doc-fumigacion-belgrano', 'emp-demo-1', {
+    nombre: 'Certificado de fumigación', categoria: 'certificado', localId: 'loc-belgrano',
+    emitidoEn: sumarDias(hoy, -33), venceEn: sumarDias(hoy, -3), avisoDias: 7,
+  });
+  doc('doc-manual-termo', 'emp-demo-1', {
+    nombre: 'Manual del termotanque', categoria: 'manual', localId: 'loc-belgrano', equipoId: 'eq-emp-demo-1-7',
+    enlace: 'https://example.com/manuales/termotanque.pdf',
+  });
+  doc('doc-matafuegos-recoleta', 'emp-demo-1', {
+    nombre: 'Carga de matafuegos', categoria: 'certificado', localId: 'loc-recoleta', venceEn: sumarDias(hoy, 200),
+  });
+  doc('doc-cafe', 'emp-demo-2', { nombre: 'Habilitación del café', categoria: 'habilitacion', localId: 'loc-cafe-centro' });
+  return docs;
+}
+
+function aDocumento(d: DocumentoDemo): Documento {
+  const { empresaId: _e, ...resto } = d;
+  const e = estado();
+  return {
+    ...resto,
+    localNombre: d.localId ? e.locales.get(d.localId)?.nombre ?? null : null,
+    equipoNombre: d.equipoId ? e.equipos.get(d.equipoId)?.nombre ?? null : null,
+  };
+}
+
+/** Como la política documentos_ver: alcance de empresa ve todo; de locales, solo los de sus locales. */
+async function puedeVerDocumento(d: DocumentoDemo) {
+  return (await puedeEn(d.empresaId, 'documentos.administrar')) || (await puedeEn(d.empresaId, 'documentos.ver', d.localId));
 }
 
 function aPlan(p: PlanDemo): Plan {
@@ -1428,6 +1480,51 @@ export const repositorioDemo: Repositorio = {
     let creadas = 0;
     for (const p of estado().planes.values()) if (p.empresaId === empresaId) creadas += generarPlan(p);
     return { ok: true, datos: { creadas } };
+  },
+
+  async documentos(empresaId, filtro = {}) {
+    const lista: Documento[] = [];
+    for (const d of estado().documentos.values()) {
+      if (d.empresaId !== empresaId) continue;
+      if (filtro.localId && d.localId !== filtro.localId) continue;
+      if (filtro.equipoId && d.equipoId !== filtro.equipoId) continue;
+      if (!(await puedeVerDocumento(d))) continue;
+      lista.push(aDocumento(d));
+    }
+    return lista.sort((a, b) => (a.venceEn ?? '9999').localeCompare(b.venceEn ?? '9999') || a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async documento(empresaId, id) {
+    const d = estado().documentos.get(id);
+    if (!d || d.empresaId !== empresaId || !(await puedeVerDocumento(d))) return null;
+    return aDocumento(d);
+  },
+
+  async guardarDocumento(empresaId, id, datos, version) {
+    const e = estado();
+    const d = { ...datos };
+    // Como validar_documento(): el equipo define el local.
+    if (d.equipoId) {
+      const eq = e.equipos.get(d.equipoId);
+      if (!eq || eq.empresaId !== empresaId) return { ok: false, codigo: 'validacion', mensaje: 'El equipo no pertenece a la empresa del documento.' };
+      d.localId = eq.localId;
+    } else if (d.localId && e.locales.get(d.localId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El local no pertenece a la empresa del documento.' };
+    }
+    const puedeCargar = async (localId: string | null) =>
+      (await puedeEn(empresaId, 'documentos.administrar')) || (await puedeEn(empresaId, 'documentos.subir', localId));
+    if (!(await puedeCargar(d.localId))) return SIN_PERMISO;
+    const ahora = new Date().toISOString();
+    if (id === null) {
+      const nuevo = `doc-${crypto.randomUUID()}`;
+      e.documentos.set(nuevo, { ...d, id: nuevo, empresaId, actualizadoEn: ahora, version: 1 });
+      return { ok: true, datos: { id: nuevo } };
+    }
+    const actual = e.documentos.get(id);
+    if (!actual || actual.empresaId !== empresaId || !(await puedeCargar(actual.localId))) return SIN_PERMISO;
+    if (actual.version !== version) return CONFLICTO;
+    Object.assign(actual, d, { actualizadoEn: ahora, version: actual.version + 1 });
+    return { ok: true, datos: { id } };
   },
 
   async formulariosOrden(empresaId, ordenId) {

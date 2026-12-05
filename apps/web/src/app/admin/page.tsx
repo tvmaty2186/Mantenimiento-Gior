@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
+  FileText,
   FileUp,
   Gauge,
   HardHat,
@@ -26,6 +27,7 @@ export const metadata: Metadata = { title: 'Inicio' };
 const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
   inicio: { Icono: Home, fondo: '#714b67' },
   tablero: { Icono: Gauge, fondo: '#334155' },
+  documentos: { Icono: FileText, fondo: '#9a3412' },
   tickets: { Icono: Ticket, fondo: '#b4234a' },
   ordenes: { Icono: ClipboardCheck, fondo: '#017e84' },
   agenda: { Icono: CalendarDays, fondo: '#1d6fa5' },

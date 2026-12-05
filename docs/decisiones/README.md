@@ -26,3 +26,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [019](019-respuestas-de-formularios.md) | Respuestas de formularios en las OT | Aceptada |
 | [020](020-planes-preventivos.md) | Planes preventivos con fechas calculadas | Aceptada |
 | [021](021-tablero-de-indicadores.md) | Tablero de indicadores calculado al abrir | Aceptada |
+| [022](022-documentos-con-vencimiento.md) | Documentos con vencimiento (sin archivo por ahora) | Aceptada |

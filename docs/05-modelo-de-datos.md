@@ -147,9 +147,8 @@ las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no
 
 | Tabla | Campos principales |
 |-------|--------------------|
-| `categorias_documento` | empresa_id, nombre |
-| `documentos` | empresa_id, entidad (`empresa`/`local`/`equipo`), entidad_id, categoria_id, nombre, vence_en, version_actual |
-| `documento_versiones` | documento_id, numero, ruta_storage, subido_por |
+| `documentos` | empresa_id, local_id (null = de la empresa), equipo_id (fija el local), nombre, **categoria** (enum: habilitación, certificado, seguro, contrato, manual, garantía, plano, otro), numero, emitido_en, vence_en, aviso_dias, enlace (https), notas, activo, version. El estado (vigente / por vencer / vencido / no vence) se calcula al leer (ADR 022). |
+| `documento_versiones` (pendiente, con Storage) | documento_id, numero, ruta_storage, subido_por |
 | `notificaciones` | usuario_id, tipo, titulo, cuerpo, enlace, leida_en, canales_enviados |
 | `preferencias_notificacion` | usuario_id, tipo, email bool, push bool |
 | `preferencias_usuario` | usuario_id, empresa_id (null = general), **clave** (ej. `tabla:ordenes_trabajo`, `general`, `agenda`), **valor jsonb** (anchos, orden y visibilidad de columnas, filtros, orden, densidad, tema…), version_esquema, actualizado_en. Única por (usuario, empresa, clave). |

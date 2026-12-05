@@ -4,6 +4,8 @@ import { clienteServidor } from '../supabase/servidor';
 import type {
   DatosPlan,
   Plan,
+  DatosDocumento,
+  Documento,
   FormularioOrden,
   EstadoRespuesta,
   Area,
@@ -129,6 +131,45 @@ const COLUMNAS_ORDEN =
   'id, numero, tipo, local_id, area_gestion_id, prioridad, titulo, descripcion, estado, programada_para, vence_en, ' +
   'iniciada_en, finalizada_en, validada_en, creado_en, version, plan_id, locales (nombre), areas_gestion (nombre), ' +
   'ot_tecnicos (usuario_id, principal)';
+const COLUMNAS_DOCUMENTO =
+  'id, nombre, categoria, local_id, equipo_id, numero, emitido_en, vence_en, aviso_dias, enlace, notas, activo, ' +
+  'actualizado_en, version, locales (nombre), equipos (nombre)';
+
+function aDocumento(f: any): Documento {
+  return {
+    id: f.id,
+    nombre: f.nombre,
+    categoria: f.categoria,
+    localId: f.local_id,
+    localNombre: f.locales?.nombre ?? null,
+    equipoId: f.equipo_id,
+    equipoNombre: f.equipos?.nombre ?? null,
+    numero: f.numero,
+    emitidoEn: f.emitido_en,
+    venceEn: f.vence_en,
+    avisoDias: f.aviso_dias,
+    enlace: f.enlace,
+    notas: f.notas,
+    activo: f.activo,
+    actualizadoEn: f.actualizado_en,
+    version: f.version,
+  };
+}
+
+const filaDocumento = (d: DatosDocumento) => ({
+  nombre: d.nombre,
+  categoria: d.categoria,
+  local_id: d.localId,
+  equipo_id: d.equipoId,
+  numero: d.numero,
+  emitido_en: d.emitidoEn,
+  vence_en: d.venceEn,
+  aviso_dias: d.avisoDias,
+  enlace: d.enlace,
+  notas: d.notas,
+  activo: d.activo,
+});
+
 const COLUMNAS_PLAN =
   'id, titulo, descripcion, local_id, equipo_id, area_gestion_id, formulario_id, prioridad, frecuencia, cada, fecha_inicio, hora, ' +
   'anticipacion_dias, tolerancia_dias, activo, generadas, proxima_fecha, version, locales (nombre), equipos (nombre), ' +
@@ -804,6 +845,45 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.from('ot_comentarios').insert({ empresa_id: empresaId, ot_id: id, texto, interno });
     if (error) return traducir(error);
     return { ok: true };
+  },
+
+  async documentos(empresaId, filtro = {}) {
+    const sb = await clienteServidor();
+    let q = sb.from('documentos').select(COLUMNAS_DOCUMENTO).eq('empresa_id', empresaId);
+    if (filtro.localId) q = q.eq('local_id', filtro.localId);
+    if (filtro.equipoId) q = q.eq('equipo_id', filtro.equipoId);
+    const { data, error } = await q.order('vence_en', { nullsFirst: false }).order('nombre');
+    if (error) throw error;
+    return (data ?? []).map(aDocumento);
+  },
+
+  async documento(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('documentos').select(COLUMNAS_DOCUMENTO).eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data ? aDocumento(data) : null;
+  },
+
+  async guardarDocumento(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    if (id === null) {
+      const { data, error } = await sb
+        .from('documentos')
+        .insert({ empresa_id: empresaId, ...filaDocumento(datos) })
+        .select('id')
+        .single();
+      if (error) return traducir(error);
+      return { ok: true, datos: { id: data.id as string } };
+    }
+    const { data, error } = await sb
+      .from('documentos')
+      .update({ ...filaDocumento(datos), version })
+      .eq('empresa_id', empresaId)
+      .eq('id', id)
+      .select('id');
+    if (error) return traducir(error);
+    if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar este documento.' };
+    return { ok: true, datos: { id } };
   },
 
   async planes(empresaId) {

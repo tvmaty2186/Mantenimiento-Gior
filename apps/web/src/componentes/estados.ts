@@ -1,4 +1,5 @@
 import type { TonoEstado } from '@gior/ui';
+import type { CategoriaDocumento, EstadoDocumento } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import type { EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
@@ -68,3 +69,21 @@ export const ESTADO_TICKET: Record<EstadoTicket, { tono: TonoEstado; texto: stri
 
 /** TK-000001 */
 export const codigoTicket = (numero: number) => `TK-${String(numero).padStart(6, '0')}`;
+
+export const ESTADO_DOCUMENTO: Record<EstadoDocumento, { tono: TonoEstado; texto: string }> = {
+  vencido: { tono: 'peligro', texto: textos.estados.documentoVencido },
+  por_vencer: { tono: 'alerta', texto: textos.estados.porVencer },
+  vigente: { tono: 'exito', texto: textos.estados.vigente },
+  sin_vencimiento: { tono: 'neutro', texto: textos.estados.sinVencimiento },
+};
+
+export const CATEGORIA_DOCUMENTO: Record<CategoriaDocumento, string> = {
+  habilitacion: 'Habilitación',
+  certificado: 'Certificado',
+  seguro: 'Seguro',
+  contrato: 'Contrato',
+  manual: 'Manual',
+  garantia: 'Garantía',
+  plano: 'Plano',
+  otro: 'Otro',
+};

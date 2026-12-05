@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { puede } from '@gior/shared';
+import { estadoDocumento, puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden, type OrdenResumen } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
-import { PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
-import { fechaHora } from '@/lib/fechas';
+import { ESTADO_DOCUMENTO, PRIORIDAD_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
+import { diaDe, fechaHora } from '@/lib/fechas';
 
 export const metadata: Metadata = { title: 'Tablero' };
 
@@ -62,10 +62,17 @@ export default async function PaginaTablero() {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'reportes.ver')) notFound();
   const repo = await repositorio();
-  const [ordenes, tickets] = await Promise.all([
+  const veDocumentos = puede(permisos, 'documentos.ver') || puede(permisos, 'documentos.administrar');
+  const [ordenes, tickets, documentos] = await Promise.all([
     puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
     puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+    veDocumentos ? repo.documentos(empresa.id) : Promise.resolve([]),
   ]);
+  const hoy = diaDe(new Date());
+  const aRenovar = documentos
+    .filter((doc) => doc.activo)
+    .map((doc) => ({ doc, estado: estadoDocumento(doc.venceEn, doc.avisoDias, hoy) }))
+    .filter((x) => x.estado === 'vencido' || x.estado === 'por_vencer');
   const d = calcular(ordenes, Date.now());
   const ticketsAbiertos = tickets.filter((t) => t.estado === 'abierto' || t.estado === 'en_revision').length;
   const maximo = Math.max(1, ...d.porLocal.map(([, n]) => n));
@@ -138,6 +145,33 @@ export default async function PaginaTablero() {
           )}
         </section>
       </div>
+
+      {veDocumentos ? (
+        <section aria-labelledby="a-renovar" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="a-renovar" className="text-xl font-semibold">{textos.etiquetas.documentosPorVencer}</h2>
+          {aRenovar.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinDocumentosARenovar}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-borde">
+              {aRenovar.map(({ doc, estado }) => (
+                <li key={doc.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
+                  <Link
+                    href={`/admin/documentos/${doc.id}`}
+                    className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0"
+                  >
+                    {doc.nombre}
+                  </Link>
+                  <span className="min-w-0 flex-1 basis-32 text-texto-2">{doc.localNombre ?? textos.etiquetas.todaLaEmpresa}</span>
+                  <Insignia tono={ESTADO_DOCUMENTO[estado].tono}>{ESTADO_DOCUMENTO[estado].texto}</Insignia>
+                  <span className="numeros text-sm text-texto-2">
+                    {textos.etiquetas.venceEn}: {fechaCorta(doc.venceEn)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
       <section aria-labelledby="vencidas" className="hoja flex flex-col gap-4 p-5">
         <h2 id="vencidas" className="text-xl font-semibold">{textos.titulos.otVencidas}</h2>

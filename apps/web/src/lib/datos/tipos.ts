@@ -1,4 +1,4 @@
-import type { Alcance, CodigoPermiso, DefinicionFormulario, FrecuenciaPlan, Valores } from '@gior/shared';
+import type { Alcance, CategoriaDocumento, CodigoPermiso, DefinicionFormulario, FrecuenciaPlan, Valores } from '@gior/shared';
 
 export interface Sesion {
   usuarioId: string;
@@ -204,6 +204,29 @@ export interface Plan extends DatosPlan {
   version: number;
 }
 
+/** Documento con vencimiento (ADR 022). Sin local ni equipo es de la empresa. Fechas AAAA-MM-DD. */
+export interface DatosDocumento {
+  nombre: string;
+  categoria: CategoriaDocumento;
+  localId: string | null;
+  equipoId: string | null;
+  numero: string | null;
+  emitidoEn: string | null;
+  venceEn: string | null;
+  avisoDias: number;
+  enlace: string | null;
+  notas: string | null;
+  activo: boolean;
+}
+
+export interface Documento extends DatosDocumento {
+  id: string;
+  localNombre: string | null;
+  equipoNombre: string | null;
+  actualizadoEn: string;
+  version: number;
+}
+
 export type EstadoRespuesta = 'borrador' | 'enviada';
 
 /** Respuesta de un formulario de la OT (ADR 019). */
@@ -389,6 +412,16 @@ export interface Repositorio {
   guardarPlan(empresaId: string, id: string | null, datos: DatosPlan, version: number | null): Promise<Resultado<{ id: string }>>;
   /** Genera ahora las OT preventivas que caen dentro de la anticipación de cada plan activo. */
   generarPreventivas(empresaId: string): Promise<Resultado<{ creadas: number }>>;
+  /** Documentos que el usuario puede ver (los de la empresa y los de sus locales). */
+  documentos(empresaId: string, filtro?: { localId?: string; equipoId?: string }): Promise<Documento[]>;
+  documento(empresaId: string, id: string): Promise<Documento | null>;
+  /** Crea (id null) o edita un documento. Si tiene equipo, el local es el del equipo. */
+  guardarDocumento(
+    empresaId: string,
+    id: string | null,
+    datos: DatosDocumento,
+    version: number | null,
+  ): Promise<Resultado<{ id: string }>>;
   orden(empresaId: string, id: string): Promise<Orden | null>;
   /** Crea la OT con sus equipos (del mismo local) y formularios publicados, todo junto. */
   crearOrden(
