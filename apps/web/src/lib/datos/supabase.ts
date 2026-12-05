@@ -13,7 +13,11 @@ import {
 } from '@gior/shared';
 import { clienteServidor } from '../supabase/servidor';
 import { resumenItems } from './solicitudes';
+import { ordenarACargo } from './herramientas';
 import type {
+  ACargoTecnico,
+  EstadoHerramienta,
+  HerramientaResumen,
   DatosSitio,
   EstadoSolicitud,
   Entrega,
@@ -460,6 +464,26 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
       nombre: x.formularios?.nombre ?? '',
       version: x.formulario_versiones?.numero ?? 0,
     })),
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
+const COLUMNAS_HERRAMIENTA =
+  'id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, ' +
+  'asignaciones_herramienta (id, tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, version)';
+
+function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen {
+  const a = (f.asignaciones_herramienta ?? [])[0];
+  return {
+    id: f.id, codigo: f.codigo, nombre: f.nombre, marca: f.marca, nroSerie: f.nro_serie, modalidad: f.modalidad, plazoDias: f.plazo_dias,
+    estado: f.estado,
+    tenencia: a
+      ? {
+          asignacionId: a.id, tecnicoId: a.tecnico_id, tecnicoNombre: n.get(a.tecnico_id) ?? '', modalidad: a.modalidad, motivo: a.motivo,
+          desde: a.entregada_en, vence: a.devolucion_prevista_en, version: a.version,
+        }
+      : null,
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -1457,6 +1481,137 @@ export const repositorioSupabase: Repositorio = {
     const { data, error } = await sb.rpc('preparar_entrega_solicitud', { p_solicitud: id, p_sitio: sitioId, p_nota: nota, p_version: version });
     if (error) return traducir(error);
     return { ok: true, datos: { entregaId: data as string } };
+  },
+
+  async herramientas(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('herramientas')
+      .select(COLUMNAS_HERRAMIENTA)
+      .eq('empresa_id', empresaId)
+      .is('asignaciones_herramienta.devuelta_en', null)
+      .order('codigo')
+      .limit(2000);
+    if (error) throw error;
+    const filas = (data ?? []) as any[];
+    const n = await nombres(empresaId, filas.flatMap((f) => (f.asignaciones_herramienta ?? []).map((a: any) => a.tecnico_id)));
+    return filas.map((f) => aHerramientaResumen(f, n));
+  },
+
+  async herramienta(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('herramientas')
+      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, herramienta_movimientos (tipo, estado, tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido)`)
+      .eq('empresa_id', empresaId)
+      .eq('id', id)
+      .is('asignaciones_herramienta.devuelta_en', null)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const f = data as any;
+    const movs = [...(f.herramienta_movimientos ?? [])].sort((a: any, b: any) => b.hora_servidor.localeCompare(a.hora_servidor));
+    const n = await nombres(empresaId, [
+      ...(f.asignaciones_herramienta ?? []).map((a: any) => a.tecnico_id), ...movs.flatMap((m: any) => [m.tecnico_id, m.usuario_id]),
+    ]);
+    return {
+      ...aHerramientaResumen(f, n),
+      notas: f.notas,
+      version: f.version,
+      historial: movs.map((m: any) => ({
+        tipo: m.tipo, estado: m.estado, tecnicoNombre: m.tecnico_id ? n.get(m.tecnico_id) ?? '' : null, nombreFirma: m.nombre_firma,
+        firma: m.firma, firmaEscrita: m.firma_escrita, comentario: m.comentario, venceEn: m.vence_en,
+        usuarioNombre: n.get(m.usuario_id) ?? '', horaServidor: m.hora_servidor, hash: m.hash_contenido,
+      })),
+    };
+  },
+
+  async guardarHerramienta(empresaId, id, d, version) {
+    const sb = await clienteServidor();
+    const fila = { codigo: d.codigo, nombre: d.nombre, marca: d.marca, nro_serie: d.nroSerie, modalidad: d.modalidad, plazo_dias: d.plazoDias, notas: d.notas };
+    if (id === null) {
+      const { data, error } = await sb.from('herramientas').insert({ empresa_id: empresaId, ...fila }).select('id').single();
+      if (error) return error.code === '23505' ? { ok: false, codigo: 'validacion', mensaje: 'Ya hay una herramienta con ese código.' } : traducir(error);
+      return { ok: true, datos: { id: data.id as string } };
+    }
+    const { data, error } = await sb.from('herramientas').update({ ...fila, version }).eq('empresa_id', empresaId).eq('id', id).select('id');
+    if (error) return error.code === '23505' ? { ok: false, codigo: 'validacion', mensaje: 'Ya hay una herramienta con ese código.' } : traducir(error);
+    if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar herramientas.' };
+    return { ok: true, datos: { id } };
+  },
+
+  async entregarHerramienta(_empresaId, id, d) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('entregar_herramienta', {
+      p_herramienta: id, p_tecnico: d.tecnicoId, p_modalidad: d.modalidad, p_vence: d.vence, p_motivo: d.motivo, p_ot: null, p_local: null,
+      p_nombre: d.firma.nombre, p_firma: d.firma.firma, p_firma_escrita: d.firma.firmaEscrita,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async devolverHerramienta(_empresaId, asignacionId, d) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('devolver_herramienta', {
+      p_asignacion: asignacionId, p_estado: d.estado, p_nota: d.nota, p_nombre: d.firma?.nombre ?? null,
+      p_firma: d.firma?.firma ?? null, p_firma_escrita: d.firma?.firmaEscrita ?? false,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { estado: data as EstadoHerramienta } };
+  },
+
+  async extenderPrestamo(_empresaId, asignacionId, vence, motivo) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('extender_prestamo', { p_asignacion: asignacionId, p_vence: vence, p_motivo: motivo });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async cambiarEstadoHerramienta(_empresaId, id, estado, comentario, version) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('cambiar_estado_herramienta', { p_herramienta: id, p_estado: estado, p_comentario: comentario, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async aCargo(empresaId) {
+    const sb = await clienteServidor();
+    const [herr, recib] = await Promise.all([
+      sb
+        .from('asignaciones_herramienta')
+        .select('herramientas!inner (id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado), id, tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, version')
+        .eq('empresa_id', empresaId)
+        .is('devuelta_en', null)
+        .limit(2000),
+      sb
+        .from('entregas_programadas_items')
+        .select('descripcion, categoria, cantidad, articulos (nombre, unidad), entregas_programadas!inner (id, tecnico_id, estado, entregada_en)')
+        .eq('empresa_id', empresaId)
+        .in('categoria', ['epp', 'ropa'])
+        .eq('entregas_programadas.estado', 'entregada')
+        .limit(2000),
+    ]);
+    if (herr.error) throw herr.error;
+    if (recib.error) throw recib.error;
+    const asig = (herr.data ?? []) as any[];
+    const items = (recib.data ?? []) as any[];
+    const n = await nombres(empresaId, [...asig.map((a) => a.tecnico_id), ...items.map((i) => i.entregas_programadas.tecnico_id)]);
+    const porTecnico = new Map<string, ACargoTecnico>();
+    const de = (id: string) => {
+      if (!porTecnico.has(id)) porTecnico.set(id, { tecnicoId: id, tecnicoNombre: n.get(id) ?? '', herramientas: [], recibido: [] });
+      return porTecnico.get(id)!;
+    };
+    for (const a of asig) {
+      de(a.tecnico_id).herramientas.push(aHerramientaResumen({ ...a.herramientas, asignaciones_herramienta: [a] }, n));
+    }
+    for (const i of items) {
+      const e = i.entregas_programadas;
+      de(e.tecnico_id).recibido.push({
+        nombre: i.articulos?.nombre ?? i.descripcion ?? '', categoria: i.categoria, cantidad: Number(i.cantidad),
+        unidad: i.articulos?.unidad ?? 'u', fecha: e.entregada_en, entregaId: e.id,
+      });
+    }
+    return ordenarACargo([...porTecnico.values()]);
   },
 
   async empresasGior() {

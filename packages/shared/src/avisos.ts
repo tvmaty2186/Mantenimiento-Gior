@@ -32,6 +32,10 @@ export const TIPOS_AVISO = {
   'entrega.asignada': { grupo: 'entregas', etiqueta: 'Tengo cosas para retirar', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cerca': { grupo: 'entregas', etiqueta: 'Estoy (o el técnico está) donde se retira', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cancelada': { grupo: 'entregas', etiqueta: 'Cancelan una entrega mía', permisos: ['entregas.ver'], destino: 'propio' },
+  // Herramientas a cargo y préstamos (ADR 036).
+  'herramienta.entregada': { grupo: 'entregas', etiqueta: 'Me asignan o prestan una herramienta', permisos: ['herramientas.ver'], destino: 'propio' },
+  'herramienta.por_vencer': { grupo: 'entregas', etiqueta: 'Un préstamo mío está por vencer', permisos: ['herramientas.ver'], destino: 'propio' },
+  'herramienta.vencida': { grupo: 'entregas', etiqueta: 'Un préstamo mío venció', permisos: ['herramientas.ver'], destino: 'propio' },
   // Encargados: sus tickets.
   'ticket.estado': { grupo: 'mis_tickets', etiqueta: 'Cambia el estado de mi ticket', permisos: ['tickets.crear'], destino: 'propio' },
   'ticket.mensaje': { grupo: 'mis_tickets', etiqueta: 'Me escriben en un ticket', permisos: ['tickets.crear', 'tickets.gestionar'], destino: 'propio' },
@@ -53,6 +57,7 @@ export const TIPOS_AVISO = {
   'solicitud.compras': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para comprar', permisos: ['solicitudes.gestionar_area'], destino: 'gestion' },
   // Pañol, administración y compras.
   'entrega.recibida': { grupo: 'panol', etiqueta: 'El técnico recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
+  'herramienta.vencida_panol': { grupo: 'panol', etiqueta: 'Un técnico no devolvió un préstamo', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'stock.bajo_minimo': { grupo: 'panol', etiqueta: 'Un artículo quedó bajo el mínimo', permisos: ['stock.mover', 'stock.ajustar'], destino: 'gestion' },
   // Documentos (habilitaciones, certificados).
   'documento.vence': { grupo: 'documentos', etiqueta: 'Un documento está por vencer', permisos: ['documentos.administrar', 'documentos.ver'], destino: 'gestion' },

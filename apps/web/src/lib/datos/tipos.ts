@@ -91,6 +91,94 @@ export interface ArticuloCatalogo {
   unidad: string;
 }
 
+/** Herramientas con identificación individual, asignaciones y préstamos (ADR 036). */
+export const ESTADOS_HERRAMIENTA = ['disponible', 'asignada', 'prestada', 'en_reparacion', 'baja', 'extraviada'] as const;
+export type EstadoHerramienta = (typeof ESTADOS_HERRAMIENTA)[number];
+export const MODALIDADES_HERRAMIENTA = ['ambas', 'prestamo', 'asignacion'] as const;
+export type ModalidadHerramienta = (typeof MODALIDADES_HERRAMIENTA)[number];
+export type TipoEntregaHerramienta = 'asignacion' | 'prestamo';
+export const ESTADOS_DEVOLUCION = ['ok', 'danada', 'incompleta', 'no_devuelta'] as const;
+export type EstadoDevolucion = (typeof ESTADOS_DEVOLUCION)[number];
+
+/** Quién tiene la herramienta ahora. */
+export interface TenenciaHerramienta {
+  asignacionId: string;
+  tecnicoId: string;
+  tecnicoNombre: string;
+  modalidad: TipoEntregaHerramienta;
+  motivo: string | null;
+  desde: string;
+  /** Solo préstamos: hasta cuándo. */
+  vence: string | null;
+  version: number;
+}
+
+export interface HerramientaResumen {
+  id: string;
+  codigo: string;
+  nombre: string;
+  marca: string | null;
+  nroSerie: string | null;
+  modalidad: ModalidadHerramienta;
+  plazoDias: number;
+  estado: EstadoHerramienta;
+  tenencia: TenenciaHerramienta | null;
+}
+
+export interface MovimientoHerramienta {
+  tipo: 'entrega' | 'devolucion' | 'extension' | 'estado';
+  estado: EstadoHerramienta;
+  tecnicoNombre: string | null;
+  nombreFirma: string | null;
+  firma: Trazos | null;
+  firmaEscrita: boolean;
+  comentario: string | null;
+  venceEn: string | null;
+  usuarioNombre: string;
+  horaServidor: string;
+  hash: string;
+}
+
+export interface Herramienta extends HerramientaResumen {
+  notas: string | null;
+  version: number;
+  historial: MovimientoHerramienta[];
+}
+
+export interface DatosHerramienta {
+  codigo: string;
+  nombre: string;
+  marca: string | null;
+  nroSerie: string | null;
+  modalidad: ModalidadHerramienta;
+  plazoDias: number;
+  notas: string | null;
+}
+
+export interface DatosEntregaHerramienta {
+  tecnicoId: string;
+  modalidad: TipoEntregaHerramienta;
+  /** ISO; null = el plazo de la herramienta (solo préstamos). */
+  vence: string | null;
+  motivo: string | null;
+  firma: DatosRecepcion;
+}
+
+export interface DatosDevolucion {
+  estado: EstadoDevolucion;
+  nota: string | null;
+  /** null cuando no la devolvió (no firma). */
+  firma: DatosRecepcion | null;
+}
+
+/** Lo que tiene a cargo cada técnico: herramientas y la ropa o EPP que recibió. */
+export interface ACargoTecnico {
+  tecnicoId: string;
+  tecnicoNombre: string;
+  herramientas: HerramientaResumen[];
+  recibido: Array<{ nombre: string; categoria: CategoriaArticulo; cantidad: number; unidad: string; fecha: string; entregaId: string }>;
+}
+
 /** Empresa vista por el superadministrador (ADR 034). */
 export interface EmpresaGior {
   id: string;
@@ -850,6 +938,16 @@ export interface Repositorio {
   ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
   /** El pañol arma la entrega programada con los renglones (ADR 027). */
   prepararEntregaSolicitud(empresaId: string, id: string, sitioId: string, nota: string | null, version: number): Promise<Resultado<{ entregaId: string }>>;
+  /** Herramientas (ADR 036): el pañol ve todas; el técnico, las que tiene o tuvo. */
+  herramientas(empresaId: string): Promise<HerramientaResumen[]>;
+  herramienta(empresaId: string, id: string): Promise<Herramienta | null>;
+  guardarHerramienta(empresaId: string, id: string | null, datos: DatosHerramienta, version: number | null): Promise<Resultado<{ id: string }>>;
+  entregarHerramienta(empresaId: string, id: string, datos: DatosEntregaHerramienta): Promise<Resultado>;
+  devolverHerramienta(empresaId: string, asignacionId: string, datos: DatosDevolucion): Promise<Resultado<{ estado: EstadoHerramienta }>>;
+  extenderPrestamo(empresaId: string, asignacionId: string, vence: string, motivo: string | null): Promise<Resultado>;
+  cambiarEstadoHerramienta(empresaId: string, id: string, estado: EstadoHerramienta, comentario: string | null, version: number): Promise<Resultado>;
+  /** Lo que tiene a cargo cada técnico (el técnico ve solo lo suyo). */
+  aCargo(empresaId: string): Promise<ACargoTecnico[]>;
   /** Todas las empresas (solo superadministrador, ADR 034). */
   empresasGior(): Promise<EmpresaGior[]>;
   /** Crea la empresa y, si se indica, invita a su primer administrador. */

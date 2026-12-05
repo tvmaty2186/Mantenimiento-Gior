@@ -24,6 +24,7 @@ import {
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
+import { ordenarACargo } from './herramientas';
 import type {
   Area,
   DatosEquipo,
@@ -76,6 +77,15 @@ import type {
   ItemSolicitud,
   Traslado,
   VersionFormulario,
+  ACargoTecnico,
+  DatosRecepcion,
+  EstadoDevolucion,
+  EstadoHerramienta,
+  Herramienta,
+  HerramientaResumen,
+  ModalidadHerramienta,
+  MovimientoHerramienta,
+  TipoEntregaHerramienta,
 } from './tipos';
 
 /**
@@ -149,8 +159,35 @@ interface EstadoDemo {
   posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
   entregas: Map<string, EntregaDemo>;
   solicitudes: Map<string, SolicitudDemo>;
+  herramientas: Map<string, HerramientaDemo>;
+  asignacionesHerr: AsignacionHerrDemo[];
+  movimientosHerr: MovimientoHerrDemo[];
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
 }
+
+interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial'> {
+  empresaId: string;
+}
+interface AsignacionHerrDemo {
+  id: string;
+  empresaId: string;
+  herramientaId: string;
+  tecnicoId: string;
+  modalidad: TipoEntregaHerramienta;
+  motivo: string | null;
+  desde: string;
+  vence: string | null;
+  devueltaEn: string | null;
+  estadoDevolucion: EstadoDevolucion | null;
+  nota: string | null;
+  version: number;
+}
+type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuarioNombre'> & {
+  empresaId: string;
+  herramientaId: string;
+  tecnicoId: string | null;
+  usuarioId: string;
+};
 
 interface SolicitudDemo {
   id: string;
@@ -1064,6 +1101,7 @@ function crearSeguimiento() {
   return {
     sitios,
     solicitudes: crearSolicitudes(ahora),
+    ...crearHerramientas(ahora),
     seguimiento: new Map([['emp-demo-1', { ...CONFIG_SEGUIMIENTO_INICIAL, activo: true, version: 1 }]]),
     despacho: new Map(),
     avisos: new Map(),
@@ -1074,6 +1112,14 @@ function crearSeguimiento() {
         id: 'not-1', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', tipo: 'entrega.asignada', titulo: 'Tenés cosas para retirar',
         cuerpo: 'Entrega 1 en Taller y pañol Barracas: 2 caja Guantes de nitrilo, 1 u Pinza amperométrica.',
         enlace: '/admin/entregas/ent-1', leida: false, creadoEn,
+      },
+      {
+        id: 'not-2', empresaId: 'emp-demo-1', usuarioId: 'usr-tec2', tipo: 'herramienta.vencida', titulo: 'Préstamo vencido: Pinza amperométrica',
+        cuerpo: 'Venció ayer. Devolvela al pañol.', enlace: '/admin/herramientas/her-pinza', leida: false, creadoEn,
+      },
+      {
+        id: 'not-3', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'herramienta.vencida_panol', titulo: 'Préstamo vencido: Pinza amperométrica',
+        cuerpo: 'Tamara Técnica la tenía que devolver ayer.', enlace: '/admin/herramientas/her-pinza', leida: false, creadoEn,
       },
     ] as EstadoDemo['notificaciones'],
   };
@@ -1113,6 +1159,56 @@ function crearSolicitudes(ahora: number) {
   sol(7, { categoria: 'repuesto', solicitanteId: 'usr-tec', items: [it('Filtro de campana', 1, 'u', 'art-filtro')] },
     [['nueva', null, 'usr-tec'], ['cancelada', null, 'usr-tec']]);
   return m;
+}
+
+/** Herramientas de ejemplo en todos los estados (ADR 036). */
+function crearHerramientas(ahora: number) {
+  const hace = (h: number) => new Date(ahora - h * 3600_000).toISOString();
+  const herramientas = new Map<string, HerramientaDemo>();
+  const asignacionesHerr: AsignacionHerrDemo[] = [];
+  const movimientosHerr: MovimientoHerrDemo[] = [];
+  const her = (id: string, codigo: string, nombre: string, marca: string | null, nroSerie: string | null,
+    modalidad: ModalidadHerramienta, estado: EstadoHerramienta, notas: string | null = null) => {
+    herramientas.set(id, { id, empresaId: 'emp-demo-1', codigo, nombre, marca, nroSerie, modalidad, plazoDias: 7, notas, estado, version: 1 });
+  };
+  const mov = (herramientaId: string, tipo: MovimientoHerrDemo['tipo'], estado: EstadoHerramienta, horas: number,
+    extra: Partial<MovimientoHerrDemo> = {}) => {
+    movimientosHerr.push({
+      empresaId: 'emp-demo-1', herramientaId, tipo, estado, tecnicoId: null, nombreFirma: null, firma: null, firmaEscrita: false,
+      comentario: null, venceEn: null, usuarioId: 'usr-admin', horaServidor: hace(horas),
+      hash: createHash('sha256').update(`${herramientaId}|${tipo}|${horas}`).digest('hex'), ...extra,
+    });
+  };
+  const dar = (herramientaId: string, tecnicoId: string, modalidad: TipoEntregaHerramienta, horas: number, venceHoras: number | null, motivo: string | null) => {
+    const vence = venceHoras === null ? null : new Date(ahora + venceHoras * 3600_000).toISOString();
+    asignacionesHerr.push({
+      id: `asg-${herramientaId}`, empresaId: 'emp-demo-1', herramientaId, tecnicoId, modalidad, motivo, desde: hace(horas), vence,
+      devueltaEn: null, estadoDevolucion: null, nota: null, version: 1,
+    });
+    const nombre = tecnicoId === 'usr-tec' ? 'Tomás Técnico' : 'Tamara Técnica';
+    mov(herramientaId, 'entrega', modalidad === 'prestamo' ? 'prestada' : 'asignada', horas,
+      { tecnicoId, nombreFirma: nombre, firmaEscrita: true, comentario: motivo, venceEn: vence });
+  };
+  her('her-taladro', 'TAL-01', 'Taladro percutor', 'Bosch', 'BSH-55821', 'ambas', 'prestada');
+  dar('her-taladro', 'usr-tec', 'prestamo', 20, 52, 'Fijar estantes en Palermo');
+  her('her-pinza', 'PIN-01', 'Pinza amperométrica', 'Fluke', 'FLK-3021', 'prestamo', 'prestada');
+  dar('her-pinza', 'usr-tec2', 'prestamo', 200, -30, 'Medir consumo de cámaras');
+  her('her-mano', 'MAN-01', 'Juego de manómetros', 'Refco', 'RF-7781', 'asignacion', 'asignada');
+  dar('her-mano', 'usr-tec', 'asignacion', 900, null, null);
+  her('her-detector', 'DET-01', 'Detector de fugas de gas', 'Testo', 'TS-316', 'ambas', 'disponible', 'Calibrado en marzo.');
+  mov('her-detector', 'entrega', 'prestada', 300, { tecnicoId: 'usr-tec2', nombreFirma: 'Tamara Técnica', firmaEscrita: true, venceEn: hace(150) });
+  mov('her-detector', 'devolucion', 'disponible', 160, { tecnicoId: 'usr-tec2', nombreFirma: 'Tamara Técnica', firmaEscrita: true });
+  asignacionesHerr.push({
+    id: 'asg-detector-1', empresaId: 'emp-demo-1', herramientaId: 'her-detector', tecnicoId: 'usr-tec2', modalidad: 'prestamo', motivo: null,
+    desde: hace(300), vence: hace(150), devueltaEn: hace(160), estadoDevolucion: 'ok', nota: null, version: 2,
+  });
+  her('her-soldadora', 'SOL-01', 'Soldadora inverter', 'Lusqtoff', 'LQ-120', 'prestamo', 'en_reparacion');
+  mov('her-soldadora', 'estado', 'en_reparacion', 72, { comentario: 'No enciende: al service' });
+  her('her-escalera', 'ESC-01', 'Escalera telescópica', null, null, 'prestamo', 'extraviada');
+  mov('her-escalera', 'estado', 'extraviada', 400, { comentario: 'No apareció en el recuento' });
+  her('her-amoladora', 'AMO-01', 'Amoladora 115 mm', 'Black+Decker', null, 'ambas', 'baja');
+  mov('her-amoladora', 'estado', 'baja', 600, { comentario: 'Motor quemado, no conviene repararla' });
+  return { herramientas, asignacionesHerr, movimientosHerr };
 }
 
 const nombreDe = (usuarioId: string) => estado().usuarios.find((u) => u.usuarioId === usuarioId)?.nombre ?? '';
@@ -1323,6 +1419,40 @@ const codigoSolicitud = (n: number) => `SOL-${String(n).padStart(6, '0')}`;
 /** Stock en pañol y depósitos (sin las cajas de los técnicos). */
 const disponibleDemo = (articuloId: string) =>
   [...estado().depositos.values()].filter((d) => d.activo && d.tipo !== 'movil_tecnico').reduce((t, d) => t + saldoDemo(articuloId, d.id), 0);
+
+// ---- Herramientas (ADR 036): como las funciones de la base.
+async function verTodasHerramientasDemo(empresaId: string) {
+  return (await puedeEn(empresaId, 'herramientas.ver')) || (await puedeEn(empresaId, 'herramientas.administrar'));
+}
+
+/** `soloDe`: el técnico ve la tenencia solo si es suya. */
+function aHerramientaResumenDemo(h: HerramientaDemo, soloDe: string | null): HerramientaResumen {
+  const a = estado().asignacionesHerr.find((x) => x.herramientaId === h.id && !x.devueltaEn && (!soloDe || x.tecnicoId === soloDe));
+  return {
+    id: h.id, codigo: h.codigo, nombre: h.nombre, marca: h.marca, nroSerie: h.nroSerie, modalidad: h.modalidad, plazoDias: h.plazoDias,
+    estado: h.estado,
+    tenencia: a
+      ? { asignacionId: a.id, tecnicoId: a.tecnicoId, tecnicoNombre: nombreDe(a.tecnicoId), modalidad: a.modalidad, motivo: a.motivo,
+          desde: a.desde, vence: a.vence, version: a.version }
+      : null,
+  };
+}
+
+function movimientoHerrDemo(h: HerramientaDemo, tipo: MovimientoHerrDemo['tipo'], tecnicoId: string | null, firma: DatosRecepcion | null,
+  comentario: string | null, venceEn: string | null, usuarioId: string) {
+  const horaServidor = new Date().toISOString();
+  const datos = {
+    tipo, estado: h.estado, tecnicoId, nombreFirma: firma?.nombre.trim() ?? null, firma: firma && !firma.firmaEscrita ? firma.firma : null,
+    firmaEscrita: firma?.firmaEscrita ?? false, comentario, venceEn,
+  };
+  estado().movimientosHerr.push({
+    empresaId: h.empresaId, herramientaId: h.id, ...datos, usuarioId, horaServidor,
+    hash: createHash('sha256').update(JSON.stringify([h.id, datos, usuarioId, horaServidor])).digest('hex'),
+  });
+}
+
+const fechaHoraAr = (iso: string) =>
+  new Date(iso).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** Como privado.tiene_permiso() con propietario. */
 async function tienePermisoDemo(empresaId: string, permiso: CodigoPermiso, localId: string | null, propietario: string) {
@@ -2535,6 +2665,176 @@ export const repositorioDemo: Repositorio = {
     x.historial.push({ estado: 'para_retirar', comentario: nota?.trim() || null, usuarioId: u?.usuarioId ?? null, creadoEn: new Date().toISOString() });
     avisosSolicitudDemo(x, null, u?.usuarioId ?? null);
     return { ok: true, datos: { entregaId: r.datos.id } };
+  },
+
+  async herramientas(empresaId) {
+    const u = await usuarioActual();
+    if (!u) return [];
+    const todas = await verTodasHerramientasDemo(empresaId);
+    const e = estado();
+    return [...e.herramientas.values()]
+      .filter((h) => h.empresaId === empresaId
+        && (todas || e.asignacionesHerr.some((a) => a.herramientaId === h.id && a.tecnicoId === u.usuarioId)))
+      .sort((a, b) => a.codigo.localeCompare(b.codigo, 'es'))
+      .map((h) => aHerramientaResumenDemo(h, todas ? null : u.usuarioId));
+  },
+
+  async herramienta(empresaId, id) {
+    const u = await usuarioActual();
+    const h = estado().herramientas.get(id);
+    if (!u || !h || h.empresaId !== empresaId) return null;
+    const todas = await verTodasHerramientasDemo(empresaId);
+    if (!todas && !estado().asignacionesHerr.some((a) => a.herramientaId === id && a.tecnicoId === u.usuarioId)) return null;
+    const { empresaId: _e, ...datos } = h;
+    return {
+      ...aHerramientaResumenDemo(h, todas ? null : u.usuarioId),
+      notas: datos.notas,
+      version: datos.version,
+      historial: estado()
+        .movimientosHerr.filter((m) => m.herramientaId === id && (todas || m.tecnicoId === u.usuarioId))
+        .sort((a, b) => b.horaServidor.localeCompare(a.horaServidor))
+        .map(({ empresaId: _x, herramientaId: _h, tecnicoId, usuarioId, ...m }) => ({
+          ...m, tecnicoNombre: tecnicoId ? nombreDe(tecnicoId) : null, usuarioNombre: nombreDe(usuarioId),
+        })),
+    };
+  },
+
+  async guardarHerramienta(empresaId, id, d, version) {
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar herramientas.' };
+    const e = estado();
+    const codigo = d.codigo.toUpperCase();
+    if ([...e.herramientas.values()].some((h) => h.empresaId === empresaId && h.codigo === codigo && h.id !== id)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya hay una herramienta con ese código.' };
+    }
+    if (id === null) {
+      const nuevo = `her-${crypto.randomUUID()}`;
+      e.herramientas.set(nuevo, { id: nuevo, empresaId, ...d, codigo, estado: 'disponible', version: 1 });
+      return { ok: true, datos: { id: nuevo } };
+    }
+    const h = e.herramientas.get(id);
+    if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
+    if (h.version !== version) return CONFLICTO;
+    Object.assign(h, { ...d, codigo, version: h.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async entregarHerramienta(empresaId, id, d) {
+    // Como public.entregar_herramienta().
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para entregar herramientas.' };
+    const e = estado();
+    const h = e.herramientas.get(id);
+    if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    if (h.estado !== 'disponible') return error('La herramienta no está disponible.');
+    if (h.modalidad !== 'ambas' && h.modalidad !== d.modalidad) return error('Esta herramienta no se entrega de esa forma.');
+    if (!e.usuarios.some((x) => x.usuarioId === d.tecnicoId && x.membresias[empresaId] && !x.inactivo?.[empresaId])) {
+      return error('Elegí una persona activa de la empresa.');
+    }
+    const ahora = Date.now();
+    let vence: string | null = null;
+    if (d.modalidad === 'prestamo') {
+      const t = d.vence ? new Date(d.vence).getTime() : ahora + h.plazoDias * 86_400_000;
+      if (!(t > ahora) || t > ahora + 366 * 86_400_000) return error('La devolución tiene que ser en el próximo año.');
+      vence = new Date(t).toISOString();
+    }
+    if (d.firma.nombre.trim().length < 2) return error('Escribí el nombre de quien firma.');
+    if (!d.firma.firmaEscrita && !firmaValida(d.firma.firma)) return error('Falta la firma.');
+    const u = await usuarioActual();
+    const asignacionId = `asg-${crypto.randomUUID()}`;
+    const motivo = d.motivo?.trim().slice(0, 300) || null;
+    e.asignacionesHerr.push({
+      id: asignacionId, empresaId, herramientaId: id, tecnicoId: d.tecnicoId, modalidad: d.modalidad, motivo,
+      desde: new Date(ahora).toISOString(), vence, devueltaEn: null, estadoDevolucion: null, nota: null, version: 1,
+    });
+    Object.assign(h, { estado: d.modalidad === 'prestamo' ? 'prestada' : 'asignada', version: h.version + 1 });
+    movimientoHerrDemo(h, 'entrega', d.tecnicoId, d.firma, motivo, vence, u?.usuarioId ?? '');
+    notificarDemo(empresaId, d.tecnicoId, 'herramienta.entregada',
+      `${d.modalidad === 'prestamo' ? 'Te prestaron' : 'Tenés a cargo'}: ${h.nombre}`,
+      vence ? `Devolvela antes del ${fechaHoraAr(vence)}.` : 'Queda a tu cargo hasta que la devuelvas.', `/admin/herramientas/${id}`);
+    return { ok: true, datos: undefined };
+  },
+
+  async devolverHerramienta(empresaId, asignacionId, d) {
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para recibir herramientas.' };
+    const e = estado();
+    const a = e.asignacionesHerr.find((x) => x.id === asignacionId && x.empresaId === empresaId);
+    if (!a) return SIN_PERMISO;
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    if (a.devueltaEn) return error('Esa herramienta ya se devolvió.');
+    const nota = d.nota?.trim().slice(0, 300) || null;
+    if (d.estado !== 'ok' && !nota) return error('Contá qué le pasó.');
+    if (d.estado !== 'no_devuelta') {
+      if (!d.firma || d.firma.nombre.trim().length < 2) return error('Escribí el nombre de quien firma.');
+      if (!d.firma.firmaEscrita && !firmaValida(d.firma.firma)) return error('Falta la firma.');
+    }
+    const h = e.herramientas.get(a.herramientaId)!;
+    const nuevo: EstadoHerramienta = d.estado === 'ok' ? 'disponible' : d.estado === 'no_devuelta' ? 'extraviada' : 'en_reparacion';
+    Object.assign(a, { devueltaEn: new Date().toISOString(), estadoDevolucion: d.estado, nota, version: a.version + 1 });
+    Object.assign(h, { estado: nuevo, version: h.version + 1 });
+    const u = await usuarioActual();
+    movimientoHerrDemo(h, 'devolucion', a.tecnicoId, d.estado === 'no_devuelta' ? null : d.firma, nota, null, u?.usuarioId ?? '');
+    return { ok: true, datos: { estado: nuevo } };
+  },
+
+  async extenderPrestamo(empresaId, asignacionId, vence, motivo) {
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para extender préstamos.' };
+    const e = estado();
+    const a = e.asignacionesHerr.find((x) => x.id === asignacionId && x.empresaId === empresaId);
+    if (!a) return SIN_PERMISO;
+    if (a.devueltaEn || a.modalidad !== 'prestamo') return { ok: false, codigo: 'validacion', mensaje: 'Solo se extiende un préstamo abierto.' };
+    const t = new Date(vence).getTime();
+    if (!(t > Date.now()) || t <= new Date(a.vence!).getTime() || t > Date.now() + 366 * 86_400_000) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Elegí una fecha posterior a la actual.' };
+    }
+    a.vence = new Date(t).toISOString();
+    a.version += 1;
+    const h = e.herramientas.get(a.herramientaId)!;
+    const u = await usuarioActual();
+    movimientoHerrDemo(h, 'extension', a.tecnicoId, null, motivo?.trim().slice(0, 300) || null, a.vence, u?.usuarioId ?? '');
+    notificarDemo(empresaId, a.tecnicoId, 'herramienta.entregada', `Préstamo extendido: ${h.nombre}`,
+      `Devolvela antes del ${fechaHoraAr(a.vence)}.`, `/admin/herramientas/${h.id}`);
+    return { ok: true, datos: undefined };
+  },
+
+  async cambiarEstadoHerramienta(empresaId, id, nuevo, comentario, version) {
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar herramientas.' };
+    const h = estado().herramientas.get(id);
+    if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
+    if (h.version !== version) return CONFLICTO;
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    if (h.estado === 'asignada' || h.estado === 'prestada') return error('Primero registrá la devolución.');
+    if (!['disponible', 'en_reparacion', 'baja', 'extraviada'].includes(nuevo) || nuevo === h.estado) return error('Elegí otro estado.');
+    const c = comentario?.trim().slice(0, 300) || null;
+    if (nuevo !== 'disponible' && !c) return error('Contá el motivo.');
+    Object.assign(h, { estado: nuevo, version: h.version + 1 });
+    movimientoHerrDemo(h, 'estado', null, null, c, null, (await usuarioActual())?.usuarioId ?? '');
+    return { ok: true, datos: undefined };
+  },
+
+  async aCargo(empresaId) {
+    const u = await usuarioActual();
+    if (!u) return [];
+    const todas = await verTodasHerramientasDemo(empresaId);
+    const e = estado();
+    const porTecnico = new Map<string, ACargoTecnico>();
+    const de = (id: string) => {
+      if (!porTecnico.has(id)) porTecnico.set(id, { tecnicoId: id, tecnicoNombre: nombreDe(id), herramientas: [], recibido: [] });
+      return porTecnico.get(id)!;
+    };
+    for (const a of e.asignacionesHerr) {
+      if (a.empresaId !== empresaId || a.devueltaEn || (!todas && a.tecnicoId !== u.usuarioId)) continue;
+      de(a.tecnicoId).herramientas.push(aHerramientaResumenDemo(e.herramientas.get(a.herramientaId)!, null));
+    }
+    const verEntregas = await puedeEn(empresaId, 'entregas.ver') || await puedeEn(empresaId, 'entregas.registrar');
+    for (const x of e.entregas.values()) {
+      if (x.empresaId !== empresaId || x.estado !== 'entregada' || (!verEntregas && x.tecnicoId !== u.usuarioId)) continue;
+      if (!todas && x.tecnicoId !== u.usuarioId) continue;
+      for (const i of itemsVista(x.items)) {
+        if (i.categoria !== 'epp' && i.categoria !== 'ropa') continue;
+        de(x.tecnicoId).recibido.push({ nombre: i.nombre, categoria: i.categoria, cantidad: i.cantidad, unidad: i.unidad, fecha: x.entregadaEn ?? x.creadoEn, entregaId: x.id });
+      }
+    }
+    return ordenarACargo([...porTecnico.values()]);
   },
 
   async empresasGior() {

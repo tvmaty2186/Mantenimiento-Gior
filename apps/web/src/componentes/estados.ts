@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
 import type { Atencion, CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -163,3 +163,31 @@ export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { tono: TonoEstado; texto
 };
 
 export const codigoSolicitud = (numero: number) => `SOL-${String(numero).padStart(6, '0')}`;
+
+/** Herramientas (ADR 036). */
+export const ESTADO_HERRAMIENTA: Record<EstadoHerramienta, { tono: TonoEstado; texto: string }> = {
+  disponible: { tono: 'exito', texto: textos.estados.herrDisponible },
+  asignada: { tono: 'info', texto: textos.estados.asignada },
+  prestada: { tono: 'info', texto: textos.estados.prestada },
+  en_reparacion: { tono: 'alerta', texto: textos.estados.enReparacion },
+  baja: { tono: 'neutro', texto: textos.estados.deBaja },
+  extraviada: { tono: 'peligro', texto: textos.estados.extraviada },
+};
+
+export const MODALIDAD_HERRAMIENTA: Record<ModalidadHerramienta, string> = {
+  ambas: 'Asignación o préstamo',
+  prestamo: 'Solo préstamo',
+  asignacion: 'Solo asignación',
+};
+
+export const TIPO_ENTREGA_HERRAMIENTA: Record<TipoEntregaHerramienta, string> = {
+  prestamo: 'Préstamo',
+  asignacion: 'Asignación',
+};
+
+export const ESTADO_DEVOLUCION: Record<EstadoDevolucion, string> = {
+  ok: 'Volvió bien',
+  danada: 'Dañada',
+  incompleta: 'Incompleta',
+  no_devuelta: 'No la devolvió',
+};

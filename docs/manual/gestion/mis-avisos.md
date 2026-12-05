@@ -7,7 +7,7 @@
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
 | Mis avisos | Botón (en Avisos) | Abre la configuración | — |
-| Grupos: Mis tareas, Herramientas y entregas, Mis tickets, Mi local y sus técnicos, Gestión de tareas, Solicitudes (Cambia el estado de mi solicitud, Hay una solicitud para aprobar, Hay una solicitud para preparar, Hay una solicitud para comprar), Pañol y stock, Documentos | Grupos de casillas | Cada casilla prende o apaga un tipo de aviso | Solo aparecen los grupos que corresponden a tus permisos |
+| Grupos: Mis tareas, Herramientas y entregas (suma Me asignan o prestan una herramienta, Un préstamo mío está por vencer, Un préstamo mío venció), Mis tickets, Mi local y sus técnicos, Gestión de tareas, Solicitudes (Cambia el estado de mi solicitud, Hay una solicitud para aprobar, Hay una solicitud para preparar, Hay una solicitud para comprar), Pañol y stock (suma Un técnico no devolvió un préstamo), Documentos | Grupos de casillas | Cada casilla prende o apaga un tipo de aviso | Solo aparecen los grupos que corresponden a tus permisos |
 | Guardar | Botón | Guarda lo elegido | — |
 
 ## Acciones

@@ -1,0 +1,192 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { puede } from '@gior/shared';
+import { Alerta, Insignia, VerFirma, textos } from '@gior/ui';
+import { repositorio, type MovimientoHerramienta } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { Encabezado } from '@/componentes/Encabezado';
+import { ESTADO_HERRAMIENTA, MODALIDAD_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
+import { aEntradaFechaHora, fechaHora } from '@/lib/fechas';
+import { CambiarEstado, DevolverHerramienta, EntregarHerramienta, ExtenderPrestamo, FormularioHerramienta } from '../Formularios';
+
+export const metadata: Metadata = { title: 'Herramienta' };
+
+const TIPO_MOVIMIENTO: Record<MovimientoHerramienta['tipo'], string> = {
+  entrega: 'Entrega',
+  devolucion: 'Devolución',
+  extension: 'Préstamo extendido',
+  estado: 'Cambio de estado',
+};
+
+function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-sm font-semibold text-texto-2">{etiqueta}</dt>
+      <dd className="[overflow-wrap:anywhere]">{children}</dd>
+    </div>
+  );
+}
+
+export default async function PaginaHerramienta({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; extendido?: string; estado?: string }>;
+}) {
+  const { empresa, permisos } = await contexto();
+  if (!empresa) notFound();
+  const id = decodeURIComponent((await params).id);
+  const q = await searchParams;
+  const repo = await repositorio();
+  const h = await repo.herramienta(empresa.id, id);
+  if (!h) notFound();
+  const administra = puede(permisos, 'herramientas.administrar');
+  const tecnicos = administra && h.estado === 'disponible' ? await repo.tecnicosDetalle(empresa.id) : [];
+  const ahora = Date.now();
+  const t = h.tenencia;
+  const vencido = !!t?.vence && new Date(t.vence).getTime() <= ahora;
+  const e = ESTADO_HERRAMIENTA[h.estado];
+  const aviso = q.entregada
+    ? textos.mensajes.herramientaEntregada
+    : q.devuelta
+      ? textos.mensajes.herramientaDevuelta
+      : q.extendido
+        ? textos.mensajes.prestamoExtendido
+        : q.estado
+          ? textos.mensajes.estadoHerrCambiado
+          : q.guardada
+            ? textos.mensajes.herramientaGuardada
+            : null;
+
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <div>
+        <BotonEnlace href="/admin/herramientas" variante="terciario" icono={<ArrowLeft className="size-5" />}>
+          {textos.botones.volver}
+        </BotonEnlace>
+      </div>
+      <Encabezado
+        titulo={`${h.codigo} · ${h.nombre}`}
+        acciones={
+          <div className="flex flex-wrap items-center gap-2">
+            {vencido ? <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia> : null}
+            <Insignia tono={e.tono}>{e.texto}</Insignia>
+          </div>
+        }
+      />
+      {aviso ? <Alerta tono="exito">{aviso}</Alerta> : null}
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <section aria-labelledby="tenencia" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="tenencia" className="text-xl font-semibold">{textos.etiquetas.quienLaTiene}</h2>
+          {t ? (
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <Dato etiqueta={textos.etiquetas.tecnico}>{t.tecnicoNombre}</Dato>
+              <Dato etiqueta={textos.etiquetas.tipoEntregaHerr}>{TIPO_ENTREGA_HERRAMIENTA[t.modalidad]}</Dato>
+              <Dato etiqueta={textos.etiquetas.desde}>
+                <span className="numeros">{fechaHora(t.desde)}</span>
+              </Dato>
+              {t.vence ? (
+                <Dato etiqueta={textos.etiquetas.devolverAntes}>
+                  <span className={vencido ? 'numeros font-semibold text-peligro' : 'numeros'}>{fechaHora(t.vence)}</span>
+                </Dato>
+              ) : null}
+              {t.motivo ? <Dato etiqueta={textos.etiquetas.motivo}>{t.motivo}</Dato> : null}
+            </dl>
+          ) : (
+            <p className="text-texto-2">{h.estado === 'disponible' ? textos.estados.herrDisponible : e.texto}</p>
+          )}
+          <dl className="grid gap-4 border-t border-borde pt-4 sm:grid-cols-2">
+            {h.marca ? <Dato etiqueta={textos.etiquetas.marca}>{h.marca}</Dato> : null}
+            {h.nroSerie ? (
+              <Dato etiqueta={textos.etiquetas.nroSerie}>
+                <span className="numeros">{h.nroSerie}</span>
+              </Dato>
+            ) : null}
+            <Dato etiqueta={textos.etiquetas.modalidadHerramienta}>{MODALIDAD_HERRAMIENTA[h.modalidad]}</Dato>
+            <Dato etiqueta={textos.etiquetas.plazoPrestamo}>
+              <span className="numeros">{h.plazoDias}</span>
+            </Dato>
+            {h.notas ? <Dato etiqueta={textos.etiquetas.notas}>{h.notas}</Dato> : null}
+          </dl>
+        </section>
+
+        <section aria-labelledby="historial" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historial}</h2>
+          <ol className="flex flex-col divide-y divide-borde">
+            {h.historial.map((m, n) => (
+              <li key={n} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-semibold">{TIPO_MOVIMIENTO[m.tipo]}</span>
+                  <Insignia tono={ESTADO_HERRAMIENTA[m.estado].tono}>{ESTADO_HERRAMIENTA[m.estado].texto}</Insignia>
+                  <span className="numeros text-sm text-texto-2">{fechaHora(m.horaServidor)}</span>
+                </div>
+                <p className="text-sm text-texto-2">
+                  {[m.tecnicoNombre, m.usuarioNombre ? `${textos.etiquetas.registradoPor}: ${m.usuarioNombre}` : null].filter(Boolean).join(' · ')}
+                </p>
+                {m.venceEn ? (
+                  <p className="text-sm">
+                    {textos.etiquetas.devolverAntes}: <span className="numeros">{fechaHora(m.venceEn)}</span>
+                  </p>
+                ) : null}
+                {m.comentario ? <p className="[overflow-wrap:anywhere]">{m.comentario}</p> : null}
+                {m.firma ? (
+                  <VerFirma trazos={m.firma} etiqueta={`${textos.etiquetas.firma}: ${m.nombreFirma ?? ''}`} />
+                ) : m.firmaEscrita ? (
+                  <p className="text-sm text-texto-2">
+                    {textos.etiquetas.firmaEscrita}: {m.nombreFirma}
+                  </p>
+                ) : null}
+                {m.nombreFirma ? <p className="numeros break-all text-xs text-texto-2">SHA-256: {m.hash}</p> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      {administra && h.estado === 'disponible' ? (
+        <section aria-labelledby="entregar" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="entregar" className="text-xl font-semibold">{textos.titulos.entregarHerramienta}</h2>
+          <EntregarHerramienta
+            id={h.id}
+            modalidad={h.modalidad}
+            venceSugerido={aEntradaFechaHora(new Date(ahora + h.plazoDias * 86_400_000).toISOString())}
+            tecnicos={tecnicos.map((x) => ({ id: x.id, nombre: x.nombre }))}
+          />
+        </section>
+      ) : null}
+      {administra && t ? (
+        <section aria-labelledby="devolucion" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="devolucion" className="text-xl font-semibold">{textos.titulos.devolucionHerramienta}</h2>
+          <DevolverHerramienta id={h.id} asignacionId={t.asignacionId} tecnicoNombre={t.tecnicoNombre} />
+        </section>
+      ) : null}
+      {administra && t?.vence ? (
+        <section aria-labelledby="extender" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="extender" className="text-xl font-semibold">{textos.titulos.extenderPrestamo}</h2>
+          <ExtenderPrestamo
+            id={h.id}
+            asignacionId={t.asignacionId}
+            venceSugerido={aEntradaFechaHora(new Date(Math.max(ahora, new Date(t.vence).getTime()) + h.plazoDias * 86_400_000).toISOString())}
+          />
+        </section>
+      ) : null}
+      {administra && !t ? (
+        <section aria-labelledby="estado" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="estado" className="text-xl font-semibold">{textos.titulos.estadoHerramienta}</h2>
+          <p className="text-sm text-texto-2">{textos.ayudas.estadoHerramienta}</p>
+          <CambiarEstado id={h.id} version={h.version} actual={h.estado} />
+        </section>
+      ) : null}
+      {administra ? (
+        <section aria-labelledby="datos" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="datos" className="text-xl font-semibold">{textos.titulos.datosHerramienta}</h2>
+          <FormularioHerramienta herramienta={h} />
+        </section>
+      ) : null}
+    </div>
+  );
+}

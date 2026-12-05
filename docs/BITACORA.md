@@ -171,11 +171,12 @@ Excel, stock y movimientos, seguimiento GPS en horario laboral, sitios (oficinas
 entregas a técnicos con aviso al llegar, avisos (campanita), mapa con puntos de interés y "Buscar técnico cerca",
 despacho de OTs y tickets manual o automático, con atención programada o inmediata (ADR 029),
 avisos por persona con "Mis avisos" (ADR 030),
-usuarios e invitaciones por mail desde el panel (ADR 032).
+usuarios e invitaciones por mail desde el panel (ADR 032),
+herramientas con código, préstamos con firma y "Qué tiene cada técnico" (ADR 036).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033).
 
-**Falta:** tipos y áreas de solicitud configurables, reserva y descuento de stock al entregar (ADR 035); app de técnicos (Expo) con GPS y notificaciones push; archivos en
+**Falta:** tipos y áreas de solicitud configurables, reserva y descuento de stock al entregar (ADR 035); QR imprimible, PDF y vencimiento de EPP (ADR 036); app de técnicos (Expo) con GPS y notificaciones push; archivos en
 Supabase Storage; correo propio (SMTP, ej. Resend);
 copias de seguridad (plan Pro de Supabase).
 
@@ -197,3 +198,4 @@ copias de seguridad (plan Pro de Supabase).
 | 2026-12-05 | Vercel unido a GitHub (estaba unido por error a `gior-videos`): `main` se publica sola. |
 | 2026-12-05 | Alta de empresas desde el panel (ADR 034): migración `20261205002100_alta_empresas.sql`. |
 | 2026-12-05 | Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035): migración `20261205002200_solicitudes.sql`. |
+| 2026-12-05 | Herramientas con código, asignaciones y préstamos (ADR 036): migración `20261205002300_herramientas.sql`. |

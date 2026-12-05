@@ -1,0 +1,78 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useMemo } from 'react';
+import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
+import type { HerramientaResumen } from '@/lib/datos/tipos';
+import { ESTADO_HERRAMIENTA, MODALIDAD_HERRAMIENTA } from '@/componentes/estados';
+import { fechaHora } from '@/lib/fechas';
+import { guardarPreferencia } from '../acciones';
+
+const vencido = (h: HerramientaResumen, ahora: number) => !!h.tenencia?.vence && new Date(h.tenencia.vence).getTime() <= ahora;
+
+export function TablaHerramientas({
+  herramientas,
+  ahora,
+  preferencias,
+  clavePreferencias,
+}: {
+  herramientas: HerramientaResumen[];
+  /** Hora del servidor al armar la página (para marcar préstamos vencidos igual en servidor y navegador). */
+  ahora: number;
+  preferencias: PreferenciasTabla | undefined;
+  clavePreferencias: string;
+}) {
+  const columnas = useMemo<Columna<HerramientaResumen>[]>(
+    () => [
+      {
+        id: 'codigo',
+        titulo: textos.etiquetas.codigo,
+        fija: true,
+        valor: (h) => h.codigo,
+        celda: (h) => (
+          <Link href={`/admin/herramientas/${encodeURIComponent(h.id)}`} className="numeros font-semibold text-marca underline underline-offset-4">
+            {h.codigo}
+          </Link>
+        ),
+        anchoContenido: 110,
+      },
+      { id: 'nombre', titulo: textos.etiquetas.nombre, valor: (h) => h.nombre, anchoMin: 200 },
+      {
+        id: 'estado',
+        titulo: textos.etiquetas.estado,
+        tipo: 'estado',
+        valor: (h) => (vencido(h, ahora) ? textos.estados.prestamoVencido : ESTADO_HERRAMIENTA[h.estado].texto),
+        celda: (h) =>
+          vencido(h, ahora) ? (
+            <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia>
+          ) : (
+            <Insignia tono={ESTADO_HERRAMIENTA[h.estado].tono}>{ESTADO_HERRAMIENTA[h.estado].texto}</Insignia>
+          ),
+        anchoContenido: 170,
+      },
+      { id: 'quien', titulo: textos.etiquetas.quienLaTiene, valor: (h) => h.tenencia?.tecnicoNombre ?? '' },
+      {
+        id: 'vence',
+        titulo: textos.etiquetas.devolverAntes,
+        tipo: 'fecha',
+        valor: (h) => h.tenencia?.vence ?? '',
+        celda: (h) => <span className="numeros">{fechaHora(h.tenencia?.vence ?? null)}</span>,
+      },
+      { id: 'marca', titulo: textos.etiquetas.marca, valor: (h) => h.marca ?? '' },
+      { id: 'serie', titulo: textos.etiquetas.nroSerie, valor: (h) => h.nroSerie ?? '', celda: (h) => <span className="numeros">{h.nroSerie ?? ''}</span> },
+      { id: 'modalidad', titulo: textos.etiquetas.modalidadHerramienta, tipo: 'estado', valor: (h) => MODALIDAD_HERRAMIENTA[h.modalidad] },
+    ],
+    [ahora],
+  );
+  const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
+  return (
+    <TablaDatos
+      etiqueta={textos.titulos.herramientas}
+      columnas={columnas}
+      filas={herramientas}
+      idFila={(h) => h.id}
+      preferencias={preferencias}
+      alCambiarPreferencias={guardar}
+    />
+  );
+}
