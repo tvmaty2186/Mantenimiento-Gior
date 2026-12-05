@@ -1,4 +1,4 @@
-import type { Alcance, CategoriaDocumento, CodigoPermiso, DefinicionFormulario, FrecuenciaPlan, Valores } from '@gior/shared';
+import type { Alcance, CategoriaDocumento, CodigoPermiso, DefinicionFormulario, FrecuenciaPlan, Trazos, Valores } from '@gior/shared';
 
 export interface Sesion {
   usuarioId: string;
@@ -227,6 +227,37 @@ export interface Documento extends DatosDocumento {
   version: number;
 }
 
+/** Conformidad del encargado sobre una OT (ADR 023). Inmutable: una corrección es una firma nueva. */
+export interface DatosConformidad {
+  nombre: string;
+  cargo: string | null;
+  conforme: boolean;
+  /** 1 a 5 estrellas, opcional. */
+  calificacion: number | null;
+  comentario: string | null;
+  /** Trazos de la firma; null si firmó escribiendo el nombre. */
+  firma: Trazos | null;
+  firmaEscrita: boolean;
+}
+
+export interface Conformidad extends DatosConformidad {
+  id: string;
+  /** Con sesión propia; null si firmó en el celular del técnico. */
+  firmanteUsuarioId: string | null;
+  registradoPorNombre: string;
+  estadoOt: EstadoOrden;
+  horaServidor: string;
+  hash: string;
+}
+
+/** Lo mínimo de una OT para firmar su conformidad (el encargado no ve las OT completas). */
+export interface OtParaConformidad {
+  numero: number;
+  titulo: string;
+  estado: EstadoOrden;
+  puedeFirmar: boolean;
+}
+
 export type EstadoRespuesta = 'borrador' | 'enviada';
 
 /** Respuesta de un formulario de la OT (ADR 019). */
@@ -422,6 +453,10 @@ export interface Repositorio {
     datos: DatosDocumento,
     version: number | null,
   ): Promise<Resultado<{ id: string }>>;
+  /** Conformidades de la OT, la más nueva primero. */
+  conformidades(empresaId: string, ordenId: string): Promise<Conformidad[]>;
+  otParaConformidad(empresaId: string, ordenId: string): Promise<OtParaConformidad | null>;
+  firmarConformidad(empresaId: string, ordenId: string, datos: DatosConformidad): Promise<Resultado<{ id: string }>>;
   orden(empresaId: string, id: string): Promise<Orden | null>;
   /** Crea la OT con sus equipos (del mismo local) y formularios publicados, todo junto. */
   crearOrden(

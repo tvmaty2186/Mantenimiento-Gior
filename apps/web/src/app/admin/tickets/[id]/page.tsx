@@ -11,6 +11,7 @@ import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/com
 import { fechaHora } from '@/lib/fechas';
 import { AccionesTicket } from '../AccionesTicket';
 import { NuevoMensaje } from '../Conversacion';
+import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { FormularioTicket } from '../FormularioTicket';
 
 export const metadata: Metadata = { title: 'Ticket' };
@@ -32,7 +33,7 @@ export default async function PaginaTicket({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string }>;
+  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string; conformidad?: string }>;
 }) {
   const { id } = await params;
   const q = await searchParams;
@@ -42,10 +43,12 @@ export default async function PaginaTicket({
   const ticket = await repo.ticket(empresa.id, id);
   if (!ticket) notFound();
   const gestiona = puede(permisos, 'tickets.gestionar', 'locales_asignados');
-  const [mensajes, areas, todos] = await Promise.all([
+  const [mensajes, areas, todos, otConformidad, conformidades] = await Promise.all([
     repo.mensajesTicket(empresa.id, id),
     gestiona ? repo.areas(empresa.id) : Promise.resolve([]),
     gestiona ? repo.tickets(empresa.id) : Promise.resolve([]),
+    ticket.otId ? repo.otParaConformidad(empresa.id, ticket.otId) : Promise.resolve(null),
+    ticket.otId ? repo.conformidades(empresa.id, ticket.otId) : Promise.resolve([]),
   ]);
   const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
   const otros = todos
@@ -105,6 +108,18 @@ export default async function PaginaTicket({
         </dl>
         {ticket.descripcion ? <p className="mt-4 whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
       </section>
+
+      {ticket.otId && otConformidad ? (
+        <SeccionConformidad
+          ordenId={ticket.otId}
+          ot={otConformidad}
+          conformidades={conformidades}
+          volverA={`/admin/tickets/${ticket.id}`}
+          nombreInicial={sesion.nombre}
+          enDispositivoTecnico={false}
+          firmada={!!q.conformidad}
+        />
+      ) : null}
 
       <section aria-labelledby="acciones-ticket" className="hoja p-5">
         <h2 id="acciones-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.gestionTicket}</h2>

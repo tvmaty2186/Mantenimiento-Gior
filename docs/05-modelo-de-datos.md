@@ -105,7 +105,7 @@ Una condición solo puede depender de una pregunta anterior.
 | `ot_formularios` | ot_id, formulario_version_id (la respuesta apunta a este vínculo, ADR 019) |
 | `ot_estados_historial` (inmutable) | ot_id, estado_anterior, estado_nuevo, motivo, usuario_id, sello_ubicacion_id |
 | `ot_comentarios` | ot_id, usuario_id, texto, interno bool |
-| `conformidades` (inmutable) | ot_id, nombre_firmante, cargo, firma_adjunto_id, calificacion, comentario, sello_ubicacion_id |
+| `conformidades` (inmutable) | empresa_id, ot_id, local_id, firmante_usuario_id (null si firmó en el celular del técnico), nombre_firmante, cargo, conforme, calificacion 1–5, comentario (obligatorio si no está conforme), **firma** (trazos JSON en un lienzo de 600 × 200, sin Storage) o firma_escrita, estado_ot, registrado_por, **hora_servidor**, **hash_contenido** SHA-256 (ADR 023). Pendiente: sello_ubicacion_id. |
 | `tickets` | empresa_id, numero, local_id, equipo_id, **area_gestion_id (especialidad que pide el local)**, titulo, descripcion, urgencia, estado, ot_id, unido_a_id, motivo, resuelto_en, creado_por (ADR 017). La OT guarda `ticket_id`. |
 | `ticket_mensajes` | ticket_id, autor_id, autor_tipo (`usuario`/`agente_ia`/`sistema`), texto (inmutable). Más adelante: adjuntos, propuesta, aprobado_por. |
 

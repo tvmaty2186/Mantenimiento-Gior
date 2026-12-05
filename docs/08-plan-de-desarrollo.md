@@ -110,8 +110,8 @@ no conformidades que generan OT correctiva.
 
 **Avance (2026-12-05):** hecho el circuito base (ADR 017): el local crea el ticket eligiendo la especialidad
 (también desde la ficha del equipo), conversación, revisión, clasificación, rechazo, unir, crear OT, el ticket
-sigue a la OT (validada → resuelto) y el local cierra o reabre. Falta: fotos (Storage), firma de conformidad,
-calificación, notificaciones push y la PWA propia del encargado.
+sigue a la OT (validada → resuelto) y el local cierra o reabre. Falta: fotos (Storage), notificaciones push y la PWA propia del encargado.
+Conformidad del encargado con firma dibujada o escrita y calificación, desde el ticket o en el celular del técnico: hecha (ADR 023).
 
 **Entregables**
 - Portal de encargados (web instalable en el celular): crear tickets con fotos, ver estado, mensajes, firmar conformidad, calificar.

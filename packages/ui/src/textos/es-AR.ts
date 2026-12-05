@@ -16,6 +16,8 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    firmarConformidad: 'Firmar conformidad',
+    borrarFirma: 'Borrar firma',
     nuevoDocumento: 'Nuevo documento',
     cargarDocumento: 'Cargar documento',
     guardarDocumento: 'Guardar documento',
@@ -126,6 +128,18 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    nombreFirmante: 'Nombre de quien firma',
+    cargo: 'Cargo',
+    quedoBien: '¿Quedó bien el trabajo?',
+    siQuedoBien: 'Sí, quedó bien',
+    noQuedoBien: 'No, algo quedó mal',
+    calificacion: 'Calificación',
+    firma: 'Firma',
+    firmarConNombre: 'Firmo escribiendo mi nombre',
+    registradaPor: 'Registrada por',
+    huella: 'Huella',
+    firmaEscrita: 'Firmó escribiendo su nombre',
+    firmarDeNuevo: 'Corregir: firmar de nuevo',
     categoria: 'Categoría',
     numeroDocumento: 'Número o referencia',
     emitidoEn: 'Fecha de emisión',
@@ -300,6 +314,9 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    conforme: 'Conforme',
+    disconforme: 'No conforme',
+    sinFirmar: 'Sin firmar',
     vigente: 'Vigente',
     porVencer: 'Por vencer',
     documentoVencido: 'Vencido',
@@ -356,6 +373,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    conformidad: 'Conformidad del trabajo',
     documentos: 'Documentos',
     nuevoDocumento: 'Nuevo documento',
     datosDocumento: 'Datos del documento',
@@ -421,6 +439,9 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    conformidadFirmada: 'Se registró la conformidad.',
+    sinConformidad: 'Todavía no hay una conformidad firmada.',
+    conformidadEspera: 'Se firma cuando el técnico esté trabajando o haya terminado.',
     sinDocumentos: 'Todavía no hay documentos cargados.',
     documentoCreado: 'Se cargó el documento.',
     documentoGuardado: 'Se guardaron los cambios del documento.',
@@ -526,6 +547,9 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    firmaDispositivo: 'Pasale el celular al encargado del local: escribe su nombre y firma con el dedo.',
+    firmarConNombre: 'Si no podés dibujar, marcá esta opción: tu nombre escrito vale como firma.',
+    conformidadInmutable: 'La firma no se puede cambiar ni borrar. Si hay un error, se firma de nuevo y vale la última.',
     documentos: 'Habilitaciones, seguros, certificados y manuales. Te avisamos antes de que venzan.',
     avisoDias: 'Desde cuántos días antes del vencimiento se marca como “Por vencer”.',
     enlaceArchivo: 'Por ahora pegá un enlace (https) al archivo. Pronto vas a poder subirlo acá.',

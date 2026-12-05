@@ -8,3 +8,4 @@ export { TablaDatos, type Columna, type TablaDatosProps } from './componentes/ta
 export * from './componentes/tabla/logica';
 export { textos, LIMITES } from './textos/es-AR';
 export { BarraEstados, type PasoEstado } from './componentes/BarraEstados';
+export { PanelFirma, VerFirma } from './componentes/PanelFirma';

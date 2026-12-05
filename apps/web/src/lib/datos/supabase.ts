@@ -6,6 +6,7 @@ import type {
   Plan,
   DatosDocumento,
   Documento,
+  Conformidad,
   FormularioOrden,
   EstadoRespuesta,
   Area,
@@ -131,6 +132,28 @@ const COLUMNAS_ORDEN =
   'id, numero, tipo, local_id, area_gestion_id, prioridad, titulo, descripcion, estado, programada_para, vence_en, ' +
   'iniciada_en, finalizada_en, validada_en, creado_en, version, plan_id, locales (nombre), areas_gestion (nombre), ' +
   'ot_tecnicos (usuario_id, principal)';
+const COLUMNAS_CONFORMIDAD =
+  'id, firmante_usuario_id, nombre_firmante, cargo, conforme, calificacion, comentario, firma, firma_escrita, estado_ot, ' +
+  'hora_servidor, hash_contenido, registrado:usuarios!conformidades_registrado_por_fkey (nombre)';
+
+function aConformidad(f: any): Conformidad {
+  return {
+    id: f.id,
+    firmanteUsuarioId: f.firmante_usuario_id,
+    nombre: f.nombre_firmante,
+    cargo: f.cargo,
+    conforme: f.conforme,
+    calificacion: f.calificacion,
+    comentario: f.comentario,
+    firma: f.firma,
+    firmaEscrita: f.firma_escrita,
+    estadoOt: f.estado_ot,
+    horaServidor: f.hora_servidor,
+    hash: f.hash_contenido,
+    registradoPorNombre: f.registrado?.nombre ?? '',
+  };
+}
+
 const COLUMNAS_DOCUMENTO =
   'id, nombre, categoria, local_id, equipo_id, numero, emitido_en, vence_en, aviso_dias, enlace, notas, activo, ' +
   'actualizado_en, version, locales (nombre), equipos (nombre)';
@@ -845,6 +868,43 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.from('ot_comentarios').insert({ empresa_id: empresaId, ot_id: id, texto, interno });
     if (error) return traducir(error);
     return { ok: true };
+  },
+
+  async conformidades(empresaId, ordenId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('conformidades')
+      .select(COLUMNAS_CONFORMIDAD)
+      .eq('empresa_id', empresaId)
+      .eq('ot_id', ordenId)
+      .order('hora_servidor', { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map(aConformidad);
+  },
+
+  async otParaConformidad(empresaId, ordenId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('ot_para_conformidad', { p_ot: ordenId });
+    if (error) throw error;
+    const f = (data as any[] | null)?.[0];
+    if (!f) return null;
+    return { numero: f.numero, titulo: f.titulo, estado: f.estado, puedeFirmar: f.puede_firmar };
+  },
+
+  async firmarConformidad(empresaId, ordenId, datos) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('firmar_conformidad', {
+      p_ot: ordenId,
+      p_nombre: datos.nombre,
+      p_cargo: datos.cargo,
+      p_conforme: datos.conforme,
+      p_calificacion: datos.calificacion,
+      p_comentario: datos.comentario,
+      p_firma: datos.firmaEscrita ? null : datos.firma,
+      p_firma_escrita: datos.firmaEscrita,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data as string } };
   },
 
   async documentos(empresaId, filtro = {}) {

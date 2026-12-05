@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { cookies } from 'next/headers';
 import {
   CODIGOS_PERMISO,
@@ -8,6 +9,7 @@ import {
   type Alcance,
   type CodigoPermiso,
   type DefinicionFormulario,
+  firmaValida,
   type Valores,
   fechaPlan,
 } from '@gior/shared';
@@ -31,6 +33,8 @@ import type {
   Plan,
   DatosDocumento,
   Documento,
+  Conformidad,
+  OtParaConformidad,
   RespuestaFormulario,
   EstadoOrden,
   Formulario,
@@ -98,9 +102,11 @@ interface EstadoDemo {
   respuestas: Map<string, RespuestaFormulario & { enviadaPorId: string | null }>;
   planes: Map<string, PlanDemo>;
   documentos: Map<string, DocumentoDemo>;
+  conformidades: Map<string, ConformidadDemo>;
 }
 
 type PlanDemo = DatosPlan & { id: string; empresaId: string; generadas: number; version: number };
+type ConformidadDemo = Omit<Conformidad, 'registradoPorNombre'> & { empresaId: string; otId: string; registradoPor: string };
 type DocumentoDemo = DatosDocumento & { id: string; empresaId: string; actualizadoEn: string; version: number };
 
 type TurnoDemo = DatosTurno & { id: string; empresaId: string; version: number };
@@ -208,6 +214,7 @@ function crearEstado(): EstadoDemo {
     respuestas: crearRespuestas(),
     planes: crearPlanes(),
     documentos: crearDocumentos(),
+    conformidades: new Map(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -264,6 +271,10 @@ function crearTickets(): Map<string, TicketDemo> {
     localId: 'loc-recoleta', titulo: 'Cambiar foco del depósito', estado: 'rechazado', creadoPor: 'usr-coord',
     motivo: 'Lo resuelve el personal del local.', version: 2, creadoEn: hace(50),
   }, [[null, 'Rechazado: Lo resuelve el personal del local.', 48]]);
+  ticket('tk-5', 5, {
+    localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-1', areaId: 'area-0', titulo: 'La puerta de la cámara no cierra',
+    estado: 'convertido_en_ot', otId: 'ot-9', creadoEn: hace(30), version: 3,
+  }, [[null, 'En revisión', 29], [null, 'Se creó la OT', 28]]);
   return tickets;
 }
 
@@ -548,6 +559,13 @@ function crearOrdenes() {
     tipo: 'preventiva', areaId: 'area-4', asignados: [{ id: 'usr-tec2', principal: true }],
     programadaPara: inicioDia(sumarDias(hoy, -10), '09:00'), venceEn: inicioDia(sumarDias(hoy, -7), '18:00'),
     pasos: [['asignada', null]],
+  });
+  // Correctiva que salió de un ticket del local y espera la conformidad del encargado.
+  orden('ot-9', 'emp-demo-1', 'loc-palermo', 'Puerta de la cámara no cierra', {
+    areaId: 'area-0', equipos: ['eq-emp-demo-1-1'], asignados: tec,
+    iniciadaEn: '2026-12-04T13:00:00.000Z', finalizadaEn: '2026-12-04T14:20:00.000Z',
+    pasos: [['asignada', null], ['en_curso', null], ['finalizada', null]],
+    comentarios: [{ id: 'c-9', fecha: '2026-12-04T14:20:00.000Z', texto: 'Ajusté las bisagras y cambié el pestillo.', interno: false, por: 'Tomás Técnico' }],
   });
   orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
   return ordenes;
@@ -1524,6 +1542,60 @@ export const repositorioDemo: Repositorio = {
     if (!actual || actual.empresaId !== empresaId || !(await puedeCargar(actual.localId))) return SIN_PERMISO;
     if (actual.version !== version) return CONFLICTO;
     Object.assign(actual, d, { actualizadoEn: ahora, version: actual.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async conformidades(empresaId, ordenId) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId) return [];
+    if (!(await puedeEnOrden(o, 'ordenes.ver')) && !(await puedeEn(empresaId, 'tickets.firmar_conformidad', o.localId))) return [];
+    return [...estado().conformidades.values()]
+      .filter((c) => c.otId === ordenId)
+      .sort((a, b) => b.horaServidor.localeCompare(a.horaServidor))
+      .map(({ empresaId: _e, otId: _o, registradoPor, ...c }) => ({
+        ...c,
+        registradoPorNombre: estado().usuarios.find((u) => u.usuarioId === registradoPor)?.nombre ?? '',
+      }));
+  },
+
+  async otParaConformidad(empresaId, ordenId) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId) return null;
+    const encargado = await puedeEn(empresaId, 'tickets.firmar_conformidad', o.localId);
+    if (!encargado && !(await puedeEnOrden(o, 'ordenes.ver'))) return null;
+    const u = await usuarioActual();
+    const tecnico = !!u && o.asignados.some((a) => a.id === u.usuarioId) && (await puedeEnOrden(o, 'ordenes.ejecutar'));
+    const puedeFirmar: OtParaConformidad['puedeFirmar'] =
+      (o.estado === 'en_curso' || o.estado === 'finalizada') && (encargado || (tecnico && o.estado === 'en_curso'));
+    return { numero: o.numero, titulo: o.titulo, estado: o.estado, puedeFirmar };
+  },
+
+  async firmarConformidad(empresaId, ordenId, datos) {
+    const o = estado().ordenes.get(ordenId);
+    const u = await usuarioActual();
+    if (!o || o.empresaId !== empresaId || !u) return SIN_PERMISO;
+    // Como public.firmar_conformidad().
+    const encargado = await puedeEn(empresaId, 'tickets.firmar_conformidad', o.localId);
+    const tecnico = o.asignados.some((a) => a.id === u.usuarioId) && (await puedeEnOrden(o, 'ordenes.ejecutar'));
+    if (!encargado && !tecnico) return SIN_PERMISO;
+    if (!(o.estado === 'en_curso' || (encargado && o.estado === 'finalizada'))) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La conformidad se firma con la OT en curso o recién finalizada.' };
+    }
+    const firma = datos.firmaEscrita ? null : datos.firma;
+    if (!datos.firmaEscrita && !firmaValida(firma)) return { ok: false, codigo: 'validacion', mensaje: 'Dibujá la firma en el recuadro.' };
+    if (datos.nombre.trim().length < 2) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre de quien firma.' };
+    if (!datos.conforme && (datos.comentario ?? '').trim().length < 3) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Contá qué quedó mal.' };
+    }
+    const id = `conf-${crypto.randomUUID()}`;
+    const horaServidor = new Date().toISOString();
+    const hash = createHash('sha256')
+      .update([id, o.id, datos.nombre, datos.cargo, datos.conforme, datos.calificacion, datos.comentario, JSON.stringify(firma), datos.firmaEscrita, u.usuarioId, horaServidor].join('|'))
+      .digest('hex');
+    estado().conformidades.set(id, {
+      ...datos, firma, id, empresaId, otId: o.id, firmanteUsuarioId: encargado ? u.usuarioId : null,
+      registradoPor: u.usuarioId, estadoOt: o.estado, horaServidor, hash,
+    });
     return { ok: true, datos: { id } };
   },
 

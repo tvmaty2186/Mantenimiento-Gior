@@ -16,6 +16,7 @@ import { sugerirTecnicos } from '../sugerencias';
 import { FormularioOrden } from '../FormularioOrden';
 import { NuevoComentario } from '../NuevoComentario';
 import { estadoRespuesta, puedeCompletarFormularios } from '../respuestas';
+import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 
 export const metadata: Metadata = { title: 'Orden de trabajo' };
 
@@ -39,12 +40,12 @@ export default async function PaginaOrden({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string }>;
+  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const { id } = await params;
-  const { creada, estado: cambioEstado, formulario: formularioEnviado } = await searchParams;
+  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada } = await searchParams;
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
@@ -53,12 +54,14 @@ export default async function PaginaOrden({
   const coordina = (p: Parameters<typeof puede>[1]) => puede(permisos, p, 'locales_asignados');
   const cerrada = CERRADAS.includes(orden.estado);
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
-  const [areas, tecnicos, historial, comentarios, formularios] = await Promise.all([
+  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades] = await Promise.all([
     repo.areas(empresa.id),
     puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
     repo.comentariosOrden(empresa.id, id),
     repo.formulariosOrden(empresa.id, id),
+    repo.otParaConformidad(empresa.id, id),
+    repo.conformidades(empresa.id, id),
   ]);
   const completa = puedeCompletarFormularios(orden, sesion.usuarioId, permisos);
   const acciones: Array<'validada' | 'devuelta' | 'cancelada'> = [];
@@ -200,6 +203,18 @@ export default async function PaginaOrden({
           )}
         </Seccion>
       </div>
+
+      {otConformidad && orden.estado !== 'cancelada' ? (
+        <SeccionConformidad
+          ordenId={orden.id}
+          ot={otConformidad}
+          conformidades={conformidades}
+          volverA={`/admin/ordenes/${orden.id}`}
+          // En la OT firma el encargado en el celular del técnico asignado.
+          enDispositivoTecnico={!puede(permisos, 'tickets.firmar_conformidad', 'locales_asignados')}
+          firmada={!!conformidadFirmada}
+        />
+      ) : null}
 
       <Seccion id="comentarios" titulo={textos.titulos.comentarios}>
         {comentarios.length === 0 ? (

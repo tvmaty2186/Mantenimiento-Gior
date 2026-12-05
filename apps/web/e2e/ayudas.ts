@@ -38,7 +38,8 @@ export async function controlarDiseno(page: Page): Promise<Problema[]> {
       const r = el.getBoundingClientRect();
       const s = getComputedStyle(el);
       // Los textos solo para lectores de pantalla (sr-only, 1 px) no se miden.
-      return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none';
+      // checkVisibility(): lo que está dentro de un <details> cerrado no se ve aunque tenga tamaño.
+      return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' && el.checkVisibility();
     };
     const nombre = (el: Element) =>
       `${el.tagName.toLowerCase()}「${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)}」`;
