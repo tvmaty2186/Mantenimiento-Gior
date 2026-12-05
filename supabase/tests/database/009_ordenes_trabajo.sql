@@ -94,6 +94,9 @@ select throws_ok(
   '22023', null, 'Pausar exige motivo');
 select is(public.cambiar_estado_ot(:'ot', 'pausada', 'Falta repuesto', 3), 4, 'Pausa con motivo');
 select is(public.cambiar_estado_ot(:'ot', 'en_curso', null, 4), 5, 'Reanuda');
+-- Desde ADR 019 la OT no se finaliza con formularios sin enviar (se prueba en 013).
+select public.guardar_respuesta_formulario((select id from public.ot_formularios where ot_id = :'ot'),
+  '{"c1": true}', false, '{}', true) as v_respuesta \gset
 select is(public.cambiar_estado_ot(:'ot', 'finalizada', null, 5), 6, 'Finaliza');
 select throws_ok(
   format($$ select public.cambiar_estado_ot(%L, 'validada', null, 6) $$, :'ot'),

@@ -15,6 +15,7 @@ import { Asignacion } from '../Asignacion';
 import { sugerirTecnicos } from '../sugerencias';
 import { FormularioOrden } from '../FormularioOrden';
 import { NuevoComentario } from '../NuevoComentario';
+import { estadoRespuesta, puedeCompletarFormularios } from '../respuestas';
 
 export const metadata: Metadata = { title: 'Orden de trabajo' };
 
@@ -38,12 +39,12 @@ export default async function PaginaOrden({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; estado?: string }>;
+  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string }>;
 }) {
-  const { empresa, permisos } = await contexto();
+  const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const { id } = await params;
-  const { creada, estado: cambioEstado } = await searchParams;
+  const { creada, estado: cambioEstado, formulario: formularioEnviado } = await searchParams;
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
@@ -52,12 +53,14 @@ export default async function PaginaOrden({
   const coordina = (p: Parameters<typeof puede>[1]) => puede(permisos, p, 'locales_asignados');
   const cerrada = CERRADAS.includes(orden.estado);
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
-  const [areas, tecnicos, historial, comentarios] = await Promise.all([
+  const [areas, tecnicos, historial, comentarios, formularios] = await Promise.all([
     repo.areas(empresa.id),
     puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
     repo.comentariosOrden(empresa.id, id),
+    repo.formulariosOrden(empresa.id, id),
   ]);
+  const completa = puedeCompletarFormularios(orden, sesion.usuarioId, permisos);
   const acciones: Array<'validada' | 'devuelta' | 'cancelada'> = [];
   if (orden.estado === 'finalizada' && coordina('ordenes.validar')) acciones.push('validada', 'devuelta');
   if ((orden.estado === 'nueva' || orden.estado === 'asignada') && coordina('ordenes.crear')) acciones.push('cancelada');
@@ -95,6 +98,7 @@ export default async function PaginaOrden({
       ) : null}
       {creada ? <Alerta tono="exito">{textos.mensajes.ordenCreada}</Alerta> : null}
       {cambioEstado ? <Alerta tono="exito">{textos.mensajes.estadoCambiado}</Alerta> : null}
+      {formularioEnviado ? <Alerta tono="exito">{textos.mensajes.formularioEnviado}</Alerta> : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}
 
       {acciones.length > 0 ? (
@@ -158,25 +162,35 @@ export default async function PaginaOrden({
           )}
         </Seccion>
         <Seccion id="formularios" titulo={textos.titulos.formulariosOrden}>
-          {orden.formularios.length === 0 ? (
+          {formularios.length === 0 ? (
             <p className="text-texto-2">{textos.mensajes.sinFormulariosOrden}</p>
           ) : (
-            <ul className="flex flex-col gap-2">
-              {orden.formularios.map((f) => (
-                <li key={f.id} className="[overflow-wrap:anywhere]">
-                  {puede(permisos, 'formularios.ver') ? (
-                    <Link href={`/admin/formularios/${f.id}`} className="font-semibold text-marca underline underline-offset-4">
-                      {f.nombre}
-                    </Link>
-                  ) : (
-                    <span className="font-semibold">{f.nombre}</span>
-                  )}
-                  <span className="text-texto-2">
-                    {' '}
-                    · {textos.etiquetas.version} {f.version}
-                  </span>
-                </li>
-              ))}
+            <ul className="flex flex-col divide-y divide-borde">
+              {formularios.map((f) => {
+                const estado = estadoRespuesta(f.respuesta);
+                const enviada = f.respuesta?.estado === 'enviada';
+                return (
+                  <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
+                    <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
+                      <span className="font-semibold [overflow-wrap:anywhere]">{f.nombre}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <Insignia tono={estado.tono}>{estado.texto}</Insignia>
+                        {f.respuesta?.noConforme ? <Insignia tono="peligro">{textos.estados.conFallas}</Insignia> : null}
+                        <span className="text-sm text-texto-2">
+                          {textos.etiquetas.version} {f.versionNumero}
+                        </span>
+                      </span>
+                    </div>
+                    <BotonEnlace
+                      href={`/admin/ordenes/${orden.id}/formularios/${encodeURIComponent(f.id)}`}
+                      variante={completa && !enviada ? 'principal' : 'secundario'}
+                      tamano="compacto"
+                    >
+                      {completa && !enviada ? textos.botones.completar : textos.botones.verRespuestas}
+                    </BotonEnlace>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Seccion>

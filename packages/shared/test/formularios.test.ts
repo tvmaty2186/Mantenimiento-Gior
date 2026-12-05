@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   TIPOS_CAMPO,
   configInicial,
+  describirValor,
   definicionInicial,
   duplicarCampo,
   evaluarCondiciones,
   nuevoCampo,
   validarDefinicion,
   validarRespuesta,
+  type Campo,
   type DefinicionFormulario,
 } from '../src/formularios';
 
@@ -217,5 +219,29 @@ describe('ayudas del constructor', () => {
 
   it('config inicial de opciones trae dos opciones', () => {
     expect((configInicial('lista') as { opciones: unknown[] }).opciones).toHaveLength(2);
+  });
+});
+
+describe('describirValor', () => {
+  const campo = (c: object) => c as Campo;
+  it('muestra sí/no, mediciones con unidad y opciones por su texto', () => {
+    expect(describirValor(campo({ id: 'a', tipo: 'si_no', etiqueta: 'x', obligatorio: false, config: {} }), false)).toEqual(['No']);
+    expect(
+      describirValor(campo({ id: 'b', tipo: 'medicion', etiqueta: 'x', obligatorio: false, config: { unidad: '°C', decimales: 1 } }), 6.5),
+    ).toEqual(['6,5 °C']);
+    expect(
+      describirValor(
+        campo({ id: 'c', tipo: 'opcion_unica', etiqueta: 'x', obligatorio: false, config: { opciones: [{ id: 'o1', texto: 'Ajuste' }] } }),
+        'o1',
+      ),
+    ).toEqual(['Ajuste']);
+  });
+  it('lista cada ítem del checklist con su estado y nada si está vacío', () => {
+    const c = campo({
+      id: 'd', tipo: 'checklist', etiqueta: 'x', obligatorio: false,
+      config: { permitir_na: true, items: [{ id: 'i1', texto: 'Burletes' }, { id: 'i2', texto: 'Condensador' }] },
+    });
+    expect(describirValor(c, { i1: 'no_ok', i2: 'na' })).toEqual(['Burletes: Mal', 'Condensador: No aplica']);
+    expect(describirValor(c, {})).toEqual([]);
   });
 });

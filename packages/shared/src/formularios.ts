@@ -570,6 +570,62 @@ export function validarRespuesta(def: DefinicionFormulario, entrada: Valores, mo
 }
 
 // ---------------------------------------------------------------------------------------------
+// Mostrar respuestas (panel, reportes y app usan el mismo texto)
+// ---------------------------------------------------------------------------------------------
+
+export const TEXTO_ITEM_CHECKLIST: Record<EstadoItemChecklist, string> = { ok: 'Bien', no_ok: 'Mal', na: 'No aplica' };
+
+const numeroAr = (n: number, decimales?: number) =>
+  n.toLocaleString('es-AR', decimales === undefined ? undefined : { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+
+/**
+ * Valor de un campo en texto para leer (una línea por elemento: checklist y opción múltiple dan varias).
+ * Devuelve [] si no hay valor.
+ */
+export function describirValor(campo: Campo, valor: unknown): string[] {
+  if (!tieneValor(valor)) return [];
+  const opcion = (id: unknown, opciones: Array<{ id: string; texto: string }>) => opciones.find((o) => o.id === id)?.texto ?? String(id);
+  switch (campo.tipo) {
+    case 'si_no':
+      return [valor === true ? 'Sí' : 'No'];
+    case 'numero':
+      return typeof valor === 'number' ? [`${numeroAr(valor, campo.config.decimales)}${campo.config.unidad ? ` ${campo.config.unidad}` : ''}`] : [];
+    case 'medicion':
+      return typeof valor === 'number' ? [`${numeroAr(valor, campo.config.decimales)} ${campo.config.unidad}`] : [];
+    case 'escala':
+      return [`${String(valor)} de ${campo.config.max}`];
+    case 'lista':
+    case 'opcion_unica':
+      return [opcion(valor, campo.config.opciones)];
+    case 'opcion_multiple':
+      return Array.isArray(valor) ? valor.map((v) => opcion(v, campo.config.opciones)) : [];
+    case 'checklist': {
+      const v = valor as Record<string, EstadoItemChecklist>;
+      return campo.config.items.filter((i) => v[i.id]).map((i) => `${i.texto}: ${TEXTO_ITEM_CHECKLIST[v[i.id]!]}`);
+    }
+    case 'fecha':
+      return typeof valor === 'string' ? [new Date(`${valor.slice(0, 10)}T12:00:00`).toLocaleDateString('es-AR')] : [];
+    case 'fecha_hora':
+      return typeof valor === 'string'
+        ? [new Date(valor).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Argentina/Buenos_Aires' })]
+        : [];
+    case 'archivo':
+    case 'imagen': {
+      const lista = Array.isArray(valor) ? (valor as Adjunto[]) : [valor as Adjunto];
+      return [`${lista.length} ${campo.tipo === 'imagen' ? (lista.length === 1 ? 'foto' : 'fotos') : lista.length === 1 ? 'archivo' : 'archivos'}`];
+    }
+    case 'firma':
+      return ['Firmado'];
+    case 'ubicacion': {
+      const u = valor as { lat: number; lng: number; precision_m?: number };
+      return [`${u.lat.toFixed(5)}, ${u.lng.toFixed(5)}${u.precision_m ? ` (±${Math.round(u.precision_m)} m)` : ''}`];
+    }
+    default:
+      return [String(valor)];
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Ayudas para el constructor
 // ---------------------------------------------------------------------------------------------
 

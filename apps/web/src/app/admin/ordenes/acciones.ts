@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { validarRespuesta, type Valores } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoOrden, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
@@ -126,4 +128,35 @@ export async function comentar(_previo: EstadoAccion, formulario: FormData): Pro
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   rutas(id);
   return { ok: true };
+}
+
+/**
+ * Guarda el borrador o envía la respuesta de un formulario de la OT.
+ * Se valida con @gior/shared (misma regla que la app, ADR 013) contra la versión fijada en la OT.
+ */
+export async function guardarRespuesta(
+  ordenId: string,
+  otFormularioId: string,
+  valores: Valores,
+  enviar: boolean,
+  version: number | null,
+): Promise<EstadoAccion> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const formulario = (await repo.formulariosOrden(empresa.id, ordenId)).find((f) => f.id === otFormularioId);
+  if (!formulario) return { mensaje: 'No tenés permiso para completar este formulario.' };
+  const r = validarRespuesta(formulario.definicion, valores ?? {}, enviar ? 'enviar' : 'borrador');
+  if (!r.ok) return { errores: r.errores, mensaje: textos.mensajes.corregirRespuesta };
+  const resultado = await repo.guardarRespuesta(
+    empresa.id,
+    otFormularioId,
+    { valores: r.valores, noConforme: r.noConforme, camposNoConformes: r.camposNoConformes },
+    enviar,
+    version,
+  );
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  rutas(ordenId);
+  if (enviar) redirect(`/admin/ordenes/${ordenId}?formulario=1`);
+  redirect(`/admin/ordenes/${ordenId}/formularios/${encodeURIComponent(otFormularioId)}?guardado=1`);
 }

@@ -30,6 +30,7 @@ const PANTALLAS = [
   { ruta: '/admin/ordenes/nueva?local=loc-palermo', nombre: 'Nueva OT', conSesion: true },
   { ruta: '/admin/ordenes/ot-3', nombre: 'Ficha de OT finalizada', conSesion: true },
   { ruta: '/admin/ordenes/ot-1', nombre: 'Ficha de OT asignada', conSesion: true },
+  { ruta: '/admin/ordenes/ot-3/formularios/ot-3%7Cfrm-camara', nombre: 'Respuestas de formulario', conSesion: true },
   { ruta: '/admin/formularios/nuevo', nombre: 'Nuevo formulario', conSesion: true },
   { ruta: '/admin/formularios/frm-camara', nombre: 'Constructor de formulario', conSesion: true },
 ] as const;

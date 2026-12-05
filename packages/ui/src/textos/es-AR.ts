@@ -16,6 +16,9 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    completar: 'Completar',
+    verRespuestas: 'Ver respuestas',
+    enviarFormulario: 'Enviar formulario',
     ingresar: 'Ingresar',
     salir: 'Salir',
     guardar: 'Guardar',
@@ -261,6 +264,9 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    sinEmpezar: 'Sin empezar',
+    enviado: 'Enviado',
+    conFallas: 'Con fallas',
     activo: 'Activo',
     inactivo: 'Inactivo',
     plantilla: 'Plantilla',
@@ -308,6 +314,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    respuestas: 'Respuestas',
     ingresar: 'Ingresar al sistema',
     inicio: 'Inicio',
     roles: 'Roles y permisos',
@@ -360,6 +367,10 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    borradorRespuestaGuardado: 'Guardamos el borrador del formulario.',
+    formularioEnviado: 'Formulario enviado.',
+    sinRespuesta: 'Todavía no se completó este formulario.',
+    corregirRespuesta: 'Corregí lo marcado antes de enviar.',
     credencialesInvalidas: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.',
     cambiosGuardados: 'Los cambios se guardaron.',
     cambiosPendientes: 'Tenés cambios sin guardar.',
@@ -449,6 +460,8 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    completarFormulario: 'Podés guardar un borrador y seguir después. Al enviar, ya no se puede cambiar.',
+    soloVerFormulario: 'Lo completa el técnico asignado mientras la OT está en curso.',
     modoDemo:
       'Estás viendo datos de prueba. Nada de lo que hagas se guarda de forma permanente.',
     alcances:

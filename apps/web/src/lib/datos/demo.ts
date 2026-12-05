@@ -8,6 +8,7 @@ import {
   type Alcance,
   type CodigoPermiso,
   type DefinicionFormulario,
+  type Valores,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import type {
@@ -24,6 +25,8 @@ import type {
   EmpresaResumen,
   Equipo,
   ComentarioOrden,
+  FormularioOrden,
+  RespuestaFormulario,
   EstadoOrden,
   Formulario,
   FormularioResumen,
@@ -86,6 +89,8 @@ interface EstadoDemo {
   perfiles: Map<string, { especialidades: string[]; locales: string[] }>;
   turnos: Map<string, TurnoDemo>;
   tickets: Map<string, TicketDemo>;
+  /** Respuestas de formularios de OT. Clave: id del vínculo OT–formulario (`ot-id|frm-id`). */
+  respuestas: Map<string, RespuestaFormulario & { enviadaPorId: string | null }>;
 }
 
 type TurnoDemo = DatosTurno & { id: string; empresaId: string; version: number };
@@ -190,6 +195,7 @@ function crearEstado(): EstadoDemo {
     ]),
     turnos: crearTurnos(),
     tickets: crearTickets(),
+    respuestas: crearRespuestas(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -406,6 +412,34 @@ function crearFormularios() {
       },
     ],
   };
+  const termo: DefinicionFormulario = {
+    version_esquema: 1,
+    secciones: [
+      {
+        id: 's_termo',
+        titulo: 'Revisión',
+        campos: [
+          { id: 'c_piloto', tipo: 'si_no', etiqueta: '¿Enciende el piloto?', obligatorio: true, config: {} },
+          {
+            id: 'c_agua', tipo: 'medicion', etiqueta: 'Temperatura del agua', obligatorio: true,
+            config: { unidad: '°C', min_ok: 50, max_ok: 65, decimales: 0 },
+          },
+          {
+            id: 'c_seguridad', tipo: 'checklist', etiqueta: 'Seguridad', obligatorio: true,
+            config: {
+              permitir_na: false,
+              items: [
+                { id: 'o_valvula', texto: 'Válvula de seguridad' },
+                { id: 'o_gas', texto: 'Sin pérdidas de gas' },
+                { id: 'o_ventilacion', texto: 'Ventilación libre' },
+              ],
+            },
+          },
+          { id: 'c_obs_termo', tipo: 'texto_largo', etiqueta: 'Observaciones', obligatorio: false, config: { max_largo: 1000 } },
+        ],
+      },
+    ],
+  };
   const vacio: DefinicionFormulario = { version_esquema: 1, secciones: [{ id: 's_1', titulo: 'Sección 1', campos: [] }] };
   const base = (id: string, empresaId: string, nombre: string, extra: Partial<FormularioDemo>): FormularioDemo => ({
     id, empresaId, nombre, descripcion: null, areaId: null, estado: 'borrador', versionPublicada: null,
@@ -418,6 +452,11 @@ function crearFormularios() {
   }));
   formularios.set('frm-visita', base('frm-visita', 'emp-demo-1', 'Visita correctiva', {
     descripcion: 'Registro de una reparación.', borrador: visita,
+  }));
+  formularios.set('frm-termo', base('frm-termo', 'emp-demo-1', 'Revisión de termotanque', {
+    descripcion: 'Control de encendido, temperatura y seguridad.', areaId: 'area-4', estado: 'publicado', versionPublicada: 1,
+    cambiosSinPublicar: false, borrador: termo, version: 2,
+    versiones: [{ numero: 1, publicadaEn: '2026-11-22T12:00:00.000Z', definicion: structuredClone(termo) }],
   }));
   formularios.set('frm-viejo', base('frm-viejo', 'emp-demo-1', 'Checklist de apertura (anterior)', {
     estado: 'archivado', versionPublicada: 1, cambiosSinPublicar: false, borrador: visita,
@@ -464,7 +503,7 @@ function crearOrdenes() {
     programadaPara: el(1, '10:00'), venceEn: el(2, '18:00'), pasos: [['asignada', null]],
   });
   orden('ot-2', 'emp-demo-1', 'loc-belgrano', 'Termotanque sin agua caliente', {
-    prioridad: 'urgente', areaId: 'area-4', equipos: ['eq-emp-demo-1-7'], asignados: tec,
+    prioridad: 'urgente', areaId: 'area-4', equipos: ['eq-emp-demo-1-7'], formularios: [{ id: 'frm-termo', version: 1 }], asignados: tec,
     programadaPara: el(0, '09:00'), iniciadaEn: '2026-12-04T14:00:00.000Z', pasos: [['asignada', null], ['en_curso', null]],
   });
   orden('ot-3', 'emp-demo-1', 'loc-palermo', 'Cámara con temperatura alta', {
@@ -488,6 +527,23 @@ function crearOrdenes() {
   });
   orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
   return ordenes;
+}
+
+/** Respuesta ya enviada del formulario de la OT finalizada (ot-3). */
+function crearRespuestas() {
+  const respuestas: EstadoDemo['respuestas'] = new Map();
+  respuestas.set('ot-3|frm-camara', {
+    id: 'resp-ot-3', estado: 'enviada',
+    valores: {
+      c_funciona: true, c_temp: 6.5,
+      c_check: { o_burletes: 'no_ok', o_condensador: 'ok', o_ventilador: 'ok' },
+      c_obs: 'Burlete cambiado; volver a medir mañana.',
+    },
+    noConforme: true, camposNoConformes: ['c_temp', 'c_check'],
+    enviadaEn: '2026-12-03T16:25:00.000Z', enviadaPor: 'Tomás Técnico', enviadaPorId: 'usr-tec',
+    actualizadoEn: '2026-12-03T16:25:00.000Z', version: 2,
+  });
+  return respuestas;
 }
 
 // Un solo estado por proceso (sobrevive a recargas en desarrollo).
@@ -1166,6 +1222,17 @@ export const repositorioDemo: Repositorio = {
     if (['pausada', 'devuelta', 'cancelada'].includes(nuevo) && (!m || m.length < 3)) {
       return { ok: false, codigo: 'validacion', mensaje: 'Contá el motivo (al menos 3 letras).' };
     }
+    // Como privado.exigir_formularios_enviados() y privado.reabrir_respuestas_ot() (ADR 019).
+    const respuestas = estado().respuestas;
+    if (nuevo === 'finalizada' && o.formularios.some((f) => respuestas.get(`${o.id}|${f.id}`)?.estado !== 'enviada')) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Completá y enviá los formularios de la OT antes de finalizarla.' };
+    }
+    if (nuevo === 'devuelta') {
+      for (const f of o.formularios) {
+        const r = respuestas.get(`${o.id}|${f.id}`);
+        if (r?.estado === 'enviada') Object.assign(r, { estado: 'borrador', enviadaEn: null, enviadaPor: null, enviadaPorId: null, version: r.version + 1 });
+      }
+    }
     const ahora = new Date().toISOString();
     if (nuevo === 'en_curso') o.iniciadaEn ??= ahora;
     if (nuevo === 'finalizada') o.finalizadaEn = ahora;
@@ -1206,6 +1273,53 @@ export const repositorioDemo: Repositorio = {
     const u = await usuarioActual();
     o.comentarios.push({ id: crypto.randomUUID(), fecha: new Date().toISOString(), texto, interno, por: u?.nombre ?? null });
     return { ok: true };
+  },
+
+  async formulariosOrden(empresaId, ordenId) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return [];
+    return o.formularios.flatMap((f): FormularioOrden[] => {
+      const frm = estado().formularios.get(f.id);
+      const v = frm?.versiones.find((x) => x.numero === f.version);
+      if (!frm || !v) return [];
+      const r = estado().respuestas.get(`${o.id}|${f.id}`);
+      const respuesta: RespuestaFormulario | null = r
+        ? { id: r.id, estado: r.estado, valores: structuredClone(r.valores), noConforme: r.noConforme, camposNoConformes: [...r.camposNoConformes],
+            enviadaEn: r.enviadaEn, enviadaPor: r.enviadaPor, actualizadoEn: r.actualizadoEn, version: r.version }
+        : null;
+      return [{ id: `${o.id}|${f.id}`, formularioId: f.id, nombre: frm.nombre, versionNumero: v.numero, definicion: structuredClone(v.definicion), respuesta }];
+    });
+  },
+
+  async guardarRespuesta(empresaId, otFormularioId, datos, enviar, version) {
+    const [otId, formId] = otFormularioId.split('|');
+    const o = estado().ordenes.get(otId ?? '');
+    if (!o || o.empresaId !== empresaId || !o.formularios.some((f) => f.id === formId) || !(await puedeEnOrden(o, 'ordenes.ver'))) {
+      return SIN_PERMISO;
+    }
+    const u = await usuarioActual();
+    if (!u || !o.asignados.some((a) => a.id === u.usuarioId) || !(await puedeEnOrden(o, 'ordenes.ejecutar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'Solo un técnico asignado puede completar los formularios de la OT.' };
+    }
+    if (o.estado !== 'en_curso') return { ok: false, codigo: 'validacion', mensaje: 'Los formularios se completan con la OT en curso.' };
+    const actual = estado().respuestas.get(otFormularioId);
+    if (actual?.estado === 'enviada') return { ok: false, codigo: 'validacion', mensaje: 'Este formulario ya se envió.' };
+    if ((actual?.version ?? null) !== version) return CONFLICTO;
+    const ahora = new Date().toISOString();
+    const nueva = {
+      id: actual?.id ?? crypto.randomUUID(),
+      estado: enviar ? ('enviada' as const) : ('borrador' as const),
+      valores: structuredClone(datos.valores) as Valores,
+      noConforme: datos.noConforme,
+      camposNoConformes: [...datos.camposNoConformes],
+      enviadaEn: enviar ? ahora : null,
+      enviadaPor: enviar ? u.nombre : null,
+      enviadaPorId: enviar ? u.usuarioId : null,
+      actualizadoEn: ahora,
+      version: (actual?.version ?? 0) + 1,
+    };
+    estado().respuestas.set(otFormularioId, nueva);
+    return { ok: true, datos: { version: nueva.version } };
   },
 
   async tecnicos(empresaId) {

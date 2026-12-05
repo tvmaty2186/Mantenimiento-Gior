@@ -1,7 +1,9 @@
 import 'server-only';
-import { esCodigoPermiso, normalizarCodigoQr, todosLosCampos, type Alcance, type CodigoPermiso, type DefinicionFormulario } from '@gior/shared';
+import { esCodigoPermiso, normalizarCodigoQr, todosLosCampos, type Alcance, type CodigoPermiso, type DefinicionFormulario, type Valores } from '@gior/shared';
 import { clienteServidor } from '../supabase/servidor';
 import type {
+  FormularioOrden,
+  EstadoRespuesta,
   Area,
   CodigoError,
   DatosEquipo,
@@ -749,6 +751,69 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.from('ot_comentarios').insert({ empresa_id: empresaId, ot_id: id, texto, interno });
     if (error) return traducir(error);
     return { ok: true };
+  },
+
+  async formulariosOrden(empresaId, ordenId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('ot_formularios')
+      .select('id, formulario_id, formularios (nombre), formulario_versiones (numero, definicion)')
+      .eq('empresa_id', empresaId)
+      .eq('ot_id', ordenId)
+      .order('creado_en');
+    if (error) throw error;
+    const filas = (data ?? []) as unknown as Array<{
+      id: string;
+      formulario_id: string;
+      formularios: { nombre: string } | null;
+      formulario_versiones: { numero: number; definicion: DefinicionFormulario } | null;
+    }>;
+    if (filas.length === 0) return [];
+    const { data: resp, error: e2 } = await sb
+      .from('respuestas_formulario')
+      .select('id, ot_formulario_id, estado, valores, no_conforme, campos_no_conformes, enviada_en, enviada_por, actualizado_en, version')
+      .eq('empresa_id', empresaId)
+      .eq('ot_id', ordenId);
+    if (e2) throw e2;
+    const mapa = await nombres(empresaId, (resp ?? []).map((r) => r.enviada_por as string | null));
+    const porVinculo = new Map((resp ?? []).map((r) => [r.ot_formulario_id as string, r]));
+    return filas.map((f): FormularioOrden => {
+      const r = porVinculo.get(f.id);
+      return {
+        id: f.id,
+        formularioId: f.formulario_id,
+        nombre: f.formularios?.nombre ?? '',
+        versionNumero: f.formulario_versiones?.numero ?? 1,
+        definicion: f.formulario_versiones?.definicion ?? { version_esquema: 1, secciones: [] },
+        respuesta: r
+          ? {
+              id: r.id as string,
+              estado: r.estado as EstadoRespuesta,
+              valores: r.valores as Valores,
+              noConforme: r.no_conforme as boolean,
+              camposNoConformes: r.campos_no_conformes as string[],
+              enviadaEn: r.enviada_en as string | null,
+              enviadaPor: mapa.get(r.enviada_por as string) ?? null,
+              actualizadoEn: r.actualizado_en as string,
+              version: r.version as number,
+            }
+          : null,
+      };
+    });
+  },
+
+  async guardarRespuesta(_empresaId, otFormularioId, datos, enviar, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('guardar_respuesta_formulario', {
+      p_ot_formulario: otFormularioId,
+      p_valores: datos.valores,
+      p_no_conforme: datos.noConforme,
+      p_campos_no_conformes: datos.camposNoConformes,
+      p_enviar: enviar,
+      ...(version === null ? {} : { p_version: version }),
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { version: data as number } };
   },
 
   async tecnicos(empresaId) {

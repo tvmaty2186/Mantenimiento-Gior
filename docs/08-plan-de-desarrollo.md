@@ -57,7 +57,9 @@ Técnicos con especialidades y locales, turnos y guardias (grilla semanal, "de g
 "mis turnos" para el técnico) y sugerencia de técnicos al asignar una OT (ADR 016).
 Agenda de órdenes (`/admin/agenda`): semana por técnico con su turno, fila "Sin asignar", lista "Sin fecha
 programada" y "Mi agenda" para el técnico (permiso `agenda.ver`; se programa con la fecha de la OT).
-Falta: respuestas guardadas (`respuestas_formulario`), PDF, arrastrar y soltar en la agenda.
+Respuestas de formularios en la OT (ADR 019): el técnico asignado guarda borradores y envía con la OT en curso;
+no se finaliza la OT sin enviar; si se devuelve, vuelven a borrador. Estilo visual tipo Odoo (ADR 018).
+Falta: PDF, arrastrar y soltar en la agenda.
 
 **Entregables**
 - Constructor de formularios: secciones, todos los tipos de campo, configuración por campo, condicionales,

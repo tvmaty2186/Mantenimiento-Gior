@@ -1,4 +1,4 @@
-import type { Alcance, CodigoPermiso, DefinicionFormulario } from '@gior/shared';
+import type { Alcance, CodigoPermiso, DefinicionFormulario, Valores } from '@gior/shared';
 
 export interface Sesion {
   usuarioId: string;
@@ -171,6 +171,38 @@ export interface Orden extends OrdenResumen {
   validadaEn: string | null;
   /** Ticket del que salió la OT (si salió de uno). */
   ticketId?: string | null;
+}
+
+export type EstadoRespuesta = 'borrador' | 'enviada';
+
+/** Respuesta de un formulario de la OT (ADR 019). */
+export interface RespuestaFormulario {
+  id: string;
+  estado: EstadoRespuesta;
+  valores: Valores;
+  noConforme: boolean;
+  camposNoConformes: string[];
+  enviadaEn: string | null;
+  enviadaPor: string | null;
+  actualizadoEn: string;
+  version: number;
+}
+
+/** Formulario incluido en una OT, con la versión fijada y su respuesta (si ya se empezó). */
+export interface FormularioOrden {
+  /** id del vínculo OT–formulario (ot_formularios). */
+  id: string;
+  formularioId: string;
+  nombre: string;
+  versionNumero: number;
+  definicion: DefinicionFormulario;
+  respuesta: RespuestaFormulario | null;
+}
+
+export interface DatosRespuesta {
+  valores: Valores;
+  noConforme: boolean;
+  camposNoConformes: string[];
 }
 
 export interface PasoHistorialOrden {
@@ -347,6 +379,16 @@ export interface Repositorio {
   historialOrden(empresaId: string, id: string): Promise<PasoHistorialOrden[]>;
   comentariosOrden(empresaId: string, id: string): Promise<ComentarioOrden[]>;
   comentarOrden(empresaId: string, id: string, texto: string, interno: boolean): Promise<Resultado>;
+  /** Formularios de la OT con su definición y respuesta. */
+  formulariosOrden(empresaId: string, ordenId: string): Promise<FormularioOrden[]>;
+  /** Guarda (borrador) o envía la respuesta. `version`: null si todavía no hay respuesta. Técnico asignado, OT en curso. */
+  guardarRespuesta(
+    empresaId: string,
+    otFormularioId: string,
+    datos: DatosRespuesta,
+    enviar: boolean,
+    version: number | null,
+  ): Promise<Resultado<{ version: number }>>;
   /** Personas que pueden ejecutar órdenes (para asignar). */
   tecnicos(empresaId: string): Promise<Persona[]>;
   /** Personas activas de la empresa (para turnos). Sin permisos de equipo, solo uno mismo. */

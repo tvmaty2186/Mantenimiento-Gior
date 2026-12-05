@@ -60,7 +60,7 @@ empresas ─┬─< locales ─┬─< equipos ─┬─< ordenes_trabajo >─�
 | `formularios` | empresa_id, nombre, descripcion, area_gestion_id, estado (`borrador`/`publicado`/`archivado`), **borrador jsonb** (lo único editable), version_publicada, cambios_sin_publicar, version (ADR 013) |
 | `formulario_versiones` (inmutable una vez publicada) | formulario_id, numero, **definicion jsonb** (secciones, campos, condiciones), publicada_en, publicada_por |
 | `campos_biblioteca` | empresa_id, nombre, definicion_campo jsonb (campos reutilizables) |
-| `respuestas_formulario` | empresa_id, formulario_version_id, contexto (`ot`/`ticket`/`solicitud`/`tarea_local`), contexto_id, equipo_id, local_id, **valores jsonb**, estado (`borrador`/`enviada`), no_conforme bool, sello_ubicacion_id, enviada_en |
+| `respuestas_formulario` | empresa_id, ot_id, **ot_formulario_id** (única), formulario_version_id, **valores jsonb**, estado (`borrador`/`enviada`), no_conforme bool, campos_no_conformes text[], enviada_en, enviada_por, version. Hoy solo en OT (ADR 019); tickets, solicitudes y tareas de local se agregan con su propia columna. Sello de ubicación: con la app |
 | `adjuntos` | empresa_id, entidad, entidad_id, campo_id, tipo (`imagen`/`archivo`/`firma`), ruta_storage, mime, tamano, hash |
 
 ### Estructura de la definición de un formulario (jsonb, resumida)
@@ -102,7 +102,7 @@ Una condición solo puede depender de una pregunta anterior.
 | `tecnico_especialidades` | empresa_id, usuario_id, area_gestion_id. Especialidades del técnico (las áreas son las especialidades). Solo con `guardar_perfil_tecnico` (ADR 016). |
 | `tecnico_locales` | empresa_id, usuario_id, local_id. Locales donde trabaja (no da permisos). |
 | `turnos` | empresa_id, usuario_id, **tipo** (`trabajo`/`guardia_activa`/`guardia_pasiva`/`vacaciones`/`licencia`/`franco`), inicio, fin, area_gestion_id, nota, version. Sin superposición por persona (salvo guardia pasiva sobre franco). |
-| `ot_formularios` | ot_id, formulario_version_id, respuesta_id |
+| `ot_formularios` | ot_id, formulario_version_id (la respuesta apunta a este vínculo, ADR 019) |
 | `ot_estados_historial` (inmutable) | ot_id, estado_anterior, estado_nuevo, motivo, usuario_id, sello_ubicacion_id |
 | `ot_comentarios` | ot_id, usuario_id, texto, interno bool |
 | `conformidades` (inmutable) | ot_id, nombre_firmante, cargo, firma_adjunto_id, calificacion, comentario, sello_ubicacion_id |
