@@ -23,7 +23,7 @@ export default async function PaginaNuevoTicket({
   const activos = locales.filter((l) => l.activo);
   const equipo = equipos.find((e) => e.id === q.equipo);
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <p>
         <Link href="/admin/tickets" className="text-marca underline underline-offset-4">
           {textos.titulos.tickets}

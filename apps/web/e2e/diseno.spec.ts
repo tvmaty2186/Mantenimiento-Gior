@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ANCHOS, controlarAccesibilidad, esperarSinProblemas, ingresar } from './ayudas';
 
 /** Controles de diseño del doc 11 §13 en cada ancho de pantalla. */
@@ -19,6 +19,10 @@ const PANTALLAS = [
   { ruta: '/admin/turnos', nombre: 'Turnos y guardias', conSesion: true },
   { ruta: '/admin/agenda', nombre: 'Agenda', conSesion: true },
   { ruta: '/admin/tablero', nombre: 'Tablero', conSesion: true },
+  { ruta: '/admin/stock', nombre: 'Stock', conSesion: true },
+  { ruta: '/admin/stock/articulos/art-burlete', nombre: 'Ficha de artículo', conSesion: true },
+  { ruta: '/admin/stock/movimiento', nombre: 'Registrar movimiento', conSesion: true },
+  { ruta: '/admin/stock/depositos', nombre: 'Depósitos', conSesion: true },
   { ruta: '/admin/documentos', nombre: 'Documentos', conSesion: true },
   { ruta: '/admin/documentos/nuevo', nombre: 'Nuevo documento', conSesion: true },
   { ruta: '/admin/documentos/doc-hab-palermo', nombre: 'Ficha de documento', conSesion: true },
@@ -71,6 +75,23 @@ for (const pantalla of PANTALLAS) {
       await page.waitForLoadState('networkidle');
       await esperarSinProblemas(page, `${pantalla.nombre} con texto al 150 %`);
     });
+
+    if (pantalla.conSesion) {
+      test('a pantalla completa usa todo el ancho', async ({ page }) => {
+        await page.setViewportSize({ width: 1920, height: 1000 });
+        await ingresar(page);
+        await page.goto(pantalla.ruta);
+        await page.waitForLoadState('networkidle');
+        // El contenido ocupa el ancho útil de <main> de izquierda a derecha (sin columna angosta ni márgenes vacíos).
+        const medidas = await page.locator('main#contenido').evaluate((main) => {
+          const estilo = getComputedStyle(main);
+          const util = main.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
+          const hijo = main.firstElementChild as HTMLElement;
+          return { util, contenido: hijo.getBoundingClientRect().width };
+        });
+        expect(medidas.contenido, `${pantalla.nombre}: ${medidas.contenido} de ${medidas.util} px`).toBeGreaterThanOrEqual(medidas.util - 2);
+      });
+    }
 
     test('accesibilidad AA (axe)', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });

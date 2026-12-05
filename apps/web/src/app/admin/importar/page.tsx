@@ -15,7 +15,7 @@ export default async function PaginaImportar() {
   if (puede(permisos, 'equipos.crear')) tipos.push('equipos');
   if (!empresa || tipos.length === 0) notFound();
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.importar} ayuda={textos.ayudas.importar} />
       <Importador tipos={tipos} />
     </div>

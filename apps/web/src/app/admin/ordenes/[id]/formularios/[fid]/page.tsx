@@ -35,7 +35,7 @@ export default async function PaginaFormularioOrden({
   const estado = estadoRespuesta(r);
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <p>
         <Link href={`/admin/ordenes/${orden.id}`} className="text-marca underline underline-offset-4 [overflow-wrap:anywhere]">
           {codigoOrden(orden.numero)} · {orden.titulo}

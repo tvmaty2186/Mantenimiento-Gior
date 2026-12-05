@@ -20,7 +20,7 @@ export default async function PaginaNuevoEquipo({ searchParams }: { searchParams
   const activos = locales.filter((l) => l.activo).map((l) => ({ id: l.id, nombre: l.nombre }));
   const volver = local ? `/admin/locales/${local}` : '/admin/equipos';
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div>
         <BotonEnlace href={volver} variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}

@@ -32,7 +32,7 @@ export default async function PaginaEtiqueta({ params }: { params: Promise<{ id:
   });
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap gap-3 print:hidden">
         <BotonEnlace href={`/admin/equipos/${id}`} variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}

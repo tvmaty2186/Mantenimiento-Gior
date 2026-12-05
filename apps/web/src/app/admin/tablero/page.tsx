@@ -78,7 +78,7 @@ export default async function PaginaTablero() {
   const maximo = Math.max(1, ...d.porLocal.map(([, n]) => n));
 
   return (
-    <div className="flex max-w-6xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.tablero} ayuda={textos.ayudas.tablero} />
 
       <section aria-label={textos.titulos.tablero} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

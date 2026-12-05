@@ -23,7 +23,7 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
   const [areas, versiones] = await Promise.all([repo.areas(empresa.id), repo.versionesFormulario(empresa.id, id)]);
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div>
         <BotonEnlace href="/admin/formularios" variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}

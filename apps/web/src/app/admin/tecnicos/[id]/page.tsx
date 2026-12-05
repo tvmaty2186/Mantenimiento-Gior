@@ -38,7 +38,7 @@ export default async function PaginaTecnico({ params }: { params: Promise<{ id: 
     lista.filter((x) => ids.includes(x.id)).map((x) => x.nombre);
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <p>
         <Link href="/admin/tecnicos" className="text-marca underline underline-offset-4">
           {textos.titulos.tecnicos}

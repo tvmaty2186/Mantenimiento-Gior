@@ -16,7 +16,7 @@ export default async function PaginaNuevoFormulario() {
   if (!empresa || !puede(permisos, 'formularios.editar')) notFound();
   const areas = await (await repositorio()).areas(empresa.id);
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div>
         <BotonEnlace href="/admin/formularios" variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}

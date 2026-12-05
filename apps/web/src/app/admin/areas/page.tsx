@@ -28,7 +28,7 @@ export default async function PaginaAreas() {
       'técnicos',
     )}`;
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.areas} ayuda={textos.ayudas.areas} />
       <NuevaArea />
       <ul className="flex flex-col divide-y divide-borde rounded-md border border-borde bg-fondo">

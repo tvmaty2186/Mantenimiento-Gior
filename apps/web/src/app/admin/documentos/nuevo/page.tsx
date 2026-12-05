@@ -19,7 +19,7 @@ export default async function PaginaNuevoDocumento({ searchParams }: { searchPar
   const repo = await repositorio();
   const opciones = await opcionesDocumento(repo, empresa.id);
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div>
         <BotonEnlace href="/admin/documentos" variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}

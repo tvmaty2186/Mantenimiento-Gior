@@ -194,7 +194,7 @@ Recortar con "…" **solo** se usa con datos variables; nunca en textos fijos de
 | Celular | 360–599 px | Una columna; tablas como tarjetas |
 | Tablet | 600–1023 px | Dos columnas donde sirva; menú desplegable con el botón "Menú" |
 | Escritorio | 1024–1439 px | Barra superior con menús desplegables, lista + detalle |
-| Escritorio ancho | ≥ 1440 px | Ancho máximo de contenido 1440 px; no estirar textos a lo ancho de toda la pantalla |
+| Escritorio ancho | ≥ 1440 px | **El contenido usa todo el ancho de la pantalla, de izquierda a derecha** (sin columna angosta centrada, ADR 026). Los párrafos largos sí tienen ancho de lectura limitado |
 
 - Largo de línea de párrafos: máximo ~75 caracteres.
 - Se diseña primero para el celular más chico (320 px) y se expande.
@@ -329,7 +329,7 @@ En la app móvil se corren capturas en emuladores Android e iPhone (tamaño chic
 **Estado actual (Fase 0):** implementado en `apps/web/e2e/ayudas.ts` (`controlarDiseno`) y `diseno.spec.ts`:
 desborde de texto, botón en dos líneas, aire ≥ 8 px y centrado vertical, superposición, área táctil ≥ 44 px
 debajo de 600 px, sin desplazamiento horizontal de la página, axe AA; anchos 320, 390, 768, 1024 y 1440 px y letra
-al 150 %. Pendiente: tema oscuro, letra al 200 %, datos extremos y regresión visual por capturas.
+al 150 %, y a 1920 px el contenido ocupa todo el ancho útil (ADR 026). Pendiente: tema oscuro, letra al 200 %, datos extremos y regresión visual por capturas.
 Notas: los botones sin borde ni fondo (títulos de tabla, enlaces) toman el aire de su contenedor; los elementos
 dentro de una tabla con desplazamiento propio no cuentan como superpuestos; los textos `sr-only` no se miden.
 El ancho mínimo de cada columna incluye el botón de autofiltro de 44 px y crece con el tamaño de letra.

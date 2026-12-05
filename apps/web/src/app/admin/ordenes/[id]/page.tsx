@@ -71,7 +71,7 @@ export default async function PaginaOrden({
   const prioridad = PRIORIDAD_ORDEN[orden.prioridad];
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div>
         <BotonEnlace href="/admin/ordenes" variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}

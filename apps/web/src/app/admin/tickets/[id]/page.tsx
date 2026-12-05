@@ -57,7 +57,7 @@ export default async function PaginaTicket({
   const puedeCerrar = gestiona || puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId;
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <p>
         <Link href="/admin/tickets" className="text-marca underline underline-offset-4">
           {textos.titulos.tickets}

@@ -27,7 +27,7 @@ export default async function PaginaNuevoTurno({
   const dia = semana && semana > hoy ? semana : hoy;
   const volver = `/admin/turnos${semana ? `?semana=${semana}` : ''}`;
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <p>
         <Link href={volver} className="text-marca underline underline-offset-4">
           {textos.titulos.turnos}

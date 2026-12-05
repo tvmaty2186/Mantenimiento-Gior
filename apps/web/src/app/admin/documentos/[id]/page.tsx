@@ -42,7 +42,7 @@ export default async function PaginaDocumento({
   const estado = ESTADO_DOCUMENTO[estadoDocumento(documento.venceEn, documento.avisoDias, hoy)];
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div>
         <BotonEnlace href="/admin/documentos" variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}

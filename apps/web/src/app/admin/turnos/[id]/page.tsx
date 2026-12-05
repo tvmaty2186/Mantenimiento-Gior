@@ -24,7 +24,7 @@ export default async function PaginaTurno({ params }: { params: Promise<{ id: st
   const semana = lunesDe(diaDe(turno.inicio));
   const [personal, areas] = editable ? await Promise.all([repo.personal(empresa.id), repo.areas(empresa.id)]) : [[], []];
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <p>
         <Link href={`/admin/turnos?semana=${semana}`} className="text-marca underline underline-offset-4">
           {textos.titulos.turnos}

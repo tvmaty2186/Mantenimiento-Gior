@@ -35,7 +35,7 @@ export default async function PaginaLocal({
   ]);
 
   return (
-    <div className="flex max-w-6xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div>
         <BotonEnlace href="/admin/locales" variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}

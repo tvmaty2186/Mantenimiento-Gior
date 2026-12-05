@@ -42,7 +42,8 @@ Sistema de gestión de mantenimiento para locales gastronómicos: panel web, app
 4. **Evidencias inmutables** (auditoría, eventos, firmas, entregas, ubicaciones, movimientos): solo INSERT.
 5. **Funciones `security definer`**: siempre con `set search_path = ''` y nombres calificados (`public.`, `privado.`).
 6. **Textos de interfaz** en español rioplatense (voseo), cortos y dentro de los límites del doc 11.
-7. **Interfaz**: respetar el doc 11 (botones en una línea, nada encimado, tablas estilo Excel, preferencias guardadas).
+7. **Interfaz**: respetar el doc 11 (botones en una línea, nada encimado, tablas estilo Excel, preferencias guardadas,
+   a pantalla completa usar todo el ancho, sin `max-w-*` en el contenedor de la página – ADR 026).
 8. Documentar decisiones nuevas como ADR y actualizar `docs/` en el mismo cambio.
 9. **Contraseñas**: siempre con botón para verla (ojo). Usar `Entrada type="password"` o `EntradaContrasena` de
    `@gior/ui`, nunca un `<input type="password">` suelto. Lo mismo en la app móvil (doc 11 §4.2).
