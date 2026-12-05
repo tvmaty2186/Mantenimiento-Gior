@@ -92,6 +92,11 @@ Falta: PDF, arrastrar y soltar en la agenda.
 
 ## Fase 4 – Mantenimiento preventivo (2–3 semanas)
 
+**Avance (2026-12-05):** hechos los planes (ADR 020): frecuencias × cada, primera fecha, hora, anticipación y
+margen; generación diaria (pg_cron) y a mano ("Generar OT ahora") sin duplicados; la OT sabe de qué plan salió.
+Falta: calendario anual, indicador de cumplimiento, alertas de atrasadas, cálculo desde la fecha realizada,
+no conformidades que generan OT correctiva.
+
 **Entregables**
 - Planes con todas las frecuencias, anticipación, cálculo desde fecha programada o realizada.
 - Generación automática diaria de OTs; calendario anual; indicador de cumplimiento; alertas de atrasadas.

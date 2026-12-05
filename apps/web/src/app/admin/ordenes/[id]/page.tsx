@@ -81,6 +81,11 @@ export default async function PaginaOrden({
             <Insignia tono={estado.tono}>{estado.texto}</Insignia>
             <Insignia tono={prioridad.tono}>{prioridad.texto}</Insignia>
             <span>{orden.localNombre}</span>
+            {orden.planId && (puede(permisos, 'planes.ver') || puede(permisos, 'planes.administrar')) ? (
+              <Link href={`/admin/planes/${orden.planId}`} className="text-marca underline underline-offset-4">
+                {textos.botones.verPlan}
+              </Link>
+            ) : null}
             {orden.ticketId ? (
               <Link href={`/admin/tickets/${orden.ticketId}`} className="text-marca underline underline-offset-4">
                 {textos.botones.verTicket}

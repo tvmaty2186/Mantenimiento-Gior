@@ -1,4 +1,4 @@
-import type { Alcance, CodigoPermiso, DefinicionFormulario, Valores } from '@gior/shared';
+import type { Alcance, CodigoPermiso, DefinicionFormulario, FrecuenciaPlan, Valores } from '@gior/shared';
 
 export interface Sesion {
   usuarioId: string;
@@ -160,6 +160,8 @@ export interface OrdenResumen extends DatosOrden {
   tecnicoIds: string[];
   creadoEn: string;
   version: number;
+  /** Plan preventivo del que salió (ADR 020). */
+  planId?: string | null;
 }
 
 export interface Orden extends OrdenResumen {
@@ -171,6 +173,35 @@ export interface Orden extends OrdenResumen {
   validadaEn: string | null;
   /** Ticket del que salió la OT (si salió de uno). */
   ticketId?: string | null;
+}
+
+/** Plan de mantenimiento preventivo (ADR 020). Fechas AAAA-MM-DD y hora HH:MM de Argentina. */
+export interface DatosPlan {
+  titulo: string;
+  descripcion: string | null;
+  localId: string;
+  equipoId: string | null;
+  areaId: string | null;
+  formularioId: string | null;
+  prioridad: PrioridadOrden;
+  frecuencia: FrecuenciaPlan;
+  cada: number;
+  fechaInicio: string;
+  hora: string;
+  anticipacionDias: number;
+  toleranciaDias: number;
+  activo: boolean;
+}
+
+export interface Plan extends DatosPlan {
+  id: string;
+  localNombre: string;
+  equipoNombre: string | null;
+  areaNombre: string | null;
+  formularioNombre: string | null;
+  proximaFecha: string;
+  generadas: number;
+  version: number;
 }
 
 export type EstadoRespuesta = 'borrador' | 'enviada';
@@ -350,7 +381,14 @@ export interface Repositorio {
   publicarFormulario(empresaId: string, id: string, version: number): Promise<Resultado<{ numero: number }>>;
   archivarFormulario(empresaId: string, id: string, version: number, archivar: boolean): Promise<Resultado>;
   versionesFormulario(empresaId: string, id: string): Promise<VersionFormulario[]>;
-  ordenes(empresaId: string, filtro?: { localId?: string; equipoId?: string }): Promise<OrdenResumen[]>;
+  ordenes(empresaId: string, filtro?: { localId?: string; equipoId?: string; planId?: string }): Promise<OrdenResumen[]>;
+  /** Planes preventivos que el usuario puede ver. */
+  planes(empresaId: string): Promise<Plan[]>;
+  plan(empresaId: string, id: string): Promise<Plan | null>;
+  /** Crea (id null) o edita un plan. */
+  guardarPlan(empresaId: string, id: string | null, datos: DatosPlan, version: number | null): Promise<Resultado<{ id: string }>>;
+  /** Genera ahora las OT preventivas que caen dentro de la anticipación de cada plan activo. */
+  generarPreventivas(empresaId: string): Promise<Resultado<{ creadas: number }>>;
   orden(empresaId: string, id: string): Promise<Orden | null>;
   /** Crea la OT con sus equipos (del mismo local) y formularios publicados, todo junto. */
   crearOrden(

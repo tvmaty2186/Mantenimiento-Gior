@@ -2,6 +2,8 @@ import 'server-only';
 import { esCodigoPermiso, normalizarCodigoQr, todosLosCampos, type Alcance, type CodigoPermiso, type DefinicionFormulario, type Valores } from '@gior/shared';
 import { clienteServidor } from '../supabase/servidor';
 import type {
+  DatosPlan,
+  Plan,
   FormularioOrden,
   EstadoRespuesta,
   Area,
@@ -125,8 +127,57 @@ const aFormulario = (f: any): Formulario => ({
 
 const COLUMNAS_ORDEN =
   'id, numero, tipo, local_id, area_gestion_id, prioridad, titulo, descripcion, estado, programada_para, vence_en, ' +
-  'iniciada_en, finalizada_en, validada_en, creado_en, version, locales (nombre), areas_gestion (nombre), ' +
+  'iniciada_en, finalizada_en, validada_en, creado_en, version, plan_id, locales (nombre), areas_gestion (nombre), ' +
   'ot_tecnicos (usuario_id, principal)';
+const COLUMNAS_PLAN =
+  'id, titulo, descripcion, local_id, equipo_id, area_gestion_id, formulario_id, prioridad, frecuencia, cada, fecha_inicio, hora, ' +
+  'anticipacion_dias, tolerancia_dias, activo, generadas, proxima_fecha, version, locales (nombre), equipos (nombre), ' +
+  'areas_gestion (nombre), formularios (nombre)';
+
+function aPlan(f: any): Plan {
+  return {
+    id: f.id,
+    titulo: f.titulo,
+    descripcion: f.descripcion,
+    localId: f.local_id,
+    localNombre: f.locales?.nombre ?? '',
+    equipoId: f.equipo_id,
+    equipoNombre: f.equipos?.nombre ?? null,
+    areaId: f.area_gestion_id,
+    areaNombre: f.areas_gestion?.nombre ?? null,
+    formularioId: f.formulario_id,
+    formularioNombre: f.formularios?.nombre ?? null,
+    prioridad: f.prioridad as PrioridadOrden,
+    frecuencia: f.frecuencia,
+    cada: f.cada,
+    fechaInicio: f.fecha_inicio,
+    hora: String(f.hora).slice(0, 5),
+    anticipacionDias: f.anticipacion_dias,
+    toleranciaDias: f.tolerancia_dias,
+    activo: f.activo,
+    generadas: f.generadas,
+    proximaFecha: f.proxima_fecha,
+    version: f.version,
+  };
+}
+
+const filaPlan = (d: DatosPlan) => ({
+  titulo: d.titulo,
+  descripcion: d.descripcion,
+  local_id: d.localId,
+  equipo_id: d.equipoId,
+  area_gestion_id: d.areaId,
+  formulario_id: d.formularioId,
+  prioridad: d.prioridad,
+  frecuencia: d.frecuencia,
+  cada: d.cada,
+  fecha_inicio: d.fechaInicio,
+  hora: d.hora,
+  anticipacion_dias: d.anticipacionDias,
+  tolerancia_dias: d.toleranciaDias,
+  activo: d.activo,
+});
+
 const COLUMNAS_ORDEN_DETALLE =
   COLUMNAS_ORDEN + ', ticket_id, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
 
@@ -158,6 +209,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
     tecnicos: asignados.map((a) => a.nombre),
     tecnicoIds: asignados.map((a) => a.id),
     ticketId: f.ticket_id ?? null,
+    planId: f.plan_id ?? null,
     equipos: (f.ot_equipos ?? []).map((e: any) => e.equipos).filter(Boolean),
     formularios: (f.ot_formularios ?? []).map((x: any) => ({
       id: x.formulario_id,
@@ -637,6 +689,7 @@ export const repositorioSupabase: Repositorio = {
     }
     let consulta = sb.from('ordenes_trabajo').select(COLUMNAS_ORDEN).eq('empresa_id', empresaId);
     if (filtro.localId) consulta = consulta.eq('local_id', filtro.localId);
+    if (filtro.planId) consulta = consulta.eq('plan_id', filtro.planId);
     if (ids) consulta = consulta.in('id', ids);
     const { data, error } = await consulta.order('numero', { ascending: false }).limit(2000);
     if (error) throw error;
@@ -751,6 +804,54 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.from('ot_comentarios').insert({ empresa_id: empresaId, ot_id: id, texto, interno });
     if (error) return traducir(error);
     return { ok: true };
+  },
+
+  async planes(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('planes_mantenimiento')
+      .select(COLUMNAS_PLAN)
+      .eq('empresa_id', empresaId)
+      .order('activo', { ascending: false })
+      .order('proxima_fecha');
+    if (error) throw error;
+    return (data ?? []).map(aPlan);
+  },
+
+  async plan(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('planes_mantenimiento').select(COLUMNAS_PLAN).eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data ? aPlan(data) : null;
+  },
+
+  async guardarPlan(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    if (id === null) {
+      const { data, error } = await sb
+        .from('planes_mantenimiento')
+        .insert({ empresa_id: empresaId, ...filaPlan(datos) })
+        .select('id')
+        .single();
+      if (error) return traducir(error);
+      return { ok: true, datos: { id: data.id as string } };
+    }
+    const { data, error } = await sb
+      .from('planes_mantenimiento')
+      .update({ ...filaPlan(datos), version })
+      .eq('empresa_id', empresaId)
+      .eq('id', id)
+      .select('id');
+    if (error) return traducir(error);
+    if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar este plan.' };
+    return { ok: true, datos: { id } };
+  },
+
+  async generarPreventivas(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('generar_ot_preventivas', { p_empresa: empresaId });
+    if (error) return traducir(error);
+    return { ok: true, datos: { creadas: data as number } };
   },
 
   async formulariosOrden(empresaId, ordenId) {

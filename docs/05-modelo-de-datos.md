@@ -94,7 +94,7 @@ Una condición solo puede depender de una pregunta anterior.
 
 | Tabla | Campos principales |
 |-------|--------------------|
-| `planes_mantenimiento` | empresa_id, nombre, alcance (equipos / tipo de equipo / locales), formulario_id, **recurrencia** (RRULE), anticipacion_dias, calculo_desde (`programada`/`realizada`), area_gestion_id, tecnico_sugerido_id, activo |
+| `planes_mantenimiento` | empresa_id, titulo, descripcion, local_id, equipo_id, area_gestion_id, formulario_id, prioridad, **frecuencia** (diaria/semanal/mensual/trimestral/semestral/anual) × **cada**, fecha_inicio, hora, anticipacion_dias, tolerancia_dias, activo, generadas, proxima_fecha (calculada), version. Las OT llevan `plan_id` (única por plan y fecha). ADR 020. Pendiente: varios equipos por plan, cálculo desde la fecha realizada, técnico sugerido |
 | `plan_equipos` | plan_id, equipo_id |
 | `ordenes_trabajo` | empresa_id, numero, tipo (`preventiva`/`correctiva`), origen (`manual`/`plan`/`ticket`/`no_conformidad`), plan_id, ticket_id, local_id, area_gestion_id, prioridad, descripcion, estado, fecha_programada, vence_en (SLA), validada_por |
 | `ot_equipos` | ot_id, equipo_id |

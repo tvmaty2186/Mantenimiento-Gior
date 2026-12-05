@@ -16,6 +16,11 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    nuevoPlan: 'Nuevo plan',
+    generarAhora: 'Generar OT ahora',
+    guardarPlan: 'Guardar plan',
+    crearPlan: 'Crear plan',
+    verPlan: 'Ver plan',
     completar: 'Completar',
     verRespuestas: 'Ver respuestas',
     enviarFormulario: 'Enviar formulario',
@@ -117,6 +122,16 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    frecuencia: 'Frecuencia',
+    cada: 'Cada',
+    primeraFecha: 'Primera fecha',
+    hora: 'Hora',
+    anticipacion: 'Crear la OT antes (días)',
+    tolerancia: 'Margen para hacerla (días)',
+    proximaFecha: 'Próxima fecha',
+    planActivo: 'Plan activo',
+    formulario: 'Formulario',
+    plan: 'Plan',
     estadoOt: 'Estado de la OT',
     estadoTicket: 'Estado del ticket',
     email: 'Email',
@@ -246,6 +261,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    planes: 'Preventivos',
     inicio: 'Inicio',
     roles: 'Roles y permisos',
     locales: 'Locales',
@@ -314,6 +330,11 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    planes: 'Planes preventivos',
+    nuevoPlan: 'Nuevo plan preventivo',
+    queHacer: 'Qué hacer',
+    cadaCuanto: 'Cada cuánto',
+    otDelPlan: 'OT del plan',
     respuestas: 'Respuestas',
     ingresar: 'Ingresar al sistema',
     inicio: 'Inicio',
@@ -367,6 +388,11 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    planCreado: 'Plan creado.',
+    planGuardado: 'Guardamos el plan.',
+    sinPlanes: 'Todavía no hay planes preventivos.',
+    sinOtPlan: 'Este plan todavía no generó OT.',
+    sinOtNuevas: 'No había OT nuevas para crear.',
     borradorRespuestaGuardado: 'Guardamos el borrador del formulario.',
     formularioEnviado: 'Formulario enviado.',
     sinRespuesta: 'Todavía no se completó este formulario.',
@@ -460,6 +486,10 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    planes: 'Cada plan crea sus OT solo, unos días antes de la fecha. También podés generarlas ahora.',
+    anticipacion: 'Cuántos días antes de la fecha se crea la OT, para poder asignarla.',
+    tolerancia: 'Días después de la fecha en que la OT pasa a estar vencida.',
+    cambioRegla: 'Si cambiás la primera fecha o la frecuencia, se vuelve a contar desde la primera fecha.',
     completarFormulario: 'Podés guardar un borrador y seguir después. Al enviar, ya no se puede cambiar.',
     soloVerFormulario: 'Lo completa el técnico asignado mientras la OT está en curso.',
     modoDemo:

@@ -9,6 +9,7 @@ import {
   type CodigoPermiso,
   type DefinicionFormulario,
   type Valores,
+  fechaPlan,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import type {
@@ -26,6 +27,8 @@ import type {
   Equipo,
   ComentarioOrden,
   FormularioOrden,
+  DatosPlan,
+  Plan,
   RespuestaFormulario,
   EstadoOrden,
   Formulario,
@@ -91,7 +94,10 @@ interface EstadoDemo {
   tickets: Map<string, TicketDemo>;
   /** Respuestas de formularios de OT. Clave: id del vínculo OT–formulario (`ot-id|frm-id`). */
   respuestas: Map<string, RespuestaFormulario & { enviadaPorId: string | null }>;
+  planes: Map<string, PlanDemo>;
 }
+
+type PlanDemo = DatosPlan & { id: string; empresaId: string; generadas: number; version: number };
 
 type TurnoDemo = DatosTurno & { id: string; empresaId: string; version: number };
 
@@ -196,6 +202,7 @@ function crearEstado(): EstadoDemo {
     turnos: crearTurnos(),
     tickets: crearTickets(),
     respuestas: crearRespuestas(),
+    planes: crearPlanes(),
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -527,6 +534,84 @@ function crearOrdenes() {
   });
   orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
   return ordenes;
+}
+
+/** Planes preventivos de ejemplo, con fechas relativas a hoy (así "Generar" siempre crea una OT). */
+function crearPlanes() {
+  const hoy = diaDe(new Date());
+  const planes = new Map<string, PlanDemo>();
+  const plan = (id: string, datos: Partial<DatosPlan> & Pick<DatosPlan, 'titulo' | 'localId' | 'frecuencia' | 'fechaInicio'>) =>
+    planes.set(id, {
+      id, empresaId: 'emp-demo-1', descripcion: null, equipoId: null, areaId: null, formularioId: null, prioridad: 'media',
+      cada: 1, hora: '09:00', anticipacionDias: 7, toleranciaDias: 3, activo: true, generadas: 0, version: 1, ...datos,
+    });
+  plan('plan-campana', {
+    titulo: 'Limpieza de campana y filtros', localId: 'loc-palermo', areaId: 'area-3', frecuencia: 'mensual',
+    fechaInicio: sumarDias(hoy, 3), descripcion: 'Desengrasar campana y cambiar filtros.',
+  });
+  plan('plan-camara', {
+    titulo: 'Control mensual de cámara', localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-1', areaId: 'area-0',
+    formularioId: 'frm-camara', frecuencia: 'mensual', fechaInicio: sumarDias(hoy, 20), prioridad: 'alta',
+  });
+  plan('plan-termo', {
+    titulo: 'Revisión de termotanque', localId: 'loc-belgrano', equipoId: 'eq-emp-demo-1-7', areaId: 'area-4',
+    formularioId: 'frm-termo', frecuencia: 'trimestral', fechaInicio: sumarDias(hoy, 45), hora: '08:00',
+  });
+  plan('plan-hielo', {
+    titulo: 'Limpieza de máquina de hielo', localId: 'loc-recoleta', equipoId: 'eq-emp-demo-1-9', areaId: 'area-0',
+    frecuencia: 'semanal', cada: 2, fechaInicio: sumarDias(hoy, 1), activo: false,
+  });
+  return planes;
+}
+
+function aPlan(p: PlanDemo): Plan {
+  const { empresaId: _e, ...resto } = p;
+  const e = estado();
+  return {
+    ...resto,
+    localNombre: e.locales.get(p.localId)?.nombre ?? '',
+    equipoNombre: p.equipoId ? e.equipos.get(p.equipoId)?.nombre ?? null : null,
+    areaNombre: p.areaId ? e.areas.get(p.areaId)?.nombre ?? null : null,
+    formularioNombre: p.formularioId ? e.formularios.get(p.formularioId)?.nombre ?? null : null,
+    proximaFecha: fechaPlan(p.fechaInicio, p.frecuencia, p.cada, p.generadas),
+  };
+}
+
+/** Como privado.generar_ot_plan(): crea las OT dentro de la anticipación, sin repetir ni crear OT viejas. */
+function generarPlan(p: PlanDemo): number {
+  if (!p.activo) return 0;
+  const hoy = diaDe(new Date());
+  const tope = sumarDias(hoy, p.anticipacionDias);
+  let n = p.generadas;
+  while (fechaPlan(p.fechaInicio, p.frecuencia, p.cada, n) < hoy && n < p.generadas + 5000) n += 1;
+  let creadas = 0;
+  const ordenes = estado().ordenes;
+  for (;;) {
+    const fecha = fechaPlan(p.fechaInicio, p.frecuencia, p.cada, n);
+    if (fecha > tope || creadas >= 60) break;
+    const programadaPara = inicioDia(fecha, p.hora);
+    if (![...ordenes.values()].some((o) => o.planId === p.id && o.programadaPara === programadaPara)) {
+      const numero = Math.max(0, ...[...ordenes.values()].filter((o) => o.empresaId === p.empresaId).map((o) => o.numero)) + 1;
+      const frm = p.formularioId ? estado().formularios.get(p.formularioId) : undefined;
+      const id = `ot-${p.id}-${n}`;
+      const ahora = new Date().toISOString();
+      ordenes.set(id, {
+        id, empresaId: p.empresaId, localId: p.localId, numero, tipo: 'preventiva', titulo: p.titulo, descripcion: p.descripcion,
+        prioridad: p.prioridad, areaId: p.areaId, programadaPara,
+        venceEn: new Date(new Date(inicioDia(sumarDias(fecha, p.toleranciaDias + 1), '00:00')).getTime() - 60_000).toISOString(),
+        estado: 'nueva', creadoEn: ahora, version: 1, planId: p.id,
+        equipos: p.equipoId ? [p.equipoId] : [],
+        formularios: frm?.estado === 'publicado' && frm.versionPublicada ? [{ id: frm.id, version: frm.versionPublicada }] : [],
+        asignados: [], iniciadaEn: null, finalizadaEn: null, validadaEn: null,
+        historial: [{ id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: null }],
+        comentarios: [],
+      });
+      creadas += 1;
+    }
+    n += 1;
+  }
+  p.generadas = n;
+  return creadas;
 }
 
 /** Respuesta ya enviada del formulario de la OT finalizada (ot-3). */
@@ -1114,6 +1199,7 @@ export const repositorioDemo: Repositorio = {
       if (o.empresaId !== empresaId) continue;
       if (filtro.localId && o.localId !== filtro.localId) continue;
       if (filtro.equipoId && !o.equipos.includes(filtro.equipoId)) continue;
+      if (filtro.planId && o.planId !== filtro.planId) continue;
       if (!(await puedeEnOrden(o, 'ordenes.ver'))) continue;
       const { equipos: _e, formularios: _f, asignados: _a, iniciadaEn: _i, finalizadaEn: _fi, validadaEn: _v, ...r } = aOrden(o);
       visibles.push(r);
@@ -1273,6 +1359,63 @@ export const repositorioDemo: Repositorio = {
     const u = await usuarioActual();
     o.comentarios.push({ id: crypto.randomUUID(), fecha: new Date().toISOString(), texto, interno, por: u?.nombre ?? null });
     return { ok: true };
+  },
+
+  async planes(empresaId) {
+    const lista: Plan[] = [];
+    const administra = await puedeEn(empresaId, 'planes.administrar');
+    for (const p of estado().planes.values()) {
+      if (p.empresaId !== empresaId) continue;
+      if (!administra && !(await puedeEn(empresaId, 'planes.ver', p.localId))) continue;
+      lista.push(aPlan(p));
+    }
+    return lista.sort((a, b) => Number(b.activo) - Number(a.activo) || a.proximaFecha.localeCompare(b.proximaFecha));
+  },
+
+  async plan(empresaId, id) {
+    const p = estado().planes.get(id);
+    if (!p || p.empresaId !== empresaId) return null;
+    if (!(await puedeEn(empresaId, 'planes.administrar')) && !(await puedeEn(empresaId, 'planes.ver', p.localId))) return null;
+    return aPlan(p);
+  },
+
+  async guardarPlan(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'planes.administrar'))) return SIN_PERMISO;
+    const e = estado();
+    if (e.locales.get(datos.localId)?.empresaId !== empresaId) return { ok: false, codigo: 'validacion', mensaje: 'El local no pertenece a la empresa del plan.' };
+    if (datos.equipoId && e.equipos.get(datos.equipoId)?.localId !== datos.localId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El equipo no está en el local del plan.' };
+    }
+    if (datos.areaId && e.areas.get(datos.areaId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La especialidad no pertenece a la empresa del plan.' };
+    }
+    if (datos.formularioId) {
+      const f = e.formularios.get(datos.formularioId);
+      if (!f || f.empresaId !== empresaId || f.estado !== 'publicado') {
+        return { ok: false, codigo: 'validacion', mensaje: 'El formulario tiene que ser uno publicado de la empresa.' };
+      }
+    }
+    if (id === null) {
+      const nuevo = `plan-${crypto.randomUUID()}`;
+      e.planes.set(nuevo, { ...datos, id: nuevo, empresaId, generadas: 0, version: 1 });
+      return { ok: true, datos: { id: nuevo } };
+    }
+    const p = e.planes.get(id);
+    if (!p || p.empresaId !== empresaId) return SIN_PERMISO;
+    if (p.version !== version) return CONFLICTO;
+    // Como validar_plan(): si cambia la regla, se vuelve a contar desde el nuevo inicio.
+    const cambiaRegla = p.fechaInicio !== datos.fechaInicio || p.frecuencia !== datos.frecuencia || p.cada !== datos.cada;
+    Object.assign(p, datos, { generadas: cambiaRegla ? 0 : p.generadas, version: p.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async generarPreventivas(empresaId) {
+    if (!(await puedeEn(empresaId, 'planes.administrar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para generar las órdenes preventivas.' };
+    }
+    let creadas = 0;
+    for (const p of estado().planes.values()) if (p.empresaId === empresaId) creadas += generarPlan(p);
+    return { ok: true, datos: { creadas } };
   },
 
   async formulariosOrden(empresaId, ordenId) {
