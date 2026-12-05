@@ -1,6 +1,6 @@
 import type { TonoEstado } from '@gior/ui';
 import { textos } from '@gior/ui/textos';
-import type { EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -55,3 +55,16 @@ export const TIPO_TURNO: Record<TipoTurno, { tono: TonoEstado; texto: string; bl
   licencia: { tono: 'neutro', texto: textos.estados.licencia, bloque: 'border-l-neutro bg-neutro-suave' },
   franco: { tono: 'neutro', texto: textos.estados.franco, bloque: 'border-l-borde-campo bg-superficie' },
 };
+
+export const ESTADO_TICKET: Record<EstadoTicket, { tono: TonoEstado; texto: string }> = {
+  abierto: { tono: 'info', texto: textos.estados.abierto },
+  en_revision: { tono: 'alerta', texto: textos.estados.enRevision },
+  convertido_en_ot: { tono: 'info', texto: textos.estados.conOt },
+  resuelto: { tono: 'exito', texto: textos.estados.resuelto },
+  cerrado: { tono: 'neutro', texto: textos.estados.cerrado },
+  rechazado: { tono: 'peligro', texto: textos.estados.rechazado },
+  unido: { tono: 'neutro', texto: textos.estados.unido },
+};
+
+/** TK-000001 */
+export const codigoTicket = (numero: number) => `TK-${String(numero).padStart(6, '0')}`;

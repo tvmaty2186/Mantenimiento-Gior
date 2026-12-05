@@ -98,6 +98,11 @@ Falta: respuestas guardadas (`respuestas_formulario`), agenda de OT, PDF, arrast
 
 ## Fase 5 – Tickets de locales (2–3 semanas)
 
+**Avance (2026-12-05):** hecho el circuito base (ADR 017): el local crea el ticket eligiendo la especialidad
+(también desde la ficha del equipo), conversación, revisión, clasificación, rechazo, unir, crear OT, el ticket
+sigue a la OT (validada → resuelto) y el local cierra o reabre. Falta: fotos (Storage), firma de conformidad,
+calificación, notificaciones push y la PWA propia del encargado.
+
 **Entregables**
 - Portal de encargados (web instalable en el celular): crear tickets con fotos, ver estado, mensajes, firmar conformidad, calificar.
 - Bandeja de administración: clasificar, priorizar, convertir en OT, rechazar, unir.

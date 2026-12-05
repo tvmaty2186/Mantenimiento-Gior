@@ -1,0 +1,96 @@
+import { expect, test } from '@playwright/test';
+import { ingresar } from './ayudas';
+
+test.describe('Tickets de los locales', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('el encargado crea un ticket eligiendo la especialidad y escribe en el hilo', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    await page.getByRole('navigation', { name: 'Menú principal' }).getByRole('link', { name: 'Tickets' }).click();
+    // Solo ve los tickets de su local.
+    await expect(page.getByText('Pierde agua la bacha de la cocina')).toBeVisible();
+    await expect(page.getByText('Salta la térmica del tablero')).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Nuevo ticket' }).click();
+    await expect(page.getByLabel('Local', { exact: true })).toHaveValue('loc-palermo');
+    await page.getByLabel(/Equipo/).selectOption({ label: 'Cámara frigorífica' });
+    await page.getByLabel('Qué pasa').fill('La cámara no enfría');
+    await page.getByLabel(/Especialidad que necesitás/).selectOption({ label: 'Refrigeración' });
+    await page.getByLabel('Urgencia').selectOption({ label: 'Urgente' });
+    await page.getByRole('button', { name: 'Enviar ticket' }).click();
+    await expect(page.getByText('El ticket se envió.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('La cámara no enfría');
+    const datos = page.getByRole('region', { name: 'Datos del ticket' });
+    await expect(datos).toContainText('Refrigeración');
+    await expect(datos).toContainText('Cámara frigorífica');
+    await expect(datos).toContainText('Abierto');
+
+    await page.getByLabel('Mensaje').fill('Está a 12 grados.');
+    await page.getByRole('button', { name: 'Enviar mensaje' }).click();
+    await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Está a 12 grados.');
+    await expect(page.getByLabel('Mensaje')).toHaveValue('');
+    // El local no gestiona: no ve "Crear OT".
+    await expect(page.getByRole('button', { name: 'Crear OT' })).toHaveCount(0);
+  });
+
+  test('desde la ficha del equipo se reporta una falla', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/admin/equipos/eq-emp-demo-1-2');
+    await page.getByRole('link', { name: 'Nuevo ticket' }).click();
+    await expect(page.getByLabel(/Equipo/)).toHaveValue('eq-emp-demo-1-2');
+  });
+
+  test('administración revisa el ticket y crea la OT', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/tickets');
+    await page.getByRole('link', { name: 'TK-000001' }).click();
+    await page.getByRole('button', { name: 'Pasar a revisión' }).click();
+    await expect(page.getByText('El estado del ticket cambió.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Datos del ticket' })).toContainText('En revisión');
+    // Clasifica: cambia la especialidad.
+    await page.getByRole('combobox', { name: /^Especialidad/ }).selectOption({ label: 'Gas' });
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByText('El ticket se actualizó.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page).toHaveURL(/\/admin\/ordenes\//);
+    await expect(page.getByText('Pierde agua la bacha de la cocina').first()).toBeVisible();
+    await page.getByRole('link', { name: 'Ver ticket' }).click();
+    const datos = page.getByRole('region', { name: 'Datos del ticket' });
+    await expect(datos).toContainText('Con OT');
+    await expect(datos.getByRole('link', { name: /^OT-/ })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Se creó la OT-');
+  });
+
+  test('unir un ticket a otro y rechazar pide motivo', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/tickets/tk-3');
+    await page.getByRole('button', { name: 'Rechazar' }).click();
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(page.getByText('Contá el motivo del rechazo.')).toBeVisible();
+    await page.getByRole('button', { name: 'Cancelar' }).click();
+
+    await page.getByRole('button', { name: 'Unir a otro' }).click();
+    await page.getByLabel('Ticket al que se une').selectOption({ label: 'TK-000001 · Pierde agua la bacha de la cocina' });
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    const datos = page.getByRole('region', { name: 'Datos del ticket' });
+    await expect(datos).toContainText('Unido a otro');
+    await expect(datos.getByRole('link', { name: 'TK-000001' })).toBeVisible();
+    await expect(page.getByLabel('Mensaje')).toHaveCount(0);
+  });
+
+  test('el encargado reabre un ticket resuelto contando por qué', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/admin/tickets/tk-2');
+    await expect(page.getByText('Si quedó bien, cerralo.', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Reabrir' }).click();
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(page.getByText('Contá por qué sigue el problema.')).toBeVisible();
+    await page.getByLabel('Motivo').fill('Volvió a hacer ruido a la noche');
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(page.getByRole('region', { name: 'Datos del ticket' })).toContainText('En revisión');
+    await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Reabierto: Volvió a hacer ruido a la noche');
+  });
+});

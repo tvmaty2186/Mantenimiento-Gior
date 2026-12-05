@@ -21,3 +21,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [014](014-ordenes-de-trabajo.md) | Órdenes de trabajo: estado controlado por el servidor | Aceptada |
 | [015](015-etiquetas-qr-asignables.md) | Etiquetas QR asignables (rollos ya impresos) | Aceptada |
 | [016](016-tecnicos-especialidades-y-turnos.md) | Técnicos: especialidades, locales y turnos con guardias | Aceptada |
+| [017](017-tickets-de-locales.md) | Tickets de locales con especialidad, hilo y OT | Aceptada |

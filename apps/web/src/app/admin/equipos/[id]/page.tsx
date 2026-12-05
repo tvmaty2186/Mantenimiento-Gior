@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ClipboardCheck, QrCode } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, QrCode, Ticket as TicketIcono } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -59,6 +59,10 @@ export default async function PaginaEquipo({
                 icono={<ClipboardCheck className="size-5" />}
               >
                 {textos.botones.nuevaOrden}
+              </BotonEnlace>
+            ) : puede(permisos, 'tickets.crear', 'locales_asignados') ? (
+              <BotonEnlace href={`/admin/tickets/nuevo?equipo=${equipo.id}`} icono={<TicketIcono className="size-5" />}>
+                {textos.botones.nuevoTicket}
               </BotonEnlace>
             ) : null}
             <BotonEnlace href={`/admin/equipos/${id}/etiqueta`} variante="secundario" icono={<QrCode className="size-5" />}>

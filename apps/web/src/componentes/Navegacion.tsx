@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarClock, ClipboardCheck, ClipboardList, FileUp, HardHat, Home, Layers, ShieldCheck, Store, Wrench } from 'lucide-react';
+import { CalendarClock, ClipboardCheck, ClipboardList, FileUp, HardHat, Home, Layers, ShieldCheck, Store, Ticket, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';
 import type { ItemMenu } from './menu';
 
 
-const ICONOS = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock };
+const ICONOS = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket };
 
 export function Navegacion({ items }: { items: ItemMenu[] }) {
   const ruta = usePathname();

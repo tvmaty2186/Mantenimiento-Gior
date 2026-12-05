@@ -1,0 +1,139 @@
+'use client';
+
+import { useState } from 'react';
+import { Ban, CheckCheck, ClipboardPlus, Combine, Eye, RotateCcw } from 'lucide-react';
+import { Alerta, AreaTexto, Boton, Campo, GrupoBotones, Selector, textos } from '@gior/ui';
+import type { EstadoTicket } from '@/lib/datos/tipos';
+import { useEnvio } from '@/componentes/useEnvio';
+import { cambiarEstadoTicket, convertirEnOt, type EstadoTicketForm } from './acciones';
+
+type Paso = null | 'rechazado' | 'unido' | 'reabrir';
+
+/**
+ * Acciones según el estado y los permisos:
+ * administración revisa, crea la OT, rechaza o une; el local cierra o reabre un ticket resuelto.
+ */
+export function AccionesTicket({
+  ticket,
+  gestiona,
+  puedeCrearOt,
+  puedeCerrar,
+  otros,
+}: {
+  ticket: { id: string; version: number; estado: EstadoTicket };
+  gestiona: boolean;
+  puedeCrearOt: boolean;
+  puedeCerrar: boolean;
+  otros: Array<{ id: string; texto: string }>;
+}) {
+  const estado = useEnvio<EstadoTicketForm>(cambiarEstadoTicket, {});
+  const ot = useEnvio<EstadoTicketForm>(convertirEnOt, {});
+  const [paso, setPaso] = useState<Paso>(null);
+  const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
+  const e = estado.estado.errores ?? {};
+  const mensaje = estado.estado.mensaje ?? ot.estado.mensaje;
+
+  const ocultos = (
+    <>
+      <input type="hidden" name="id" value={ticket.id} />
+      <input type="hidden" name="version" value={ticket.version} />
+    </>
+  );
+
+  if (paso) {
+    return (
+      <form onSubmit={estado.enviar} noValidate className="flex flex-col gap-4">
+        {mensaje ? <Alerta tono="peligro">{mensaje}</Alerta> : null}
+        {ocultos}
+        <input type="hidden" name="estado" value={paso === 'reabrir' ? 'en_revision' : paso} />
+        {paso === 'unido' ? (
+          otros.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinOtrosTickets}</p>
+          ) : (
+            <Campo etiqueta={textos.etiquetas.ticketDestino} error={e.unidoA} className="max-w-xl">
+              <Selector name="unidoA" defaultValue="">
+                <option value="">—</option>
+                {otros.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.texto}
+                  </option>
+                ))}
+              </Selector>
+            </Campo>
+          )
+        ) : null}
+        <Campo etiqueta={textos.etiquetas.motivoCambio} opcional={paso === 'unido'} error={e.motivo} className="max-w-xl">
+          <AreaTexto name="motivo" maxLength={500} />
+        </Campo>
+        <GrupoBotones alinear="inicio">
+          <Boton
+            type="submit"
+            variante={paso === 'rechazado' ? 'peligro' : 'principal'}
+            cargando={estado.enviando}
+            disabled={paso === 'unido' && otros.length === 0}
+          >
+            {textos.botones.confirmar}
+          </Boton>
+          <Boton variante="terciario" onClick={() => setPaso(null)} disabled={estado.enviando}>
+            {textos.botones.cancelar}
+          </Boton>
+        </GrupoBotones>
+      </form>
+    );
+  }
+
+  const botones: React.ReactNode[] = [];
+  if (gestiona && abierto && puedeCrearOt) {
+    botones.push(
+      <form key="ot" onSubmit={ot.enviar} noValidate>
+        {ocultos}
+        <Boton type="submit" icono={<ClipboardPlus className="size-5" />} cargando={ot.enviando} anchoCompleto>
+          {textos.botones.crearOt}
+        </Boton>
+      </form>,
+    );
+  }
+  if (gestiona && ticket.estado === 'abierto') {
+    botones.push(
+      <form key="rev" onSubmit={estado.enviar} noValidate>
+        {ocultos}
+        <input type="hidden" name="estado" value="en_revision" />
+        <Boton type="submit" variante="secundario" icono={<Eye className="size-5" />} cargando={estado.enviando} anchoCompleto>
+          {textos.botones.pasarARevision}
+        </Boton>
+      </form>,
+    );
+  }
+  if (gestiona && abierto) {
+    botones.push(
+      <Boton key="unir" variante="secundario" icono={<Combine className="size-5" />} onClick={() => setPaso('unido')}>
+        {textos.botones.unir}
+      </Boton>,
+      <Boton key="rech" variante="terciario" icono={<Ban className="size-5" />} onClick={() => setPaso('rechazado')}>
+        {textos.botones.rechazar}
+      </Boton>,
+    );
+  }
+  if (ticket.estado === 'resuelto' && puedeCerrar) {
+    botones.push(
+      <form key="cerrar" onSubmit={estado.enviar} noValidate>
+        {ocultos}
+        <input type="hidden" name="estado" value="cerrado" />
+        <Boton type="submit" icono={<CheckCheck className="size-5" />} cargando={estado.enviando} anchoCompleto>
+          {textos.botones.cerrarTicket}
+        </Boton>
+      </form>,
+      <Boton key="reabrir" variante="secundario" icono={<RotateCcw className="size-5" />} onClick={() => setPaso('reabrir')}>
+        {textos.botones.reabrir}
+      </Boton>,
+    );
+  }
+  if (botones.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-4">
+      {mensaje ? <Alerta tono="peligro">{mensaje}</Alerta> : null}
+      {ticket.estado === 'resuelto' && puedeCerrar ? <p>{textos.mensajes.ticketResuelto}</p> : null}
+      <GrupoBotones alinear="inicio">{botones}</GrupoBotones>
+    </div>
+  );
+}

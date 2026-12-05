@@ -4,13 +4,14 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets';
 }
 
 /** Menú principal. Cada ítem se muestra solo si el usuario tiene el permiso indicado. */
 /** `permiso`: hace falta ese permiso; `algunPermiso`: alcanza con uno de la lista. */
 export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: CodigoPermiso[] }> = [
   { href: '/admin', texto: textos.menu.inicio, icono: 'inicio' },
+  { href: '/admin/tickets', texto: textos.menu.tickets, icono: 'tickets', permiso: 'tickets.ver' },
   { href: '/admin/ordenes', texto: textos.menu.ordenes, icono: 'ordenes', permiso: 'ordenes.ver' },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', permiso: 'turnos.ver' },
   { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },

@@ -1,0 +1,149 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Bot, Info } from 'lucide-react';
+import { puede } from '@gior/shared';
+import { Alerta, Insignia, cx, textos } from '@gior/ui';
+import { repositorio } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { Encabezado } from '@/componentes/Encabezado';
+import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
+import { fechaHora } from '@/lib/fechas';
+import { AccionesTicket } from '../AccionesTicket';
+import { NuevoMensaje } from '../Conversacion';
+import { FormularioTicket } from '../FormularioTicket';
+
+export const metadata: Metadata = { title: 'Ticket' };
+
+function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-sm font-semibold text-texto-2">{etiqueta}</dt>
+      <dd className="[overflow-wrap:anywhere]">{children}</dd>
+    </div>
+  );
+}
+
+export default async function PaginaTicket({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string }>;
+}) {
+  const { id } = await params;
+  const q = await searchParams;
+  const { empresa, permisos, sesion } = await contexto();
+  if (!empresa || !puede(permisos, 'tickets.ver')) notFound();
+  const repo = await repositorio();
+  const ticket = await repo.ticket(empresa.id, id);
+  if (!ticket) notFound();
+  const gestiona = puede(permisos, 'tickets.gestionar', 'locales_asignados');
+  const [mensajes, areas, todos] = await Promise.all([
+    repo.mensajesTicket(empresa.id, id),
+    gestiona ? repo.areas(empresa.id) : Promise.resolve([]),
+    gestiona ? repo.tickets(empresa.id) : Promise.resolve([]),
+  ]);
+  const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
+  const otros = todos
+    .filter((t) => t.id !== ticket.id && !['rechazado', 'unido', 'cerrado'].includes(t.estado))
+    .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
+  const puedeCerrar = gestiona || puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId;
+
+  return (
+    <div className="flex max-w-5xl flex-col gap-6">
+      <p>
+        <Link href="/admin/tickets" className="text-marca underline underline-offset-4">
+          {textos.titulos.tickets}
+        </Link>
+      </p>
+      <Encabezado titulo={`${codigoTicket(ticket.numero)} · ${ticket.titulo}`} />
+      {q.creado ? <Alerta tono="exito">{textos.mensajes.ticketCreado}</Alerta> : null}
+      {q.clasificado ? <Alerta tono="exito">{textos.mensajes.ticketActualizado}</Alerta> : null}
+      {q.estado ? <Alerta tono="exito">{textos.mensajes.estadoTicketCambiado}</Alerta> : null}
+
+      <section aria-labelledby="datos-ticket" className="rounded-xl border border-borde bg-superficie p-5">
+        <h2 id="datos-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.datosTicket}</h2>
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Dato etiqueta={textos.etiquetas.estado}>
+            <Insignia tono={ESTADO_TICKET[ticket.estado].tono}>{ESTADO_TICKET[ticket.estado].texto}</Insignia>
+          </Dato>
+          <Dato etiqueta={textos.etiquetas.urgencia}>
+            <Insignia tono={PRIORIDAD_ORDEN[ticket.urgencia].tono}>{PRIORIDAD_ORDEN[ticket.urgencia].texto}</Insignia>
+          </Dato>
+          <Dato etiqueta={textos.etiquetas.especialidad}>{ticket.areaNombre ?? '—'}</Dato>
+          <Dato etiqueta={textos.etiquetas.local}>{ticket.localNombre}</Dato>
+          <Dato etiqueta={textos.etiquetas.equipo}>{ticket.equipoNombre ?? '—'}</Dato>
+          <Dato etiqueta={textos.etiquetas.creadoPor}>
+            {ticket.creadoPorNombre} · <span className="numeros">{fechaHora(ticket.creadoEn)}</span>
+          </Dato>
+          {ticket.otId && ticket.otNumero !== null ? (
+            <Dato etiqueta={textos.etiquetas.ordenTrabajo}>
+              <Link href={`/admin/ordenes/${ticket.otId}`} className="font-semibold text-marca underline underline-offset-4">
+                {codigoOrden(ticket.otNumero)}
+              </Link>
+            </Dato>
+          ) : null}
+          {ticket.unidoAId && ticket.unidoANumero !== null ? (
+            <Dato etiqueta={textos.etiquetas.ticketDestino}>
+              <Link href={`/admin/tickets/${ticket.unidoAId}`} className="font-semibold text-marca underline underline-offset-4">
+                {codigoTicket(ticket.unidoANumero)}
+              </Link>
+            </Dato>
+          ) : null}
+          {ticket.motivo ? <Dato etiqueta={textos.etiquetas.motivoCambio}>{ticket.motivo}</Dato> : null}
+        </dl>
+        {ticket.descripcion ? <p className="mt-4 whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
+      </section>
+
+      <section aria-labelledby="acciones-ticket" className="rounded-xl border border-borde bg-superficie p-5">
+        <h2 id="acciones-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.gestionTicket}</h2>
+        {ticket.estado === 'cerrado' ? <p className="mb-4 text-texto-2">{textos.mensajes.ticketCerradoAviso}</p> : null}
+        <AccionesTicket
+          ticket={{ id: ticket.id, version: ticket.version, estado: ticket.estado }}
+          gestiona={gestiona}
+          puedeCrearOt={puede(permisos, 'ordenes.crear', 'locales_asignados')}
+          puedeCerrar={puedeCerrar}
+          otros={otros}
+        />
+        {gestiona && abierto ? (
+          <div className="mt-6 border-t border-borde pt-6">
+            <FormularioTicket
+              key={ticket.version}
+              ticket={ticket}
+              areas={areas.filter((a) => a.activo || a.id === ticket.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
+            />
+          </div>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="conversacion" className="rounded-xl border border-borde bg-superficie p-5">
+        <h2 id="conversacion" className="mb-4 text-xl font-semibold">{textos.titulos.conversacion}</h2>
+        {mensajes.length === 0 ? <p className="mb-4 text-texto-2">{textos.mensajes.sinMensajes}</p> : null}
+        <ol className="mb-6 flex flex-col gap-3">
+          {mensajes.map((m) => {
+            const propio = m.autorTipo === 'usuario' && m.autorNombre === sesion.nombre;
+            return (
+              <li
+                key={m.id}
+                className={cx(
+                  'rounded-lg border border-borde px-4 py-3',
+                  m.autorTipo === 'sistema' ? 'bg-superficie-2 text-texto-2' : propio ? 'bg-marca-suave' : 'bg-fondo',
+                )}
+              >
+                <p className="flex flex-wrap items-center gap-x-3 text-sm">
+                  {m.autorTipo === 'sistema' ? <Info aria-hidden="true" className="size-4" /> : null}
+                  {m.autorTipo === 'agente_ia' ? <Bot aria-hidden="true" className="size-4" /> : null}
+                  <span className="font-semibold">{m.autorNombre || '—'}</span>
+                  <span className="numeros text-texto-2">{fechaHora(m.creadoEn)}</span>
+                </p>
+                <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">{m.texto}</p>
+              </li>
+            );
+          })}
+        </ol>
+        {['cerrado', 'rechazado', 'unido'].includes(ticket.estado) ? null : <NuevoMensaje id={ticket.id} />}
+      </section>
+    </div>
+  );
+}
