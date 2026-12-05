@@ -31,7 +31,9 @@ orientativas y se ajustan al avanzar.
 **Avance (2026-12-05, sin cuentas todavía):** hecho locales con ubicación (coordenadas, radio, provisoria/validada,
 "usar mi ubicación", enlace al mapa), áreas de gestión, equipos con código automático, traslados con historial y
 etiqueta QR imprimible, todo con RLS + pgTAP y pruebas e2e. Falta: mapa interactivo (necesita clave de mapas),
-invitar usuarios (necesita Supabase), documentos (Storage), importar desde Excel, fotos de equipos.
+invitar usuarios (necesita Supabase), documentos (Storage), fotos de equipos.
+Importar locales y equipos desde Excel: hecho (plantilla, revisión fila por fila, guardado todo o nada;
+lógica en `packages/shared/src/importacion.ts`).
 
 **Entregables**
 - Empresas, locales (dirección + mapa + ajuste del punto + radio), equipos (con QR imprimible), áreas de gestión.

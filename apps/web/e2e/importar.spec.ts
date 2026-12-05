@@ -1,0 +1,97 @@
+import { expect, test, type Page } from '@playwright/test';
+import writeExcelFile from 'write-excel-file/node';
+import { esperarSinProblemas, ingresar } from './ayudas';
+
+async function excel(filas: Array<Array<string | number>>) {
+  const datos = filas.map((f) => f.map((v) => ({ value: v, type: typeof v === 'number' ? Number : String })));
+  return writeExcelFile(datos as never).toBuffer();
+}
+
+async function subir(page: Page, tipo: 'Locales' | 'Equipos', nombre: string, contenido: Buffer) {
+  await page.getByLabel('Qué querés importar').selectOption({ label: tipo });
+  await page.getByLabel('Archivo de Excel (.xlsx)').setInputFiles({
+    name: nombre,
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: contenido,
+  });
+  await page.getByRole('button', { name: 'Revisar archivo' }).click();
+}
+
+test.describe('Importar desde Excel', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/importar');
+  });
+
+  test('la plantilla se descarga como Excel', async ({ page }) => {
+    const respuesta = await page.request.get('/admin/importar/plantilla/equipos');
+    expect(respuesta.status()).toBe(200);
+    expect(respuesta.headers()['content-type']).toContain('spreadsheetml');
+    expect((await respuesta.body()).subarray(0, 2).toString()).toBe('PK'); // un .xlsx es un ZIP
+  });
+
+  test('con errores muestra cada problema y no guarda nada', async ({ page }) => {
+    await subir(
+      page,
+      'Locales',
+      'locales-con-errores.xlsx',
+      await excel([
+        ['Nombre *', 'Código', 'Latitud', 'Longitud'],
+        ['Villa Urquiza', 'URQ', -34.57, ''],
+        ['Flores', 'PAL', '', ''],
+      ]),
+    );
+    await expect(page.getByText('2 de 2 filas tienen problemas.')).toBeVisible();
+    await expect(page.getByText('Completá latitud y longitud, o dejá las dos vacías.')).toBeVisible();
+    await expect(page.getByText('El código "PAL" ya existe en el sistema.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importar', exact: true })).toHaveCount(0);
+    await esperarSinProblemas(page, 'Importar con errores (escritorio)');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await esperarSinProblemas(page, 'Importar con errores (celular)');
+  });
+
+  test('importa locales y después equipos que los usan', async ({ page }) => {
+    await subir(
+      page,
+      'Locales',
+      'locales.xlsx',
+      await excel([
+        ['Nombre *', 'Código', 'Dirección', 'Latitud', 'Longitud', 'Radio (m)'],
+        ['Importado Almagro', 'ALM', 'Corrientes 3800', -34.6036, -58.4207, 120],
+        ['Importado Boedo', 'BOE', 'San Juan 3500', '', '', ''],
+      ]),
+    );
+    await expect(page.getByText('Las 2 filas están bien.')).toBeVisible();
+    await page.getByRole('button', { name: 'Importar', exact: true }).click();
+    await expect(page.getByText('Se importaron 2 locales.')).toBeVisible();
+
+    await subir(
+      page,
+      'Equipos',
+      'equipos.xlsx',
+      await excel([
+        ['Local *', 'Nombre *', 'Área', 'Marca', 'Estado', 'Fecha de instalación'],
+        ['ALM', 'Heladera importada', 'Refrigeración', 'Gafa', 'Operativo', '10/05/2022'],
+        ['Importado Boedo', 'Horno importado', 'Cocción', '', 'Con falla', ''],
+      ]),
+    );
+    await expect(page.getByText('Las 2 filas están bien.')).toBeVisible();
+    await page.getByRole('button', { name: 'Importar', exact: true }).click();
+    await expect(page.getByText('Se importaron 2 equipos.')).toBeVisible();
+
+    await page.goto('/admin/equipos');
+    await expect(page.getByText('Heladera importada')).toBeVisible();
+    await expect(page.getByText('Horno importado')).toBeVisible();
+  });
+
+  test('un archivo que no es Excel se rechaza con un mensaje claro', async ({ page }) => {
+    await page.getByLabel('Archivo de Excel (.xlsx)').setInputFiles({
+      name: 'datos.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: Buffer.from('esto no es un excel'),
+    });
+    await page.getByRole('button', { name: 'Revisar archivo' }).click();
+    await expect(page.getByText('No se pudo leer el archivo.')).toBeVisible();
+  });
+});

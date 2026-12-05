@@ -351,6 +351,23 @@ export const repositorioSupabase: Repositorio = {
     }));
   },
 
+  // Un solo INSERT con todas las filas: si una falla, no se guarda ninguna.
+  async importarLocales(empresaId, filas) {
+    const sb = await clienteServidor();
+    const { error } = await sb.from('locales').insert(filas.map((d) => ({ empresa_id: empresaId, ...filaLocal(d) })));
+    if (error) return traducir(error);
+    return { ok: true, datos: { cantidad: filas.length } };
+  },
+
+  async importarEquipos(empresaId, filas) {
+    const sb = await clienteServidor();
+    const { error } = await sb
+      .from('equipos')
+      .insert(filas.map((d) => ({ empresa_id: empresaId, local_id: d.localId, ...filaEquipo(d) })));
+    if (error) return traducir(error);
+    return { ok: true, datos: { cantidad: filas.length } };
+  },
+
   async equipoPorQr(codigoQr) {
     if (!/^[0-9a-f]{32}$/.test(codigoQr)) return null;
     const sb = await clienteServidor();

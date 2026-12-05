@@ -1,17 +1,28 @@
 import { textos } from '@gior/ui/textos';
-import type { CodigoPermiso } from '@gior/shared';
+import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared';
 
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar';
 }
 
 /** Menú principal. Cada ítem se muestra solo si el usuario tiene el permiso indicado. */
-export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso }> = [
+/** `permiso`: hace falta ese permiso; `algunPermiso`: alcanza con uno de la lista. */
+export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: CodigoPermiso[] }> = [
   { href: '/admin', texto: textos.menu.inicio, icono: 'inicio' },
   { href: '/admin/locales', texto: textos.menu.locales, icono: 'locales', permiso: 'locales.ver' },
   { href: '/admin/equipos', texto: textos.menu.equipos, icono: 'equipos', permiso: 'equipos.ver' },
   { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', permiso: 'configuracion.administrar' },
+  { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', algunPermiso: ['locales.crear', 'equipos.crear'] },
   { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', permiso: 'roles.ver' },
 ];
+
+/** Ítems del menú que el usuario puede ver según sus permisos. */
+export function menuVisible(permisos: PermisosEfectivos): ItemMenu[] {
+  return MENU.filter(
+    (i) =>
+      (!i.permiso || puede(permisos, i.permiso)) &&
+      (!i.algunPermiso || i.algunPermiso.some((p) => puede(permisos, p))),
+  ).map(({ href, texto, icono }) => ({ href, texto, icono }));
+}

@@ -14,6 +14,7 @@ const PANTALLAS = [
   { ruta: '/admin/equipos/eq-emp-demo-1-1', nombre: 'Ficha de equipo', conSesion: true },
   { ruta: '/admin/equipos/eq-emp-demo-1-1/etiqueta', nombre: 'Etiqueta QR', conSesion: true },
   { ruta: '/admin/areas', nombre: 'Áreas', conSesion: true },
+  { ruta: '/admin/importar', nombre: 'Importar', conSesion: true },
 ] as const;
 
 for (const pantalla of PANTALLAS) {

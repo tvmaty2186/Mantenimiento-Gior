@@ -525,6 +525,35 @@ export const repositorioDemo: Repositorio = {
       .reverse();
   },
 
+  async importarLocales(empresaId, filas) {
+    if (!(await puedeEn(empresaId, 'locales.crear'))) return SIN_PERMISO;
+    const creados: string[] = [];
+    for (const [i, datos] of filas.entries()) {
+      const r = await repositorioDemo.guardarLocal(empresaId, null, datos, null);
+      if (!r.ok) {
+        for (const id of creados) estado().locales.delete(id); // todo o nada
+        return { ok: false, codigo: r.codigo, mensaje: `Fila ${i + 1} de los datos: ${r.mensaje} No se importó nada.` };
+      }
+      creados.push(r.datos.id);
+    }
+    return { ok: true, datos: { cantidad: creados.length } };
+  },
+
+  async importarEquipos(empresaId, filas) {
+    const creados: string[] = [];
+    const contador = estado().contadores.get(empresaId);
+    for (const [i, datos] of filas.entries()) {
+      const r = await repositorioDemo.guardarEquipo(empresaId, null, datos, null);
+      if (!r.ok) {
+        for (const id of creados) estado().equipos.delete(id); // todo o nada
+        if (contador !== undefined) estado().contadores.set(empresaId, contador);
+        return { ok: false, codigo: r.codigo, mensaje: `Fila ${i + 1} de los datos: ${r.mensaje} No se importó nada.` };
+      }
+      creados.push(r.datos.id);
+    }
+    return { ok: true, datos: { cantidad: creados.length } };
+  },
+
   async equipoPorQr(codigoQr) {
     const e = [...estado().equipos.values()].find((x) => x.codigoQr === codigoQr);
     if (!e || !(await puedeEn(e.empresaId, 'equipos.ver', e.localId))) return null;

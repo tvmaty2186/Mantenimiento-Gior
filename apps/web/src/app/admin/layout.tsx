@@ -1,16 +1,15 @@
 import { LogOut } from 'lucide-react';
 import { Alerta, Boton, textos } from '@gior/ui';
-import { puede } from '@gior/shared';
 import { contexto } from '@/lib/contexto';
 import { Navegacion } from '@/componentes/Navegacion';
-import { MENU } from '@/componentes/menu';
+import { menuVisible } from '@/componentes/menu';
 import { SelectorEmpresa } from '@/componentes/SelectorEmpresa';
 import { MenuMovil } from '@/componentes/MenuMovil';
 import { salir } from './acciones';
 
 export default async function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const { sesion, empresas, empresa, permisos, modo } = await contexto();
-  const items = MENU.filter((i) => !i.permiso || puede(permisos, i.permiso));
+  const items = menuVisible(permisos);
 
   return (
     <div className="flex min-h-dvh flex-col">

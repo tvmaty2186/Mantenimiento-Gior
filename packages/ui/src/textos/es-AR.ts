@@ -50,6 +50,9 @@ export const textos = {
     imprimir: 'Imprimir',
     volver: 'Volver',
     agregarEquipo: 'Agregar equipo',
+    descargarPlantilla: 'Descargar plantilla',
+    revisarArchivo: 'Revisar archivo',
+    importar: 'Importar',
   },
   etiquetas: {
     email: 'Email',
@@ -89,6 +92,10 @@ export const textos = {
     fecha: 'Fecha',
     desde: 'Desde',
     hacia: 'Hacia',
+    queImportar: 'Qué querés importar',
+    archivoExcel: 'Archivo de Excel (.xlsx)',
+    fila: 'Fila',
+    problema: 'Problema',
   },
   menu: {
     inicio: 'Inicio',
@@ -96,6 +103,7 @@ export const textos = {
     locales: 'Locales',
     equipos: 'Equipos',
     areas: 'Áreas',
+    importar: 'Importar',
   },
   estados: {
     activo: 'Activo',
@@ -128,6 +136,8 @@ export const textos = {
     historialTraslados: 'Historial de traslados',
     areas: 'Áreas de gestión',
     etiquetaQr: 'Etiqueta QR',
+    importar: 'Importar desde Excel',
+    resultado: 'Resultado de la revisión',
   },
   mensajes: {
     credencialesInvalidas: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.',
@@ -151,6 +161,10 @@ export const textos = {
     sinGeolocalizacion: 'Tu navegador no permite obtener la ubicación.',
     geolocalizacionDenegada: 'No se pudo obtener tu ubicación. Revisá el permiso del navegador.',
     sinPermisoEditarDatos: 'Podés ver estos datos, pero no modificarlos.',
+    archivoIlegible: 'No se pudo leer el archivo. Guardalo como Excel (.xlsx) y probá de nuevo.',
+    archivoGrande: 'El archivo pesa más de 5 MB. Dividilo en varios.',
+    elegiArchivo: 'Elegí un archivo de Excel (.xlsx).',
+    filasConProblemas: 'Corregí estas filas en el Excel y volvé a subirlo. No se guardó nada.',
   },
   ayudas: {
     modoDemo:
@@ -167,6 +181,9 @@ export const textos = {
     trasladoEquipo: 'El traslado queda registrado con fecha, motivo y quién lo hizo.',
     areas: 'Clasifican equipos, formularios y tareas (por ejemplo: Refrigeración, Gas, Electricidad).',
     etiquetaQr: 'Pegala en el equipo. Al escanearla, la app abre la ficha de este equipo.',
+    importar:
+      'Descargá la plantilla, completala y subila. Primero se revisa todo; se guarda solo si no hay errores.',
+    importarEquipos: 'En la columna Local escribí el nombre o el código del local tal como está en el sistema.',
   },
 } as const;
 

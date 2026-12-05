@@ -1,0 +1,333 @@
+/**
+ * Importación de locales y equipos desde planillas (Excel).
+ * Lógica pura: recibe las filas ya leídas del archivo y devuelve, por cada fila, los datos listos
+ * para guardar o la lista de problemas en español. La base vuelve a validar todo al guardar.
+ */
+
+export type TipoImportacion = 'locales' | 'equipos';
+
+export interface ColumnaImportacion {
+  clave: string;
+  titulo: string;
+  obligatoria: boolean;
+  /** Otros títulos aceptados (sin importar mayúsculas ni tildes). */
+  alias?: readonly string[];
+  ejemplo: string | number;
+}
+
+export const COLUMNAS_IMPORTACION: Record<TipoImportacion, readonly ColumnaImportacion[]> = {
+  locales: [
+    { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['local', 'nombre del local'], ejemplo: 'Palermo Soho' },
+    { clave: 'codigo', titulo: 'Código', obligatoria: false, alias: ['cod'], ejemplo: 'PAL' },
+    { clave: 'direccion', titulo: 'Dirección', obligatoria: false, alias: ['domicilio'], ejemplo: 'Honduras 4800, CABA' },
+    { clave: 'telefono', titulo: 'Teléfono', obligatoria: false, alias: ['tel'], ejemplo: '11 4831-0000' },
+    { clave: 'horario', titulo: 'Horario', obligatoria: false, alias: ['horario de atencion'], ejemplo: 'Lun a dom 8 a 24' },
+    { clave: 'lat', titulo: 'Latitud', obligatoria: false, alias: ['lat'], ejemplo: -34.5885 },
+    { clave: 'lng', titulo: 'Longitud', obligatoria: false, alias: ['lng', 'lon', 'long'], ejemplo: -58.4305 },
+    { clave: 'radioM', titulo: 'Radio (m)', obligatoria: false, alias: ['radio', 'radio de tolerancia'], ejemplo: 150 },
+  ],
+  equipos: [
+    { clave: 'local', titulo: 'Local', obligatoria: true, alias: ['codigo del local', 'local (nombre o codigo)'], ejemplo: 'Palermo Soho' },
+    { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['equipo', 'nombre del equipo'], ejemplo: 'Cámara frigorífica' },
+    { clave: 'codigo', titulo: 'Código', obligatoria: false, alias: ['cod'], ejemplo: 'EQ-000001' },
+    { clave: 'area', titulo: 'Área', obligatoria: false, alias: ['rubro'], ejemplo: 'Refrigeración' },
+    { clave: 'tipo', titulo: 'Tipo', obligatoria: false, ejemplo: 'Cámara' },
+    { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Frío Sur' },
+    { clave: 'modelo', titulo: 'Modelo', obligatoria: false, ejemplo: 'CF-300' },
+    { clave: 'nroSerie', titulo: 'Número de serie', obligatoria: false, alias: ['serie', 'nro de serie', 'n de serie'], ejemplo: 'FS-2021-0042' },
+    { clave: 'fechaInstalacion', titulo: 'Fecha de instalación', obligatoria: false, alias: ['instalacion'], ejemplo: '15/03/2021' },
+    { clave: 'garantiaHasta', titulo: 'Garantía hasta', obligatoria: false, alias: ['garantia'], ejemplo: '15/03/2024' },
+    { clave: 'ubicacionInterna', titulo: 'Ubicación en el local', obligatoria: false, alias: ['ubicacion', 'ubicacion interna'], ejemplo: 'Depósito, fondo' },
+    { clave: 'estado', titulo: 'Estado', obligatoria: false, ejemplo: 'Operativo' },
+  ],
+};
+
+export const MAX_FILAS_IMPORTACION = 2000;
+
+export type ValorCeldaImportada = string | number | boolean | Date | null | undefined;
+
+export interface LocalImportado {
+  nombre: string;
+  codigo: string | null;
+  direccion: string | null;
+  telefono: string | null;
+  horario: string | null;
+  lat: number | null;
+  lng: number | null;
+  radioM: number;
+  activo: true;
+}
+
+export type EstadoEquipoImportado = 'operativo' | 'con_falla' | 'fuera_de_servicio' | 'de_baja';
+
+export interface EquipoImportado {
+  localId: string;
+  areaId: string | null;
+  codigo: string | null;
+  nombre: string;
+  tipo: string | null;
+  marca: string | null;
+  modelo: string | null;
+  nroSerie: string | null;
+  fechaInstalacion: string | null;
+  garantiaHasta: string | null;
+  ubicacionInterna: string | null;
+  estado: EstadoEquipoImportado;
+  notas: null;
+  activo: true;
+}
+
+export interface ReferenciasImportacion {
+  locales: ReadonlyArray<{ id: string; nombre: string; codigo: string | null }>;
+  areas: ReadonlyArray<{ id: string; nombre: string }>;
+  /** Códigos ya usados en la empresa (de locales o de equipos, según el tipo), pasados por `normalizarTexto`. */
+  codigosExistentes: ReadonlySet<string>;
+}
+
+export interface FilaAnalizada<T> {
+  /** Número de fila en la planilla (la 1 son los títulos). */
+  numero: number;
+  datos: T | null;
+  errores: string[];
+}
+
+export interface ResultadoAnalisis<T> {
+  /** Problemas que impiden leer la planilla (faltan columnas, está vacía, es muy grande). */
+  errorGeneral: string | null;
+  columnasIgnoradas: string[];
+  filas: FilaAnalizada<T>[];
+}
+
+export const normalizarTexto = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[º°.:*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+function texto(v: ValorCeldaImportada): string {
+  if (v === null || v === undefined) return '';
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  return String(v).trim();
+}
+
+function textoOpcional(v: ValorCeldaImportada, max: number, nombre: string, errores: string[]): string | null {
+  const t = texto(v);
+  if (t.length > max) errores.push(`${nombre}: tiene ${t.length} caracteres (máximo ${max}).`);
+  return t === '' ? null : t;
+}
+
+function numero(v: ValorCeldaImportada): number | null | 'invalido' {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 'invalido';
+  const n = Number(texto(v).replace(',', '.'));
+  return Number.isFinite(n) ? n : 'invalido';
+}
+
+/** Acepta fechas de Excel, "dd/mm/aaaa", "dd-mm-aaaa" o "aaaa-mm-dd". Devuelve "aaaa-mm-dd". */
+export function leerFecha(v: ValorCeldaImportada): string | null | 'invalida' {
+  if (v === null || v === undefined || v === '') return null;
+  const valida = (a: number, m: number, d: number) => {
+    const f = new Date(Date.UTC(a, m - 1, d));
+    return f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d && a >= 1950 && a <= 2100;
+  };
+  const armar = (a: number, m: number, d: number) =>
+    valida(a, m, d) ? `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : 'invalida';
+  if (v instanceof Date) return armar(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate());
+  if (typeof v === 'number') {
+    // Número de serie de Excel (días desde 1899-12-30).
+    const f = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86_400_000);
+    return armar(f.getUTCFullYear(), f.getUTCMonth() + 1, f.getUTCDate());
+  }
+  const t = texto(v);
+  let m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(t);
+  if (m) return armar(Number(m[3]), Number(m[2]), Number(m[1]));
+  m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  if (m) return armar(Number(m[1]), Number(m[2]), Number(m[3]));
+  return 'invalida';
+}
+
+const ESTADOS: Record<string, EstadoEquipoImportado> = {
+  operativo: 'operativo',
+  ok: 'operativo',
+  'con falla': 'con_falla',
+  falla: 'con_falla',
+  'fuera de uso': 'fuera_de_servicio',
+  'fuera de servicio': 'fuera_de_servicio',
+  'de baja': 'de_baja',
+  baja: 'de_baja',
+};
+
+/** Ubica cada columna conocida en la fila de títulos. */
+function mapearColumnas(tipo: TipoImportacion, titulos: readonly ValorCeldaImportada[]) {
+  const columnas = COLUMNAS_IMPORTACION[tipo];
+  const indices = new Map<string, number>();
+  const ignoradas: string[] = [];
+  titulos.forEach((t, i) => {
+    const n = normalizarTexto(texto(t).replace(/\(.*?\)/g, ''));
+    const titulo = texto(t);
+    if (!titulo) return;
+    const col = columnas.find(
+      (c) =>
+        normalizarTexto(c.titulo.replace(/\(.*?\)/g, '')) === n ||
+        normalizarTexto(c.titulo) === normalizarTexto(titulo) ||
+        (c.alias ?? []).some((a) => normalizarTexto(a) === n || normalizarTexto(a) === normalizarTexto(titulo)),
+    );
+    if (col && !indices.has(col.clave)) indices.set(col.clave, i);
+    else ignoradas.push(titulo);
+  });
+  const faltantes = columnas.filter((c) => c.obligatoria && !indices.has(c.clave)).map((c) => c.titulo);
+  return { indices, ignoradas, faltantes };
+}
+
+const filaVacia = (f: readonly ValorCeldaImportada[]) => f.every((v) => texto(v) === '');
+
+function analizar<T>(
+  tipo: TipoImportacion,
+  hoja: readonly (readonly ValorCeldaImportada[])[],
+  leerFila: (valor: (clave: string) => ValorCeldaImportada, errores: string[]) => T,
+  claveDuplicado: (datos: T) => string | null,
+  etiquetaDuplicado: string,
+  existentes: ReadonlySet<string>,
+): ResultadoAnalisis<T> {
+  const [titulos, ...resto] = hoja;
+  if (!titulos || filaVacia(titulos)) {
+    return { errorGeneral: 'La planilla está vacía. La primera fila tiene que tener los títulos de las columnas.', columnasIgnoradas: [], filas: [] };
+  }
+  const { indices, ignoradas, faltantes } = mapearColumnas(tipo, titulos);
+  if (faltantes.length > 0) {
+    return {
+      errorGeneral: `Falta la columna ${faltantes.map((f) => `"${f}"`).join(' y ')}. Usá la plantilla para ver los títulos.`,
+      columnasIgnoradas: ignoradas,
+      filas: [],
+    };
+  }
+  const conDatos = resto.map((f, i) => ({ f, numero: i + 2 })).filter(({ f }) => !filaVacia(f));
+  if (conDatos.length === 0) {
+    return { errorGeneral: 'La planilla no tiene filas con datos debajo de los títulos.', columnasIgnoradas: ignoradas, filas: [] };
+  }
+  if (conDatos.length > MAX_FILAS_IMPORTACION) {
+    return {
+      errorGeneral: `La planilla tiene ${conDatos.length} filas. El máximo por vez es ${MAX_FILAS_IMPORTACION}: dividila en varias.`,
+      columnasIgnoradas: ignoradas,
+      filas: [],
+    };
+  }
+  const vistos = new Map<string, number>();
+  const filas = conDatos.map(({ f, numero }) => {
+    const errores: string[] = [];
+    const valor = (clave: string) => {
+      const i = indices.get(clave);
+      return i === undefined ? undefined : f[i];
+    };
+    const datos = leerFila(valor, errores);
+    const clave = claveDuplicado(datos);
+    if (clave) {
+      const normal = normalizarTexto(clave);
+      if (existentes.has(normal)) errores.push(`${etiquetaDuplicado} "${clave}" ya existe en el sistema.`);
+      const anterior = vistos.get(normal);
+      if (anterior !== undefined) errores.push(`${etiquetaDuplicado} "${clave}" está repetido (también en la fila ${anterior}).`);
+      else vistos.set(normal, numero);
+    }
+    return { numero, datos: errores.length === 0 ? datos : null, errores };
+  });
+  return { errorGeneral: null, columnasIgnoradas: ignoradas, filas };
+}
+
+export function analizarLocales(
+  hoja: readonly (readonly ValorCeldaImportada[])[],
+  ref: Pick<ReferenciasImportacion, 'codigosExistentes'>,
+): ResultadoAnalisis<LocalImportado> {
+  return analizar<LocalImportado>(
+    'locales',
+    hoja,
+    (valor, errores) => {
+      const nombre = texto(valor('nombre'));
+      if (!nombre) errores.push('Falta el nombre del local.');
+      else if (nombre.length > 120) errores.push(`Nombre: tiene ${nombre.length} caracteres (máximo 120).`);
+      const lat = numero(valor('lat'));
+      const lng = numero(valor('lng'));
+      if (lat === 'invalido' || (typeof lat === 'number' && (lat < -90 || lat > 90))) errores.push('Latitud: tiene que ser un número entre -90 y 90.');
+      if (lng === 'invalido' || (typeof lng === 'number' && (lng < -180 || lng > 180))) errores.push('Longitud: tiene que ser un número entre -180 y 180.');
+      if ((lat === null) !== (lng === null)) errores.push('Completá latitud y longitud, o dejá las dos vacías.');
+      const radio = numero(valor('radioM'));
+      if (radio === 'invalido' || (typeof radio === 'number' && (radio < 20 || radio > 2000 || !Number.isInteger(radio)))) {
+        errores.push('Radio: tiene que ser un número entero de metros entre 20 y 2000.');
+      }
+      return {
+        nombre,
+        codigo: textoOpcional(valor('codigo'), 30, 'Código', errores),
+        direccion: textoOpcional(valor('direccion'), 250, 'Dirección', errores),
+        telefono: textoOpcional(valor('telefono'), 40, 'Teléfono', errores),
+        horario: textoOpcional(valor('horario'), 120, 'Horario', errores),
+        lat: typeof lat === 'number' ? Math.round(lat * 1e6) / 1e6 : null,
+        lng: typeof lng === 'number' ? Math.round(lng * 1e6) / 1e6 : null,
+        radioM: typeof radio === 'number' ? radio : 150,
+        activo: true,
+      };
+    },
+    (d) => d.codigo,
+    'El código',
+    ref.codigosExistentes,
+  );
+}
+
+export function analizarEquipos(
+  hoja: readonly (readonly ValorCeldaImportada[])[],
+  ref: ReferenciasImportacion,
+): ResultadoAnalisis<EquipoImportado> {
+  const buscarLocal = (t: string) => {
+    const n = normalizarTexto(t);
+    return (
+      ref.locales.find((l) => l.codigo !== null && normalizarTexto(l.codigo) === n) ??
+      ref.locales.find((l) => normalizarTexto(l.nombre) === n)
+    );
+  };
+  return analizar<EquipoImportado>(
+    'equipos',
+    hoja,
+    (valor, errores) => {
+      const nombre = texto(valor('nombre'));
+      if (!nombre) errores.push('Falta el nombre del equipo.');
+      else if (nombre.length > 120) errores.push(`Nombre: tiene ${nombre.length} caracteres (máximo 120).`);
+      const textoLocal = texto(valor('local'));
+      const local = textoLocal ? buscarLocal(textoLocal) : undefined;
+      if (!textoLocal) errores.push('Falta el local.');
+      else if (!local) errores.push(`No existe el local "${textoLocal}". Escribí el nombre o el código tal como está en el sistema.`);
+      const textoArea = texto(valor('area'));
+      const area = textoArea ? ref.areas.find((a) => normalizarTexto(a.nombre) === normalizarTexto(textoArea)) : undefined;
+      if (textoArea && !area) errores.push(`No existe el área "${textoArea}". Creala primero en Áreas.`);
+      const textoEstado = texto(valor('estado'));
+      const estado = textoEstado ? ESTADOS[normalizarTexto(textoEstado)] : 'operativo';
+      if (!estado) errores.push(`Estado "${textoEstado}" no válido. Usá: Operativo, Con falla, Fuera de uso o De baja.`);
+      const fi = leerFecha(valor('fechaInstalacion'));
+      const fg = leerFecha(valor('garantiaHasta'));
+      if (fi === 'invalida') errores.push('Fecha de instalación: usá el formato dd/mm/aaaa.');
+      if (fg === 'invalida') errores.push('Garantía hasta: usá el formato dd/mm/aaaa.');
+      if (fi && fg && fi !== 'invalida' && fg !== 'invalida' && fg < fi) {
+        errores.push('La garantía no puede vencer antes de la instalación.');
+      }
+      return {
+        localId: local?.id ?? '',
+        areaId: area?.id ?? null,
+        codigo: textoOpcional(valor('codigo'), 30, 'Código', errores),
+        nombre,
+        tipo: textoOpcional(valor('tipo'), 60, 'Tipo', errores),
+        marca: textoOpcional(valor('marca'), 60, 'Marca', errores),
+        modelo: textoOpcional(valor('modelo'), 60, 'Modelo', errores),
+        nroSerie: textoOpcional(valor('nroSerie'), 80, 'Número de serie', errores),
+        fechaInstalacion: fi === 'invalida' ? null : fi,
+        garantiaHasta: fg === 'invalida' ? null : fg,
+        ubicacionInterna: textoOpcional(valor('ubicacionInterna'), 120, 'Ubicación', errores),
+        estado: estado ?? 'operativo',
+        notas: null,
+        activo: true,
+      };
+    },
+    (d) => d.codigo,
+    'El código',
+    ref.codigosExistentes,
+  );
+}

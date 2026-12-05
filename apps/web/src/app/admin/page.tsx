@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
-import { MENU } from '@/componentes/menu';
+import { menuVisible } from '@/componentes/menu';
 
 export const metadata: Metadata = { title: 'Inicio' };
 
@@ -39,7 +38,7 @@ export default async function PaginaInicio() {
         </ul>
       </section>
       <ul className="flex flex-col gap-2">
-        {MENU.filter((i) => i.href !== '/admin' && (!i.permiso || puede(permisos, i.permiso))).map((i) => (
+        {menuVisible(permisos).filter((i) => i.href !== '/admin').map((i) => (
           <li key={i.href}>
             <Link href={i.href} className="font-semibold text-marca underline underline-offset-4">
               Ir a {i.texto.toLowerCase()}

@@ -123,6 +123,9 @@ export interface Repositorio {
   guardarEquipo(empresaId: string, id: string | null, datos: DatosEquipo, version: number | null): Promise<Resultado<{ id: string }>>;
   trasladarEquipo(empresaId: string, id: string, localDestino: string, motivo: string, version: number): Promise<Resultado>;
   traslados(empresaId: string, equipoId: string): Promise<Traslado[]>;
+  /** Alta masiva desde una planilla: se guardan todas las filas o ninguna. */
+  importarLocales(empresaId: string, filas: DatosLocal[]): Promise<Resultado<{ cantidad: number }>>;
+  importarEquipos(empresaId: string, filas: DatosEquipo[]): Promise<Resultado<{ cantidad: number }>>;
   /** Busca un equipo por el código de su etiqueta QR (solo si el usuario puede verlo). */
   equipoPorQr(codigoQr: string): Promise<{ id: string; empresaId: string } | null>;
   preferencia(clave: string, empresaId: string | null): Promise<unknown>;
