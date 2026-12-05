@@ -1,0 +1,46 @@
+name: Publicar base de datos
+
+# Aplica las migraciones de supabase/migrations al proyecto real de Supabase (ADR 028).
+# Se corre a mano desde GitHub: Actions → "Publicar base de datos" → Run workflow.
+# Las claves viven solo en los secretos del repositorio (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN  token personal de Supabase (Account → Access tokens)
+#   SUPABASE_PROJECT_REF   código del proyecto (Project Settings → General → Project ID)
+#   SUPABASE_DB_PASSWORD   contraseña de la base que se eligió al crear el proyecto
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-base
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migraciones:
+    name: Aplicar migraciones
+    runs-on: ubuntu-24.04
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Controlar secretos
+        run: |
+          for v in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::Falta el secreto $v (ver docs/12-puesta-en-marcha.md)"; exit 1; fi
+          done
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Vincular el proyecto
+        run: |
+          # config.toml no se guarda en el repositorio: se crea acá solo para que la CLI funcione.
+          [ -f supabase/config.toml ] || supabase init --force
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Ver qué migraciones faltan
+        run: supabase migration list --password "$SUPABASE_DB_PASSWORD"
+      - name: Aplicar migraciones
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"

@@ -32,3 +32,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [025](025-stock-y-movimientos.md) | Stock: artículos, depósitos y movimientos inmutables | Aceptada |
 | [026](026-pantalla-completa-todo-el-ancho.md) | A pantalla completa, el panel usa todo el ancho | Aceptada |
 | [027](027-seguimiento-gps-sitios-y-entregas.md) | Seguimiento GPS en horario laboral, sitios y entregas con aviso de llegada | Aceptada |
+| [028](028-puesta-en-marcha-sin-claves-en-chat.md) | Puesta en marcha: migraciones por GitHub Actions y claves solo en los servicios | Aceptada |
