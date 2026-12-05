@@ -50,7 +50,7 @@ export function FormularioImagen({
       {conImagen ? <Casilla name="quitar" value="si" etiqueta={textos.etiquetas.quitarImagen} /> : null}
       <div>
         <Boton type="submit" icono={<ImageUp className="size-5" />} cargando={enviando}>
-          {textos.botones.guardar}
+          {textos.botones.guardarImagen}
         </Boton>
       </div>
     </form>

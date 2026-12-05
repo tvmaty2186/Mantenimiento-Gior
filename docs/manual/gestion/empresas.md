@@ -22,7 +22,7 @@ CUIT, desactivarla y pasar a trabajar en ella.
 | Activa (se puede entrar) | Casilla | Desmarcada: nadie entra. Los datos no se borran | — |
 | Guardar | Botón | Guarda los cambios | — |
 | Logo de la empresa | Sección | Muestra el logo (o "Sin imagen"). Se ve en la barra de arriba, al lado del nombre de la empresa | Empresa inactiva |
-| Imagen nueva, Quitar la imagen, Guardar | Campo, casilla y botón | Sube un logo PNG, JPG o Webp de hasta 1 MB, o lo quita | Empresa inactiva. "Quitar la imagen" solo si hay logo |
+| Imagen nueva, Quitar la imagen, Guardar imagen | Campo, casilla y botón | Sube un logo PNG, JPG o Webp de hasta 1 MB, o lo quita | Empresa inactiva. "Quitar la imagen" solo si hay logo |
 | Quién la administra | Sección | Administradores y, entre paréntesis, los que todavía no entraron | — |
 | Email del administrador, Nombre del administrador, Invitar administrador | Campos y botón | Invita a otro administrador | Empresa inactiva |
 
@@ -53,8 +53,8 @@ CUIT, desactivarla y pasar a trabajar en ella.
 ### Poner o cambiar el logo de la empresa
 1. Tocá el **nombre** de la empresa.
 2. En **Logo de la empresa**, tocá **Imagen nueva** y elegí la imagen.
-3. Tocá **Guardar**.
-**Resultado:** "Se guardó la imagen." El logo aparece en la barra de arriba para todas las personas de esa empresa. Para sacarlo: tildá **Quitar la imagen** y tocá **Guardar**.
+3. Tocá **Guardar imagen**.
+**Resultado:** "Se guardó la imagen." El logo aparece en la barra de arriba para todas las personas de esa empresa. Para sacarlo: tildá **Quitar la imagen** y tocá **Guardar imagen**.
 **Captura:** `gestion/empresas/logo`
 
 ### Trabajar en una empresa
@@ -75,7 +75,7 @@ CUIT, desactivarla y pasar a trabajar en ella.
 | Son 11 números (ej. 30-12345678-9). | Cuit mal escrito | Corregilo o dejalo vacío |
 | Ya hay una empresa con ese nombre. | Nombre repetido | Usá otro nombre |
 | Escribí un email válido. | Email del administrador mal escrito | Corregilo |
-| Elegí una imagen o tildá Quitar la imagen. | Tocaste Guardar en el logo sin elegir nada | Elegí la imagen |
+| Elegí una imagen o tildá Quitar la imagen. | Tocaste Guardar imagen sin elegir una | Elegí la imagen |
 | La imagen pesa más de 1 MB. Achicala y probá de nuevo. | La imagen es muy grande | Achicala |
 | Tiene que ser una imagen PNG, JPG o Webp. | El archivo no es una de esas imágenes | Guardalo como PNG |
 | Esta empresa no tiene administrador: invitá a uno. | No hay administrador ni invitado | Invitá a uno abajo |

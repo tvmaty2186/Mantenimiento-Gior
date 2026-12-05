@@ -63,7 +63,7 @@ test.describe('Empresas', () => {
     await page.getByRole('link', { name: 'Bodegón Cerrado S.R.L.' }).click();
     await expect(page.getByText('Esta empresa no tiene administrador: invitá a uno.')).toBeVisible();
     await page.getByLabel('Activa (se puede entrar)').uncheck();
-    await page.getByRole('button', { name: 'Guardar' }).click();
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(page.getByRole('row', { name: /Bodegón Cerrado/ })).toContainText('Inactiva');
   });
 

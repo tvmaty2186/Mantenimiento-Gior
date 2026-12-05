@@ -63,7 +63,7 @@ test.describe('Marca del sistema', () => {
     await expect(logo.getByRole('img', { name: 'Logo de la empresa: Gastronomía Demo S.A.' })).toBeVisible();
     await expect(page.getByRole('banner').locator('img[src*="empresa%3Aemp-demo-1"]')).toHaveCount(1);
     // Guardar sin elegir nada: avisa.
-    await logo.getByRole('button', { name: 'Guardar' }).click();
+    await logo.getByRole('button', { name: 'Guardar imagen' }).click();
     await expect(logo.getByText('Elegí una imagen o tildá Quitar la imagen.')).toBeVisible();
 
     // Imagen del local: Caballito no tiene; se sube una y después se quita.
@@ -71,11 +71,11 @@ test.describe('Marca del sistema', () => {
     const imagen = page.getByRole('region', { name: 'Imagen del local' });
     await expect(imagen.getByText('Sin imagen')).toBeVisible();
     await imagen.getByLabel(/^Imagen nueva/).setInputFiles({ name: 'frente.png', mimeType: 'image/png', buffer: PNG });
-    await imagen.getByRole('button', { name: 'Guardar' }).click();
+    await imagen.getByRole('button', { name: 'Guardar imagen' }).click();
     await expect(page.getByText('Se guardó la imagen.')).toBeVisible();
     await expect(imagen.getByRole('img', { name: 'Imagen del local: Caballito' })).toBeVisible();
     await imagen.getByLabel('Quitar la imagen').check();
-    await imagen.getByRole('button', { name: 'Guardar' }).click();
+    await imagen.getByRole('button', { name: 'Guardar imagen' }).click();
     await expect(imagen.getByText('Sin imagen')).toBeVisible();
   });
 
@@ -84,6 +84,6 @@ test.describe('Marca del sistema', () => {
     await page.goto('/admin/locales/loc-palermo');
     const imagen = page.getByRole('region', { name: 'Imagen del local' });
     await expect(imagen.getByRole('img', { name: 'Imagen del local: Palermo' })).toBeVisible();
-    await expect(imagen.getByRole('button', { name: 'Guardar' })).toHaveCount(0);
+    await expect(imagen.getByRole('button', { name: 'Guardar imagen' })).toHaveCount(0);
   });
 });

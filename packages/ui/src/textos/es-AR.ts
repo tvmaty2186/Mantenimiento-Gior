@@ -70,6 +70,7 @@ export const textos = {
     guardarDocumento: 'Guardar documento',
     abrirArchivo: 'Abrir archivo',
     subirArchivo: 'Subir archivo',
+    guardarImagen: 'Guardar imagen',
     verArchivo: 'Ver',
     nuevoPlan: 'Nuevo plan',
     generarAhora: 'Generar OT ahora',
