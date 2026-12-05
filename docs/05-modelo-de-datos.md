@@ -166,6 +166,7 @@ las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no
 | `notificaciones` | empresa_id, usuario_id, tipo, titulo, cuerpo, enlace, entidad, entidad_id, leida_en (ADR 027; el envío push sale del evento `notificacion.creada`) |
 | `preferencias_notificacion` | usuario_id, tipo, email bool, push bool |
 | `preferencias_usuario` | usuario_id, empresa_id (null = general), **clave** (ej. `tabla:ordenes_trabajo`, `general`, `agenda`), **valor jsonb** (anchos, orden y visibilidad de columnas, filtros, orden, densidad, tema…), version_esquema, actualizado_en. Única por (usuario, empresa, clave). |
+| `preferencias_avisos` | empresa_id, usuario_id, tipo (ej. `local.ot_nueva`), activo. Sin fila = valor por defecto del catálogo (ADR 030). |
 | `vistas_guardadas` | empresa_id, tabla, nombre, configuracion jsonb, propietario_id, compartida_con_rol_id, predeterminada bool |
 | `preferencias_rol_predeterminadas` | rol_id, clave, valor jsonb (valores iniciales por rol) |
 | `auditoria` (inmutable) | empresa_id, actor_id, actor_tipo (`usuario`/`sistema`/`agente_ia`), accion, tabla, registro_id, datos_antes, datos_despues, ip, dispositivo, creado_en |

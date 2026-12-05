@@ -137,3 +137,14 @@ hasta que se le retire (por cambio, rotura o baja del técnico).
 
 Si una medición está fuera de rango o un campo marcado como crítico responde "no", la respuesta queda
 `no_conforme` y, según la configuración del formulario, se sugiere o crea automáticamente una OT correctiva.
+
+## 9. Avisos (ADR 030)
+| Quién | Qué le avisamos |
+|-------|-----------------|
+| Técnico | Le asignan una OT (urgente si es inmediata), se la devuelven o la cancelan; entregas para retirar o canceladas. |
+| Encargado | Urgencia u OT nueva en su local, qué técnico va, cuándo empieza / se pausa / termina; estado y respuestas de su ticket; documentos de su local por vencer. |
+| Gestión | Ticket nuevo, urgencia para asignar, sin técnico, urgencia sin empezar, OT terminada para validar. |
+| Pañol / administración | Entrega recibida, artículo bajo el mínimo, documentos por vencer. |
+
+Cada persona elige en **Avisos → Mis avisos**. Nunca se avisa a quien hizo la acción.
+

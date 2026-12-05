@@ -130,6 +130,8 @@ interface EstadoDemo {
   sitios: Map<string, Sitio & { empresaId: string }>;
   seguimiento: Map<string, ConfigSeguimiento & { version: number }>;
   despacho: Map<string, ConfigDespacho & { version: number }>;
+  /** Avisos elegidos: `${empresa}|${usuario}|${tipo}` → activo (ADR 030). */
+  avisos: Map<string, boolean>;
   posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
   entregas: Map<string, EntregaDemo>;
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
@@ -211,7 +213,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
     permisos: {
       'locales.ver': 'locales_asignados', 'equipos.ver': 'locales_asignados', 'tickets.ver': 'locales_asignados',
       'tickets.crear': 'locales_asignados', 'tickets.firmar_conformidad': 'locales_asignados',
-      'documentos.ver': 'locales_asignados',
+      'documentos.ver': 'locales_asignados', 'ordenes.ver': 'locales_asignados',
     },
   },
   {
@@ -1021,6 +1023,7 @@ function crearSeguimiento() {
     sitios,
     seguimiento: new Map([['emp-demo-1', { ...CONFIG_SEGUIMIENTO_INICIAL, activo: true, version: 1 }]]),
     despacho: new Map(),
+    avisos: new Map(),
     posiciones,
     entregas,
     notificaciones: [
@@ -1047,7 +1050,9 @@ function resumenItems(items: ItemEntrega[]) {
   return v.slice(0, 3).map((i) => `${i.cantidad.toLocaleString('es-AR')} ${i.unidad} ${i.nombre}`).join(', ') + (v.length > 3 ? ` y ${v.length - 3} más` : '');
 }
 
-function notificarDemo(empresaId: string, usuarioId: string, tipo: string, titulo: string, cuerpo: string, enlace: string) {
+function notificarDemo(empresaId: string, usuarioId: string | null, tipo: string, titulo: string, cuerpo: string, enlace: string) {
+  // Como privado.notificar(): respeta lo que eligió la persona.
+  if (!usuarioId || estado().avisos.get(`${empresaId}|${usuarioId}|${tipo}`) === false) return;
   estado().notificaciones.push({
     id: `not-${crypto.randomUUID()}`, empresaId, usuarioId, tipo, titulo: titulo.slice(0, 80), cuerpo: cuerpo.slice(0, 300),
     enlace, leida: false, creadoEn: new Date().toISOString(),
@@ -1066,12 +1071,72 @@ const codigoOt = (n: number) => `OT-${String(n).padStart(6, '0')}`;
 const opcionesCrearOrden = { sinDespacho: false };
 
 /** Personas con un permiso sobre el local (como privado.usuarios_con_permiso). */
-function usuariosConPermiso(permiso: CodigoPermiso, empresaId: string, localId: string) {
+function alcanceDemo(u: UsuarioDemo, empresaId: string, permiso: CodigoPermiso) {
+  const rol = u.membresias[empresaId] ? estado().roles.get(u.membresias[empresaId]!) : undefined;
+  return rol?.activo ? rol.permisos[permiso] : undefined;
+}
+function usuariosConPermiso(permiso: CodigoPermiso, empresaId: string, localId: string | null) {
   return estado().usuarios.filter((u) => {
-    const rol = u.membresias[empresaId] ? estado().roles.get(u.membresias[empresaId]!) : undefined;
-    const a = rol?.activo ? rol.permisos[permiso] : undefined;
-    return a === 'empresa' || (a === 'locales_asignados' && !!u.locales?.[empresaId]?.includes(localId));
+    const a = alcanceDemo(u, empresaId, permiso);
+    return a === 'empresa' || (a === 'locales_asignados' && localId !== null && !!u.locales?.[empresaId]?.includes(localId));
   });
+}
+
+// ---- Avisos (ADR 030): como privado.avisar_con_permiso() y privado.avisar_local(). Nunca a quien hizo la acción.
+interface Aviso { tipo: string; titulo: string; cuerpo: string; enlace: string }
+function avisarConPermisoDemo(permiso: CodigoPermiso, empresaId: string, localId: string | null, a: Aviso, actor: string | null) {
+  for (const u of usuariosConPermiso(permiso, empresaId, localId)) {
+    if (u.usuarioId !== actor) notificarDemo(empresaId, u.usuarioId, a.tipo, a.titulo, a.cuerpo, a.enlace);
+  }
+}
+function avisarLocalDemo(permiso: CodigoPermiso, empresaId: string, localId: string, a: Aviso, actor: string | null) {
+  for (const u of usuariosConPermiso(permiso, empresaId, localId)) {
+    if (u.usuarioId === actor) continue;
+    if (alcanceDemo(u, empresaId, permiso) === 'locales_asignados' || estado().avisos.get(`${empresaId}|${u.usuarioId}|${a.tipo}`) === true) {
+      notificarDemo(empresaId, u.usuarioId, a.tipo, a.titulo, a.cuerpo, a.enlace);
+    }
+  }
+}
+function avisosOtCreadaDemo(o: OrdenDemo, actor: string | null) {
+  const local = estado().locales.get(o.localId)?.nombre ?? 'tu local';
+  const urgente = o.atencion === 'inmediata';
+  avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, {
+    tipo: urgente ? 'local.urgencia' : 'local.ot_nueva',
+    titulo: `${urgente ? 'Urgencia' : 'OT nueva'} en ${local}: ${codigoOt(o.numero)}`, cuerpo: o.titulo, enlace: `/admin/ordenes/${o.id}`,
+  }, actor);
+}
+function avisosOtTecnicoDemo(o: OrdenDemo, tecnicoId: string, actor: string | null) {
+  const local = estado().locales.get(o.localId)?.nombre ?? 'tu local';
+  avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, {
+    tipo: 'local.tecnico', titulo: `${nombreDe(tecnicoId) || 'Un técnico'} va a ${local} (${codigoOt(o.numero)})`, cuerpo: o.titulo,
+    enlace: `/admin/ordenes/${o.id}`,
+  }, actor);
+}
+function avisosOtEstadoDemo(o: OrdenDemo, nuevo: EstadoOrden, actor: string | null) {
+  const local = estado().locales.get(o.localId)?.nombre ?? '';
+  const cod = codigoOt(o.numero);
+  const enlace = `/admin/ordenes/${o.id}`;
+  if (nuevo === 'en_curso' || nuevo === 'pausada' || nuevo === 'finalizada') {
+    const que = nuevo === 'en_curso' ? 'empezó' : nuevo === 'pausada' ? 'en pausa' : 'terminada';
+    avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, { tipo: 'local.ot_estado', titulo: `${cod} en ${local || 'tu local'}: ${que}`, cuerpo: o.titulo, enlace }, actor);
+  }
+  if (nuevo === 'finalizada') {
+    avisarConPermisoDemo('ordenes.validar', o.empresaId, o.localId, { tipo: 'ot.finalizada', titulo: `Para validar: ${cod}`, cuerpo: `${o.titulo} · ${local}`, enlace }, actor);
+  }
+  if (nuevo === 'devuelta' || nuevo === 'cancelada') {
+    for (const t of o.asignados) {
+      if (t.id === actor) continue;
+      notificarDemo(o.empresaId, t.id, `ot.${nuevo}`, nuevo === 'devuelta' ? `Te devolvieron la ${cod}` : `Se canceló la ${cod}`, `${o.titulo} · ${local}`, enlace);
+    }
+  }
+}
+const ESTADO_TICKET_AVISO: Record<EstadoTicket, string> = {
+  abierto: 'abierto', en_revision: 'en revisión', convertido_en_ot: 'con OT', resuelto: 'resuelto', cerrado: 'cerrado',
+  rechazado: 'rechazado', unido: 'unido a otro',
+};
+function avisoTicketEstadoDemo(t: TicketDemo, actor: string | null) {
+  if (!t.creadoPor || t.creadoPor === actor) return;
+  notificarDemo(t.empresaId, t.creadoPor, 'ticket.estado', `Tu ${codigoTicket(t.numero)}: ${ESTADO_TICKET_AVISO[t.estado]}`, t.titulo, `/admin/tickets/${t.id}`);
 }
 
 function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: string) {
@@ -1147,6 +1212,7 @@ function despacharDemo(o: OrdenDemo) {
     usuarioId: c.id, cobertura: c.cobertura, turno: c.turno, distanciaM: c.distanciaM === null ? null : Math.round(c.distanciaM), carga: c.carga, en: ahora,
   };
   avisarTecnicoDemo(o, c.id);
+  avisosOtTecnicoDemo(o, c.id, null);
 }
 
 /** Como privado.ticket_al_despacho(): en automático, un ticket con especialidad pasa solo a OT. */
@@ -1168,6 +1234,7 @@ function ticketAlDespachoDemo(t: TicketDemo) {
   t.otId = id;
   t.version += 1;
   mensajeSistema(t, `Se creó la ${codigoOt(numero)} automáticamente`, null);
+  avisosOtCreadaDemo(e.ordenes.get(id)!, t.creadoPor);
   despacharDemo(e.ordenes.get(id)!);
 }
 
@@ -1622,6 +1689,7 @@ export const repositorioDemo: Repositorio = {
       historial: [{ id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: u?.nombre ?? null }],
       comentarios: [],
     });
+    avisosOtCreadaDemo(estado().ordenes.get(id)!, u?.usuarioId ?? null);
     if (!opcionesCrearOrden.sinDespacho) despacharDemo(estado().ordenes.get(id)!);
     return { ok: true, datos: { id } };
   },
@@ -1662,7 +1730,12 @@ export const repositorioDemo: Repositorio = {
     const p = principal ?? lista[0];
     const antes = new Set(o.asignados.map((a) => a.id));
     o.asignados = lista.map((t) => ({ id: t, principal: t === p }));
-    for (const t of lista) if (!antes.has(t)) avisarTecnicoDemo(o, t);
+    const actor = (await usuarioActual())?.usuarioId ?? null;
+    for (const t of lista) {
+      if (antes.has(t)) continue;
+      avisarTecnicoDemo(o, t);
+      avisosOtTecnicoDemo(o, t, actor);
+    }
     const nuevo: EstadoOrden =
       o.estado === 'nueva' && lista.length > 0 ? 'asignada' : o.estado === 'asignada' && lista.length === 0 ? 'nueva' : o.estado;
     if (nuevo !== o.estado) {
@@ -1711,6 +1784,7 @@ export const repositorioDemo: Repositorio = {
     o.historial.push({ id: crypto.randomUUID(), fecha: ahora, de: o.estado, a: nuevo, motivo: m, por: u?.nombre ?? null });
     o.estado = nuevo;
     o.version += 1;
+    avisosOtEstadoDemo(o, nuevo, u?.usuarioId ?? null);
     // El ticket sigue a su OT (como privado.ot_a_ticket()).
     const t = [...estado().tickets.values()].find((x) => x.otId === o.id && x.estado === 'convertido_en_ot');
     if (t && (nuevo === 'validada' || nuevo === 'cancelada')) {
@@ -1718,6 +1792,7 @@ export const repositorioDemo: Repositorio = {
       t.resueltoEn = nuevo === 'validada' ? ahora : null;
       if (nuevo === 'cancelada') t.otId = null;
       t.version += 1;
+      avisoTicketEstadoDemo(t, u?.usuarioId ?? null);
       mensajeSistema(t, nuevo === 'validada' ? 'Resuelto: la OT se terminó y se validó' : 'La OT se canceló: el ticket vuelve a revisión', u?.usuarioId ?? null);
     }
     return { ok: true, datos: { version: o.version } };
@@ -1977,6 +2052,16 @@ export const repositorioDemo: Repositorio = {
       nuevo(dep.id, 'transferencia_salida', -d.cantidad);
       nuevo(d.destinoId!, 'transferencia_entrada', d.cantidad);
     } else nuevo(dep.id, 'ajuste', Math.round((d.cantidad - saldo) * 100) / 100);
+    // Como privado.avisos_stock_minimo(): avisa una vez al cruzar el mínimo.
+    const total = e.movimientos.filter((m) => m.articuloId === art.id).reduce((x, m) => x + m.cantidad, 0);
+    const movido = e.movimientos.filter((m) => m.grupoId === grupoId).reduce((x, m) => x + m.cantidad, 0);
+    if (art.stockMinimo > 0 && movido < 0 && total < art.stockMinimo && total - movido >= art.stockMinimo) {
+      const n = (x: number) => x.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+      avisarConPermisoDemo('stock.mover', empresaId, null, {
+        tipo: 'stock.bajo_minimo', titulo: `Bajo el mínimo: ${art.nombre}`,
+        cuerpo: `Quedan ${n(total)} ${art.unidad} (mínimo ${n(art.stockMinimo)}).`, enlace: '/admin/stock',
+      }, u?.usuarioId ?? null);
+    }
     return { ok: true, datos: { grupoId } };
   },
 
@@ -2155,6 +2240,9 @@ export const repositorioDemo: Repositorio = {
     const hash = createHash('sha256').update(JSON.stringify([id, x.tecnicoId, d.nombre, d.firma, d.firmaEscrita, x.items])).digest('hex');
     x.recepcion = { nombreRecibe: d.nombre.trim(), firma: d.firmaEscrita ? null : d.firma, firmaEscrita: d.firmaEscrita, horaServidor: ahora, entregadoPor: u?.usuarioId ?? '', hash };
     Object.assign(x, { estado: 'entregada', entregadaEn: ahora, version: x.version + 1 });
+    if (x.creadoPor !== u?.usuarioId) {
+      notificarDemo(empresaId, x.creadoPor, 'entrega.recibida', `${nombreDe(x.tecnicoId) || 'El técnico'} recibió la entrega ${x.numero}`, '', `/admin/entregas/${x.id}`);
+    }
     return { ok: true, datos: undefined };
   },
 
@@ -2185,6 +2273,22 @@ export const repositorioDemo: Repositorio = {
     for (const n of estado().notificaciones) {
       if (n.empresaId === empresaId && n.usuarioId === u?.usuarioId && (!ids || ids.includes(n.id))) n.leida = true;
     }
+  },
+
+  async preferenciasAvisos(empresaId) {
+    const u = await usuarioActual();
+    const prefijo = `${empresaId}|${u?.usuarioId}|`;
+    return Object.fromEntries([...estado().avisos].filter(([k]) => k.startsWith(prefijo)).map(([k, v]) => [k.slice(prefijo.length), v]));
+  },
+
+  async guardarPreferenciasAvisos(empresaId, valores) {
+    const u = await usuarioActual();
+    if (!u?.membresias[empresaId]) return SIN_PERMISO;
+    for (const [tipo, activo] of Object.entries(valores)) {
+      if (!/^[a-z_]+\.[a-z_]+$/.test(tipo) || typeof activo !== 'boolean') return { ok: false, codigo: 'validacion', mensaje: 'Formato inválido.' };
+    }
+    for (const [tipo, activo] of Object.entries(valores)) estado().avisos.set(`${empresaId}|${u.usuarioId}|${tipo}`, activo);
+    return { ok: true, datos: undefined };
   },
 
   async conformidades(empresaId, ordenId) {
@@ -2418,7 +2522,13 @@ export const repositorioDemo: Repositorio = {
       atencion: datos.atencion ?? 'programada',
       otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1, mensajes: [],
     });
-    ticketAlDespachoDemo(e.tickets.get(id)!);
+    const tk = e.tickets.get(id)!;
+    avisarConPermisoDemo('tickets.gestionar', empresaId, tk.localId, {
+      tipo: 'ticket.nuevo',
+      titulo: `${tk.atencion === 'inmediata' ? 'Ticket urgente' : 'Ticket nuevo'}: ${codigoTicket(numero)} en ${e.locales.get(tk.localId)?.nombre ?? ''}`,
+      cuerpo: tk.titulo, enlace: `/admin/tickets/${id}`,
+    }, tk.creadoPor);
+    ticketAlDespachoDemo(tk);
     return { ok: true, datos: { id } };
   },
 
@@ -2471,6 +2581,7 @@ export const repositorioDemo: Repositorio = {
     if (['rechazado', 'unido', 'en_revision'].includes(nuevo)) t.motivo = m;
     if (nuevo === 'unido') t.unidoAId = unidoA;
     t.version += 1;
+    avisoTicketEstadoDemo(t, u?.usuarioId ?? null);
     const texto =
       anterior === 'resuelto' && nuevo === 'en_revision' ? 'Reabierto'
       : nuevo === 'unido' && destino ? `Unido al ticket ${codigoTicket(destino.numero)}`
@@ -2501,6 +2612,7 @@ export const repositorioDemo: Repositorio = {
     t.otId = o.id;
     t.version += 1;
     const u = await usuarioActual();
+    avisoTicketEstadoDemo(t, u?.usuarioId ?? null);
     mensajeSistema(t, `Se creó la OT-${String(o.numero).padStart(6, '0')}`, u?.usuarioId ?? null);
     return { ok: true, datos: { otId: o.id } };
   },
@@ -2518,6 +2630,14 @@ export const repositorioDemo: Repositorio = {
     if (!t || t.empresaId !== empresaId || !(await puedeVerTicket(t))) return SIN_PERMISO;
     const u = await usuarioActual();
     t.mensajes.push({ id: crypto.randomUUID(), autorId: u?.usuarioId ?? null, autorTipo: 'usuario', texto, creadoEn: new Date().toISOString() });
+    // Como privado.avisos_ticket_mensaje().
+    const cod = codigoTicket(t.numero);
+    if ((u?.usuarioId ?? null) !== t.creadoPor) {
+      notificarDemo(empresaId, t.creadoPor, 'ticket.mensaje', `Te respondieron en ${cod}`, texto.slice(0, 300), `/admin/tickets/${t.id}`);
+    } else {
+      avisarConPermisoDemo('tickets.gestionar', empresaId, t.localId,
+        { tipo: 'ticket.mensaje', titulo: `Mensaje nuevo en ${cod}`, cuerpo: texto.slice(0, 300), enlace: `/admin/tickets/${t.id}` }, t.creadoPor);
+    }
     return { ok: true };
   },
 

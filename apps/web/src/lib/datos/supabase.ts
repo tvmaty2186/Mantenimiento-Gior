@@ -1352,6 +1352,20 @@ export const repositorioSupabase: Repositorio = {
     if (error) throw error;
   },
 
+  async preferenciasAvisos(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('preferencias_avisos').select('tipo, activo').eq('empresa_id', empresaId);
+    if (error) throw error;
+    return Object.fromEntries((data ?? []).map((f: { tipo: string; activo: boolean }) => [f.tipo, f.activo]));
+  },
+
+  async guardarPreferenciasAvisos(empresaId, valores) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('guardar_preferencias_avisos', { p_empresa: empresaId, p_valores: valores });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
   async conformidades(empresaId, ordenId) {
     const sb = await clienteServidor();
     const { data, error } = await sb

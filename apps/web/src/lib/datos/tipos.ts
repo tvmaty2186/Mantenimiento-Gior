@@ -713,6 +713,9 @@ export interface Repositorio {
   notificaciones(empresaId: string): Promise<Notificacion[]>;
   /** Marca como leídas las indicadas (o todas si `ids` es null). */
   leerNotificaciones(empresaId: string, ids: string[] | null): Promise<void>;
+  /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */
+  preferenciasAvisos(empresaId: string): Promise<Record<string, boolean>>;
+  guardarPreferenciasAvisos(empresaId: string, valores: Record<string, boolean>): Promise<Resultado>;
   orden(empresaId: string, id: string): Promise<Orden | null>;
   /** Crea la OT con sus equipos (del mismo local) y formularios publicados, todo junto. */
   crearOrden(

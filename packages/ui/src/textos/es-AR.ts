@@ -461,6 +461,14 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    misAvisos: 'Mis avisos',
+    avisoMisTareas: 'Mis tareas',
+    avisoEntregas: 'Herramientas y entregas',
+    avisoMisTickets: 'Mis tickets',
+    avisoMiLocal: 'Mi local y sus técnicos',
+    avisoGestion: 'Gestión de tareas',
+    avisoPanol: 'Pañol y stock',
+    avisoDocumentos: 'Documentos',
     despacho: 'Despacho de tareas',
     tecnicosCerca: 'Técnicos cerca',
     seguimiento: 'Seguimiento GPS',
@@ -550,6 +558,8 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    avisosGuardados: 'Guardamos tus avisos.',
+    sinAvisosParaElegir: 'Con tu rol no hay avisos para elegir.',
     configDespachoGuardada: 'Guardamos cómo se asignan las tareas.',
     asignadaSistema: 'La asignó el sistema',
     despachoManual: 'Manual: las OT quedan para asignar y te avisamos si llega una inmediata.',
@@ -687,6 +697,8 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    misAvisos: 'Marcá los avisos que querés recibir. Los urgentes conviene dejarlos.',
+    avisoMiLocal: 'Si ves toda la empresa, estos vienen apagados: prendé los que te interesen.',
     despacho: 'Automático: el sistema elige al técnico por especialidad, zona, turno y cercanía. Manual: lo elige quien gestiona.',
     atencion: 'Inmediata: va a quien está de turno o de guardia y le llega como urgente.',
     minutosRespuesta: 'Si una inmediata no se empieza en ese tiempo, avisamos a quien gestiona.',

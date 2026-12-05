@@ -165,9 +165,10 @@ constructor de formularios, órdenes de trabajo, tickets, agenda, técnicos con 
 preventivos automáticos, tablero de indicadores, documentos con vencimiento, conformidad firmada, exportar/importar
 Excel, stock y movimientos, seguimiento GPS en horario laboral, sitios (oficinas, talleres, depósitos, pañoles),
 entregas a técnicos con aviso al llegar, avisos (campanita), mapa con puntos de interés y "Buscar técnico cerca",
-despacho de OTs y tickets manual o automático, con atención programada o inmediata (ADR 029).
+despacho de OTs y tickets manual o automático, con atención programada o inmediata (ADR 029),
+avisos por persona con "Mis avisos" (ADR 030).
 
-**Falta:** pantalla para que el superadministrador cree empresas (hoy se hace con SQL, ver §7); app de técnicos (Expo) con GPS y notificaciones push; invitaciones por mail desde el panel; archivos en
+**Falta:** solicitudes de ropa, herramientas y compras (y sus avisos); pantalla para que el superadministrador cree empresas (hoy se hace con SQL, ver §7); app de técnicos (Expo) con GPS y notificaciones push; invitaciones por mail desde el panel; archivos en
 Supabase Storage; correo propio (SMTP, ej. Resend); unir Vercel a GitHub;
 copias de seguridad (plan Pro de Supabase).
 
@@ -182,5 +183,6 @@ copias de seguridad (plan Pro de Supabase).
 | 2026-12-05 | Primer usuario (dueño) creado y marcado superadministrador; empresa **Gior** creada con él como Administrador. |
 | 2026-12-05 | Código pasado a la rama `main` (la rama de trabajo era `ccr-3d797079-lplndv`). |
 | 2026-12-05 | Despacho de tareas (ADR 029): migración `20261205001800_despacho.sql` y tarea programada `gior-inmediatas` (cada 5 min). |
+| 2026-12-05 | Avisos por persona (ADR 030): migración `20261205001900_avisos.sql`, tarea programada `gior-vencimientos` (todos los días 08:17). El rol Encargado ve las OTs de sus locales. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

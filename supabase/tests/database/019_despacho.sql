@@ -41,7 +41,8 @@ select public.guardar_perfil_tecnico(:'emp_a', :'tecnico3', array[:'electricidad
 select public.crear_orden_trabajo(:'emp_a', :'palermo', 'Pérdida en la cocina', null, 'media', :'plomeria', null, null, null, null) as ot1 \gset
 select is((select estado::text from public.ordenes_trabajo where id = :'ot1'), 'nueva', 'Manual: la OT queda sin técnico');
 reset role;
-select is((select count(*)::int from public.notificaciones where entidad_id = :'ot1'), 0, 'Manual y programada: nadie recibe aviso');
+select is((select count(*)::int from public.notificaciones where entidad_id = :'ot1' and tipo like 'ot.%'), 0,
+  'Manual y programada: ni técnicos ni gestión reciben aviso');
 
 select pruebas.como(:'admin_a');
 set local role authenticated;

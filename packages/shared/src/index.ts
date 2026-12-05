@@ -7,3 +7,4 @@ export * from './documentos';
 export * from './firmas';
 export * from './ubicacion';
 export * from './despacho';
+export * from './avisos';

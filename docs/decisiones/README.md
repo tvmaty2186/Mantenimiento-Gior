@@ -34,3 +34,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [027](027-seguimiento-gps-sitios-y-entregas.md) | Seguimiento GPS en horario laboral, sitios y entregas con aviso de llegada | Aceptada |
 | [028](028-puesta-en-marcha-sin-claves-en-chat.md) | Puesta en marcha: migraciones por GitHub Actions y claves solo en los servicios | Aceptada |
 | [029](029-despacho-de-tareas.md) | Despacho de OTs y tickets: manual o automático, programada o inmediata | Aceptada |
+| [030](030-avisos-por-persona.md) | Avisos por persona: quién recibe qué y cada uno elige | Aceptada |
