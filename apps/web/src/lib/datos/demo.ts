@@ -92,7 +92,10 @@ interface UsuarioDemo extends Sesion {
   /** Invitado desde el panel: no entró todavía hasta que ingresa. */
   invitado?: boolean;
   ultimoIngreso?: string;
+  esSuperadmin?: boolean;
 }
+
+type EmpresaDemo = EmpresaResumen & { cuit: string | null; activo: boolean; creadoEn: string; version: number };
 
 type LocalDemo = Omit<Local, 'cantidadEquipos'> & { empresaId: string };
 type EquipoDemo = Omit<Equipo, 'localNombre' | 'areaNombre'> & { empresaId: string };
@@ -110,7 +113,7 @@ type FormularioDemo = Omit<Formulario, 'areaNombre' | 'cantidadCampos'> & {
 };
 
 interface EstadoDemo {
-  empresas: EmpresaResumen[];
+  empresas: EmpresaDemo[];
   roles: Map<string, RolConPermisos & { empresaId: string }>;
   usuarios: UsuarioDemo[];
   preferencias: Map<string, unknown>;
@@ -246,18 +249,23 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
   },
 ];
 
+/** Roles de una empresa nueva, copiados de las plantillas (como public.crear_empresa). */
+function copiarPlantillas(roles: Map<string, RolConPermisos & { empresaId: string }>, empresaId: string) {
+  PLANTILLAS.forEach((p, i) => {
+    const id = `${empresaId}-rol-${i}`;
+    roles.set(id, { id, empresaId, nombre: p.nombre, descripcion: p.descripcion, activo: true, version: 1, permisos: { ...p.permisos } });
+  });
+}
+
 function crearEstado(): EstadoDemo {
-  const empresas: EmpresaResumen[] = [
-    { id: 'emp-demo-1', nombre: 'Gastronomía Demo S.A.' },
-    { id: 'emp-demo-2', nombre: 'Cadena de Cafeterías Ejemplo' },
+  const empresas: EmpresaDemo[] = [
+    { id: 'emp-demo-1', nombre: 'Gastronomía Demo S.A.', cuit: '30-71234567-8', activo: true, creadoEn: '2026-11-02T12:00:00.000Z', version: 1 },
+    { id: 'emp-demo-2', nombre: 'Cadena de Cafeterías Ejemplo', cuit: null, activo: true, creadoEn: '2026-11-20T12:00:00.000Z', version: 1 },
+    // Empresa dada de baja: se ve solo en la lista del superadministrador (ADR 034).
+    { id: 'emp-demo-3', nombre: 'Bodegón Cerrado S.R.L.', cuit: '30-70000000-1', activo: false, creadoEn: '2026-10-01T12:00:00.000Z', version: 1 },
   ];
   const roles = new Map<string, RolConPermisos & { empresaId: string }>();
-  for (const e of empresas) {
-    PLANTILLAS.forEach((p, i) => {
-      const id = `${e.id}-rol-${i}`;
-      roles.set(id, { id, empresaId: e.id, nombre: p.nombre, descripcion: p.descripcion, activo: true, version: 1, permisos: { ...p.permisos } });
-    });
-  }
+  for (const e of empresas) copiarPlantillas(roles, e.id);
   const rol = (empresaId: string, nombre: string) =>
     [...roles.values()].find((r) => r.empresaId === empresaId && r.nombre === nombre)!.id;
   const estructura = crearEstructura();
@@ -282,7 +290,7 @@ function crearEstado(): EstadoDemo {
     ...crearSeguimiento(),
     usuarios: [
       {
-        usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
+        usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior', esSuperadmin: true,
         membresias: { 'emp-demo-1': rol('emp-demo-1', 'Administrador'), 'emp-demo-2': rol('emp-demo-2', 'Administrador') },
       },
       {
@@ -834,6 +842,10 @@ async function usuarioActual(): Promise<UsuarioDemo | null> {
 
 async function permisosDe(empresaId: string): Promise<Partial<Record<CodigoPermiso, Alcance>>> {
   const u = await usuarioActual();
+  // Como en la base: el superadministrador tiene todo en las empresas donde no tiene un rol.
+  if (u?.esSuperadmin && !u.membresias[empresaId]) {
+    return Object.fromEntries(CODIGOS_PERMISO.map((c) => [c, 'empresa' as Alcance]));
+  }
   const rolId = u?.inactivo?.[empresaId] ? undefined : u?.membresias[empresaId];
   const rol = rolId ? estado().roles.get(rolId) : undefined;
   return rol?.activo ? rol.permisos : {};
@@ -1263,13 +1275,15 @@ export const repositorioDemo: Repositorio = {
 
   async sesion() {
     const u = await usuarioActual();
-    return u ? { usuarioId: u.usuarioId, nombre: u.nombre, email: u.email } : null;
+    return u ? { usuarioId: u.usuarioId, nombre: u.nombre, email: u.email, esSuperadmin: !!u.esSuperadmin } : null;
   },
 
   async empresas() {
     const u = await usuarioActual();
     if (!u) return [];
-    return estado().empresas.filter((e) => e.id in u.membresias && !u.inactivo?.[e.id]);
+    return estado()
+      .empresas.filter((e) => e.activo && (u.esSuperadmin || (e.id in u.membresias && !u.inactivo?.[e.id])))
+      .map((e) => ({ id: e.id, nombre: e.nombre }));
   },
 
   async misPermisos(empresaId) {
@@ -2280,6 +2294,62 @@ export const repositorioDemo: Repositorio = {
     for (const n of estado().notificaciones) {
       if (n.empresaId === empresaId && n.usuarioId === u?.usuarioId && (!ids || ids.includes(n.id))) n.leida = true;
     }
+  },
+
+  async empresasGior() {
+    if (!(await usuarioActual())?.esSuperadmin) return [];
+    const usuarios = estado().usuarios;
+    return estado()
+      .empresas.map((e) => {
+        const admin = usuarios.filter((u) => {
+          const rol = u.membresias[e.id];
+          return rol && !u.inactivo?.[e.id] && estado().roles.get(rol)?.nombre === 'Administrador';
+        });
+        return {
+          ...e,
+          personas: usuarios.filter((u) => u.membresias[e.id] && !u.inactivo?.[e.id]).length,
+          administradores: admin.filter((u) => !u.invitado || u.ultimoIngreso).map((u) => u.email).sort(),
+          invitados: admin.filter((u) => u.invitado && !u.ultimoIngreso).map((u) => u.email).sort(),
+        };
+      })
+      .sort((a, b) => Number(b.activo) - Number(a.activo) || a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async altaEmpresa(d, administrador) {
+    if (!(await usuarioActual())?.esSuperadmin) return { ok: false, codigo: 'sin_permiso', mensaje: 'Solo el superadministrador puede crear empresas.' };
+    const nombre = d.nombre.trim();
+    if (!nombre || nombre.length > 120) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre (hasta 120 letras).' };
+    if (d.cuit && !/^\d{2}-?\d{8}-?\d$/.test(d.cuit)) return { ok: false, codigo: 'validacion', mensaje: 'El CUIT tiene 11 números (ej. 30-12345678-9).' };
+    if (estado().empresas.some((e) => e.nombre.toLowerCase() === nombre.toLowerCase())) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya hay una empresa con ese nombre.' };
+    }
+    const id = `emp-${crypto.randomUUID()}`;
+    estado().empresas.push({ id, nombre, cuit: d.cuit, activo: true, creadoEn: new Date().toISOString(), version: 1 });
+    copiarPlantillas(estado().roles, id);
+    if (!administrador) return { ok: true, datos: { id, invitacion: 'sin_invitar' } };
+    const rolId = (await repositorioDemo.rolAdministrador(id))!;
+    const inv = await repositorioDemo.invitarUsuario(id, { email: administrador.email, nombre: administrador.nombre, rolId, locales: [] }, '');
+    if (!inv.ok) return { ok: true, datos: { id, invitacion: 'sin_invitar', aviso: inv.mensaje } };
+    return { ok: true, datos: { id, invitacion: inv.datos.resultado } };
+  },
+
+  async rolAdministrador(empresaId) {
+    return [...estado().roles.values()].find((r) => r.empresaId === empresaId && r.nombre === 'Administrador' && r.activo)?.id ?? null;
+  },
+
+  async guardarEmpresa(id, d, version) {
+    if (!(await usuarioActual())?.esSuperadmin) return SIN_PERMISO;
+    const e = estado().empresas.find((x) => x.id === id);
+    if (!e) return SIN_PERMISO;
+    if (e.version !== version) return CONFLICTO;
+    const nombre = d.nombre.trim();
+    if (!nombre || nombre.length > 120) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre (hasta 120 letras).' };
+    if (d.cuit && !/^\d{2}-?\d{8}-?\d$/.test(d.cuit)) return { ok: false, codigo: 'validacion', mensaje: 'El CUIT tiene 11 números (ej. 30-12345678-9).' };
+    if (estado().empresas.some((x) => x.id !== id && x.nombre.toLowerCase() === nombre.toLowerCase())) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya hay una empresa con ese nombre.' };
+    }
+    Object.assign(e, { nombre, cuit: d.cuit, activo: d.activo, version: e.version + 1 });
+    return { ok: true };
   },
 
   async usuariosEmpresa(empresaId) {

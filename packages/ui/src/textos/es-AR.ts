@@ -16,6 +16,10 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    nuevaEmpresa: 'Nueva empresa',
+    crearEmpresa: 'Crear empresa',
+    trabajarAca: 'Trabajar en esta',
+    invitarAdmin: 'Invitar administrador',
     invitar: 'Invitar',
     reenviarMail: 'Reenviar mail',
     guardarYEntrar: 'Guardar y entrar',
@@ -156,6 +160,14 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    cuit: 'Cuit',
+    nombreEmpresa: 'Nombre de la empresa',
+    administracion: 'Quién la administra',
+    personas: 'Personas',
+    altaEn: 'Alta',
+    empresaActiva: 'Activa (se puede entrar)',
+    emailAdmin: 'Email del administrador',
+    nombreAdmin: 'Nombre del administrador',
     rol: 'Rol',
     ultimoIngreso: 'Último ingreso',
     localesACargo: 'Locales a cargo',
@@ -367,6 +379,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    empresas: 'Empresas',
     usuarios: 'Usuarios',
     despacho: 'Despacho',
     seguimiento: 'Seguimiento GPS',
@@ -394,6 +407,9 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    activa: 'Activa',
+    inactiva: 'Inactiva',
+    sinAdministrador: 'Sin responsable',
     sinEntrar: 'Todavía no entró',
     programada: 'Programada',
     inmediata: 'Inmediata',
@@ -472,6 +488,10 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    empresas: 'Empresas',
+    nuevaEmpresa: 'Nueva empresa',
+    primerAdministrador: 'Primer administrador',
+    invitarAdministrador: 'Invitar a otro administrador',
     usuarios: 'Usuarios',
     invitarPersona: 'Invitar a una persona',
     invitacionesPendientes: 'Invitaciones sin enviar',
@@ -573,6 +593,13 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    empresaCreada: 'Listo. Creamos la empresa.',
+    empresaCreadaInvitado: 'Listo. Creamos la empresa y le mandamos el mail al administrador.',
+    empresaCreadaAgregado: 'Listo. Creamos la empresa; el administrador ya tenía cuenta.',
+    empresaGuardada: 'Guardamos los cambios de la empresa.',
+    adminInvitado: 'Listo. Invitamos al administrador.',
+    sinEmpresas: 'Todavía no hay empresas.',
+    empresaSinAdmin: 'Esta empresa no tiene administrador: invitá a uno.',
     usuarioInvitado: 'Listo. Le mandamos el mail de invitación.',
     usuarioAgregado: 'Ya tenía cuenta: la sumamos a la empresa.',
     usuarioGuardado: 'Listo. Se guardaron los cambios.',
@@ -721,6 +748,10 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    empresas: 'Cada empresa es un cliente con sus locales, equipos y personas. Solo vos (superadministrador) las creás.',
+    primerAdministrador: 'Le llega un mail para elegir su contraseña. Si lo dejás vacío, lo invitás después.',
+    cuit: 'Opcional. 11 números, con o sin guiones.',
+    empresaActiva: 'Si la desactivás, nadie puede entrar a trabajar en ella. Los datos no se borran.',
     usuarios: 'Invitá a cada persona por mail. Entra con su propia contraseña.',
     localesACargo: 'Para encargados: marcá los locales que tiene a cargo.',
     bienvenida: 'Elegí tu contraseña para entrar. Mínimo 8 caracteres.',

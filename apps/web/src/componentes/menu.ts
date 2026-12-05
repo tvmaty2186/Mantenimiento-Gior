@@ -4,7 +4,7 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
 }
@@ -20,7 +20,8 @@ export const GRUPOS_MENU: Array<{ id: GrupoMenu; texto: string }> = [
 
 /** Menú principal. Cada ítem se muestra solo si el usuario tiene el permiso indicado. */
 /** `permiso`: hace falta ese permiso; `algunPermiso`: alcanza con uno de la lista. */
-export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: CodigoPermiso[] }> = [
+/** `soloSuperadmin`: solo para el superadministrador de Gior (ADR 034). */
+export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: CodigoPermiso[]; soloSuperadmin?: boolean }> = [
   { href: '/admin', texto: textos.menu.inicio, icono: 'inicio' },
   { href: '/admin/tablero', texto: textos.menu.tablero, icono: 'tablero', permiso: 'reportes.ver' },
   { href: '/admin/tickets', texto: textos.menu.tickets, icono: 'tickets', grupo: 'operacion', permiso: 'tickets.ver' },
@@ -42,12 +43,14 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', grupo: 'configuracion', algunPermiso: ['locales.crear', 'equipos.crear'] },
   { href: '/admin/usuarios', texto: textos.menu.usuarios, icono: 'usuarios', grupo: 'configuracion', permiso: 'usuarios.ver' },
   { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver' },
+  { href: '/admin/empresas', texto: textos.menu.empresas, icono: 'empresas', grupo: 'configuracion', soloSuperadmin: true },
 ];
 
 /** Ítems del menú que el usuario puede ver según sus permisos. */
-export function menuVisible(permisos: PermisosEfectivos): ItemMenu[] {
+export function menuVisible(permisos: PermisosEfectivos, esSuperadmin = false): ItemMenu[] {
   return MENU.filter(
     (i) =>
+      (!i.soloSuperadmin || esSuperadmin) &&
       (!i.permiso || puede(permisos, i.permiso)) &&
       (!i.algunPermiso || i.algunPermiso.some((p) => puede(permisos, p))),
   ).map(({ href, texto, icono, grupo }) => (grupo ? { href, texto, icono, grupo } : { href, texto, icono }));

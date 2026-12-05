@@ -38,3 +38,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [031](031-manual-de-usuario-y-material-para-videos.md) | Manual técnico de usuario y material para videos tutoriales | Aceptada |
 | [032](032-usuarios-e-invitaciones.md) | Usuarios e invitaciones por mail desde el panel | Aceptada |
 | [033](033-sin-doble-verificacion.md) | Sin doble verificación (MFA) al entrar | Aceptada |
+| [034](034-alta-de-empresas.md) | Alta de empresas desde el panel (solo superadministrador) | Aceptada |

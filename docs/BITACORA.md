@@ -122,14 +122,8 @@ CLAUDE.md           Reglas obligatorias para trabajar en el proyecto (también p
 
 ## 7. Cómo se hacen las cosas más comunes
 
-**Crear una empresa** (mientras no haya pantalla): Supabase → SQL Editor, haciéndose pasar por el superadministrador:
-```sql
-begin;
-select set_config('request.jwt.claims', '{"sub":"ID-DEL-SUPERADMIN","role":"authenticated"}', true);
-select public.crear_empresa('NOMBRE', 'ID-DEL-ADMINISTRADOR-DE-LA-EMPRESA');
-commit;
-```
-Copia los roles de plantilla y deja a esa persona como Administrador.
+**Crear una empresa:** en el panel, como superadministrador, **Configuración → Empresas → Nueva empresa**
+(nombre, CUIT opcional y email del primer administrador, que recibe el mail de invitación). ADR 034.
 
 **Agregar una persona:** en el panel, **Configuración → Usuarios → Invitar** (email, rol y locales). Le llega un
 mail de Supabase que la lleva a `/bienvenida` para elegir su contraseña (ADR 032). Si no llega: "Reenviar mail"
@@ -181,7 +175,7 @@ usuarios e invitaciones por mail desde el panel (ADR 032).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033).
 
-**Falta:** solicitudes de ropa, herramientas y compras (y sus avisos); pantalla para que el superadministrador cree empresas (hoy se hace con SQL, ver §7); app de técnicos (Expo) con GPS y notificaciones push; archivos en
+**Falta:** solicitudes de ropa, herramientas y compras (y sus avisos); app de técnicos (Expo) con GPS y notificaciones push; archivos en
 Supabase Storage; correo propio (SMTP, ej. Resend);
 copias de seguridad (plan Pro de Supabase).
 
@@ -201,3 +195,4 @@ copias de seguridad (plan Pro de Supabase).
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
 | 2026-12-05 | Vercel unido a GitHub (estaba unido por error a `gior-videos`): `main` se publica sola. |
+| 2026-12-05 | Alta de empresas desde el panel (ADR 034): migración `20261205002100_alta_empresas.sql`. |

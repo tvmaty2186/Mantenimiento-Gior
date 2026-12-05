@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
+  Building2,
   CalendarClock,
   CalendarDays,
   ClipboardCheck,
@@ -39,6 +40,7 @@ const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
   sitios: { Icono: MapPinned, fondo: '#6d4c2f' },
   despacho: { Icono: Workflow, fondo: '#3f5d8a' },
   usuarios: { Icono: Users, fondo: '#5b4a8a' },
+  empresas: { Icono: Building2, fondo: '#2d4a6b' },
   entregas: { Icono: HandHelping, fondo: '#8b3a3a' },
   tickets: { Icono: Ticket, fondo: '#b4234a' },
   ordenes: { Icono: ClipboardCheck, fondo: '#017e84' },
@@ -56,7 +58,7 @@ const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
 
 export default async function PaginaInicio() {
   const { sesion, empresa, permisos } = await contexto();
-  const apps = menuVisible(permisos).filter((i) => i.href !== '/admin');
+  const apps = menuVisible(permisos, sesion.esSuperadmin).filter((i) => i.href !== '/admin');
   return (
     <div className="flex w-full flex-col gap-8">
       <div className="text-center">

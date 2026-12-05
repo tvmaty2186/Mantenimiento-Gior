@@ -574,10 +574,13 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data } = await sb.auth.getUser();
     if (!data.user) return null;
-    const { data: perfil } = await sb.from('usuarios').select('nombre, apellido, activo').eq('id', data.user.id).single();
+    const { data: perfil } = await sb.from('usuarios').select('nombre, apellido, activo, es_superadmin').eq('id', data.user.id).single();
     if (perfil && !perfil.activo) return null;
     const nombre = perfil ? `${perfil.nombre} ${perfil.apellido}`.trim() : '';
-    return { usuarioId: data.user.id, email: data.user.email ?? '', nombre: nombre || (data.user.email ?? '') };
+    return {
+      usuarioId: data.user.id, email: data.user.email ?? '', nombre: nombre || (data.user.email ?? ''),
+      esSuperadmin: perfil?.es_superadmin === true,
+    };
   },
 
   async empresas() {
@@ -1367,6 +1370,51 @@ export const repositorioSupabase: Repositorio = {
     if (ids) q = q.in('id', ids);
     const { error } = await q;
     if (error) throw error;
+  },
+
+  async empresasGior() {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('empresas_gior');
+    if (error) {
+      if (error.code === '42501') return [];
+      throw error;
+    }
+    return (data ?? []).map((f: any) => ({
+      id: f.id, nombre: f.nombre, cuit: f.cuit, activo: f.activo, creadoEn: f.creado_en, personas: f.personas,
+      administradores: f.administradores ?? [], invitados: f.invitados ?? [], version: f.version,
+    }));
+  },
+
+  async altaEmpresa(d, administrador, urlBienvenida) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('alta_empresa', { p_nombre: d.nombre, p_cuit: d.cuit });
+    if (error) return error.code === '23505' ? { ok: false, codigo: 'validacion', mensaje: error.message } : traducir(error);
+    const { empresa, rol_administrador: rol } = data as { empresa: string; rol_administrador: string };
+    if (!administrador) return { ok: true, datos: { id: empresa, invitacion: 'sin_invitar' } };
+    const inv = await repositorioSupabase.invitarUsuario(
+      empresa, { email: administrador.email, nombre: administrador.nombre, rolId: rol, locales: [] }, urlBienvenida,
+    );
+    if (!inv.ok) return { ok: true, datos: { id: empresa, invitacion: 'sin_invitar', aviso: inv.mensaje } };
+    return { ok: true, datos: { id: empresa, invitacion: inv.datos.resultado } };
+  },
+
+  async rolAdministrador(empresaId) {
+    const sb = await clienteServidor();
+    const { data } = await sb.from('roles').select('id').eq('empresa_id', empresaId).eq('nombre', 'Administrador').eq('activo', true).maybeSingle();
+    return (data?.id as string | undefined) ?? null;
+  },
+
+  async guardarEmpresa(id, d, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('empresas')
+      .update({ nombre: d.nombre, cuit: d.cuit, activo: d.activo, version })
+      .eq('id', id)
+      .select('id')
+      .maybeSingle();
+    if (error) return traducir(error);
+    if (!data) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para modificar esta empresa.' };
+    return { ok: true };
   },
 
   async usuariosEmpresa(empresaId) {

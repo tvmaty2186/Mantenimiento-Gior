@@ -16,11 +16,32 @@ export interface Sesion {
   usuarioId: string;
   nombre: string;
   email: string;
+  /** Superadministrador de Gior: crea empresas (ADR 034). */
+  esSuperadmin?: boolean;
 }
 
 export interface EmpresaResumen {
   id: string;
   nombre: string;
+}
+
+/** Empresa vista por el superadministrador (ADR 034). */
+export interface EmpresaGior {
+  id: string;
+  nombre: string;
+  cuit: string | null;
+  activo: boolean;
+  creadoEn: string;
+  personas: number;
+  administradores: string[];
+  /** Invitados como administradores que todavía no crearon su cuenta. */
+  invitados: string[];
+  version: number;
+}
+
+export interface DatosEmpresa {
+  nombre: string;
+  cuit: string | null;
 }
 
 export interface PermisoAsignado {
@@ -752,6 +773,15 @@ export interface Repositorio {
   leerNotificaciones(empresaId: string, ids: string[] | null): Promise<void>;
   /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */
   usuariosEmpresa(empresaId: string): Promise<UsuarioEmpresa[]>;
+  /** Todas las empresas (solo superadministrador, ADR 034). */
+  empresasGior(): Promise<EmpresaGior[]>;
+  /** Crea la empresa y, si se indica, invita a su primer administrador. */
+  altaEmpresa(
+    datos: DatosEmpresa, administrador: { email: string; nombre: string } | null, urlBienvenida: string,
+  ): Promise<Resultado<{ id: string; invitacion: 'agregado' | 'invitado' | 'sin_invitar'; aviso?: string }>>;
+  /** Rol "Administrador" de la empresa (para invitar a quien la administra). */
+  rolAdministrador(empresaId: string): Promise<string | null>;
+  guardarEmpresa(id: string, datos: DatosEmpresa & { activo: boolean }, version: number): Promise<Resultado>;
   rolesAsignables(empresaId: string): Promise<RolAsignable[]>;
   invitacionesPendientes(empresaId: string): Promise<InvitacionPendiente[]>;
   /** Invita por mail (o suma a la empresa si ya tiene cuenta). `urlBienvenida`: adonde lleva el mail. */
