@@ -36,6 +36,14 @@ de OTs preventivas.
 **Estado (2026-12-05):** proyecto `mantenimiento gior` (us-east-1, Postgres 17) con las 17 migraciones aplicadas por la
 API de administración de Supabase, registradas en `supabase_migrations.schema_migrations` (así `supabase db push` solo
 aplica las nuevas). pg_cron activo, RLS en las 70 tablas de `public`.
+Auth: Site URL `https://mantenimiento-gior.vercel.app`, **registro abierto desactivado** (las cuentas se crean desde
+Supabase o por invitación), contraseñas de 8 caracteres o más.
+
+**Panel:** proyecto Vercel `mantenimiento-gior` (Root Directory `apps/web`, variables de Supabase cargadas), publicado en
+**https://mantenimiento-gior.vercel.app**. Todavía no está unido al repositorio (la app de Vercel en GitHub no tiene acceso a
+este repositorio): se publica con `vercel deploy --prod` desde una copia limpia (`git archive`). Para que publique solo
+en cada cambio: GitHub → Settings → Applications → Vercel → Configure → sumar `Mantenimiento-Gior`, y en Vercel →
+Settings → Git conectar el repositorio.
 
 ## 4. Primer usuario (superadministrador)
 1. Supabase → **Authentication → Users → Add user** (email y contraseña, marcar "Auto confirm").
