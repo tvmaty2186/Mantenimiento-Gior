@@ -6,6 +6,14 @@ const PANTALLAS = [
   { ruta: '/ingresar', nombre: 'Ingresar', conSesion: false },
   { ruta: '/admin', nombre: 'Inicio', conSesion: true },
   { ruta: '/admin/roles', nombre: 'Roles y permisos', conSesion: true },
+  { ruta: '/admin/locales', nombre: 'Locales', conSesion: true },
+  { ruta: '/admin/locales/nuevo', nombre: 'Nuevo local', conSesion: true },
+  { ruta: '/admin/locales/loc-belgrano', nombre: 'Ficha de local', conSesion: true },
+  { ruta: '/admin/equipos', nombre: 'Equipos', conSesion: true },
+  { ruta: '/admin/equipos/nuevo', nombre: 'Nuevo equipo', conSesion: true },
+  { ruta: '/admin/equipos/eq-emp-demo-1-1', nombre: 'Ficha de equipo', conSesion: true },
+  { ruta: '/admin/equipos/eq-emp-demo-1-1/etiqueta', nombre: 'Etiqueta QR', conSesion: true },
+  { ruta: '/admin/areas', nombre: 'Áreas', conSesion: true },
 ] as const;
 
 for (const pantalla of PANTALLAS) {

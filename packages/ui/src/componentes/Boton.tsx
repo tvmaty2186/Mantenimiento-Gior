@@ -31,6 +31,19 @@ const TAMANOS: Record<TamanoBoton, string> = {
   grande: 'h-14 px-5 text-lg',
 };
 
+const BASE =
+  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold ' +
+  'min-w-[88px] select-none transition-colors';
+
+/** Clases de botón para usar en enlaces que se ven como botones (p. ej. `next/link`). */
+export function clasesBoton({
+  variante = 'principal',
+  tamano = 'normal',
+  anchoCompleto = false,
+}: { variante?: VarianteBoton; tamano?: TamanoBoton; anchoCompleto?: boolean } = {}) {
+  return cx(BASE, VARIANTES[variante], TAMANOS[tamano], anchoCompleto && 'w-full');
+}
+
 /**
  * Botón del sistema de diseño.
  * Reglas: texto en una sola línea, centrado, nunca pegado al borde; el ancho crece con el texto.
@@ -53,12 +66,8 @@ export function Boton({
       disabled={disabled || cargando}
       aria-busy={cargando || undefined}
       className={cx(
-        'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold',
-        'min-w-[88px] select-none transition-colors',
+        clasesBoton({ variante, tamano, anchoCompleto }),
         'disabled:cursor-not-allowed disabled:opacity-60',
-        VARIANTES[variante],
-        TAMANOS[tamano],
-        anchoCompleto && 'w-full',
         className,
       )}
       {...resto}

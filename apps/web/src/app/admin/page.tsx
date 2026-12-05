@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
+import { MENU } from '@/componentes/menu';
 
 export const metadata: Metadata = { title: 'Inicio' };
 
@@ -24,8 +25,12 @@ export default async function PaginaInicio() {
             <span>Usuarios, roles y permisos</span>
           </li>
           <li className="flex flex-wrap items-center gap-3">
+            <Insignia tono="exito">Disponible</Insignia>
+            <span>Locales con ubicación, equipos con etiqueta QR y áreas</span>
+          </li>
+          <li className="flex flex-wrap items-center gap-3">
             <Insignia tono="neutro">Próximamente</Insignia>
-            <span>Locales, equipos y documentos (Fase 1)</span>
+            <span>Invitar usuarios, documentos e importar desde Excel (Fase 1)</span>
           </li>
           <li className="flex flex-wrap items-center gap-3">
             <Insignia tono="neutro">Próximamente</Insignia>
@@ -33,13 +38,15 @@ export default async function PaginaInicio() {
           </li>
         </ul>
       </section>
-      {puede(permisos, 'roles.ver') ? (
-        <p>
-          <Link href="/admin/roles" className="font-semibold text-marca underline underline-offset-4">
-            Ir a {textos.menu.roles.toLowerCase()}
-          </Link>
-        </p>
-      ) : null}
+      <ul className="flex flex-col gap-2">
+        {MENU.filter((i) => i.href !== '/admin' && (!i.permiso || puede(permisos, i.permiso))).map((i) => (
+          <li key={i.href}>
+            <Link href={i.href} className="font-semibold text-marca underline underline-offset-4">
+              Ir a {i.texto.toLowerCase()}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

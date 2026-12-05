@@ -1,0 +1,79 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { repositorio, ESTADOS_EQUIPO, type EstadoEquipo } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { erroresPorCampo, fechaOpcional, leer, textoOpcional } from '@/lib/validacion';
+
+const esquema = z
+  .object({
+    localId: z.string().min(1, 'Elegí el local donde está el equipo.'),
+    areaId: z.string().transform((v) => v || null),
+    codigo: textoOpcional(30, 'Código'),
+    nombre: z.string().trim().min(1, 'Ingresá el nombre del equipo.').max(120, 'Usá hasta 120 caracteres.'),
+    tipo: textoOpcional(60, 'Tipo'),
+    marca: textoOpcional(60, 'Marca'),
+    modelo: textoOpcional(60, 'Modelo'),
+    nroSerie: textoOpcional(80, 'Número de serie'),
+    fechaInstalacion: fechaOpcional,
+    garantiaHasta: fechaOpcional,
+    ubicacionInterna: textoOpcional(120, 'Ubicación'),
+    estado: z.enum(ESTADOS_EQUIPO as [EstadoEquipo, ...EstadoEquipo[]], { message: 'Elegí un estado.' }),
+    notas: textoOpcional(2000, 'Notas'),
+    activo: z.boolean(),
+  })
+  .superRefine((d, ctx) => {
+    if (d.fechaInstalacion && d.garantiaHasta && d.garantiaHasta < d.fechaInstalacion) {
+      ctx.addIssue({ code: 'custom', path: ['garantiaHasta'], message: 'La garantía no puede vencer antes de la instalación.' });
+    }
+  });
+
+const CAMPOS = [
+  'localId', 'areaId', 'codigo', 'nombre', 'tipo', 'marca', 'modelo', 'nroSerie',
+  'fechaInstalacion', 'garantiaHasta', 'ubicacionInterna', 'estado', 'notas',
+] as const;
+
+export interface EstadoFormulario {
+  ok?: boolean;
+  mensaje?: string;
+  errores?: Record<string, string>;
+}
+
+export async function guardarEquipo(_previo: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {
+  const r = esquema.safeParse({ ...leer(formulario, CAMPOS), activo: formulario.get('activo') === 'on' });
+  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id') ?? '') || null;
+  const version = id ? Number(formulario.get('version')) : null;
+  const repo = await repositorio();
+  const resultado = await repo.guardarEquipo(empresa.id, id, r.data, version);
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  revalidatePath('/admin/equipos');
+  revalidatePath('/admin/locales', 'layout');
+  if (!id) redirect(`/admin/equipos/${resultado.datos.id}?creado=1`);
+  revalidatePath(`/admin/equipos/${id}`);
+  return { ok: true };
+}
+
+const esquemaTraslado = z.object({
+  localDestino: z.string().min(1, 'Elegí el local de destino.'),
+  motivo: z.string().trim().min(3, 'Contá brevemente el motivo del traslado.').max(250, 'Usá hasta 250 caracteres.'),
+});
+
+export async function trasladarEquipo(_previo: EstadoFormulario, formulario: FormData): Promise<EstadoFormulario> {
+  const r = esquemaTraslado.safeParse(leer(formulario, ['localDestino', 'motivo']));
+  if (!r.success) return { errores: erroresPorCampo(r.error) };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  const resultado = await repo.trasladarEquipo(empresa.id, id, r.data.localDestino, r.data.motivo, Number(formulario.get('version')));
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  revalidatePath(`/admin/equipos/${id}`);
+  revalidatePath('/admin/equipos');
+  revalidatePath('/admin/locales', 'layout');
+  return { ok: true };
+}

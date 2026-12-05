@@ -22,12 +22,12 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
       </a>
 
       {modo === 'demo' ? (
-        <div className="border-b border-info bg-info-suave px-4 py-2 text-sm text-texto" role="status">
+        <div className="border-b border-info bg-info-suave px-4 py-2 text-sm text-texto print:hidden" role="status">
           <strong>{textos.titulos.modoDemo}.</strong> {textos.ayudas.modoDemo}
         </div>
       ) : null}
 
-      <header className="sticky top-0 z-40 border-b border-borde bg-fondo">
+      <header className="z-40 border-b border-borde bg-fondo md:sticky md:top-0 print:hidden">
         <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
           <MenuMovil items={items} />
           <p className="whitespace-nowrap text-lg font-bold text-marca">Mantenimiento Gior</p>
@@ -49,7 +49,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
       </header>
 
       <div className="flex flex-1">
-        <aside className="hidden w-64 shrink-0 border-r border-borde bg-superficie p-4 lg:block">
+        <aside className="hidden w-64 shrink-0 border-r border-borde bg-superficie p-4 lg:block print:hidden">
           <div className="sticky top-20">
             <Navegacion items={items} />
           </div>

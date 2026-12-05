@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, ShieldCheck } from 'lucide-react';
+import { Home, Layers, ShieldCheck, Store, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';
 import type { ItemMenu } from './menu';
 
 
-const ICONOS = { inicio: Home, roles: ShieldCheck };
+const ICONOS = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers };
 
 export function Navegacion({ items }: { items: ItemMenu[] }) {
   const ruta = usePathname();

@@ -1,0 +1,63 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useMemo } from 'react';
+import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
+import type { Equipo } from '@/lib/datos/tipos';
+import { ESTADO_EQUIPO } from '@/componentes/estados';
+import { guardarPreferencia } from '../acciones';
+
+export function TablaEquipos({
+  equipos,
+  preferencias,
+  clavePreferencias,
+  mostrarLocal = true,
+}: {
+  equipos: Equipo[];
+  preferencias: PreferenciasTabla | undefined;
+  clavePreferencias: string;
+  mostrarLocal?: boolean;
+}) {
+  const columnas = useMemo<Columna<Equipo>[]>(() => {
+    const lista: Array<Columna<Equipo> | false> = [
+      {
+        id: 'codigo',
+        titulo: textos.etiquetas.codigo,
+        fija: true,
+        valor: (e) => e.codigo,
+        celda: (e) => (
+          <Link href={`/admin/equipos/${e.id}`} className="font-semibold text-marca underline underline-offset-4">
+            {e.codigo}
+          </Link>
+        ),
+        anchoMin: 120,
+      },
+      { id: 'nombre', titulo: textos.etiquetas.nombre, valor: (e) => e.nombre },
+      mostrarLocal && { id: 'local', titulo: textos.etiquetas.local, valor: (e) => e.localNombre },
+      { id: 'area', titulo: textos.etiquetas.area, valor: (e) => e.areaNombre },
+      { id: 'tipo', titulo: textos.etiquetas.tipo, valor: (e) => e.tipo },
+      { id: 'marca', titulo: textos.etiquetas.marca, valor: (e) => e.marca },
+      { id: 'modelo', titulo: textos.etiquetas.modelo, valor: (e) => e.modelo },
+      {
+        id: 'estado',
+        titulo: textos.etiquetas.estado,
+        tipo: 'estado',
+        valor: (e) => ESTADO_EQUIPO[e.estado].texto,
+        celda: (e) => <Insignia tono={ESTADO_EQUIPO[e.estado].tono}>{ESTADO_EQUIPO[e.estado].texto}</Insignia>,
+        anchoContenido: 140,
+      },
+    ];
+    return lista.filter((c): c is Columna<Equipo> => c !== false);
+  }, [mostrarLocal]);
+  const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
+  return (
+    <TablaDatos
+      etiqueta={textos.titulos.equipos}
+      columnas={columnas}
+      filas={equipos}
+      idFila={(e) => e.id}
+      preferencias={preferencias}
+      alCambiarPreferencias={guardar}
+    />
+  );
+}

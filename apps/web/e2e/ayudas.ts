@@ -140,7 +140,10 @@ export async function controlarDiseno(page: Page): Promise<Problema[]> {
     if (window.innerWidth < 600) {
       for (const el of interactivos) {
         if (el.getAttribute('role') === 'separator' || el.closest('table')) continue; // la tabla tiene su propia vista móvil
-        const r = el.getBoundingClientRect();
+        // Casillas y opciones: el área táctil es toda su etiqueta.
+        const tipo = el.getAttribute('type');
+        const zona = (tipo === 'checkbox' || tipo === 'radio') && el.closest('label') ? el.closest('label')! : el;
+        const r = zona.getBoundingClientRect();
         const esEnlaceEnTexto = el.tagName === 'A' && getComputedStyle(el).display === 'inline';
         if (!esEnlaceEnTexto && r.height < 43.5) {
           problemas.push({ regla: 'tactil-chico', detalle: `${nombre(el)} alto ${r.height.toFixed(0)}` });

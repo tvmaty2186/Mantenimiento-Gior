@@ -1,0 +1,65 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { repositorio, type Resultado } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { decimalOpcional, erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
+
+const esquema = z
+  .object({
+    nombre: z.string().trim().min(1, 'Ingresá el nombre del local.').max(120, 'Usá hasta 120 caracteres.'),
+    codigo: textoOpcional(30, 'Código'),
+    direccion: textoOpcional(250, 'Dirección'),
+    telefono: textoOpcional(40, 'Teléfono'),
+    horario: textoOpcional(120, 'Horario'),
+    lat: decimalOpcional(-90, 90, 'La latitud va de -90 a 90 (por ejemplo, -34.6037).'),
+    lng: decimalOpcional(-180, 180, 'La longitud va de -180 a 180 (por ejemplo, -58.3816).'),
+    radioM: z.coerce
+      .number({ invalid_type_error: 'Ingresá un número de metros.' })
+      .int('Ingresá un número entero de metros.')
+      .min(20, 'El radio mínimo es 20 m.')
+      .max(2000, 'El radio máximo es 2000 m.'),
+    activo: z.boolean(),
+  })
+  .superRefine((d, ctx) => {
+    if ((d.lat === null) !== (d.lng === null)) {
+      ctx.addIssue({ code: 'custom', path: [d.lat === null ? 'lat' : 'lng'], message: 'Completá latitud y longitud, o dejá las dos vacías.' });
+    }
+  });
+
+export interface EstadoFormularioLocal {
+  ok?: boolean;
+  mensaje?: string;
+  errores?: Record<string, string>;
+}
+
+export async function guardarLocal(_previo: EstadoFormularioLocal, formulario: FormData): Promise<EstadoFormularioLocal> {
+  const r = esquema.safeParse({
+    ...leer(formulario, ['nombre', 'codigo', 'direccion', 'telefono', 'horario', 'lat', 'lng', 'radioM']),
+    activo: formulario.get('activo') === 'on',
+  });
+  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id') ?? '') || null;
+  const version = id ? Number(formulario.get('version')) : null;
+  const repo = await repositorio();
+  const resultado = await repo.guardarLocal(empresa.id, id, r.data, version);
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  revalidatePath('/admin/locales');
+  if (!id) redirect(`/admin/locales/${resultado.datos.id}?creado=1`);
+  revalidatePath(`/admin/locales/${id}`);
+  return { ok: true };
+}
+
+export async function validarUbicacion(id: string, version: number): Promise<Resultado> {
+  const { empresa } = await contexto();
+  if (!empresa) return { ok: false, codigo: 'error', mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const r = await repo.validarUbicacion(empresa.id, id, version);
+  if (r.ok) revalidatePath(`/admin/locales/${id}`);
+  return r;
+}

@@ -1,0 +1,75 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, Plus } from 'lucide-react';
+import { puede } from '@gior/shared';
+import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
+import { repositorio } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { Encabezado } from '@/componentes/Encabezado';
+import { FormularioLocal } from '../FormularioLocal';
+import { TablaEquipos } from '../../equipos/TablaEquipos';
+
+export const metadata: Metadata = { title: 'Local' };
+
+const CLAVE_PREFERENCIAS = 'tabla:equipos_local';
+
+export default async function PaginaLocal({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ creado?: string }>;
+}) {
+  const { empresa, permisos } = await contexto();
+  if (!empresa || !puede(permisos, 'locales.ver')) notFound();
+  const { id } = await params;
+  const { creado } = await searchParams;
+  const repo = await repositorio();
+  const local = await repo.local(empresa.id, id);
+  if (!local) notFound();
+  const verEquipos = puede(permisos, 'equipos.ver');
+  const [equipos, preferencias] = await Promise.all([
+    verEquipos ? repo.equipos(empresa.id, id) : Promise.resolve([]),
+    repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
+  ]);
+
+  return (
+    <div className="flex max-w-6xl flex-col gap-6">
+      <div>
+        <BotonEnlace href="/admin/locales" variante="terciario" icono={<ArrowLeft className="size-5" />}>
+          {textos.botones.volver}
+        </BotonEnlace>
+      </div>
+      <Encabezado titulo={local.nombre} ayuda={local.direccion ?? undefined} />
+      {creado ? <Alerta tono="exito">{textos.mensajes.localGuardado}</Alerta> : null}
+      <FormularioLocal
+        local={local}
+        editable={puede(permisos, 'locales.editar')}
+        puedeValidar={puede(permisos, 'locales.validar_ubicacion')}
+      />
+      {verEquipos ? (
+        <section aria-labelledby="equipos-local" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="equipos-local" className="text-xl font-semibold">{textos.titulos.equiposDelLocal}</h2>
+            {puede(permisos, 'equipos.crear') ? (
+              <BotonEnlace href={`/admin/equipos/nuevo?local=${local.id}`} variante="secundario" icono={<Plus className="size-5" />}>
+                {textos.botones.agregarEquipo}
+              </BotonEnlace>
+            ) : null}
+          </div>
+          {equipos.length === 0 ? (
+            <Alerta tono="info">{textos.mensajes.sinEquipos}</Alerta>
+          ) : (
+            <TablaEquipos
+              equipos={equipos}
+              mostrarLocal={false}
+              preferencias={(preferencias as PreferenciasTabla | null) ?? undefined}
+              clavePreferencias={CLAVE_PREFERENCIAS}
+            />
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+}

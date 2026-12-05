@@ -135,7 +135,7 @@ export function TablaDatos<F>({
       const anchoTitulo = medir(col.titulo, true);
       titulos[col.id] = anchoTitulo;
       const contenido = col.anchoContenido !== undefined
-        ? [col.anchoContenido]
+        ? [col.anchoContenido * esc]
         : muestra.map((f) => medir(textoDe(col, f)));
       auto[col.id] = anchoAutomatico({
         anchoTitulo,
@@ -326,7 +326,7 @@ export function TablaDatos<F>({
                             col.fija && i === 0 && 'sticky left-0 z-10 border-r',
                             ajustar ? 'whitespace-normal break-words py-2' : 'truncate whitespace-nowrap',
                           )}
-                          title={!col.celda && !ajustar && texto ? texto : undefined}
+                          title={!ajustar && texto ? texto : undefined}
                         >
                           {col.celda ? col.celda(fila) : texto}
                         </td>

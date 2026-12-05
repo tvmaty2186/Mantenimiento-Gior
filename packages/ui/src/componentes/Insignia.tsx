@@ -23,7 +23,7 @@ export function Insignia({ tono = 'neutro', children }: { tono?: TonoEstado; chi
       )}
     >
       <span aria-hidden="true" className="inline-flex shrink-0">{t.icono}</span>
-      <span className="truncate">{children}</span>
+      <span className="truncate" title={children}>{children}</span>
     </span>
   );
 }

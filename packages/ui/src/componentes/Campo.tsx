@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from 'react';
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { cx } from '../cx';
@@ -43,7 +44,8 @@ export function Campo({ etiqueta, ayuda, error, opcional, className, children }:
 
   return (
     <div className={cx('flex min-w-0 flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="whitespace-nowrap text-base font-semibold text-texto">
+      {/* Una línea por presupuesto de texto (≤ 32); si la letra está muy agrandada, baja de línea en vez de salirse. */}
+      <label htmlFor={id} className="text-base font-semibold text-texto [overflow-wrap:anywhere]">
         {etiqueta}
         {opcional ? <span className="font-normal text-texto-2"> (opcional)</span> : null}
       </label>
@@ -115,6 +117,36 @@ export function EntradaContrasena({ className, id, ...props }: Omit<InputHTMLAtt
         <Icono aria-hidden="true" className="size-5" />
       </button>
     </div>
+  );
+}
+
+/** Casilla sí/no con su texto al lado; toda la fila es tocable (≥ 44 px de alto en celular). */
+export function Casilla({
+  etiqueta,
+  ayuda,
+  className,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { etiqueta: string; ayuda?: string }) {
+  const id = useId();
+  return (
+    <div className={cx('flex flex-col gap-1', className)}>
+      <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3 sm:min-h-10">
+        <input id={id} type="checkbox" className="size-5 shrink-0 accent-marca" {...props} />
+        <span className="font-semibold">{etiqueta}</span>
+      </label>
+      {ayuda ? <p className="pl-8 text-sm text-texto-2">{ayuda}</p> : null}
+    </div>
+  );
+}
+
+/** Texto largo: crece solo con el contenido (doc 11 §4.2), nunca se sale de la caja. */
+export function AreaTexto({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      rows={3}
+      className={cx(BASE_CONTROL, 'min-h-24 py-2 [field-sizing:content]', className)}
+      {...props}
+    />
   );
 }
 

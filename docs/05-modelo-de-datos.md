@@ -32,10 +32,10 @@ empresas ─┬─< locales ─┬─< equipos ─┬─< ordenes_trabajo >─�
 | Tabla | Campos principales |
 |-------|--------------------|
 | `empresas` | nombre, cuit, contacto, logo_url, configuracion (jsonb: radio por defecto, horario laboral, retención), activo |
-| `locales` | empresa_id, nombre, codigo, direccion, telefono, horario, **lat, lng, radio_m**, ubicacion_origen (`panel`/`tecnico`), ubicacion_estado (`sin_ubicacion`/`provisoria`/`validada`), ubicacion_cargada_por, ubicacion_cargada_en, ubicacion_validada_por |
+| `locales` | empresa_id, nombre, codigo, direccion, telefono, horario, **lat, lng, radio_m**, ubicacion_origen (`panel`/`tecnico`), ubicacion_estado (`sin_ubicacion`/`provisoria`/`validada`), ubicacion_precision_m, ubicacion_cargada_por, ubicacion_cargada_en, ubicacion_validada_por, ubicacion_validada_en, activo. **Los campos `ubicacion_*` los calcula el servidor** (trigger `gestionar_ubicacion_local`, ADR 012). |
 | `areas_gestion` | empresa_id, nombre, color, icono, activo |
-| `equipos` | empresa_id, local_id, area_gestion_id, nombre, tipo, marca, modelo, nro_serie, codigo_qr (único), fecha_instalacion, garantia_hasta, ubicacion_interna, estado, fotos |
-| `equipo_traslados` (inmutable) | equipo_id, local_origen_id, local_destino_id, motivo |
+| `equipos` | empresa_id, local_id, area_gestion_id, **codigo** (EQ-000001 por empresa si no se indica), nombre, tipo, marca, modelo, nro_serie, **codigo_qr** (32 caracteres aleatorios, único, no editable), fecha_instalacion, garantia_hasta, ubicacion_interna, estado (`operativo`/`con_falla`/`fuera_de_servicio`/`de_baja`), notas, activo. Fotos: Fase 1 con Storage. Cambiar `local_id` = traslado (exige `equipos.trasladar`). |
+| `equipo_traslados` (inmutable) | empresa_id, equipo_id, local_origen_id, local_destino_id, motivo, creado_por, creado_en. Lo escribe solo el trigger del equipo; función `trasladar_equipo(equipo, destino, motivo, version)`. |
 
 ## 3. Usuarios, roles y permisos
 

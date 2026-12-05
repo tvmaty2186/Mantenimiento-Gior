@@ -1,0 +1,47 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Plus } from 'lucide-react';
+import { puede } from '@gior/shared';
+import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
+import { repositorio } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { Encabezado } from '@/componentes/Encabezado';
+import { TablaEquipos } from './TablaEquipos';
+
+export const metadata: Metadata = { title: 'Equipos' };
+
+const CLAVE_PREFERENCIAS = 'tabla:equipos';
+
+export default async function PaginaEquipos() {
+  const { empresa, permisos } = await contexto();
+  if (!empresa || !puede(permisos, 'equipos.ver')) notFound();
+  const repo = await repositorio();
+  const [equipos, preferencias] = await Promise.all([
+    repo.equipos(empresa.id),
+    repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
+  ]);
+  return (
+    <div className="flex flex-col gap-6">
+      <Encabezado
+        titulo={textos.titulos.equipos}
+        acciones={
+          puede(permisos, 'equipos.crear') ? (
+            <BotonEnlace href="/admin/equipos/nuevo" icono={<Plus className="size-5" />}>
+              {textos.botones.nuevoEquipo}
+            </BotonEnlace>
+          ) : null
+        }
+      />
+      {equipos.length === 0 ? (
+        <Alerta tono="info">{textos.mensajes.sinEquipos}</Alerta>
+      ) : (
+        <TablaEquipos
+          equipos={equipos}
+          preferencias={(preferencias as PreferenciasTabla | null) ?? undefined}
+          clavePreferencias={CLAVE_PREFERENCIAS}
+        />
+      )}
+    </div>
+  );
+}

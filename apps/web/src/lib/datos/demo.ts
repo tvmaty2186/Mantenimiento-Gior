@@ -1,7 +1,20 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { CODIGOS_PERMISO, PERMISOS, type Alcance, type CodigoPermiso } from '@gior/shared';
-import type { EmpresaResumen, PermisoAsignado, Repositorio, Resultado, RolConPermisos, Sesion } from './tipos';
+import type {
+  Area,
+  DatosEquipo,
+  DatosLocal,
+  EmpresaResumen,
+  Equipo,
+  Local,
+  PermisoAsignado,
+  Repositorio,
+  Resultado,
+  RolConPermisos,
+  Sesion,
+  Traslado,
+} from './tipos';
 
 /**
  * Repositorio de DEMOSTRACIÓN: datos en memoria para desarrollar y probar la interfaz sin Supabase.
@@ -15,13 +28,22 @@ export const CONTRASENA_DEMO = 'demo1234';
 
 interface UsuarioDemo extends Sesion {
   membresias: Record<string, string>; // empresaId -> rolId
+  locales?: Record<string, string[]>; // empresaId -> locales asignados
 }
+
+type LocalDemo = Omit<Local, 'cantidadEquipos'> & { empresaId: string };
+type EquipoDemo = Omit<Equipo, 'localNombre' | 'areaNombre'> & { empresaId: string };
 
 interface EstadoDemo {
   empresas: EmpresaResumen[];
   roles: Map<string, RolConPermisos & { empresaId: string }>;
   usuarios: UsuarioDemo[];
   preferencias: Map<string, unknown>;
+  locales: Map<string, LocalDemo>;
+  areas: Map<string, Area & { empresaId: string }>;
+  equipos: Map<string, EquipoDemo>;
+  traslados: Array<Traslado & { equipoId: string }>;
+  contadores: Map<string, number>;
 }
 
 const todos = (alcance: Alcance) =>
@@ -97,10 +119,12 @@ function crearEstado(): EstadoDemo {
   }
   const rol = (empresaId: string, nombre: string) =>
     [...roles.values()].find((r) => r.empresaId === empresaId && r.nombre === nombre)!.id;
+  const estructura = crearEstructura();
   return {
     empresas,
     roles,
     preferencias: new Map(),
+    ...estructura,
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior',
@@ -114,8 +138,77 @@ function crearEstado(): EstadoDemo {
         usuarioId: 'usr-tec', nombre: 'Tomás Técnico', email: 'tecnico@demo.gior',
         membresias: { 'emp-demo-1': rol('emp-demo-1', 'Técnico') },
       },
+      {
+        usuarioId: 'usr-enc', nombre: 'Elena Encargada', email: 'encargado@demo.gior',
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Encargado de local') },
+        locales: { 'emp-demo-1': ['loc-palermo'] },
+      },
     ],
   };
+}
+
+/** Locales, áreas y equipos de ejemplo. */
+function crearEstructura() {
+  const locales = new Map<string, LocalDemo>();
+  const local = (empresaId: string, id: string, nombre: string, extra: Partial<LocalDemo> = {}) =>
+    locales.set(id, {
+      id, empresaId, nombre, codigo: null, direccion: null, telefono: null, horario: null, lat: null, lng: null,
+      radioM: 150, activo: true, ubicacionEstado: 'sin_ubicacion', ubicacionOrigen: null, version: 1, ...extra,
+    });
+  local('emp-demo-1', 'loc-palermo', 'Palermo Soho', {
+    codigo: 'PAL', direccion: 'Honduras 4800, CABA', telefono: '11 4831-0000', horario: 'Lun a dom 8 a 24',
+    lat: -34.5885, lng: -58.4305, ubicacionEstado: 'validada', ubicacionOrigen: 'panel',
+  });
+  local('emp-demo-1', 'loc-belgrano', 'Belgrano', {
+    codigo: 'BEL', direccion: 'Av. Cabildo 2200, CABA', lat: -34.5627, lng: -58.4565,
+    ubicacionEstado: 'provisoria', ubicacionOrigen: 'tecnico',
+  });
+  local('emp-demo-1', 'loc-caballito', 'Caballito', { codigo: 'CAB', direccion: 'Av. Rivadavia 5100, CABA' });
+  local('emp-demo-1', 'loc-recoleta', 'Recoleta Shopping Gastronómico Patio Norte', {
+    codigo: 'REC', direccion: 'Vicente López 2050, CABA', lat: -34.5875, lng: -58.3935, radioM: 80,
+    ubicacionEstado: 'validada', ubicacionOrigen: 'panel',
+  });
+  local('emp-demo-2', 'loc-cafe-centro', 'Café Centro', { codigo: 'CEN', direccion: 'Florida 300, CABA' });
+
+  const areas = new Map<string, Area & { empresaId: string }>();
+  const colores = ['#0284c7', '#ea580c', '#ca8a04', '#dc2626', '#16a34a'];
+  ['Refrigeración', 'Gas', 'Electricidad', 'Cocción', 'Agua y sanitarios'].forEach((nombre, i) => {
+    const id = `area-${i}`;
+    areas.set(id, { id, empresaId: 'emp-demo-1', nombre, color: colores[i]!, activo: true });
+  });
+  areas.set('area-cafe', { id: 'area-cafe', empresaId: 'emp-demo-2', nombre: 'Máquinas de café', color: '#7c2d12', activo: true });
+
+  const equipos = new Map<string, EquipoDemo>();
+  const contadores = new Map<string, number>();
+  const equipo = (empresaId: string, localId: string, areaId: string | null, nombre: string, extra: Partial<EquipoDemo> = {}) => {
+    const n = (contadores.get(empresaId) ?? 0) + 1;
+    contadores.set(empresaId, n);
+    const id = `eq-${empresaId}-${n}`;
+    equipos.set(id, {
+      id, empresaId, localId, areaId, nombre, codigo: `EQ-${String(n).padStart(6, '0')}`,
+      codigoQr: `${id.replace(/[^a-z0-9]/g, '')}${'0'.repeat(32)}`.slice(0, 32),
+      tipo: null, marca: null, modelo: null, nroSerie: null, fechaInstalacion: null, garantiaHasta: null,
+      ubicacionInterna: null, estado: 'operativo', notas: null, activo: true, version: 1, ...extra,
+    });
+  };
+  equipo('emp-demo-1', 'loc-palermo', 'area-0', 'Cámara frigorífica', {
+    tipo: 'Cámara', marca: 'Frío Sur', modelo: 'CF-300', nroSerie: 'FS-2021-0042', fechaInstalacion: '2021-03-15',
+    garantiaHasta: '2024-03-15', ubicacionInterna: 'Depósito, fondo',
+  });
+  equipo('emp-demo-1', 'loc-palermo', 'area-3', 'Horno convector', {
+    tipo: 'Horno', marca: 'Rational', modelo: 'iCombi Pro 6-1/1', nroSerie: 'E61SH21031234', ubicacionInterna: 'Cocina caliente',
+  });
+  equipo('emp-demo-1', 'loc-palermo', 'area-1', 'Freidora doble', { tipo: 'Freidora', marca: 'Morelli', estado: 'con_falla' });
+  equipo('emp-demo-1', 'loc-palermo', 'area-0', 'Heladera exhibidora de postres', { tipo: 'Heladera', marca: 'Inelro' });
+  equipo('emp-demo-1', 'loc-belgrano', 'area-0', 'Cámara de congelados', { tipo: 'Cámara', marca: 'Frío Sur', modelo: 'CC-200' });
+  equipo('emp-demo-1', 'loc-belgrano', 'area-2', 'Tablero eléctrico principal', { tipo: 'Tablero', ubicacionInterna: 'Pasillo de servicio' });
+  equipo('emp-demo-1', 'loc-belgrano', 'area-4', 'Termotanque', { tipo: 'Termotanque', marca: 'Rheem', estado: 'fuera_de_servicio' });
+  equipo('emp-demo-1', 'loc-caballito', 'area-3', 'Plancha bifera', { tipo: 'Plancha', marca: 'Morelli' });
+  equipo('emp-demo-1', 'loc-recoleta', 'area-0', 'Máquina de hielo', { tipo: 'Fabricadora de hielo', marca: 'Scotsman' });
+  equipo('emp-demo-1', 'loc-recoleta', null, 'Lavavajillas industrial', { tipo: 'Lavavajillas', marca: 'Winterhalter' });
+  equipo('emp-demo-2', 'loc-cafe-centro', 'area-cafe', 'Cafetera espresso 2 grupos', { tipo: 'Cafetera', marca: 'La Marzocco' });
+
+  return { locales, areas, equipos, traslados: [] as Array<Traslado & { equipoId: string }>, contadores };
 }
 
 // Un solo estado por proceso (sobrevive a recargas en desarrollo).
@@ -140,6 +233,49 @@ async function permisosDe(empresaId: string): Promise<Partial<Record<CodigoPermi
 }
 
 const RANGO: Record<Alcance, number> = { propio: 1, locales_asignados: 2, empresa: 3 };
+
+/** Igual que privado.tiene_permiso() de la base: empresa, o locales asignados si se indica el local. */
+async function puedeEn(empresaId: string, permiso: CodigoPermiso, localId?: string | null): Promise<boolean> {
+  const alcance = (await permisosDe(empresaId))[permiso];
+  if (alcance === 'empresa') return true;
+  if (alcance === 'locales_asignados' && localId) {
+    const u = await usuarioActual();
+    return !!u?.locales?.[empresaId]?.includes(localId);
+  }
+  return false;
+}
+
+const SIN_PERMISO = { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' } as const;
+const CONFLICTO = {
+  ok: false, codigo: 'conflicto', mensaje: 'Otra persona modificó este registro. Recargá la página y volvé a intentar.',
+} as const;
+
+function aLocal(l: LocalDemo): Local {
+  const { empresaId: _e, ...resto } = l;
+  const cantidadEquipos = [...estado().equipos.values()].filter((e) => e.localId === l.id && e.activo).length;
+  return { ...resto, cantidadEquipos };
+}
+
+function aEquipo(e: EquipoDemo): Equipo {
+  const { empresaId: _e, ...resto } = e;
+  return {
+    ...resto,
+    localNombre: estado().locales.get(e.localId)?.nombre ?? '',
+    areaNombre: e.areaId ? estado().areas.get(e.areaId)?.nombre ?? null : null,
+  };
+}
+
+function aplicarUbicacion(l: LocalDemo, datos: DatosLocal, puedeValidar: boolean, nuevo: boolean) {
+  const cambio = nuevo || datos.lat !== l.lat || datos.lng !== l.lng;
+  if (!cambio) return;
+  if (datos.lat === null || datos.lng === null) {
+    l.ubicacionEstado = 'sin_ubicacion';
+    l.ubicacionOrigen = null;
+  } else {
+    l.ubicacionOrigen = 'panel';
+    l.ubicacionEstado = puedeValidar ? 'validada' : 'provisoria';
+  }
+}
 
 export const repositorioDemo: Repositorio = {
   modo: 'demo',
@@ -232,6 +368,167 @@ export const repositorioDemo: Repositorio = {
       permisos: origen ? { ...origen.permisos } : {},
     });
     return { ok: true };
+  },
+
+  async locales(empresaId) {
+    const lista = [...estado().locales.values()].filter((l) => l.empresaId === empresaId);
+    const visibles = [];
+    for (const l of lista) if (await puedeEn(empresaId, 'locales.ver', l.id)) visibles.push(aLocal(l));
+    return visibles.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async local(empresaId, id) {
+    const l = estado().locales.get(id);
+    if (!l || l.empresaId !== empresaId || !(await puedeEn(empresaId, 'locales.ver', id))) return null;
+    return aLocal(l);
+  },
+
+  async guardarLocal(empresaId, id, datos, version): Promise<Resultado<{ id: string }>> {
+    const repetido = (codigo: string | null, propio: string | null) =>
+      codigo !== null &&
+      [...estado().locales.values()].some((x) => x.empresaId === empresaId && x.codigo === codigo && x.id !== propio);
+    if (datos.lat === null !== (datos.lng === null)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Completá latitud y longitud, o dejá las dos vacías.' };
+    }
+    if (repetido(datos.codigo, id)) return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un local con ese código.' };
+    if (id === null) {
+      if (!(await puedeEn(empresaId, 'locales.crear'))) return SIN_PERMISO;
+      const nuevoId = `loc-${crypto.randomUUID()}`;
+      const l: LocalDemo = { ...datos, id: nuevoId, empresaId, ubicacionEstado: 'sin_ubicacion', ubicacionOrigen: null, version: 1 };
+      aplicarUbicacion(l, datos, await puedeEn(empresaId, 'locales.validar_ubicacion'), true);
+      estado().locales.set(nuevoId, l);
+      return { ok: true, datos: { id: nuevoId } };
+    }
+    const l = estado().locales.get(id);
+    if (!l || l.empresaId !== empresaId || !(await puedeEn(empresaId, 'locales.editar', id))) return SIN_PERMISO;
+    if (l.version !== version) return CONFLICTO;
+    aplicarUbicacion(l, datos, await puedeEn(empresaId, 'locales.validar_ubicacion', id), false);
+    Object.assign(l, datos, { version: l.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async validarUbicacion(empresaId, id, version) {
+    const l = estado().locales.get(id);
+    if (!l || l.empresaId !== empresaId || !(await puedeEn(empresaId, 'locales.validar_ubicacion', id))) return SIN_PERMISO;
+    if (l.version !== version) return CONFLICTO;
+    if (l.ubicacionEstado !== 'provisoria') {
+      return { ok: false, codigo: 'validacion', mensaje: 'Solo se puede validar una ubicación provisoria.' };
+    }
+    l.ubicacionEstado = 'validada';
+    l.version += 1;
+    return { ok: true };
+  },
+
+  async areas(empresaId) {
+    const u = await usuarioActual();
+    if (!u?.membresias[empresaId]) return [];
+    return [...estado().areas.values()]
+      .filter((a) => a.empresaId === empresaId)
+      .map(({ empresaId: _e, ...a }) => a)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async crearArea(empresaId, nombre, color) {
+    if (!(await puedeEn(empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+    const existe = [...estado().areas.values()].some(
+      (a) => a.empresaId === empresaId && a.nombre.toLowerCase() === nombre.toLowerCase(),
+    );
+    if (existe) return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un área con ese nombre.' };
+    const id = `area-${crypto.randomUUID()}`;
+    estado().areas.set(id, { id, empresaId, nombre, color, activo: true });
+    return { ok: true };
+  },
+
+  async equipos(empresaId, localId) {
+    const lista = [...estado().equipos.values()].filter(
+      (e) => e.empresaId === empresaId && (localId === undefined || e.localId === localId),
+    );
+    const visibles = [];
+    for (const e of lista) if (await puedeEn(empresaId, 'equipos.ver', e.localId)) visibles.push(aEquipo(e));
+    return visibles.sort((a, b) => a.codigo.localeCompare(b.codigo, 'es'));
+  },
+
+  async equipo(empresaId, id) {
+    const e = estado().equipos.get(id);
+    if (!e || e.empresaId !== empresaId || !(await puedeEn(empresaId, 'equipos.ver', e.localId))) return null;
+    return aEquipo(e);
+  },
+
+  async guardarEquipo(empresaId, id, datos, version): Promise<Resultado<{ id: string }>> {
+    const local = estado().locales.get(datos.localId);
+    if (!local || local.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El local no pertenece a la empresa.' };
+    }
+    if (datos.areaId && estado().areas.get(datos.areaId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El área no pertenece a la empresa.' };
+    }
+    if (datos.fechaInstalacion && datos.garantiaHasta && datos.garantiaHasta < datos.fechaInstalacion) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La garantía no puede vencer antes de la instalación.' };
+    }
+    const codigoRepetido = (codigo: string, propio: string | null) =>
+      [...estado().equipos.values()].some((x) => x.empresaId === empresaId && x.codigo === codigo && x.id !== propio);
+    if (id === null) {
+      if (!(await puedeEn(empresaId, 'equipos.crear', datos.localId))) return SIN_PERMISO;
+      let codigo = datos.codigo;
+      if (!codigo) {
+        do {
+          const n = (estado().contadores.get(empresaId) ?? 0) + 1;
+          estado().contadores.set(empresaId, n);
+          codigo = `EQ-${String(n).padStart(6, '0')}`;
+        } while (codigoRepetido(codigo, null));
+      } else if (codigoRepetido(codigo, null)) {
+        return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un equipo con ese código.' };
+      }
+      const nuevoId = `eq-${crypto.randomUUID()}`;
+      estado().equipos.set(nuevoId, {
+        ...datos, id: nuevoId, empresaId, codigo, codigoQr: crypto.randomUUID().replaceAll('-', ''), version: 1,
+      });
+      return { ok: true, datos: { id: nuevoId } };
+    }
+    const e = estado().equipos.get(id);
+    if (!e || e.empresaId !== empresaId || !(await puedeEn(empresaId, 'equipos.editar', e.localId))) return SIN_PERMISO;
+    if (e.version !== version) return CONFLICTO;
+    const codigo = datos.codigo || e.codigo;
+    if (codigoRepetido(codigo, id)) return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un equipo con ese código.' };
+    Object.assign(e, datos, { localId: e.localId, codigo, version: e.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async trasladarEquipo(empresaId, id, localDestino, motivo, version) {
+    const e = estado().equipos.get(id);
+    if (!e || e.empresaId !== empresaId) return SIN_PERMISO;
+    if (!(await puedeEn(empresaId, 'equipos.trasladar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para trasladar equipos entre locales.' };
+    }
+    const destino = estado().locales.get(localDestino);
+    if (!destino || destino.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El local no pertenece a la empresa del equipo.' };
+    }
+    if (e.version !== version) return CONFLICTO;
+    if (destino.id === e.localId) return { ok: false, codigo: 'validacion', mensaje: 'El equipo ya está en ese local.' };
+    const u = await usuarioActual();
+    estado().traslados.push({
+      id: crypto.randomUUID(), equipoId: id, fecha: new Date().toISOString(),
+      origen: estado().locales.get(e.localId)?.nombre ?? '', destino: destino.nombre,
+      motivo: motivo || null, por: u?.nombre ?? null,
+    });
+    e.localId = destino.id;
+    e.version += 1;
+    return { ok: true };
+  },
+
+  async traslados(empresaId, equipoId) {
+    if (!(await repositorioDemo.equipo(empresaId, equipoId))) return [];
+    return estado()
+      .traslados.filter((t) => t.equipoId === equipoId)
+      .map(({ equipoId: _e, ...t }) => t)
+      .reverse();
+  },
+
+  async equipoPorQr(codigoQr) {
+    const e = [...estado().equipos.values()].find((x) => x.codigoQr === codigoQr);
+    if (!e || !(await puedeEn(e.empresaId, 'equipos.ver', e.localId))) return null;
+    return { id: e.id, empresaId: e.empresaId };
   },
 
   async preferencia(clave, empresaId) {
