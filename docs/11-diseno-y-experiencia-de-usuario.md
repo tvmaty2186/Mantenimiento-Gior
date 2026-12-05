@@ -321,6 +321,14 @@ con **datos de prueba extremos** (nombres de 80 caracteres, números grandes, li
 
 En la app móvil se corren capturas en emuladores Android e iPhone (tamaño chico y grande, letra del sistema al máximo).
 
+**Estado actual (Fase 0):** implementado en `apps/web/e2e/ayudas.ts` (`controlarDiseno`) y `diseno.spec.ts`:
+desborde de texto, botón en dos líneas, aire ≥ 8 px y centrado vertical, superposición, área táctil ≥ 44 px
+debajo de 600 px, sin desplazamiento horizontal de la página, axe AA; anchos 320, 390, 768, 1024 y 1440 px y letra
+al 150 %. Pendiente: tema oscuro, letra al 200 %, datos extremos y regresión visual por capturas.
+Notas: los botones sin borde ni fondo (títulos de tabla, enlaces) toman el aire de su contenedor; los elementos
+dentro de una tabla con desplazamiento propio no cuentan como superpuestos; los textos `sr-only` no se miden.
+El ancho mínimo de cada columna incluye el botón de autofiltro de 44 px y crece con el tamaño de letra.
+
 ---
 
 ## 11. Investigación y validación con usuarios

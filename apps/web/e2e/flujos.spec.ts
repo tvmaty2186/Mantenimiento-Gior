@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test';
+import { ingresar } from './ayudas';
+
+test('contraseña incorrecta muestra un mensaje claro', async ({ page }) => {
+  await page.goto('/ingresar');
+  await page.locator('input[name="email"]').fill('admin@demo.gior');
+  await page.locator('input[name="contrasena"]').fill('equivocada');
+  await page.locator('button[type="submit"]').click();
+  await expect(page.getByText('Email o contraseña incorrectos')).toBeVisible();
+});
+
+test('sin sesión, el panel manda a ingresar', async ({ page }) => {
+  await page.goto('/admin/roles');
+  await expect(page).toHaveURL(/\/ingresar/);
+});
+
+test('el técnico no ve Roles y permisos', async ({ page }) => {
+  await ingresar(page, 'tecnico@demo.gior');
+  await expect(page.getByRole('link', { name: 'Roles y permisos' })).toHaveCount(0);
+  const respuesta = await page.goto('/admin/roles');
+  expect(respuesta?.status()).toBe(404);
+});
+
+test('cambiar un permiso, guardar y verlo después de recargar', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ingresar(page);
+  await page.goto('/admin/roles');
+  const celda = page.getByLabel('Crear locales para Técnico');
+  const original = await celda.inputValue();
+  const nuevo = original === 'empresa' ? '' : 'empresa';
+
+  await celda.selectOption(nuevo);
+  await expect(page.getByText('Tenés cambios sin guardar.')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByText('Los cambios se guardaron.')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel('Crear locales para Técnico')).toHaveValue(nuevo);
+
+  // Dejar todo como estaba.
+  await page.getByLabel('Crear locales para Técnico').selectOption(original);
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByText('Los cambios se guardaron.')).toBeVisible();
+});
+
+test('el ancho de columna queda guardado en las preferencias', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ingresar(page);
+  await page.goto('/admin/roles');
+  const separador = page.getByRole('separator', { name: 'Ancho de Módulo' });
+  const encabezado = page.getByRole('columnheader', { name: /Módulo/ });
+  const antes = (await encabezado.boundingBox())!.width;
+
+  await separador.focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(800); // las preferencias se guardan con demora de 400 ms
+  const despues = (await encabezado.boundingBox())!.width;
+  expect(despues).toBeGreaterThan(antes);
+
+  await page.reload();
+  const recargado = (await page.getByRole('columnheader', { name: /Módulo/ }).boundingBox())!.width;
+  expect(Math.abs(recargado - despues)).toBeLessThan(2);
+
+  await page.getByRole('button', { name: 'Restablecer vista' }).click();
+  await page.waitForTimeout(800);
+});

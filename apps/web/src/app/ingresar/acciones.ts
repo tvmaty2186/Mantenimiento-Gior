@@ -1,0 +1,29 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { repositorio } from '@/lib/datos';
+
+const esquema = z.object({
+  email: z.string().trim().min(1, 'Ingresá tu email.').email('Revisá el email: tiene que ser como nombre@empresa.com.'),
+  contrasena: z.string().min(1, 'Ingresá tu contraseña.'),
+});
+
+export interface EstadoIngreso {
+  errores?: { email?: string | undefined; contrasena?: string | undefined };
+  mensaje?: string;
+  email?: string;
+}
+
+export async function ingresar(_previo: EstadoIngreso, datos: FormData): Promise<EstadoIngreso> {
+  const email = String(datos.get('email') ?? '');
+  const r = esquema.safeParse({ email, contrasena: datos.get('contrasena') });
+  if (!r.success) {
+    const e = r.error.flatten().fieldErrors;
+    return { email, errores: { email: e.email?.[0], contrasena: e.contrasena?.[0] } };
+  }
+  const repo = await repositorio();
+  const resultado = await repo.ingresar(r.data.email, r.data.contrasena);
+  if (!resultado.ok) return { email, mensaje: resultado.mensaje };
+  redirect('/admin');
+}

@@ -1,0 +1,30 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
+
+/**
+ * Renueva la sesión de Supabase en cada pedido (escribe las cookies actualizadas).
+ * En modo demostración no hace nada.
+ */
+export async function proxy(request: NextRequest) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const clave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (process.env.GIOR_MODO_DEMO === '1' || !url || !clave) return NextResponse.next();
+
+  let respuesta = NextResponse.next({ request });
+  const sb = createServerClient(url, clave, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (lista) => {
+        for (const { name, value } of lista) request.cookies.set(name, value);
+        respuesta = NextResponse.next({ request });
+        for (const { name, value, options } of lista) respuesta.cookies.set(name, value, options);
+      },
+    },
+  });
+  await sb.auth.getUser();
+  return respuesta;
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|woff2?)$).*)'],
+};

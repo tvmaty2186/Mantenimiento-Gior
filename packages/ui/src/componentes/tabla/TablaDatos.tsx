@@ -107,6 +107,7 @@ export function TablaDatos<F>({
   const [prefs, setPrefs] = useState<PreferenciasTabla>(() => adaptarPreferencias(preferencias, idsColumnas));
   const [anchosAuto, setAnchosAuto] = useState<Record<string, number>>({});
   const [anchosTitulo, setAnchosTitulo] = useState<Record<string, number>>({});
+  const [escala, setEscala] = useState(1);
   const [filtroAbierto, setFiltroAbierto] = useState<string | null>(null);
   const tablaRef = useRef<HTMLTableElement>(null);
   const primerRender = useRef(true);
@@ -125,6 +126,8 @@ export function TablaDatos<F>({
   // Ancho automático según contenido (se recalcula si cambian columnas o datos).
   const calcularAnchos = useCallback(() => {
     const medir = crearMedidor(tablaRef.current);
+    // Letra agrandada por la persona: los íconos y rellenos (en rem) crecen en la misma proporción.
+    const esc = typeof document !== 'undefined' ? parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1 : 1;
     const muestra = filas.slice(0, 200);
     const auto: Record<string, number> = {};
     const titulos: Record<string, number> = {};
@@ -140,10 +143,12 @@ export function TablaDatos<F>({
         tipo: col.tipo ?? 'texto',
         min: col.anchoMin,
         max: col.anchoMax,
+        escala: esc,
       });
     }
     setAnchosAuto(auto);
     setAnchosTitulo(titulos);
+    setEscala(esc);
   }, [columnas, filas]);
 
   useLayoutEffect(() => {
@@ -154,8 +159,12 @@ export function TablaDatos<F>({
     }
   }, [calcularAnchos]);
 
-  const anchoDe = (col: Columna<F>) =>
-    prefs.anchos?.[col.id] ?? anchosAuto[col.id] ?? col.anchoMin ?? LIMITES_ANCHO[col.tipo ?? 'texto'].min;
+  // Un ancho guardado nunca deja el título amontonado (por ejemplo, si después se agrandó la letra).
+  const anchoDe = (col: Columna<F>) => {
+    const base = prefs.anchos?.[col.id] ?? anchosAuto[col.id] ?? col.anchoMin ?? LIMITES_ANCHO[col.tipo ?? 'texto'].min;
+    const titulo = anchosTitulo[col.id];
+    return titulo === undefined ? base : Math.max(base, anchoMinimo(titulo, col.anchoMin, escala));
+  };
 
   const orden = prefs.orden ?? [];
   const filtros = prefs.filtros ?? {};
@@ -269,7 +278,7 @@ export function TablaDatos<F>({
                   alFiltrar={(f) => fijarFiltro(col.id, f)}
                   valores={valoresDistintos(filas, col)}
                   ancho={anchoDe(col)}
-                  anchoMinimo={anchoMinimo(anchosTitulo[col.id] ?? col.titulo.length * 9, col.anchoMin)}
+                  anchoMinimo={anchoMinimo(anchosTitulo[col.id] ?? col.titulo.length * 9, col.anchoMin, escala)}
                   alRedimensionar={(a) => fijarAncho(col.id, a)}
                   alAjustar={() => ajustarAlContenido(col.id)}
                   ajustarTexto={prefs.ajustarTexto?.includes(col.id) ?? false}

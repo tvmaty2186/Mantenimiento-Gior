@@ -153,3 +153,32 @@ export function permisosPorModulo(): Map<string, CodigoPermiso[]> {
   }
   return grupos;
 }
+
+/** Nombre visible de cada módulo (para la matriz de permisos y menús). */
+export const ETIQUETA_MODULO: Record<string, string> = {
+  locales: 'Locales',
+  equipos: 'Equipos',
+  usuarios: 'Usuarios',
+  roles: 'Roles',
+  formularios: 'Formularios',
+  ordenes: 'Órdenes de trabajo',
+  planes: 'Preventivo',
+  tickets: 'Tickets',
+  agenda: 'Agenda',
+  tecnicos: 'Técnicos y visitas',
+  solicitudes: 'Solicitudes',
+  stock: 'Stock',
+  herramientas: 'Herramientas',
+  entregas: 'Entregas',
+  documentos: 'Documentos',
+  reportes: 'Reportes',
+  auditoria: 'Auditoría',
+  configuracion: 'Configuración',
+};
+
+/** Etiquetas cortas de alcance para celdas angostas. */
+export const ETIQUETA_ALCANCE_CORTA: Record<Alcance, string> = {
+  empresa: 'Empresa',
+  locales_asignados: 'Locales',
+  propio: 'Propio',
+};

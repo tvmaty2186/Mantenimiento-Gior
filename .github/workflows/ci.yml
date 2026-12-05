@@ -40,3 +40,30 @@ jobs:
           sudo -u postgres psql -qc "alter user postgres password 'postgres';"
       - name: Aplicar migraciones desde cero y correr pruebas
         run: bash scripts/test-db.sh
+
+  web:
+    name: Panel web (build, flujos y controles de diseño)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compilar en modo demo
+        run: pnpm --filter @gior/web build
+        env:
+          GIOR_MODO_DEMO: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Instalar Chromium
+        run: pnpm --filter @gior/web exec playwright install --with-deps chromium
+      - name: Pruebas e2e y de diseño (doc 11 §13)
+        run: pnpm --filter @gior/web e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-playwright
+          path: apps/web/playwright-report
+          retention-days: 7

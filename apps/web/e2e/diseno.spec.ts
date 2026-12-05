@@ -1,0 +1,46 @@
+import { test } from '@playwright/test';
+import { ANCHOS, controlarAccesibilidad, esperarSinProblemas, ingresar } from './ayudas';
+
+/** Controles de diseño del doc 11 §13 en cada ancho de pantalla. */
+const PANTALLAS = [
+  { ruta: '/ingresar', nombre: 'Ingresar', conSesion: false },
+  { ruta: '/admin', nombre: 'Inicio', conSesion: true },
+  { ruta: '/admin/roles', nombre: 'Roles y permisos', conSesion: true },
+] as const;
+
+for (const pantalla of PANTALLAS) {
+  test.describe(pantalla.nombre, () => {
+    for (const ancho of ANCHOS) {
+      test(`diseño correcto a ${ancho} px`, async ({ page }) => {
+        await page.setViewportSize({ width: ancho, height: 900 });
+        if (pantalla.conSesion) await ingresar(page);
+        await page.goto(pantalla.ruta);
+        await page.waitForLoadState('networkidle');
+        await esperarSinProblemas(page, `${pantalla.nombre} a ${ancho} px`);
+      });
+    }
+
+    test('texto agrandado al 150 % sin desbordes', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      if (pantalla.conSesion) await ingresar(page);
+      // Como si la persona tuviera la letra agrandada en el navegador (antes de cargar la página).
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          const s = document.createElement('style');
+          s.textContent = 'html { font-size: 150% !important; }';
+          document.head.append(s);
+        });
+      });
+      await page.goto(pantalla.ruta);
+      await page.waitForLoadState('networkidle');
+      await esperarSinProblemas(page, `${pantalla.nombre} con texto al 150 %`);
+    });
+
+    test('accesibilidad AA (axe)', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      if (pantalla.conSesion) await ingresar(page);
+      await page.goto(pantalla.ruta);
+      await controlarAccesibilidad(page);
+    });
+  });
+}

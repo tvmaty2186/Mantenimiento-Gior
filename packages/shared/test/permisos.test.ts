@@ -69,3 +69,11 @@ describe('alcances', () => {
     expect(puede(efectivos, 'roles.administrar')).toBe(false);
   });
 });
+
+import { ETIQUETA_MODULO } from '../src/permisos';
+
+describe('módulos', () => {
+  it('todo módulo del catálogo tiene nombre visible', () => {
+    for (const c of CODIGOS_PERMISO) expect(ETIQUETA_MODULO[PERMISOS[c].modulo], c).toBeTruthy();
+  });
+});

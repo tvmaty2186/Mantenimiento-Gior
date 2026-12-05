@@ -9,8 +9,11 @@ Sistema de gestión de mantenimiento para locales gastronómicos: panel web, app
 - `supabase/migrations` – migraciones SQL (única forma de cambiar la base).
 - `supabase/tests/database` – pruebas pgTAP (seguridad, RLS, reglas).
 - `supabase/tests/stub` – entorno mínimo de Supabase SOLO para pruebas locales/CI.
+- `packages/ui` – sistema de diseño (tokens, `Boton`, `Campo`, `TablaDatos`...) y textos en `src/textos/es-AR.ts`.
+- `apps/web` – panel (Next.js 16, App Router; `src/proxy.ts` hace de middleware). Datos solo vía `src/lib/datos`
+  (`Repositorio`: `supabase.ts` real, `demo.ts` en memoria – ADR 011). Pruebas de punta a punta en `apps/web/e2e`.
 - `docs/` – documento de ingeniería; `docs/decisiones/` – ADRs.
-- Próximamente: `apps/web` (Next.js), `apps/mobile` (Expo), `packages/ui` (sistema de diseño).
+- Próximamente: `apps/mobile` (Expo).
 
 ## Comandos
 
@@ -19,6 +22,11 @@ Sistema de gestión de mantenimiento para locales gastronómicos: panel web, app
 - `pnpm test:db` – crea una base vacía, aplica todas las migraciones y corre pgTAP
   (requiere PostgreSQL 16 + pgTAP local; variables PGHOST/PGUSER/PGPASSWORD).
 - `pnpm --filter @gior/shared gen:sql-permisos` – genera el SQL del catálogo de permisos.
+- Panel en modo demo (sin Supabase): `GIOR_MODO_DEMO=1 pnpm --filter @gior/web build` y luego
+  `GIOR_MODO_DEMO=1 pnpm --filter @gior/web start`. Usuarios: `admin@demo.gior`, `coordinador@demo.gior`,
+  `tecnico@demo.gior`, contraseña `demo1234`.
+- `pnpm --filter @gior/web e2e` – flujos y controles de diseño (doc 11 §13) con Playwright, después del build demo.
+  En este contenedor: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
 
 ## Reglas obligatorias
 
@@ -33,6 +41,9 @@ Sistema de gestión de mantenimiento para locales gastronómicos: panel web, app
 6. **Textos de interfaz** en español rioplatense (voseo), cortos y dentro de los límites del doc 11.
 7. **Interfaz**: respetar el doc 11 (botones en una línea, nada encimado, tablas estilo Excel, preferencias guardadas).
 8. Documentar decisiones nuevas como ADR y actualizar `docs/` en el mismo cambio.
+9. **Pantalla nueva del panel**: agregarla a `apps/web/e2e/diseno.spec.ts` (controles de diseño en todos los anchos).
+10. Nunca exportar valores que no sean componentes desde archivos `'use client'` si los usa el servidor
+    (el servidor recibe una referencia, no el valor; ver `src/componentes/menu.ts`).
 
 ## Método de trabajo
 

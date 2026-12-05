@@ -139,8 +139,17 @@ export const LIMITES_ANCHO: Record<TipoColumna, { min: number; max: number }> = 
   texto: { min: 140, max: 320 },
 };
 
-/** Espacio del encabezado además del título: relleno + botón de orden + botón de autofiltro. */
-export const EXTRA_ENCABEZADO = 24 + 20 + 32 + 8;
+/**
+ * Espacio del encabezado además del título (a 16 px de letra): relleno 24 + ícono de orden 22 +
+ * botón de autofiltro 44 (tamaño táctil en celulares) + separación 6.
+ * Si la persona agrandó la letra, se multiplica por la escala (ver `extraEncabezado`).
+ */
+export const EXTRA_ENCABEZADO = 24 + 22 + 44 + 6;
+
+/** Espacio extra del encabezado según el tamaño de letra de la página (16 px = escala 1). */
+export function extraEncabezado(escala = 1): number {
+  return EXTRA_ENCABEZADO * Math.max(1, escala);
+}
 /** Relleno horizontal de las celdas (12 px de cada lado). */
 export const RELLENO_CELDA = 24;
 
@@ -154,9 +163,10 @@ export function anchoAutomatico(params: {
   tipo: TipoColumna;
   min?: number | undefined;
   max?: number | undefined;
+  escala?: number | undefined;
 }): number {
   const limites = LIMITES_ANCHO[params.tipo];
-  const pisoTitulo = Math.ceil(params.anchoTitulo + EXTRA_ENCABEZADO);
+  const pisoTitulo = Math.ceil(params.anchoTitulo + extraEncabezado(params.escala));
   const contenido = Math.ceil(Math.max(0, ...params.anchosContenido) + RELLENO_CELDA);
   const min = Math.max(params.min ?? limites.min, pisoTitulo);
   const max = Math.max(params.max ?? limites.max, min);
@@ -164,8 +174,8 @@ export function anchoAutomatico(params: {
 }
 
 /** Ancho mínimo absoluto al redimensionar a mano: el título siempre entra en una línea. */
-export function anchoMinimo(anchoTitulo: number, min?: number): number {
-  return Math.max(Math.ceil(anchoTitulo + EXTRA_ENCABEZADO), min ?? 0, 64);
+export function anchoMinimo(anchoTitulo: number, min?: number, escala = 1): number {
+  return Math.max(Math.ceil(anchoTitulo + extraEncabezado(escala)), min ?? 0, 64);
 }
 
 /** Adapta preferencias guardadas a las columnas actuales (columnas nuevas o eliminadas). */

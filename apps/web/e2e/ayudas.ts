@@ -1,0 +1,154 @@
+import { expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+export const ANCHOS = [320, 390, 768, 1024, 1440] as const;
+
+export async function ingresar(page: Page, email = 'admin@demo.gior') {
+  await page.goto('/ingresar');
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="contrasena"]').fill('demo1234');
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL('**/admin**');
+}
+
+export interface Problema {
+  regla: string;
+  detalle: string;
+}
+
+/**
+ * Controles de diseño del doc 11 §13, medidos en el navegador:
+ * 1. Ningún texto se sale de su caja (salvo truncado intencional con title).
+ * 2. Ningún botón con el texto en dos líneas.
+ * 3. Texto del botón centrado y con al menos 8 px de aire a cada lado.
+ * 4. Ningún elemento interactivo encimado sobre otro.
+ * 5. En pantallas angostas (< 600 px) los objetivos táctiles miden al menos 44 px de alto.
+ * 6. La página no tiene desplazamiento horizontal (las tablas se desplazan dentro de su caja).
+ */
+export async function controlarDiseno(page: Page): Promise<Problema[]> {
+  // Esperar la fuente y dos cuadros: los anchos automáticos se recalculan con la fuente real.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+  return page.evaluate(() => {
+    const problemas: { regla: string; detalle: string }[] = [];
+    const visible = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      // Los textos solo para lectores de pantalla (sr-only, 1 px) no se miden.
+      return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none';
+    };
+    const nombre = (el: Element) =>
+      `${el.tagName.toLowerCase()}「${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)}」`;
+
+    // 6. Sin desplazamiento horizontal de la página
+    const doc = document.documentElement;
+    if (doc.scrollWidth > doc.clientWidth + 1) {
+      problemas.push({ regla: 'sin-scroll-horizontal', detalle: `${doc.scrollWidth} > ${doc.clientWidth}` });
+    }
+
+    // Elementos dentro de contenedores con scroll propio (tablas) pueden quedar fuera de vista: se ignoran.
+    const dentroDeScroll = (el: Element) => {
+      let p = el.parentElement;
+      while (p && p !== document.body) {
+        const s = getComputedStyle(p);
+        if (/(auto|scroll)/.test(s.overflowX) && p.scrollWidth > p.clientWidth) return true;
+        p = p.parentElement;
+      }
+      return false;
+    };
+
+    // 1. Desborde de texto
+    const textos = document.querySelectorAll<HTMLElement>('button, a, label, h1, h2, h3, p, td, th, span, option');
+    for (const el of textos) {
+      if (!visible(el) || el.tagName === 'OPTION') continue;
+      const s = getComputedStyle(el);
+      const truncadoIntencional = s.textOverflow === 'ellipsis' && el.hasAttribute('title');
+      if (truncadoIntencional || s.overflowX === 'auto' || s.overflowX === 'scroll') continue;
+      if (el.scrollWidth > el.clientWidth + 1 && s.display !== 'inline') {
+        problemas.push({ regla: 'texto-desborda', detalle: `${nombre(el)} ${el.scrollWidth}>${el.clientWidth}` });
+      }
+    }
+
+    // 2 y 3. Botones
+    const botones = [...document.querySelectorAll<HTMLElement>('button, a[role="button"], [data-boton]')].filter(visible);
+    for (const b of botones) {
+      const texto = (b.textContent ?? '').trim();
+      if (!texto) continue; // botones de solo ícono
+      // Solo los nodos de texto (el ícono no cuenta como línea).
+      const recorrido = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      const rects: DOMRect[] = [];
+      for (let n = recorrido.nextNode(); n; n = recorrido.nextNode()) {
+        if (!(n.textContent ?? '').trim() || !visible(n.parentElement!)) continue;
+        const r = document.createRange();
+        r.selectNodeContents(n);
+        rects.push(...[...r.getClientRects()].filter((x) => x.width > 0));
+      }
+      if (rects.length === 0) continue;
+      const tops = rects.map((r) => r.top);
+      if (Math.max(...tops) - Math.min(...tops) > 6) problemas.push({ regla: 'boton-dos-lineas', detalle: nombre(b) });
+      const rb = b.getBoundingClientRect();
+      const rt = {
+        left: Math.min(...rects.map((r) => r.left)),
+        right: Math.max(...rects.map((r) => r.right)),
+        top: Math.min(...rects.map((r) => r.top)),
+        bottom: Math.max(...rects.map((r) => r.bottom)),
+        width: 1,
+      };
+      if (rt.width > 0 && rb.width > 40) {
+        const izq = rt.left - rb.left;
+        const der = rb.right - rt.right;
+        // Botones sin borde ni fondo (títulos de tabla, enlaces): el aire lo da el contenedor.
+        const eb = getComputedStyle(b);
+        const esEnlaceTexto = parseFloat(eb.borderLeftWidth) === 0 && eb.backgroundColor === 'rgba(0, 0, 0, 0)';
+        if (!esEnlaceTexto && (izq < 8 || der < 8)) {
+          problemas.push({ regla: 'boton-sin-aire', detalle: `${nombre(b)} izq ${izq.toFixed(0)} der ${der.toFixed(0)}` });
+        }
+        const centradoV = Math.abs(rt.top - rb.top - (rb.bottom - rt.bottom));
+        if (centradoV > 4) problemas.push({ regla: 'boton-descentrado', detalle: `${nombre(b)} Δ${centradoV.toFixed(0)}` });
+      }
+    }
+
+    // 4. Elementos interactivos encimados
+    const interactivos = [
+      ...document.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [role="separator"]'),
+    ].filter((el) => visible(el) && !dentroDeScroll(el));
+    for (let i = 0; i < interactivos.length; i++) {
+      for (let j = i + 1; j < interactivos.length; j++) {
+        const a = interactivos[i]!;
+        const b = interactivos[j]!;
+        if (a.contains(b) || b.contains(a)) continue;
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        const ancho = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+        const alto = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+        if (ancho > 2 && alto > 2) problemas.push({ regla: 'encimados', detalle: `${nombre(a)} ↔ ${nombre(b)}` });
+      }
+    }
+
+    // 5. Objetivos táctiles
+    if (window.innerWidth < 600) {
+      for (const el of interactivos) {
+        if (el.getAttribute('role') === 'separator' || el.closest('table')) continue; // la tabla tiene su propia vista móvil
+        const r = el.getBoundingClientRect();
+        const esEnlaceEnTexto = el.tagName === 'A' && getComputedStyle(el).display === 'inline';
+        if (!esEnlaceEnTexto && r.height < 43.5) {
+          problemas.push({ regla: 'tactil-chico', detalle: `${nombre(el)} alto ${r.height.toFixed(0)}` });
+        }
+      }
+    }
+    return problemas;
+  });
+}
+
+export async function esperarSinProblemas(page: Page, contexto: string) {
+  const problemas = await controlarDiseno(page);
+  expect(problemas, `${contexto}\n${problemas.map((p) => `· ${p.regla}: ${p.detalle}`).join('\n')}`).toEqual([]);
+}
+
+export async function controlarAccesibilidad(page: Page) {
+  const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  const graves = resultado.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`);
+  expect(graves).toEqual([]);
+}
