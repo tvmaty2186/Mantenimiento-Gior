@@ -56,6 +56,8 @@ Dónde está alojado cada cosa (Supabase, Vercel, cuentas): `docs/BITACORA.md` �
     actualiza su ficha en `docs/manual/` (cada botón explicado, acciones paso a paso, textos exactos) y una línea
     en `docs/manual/NOVEDADES.md`, en el mismo cambio. Datos demo en todos los estados y capturas por paso:
     ver doc 13 § 4 (lo necesita el equipo de videos tutoriales).
+13. **Unir a `main`:** cuando el trabajo esté terminado, Claude lo une a `main` sin preguntar, con las pruebas que
+     correspondan en verde y resolviendo los conflictos (incluida la numeración de los ADR) con lo que ya esté en `main`.
 
 ## Método de trabajo
 
