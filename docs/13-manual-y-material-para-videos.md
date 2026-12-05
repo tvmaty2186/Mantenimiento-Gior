@@ -1,6 +1,6 @@
 # 13 – Manual de usuario y material para los videos tutoriales
 
-**Estado:** vigente desde 2026-12-05 (ADR 029).
+**Estado:** vigente desde 2026-12-05 (ADR 031).
 **Para quién:** ingeniería y experiencia de usuario (UX). Cada sesión que cambie una pantalla lee esta sección.
 
 ## 1. Para qué

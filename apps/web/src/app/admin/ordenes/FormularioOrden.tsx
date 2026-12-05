@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Plus, Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
 import { PRIORIDADES_ORDEN, type Orden } from '@/lib/datos/tipos';
-import { PRIORIDAD_ORDEN } from '@/componentes/estados';
+import { TIPOS_ATENCION } from '@gior/shared';
+import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { aEntradaFechaHora } from '@/lib/fechas';
 import { crearOrden, guardarOrden, type EstadoAccion } from './acciones';
@@ -75,6 +76,15 @@ export function FormularioOrden({
               {PRIORIDADES_ORDEN.map((p) => (
                 <option key={p} value={p}>
                   {PRIORIDAD_ORDEN[p].texto}
+                </option>
+              ))}
+            </Selector>
+          </Campo>
+          <Campo etiqueta={textos.etiquetas.atencion} error={e.atencion} ayuda={textos.ayudas.atencion}>
+            <Selector name="atencion" defaultValue={orden?.atencion ?? 'programada'}>
+              {TIPOS_ATENCION.map((a) => (
+                <option key={a} value={a}>
+                  {ATENCION[a].texto}
                 </option>
               ))}
             </Selector>

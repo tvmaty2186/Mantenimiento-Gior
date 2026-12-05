@@ -52,7 +52,7 @@ Dónde está alojado cada cosa (Supabase, Vercel, cuentas): `docs/BITACORA.md` �
 10. **Pantalla nueva del panel**: agregarla a `apps/web/e2e/diseno.spec.ts` (controles de diseño en todos los anchos).
 11. Nunca exportar valores que no sean componentes desde archivos `'use client'` si los usa el servidor
     (el servidor recibe una referencia, no el valor; ver `src/componentes/menu.ts`).
-12. **Manual de usuario** (ADR 029, doc 13): toda pantalla, botón, campo, estado o mensaje nuevo o modificado
+12. **Manual de usuario** (ADR 031, doc 13): toda pantalla, botón, campo, estado o mensaje nuevo o modificado
     actualiza su ficha en `docs/manual/` (cada botón explicado, acciones paso a paso, textos exactos) y una línea
     en `docs/manual/NOVEDADES.md`, en el mismo cambio. Datos demo en todos los estados y capturas por paso:
     ver doc 13 § 4 (lo necesita el equipo de videos tutoriales).

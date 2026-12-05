@@ -16,7 +16,7 @@ sello de ubicación. Las transiciones no listadas no están permitidas (se valid
 
 | Transición | Quién | Condiciones |
 |-----------|-------|-------------|
-| nueva → asignada | `ordenes.asignar` | Al menos un técnico. Envía push. |
+| nueva → asignada | `ordenes.asignar` o el sistema (despacho automático) | Al menos un técnico. Recién ahí avisa al técnico (urgente si es inmediata). Ver §1.1. |
 | asignada → en_curso | Técnico asignado | Ubicación activa; check-in en el local (o confirmar ubicación si el local no tiene). Sello `inicio_ot`. |
 | en_curso → pausada | Técnico | Motivo obligatorio (falta repuesto, local cerrado, requiere otro técnico…). |
 | pausada → en_curso | Técnico | Nuevo sello de ubicación. |
@@ -24,6 +24,14 @@ sello de ubicación. Las transiciones no listadas no están permitidas (se valid
 | finalizada → validada | `ordenes.validar` | Revisión de coordinación. Cierra el ticket asociado. |
 | finalizada → devuelta | `ordenes.validar` | Comentario obligatorio; notifica al técnico. |
 | nueva/asignada → cancelada | `ordenes.crear` | Motivo obligatorio. |
+
+### 1.1 Despacho (ADR 029)
+- Toda OT y ticket entra al sistema de gestión con **atención** `programada` o `inmediata`.
+- **Manual:** la OT queda `nueva` y la asigna una persona. Si es inmediata, avisa "Urgente para asignar".
+- **Automático:** el sistema elige por especialidad, cobertura del local, disponibilidad (turnos, vacaciones),
+  guardia, carga y cercanía. Sin nadie apto, avisa "Sin técnico disponible".
+- Inmediata sin empezar pasado el tiempo configurado: avisa una vez a quien gestiona.
+- En automático, un ticket con especialidad pasa solo a OT (si está activado) y se despacha igual.
 
 ## 2. Ticket de local
 
@@ -129,3 +137,14 @@ hasta que se le retire (por cambio, rotura o baja del técnico).
 
 Si una medición está fuera de rango o un campo marcado como crítico responde "no", la respuesta queda
 `no_conforme` y, según la configuración del formulario, se sugiere o crea automáticamente una OT correctiva.
+
+## 9. Avisos (ADR 030)
+| Quién | Qué le avisamos |
+|-------|-----------------|
+| Técnico | Le asignan una OT (urgente si es inmediata), se la devuelven o la cancelan; entregas para retirar o canceladas. |
+| Encargado | Urgencia u OT nueva en su local, qué técnico va, cuándo empieza / se pausa / termina; estado y respuestas de su ticket; documentos de su local por vencer. |
+| Gestión | Ticket nuevo, urgencia para asignar, sin técnico, urgencia sin empezar, OT terminada para validar. |
+| Pañol / administración | Entrega recibida, artículo bajo el mínimo, documentos por vencer. |
+
+Cada persona elige en **Avisos → Mis avisos**. Nunca se avisa a quien hizo la acción.
+

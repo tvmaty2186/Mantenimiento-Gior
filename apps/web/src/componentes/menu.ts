@@ -4,7 +4,7 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
 }
@@ -37,6 +37,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/documentos', texto: textos.menu.documentos, icono: 'documentos', grupo: 'activos', algunPermiso: ['documentos.ver', 'documentos.administrar'] },
   { href: '/admin/formularios', texto: textos.menu.formularios, icono: 'formularios', grupo: 'configuracion', permiso: 'formularios.ver' },
   { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar' },
+  { href: '/admin/despacho', texto: textos.menu.despacho, icono: 'despacho', grupo: 'configuracion', permiso: 'configuracion.administrar' },
   { href: '/admin/sitios', texto: textos.menu.sitios, icono: 'sitios', grupo: 'configuracion', permiso: 'configuracion.administrar' },
   { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', grupo: 'configuracion', algunPermiso: ['locales.crear', 'equipos.crear'] },
   { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver' },

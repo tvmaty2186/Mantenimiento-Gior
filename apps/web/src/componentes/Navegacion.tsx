@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, FileText, FileUp, Gauge, HandHelping, HardHat, Home, Layers, MapPinned, Navigation, Package, Repeat, ShieldCheck, Store, Ticket, Wrench } from 'lucide-react';
+import { CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, FileText, FileUp, Gauge, HandHelping, HardHat, Home, Layers, MapPinned, Navigation, Package, Repeat, ShieldCheck, Store, Ticket, Workflow, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';
 import { GRUPOS_MENU, type ItemMenu } from './menu';
 
-const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package, seguimiento: Navigation, sitios: MapPinned, entregas: HandHelping };
+const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package, seguimiento: Navigation, sitios: MapPinned, entregas: HandHelping, despacho: Workflow };
 
 const esActual = (ruta: string, href: string) => (href === '/admin' ? ruta === '/admin' : ruta.startsWith(href));
 

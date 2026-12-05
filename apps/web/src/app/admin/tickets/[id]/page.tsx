@@ -9,7 +9,7 @@ import { contexto } from '@/lib/contexto';
 import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
 import { TecnicosCerca } from '@/componentes/TecnicosCerca';
 import { Encabezado } from '@/componentes/Encabezado';
-import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
+import { ATENCION, ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { AccionesTicket } from '../AccionesTicket';
 import { NuevoMensaje } from '../Conversacion';
@@ -86,6 +86,9 @@ export default async function PaginaTicket({
           </Dato>
           <Dato etiqueta={textos.etiquetas.urgencia}>
             <Insignia tono={PRIORIDAD_ORDEN[ticket.urgencia].tono}>{PRIORIDAD_ORDEN[ticket.urgencia].texto}</Insignia>
+          </Dato>
+          <Dato etiqueta={textos.etiquetas.atencion}>
+            <Insignia tono={ATENCION[ticket.atencion ?? 'programada'].tono}>{ATENCION[ticket.atencion ?? 'programada'].texto}</Insignia>
           </Dato>
           <Dato etiqueta={textos.etiquetas.especialidad}>{ticket.areaNombre ?? '—'}</Dato>
           <Dato etiqueta={textos.etiquetas.local}>{ticket.localNombre}</Dato>

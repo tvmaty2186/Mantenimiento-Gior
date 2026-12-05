@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { CheckCheck } from 'lucide-react';
+import { BellRing, CheckCheck } from 'lucide-react';
 import { Boton, Insignia, textos } from '@gior/ui';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -18,13 +19,18 @@ export default async function PaginaAvisos() {
       <Encabezado
         titulo={textos.titulos.avisos}
         acciones={
-          sinLeer ? (
-            <form action={leerTodos}>
-              <Boton type="submit" variante="secundario" icono={<CheckCheck className="size-5" />}>
-                {textos.botones.marcarLeidos}
-              </Boton>
-            </form>
-          ) : null
+          <>
+            {sinLeer ? (
+              <form action={leerTodos}>
+                <Boton type="submit" variante="secundario" icono={<CheckCheck className="size-5" />}>
+                  {textos.botones.marcarLeidos}
+                </Boton>
+              </form>
+            ) : null}
+            <BotonEnlace href="/admin/avisos/configurar" variante="secundario" icono={<BellRing className="size-5" />}>
+              {textos.titulos.misAvisos}
+            </BotonEnlace>
+          </>
         }
       />
       <section aria-label={textos.titulos.avisos} className="hoja p-5">

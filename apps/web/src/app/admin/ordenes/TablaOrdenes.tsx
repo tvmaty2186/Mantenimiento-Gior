@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { OrdenResumen } from '@/lib/datos/tipos';
-import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
+import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
@@ -41,6 +41,14 @@ export function TablaOrdenes({
         tipo: 'estado',
         valor: (o) => PRIORIDAD_ORDEN[o.prioridad].texto,
         celda: (o) => <Insignia tono={PRIORIDAD_ORDEN[o.prioridad].tono}>{PRIORIDAD_ORDEN[o.prioridad].texto}</Insignia>,
+        anchoContenido: 110,
+      },
+      {
+        id: 'atencion',
+        titulo: textos.etiquetas.atencion,
+        tipo: 'estado',
+        valor: (o) => ATENCION[o.atencion].texto,
+        celda: (o) => <Insignia tono={ATENCION[o.atencion].tono}>{ATENCION[o.atencion].texto}</Insignia>,
         anchoContenido: 110,
       },
       {

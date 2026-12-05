@@ -96,7 +96,8 @@ Una condición solo puede depender de una pregunta anterior.
 |-------|--------------------|
 | `planes_mantenimiento` | empresa_id, titulo, descripcion, local_id, equipo_id, area_gestion_id, formulario_id, prioridad, **frecuencia** (diaria/semanal/mensual/trimestral/semestral/anual) × **cada**, fecha_inicio, hora, anticipacion_dias, tolerancia_dias, activo, generadas, proxima_fecha (calculada), version. Las OT llevan `plan_id` (única por plan y fecha). ADR 020. Pendiente: varios equipos por plan, cálculo desde la fecha realizada, técnico sugerido |
 | `plan_equipos` | plan_id, equipo_id |
-| `ordenes_trabajo` | empresa_id, numero, tipo (`preventiva`/`correctiva`), origen (`manual`/`plan`/`ticket`/`no_conformidad`), plan_id, ticket_id, local_id, area_gestion_id, prioridad, descripcion, estado, fecha_programada, vence_en (SLA), validada_por |
+| `ordenes_trabajo` | empresa_id, numero, tipo (`preventiva`/`correctiva`), origen (`manual`/`plan`/`ticket`/`no_conformidad`), plan_id, ticket_id, local_id, area_gestion_id, prioridad, descripcion, estado, fecha_programada, vence_en (SLA), validada_por, **atencion** (`programada`/`inmediata`), asignacion_automatica (jsonb: por qué la eligió el sistema) |
+| `config_despacho` | empresa_id (PK), modo (`manual`/`automatico`), tickets_a_ot, minutos_respuesta (ADR 029) |
 | `ot_equipos` | ot_id, equipo_id |
 | `ot_tecnicos` | ot_id, usuario_id, principal bool |
 | `tecnico_especialidades` | empresa_id, usuario_id, area_gestion_id. Especialidades del técnico (las áreas son las especialidades). Solo con `guardar_perfil_tecnico` (ADR 016). |
@@ -165,6 +166,7 @@ las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no
 | `notificaciones` | empresa_id, usuario_id, tipo, titulo, cuerpo, enlace, entidad, entidad_id, leida_en (ADR 027; el envío push sale del evento `notificacion.creada`) |
 | `preferencias_notificacion` | usuario_id, tipo, email bool, push bool |
 | `preferencias_usuario` | usuario_id, empresa_id (null = general), **clave** (ej. `tabla:ordenes_trabajo`, `general`, `agenda`), **valor jsonb** (anchos, orden y visibilidad de columnas, filtros, orden, densidad, tema…), version_esquema, actualizado_en. Única por (usuario, empresa, clave). |
+| `preferencias_avisos` | empresa_id, usuario_id, tipo (ej. `local.ot_nueva`), activo. Sin fila = valor por defecto del catálogo (ADR 030). |
 | `vistas_guardadas` | empresa_id, tabla, nombre, configuracion jsonb, propietario_id, compartida_con_rol_id, predeterminada bool |
 | `preferencias_rol_predeterminadas` | rol_id, clave, valor jsonb (valores iniciales por rol) |
 | `auditoria` (inmutable) | empresa_id, actor_id, actor_tipo (`usuario`/`sistema`/`agente_ia`), accion, tabla, registro_id, datos_antes, datos_despues, ip, dispositivo, creado_en |

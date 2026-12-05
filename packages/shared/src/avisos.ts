@@ -1,0 +1,87 @@
+/**
+ * Catálogo de avisos (ADR 030). Cada persona elige cuáles recibe en "Mis avisos".
+ * - `permisos`: el aviso se muestra en la configuración si la persona tiene alguno.
+ * - `destino`:
+ *   - `propio`: le llega solo si es suyo (su OT, su ticket, su entrega).
+ *   - `gestion`: a quien gestiona ese tema (empresa o locales a cargo).
+ *   - `local`: a quien tiene el local a cargo (alcance "locales asignados"). Quien ve toda la empresa
+ *     (ej. gerencia) no lo recibe salvo que lo active.
+ * La base aplica lo mismo en privado.notificar y privado.avisar_local; la demo, en demo.ts.
+ */
+import type { Alcance, CodigoPermiso, PermisosEfectivos } from './permisos';
+
+export const GRUPOS_AVISO = ['mis_tareas', 'entregas', 'mis_tickets', 'mi_local', 'gestion', 'panol', 'documentos'] as const;
+export type GrupoAviso = (typeof GRUPOS_AVISO)[number];
+
+export type DestinoAviso = 'propio' | 'gestion' | 'local';
+
+export interface TipoAviso {
+  grupo: GrupoAviso;
+  etiqueta: string;
+  permisos: readonly CodigoPermiso[];
+  destino: DestinoAviso;
+}
+
+export const TIPOS_AVISO = {
+  // Técnicos: sus tareas.
+  'ot.asignada': { grupo: 'mis_tareas', etiqueta: 'Me asignan una OT', permisos: ['ordenes.ejecutar'], destino: 'propio' },
+  'ot.asignada_urgente': { grupo: 'mis_tareas', etiqueta: 'Me asignan una urgencia', permisos: ['ordenes.ejecutar'], destino: 'propio' },
+  'ot.devuelta': { grupo: 'mis_tareas', etiqueta: 'Me devuelven una OT para corregir', permisos: ['ordenes.ejecutar'], destino: 'propio' },
+  'ot.cancelada': { grupo: 'mis_tareas', etiqueta: 'Cancelan una OT mía', permisos: ['ordenes.ejecutar'], destino: 'propio' },
+  // Técnicos: herramientas, ropa, EPP y repuestos.
+  'entrega.asignada': { grupo: 'entregas', etiqueta: 'Tengo cosas para retirar', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
+  'entrega.cerca': { grupo: 'entregas', etiqueta: 'Estoy (o el técnico está) donde se retira', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
+  'entrega.cancelada': { grupo: 'entregas', etiqueta: 'Cancelan una entrega mía', permisos: ['entregas.ver'], destino: 'propio' },
+  // Encargados: sus tickets.
+  'ticket.estado': { grupo: 'mis_tickets', etiqueta: 'Cambia el estado de mi ticket', permisos: ['tickets.crear'], destino: 'propio' },
+  'ticket.mensaje': { grupo: 'mis_tickets', etiqueta: 'Me escriben en un ticket', permisos: ['tickets.crear', 'tickets.gestionar'], destino: 'propio' },
+  // Encargados: lo que pasa en su local y con los técnicos que van.
+  'local.urgencia': { grupo: 'mi_local', etiqueta: 'Urgencia en mi local', permisos: ['ordenes.ver'], destino: 'local' },
+  'local.ot_nueva': { grupo: 'mi_local', etiqueta: 'OT nueva en mi local', permisos: ['ordenes.ver'], destino: 'local' },
+  'local.tecnico': { grupo: 'mi_local', etiqueta: 'Asignan un técnico en mi local', permisos: ['ordenes.ver'], destino: 'local' },
+  'local.ot_estado': { grupo: 'mi_local', etiqueta: 'Una OT de mi local empieza, se pausa o termina', permisos: ['ordenes.ver'], destino: 'local' },
+  // Quien gestiona (coordinación, gerencia).
+  'ticket.nuevo': { grupo: 'gestion', etiqueta: 'Llega un ticket nuevo', permisos: ['tickets.gestionar'], destino: 'gestion' },
+  'ot.inmediata': { grupo: 'gestion', etiqueta: 'Hay una urgencia para asignar', permisos: ['ordenes.asignar'], destino: 'gestion' },
+  'ot.sin_tecnico': { grupo: 'gestion', etiqueta: 'El sistema no encontró técnico', permisos: ['ordenes.asignar'], destino: 'gestion' },
+  'ot.sin_atender': { grupo: 'gestion', etiqueta: 'Una urgencia no empezó a tiempo', permisos: ['ordenes.asignar'], destino: 'gestion' },
+  'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
+  // Pañol, administración y compras.
+  'entrega.recibida': { grupo: 'panol', etiqueta: 'El técnico recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
+  'stock.bajo_minimo': { grupo: 'panol', etiqueta: 'Un artículo quedó bajo el mínimo', permisos: ['stock.mover', 'stock.ajustar'], destino: 'gestion' },
+  // Documentos (habilitaciones, certificados).
+  'documento.vence': { grupo: 'documentos', etiqueta: 'Un documento está por vencer', permisos: ['documentos.administrar', 'documentos.ver'], destino: 'gestion' },
+} as const satisfies Record<string, TipoAviso>;
+
+export type CodigoAviso = keyof typeof TIPOS_AVISO;
+export const CODIGOS_AVISO = Object.keys(TIPOS_AVISO) as CodigoAviso[];
+
+export function esCodigoAviso(x: string): x is CodigoAviso {
+  return Object.prototype.hasOwnProperty.call(TIPOS_AVISO, x);
+}
+
+/** Los avisos que le corresponden a alguien según sus permisos (para la configuración). */
+export function avisosDisponibles(permisos: PermisosEfectivos): CodigoAviso[] {
+  return CODIGOS_AVISO.filter((c) => TIPOS_AVISO[c].permisos.some((p) => permisos.has(p)));
+}
+
+/** Alcance con el que la persona tiene el tema del aviso (el más amplio de sus permisos). */
+function alcanceDe(codigo: CodigoAviso, permisos: PermisosEfectivos): Alcance | undefined {
+  const orden: Alcance[] = ['empresa', 'locales_asignados', 'propio'];
+  const tiene = TIPOS_AVISO[codigo].permisos.map((p) => permisos.get(p)).filter((a): a is Alcance => !!a);
+  return orden.find((a) => tiene.includes(a));
+}
+
+/**
+ * Si el aviso está activo cuando la persona no eligió nada.
+ * Los de "mi local" solo vienen activos para quien tiene locales a cargo.
+ */
+export function avisoActivoPorDefecto(codigo: CodigoAviso, permisos: PermisosEfectivos): boolean {
+  if (TIPOS_AVISO[codigo].destino !== 'local') return true;
+  return alcanceDe(codigo, permisos) === 'locales_asignados';
+}
+
+/** Valor final: lo que eligió o, si no eligió, el valor por defecto. */
+export function avisoActivo(codigo: CodigoAviso, elegidos: Readonly<Record<string, boolean>>, permisos: PermisosEfectivos): boolean {
+  return elegidos[codigo] ?? avisoActivoPorDefecto(codigo, permisos);
+}

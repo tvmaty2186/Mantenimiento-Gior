@@ -1,4 +1,4 @@
-# ADR 029 – Manual técnico de usuario y material para videos tutoriales
+# ADR 031 – Manual técnico de usuario y material para videos tutoriales
 
 **Fecha:** 2026-12-05 · **Estado:** aceptada
 

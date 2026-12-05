@@ -1,5 +1,7 @@
 import type {
   Alcance,
+  Atencion,
+  ConfigDespacho,
   CategoriaDocumento,
   CodigoPermiso,
   ConfigSeguimiento,
@@ -156,9 +158,12 @@ export interface DatosOrden {
   areaId: string | null;
   programadaPara: string | null; // ISO
   venceEn: string | null; // ISO
+  /** Programada (con fecha) o inmediata (asistencia ya). Sin dato: programada (ADR 029). */
+  atencion?: Atencion;
 }
 
 export interface OrdenResumen extends DatosOrden {
+  atencion: Atencion;
   id: string;
   numero: number;
   tipo: 'preventiva' | 'correctiva';
@@ -183,7 +188,20 @@ export interface Orden extends OrdenResumen {
   validadaEn: string | null;
   /** Ticket del que salió la OT (si salió de uno). */
   ticketId?: string | null;
+  /** Si la asignó el sistema (ADR 029): a quién y por qué. */
+  asignacionAutomatica?: AsignacionAutomatica | null;
 }
+
+export interface AsignacionAutomatica {
+  usuarioId: string;
+  cobertura: 'local' | 'toda' | 'fuera';
+  turno: string | null;
+  distanciaM: number | null;
+  carga: number;
+  en: string; // ISO
+}
+
+export type ConfigDespachoGuardada = ConfigDespacho & { version: number | null };
 
 /** Plan de mantenimiento preventivo (ADR 020). Fechas AAAA-MM-DD y hora HH:MM de Argentina. */
 export interface DatosPlan {
@@ -520,6 +538,8 @@ export interface DatosTicket {
   titulo: string;
   descripcion: string | null;
   urgencia: PrioridadOrden;
+  /** ¿Necesita que vengan ya? (ADR 029). Sin dato: programada. */
+  atencion?: Atencion;
 }
 
 export interface TicketResumen extends DatosTicket {
@@ -669,6 +689,9 @@ export interface Repositorio {
   guardarSitio(empresaId: string, id: string | null, datos: DatosSitio, version: number | null): Promise<Resultado<{ id: string }>>;
   /** Seguimiento GPS: configuración y posiciones (de más vieja a más nueva) entre dos instantes ISO. */
   configSeguimiento(empresaId: string): Promise<ConfigSeguimientoGuardada>;
+  /** Despacho de OTs y tickets (ADR 029). */
+  configDespacho(empresaId: string): Promise<ConfigDespachoGuardada>;
+  guardarConfigDespacho(empresaId: string, datos: ConfigDespacho, version: number | null): Promise<Resultado>;
   guardarConfigSeguimiento(empresaId: string, datos: ConfigSeguimiento, version: number | null): Promise<Resultado>;
   posiciones(empresaId: string, desde: string, hasta: string, usuarioId?: string): Promise<PosicionTecnico[]>;
   /**
@@ -690,6 +713,9 @@ export interface Repositorio {
   notificaciones(empresaId: string): Promise<Notificacion[]>;
   /** Marca como leídas las indicadas (o todas si `ids` es null). */
   leerNotificaciones(empresaId: string, ids: string[] | null): Promise<void>;
+  /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */
+  preferenciasAvisos(empresaId: string): Promise<Record<string, boolean>>;
+  guardarPreferenciasAvisos(empresaId: string, valores: Record<string, boolean>): Promise<Resultado>;
   orden(empresaId: string, id: string): Promise<Orden | null>;
   /** Crea la OT con sus equipos (del mismo local) y formularios publicados, todo junto. */
   crearOrden(
@@ -749,7 +775,7 @@ export interface Repositorio {
   clasificarTicket(
     empresaId: string,
     id: string,
-    datos: Pick<DatosTicket, 'areaId' | 'urgencia' | 'titulo' | 'descripcion'>,
+    datos: Pick<DatosTicket, 'areaId' | 'urgencia' | 'titulo' | 'descripcion' | 'atencion'>,
     version: number,
   ): Promise<Resultado>;
   cambiarEstadoTicket(

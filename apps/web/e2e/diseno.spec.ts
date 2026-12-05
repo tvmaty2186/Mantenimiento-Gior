@@ -27,6 +27,8 @@ const PANTALLAS = [
   { ruta: '/admin/seguimiento?tecnico=usr-tec', nombre: 'Recorrido de un técnico', conSesion: true },
   { ruta: '/admin/seguimiento/configuracion', nombre: 'Configurar seguimiento', conSesion: true },
   { ruta: '/admin/sitios', nombre: 'Sitios', conSesion: true },
+  { ruta: '/admin/despacho', nombre: 'Despacho', conSesion: true },
+  { ruta: '/admin/avisos/configurar', nombre: 'Mis avisos', conSesion: true },
   { ruta: '/admin/sitios/nuevo', nombre: 'Nuevo sitio', conSesion: true },
   { ruta: '/admin/sitios/sit-taller', nombre: 'Editar sitio', conSesion: true },
   { ruta: '/admin/entregas', nombre: 'Entregas a técnicos', conSesion: true },

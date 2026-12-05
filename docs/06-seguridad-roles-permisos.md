@@ -55,7 +55,7 @@ Cada módulo nuevo agrega sus permisos al catálogo en `packages/shared/permisos
 | Administrador | Todos los permisos, alcance empresa |
 | Coordinador | Locales/equipos (ver), órdenes, agenda, tickets, planes, consultar ubicación, reportes |
 | Técnico | Órdenes (ver/ejecutar, propio), solicitudes (crear/ver, propio), documentos de sus equipos, entregas (ver, propio) |
-| Encargado de local | Tickets (crear/ver, locales asignados), firmar conformidad, equipos (ver, locales asignados) |
+| Encargado de local | Tickets (crear/ver, locales asignados), firmar conformidad, equipos y órdenes (ver, locales asignados; ADR 030) |
 | Pañol / Suministro | Solicitudes (gestionar área), stock, herramientas, entregas |
 | Compras | Solicitudes (gestionar área, solo las derivadas a Compras) |
 | Solo lectura | Permisos `.ver` en alcance empresa |
