@@ -10,6 +10,8 @@ se lee la sección que corresponde; si una decisión cambia, se actualiza el doc
 
 ## Índice
 
+> **¿Dónde está la base, el panel o una cuenta?** Ver la [Bitácora del proyecto](BITACORA.md).
+
 | Nº | Documento | Contenido |
 |----|-----------|-----------|
 | 01 | [Visión y alcance](01-vision-y-alcance.md) | Problema, objetivos, usuarios, alcance, fuera de alcance, glosario |

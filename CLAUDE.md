@@ -2,6 +2,7 @@
 
 Sistema de gestión de mantenimiento para locales gastronómicos: panel web, app de técnicos y portal de encargados.
 **Antes de cambiar algo, leé la sección de `docs/` que corresponde** (índice en `docs/README.md`).
+Dónde está alojado cada cosa (Supabase, Vercel, cuentas): `docs/BITACORA.md` – mantenerla al día.
 
 ## Estructura
 

@@ -1,0 +1,173 @@
+# Bitácora del proyecto – Mantenimiento Gior
+
+Este documento es para quien tenga que arreglar o seguir el sistema y no estuvo desde el principio.
+Responde: **qué es, cómo está hecho, dónde está alojado cada cosa, con qué cuentas y cómo se trabaja.**
+El detalle de cada tema está en `docs/` (índice en `docs/README.md`) y cada decisión en `docs/decisiones/` (ADR).
+
+> **Claves y contraseñas: NO están en este documento ni en el repositorio.** Viven en cada servicio
+> (Supabase, Vercel, GitHub) o en el gestor de contraseñas del dueño. Acá solo se dice *dónde* están.
+
+---
+
+## 1. Qué es
+Sistema de gestión de mantenimiento para locales gastronómicos. Tres partes:
+1. **Panel web** (hecho): administración, órdenes de trabajo, tickets, planes preventivos, stock, GPS, etc.
+2. **App de técnicos** (pendiente): celular Android/iPhone con Expo.
+3. **Portal de encargados de local**: hoy entran al mismo panel con un rol que solo ve su local y sus tickets.
+
+Multi-empresa: cada empresa cliente está aislada de las demás por la base de datos (no por la pantalla).
+
+## 2. Dónde está cada cosa (alojamiento y cuentas)
+
+| Qué | Servicio | Dónde | Cuenta |
+|-----|----------|-------|--------|
+| Código fuente | GitHub | https://github.com/tvmaty2186/Mantenimiento-Gior | `tvmaty2186` (dueño) |
+| Base de datos, usuarios, autenticación | Supabase | https://supabase.com/dashboard/project/mzzpqkwwnkpaykokwikq | Entra con GitHub (`tvmaty2186`) |
+| Panel web publicado | Vercel | https://mantenimiento-gior.vercel.app | Entra con GitHub; proyecto `mantenimiento-gior` |
+| App del celular (compilar y push) | Expo | https://expo.dev (usuario `maty2186`) | Entra con GitHub |
+| Publicar app Android | Google Play Console | https://play.google.com/console | Cuenta personal `MATY2186` (ya pagada) |
+| Mapas | OpenStreetMap | https://tile.openstreetmap.org | Sin cuenta (gratis) |
+
+### Datos del proyecto Supabase
+- **Nombre:** `mantenimiento gior` · **ID (project ref):** `mzzpqkwwnkpaykokwikq`
+- **Región:** `us-east-1` (Estados Unidos, Virginia) · **PostgreSQL 17**
+- **URL de la API:** `https://mzzpqkwwnkpaykokwikq.supabase.co`
+- **Plan:** Free (sin copias de seguridad descargables; para producción conviene Pro).
+- **Contraseña de la base:** la generó el dueño al crear el proyecto (gestor de contraseñas). Se puede cambiar en
+  Project Settings → Database → Reset password.
+- **Claves de la API:** Project Settings → API. La `anon`/publishable es pública (la protege RLS).
+  La `service_role`/secret **nunca** va en el panel, la app ni el repositorio.
+- **Autenticación** (Authentication → URL Configuration / Sign In):
+  - Site URL: `https://mantenimiento-gior.vercel.app`
+  - **Registro abierto desactivado**: nadie se crea una cuenta solo. Las cuentas se crean en Authentication → Users → Add user.
+  - Contraseñas de 8 caracteres o más.
+- **Extensiones:** `pgcrypto`, `pg_cron` (tarea diaria `gior-ot-preventivas` a las 9:05 UTC = 6:05 Argentina).
+
+### Datos del proyecto Vercel
+- **Proyecto:** `mantenimiento-gior` · **Root Directory:** `apps/web` · Framework: Next.js · Plan: Hobby.
+- **Variables de entorno:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+  Opcionales: `GIOR_URL_PUBLICA` (dirección para los QR), `NEXT_PUBLIC_MAPA_TESELAS` (otro proveedor de mapas).
+  **Nunca** cargar `GIOR_MODO_DEMO` en producción (el panel se niega a arrancar).
+- **Todavía no está unido a GitHub**: la app de Vercel en GitHub no tiene acceso a este repositorio.
+  Hoy se publica a mano (ver §7). Para publicar solo en cada cambio: GitHub → Settings → Applications → Vercel →
+  Configure → sumar `Mantenimiento-Gior`; luego en Vercel → Settings → Git → conectar el repositorio.
+- Hobby es para uso no comercial: cuando se use en los locales de verdad, pasar a Pro.
+
+## 3. Lenguajes y herramientas
+
+| Capa | Tecnología |
+|------|------------|
+| Lenguaje | **TypeScript** (estricto) en todo el código; **SQL** (PostgreSQL) en la base |
+| Panel web | **Next.js 16** (App Router, componentes de servidor), **React 19** |
+| Estilos | **Tailwind CSS v4**, tipografía Atkinson Hyperlegible Next, íconos lucide-react |
+| Validación | **zod** (mismas reglas en panel, app y servidor) |
+| Base de datos | **PostgreSQL** en **Supabase** (Auth, API, RLS) |
+| Conexión a la base | `@supabase/supabase-js` + `@supabase/ssr` (sesión en cookies) |
+| Mapas | **Leaflet** + OpenStreetMap |
+| Excel | `read-excel-file` / `write-excel-file` (importar y exportar) |
+| QR | `qrcode` (etiquetas de equipos) |
+| Monorepo | **pnpm** (workspaces) + **Turborepo** · Node.js 22 |
+| Pruebas | **vitest** (unitarias), **pgTAP** (base de datos y seguridad), **Playwright** + **axe** (pantallas, diseño y accesibilidad) |
+| CI | **GitHub Actions** (`.github/workflows/ci.yml`) |
+| App móvil (pendiente) | **Expo / React Native** (ADR 004) |
+
+## 4. Estructura del repositorio
+```
+apps/web            Panel (Next.js). Pantallas en src/app/admin/*, login en src/app/ingresar
+  src/lib/datos     Acceso a datos: interfaz Repositorio con 2 versiones:
+                      supabase.ts (real) y demo.ts (datos de prueba en memoria)
+  e2e/              Pruebas Playwright (flujos + controles de diseño en todos los anchos)
+packages/shared     Reglas compartidas: permisos.ts (catálogo), formularios.ts, ubicacion.ts, validaciones
+packages/ui         Sistema de diseño (Boton, Campo, TablaDatos...) y TODOS los textos (src/textos/es-AR.ts)
+supabase/migrations Cambios de la base, en orden (única forma de cambiarla)
+supabase/tests      Pruebas pgTAP (database/) y entorno mínimo para correrlas sin Supabase (stub/)
+docs/               Documento de ingeniería (01 a 12) y decisiones (decisiones/ADR 001 a 028)
+.github/workflows   ci.yml (pruebas en cada cambio) y publicar-base.yml (aplicar migraciones a Supabase)
+CLAUDE.md           Reglas obligatorias para trabajar en el proyecto (también para Claude Code)
+```
+
+## 5. Arquitectura (en pocas palabras)
+- El **panel** corre en Vercel. Las pantallas se arman en el servidor y leen/escriben la base con la sesión
+  de la persona (nunca con la clave `service_role`).
+- **La seguridad está en la base**, no en las pantallas: todas las tablas tienen **RLS** (Row Level Security) y las
+  políticas usan la función `privado.tiene_permiso(permiso, empresa, local)`. Si alguien saltea el panel, igual no ve
+  nada que no le corresponda (ADR 002 y 003).
+- **Evidencias inmutables** (auditoría, eventos, firmas, entregas, ubicaciones, movimientos de stock): solo se
+  agregan, nunca se editan ni se borran (ADR 006).
+- **Auditoría**: cada tabla tiene un trigger que anota quién cambió qué y cuándo.
+- **Bandeja de salida de eventos** (ADR 008): los cambios importantes dejan un evento para procesos aparte (por
+  ejemplo, el envío de push a la app).
+- **Modo demo** (ADR 011): el panel puede funcionar sin Supabase con datos de prueba en memoria. Solo para desarrollo.
+
+## 6. Base de datos, roles y permisos
+- **70 tablas** en `public`, todas con RLS. Funciones internas en el esquema `privado`.
+- Historial de migraciones aplicadas: tabla `supabase_migrations.schema_migrations` (17 al 2026-12-05).
+- **Superadministrador** (`usuarios.es_superadmin`): ve todas las empresas y crea empresas. Se marca una sola vez con SQL:
+  ```sql
+  update public.usuarios set es_superadmin = true
+  where id = (select id from auth.users where email = 'EMAIL-DE-LA-PERSONA');
+  ```
+- **Roles configurables** por empresa desde el panel (Configuración → Roles), con alcance: toda la empresa,
+  solo los locales asignados o solo lo propio. Plantillas que trae cada empresa nueva:
+  Administrador, Coordinador, Técnico, Encargado de local, Pañol / Suministro, Compras, Solo lectura.
+- **Catálogo de 55 permisos** (`packages/shared/src/permisos.ts`), por módulo: locales, equipos, usuarios, roles,
+  formularios, órdenes, planes, tickets, agenda, técnicos (incluye `tecnicos.consultar_ubicacion`), visitas, turnos,
+  solicitudes, stock, artículos, herramientas, entregas, documentos, reportes, auditoría, configuración.
+- Protecciones: no se puede quitar el último administrador ni darse permisos de más (prueba pgTAP 004).
+
+## 7. Cómo se hacen las cosas más comunes
+
+**Agregar una persona:** Supabase → Authentication → Users → Add user (marcar *Auto Confirm User*) → en el panel,
+darle una membresía con su rol en la empresa.
+
+**Cambiar la base:** crear una migración NUEVA en `supabase/migrations/<fecha>_<nombre>.sql` (nunca editar una
+publicada), con su prueba pgTAP. Para aplicarla en Supabase:
+- con el flujo **GitHub → Actions → Publicar base de datos** (requiere los secretos `SUPABASE_ACCESS_TOKEN`,
+  `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` y que el código esté en `main`), o
+- con la Supabase CLI: `supabase link --project-ref mzzpqkwwnkpaykokwikq` y `supabase db push`.
+
+**Publicar el panel** (mientras Vercel no esté unido a GitHub), desde una copia limpia del código:
+```bash
+git archive HEAD | tar -x -C /tmp/gior && cd /tmp/gior
+vercel link --project mantenimiento-gior   # o copiar .vercel/project.json
+vercel deploy --prod
+```
+
+**Probar en la compu:** `pnpm install`, `pnpm typecheck`, `pnpm test`, `pnpm test:db` (necesita PostgreSQL 16 + pgTAP).
+Panel sin Supabase: `GIOR_MODO_DEMO=1 pnpm --filter @gior/web build` y `... start`; usuarios `admin@demo.gior`,
+`coordinador@demo.gior`, `tecnico@demo.gior`, `tecnico2@demo.gior`, `encargado@demo.gior`, contraseña `demo1234`.
+Pantallas: `pnpm --filter @gior/web e2e`.
+
+**Si algo falla en producción:** Vercel → proyecto → Logs (errores del panel); Supabase → Logs (base y Auth);
+Supabase → Table Editor / SQL Editor para mirar datos (cuidado: el SQL Editor entra como dueño y saltea RLS).
+
+## 8. Reglas de trabajo (resumen de CLAUDE.md)
+1. Toda tabla nueva: `empresa_id`, RLS, políticas con `privado.tiene_permiso`, auditoría y prueba de aislamiento.
+2. Permisos nuevos en `permisos.ts` + migración generada (`pnpm --filter @gior/shared gen:sql-permisos`).
+3. Nunca desactivar RLS, usar `service_role` en el cliente, editar migraciones publicadas ni borrar pruebas.
+4. Textos en español rioplatense (voseo), cortos. Contraseñas siempre con botón para verlas.
+5. Pantallas: botones en una línea, nada encimado, todo el ancho, tablas estilo Excel (doc 11).
+6. Cada decisión nueva: un ADR y actualizar `docs/` en el mismo cambio.
+7. Ramas separadas y CI como árbitro (doc 09 §8).
+
+## 9. Qué está hecho y qué falta (al 2026-12-05)
+**Hecho (panel + base):** empresas, locales con ubicación y QR, equipos y etiquetas QR, áreas, roles y permisos,
+constructor de formularios, órdenes de trabajo, tickets, agenda, técnicos con especialidades y turnos, planes
+preventivos automáticos, tablero de indicadores, documentos con vencimiento, conformidad firmada, exportar/importar
+Excel, stock y movimientos, seguimiento GPS en horario laboral, sitios (oficinas, talleres, depósitos, pañoles),
+entregas a técnicos con aviso al llegar, avisos (campanita), mapa con puntos de interés y "Buscar técnico cerca".
+
+**Falta:** app de técnicos (Expo) con GPS y notificaciones push; invitaciones por mail desde el panel; archivos en
+Supabase Storage; correo propio (SMTP, ej. Resend); unir Vercel a GitHub; pasar el código a la rama `main`;
+copias de seguridad (plan Pro de Supabase).
+
+## 10. Historial
+| Fecha | Qué se hizo |
+|-------|-------------|
+| 2026-12-04 | Plan, documento de ingeniería y Fase 0 (monorepo, base, permisos, login, CI). |
+| 2026-12-04/05 | Módulos del panel (ADR 012 a 026). |
+| 2026-12-05 | GPS, sitios, entregas y avisos (ADR 027); mapa con puntos de interés y técnicos cerca. |
+| 2026-12-05 | Cuentas creadas: Supabase, Vercel, Expo (Google Play ya existía). |
+| 2026-12-05 | Base publicada en Supabase (17 migraciones, pg_cron, Auth sin registro abierto). Panel publicado en Vercel (ADR 028). |
+
+> Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
