@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CalendarPlus, Save } from "lucide-react";
 import {
   FRECUENCIAS_PLAN,
@@ -14,8 +15,10 @@ import {
   Boton,
   Campo,
   Casilla,
+  Desplegable,
   Entrada,
   Selector,
+  Ventana,
   textos,
 } from "@gior/ui";
 import {
@@ -26,10 +29,31 @@ import {
 import { separarSugeridos } from "@/lib/sugerencias-formularios";
 import { PRIORIDAD_ORDEN, fechaCorta } from "@/componentes/estados";
 import { useEnvio } from "@/componentes/useEnvio";
+import {
+  guardarBorrador,
+  tomarBorrador,
+  valoresFormulario,
+} from "@/componentes/borrador";
+import { NuevaEspecialidad } from "@/componentes/NuevaEspecialidad";
+import { rutaCrear } from "@/lib/volver";
 import { crearPlanesVarios, guardarPlan, type EstadoPlan } from "./acciones";
 import { destinosPlan } from "@/lib/planes-varios";
 
 type Opcion = { id: string; nombre: string };
+
+/** Lo cargado en "Nuevo plan" mientras se crea un local o un equipo en otra pantalla (ADR 058). */
+interface BorradorPlan {
+  campos: Record<string, string | string[]>;
+  localId: string;
+  equipoId: string;
+  areaId: string;
+  formularioId: string;
+  frecuencia: FrecuenciaPlan;
+  cada: string;
+  inicio: string;
+}
+const CLAVE_BORRADOR = "plan-nuevo";
+const VOLVER = "/admin/planes/nuevo?borrador=1";
 
 const NOMBRE_FRECUENCIA: Record<FrecuenciaPlan, string> = {
   diaria: "Días",
@@ -40,7 +64,11 @@ const NOMBRE_FRECUENCIA: Record<FrecuenciaPlan, string> = {
   anual: "Años",
 };
 
-/** Alta o edición de un plan preventivo. Muestra las próximas fechas mientras se completa. */
+/**
+ * Alta o edición de un plan preventivo. Muestra las próximas fechas mientras se completa.
+ * Listas con el desplegable de ADR 058: equipos del local elegido, formularios en Sugeridos / Otros, y
+ * "+ Nuevo local", "+ Nuevo equipo" (Guardar y volver) y "+ Nueva especialidad".
+ */
 export function FormularioPlan({
   plan,
   locales,
@@ -49,6 +77,12 @@ export function FormularioPlan({
   formularios,
   hoy,
   varios = false,
+  localInicial = "",
+  equipoInicial = "",
+  restaurar = false,
+  puedeCrearLocal = false,
+  puedeCrearEquipo = false,
+  puedeCrearEspecialidad = false,
 }: {
   plan?: Plan;
   locales: Opcion[];
@@ -58,7 +92,16 @@ export function FormularioPlan({
   hoy: string;
   /** Plan en varios locales (ADR 052): elige locales y, si querés, un tipo de equipo. */
   varios?: boolean;
+  localInicial?: string;
+  equipoInicial?: string;
+  /** Vuelve de crear un local o un equipo: recupera lo que se había cargado. */
+  restaurar?: boolean;
+  puedeCrearLocal?: boolean;
+  puedeCrearEquipo?: boolean;
+  puedeCrearEspecialidad?: boolean;
 }) {
+  const router = useRouter();
+  const formulario = useRef<HTMLFormElement>(null);
   const { estado, enviar, enviando } = useEnvio<EstadoPlan>(
     varios ? crearPlanesVarios : guardarPlan,
     {},
@@ -72,8 +115,13 @@ export function FormularioPlan({
   ].sort((a, b) => a.localeCompare(b, "es"));
   const destinos = destinosPlan(localesElegidos, equipos, tipoEquipo || null);
   const e = estado.errores ?? {};
-  const [localId, setLocalId] = useState(plan?.localId ?? "");
-  const [equipoId, setEquipoId] = useState(plan?.equipoId ?? "");
+  const [localId, setLocalId] = useState(plan?.localId ?? localInicial);
+  const [equipoId, setEquipoId] = useState(plan?.equipoId ?? equipoInicial);
+  const [areaId, setAreaId] = useState(plan?.areaId ?? "");
+  const [opcionesAreas, setOpcionesAreas] = useState(areas);
+  const [creandoArea, setCreandoArea] = useState(false);
+  const [campos, setCampos] = useState<Record<string, string | string[]> | null>(null);
+  const [vuelta, setVuelta] = useState(0);
   const [formularioId, setFormularioId] = useState(plan?.formularioId ?? "");
   const equipoElegido = equipos.find(
     (x) => x.id === equipoId && x.localId === localId,
@@ -88,11 +136,12 @@ export function FormularioPlan({
         ? [equipoElegido.tipo ?? ""]
         : [],
   );
-  const opcion = (f: Opcion) => (
-    <option key={f.id} value={f.id}>
-      {f.nombre}
-    </option>
-  );
+  const opcionesFormularios = sugeridos.length
+    ? [
+        ...sugeridos.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: true })),
+        ...otros.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: false })),
+      ]
+    : formularios.map((f) => ({ id: f.id, nombre: f.nombre }));
   const [frecuencia, setFrecuencia] = useState<FrecuenciaPlan>(
     plan?.frecuencia ?? "mensual",
   );
@@ -105,12 +154,61 @@ export function FormularioPlan({
     Number.isInteger(n) &&
     n >= 1 &&
     n <= 52;
+  // Al volver de crear un local o un equipo: lo cargado antes, más lo nuevo ya elegido.
+  useEffect(() => {
+    if (!restaurar) return;
+    const b = tomarBorrador<BorradorPlan>(CLAVE_BORRADOR);
+    if (!b) return;
+    const local = localInicial || b.localId;
+    setLocalId(local);
+    setEquipoId(equipoInicial || (local === b.localId ? b.equipoId : ""));
+    setAreaId(b.areaId);
+    setFormularioId(b.formularioId);
+    setFrecuencia(b.frecuencia);
+    setCada(b.cada);
+    setInicio(b.inicio);
+    setCampos(b.campos);
+    setVuelta((v) => v + 1);
+    // Solo al llegar a la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const valor = (nombre: string, delPlan: string) => {
+    const v = campos?.[nombre];
+    return typeof v === "string" ? v : delPlan;
+  };
+
+  const irACrear = (destino: string, parametros: Record<string, string> = {}) => {
+    if (formulario.current) {
+      guardarBorrador(CLAVE_BORRADOR, {
+        campos: valoresFormulario(formulario.current),
+        localId,
+        equipoId,
+        areaId,
+        formularioId,
+        frecuencia,
+        cada,
+        inicio,
+      } satisfies BorradorPlan);
+    }
+    router.push(rutaCrear(destino, VOLVER, parametros));
+  };
+  // Crear desde la lista solo en el alta de un plan (no al editar ni en "varios locales").
+  const conCrear = !plan && !varios;
+
   const proximas = valido
     ? [0, 1, 2].map((i) => fechaCorta(fechaPlan(inicio, frecuencia, n, i)))
     : [];
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
+    <>
+    <form
+      ref={formulario}
+      key={vuelta}
+      onSubmit={enviar}
+      noValidate
+      className="flex flex-col gap-6"
+    >
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       {plan ? (
         <>
@@ -130,7 +228,7 @@ export function FormularioPlan({
           <Entrada
             name="titulo"
             maxLength={120}
-            defaultValue={plan?.titulo ?? ""}
+            defaultValue={valor("titulo", plan?.titulo ?? "")}
           />
         </Campo>
         <Campo
@@ -141,7 +239,7 @@ export function FormularioPlan({
           <AreaTexto
             name="descripcion"
             maxLength={4000}
-            defaultValue={plan?.descripcion ?? ""}
+            defaultValue={valor("descripcion", plan?.descripcion ?? "")}
           />
         </Campo>
         <div className="grid gap-5 md:grid-cols-2">
@@ -206,41 +304,49 @@ export function FormularioPlan({
           ) : (
             <>
               <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
-                <Selector
+                <Desplegable
                   name="localId"
-                  value={localId}
-                  onChange={(ev) => {
-                    setLocalId(ev.target.value);
-                    setEquipoId("");
+                  opciones={locales}
+                  valor={localId ? [localId] : []}
+                  alCambiar={(ids) => {
+                    const nuevo = ids[0] ?? "";
+                    // El equipo es del local: si cambia el local, se elige de nuevo.
+                    if (nuevo !== localId) setEquipoId("");
+                    setLocalId(nuevo);
                   }}
-                >
-                  <option value="">—</option>
-                  {locales.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.nombre}
-                    </option>
-                  ))}
-                </Selector>
+                  crear={
+                    conCrear && puedeCrearLocal
+                      ? {
+                          texto: textos.botones.nuevoLocal,
+                          alTocar: () => irACrear("/admin/locales/nuevo"),
+                        }
+                      : undefined
+                  }
+                />
               </Campo>
               <Campo
                 etiqueta={textos.etiquetas.equipo}
                 opcional
                 error={e.equipoId}
               >
-                <Selector
+                {/* Filtro estricto (ADR 058): solo los equipos del local elegido. */}
+                <Desplegable
                   name="equipoId"
-                  value={equipoId}
-                  onChange={(ev) => setEquipoId(ev.target.value)}
-                >
-                  <option value="">—</option>
-                  {equipos
-                    .filter((x) => x.localId === localId)
-                    .map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {x.nombre}
-                      </option>
-                    ))}
-                </Selector>
+                  opcional
+                  disabled={!localId}
+                  opciones={equipos.filter((x) => x.localId === localId)}
+                  valor={equipoId ? [equipoId] : []}
+                  alCambiar={(ids) => setEquipoId(ids[0] ?? "")}
+                  crear={
+                    conCrear && puedeCrearEquipo && localId
+                      ? {
+                          texto: textos.botones.nuevoEquipo,
+                          alTocar: () =>
+                            irACrear("/admin/equipos/nuevo", { local: localId }),
+                        }
+                      : undefined
+                  }
+                />
               </Campo>
             </>
           )}
@@ -249,14 +355,21 @@ export function FormularioPlan({
             opcional
             error={e.areaId}
           >
-            <Selector name="areaId" defaultValue={plan?.areaId ?? ""}>
-              <option value="">—</option>
-              {areas.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.nombre}
-                </option>
-              ))}
-            </Selector>
+            <Desplegable
+              name="areaId"
+              opcional
+              opciones={opcionesAreas}
+              valor={areaId ? [areaId] : []}
+              alCambiar={(ids) => setAreaId(ids[0] ?? "")}
+              crear={
+                puedeCrearEspecialidad
+                  ? {
+                      texto: textos.botones.nuevaEspecialidad,
+                      alTocar: () => setCreandoArea(true),
+                    }
+                  : undefined
+              }
+            />
           </Campo>
           <Campo
             etiqueta={textos.etiquetas.formulario}
@@ -268,32 +381,18 @@ export function FormularioPlan({
                 : undefined
             }
           >
-            <Selector
+            <Desplegable
               name="formularioId"
-              value={formularioId}
-              onChange={(ev) => setFormularioId(ev.target.value)}
-            >
-              <option value="">—</option>
-              {sugeridos.length === 0 ? (
-                formularios.map(opcion)
-              ) : (
-                <>
-                  <optgroup label={textos.etiquetas.formulariosSugeridos}>
-                    {sugeridos.map(opcion)}
-                  </optgroup>
-                  {otros.length > 0 ? (
-                    <optgroup label={textos.etiquetas.otrosFormularios}>
-                      {otros.map(opcion)}
-                    </optgroup>
-                  ) : null}
-                </>
-              )}
-            </Selector>
+              opcional
+              opciones={opcionesFormularios}
+              valor={formularioId ? [formularioId] : []}
+              alCambiar={(ids) => setFormularioId(ids[0] ?? "")}
+            />
           </Campo>
           <Campo etiqueta={textos.etiquetas.prioridad} error={e.prioridad}>
             <Selector
               name="prioridad"
-              defaultValue={plan?.prioridad ?? "media"}
+              defaultValue={valor("prioridad", plan?.prioridad ?? "media")}
             >
               {PRIORIDADES_ORDEN.map((p) => (
                 <option key={p} value={p}>
@@ -348,7 +447,7 @@ export function FormularioPlan({
             <Entrada
               name="hora"
               type="time"
-              defaultValue={plan?.hora ?? "09:00"}
+              defaultValue={valor("hora", plan?.hora ?? "09:00")}
             />
           </Campo>
           <Campo
@@ -359,7 +458,7 @@ export function FormularioPlan({
             <Entrada
               name="anticipacionDias"
               inputMode="numeric"
-              defaultValue={String(plan?.anticipacionDias ?? 7)}
+              defaultValue={valor("anticipacionDias", String(plan?.anticipacionDias ?? 7))}
             />
           </Campo>
           <Campo
@@ -370,7 +469,7 @@ export function FormularioPlan({
             <Entrada
               name="toleranciaDias"
               inputMode="numeric"
-              defaultValue={String(plan?.toleranciaDias ?? 3)}
+              defaultValue={valor("toleranciaDias", String(plan?.toleranciaDias ?? 3))}
             />
           </Campo>
         </div>
@@ -421,5 +520,24 @@ export function FormularioPlan({
         </Boton>
       </div>
     </form>
+    {puedeCrearEspecialidad ? (
+      <Ventana
+        abierta={creandoArea}
+        titulo={textos.botones.nuevaEspecialidad}
+        alCerrar={() => setCreandoArea(false)}
+      >
+        <NuevaEspecialidad
+          alCancelar={() => setCreandoArea(false)}
+          alCrear={(area) => {
+            setOpcionesAreas((lista) =>
+              [...lista, area].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+            );
+            setAreaId(area.id);
+            setCreandoArea(false);
+          }}
+        />
+      </Ventana>
+    ) : null}
+    </>
   );
 }

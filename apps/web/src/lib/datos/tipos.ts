@@ -1030,7 +1030,7 @@ export interface Repositorio {
   guardarLocal(empresaId: string, id: string | null, datos: DatosLocal, version: number | null): Promise<Resultado<{ id: string }>>;
   validarUbicacion(empresaId: string, id: string, version: number): Promise<Resultado>;
   areas(empresaId: string): Promise<Area[]>;
-  crearArea(empresaId: string, nombre: string, color: string): Promise<Resultado>;
+  crearArea(empresaId: string, nombre: string, color: string): Promise<Resultado<{ id: string }>>;
   guardarArea(empresaId: string, id: string, datos: DatosArea, version: number): Promise<Resultado>;
   equipos(empresaId: string, localId?: string): Promise<Equipo[]>;
   equipo(empresaId: string, id: string): Promise<Equipo | null>;

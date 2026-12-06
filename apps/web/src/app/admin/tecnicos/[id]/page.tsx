@@ -61,6 +61,7 @@ export default async function PaginaTecnico({ params }: { params: Promise<{ id: 
             tecnico={tecnico}
             areas={opcionesAreas}
             locales={opcionesLocales}
+            puedeCrearEspecialidad={puede(permisos, 'configuracion.administrar')}
           />
         ) : (
           <dl className="grid gap-4 md:grid-cols-2">

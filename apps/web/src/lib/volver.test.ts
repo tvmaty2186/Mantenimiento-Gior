@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { conParametros, rutaCrear, volverSeguro } from './volver';
+
+describe('volver (ADR 058)', () => {
+  it('acepta solo rutas internas del panel', () => {
+    expect(volverSeguro('/admin/ordenes/nueva')).toBe('/admin/ordenes/nueva');
+    expect(volverSeguro('/admin/ordenes/nueva?local=loc-1')).toBe('/admin/ordenes/nueva?local=loc-1');
+    expect(volverSeguro('https://otro.sitio')).toBeNull();
+    expect(volverSeguro('//otro.sitio/admin')).toBeNull();
+    expect(volverSeguro('/admin//otro')).toBeNull();
+    expect(volverSeguro('/admin/../ingresar')).toBeNull();
+    expect(volverSeguro('/ingresar')).toBeNull();
+    expect(volverSeguro(undefined)).toBeNull();
+  });
+  it('arma rutas con parámetros', () => {
+    expect(conParametros('/admin/ordenes/nueva?local=a', { equipoNuevo: 'e1', local: 'b' })).toBe(
+      '/admin/ordenes/nueva?local=b&equipoNuevo=e1',
+    );
+    expect(rutaCrear('/admin/equipos/nuevo', '/admin/ordenes/nueva', { local: 'loc-1' })).toBe(
+      '/admin/equipos/nuevo?local=loc-1&volver=%2Fadmin%2Fordenes%2Fnueva',
+    );
+  });
+});

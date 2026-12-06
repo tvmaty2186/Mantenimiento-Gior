@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { ingresar, irAlMenu, elegidasEn, elegirEnDesplegable } from './ayudas';
 
 /** Despacho de OTs y tickets (ADR 029). */
 async function modo(page: Page, texto: 'Manual' | 'Automático') {
@@ -29,16 +29,16 @@ test.describe('Despacho de tareas', () => {
   test('en automático la OT y el ticket se asignan solos y recién ahí avisan al técnico', async ({ page }) => {
     await modo(page, 'Automático');
     await page.goto('/admin/ordenes/nueva');
-    await page.getByLabel('Local', { exact: true }).selectOption('loc-palermo');
+    await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
     await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría (despacho)');
-    await page.getByLabel('Área (opcional)').selectOption({ label: 'Refrigeración' });
+    await elegirEnDesplegable(page, 'Área (opcional)', 'Refrigeración');
     await expect(page.getByLabel('Atención', { exact: true })).toHaveValue('programada');
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Cámara no enfría \(despacho\)/ })).toBeVisible();
     const asignacion = page.getByRole('region', { name: 'Técnicos asignados' });
     await expect(asignacion.getByText('La asignó el sistema:')).toBeVisible();
     await expect(asignacion).toContainText('cubre el local');
-    await expect(asignacion.getByLabel('Tomás Técnico')).toBeChecked();
+    await expect(elegidasEn(asignacion)).toContainText('Tomás Técnico');
     const codigo = (await page.getByRole('heading', { level: 1 }).textContent())!.match(/OT-\d{6}/)![0];
 
     // Al técnico le llega el aviso.
@@ -50,7 +50,7 @@ test.describe('Despacho de tareas', () => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/tickets/nuevo');
     await page.getByLabel('Qué pasa').fill('Se cortó la luz de la cocina');
-    await page.getByLabel(/Especialidad que necesitás/).selectOption({ label: 'Electricidad' });
+    await elegirEnDesplegable(page, /Especialidad que necesitás/, 'Electricidad');
     await page.getByLabel('Atención', { exact: true }).selectOption({ label: 'Inmediata' });
     await page.getByRole('button', { name: 'Enviar ticket' }).click();
     const datos = page.getByRole('region', { name: 'Datos del ticket' });
@@ -61,7 +61,7 @@ test.describe('Despacho de tareas', () => {
   test('en manual una OT inmediata queda para asignar y avisa a quien gestiona', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/ordenes/nueva');
-    await page.getByLabel('Local', { exact: true }).selectOption('loc-belgrano');
+    await elegirEnDesplegable(page, 'Local', 'Belgrano');
     await page.getByLabel('Título', { exact: true }).fill('Pierde gas la hornalla');
     await page.getByLabel('Atención', { exact: true }).selectOption({ label: 'Inmediata' });
     await page.getByRole('button', { name: 'Crear OT' }).click();

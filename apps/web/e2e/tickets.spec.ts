@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { ingresar, irAlMenu, elegirEnDesplegable } from './ayudas';
 
 test.describe('Tickets de los locales', () => {
   test.beforeEach(async ({ page }) => {
@@ -14,10 +14,10 @@ test.describe('Tickets de los locales', () => {
     await expect(page.getByText('Salta la térmica del tablero')).toHaveCount(0);
 
     await page.getByRole('link', { name: 'Nuevo ticket' }).click();
-    await expect(page.getByLabel('Local', { exact: true })).toHaveValue('loc-palermo');
-    await page.getByLabel(/Equipo/).selectOption({ label: 'Cámara frigorífica' });
+    await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Palermo Soho');
+    await elegirEnDesplegable(page, /^Equipo/, 'Cámara frigorífica');
     await page.getByLabel('Qué pasa').fill('La cámara no enfría');
-    await page.getByLabel(/Especialidad que necesitás/).selectOption({ label: 'Refrigeración' });
+    await elegirEnDesplegable(page, /Especialidad que necesitás/, 'Refrigeración');
     await page.getByLabel('Urgencia').selectOption({ label: 'Urgente' });
     await page.getByRole('button', { name: 'Enviar ticket' }).click();
     await expect(page.getByText('El ticket se envió.', { exact: false })).toBeVisible();
@@ -39,7 +39,7 @@ test.describe('Tickets de los locales', () => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/equipos/eq-emp-demo-1-2');
     await page.getByRole('link', { name: 'Nuevo ticket' }).click();
-    await expect(page.getByLabel(/Equipo/)).toHaveValue('eq-emp-demo-1-2');
+    await expect(page.getByRole('button', { name: /^Equipo/ })).toHaveText('Horno convector');
   });
 
   test('administración revisa el ticket y crea la OT', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('Tickets de los locales', () => {
     await expect(page.getByText('El estado del ticket cambió.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Datos del ticket' })).toContainText('En revisión');
     // Clasifica: cambia la especialidad.
-    await page.getByRole('combobox', { name: /^Especialidad/ }).selectOption({ label: 'Gas' });
+    await elegirEnDesplegable(page, /^Especialidad/, 'Gas');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.getByText('El ticket se actualizó.')).toBeVisible();
 

@@ -14,11 +14,11 @@ export const metadata: Metadata = { title: 'Nueva orden de trabajo' };
 export default async function PaginaNuevaOrden({
   searchParams,
 }: {
-  searchParams: Promise<{ local?: string; equipo?: string }>;
+  searchParams: Promise<{ local?: string; equipo?: string; equipoNuevo?: string; borrador?: string }>;
 }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.crear', 'locales_asignados')) notFound();
-  const { local = '', equipo = '' } = await searchParams;
+  const { local = '', equipo = '', equipoNuevo = '', borrador } = await searchParams;
   const repo = await repositorio();
   const [locales, areas, equipos, formularios] = await Promise.all([
     repo.locales(empresa.id),
@@ -44,7 +44,11 @@ export default async function PaginaNuevaOrden({
             .map((e) => ({ id: e.id, nombre: e.nombre, codigo: e.codigo, localId: e.localId, tipo: e.tipo }))}
           formularios={formularios.filter((f) => f.estado === 'publicado').map((f) => ({ id: f.id, nombre: f.nombre, uso: f.uso, tiposEquipo: f.tiposEquipo }))}
           localInicial={activos.some((l) => l.id === local) ? local : ''}
-          equipoInicial={equipo}
+          equipoInicial={equipoNuevo || equipo}
+          restaurar={borrador === '1'}
+          puedeCrearLocal={puede(permisos, 'locales.crear', 'empresa')}
+          puedeCrearEquipo={puede(permisos, 'equipos.crear')}
+          puedeCrearEspecialidad={puede(permisos, 'configuracion.administrar')}
         />
       </section>
     </div>

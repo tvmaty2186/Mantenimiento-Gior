@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Nuevo ticket' };
 export default async function PaginaNuevoTicket({
   searchParams,
 }: {
-  searchParams: Promise<{ local?: string; equipo?: string }>;
+  searchParams: Promise<{ local?: string; equipo?: string; equipoNuevo?: string; borrador?: string }>;
 }) {
   const q = await searchParams;
   const { empresa, permisos } = await contexto();
@@ -21,7 +21,7 @@ export default async function PaginaNuevoTicket({
   const repo = await repositorio();
   const [locales, equipos, areas] = await Promise.all([repo.locales(empresa.id), repo.equipos(empresa.id), repo.areas(empresa.id)]);
   const activos = locales.filter((l) => l.activo);
-  const equipo = equipos.find((e) => e.id === q.equipo);
+  const equipo = equipos.find((e) => e.id === (q.equipoNuevo || q.equipo));
   return (
     <div className="flex w-full flex-col gap-6">
       <p>
@@ -40,6 +40,9 @@ export default async function PaginaNuevoTicket({
             areas={areas.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre }))}
             localInicial={equipo?.localId ?? q.local ?? ''}
             equipoInicial={equipo?.id ?? ''}
+            restaurar={q.borrador === '1'}
+            puedeCrearEquipo={puede(permisos, 'equipos.crear')}
+            puedeCrearEspecialidad={puede(permisos, 'configuracion.administrar')}
           />
         </section>
       )}

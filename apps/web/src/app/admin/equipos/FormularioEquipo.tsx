@@ -16,12 +16,15 @@ export function FormularioEquipo({
   areas,
   localInicial,
   editable,
+  volver,
 }: {
   equipo: Equipo | null;
   locales: { id: string; nombre: string }[];
   areas: Area[];
   localInicial?: string | undefined;
   editable: boolean;
+  /** Creado desde la lista de otra planilla: al guardar vuelve ahí (ADR 058). */
+  volver?: string | null;
 }) {
   const [estado, accion, guardando] = useActionState<EstadoFormulario, FormData>(guardarEquipo, {});
   const [, iniciar] = useTransition();
@@ -36,6 +39,7 @@ export function FormularioEquipo({
     <form onSubmit={enviar} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="id" value={equipo?.id ?? ''} />
       <input type="hidden" name="version" value={equipo?.version ?? ''} />
+      {volver ? <input type="hidden" name="volver" value={volver} /> : null}
       {equipo ? <input type="hidden" name="localId" value={equipo.localId} /> : null}
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       {estado.ok ? <Alerta tono="exito">{textos.mensajes.equipoGuardado}</Alerta> : null}
@@ -119,7 +123,7 @@ export function FormularioEquipo({
       {editable ? (
         <div>
           <Boton type="submit" icono={<Save className="size-5" />} cargando={guardando}>
-            {textos.botones.guardarEquipo}
+            {volver ? textos.botones.guardarYVolver : textos.botones.guardarEquipo}
           </Boton>
         </div>
       ) : null}

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { conParametros, volverSeguro } from '@/lib/volver';
 import { z } from 'zod';
 import { repositorio, type Resultado } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -50,6 +51,9 @@ export async function guardarLocal(_previo: EstadoFormularioLocal, formulario: F
   const resultado = await repo.guardarLocal(empresa.id, id, r.data, version);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   revalidatePath('/admin/locales');
+  // Creado desde la lista de otra planilla (ADR 058): vuelve ahí con el local ya elegido.
+  const volver = id ? null : volverSeguro(formulario.get('volver'));
+  if (volver) redirect(conParametros(volver, { local: resultado.datos.id }));
   if (!id) redirect(`/admin/locales/${resultado.datos.id}?creado=1`);
   revalidatePath(`/admin/locales/${id}`);
   return { ok: true };

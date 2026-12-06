@@ -1,17 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Save, Send } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
 import { PRIORIDADES_ORDEN, type Ticket } from '@/lib/datos/tipos';
 import { TIPOS_ATENCION } from '@gior/shared';
 import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
+import { guardarBorrador, tomarBorrador, valoresFormulario } from '@/componentes/borrador';
+import { NuevaEspecialidad } from '@/componentes/NuevaEspecialidad';
 import { useEnvio } from '@/componentes/useEnvio';
+import { rutaCrear } from '@/lib/volver';
 import { clasificarTicket, crearTicket, type EstadoTicketForm } from './acciones';
 
 type Opcion = { id: string; nombre: string };
 
-/** Alta de un ticket (local) o clasificación (administración). */
+/** Lo cargado en "Nuevo ticket" mientras se crea un equipo en otra pantalla (ADR 058). */
+interface BorradorTicket {
+  campos: Record<string, string | string[]>;
+  localId: string;
+  areaId: string;
+}
+const CLAVE_BORRADOR = 'ticket-nuevo';
+const VOLVER = '/admin/tickets/nuevo?borrador=1';
+
+/**
+ * Alta de un ticket (local) o clasificación (administración). Listas con el desplegable de ADR 058:
+ * el equipo es uno del local elegido (filtro estricto) y desde la lista se crea lo que falta.
+ */
 export function FormularioTicket({
   ticket,
   locales = [],
@@ -19,6 +35,9 @@ export function FormularioTicket({
   areas,
   localInicial = '',
   equipoInicial = '',
+  restaurar = false,
+  puedeCrearEquipo = false,
+  puedeCrearEspecialidad = false,
 }: {
   ticket?: Ticket;
   locales?: Opcion[];
@@ -26,14 +45,53 @@ export function FormularioTicket({
   areas: Opcion[];
   localInicial?: string;
   equipoInicial?: string;
+  /** Vuelve de crear un equipo: recupera lo que se había cargado. */
+  restaurar?: boolean;
+  puedeCrearEquipo?: boolean;
+  puedeCrearEspecialidad?: boolean;
 }) {
   const nuevo = !ticket;
   const { estado, enviar, enviando } = useEnvio<EstadoTicketForm>(nuevo ? crearTicket : clasificarTicket, {});
+  const router = useRouter();
+  const formulario = useRef<HTMLFormElement>(null);
   const [localId, setLocalId] = useState(localInicial || (locales.length === 1 ? locales[0]!.id : ''));
+  const [equipoId, setEquipoId] = useState(equipoInicial);
+  const [areaId, setAreaId] = useState(ticket?.areaId ?? '');
+  const [opcionesAreas, setOpcionesAreas] = useState(areas);
+  const [campos, setCampos] = useState<Record<string, string | string[]> | null>(null);
+  const [vuelta, setVuelta] = useState(0);
+  const [creandoArea, setCreandoArea] = useState(false);
   const e = estado.errores ?? {};
   const equiposLocal = equipos.filter((x) => x.localId === localId);
+
+  // Al volver de crear un equipo: lo cargado antes, más el equipo nuevo ya elegido.
+  useEffect(() => {
+    if (!restaurar) return;
+    const b = tomarBorrador<BorradorTicket>(CLAVE_BORRADOR);
+    if (!b) return;
+    setLocalId(localInicial || b.localId);
+    setAreaId(b.areaId);
+    setCampos(b.campos);
+    setVuelta((v) => v + 1);
+    // Solo al llegar a la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const valor = (nombre: string, delTicket: string) => {
+    const v = campos?.[nombre];
+    return typeof v === 'string' ? v : delTicket;
+  };
+
+  const crearEquipo = () => {
+    if (formulario.current) {
+      guardarBorrador(CLAVE_BORRADOR, { campos: valoresFormulario(formulario.current), localId, areaId } satisfies BorradorTicket);
+    }
+    router.push(rutaCrear('/admin/equipos/nuevo', VOLVER, { local: localId }));
+  };
+
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
+    <>
+    <form ref={formulario} key={vuelta} onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       {estado.ok ? <Alerta tono="exito">{textos.mensajes.ticketActualizado}</Alerta> : null}
       {ticket ? (
@@ -46,32 +104,37 @@ export function FormularioTicket({
         {nuevo ? (
           <>
             <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
-              <Selector name="localId" value={localId} onChange={(ev) => setLocalId(ev.target.value)}>
-                <option value="">—</option>
-                {locales.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.nombre}
-                  </option>
-                ))}
-              </Selector>
+              <Desplegable
+                name="localId"
+                opciones={locales}
+                valor={localId ? [localId] : []}
+                alCambiar={(ids) => {
+                  const nuevo = ids[0] ?? '';
+                  // El equipo es del local: si cambia el local, se elige de nuevo.
+                  if (nuevo !== localId) setEquipoId('');
+                  setLocalId(nuevo);
+                }}
+              />
             </Campo>
             <Campo etiqueta={textos.etiquetas.equipo} opcional ayuda={textos.ayudas.equipoTicket} error={e.equipoId}>
-              <Selector name="equipoId" defaultValue={equipoInicial} key={localId} disabled={!localId}>
-                <option value="">—</option>
-                {equiposLocal.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.nombre}
-                  </option>
-                ))}
-              </Selector>
+              {/* Filtro estricto (ADR 058): solo los equipos del local elegido. */}
+              <Desplegable
+                name="equipoId"
+                opcional
+                disabled={!localId}
+                opciones={equiposLocal}
+                valor={equipoId ? [equipoId] : []}
+                alCambiar={(ids) => setEquipoId(ids[0] ?? '')}
+                crear={puedeCrearEquipo && localId ? { texto: textos.botones.nuevoEquipo, alTocar: crearEquipo } : undefined}
+              />
             </Campo>
           </>
         ) : null}
         <Campo etiqueta={textos.etiquetas.quePasa} error={e.titulo} className="md:col-span-2">
-          <Entrada name="titulo" maxLength={120} defaultValue={ticket?.titulo ?? ''} placeholder="Por ejemplo: pierde agua la bacha" />
+          <Entrada name="titulo" maxLength={120} defaultValue={valor('titulo', ticket?.titulo ?? '')} placeholder="Por ejemplo: pierde agua la bacha" />
         </Campo>
         <Campo etiqueta={textos.etiquetas.descripcion} opcional error={e.descripcion} className="md:col-span-2">
-          <AreaTexto name="descripcion" maxLength={4000} defaultValue={ticket?.descripcion ?? ''} />
+          <AreaTexto name="descripcion" maxLength={4000} defaultValue={valor('descripcion', ticket?.descripcion ?? '')} />
         </Campo>
         <Campo
           etiqueta={nuevo ? textos.etiquetas.especialidadNecesaria : textos.etiquetas.especialidad}
@@ -79,17 +142,17 @@ export function FormularioTicket({
           ayuda={nuevo ? textos.ayudas.especialidadTicket : undefined}
           error={e.areaId}
         >
-          <Selector name="areaId" defaultValue={ticket?.areaId ?? ''}>
-            <option value="">—</option>
-            {areas.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nombre}
-              </option>
-            ))}
-          </Selector>
+          <Desplegable
+            name="areaId"
+            opcional
+            opciones={opcionesAreas}
+            valor={areaId ? [areaId] : []}
+            alCambiar={(ids) => setAreaId(ids[0] ?? '')}
+            crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: () => setCreandoArea(true) } : undefined}
+          />
         </Campo>
         <Campo etiqueta={textos.etiquetas.atencion} error={e.atencion} ayuda={textos.ayudas.atencion}>
-          <Selector name="atencion" defaultValue={ticket?.atencion ?? 'programada'}>
+          <Selector name="atencion" defaultValue={valor('atencion', ticket?.atencion ?? 'programada')}>
             {TIPOS_ATENCION.map((a) => (
               <option key={a} value={a}>
                 {ATENCION[a].texto}
@@ -98,7 +161,7 @@ export function FormularioTicket({
           </Selector>
         </Campo>
         <Campo etiqueta={textos.etiquetas.urgencia} error={e.urgencia}>
-          <Selector name="urgencia" defaultValue={ticket?.urgencia ?? 'media'}>
+          <Selector name="urgencia" defaultValue={valor('urgencia', ticket?.urgencia ?? 'media')}>
             {PRIORIDADES_ORDEN.map((p) => (
               <option key={p} value={p}>
                 {PRIORIDAD_ORDEN[p].texto}
@@ -113,5 +176,18 @@ export function FormularioTicket({
         </Boton>
       </div>
     </form>
+    {puedeCrearEspecialidad ? (
+      <Ventana abierta={creandoArea} titulo={textos.botones.nuevaEspecialidad} alCerrar={() => setCreandoArea(false)}>
+        <NuevaEspecialidad
+          alCancelar={() => setCreandoArea(false)}
+          alCrear={(area) => {
+            setOpcionesAreas((lista) => [...lista, area].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
+            setAreaId(area.id);
+            setCreandoArea(false);
+          }}
+        />
+      </Ventana>
+    ) : null}
+    </>
   );
 }

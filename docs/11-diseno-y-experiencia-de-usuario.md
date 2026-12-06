@@ -133,6 +133,7 @@ Esta sección responde a la necesidad de que **los textos entren bien, no se enc
 | Ancho según el contenido esperado | Código: corto; fecha: mediano; nombre o dirección: completo. Un campo nunca es más angosto que su contenido típico. |
 | Valores largos | Campo de una línea: el texto se desplaza dentro del campo (no se sale). Texto largo: área de texto que **crece sola** con el contenido. |
 | Listas desplegables | Las opciones se muestran completas en la lista abierta (pueden ocupar 2 líneas *dentro de la lista*). El valor elegido, si no entra, termina en "…" y se ve completo al tocarlo. |
+| Listas de otra cosa (ADR 058) | Componente `Desplegable`: se filtran por lo ya elegido en la planilla (estricto o sugerido: "Sugeridos" y "Otros" con el motivo en una segunda línea chica y gris), con buscador, opción múltiple con etiquetas y ✕, y "+ Crear …" al final si hay permiso (ventana encima o planilla completa con "Guardar y volver"). |
 | Obligatorio / opcional | Se marcan los **opcionales** con "(opcional)" si son minoría; si no, se marca "obligatorio". Nunca solo un asterisco de color. |
 | Errores | Debajo del campo, en rojo + ícono + texto que explica **cómo corregir** ("Ingresá una temperatura entre −30 y 10 °C"). Se valida al salir del campo, no mientras se escribe. El error **empuja** el contenido hacia abajo, nunca lo tapa. |
 | Teclado correcto | Numérico para números, de email para emails, de teléfono para teléfonos. |
@@ -331,6 +332,9 @@ En la app móvil se corren capturas en emuladores Android e iPhone (tamaño chic
 desborde de texto, botón en dos líneas, aire ≥ 8 px y centrado vertical, superposición, área táctil ≥ 44 px
 debajo de 600 px, sin desplazamiento horizontal de la página, axe AA; anchos 320, 390, 768, 1024 y 1440 px y letra
 al 150 %, y a 1920 px el contenido ocupa todo el ancho útil (ADR 026). Pendiente: tema oscuro, letra al 200 %, datos extremos y regresión visual por capturas.
+Una capa flotante abierta (`data-flotante`, ej.: la lista de un `Desplegable`) puede tapar lo de abajo y no cuenta
+como encimado; lo que está dentro de ella sí se controla. En los botones, el texto recortado a propósito con "…"
+(con `title`) se mide hasta donde se ve (`e2e/desplegables.spec.ts`, con la lista abierta en todos los anchos).
 Notas: los botones sin borde ni fondo (títulos de tabla, enlaces) toman el aire de su contenedor; los elementos
 dentro de una tabla con desplazamiento propio no cuentan como superpuestos; los textos `sr-only` no se miden.
 El ancho mínimo de cada columna incluye el botón de autofiltro de 44 px y crece con el tamaño de letra.

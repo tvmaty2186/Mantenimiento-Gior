@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirEnDesplegable } from './ayudas';
 
 /** Para qué se usa cada formulario y sugerencias al armar OTs y planes (ADR 051). */
 test.describe('Formularios: para qué se usan', () => {
@@ -34,27 +34,31 @@ test.describe('Formularios: para qué se usan', () => {
 
     // Nueva OT en Palermo: al elegir la freidora, el formulario aparece primero como sugerido.
     await page.goto('/admin/ordenes/nueva');
-    await page.getByLabel('Local', { exact: true }).selectOption({ label: 'Palermo Soho' });
-    await page.getByRole('checkbox', { name: /Freidora doble/ }).check();
-    const sugeridos = page.getByRole('group', { name: 'Sugeridos' });
-    await expect(sugeridos.getByRole('checkbox', { name: 'Limpieza de freidora' })).toBeVisible();
-    await expect(sugeridos.getByRole('checkbox', { name: 'Revisión de termotanque' })).toHaveCount(0);
-    await sugeridos.getByRole('checkbox', { name: 'Limpieza de freidora' }).check();
-    // Al sacar el equipo deja de sugerirlo pero queda tildado.
-    await page.getByRole('checkbox', { name: /Freidora doble/ }).uncheck();
-    await expect(page.getByRole('group', { name: 'Sugeridos' })).toHaveCount(0);
-    await expect(page.getByRole('checkbox', { name: 'Limpieza de freidora' })).toBeChecked();
+    await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
+    await elegirEnDesplegable(page, 'Equipos', 'Freidora doble');
+    await page.getByRole('button', { name: 'Formularios a completar', exact: true }).click();
+    const sugeridos = page.getByRole('listbox').getByRole('group', { name: 'Sugeridos' });
+    await expect(sugeridos.getByRole('option', { name: 'Limpieza de freidora' })).toBeVisible();
+    await expect(sugeridos.getByRole('option', { name: 'Revisión de termotanque' })).toHaveCount(0);
+    await sugeridos.getByRole('option', { name: 'Limpieza de freidora' }).click();
+    await page.keyboard.press('Escape');
+    // Al sacar el equipo deja de sugerirlo pero queda elegido.
+    await page.getByRole('button', { name: /Quitar .*Freidora doble/ }).click();
+    await page.getByRole('button', { name: 'Formularios a completar', exact: true }).click();
+    await expect(page.getByRole('listbox').getByRole('group', { name: 'Sugeridos' })).toHaveCount(0);
+    await expect(page.getByRole('option', { name: 'Limpieza de freidora' })).toHaveAttribute('aria-selected', 'true');
   });
 
   test('en el plan, el formulario del equipo elegido aparece en Sugeridos', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/planes/nuevo');
-    await page.getByLabel('Local', { exact: true }).selectOption({ label: 'Belgrano' });
-    await page.getByLabel(/^Equipo/).selectOption({ label: 'Termotanque' });
-    const sugeridos = page.locator('optgroup[label="Sugeridos"] option');
+    await elegirEnDesplegable(page, 'Local', 'Belgrano');
+    await elegirEnDesplegable(page, /^Equipo/, 'Termotanque');
+    await page.getByRole('button', { name: /^Formulario/ }).click();
+    const sugeridos = page.getByRole('listbox').getByRole('group', { name: 'Sugeridos' }).getByRole('option');
     await expect(sugeridos).toHaveText(['Revisión de termotanque']);
-    await page.getByLabel(/^Formulario/).selectOption({ label: 'Revisión de termotanque' });
-    await expect(page.getByLabel(/^Formulario/)).toHaveValue('frm-termo');
+    await sugeridos.first().click();
+    await expect(page.getByRole('button', { name: /^Formulario/ })).toHaveText('Revisión de termotanque');
   });
 
   test('la ficha del formulario muestra dónde se usa', async ({ page }) => {

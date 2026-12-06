@@ -819,9 +819,9 @@ export const repositorioSupabase: Repositorio = {
 
   async crearArea(empresaId, nombre, color) {
     const sb = await clienteServidor();
-    const { error } = await sb.from('areas_gestion').insert({ empresa_id: empresaId, nombre, color });
+    const { data, error } = await sb.from('areas_gestion').insert({ empresa_id: empresaId, nombre, color }).select('id').single();
     if (error) return traducir(error);
-    return { ok: true };
+    return { ok: true, datos: { id: data.id as string } };
   },
 
   async guardarArea(empresaId, id, datos, version) {

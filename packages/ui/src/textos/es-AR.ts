@@ -16,6 +16,9 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    guardarYVolver: 'Guardar y volver',
+    nuevaEspecialidad: 'Nueva especialidad',
+    especialidades: 'Especialidades',
     volverAFirmar: 'Firmar de nuevo',
     sacarFoto: 'Sacar foto',
     elegirFoto: 'Elegir de la galería',
@@ -216,6 +219,18 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    sinEspecialidad: 'Sin especialidad',
+    noAtiendeLocal: 'No atiende este local',
+    noEstaDeTurno: 'No está de turno',
+    deVacaciones: 'De vacaciones',
+    deLicencia: 'De licencia',
+    deFranco: 'De franco',
+    unaOtAbierta: '1 OT abierta',
+    elegidas: 'elegidas',
+    elegirVarias: 'Elegí una o varias',
+    elegirUna: 'Elegí una opción',
+    sugeridos: 'Sugeridos',
+    otros: 'Otros',
     distanciaMinimaM: 'Mismo lugar: menos de (metros)',
     motivoPausa: 'Por qué la pausás',
     planesConFormulario: 'Planes preventivos',
@@ -851,6 +866,8 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinOpciones: 'No hay opciones con ese nombre.',
+    especialidadCreada: 'Se creó la especialidad y quedó elegida.',
     sinPermisoCamara: 'Para esto la app necesita la cámara. Activala en los ajustes del celular.',
     sinPermisoGps: 'La app necesita la ubicación. Activala en los ajustes del celular.',
     subiendoArchivo: 'Subiendo…',

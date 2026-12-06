@@ -29,7 +29,9 @@ test.describe('Plan en varios locales', () => {
     // Por tipo: un plan por cada termotanque de esos locales (hay uno, en Belgrano) y se sugiere su formulario.
     await page.getByLabel(/^Tipo de equipo/).selectOption({ label: 'Termotanque' });
     await expect(page.getByText('Se va a crear 1 plan.')).toBeVisible();
-    await expect(page.locator('optgroup[label="Sugeridos"] option')).toHaveText(['Revisión de termotanque']);
+    await page.getByRole('button', { name: /^Formulario/ }).click();
+    await expect(page.getByRole('listbox').getByRole('group', { name: 'Sugeridos' }).getByRole('option')).toHaveText(['Revisión de termotanque']);
+    await page.keyboard.press('Escape');
 
     // Sin tipo: uno por local.
     await page.getByLabel(/^Tipo de equipo/).selectOption({ label: 'Sin equipo (uno por local)' });

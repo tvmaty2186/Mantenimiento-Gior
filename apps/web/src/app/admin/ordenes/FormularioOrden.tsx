@@ -1,23 +1,39 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Plus, Save } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
 import { PRIORIDADES_ORDEN, type Orden, type UsoFormulario } from '@/lib/datos/tipos';
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { TIPOS_ATENCION } from '@gior/shared';
 import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
+import { guardarBorrador, tomarBorrador, valoresFormulario } from '@/componentes/borrador';
+import { NuevaEspecialidad } from '@/componentes/NuevaEspecialidad';
 import { useEnvio } from '@/componentes/useEnvio';
 import { aEntradaFechaHora } from '@/lib/fechas';
+import { rutaCrear } from '@/lib/volver';
 import { crearOrden, guardarOrden, type EstadoAccion } from './acciones';
 
 type Opcion = { id: string; nombre: string };
 export type OpcionFormulario = Opcion & { uso?: UsoFormulario; tiposEquipo?: string[] };
 type OpcionEquipo = Opcion & { localId: string; codigo: string; tipo?: string | null };
 
+/** Lo cargado en "Nueva OT" mientras se crea un local o un equipo en otra pantalla (ADR 058). */
+interface BorradorOrden {
+  campos: Record<string, string | string[]>;
+  localId: string;
+  areaId: string;
+  equipos: string[];
+  formularios: string[];
+}
+const CLAVE_BORRADOR = 'ot-nueva';
+const VOLVER = '/admin/ordenes/nueva?borrador=1';
+
 /**
  * Alta (con local, equipos y formularios) o edición de los datos de una OT.
- * En el alta, al elegir el local se muestran solo sus equipos.
+ * Listas con el desplegable de ADR 058: los equipos son solo los del local elegido (filtro estricto), los
+ * formularios van en Sugeridos / Otros, y desde cada lista se crea lo que falta sin perder lo cargado.
  */
 export function FormularioOrden({
   orden,
@@ -28,6 +44,10 @@ export function FormularioOrden({
   localInicial = '',
   equipoInicial = '',
   editable = true,
+  restaurar = false,
+  puedeCrearLocal = false,
+  puedeCrearEquipo = false,
+  puedeCrearEspecialidad = false,
 }: {
   orden?: Orden;
   locales?: Opcion[];
@@ -37,153 +57,198 @@ export function FormularioOrden({
   localInicial?: string;
   equipoInicial?: string;
   editable?: boolean;
+  /** Vuelve de crear un local o un equipo: recupera lo que se había cargado. */
+  restaurar?: boolean;
+  puedeCrearLocal?: boolean;
+  puedeCrearEquipo?: boolean;
+  puedeCrearEspecialidad?: boolean;
 }) {
   const nueva = !orden;
+  const router = useRouter();
+  const formulario = useRef<HTMLFormElement>(null);
   const { estado, enviar, enviando } = useEnvio<EstadoAccion>(nueva ? crearOrden : guardarOrden, {});
   const [localId, setLocalId] = useState(localInicial);
-  const e = estado.errores ?? {};
-  const equiposLocal = equipos.filter((x) => x.localId === localId);
+  const [areaId, setAreaId] = useState(orden?.areaId ?? '');
+  const [opcionesAreas, setOpcionesAreas] = useState(areas);
   const [equiposElegidos, setEquiposElegidos] = useState<string[]>(equipoInicial ? [equipoInicial] : []);
   const [formulariosElegidos, setFormulariosElegidos] = useState<string[]>([]);
+  const [campos, setCampos] = useState<Record<string, string | string[]> | null>(null);
+  const [vuelta, setVuelta] = useState(0);
+  const [creandoArea, setCreandoArea] = useState(false);
+  const e = estado.errores ?? {};
+
+  // Al volver de crear un local o un equipo: lo cargado antes, más lo nuevo ya elegido.
+  useEffect(() => {
+    if (!restaurar) return;
+    const b = tomarBorrador<BorradorOrden>(CLAVE_BORRADOR);
+    if (!b) return;
+    const local = localInicial || b.localId;
+    setLocalId(local);
+    setAreaId(b.areaId);
+    setEquiposElegidos(local === b.localId ? [...new Set([...b.equipos, ...(equipoInicial ? [equipoInicial] : [])])] : []);
+    setFormulariosElegidos(b.formularios);
+    setCampos(b.campos);
+    setVuelta((v) => v + 1);
+    // Solo al llegar a la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const valor = (nombre: string, deLaOrden: string) => {
+    const v = campos?.[nombre];
+    return typeof v === 'string' ? v : deLaOrden;
+  };
+
+  const irACrear = (destino: string, parametros: Record<string, string> = {}) => {
+    if (formulario.current) {
+      guardarBorrador(CLAVE_BORRADOR, {
+        campos: valoresFormulario(formulario.current),
+        localId,
+        areaId,
+        equipos: equiposElegidos,
+        formularios: formulariosElegidos,
+      } satisfies BorradorOrden);
+    }
+    router.push(rutaCrear(destino, VOLVER, parametros));
+  };
+
+  const equiposLocal = equipos.filter((x) => x.localId === localId);
   const tiposElegidos = equiposLocal.filter((x) => equiposElegidos.includes(x.id)).map((x) => x.tipo ?? '');
   const { sugeridos, otros } = separarSugeridos(formularios, tiposElegidos);
-  const alternar = (lista: string[], id: string, si: boolean) => (si ? [...lista, id] : lista.filter((x) => x !== id));
-  const casillaFormulario = (f: OpcionFormulario) => (
-    <Casilla
-      key={f.id}
-      name="formularios"
-      value={f.id}
-      checked={formulariosElegidos.includes(f.id)}
-      onChange={(ev) => setFormulariosElegidos(alternar(formulariosElegidos, f.id, ev.target.checked))}
-      etiqueta={f.nombre}
-    />
-  );
+  const opcionesFormularios = sugeridos.length
+    ? [...sugeridos.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: true })), ...otros.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: false }))]
+    : formularios.map((f) => ({ id: f.id, nombre: f.nombre }));
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
-      {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
-      {estado.ok ? <Alerta tono="exito">{textos.mensajes.ordenGuardada}</Alerta> : null}
-      {orden ? (
-        <>
-          <input type="hidden" name="id" value={orden.id} />
-          <input type="hidden" name="version" value={orden.version} />
-        </>
-      ) : null}
-      <fieldset disabled={!editable} className="flex min-w-0 flex-col gap-5">
-        {nueva ? (
-          <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
-            <Selector name="localId" value={localId} onChange={(ev) => setLocalId(ev.target.value)}>
-              <option value="">—</option>
-              {locales.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.nombre}
-                </option>
-              ))}
-            </Selector>
-          </Campo>
-        ) : null}
-        <Campo etiqueta={textos.etiquetas.titulo} error={e.titulo}>
-          <Entrada name="titulo" maxLength={120} defaultValue={orden?.titulo ?? ''} placeholder="Por ejemplo: Freidora no calienta" />
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.descripcion} error={e.descripcion} opcional>
-          <AreaTexto name="descripcion" maxLength={4000} defaultValue={orden?.descripcion ?? ''} />
-        </Campo>
-        <div className="flex flex-wrap items-start gap-5 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-48">
-          <Campo etiqueta={textos.etiquetas.prioridad} error={e.prioridad}>
-            <Selector name="prioridad" defaultValue={orden?.prioridad ?? 'media'}>
-              {PRIORIDADES_ORDEN.map((p) => (
-                <option key={p} value={p}>
-                  {PRIORIDAD_ORDEN[p].texto}
-                </option>
-              ))}
-            </Selector>
-          </Campo>
-          <Campo etiqueta={textos.etiquetas.atencion} error={e.atencion} ayuda={textos.ayudas.atencion}>
-            <Selector name="atencion" defaultValue={orden?.atencion ?? 'programada'}>
-              {TIPOS_ATENCION.map((a) => (
-                <option key={a} value={a}>
-                  {ATENCION[a].texto}
-                </option>
-              ))}
-            </Selector>
-          </Campo>
-          <Campo etiqueta={textos.etiquetas.area} error={e.areaId} opcional>
-            <Selector name="areaId" defaultValue={orden?.areaId ?? ''}>
-              <option value="">—</option>
-              {areas.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.nombre}
-                </option>
-              ))}
-            </Selector>
-          </Campo>
-        </div>
-        <div className="flex flex-wrap items-start gap-5 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-48">
-          <Campo etiqueta={textos.etiquetas.programadaPara} error={e.programadaPara} opcional>
-            <Entrada name="programadaPara" type="datetime-local" defaultValue={aEntradaFechaHora(orden?.programadaPara ?? null)} />
-          </Campo>
-          <Campo etiqueta={textos.etiquetas.venceEn} error={e.venceEn} opcional>
-            <Entrada name="venceEn" type="datetime-local" defaultValue={aEntradaFechaHora(orden?.venceEn ?? null)} />
-          </Campo>
-        </div>
-
-        {nueva ? (
+    <>
+      <form ref={formulario} onSubmit={enviar} noValidate className="flex flex-col gap-5">
+        {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
+        {estado.ok ? <Alerta tono="exito">{textos.mensajes.ordenGuardada}</Alerta> : null}
+        {orden ? (
           <>
-            <fieldset className="flex flex-col gap-1">
-              <legend className="mb-1.5 font-semibold">{textos.titulos.equiposOrden}</legend>
-              {!localId ? (
-                <p className="text-texto-2">{textos.mensajes.eligeLocalPrimero}</p>
-              ) : equiposLocal.length === 0 ? (
-                <p className="text-texto-2">{textos.mensajes.sinEquiposLocal}</p>
-              ) : (
-                equiposLocal.map((x) => (
-                  <Casilla
-                    key={x.id}
-                    name="equipos"
-                    value={x.id}
-                    checked={equiposElegidos.includes(x.id)}
-                    onChange={(ev) => setEquiposElegidos(alternar(equiposElegidos, x.id, ev.target.checked))}
-                    etiqueta={`${x.codigo} · ${x.nombre}`}
-                  />
-                ))
-              )}
-            </fieldset>
-            <fieldset className="flex flex-col gap-1">
-              <legend className="mb-1.5 font-semibold">{textos.titulos.formulariosOrden}</legend>
-              {formularios.length === 0 ? (
-                <p className="text-texto-2">{textos.mensajes.sinFormulariosPublicados}</p>
-              ) : sugeridos.length === 0 ? (
-                formularios.map(casillaFormulario)
-              ) : (
-                <>
-                  <p className="text-sm text-texto-2">{textos.ayudas.formulariosSugeridos}</p>
-                  <div role="group" aria-label={textos.etiquetas.formulariosSugeridos} className="flex flex-col gap-1">
-                    <p className="text-sm font-semibold">{textos.etiquetas.formulariosSugeridos}</p>
-                    {sugeridos.map(casillaFormulario)}
-                  </div>
-                  {otros.length > 0 ? (
-                    <div role="group" aria-label={textos.etiquetas.otrosFormularios} className="mt-2 flex flex-col gap-1">
-                      <p className="text-sm font-semibold">{textos.etiquetas.otrosFormularios}</p>
-                      {otros.map(casillaFormulario)}
-                    </div>
-                  ) : null}
-                </>
-              )}
-            </fieldset>
+            <input type="hidden" name="id" value={orden.id} />
+            <input type="hidden" name="version" value={orden.version} />
           </>
         ) : null}
-      </fieldset>
-      {editable ? (
-        <div>
-          <Boton
-            type="submit"
-            icono={nueva ? <Plus className="size-5" /> : <Save className="size-5" />}
-            cargando={enviando}
-          >
-            {nueva ? textos.botones.crearOrden : textos.botones.guardarOrden}
-          </Boton>
-        </div>
+        <fieldset key={vuelta} disabled={!editable} className="flex min-w-0 flex-col gap-5">
+          {nueva ? (
+            <Campo etiqueta={textos.etiquetas.local} error={e.localId} className="max-w-xl">
+              <Desplegable
+                name="localId"
+                opciones={locales}
+                valor={localId ? [localId] : []}
+                alCambiar={(ids) => {
+                  const nuevo = ids[0] ?? '';
+                  // Los equipos son del local: si cambia el local, se eligen de nuevo.
+                  if (nuevo !== localId) setEquiposElegidos([]);
+                  setLocalId(nuevo);
+                }}
+                textoVacio={textos.etiquetas.elegirUna}
+                crear={puedeCrearLocal ? { texto: textos.botones.nuevoLocal, alTocar: () => irACrear('/admin/locales/nuevo') } : undefined}
+              />
+            </Campo>
+          ) : null}
+          <Campo etiqueta={textos.etiquetas.titulo} error={e.titulo}>
+            <Entrada name="titulo" maxLength={120} defaultValue={valor('titulo', orden?.titulo ?? '')} placeholder="Por ejemplo: Freidora no calienta" />
+          </Campo>
+          <Campo etiqueta={textos.etiquetas.descripcion} error={e.descripcion} opcional>
+            <AreaTexto name="descripcion" maxLength={4000} defaultValue={valor('descripcion', orden?.descripcion ?? '')} />
+          </Campo>
+          <div className="flex flex-wrap items-start gap-5 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-48">
+            <Campo etiqueta={textos.etiquetas.prioridad} error={e.prioridad}>
+              <Selector name="prioridad" defaultValue={valor('prioridad', orden?.prioridad ?? 'media')}>
+                {PRIORIDADES_ORDEN.map((p) => (
+                  <option key={p} value={p}>
+                    {PRIORIDAD_ORDEN[p].texto}
+                  </option>
+                ))}
+              </Selector>
+            </Campo>
+            <Campo etiqueta={textos.etiquetas.atencion} error={e.atencion} ayuda={textos.ayudas.atencion}>
+              <Selector name="atencion" defaultValue={valor('atencion', orden?.atencion ?? 'programada')}>
+                {TIPOS_ATENCION.map((a) => (
+                  <option key={a} value={a}>
+                    {ATENCION[a].texto}
+                  </option>
+                ))}
+              </Selector>
+            </Campo>
+            <Campo etiqueta={textos.etiquetas.area} error={e.areaId} opcional>
+              <Desplegable
+                name="areaId"
+                opcional
+                opciones={opcionesAreas}
+                valor={areaId ? [areaId] : []}
+                alCambiar={(ids) => setAreaId(ids[0] ?? '')}
+                crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: () => setCreandoArea(true) } : undefined}
+              />
+            </Campo>
+          </div>
+          <div className="flex flex-wrap items-start gap-5 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-48">
+            <Campo etiqueta={textos.etiquetas.programadaPara} error={e.programadaPara} opcional>
+              <Entrada name="programadaPara" type="datetime-local" defaultValue={valor('programadaPara', aEntradaFechaHora(orden?.programadaPara ?? null))} />
+            </Campo>
+            <Campo etiqueta={textos.etiquetas.venceEn} error={e.venceEn} opcional>
+              <Entrada name="venceEn" type="datetime-local" defaultValue={valor('venceEn', aEntradaFechaHora(orden?.venceEn ?? null))} />
+            </Campo>
+          </div>
+
+          {nueva ? (
+            <div className="grid items-start gap-5 md:grid-cols-2">
+              <Campo
+                etiqueta={textos.titulos.equiposOrden}
+                ayuda={!localId ? textos.mensajes.eligeLocalPrimero : equiposLocal.length === 0 ? textos.mensajes.sinEquiposLocal : undefined}
+              >
+                {/* Filtro estricto (ADR 058): solo los equipos del local elegido. */}
+                <Desplegable
+                  name="equipos"
+                  multiple
+                  disabled={!localId}
+                  opciones={equiposLocal.map((x) => ({ id: x.id, nombre: `${x.codigo} · ${x.nombre}` }))}
+                  valor={equiposElegidos}
+                  alCambiar={setEquiposElegidos}
+                  crear={
+                    puedeCrearEquipo && localId
+                      ? { texto: textos.botones.nuevoEquipo, alTocar: () => irACrear('/admin/equipos/nuevo', { local: localId }) }
+                      : undefined
+                  }
+                />
+              </Campo>
+              <Campo
+                etiqueta={textos.titulos.formulariosOrden}
+                ayuda={formularios.length === 0 ? textos.mensajes.sinFormulariosPublicados : sugeridos.length ? textos.ayudas.formulariosSugeridos : undefined}
+              >
+                <Desplegable
+                  name="formularios"
+                  multiple
+                  disabled={formularios.length === 0}
+                  opciones={opcionesFormularios}
+                  valor={formulariosElegidos}
+                  alCambiar={setFormulariosElegidos}
+                />
+              </Campo>
+            </div>
+          ) : null}
+        </fieldset>
+        {editable ? (
+          <div>
+            <Boton type="submit" icono={nueva ? <Plus className="size-5" /> : <Save className="size-5" />} cargando={enviando}>
+              {nueva ? textos.botones.crearOrden : textos.botones.guardarOrden}
+            </Boton>
+          </div>
+        ) : null}
+      </form>
+      {puedeCrearEspecialidad ? (
+        <Ventana abierta={creandoArea} titulo={textos.botones.nuevaEspecialidad} alCerrar={() => setCreandoArea(false)}>
+          <NuevaEspecialidad
+            alCancelar={() => setCreandoArea(false)}
+            alCrear={(area) => {
+              setOpcionesAreas((lista) => [...lista, area].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
+              setAreaId(area.id);
+              setCreandoArea(false);
+            }}
+          />
+        </Ventana>
       ) : null}
-    </form>
+    </>
   );
 }
