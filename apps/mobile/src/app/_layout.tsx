@@ -1,0 +1,52 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { ActivityIndicator, View } from 'react-native';
+import { textos } from '@gior/ui/textos';
+import { ProveedorSesion, useSesion } from '@/lib/sesion';
+import { colores } from '@/theme';
+
+/** Cada pantalla se muestra solo cuando corresponde: sin sesión → ingresar; sin empresa → elegirla; sin términos → aceptarlos. */
+function Navegacion() {
+  const { cargando, sesion, empresa, terminosOk } = useSesion();
+  if (cargando && !sesion) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo }}>
+        <ActivityIndicator size="large" color={colores.marca} />
+      </View>
+    );
+  }
+  const conSesion = !!sesion;
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colores.marca },
+        headerTintColor: colores.sobreMarca,
+        headerTitleStyle: { fontWeight: '700' },
+        contentStyle: { backgroundColor: colores.fondo },
+      }}
+    >
+      <Stack.Protected guard={!conSesion}>
+        <Stack.Screen name="ingresar" options={{ title: textos.titulos.appTecnicos }} />
+      </Stack.Protected>
+      <Stack.Protected guard={conSesion && !empresa}>
+        <Stack.Screen name="empresa" options={{ title: textos.titulos.elegirEmpresa }} />
+      </Stack.Protected>
+      <Stack.Protected guard={conSesion && !!empresa && !terminosOk}>
+        <Stack.Screen name="terminos" options={{ title: textos.titulos.terminosApp }} />
+      </Stack.Protected>
+      <Stack.Protected guard={conSesion && !!empresa && terminosOk}>
+        <Stack.Screen name="index" options={{ title: textos.titulos.misOrdenes }} />
+        <Stack.Screen name="ot/[id]" options={{ title: '' }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function Raiz() {
+  return (
+    <ProveedorSesion>
+      <StatusBar style="light" />
+      <Navegacion />
+    </ProveedorSesion>
+  );
+}

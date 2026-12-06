@@ -16,6 +16,13 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    iniciarOt: 'Iniciar',
+    pausarOt: 'Pausar',
+    reanudarOt: 'Seguir con la OT',
+    finalizarOt: 'Finalizar',
+    aceptoTerminos: 'Acepto',
+    cambiarEmpresa: 'Cambiar empresa',
+    reintentar: 'Probar de nuevo',
     ticketPdf: 'Ticket en PDF',
     comprobantePdf: 'Comprobante en PDF',
     crearPlanes: 'Crear planes',
@@ -200,6 +207,7 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    motivoPausa: 'Por qué la pausás',
     planesConFormulario: 'Planes preventivos',
     otsSinTerminar: 'OTs sin terminar',
     locales: 'Locales',
@@ -682,6 +690,10 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    misOrdenes: 'Mis OTs',
+    terminosApp: 'Términos de uso',
+    elegirEmpresa: 'Elegí la empresa',
+    appTecnicos: 'Gior Técnicos',
     comprobanteEntregaHerramienta: 'Entrega de herramienta',
     comprobanteDevolucion: 'Devolución de herramienta',
     comprobanteEntrega: 'Comprobante de entrega',
@@ -828,6 +840,13 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinOrdenesAsignadas: 'No tenés OTs abiertas asignadas.',
+    sinConexion: 'No pudimos conectarnos. Revisá la señal y probá de nuevo.',
+    sinEmpresasApp: 'Tu usuario no tiene acceso a ninguna empresa activa.',
+    appSinConfigurar: 'La app no está configurada. Avisale a administración.',
+    otIniciada: 'Empezaste la OT.',
+    otPausada: 'Pausaste la OT.',
+    otFinalizada: 'Finalizaste la OT.',
     formularioSinUso: 'Todavía no está en ningún plan ni en OTs sin terminar.',
     seCreaUnPlan: 'Se va a crear 1 plan.',
     seCreanPlanes: 'Planes que se van a crear:',
@@ -1040,6 +1059,9 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    terminosApp: 'Para usar la app tenés que leer y aceptar estos términos. Queda registrado con fecha y hora.',
+    motivoPausa: 'Contá por qué la pausás (por ejemplo: falta un repuesto). Mínimo 3 letras.',
+    formulariosEnPanel: 'Los formularios de la OT todavía se completan desde el panel.',
     ticketPdf: 'Imprimilo o guardalo como PDF para mandarlo o archivarlo.',
     comprobanteEntrega: 'Imprimilo o guardalo como PDF. La huella SHA-256 sirve para probar que no se cambió.',
     dondeSeUsa: 'Al publicar una versión nueva, las OTs que se creen desde ahora la usan. Las que ya existen siguen igual.',

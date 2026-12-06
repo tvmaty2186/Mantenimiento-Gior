@@ -9,3 +9,4 @@ export * from './ubicacion';
 export * from './despacho';
 export * from './avisos';
 export * from './archivos';
+export * from './terminos';

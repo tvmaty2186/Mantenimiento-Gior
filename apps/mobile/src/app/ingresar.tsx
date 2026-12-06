@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
+import { textos } from '@gior/ui/textos';
+import { Aviso } from '@/components/aviso';
+import { Boton } from '@/components/boton';
+import { Campo } from '@/components/campo';
+import { Pantalla } from '@/components/pantalla';
+import { configurada } from '@/lib/config';
+import { supabase } from '@/lib/supabase';
+import { mensajeError } from '@/utils/errores';
+import { colores, letra } from '@/theme';
+
+export default function Ingresar() {
+  const [email, setEmail] = useState('');
+  const [contrasena, setContrasena] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function ingresar() {
+    if (!email.trim() || !contrasena) {
+      setError(textos.mensajes.credencialesInvalidas);
+      return;
+    }
+    setEnviando(true);
+    setError(null);
+    const { error: e } = await supabase.auth.signInWithPassword({ email: email.trim(), password: contrasena });
+    setEnviando(false);
+    if (e) setError(mensajeError(e));
+  }
+
+  return (
+    <Pantalla>
+      <Text accessibilityRole="header" style={estilos.titulo}>{textos.titulos.ingresar}</Text>
+      {!configurada ? <Aviso tono="peligro">{textos.mensajes.appSinConfigurar}</Aviso> : null}
+      {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+      <Campo
+        etiqueta={textos.etiquetas.email}
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        textContentType="username"
+      />
+      <Campo
+        etiqueta={textos.etiquetas.contrasena}
+        value={contrasena}
+        onChangeText={setContrasena}
+        contrasena
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+        onSubmitEditing={ingresar}
+      />
+      <Boton onPress={ingresar} cargando={enviando} deshabilitado={!configurada}>
+        {textos.botones.ingresar}
+      </Boton>
+    </Pantalla>
+  );
+}
+
+const estilos = StyleSheet.create({
+  titulo: { fontSize: letra.titulo, fontWeight: '700', color: colores.texto },
+});
