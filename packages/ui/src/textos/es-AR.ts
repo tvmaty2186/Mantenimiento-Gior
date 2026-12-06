@@ -195,6 +195,8 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    prestadaAQuien: 'Prestada a',
+    detalleDiferencia: 'Detalle',
     emitidoEl: 'Emitido el',
     tipoOrden: 'Tipo de OT',
     otrosArchivos: 'Otros archivos',
@@ -519,6 +521,7 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    sinEnviarAud: 'Sin enviar',
     otPreventiva: 'Preventiva',
     otCorrectiva: 'Correctiva',
     accionAlta: 'Creado',
@@ -646,6 +649,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    diferencias: 'Diferencias',
     informeTrabajo: 'Informe de trabajo',
     trabajoRealizado: 'Trabajo realizado',
     miEmpresa: 'Mi empresa',
@@ -783,6 +787,7 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinDiferencias: 'No hay diferencias: todo está en orden.',
     sinFotosArchivos: 'Todavía no hay fotos ni archivos.',
     sinCambios: 'No hay cambios con estos filtros.',
     historialLimite: 'Se ven los 500 cambios más nuevos. Achicá las fechas para ver los demás.',
@@ -988,6 +993,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    diferencias: 'Lo que no está en orden: perdidas, dañadas, préstamos sin confirmar, observadas, agregadas y quien no envió.',
     informeTrabajo: 'Tocá Imprimir y elegí "Guardar como PDF" para mandarlo por mail o WhatsApp.',
     miEmpresa: 'El logo se ve en la barra de arriba. Para cambiar el nombre u otros datos, pedíselo a Gior.',
     fotosArchivos: 'Foto (se achica sola), PDF, Word o Excel, hasta 4 MB. Lo que se sube no se puede borrar.',

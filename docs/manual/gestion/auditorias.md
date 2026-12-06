@@ -27,6 +27,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 |---|---|---|
 | Fecha, Vence, Respondidas, Revisadas | Datos | Cómo va la auditoría. "Vence" en rojo si pasó el plazo y falta gente |
 | Respuestas de los técnicos | Lista | Un técnico por fila con su estado. El nombre abre su respuesta |
+| Diferencias | Tabla | Técnico (abre la herramienta en su respuesta), Herramienta, Qué pasa (Perdida, Dañada, Incompleta, Sin confirmar, No la tiene, Observada, Agregada, Sin completar, Sin enviar) y Detalle (a quién se prestó, nota de la revisión). Sin diferencias: "No hay diferencias: todo está en orden." |
 
 ### Respuesta de un técnico (revisar)
 | Elemento (texto exacto) | Tipo | Qué hace |
@@ -66,6 +67,13 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 **Resultado:** "Se guardó la revisión." Cuando están todas revisadas, la respuesta queda "Revisada" y al técnico le llega un aviso.
 **Captura:** `gestion/auditorias/revisar`
 
+### Ver qué no está en orden
+1. Abrí la auditoría.
+2. Bajá hasta **Diferencias**.
+3. Tocá el nombre del técnico para ir a esa herramienta.
+**Resultado:** la lista de lo que hay que resolver (perdidas, dañadas, préstamos sin confirmar, observadas, agregadas y quién no envió).
+**Captura:** `gestion/auditorias/diferencias`
+
 ### Programar controles automáticos
 1. Tocá **Auditorías programadas**.
 2. En **Nueva auditoría programada** escribí el nombre (ejemplo: `Control quincenal`).
@@ -93,6 +101,8 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 ## Datos demo para practicar
 - **Control de diciembre** (vence en 2 días): Tomás Técnico "Sin responder" (una herramienta ya cargada) y Tamara
   Técnica "Para revisar" (pinza dañada, destornilladores prestados a Tomás, multímetro perdido y una linterna nueva).
+- En **Control de diciembre**, Diferencias muestra: Tomás sin enviar, pinza dañada, destornilladores sin confirmar,
+  multímetro perdido y linterna agregada.
 - **Inicial** revisada: Tamara con todo aceptado; Tomás con una herramienta observada.
 - Programa **Control quincenal** (2 por mes, de 9 a 12 h, 48 h para responder).
 - `admin@demo.gior` manda y revisa.

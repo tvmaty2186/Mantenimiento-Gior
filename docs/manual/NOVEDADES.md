@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/auditorias.md | La auditoría suma la sección Diferencias (perdidas, dañadas, préstamos sin confirmar, observadas, agregadas y quién no envió) (ADR 046). |
 | 2026-12-06 | gestion/informe-de-trabajo.md | Nueva: botón Informe en PDF en la ficha de la OT; el informe se imprime o se guarda como PDF (ADR 045). |
 | 2026-12-06 | gestion/mi-empresa.md | Nueva: Configuración › Mi empresa, el administrador cambia o quita el logo de su empresa (ADR 044). |
 | 2026-12-06 | gestion/fotos-y-archivos.md | Nueva: la ficha del ticket y la de la OT suman la sección Fotos y archivos (ver fotos en miniatura, Ver archivos, Subir foto o archivo; la foto se achica sola) (ADR 043). |

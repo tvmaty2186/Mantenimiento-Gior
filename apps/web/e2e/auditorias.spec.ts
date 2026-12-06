@@ -121,6 +121,21 @@ test.describe('Auditorías de herramientas', () => {
     await expect(programa.locator('dd').getByText('Todos los técnicos')).toBeVisible();
   });
 
+  test('el pañol ve las diferencias de la auditoría', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/auditorias/aud-ctl');
+    const dif = page.getByRole('region', { name: 'Diferencias' });
+    const fila = (texto: string) => dif.getByRole('row').filter({ hasText: texto });
+    await expect(fila('Multímetro digital').getByText('Perdida')).toBeVisible();
+    await expect(fila('PIN-01 · Pinza amperométrica').getByText('Dañada')).toBeVisible();
+    await expect(fila('Linterna frontal').getByText('Agregada')).toBeVisible();
+    await expect(fila('Tomás Técnico').getByText('Sin enviar')).toBeVisible();
+    await page.goto('/admin/auditorias/aud-ini');
+    const ini = page.getByRole('region', { name: 'Diferencias' }).getByRole('row').filter({ hasText: 'Escalera chica de aluminio' });
+    await expect(ini.getByText('Observada')).toBeVisible();
+    await expect(ini.getByText('Es del local Palermo, no tuya. No la cargues.')).toBeVisible();
+  });
+
   test('sin permiso no se entra', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     const r = await page.goto('/admin/auditorias');

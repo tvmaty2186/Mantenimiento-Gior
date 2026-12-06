@@ -9,6 +9,7 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_RESPUESTA_AUDITORIA, TIPO_AUDITORIA } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
+import { diferenciasAuditoria } from '@/lib/auditorias';
 
 export const metadata: Metadata = { title: 'Auditoría' };
 
@@ -18,9 +19,12 @@ export default async function PaginaAuditoria({ params, searchParams }: { params
   if (!empresa) notFound();
   const id = decodeURIComponent((await params).id);
   const q = await searchParams;
-  const datos = await (await repositorio()).auditoria(empresa.id, id);
+  const repo = await repositorio();
+  const datos = await repo.auditoria(empresa.id, id);
   if (!datos) notFound();
   const { auditoria: a, respuestas } = datos;
+  const completas = (await Promise.all(respuestas.map((r) => repo.respuestaAuditoria(empresa.id, r.id)))).filter((r) => r !== null);
+  const diferencias = diferenciasAuditoria(completas);
   const vencida = Date.now() >= new Date(a.venceEn).getTime();
   return (
     <div className="flex w-full flex-col gap-6">
@@ -83,6 +87,51 @@ export default async function PaginaAuditoria({ params, searchParams }: { params
             );
           })}
         </ul>
+      </section>
+      <section aria-labelledby="diferencias" className="hoja flex flex-col gap-4 p-5">
+        <div className="flex flex-col gap-1">
+          <h2 id="diferencias" className="text-xl font-semibold">{textos.titulos.diferencias}</h2>
+          <p className="text-sm text-texto-2">{textos.ayudas.diferencias}</p>
+        </div>
+        {diferencias.length === 0 ? (
+          <p className="text-texto-2">{textos.mensajes.sinDiferencias}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-borde">
+                  <th scope="col" className="py-2 pr-4 font-semibold">{textos.etiquetas.tecnico}</th>
+                  <th scope="col" className="py-2 pr-4 font-semibold">{textos.etiquetas.herramienta}</th>
+                  <th scope="col" className="py-2 pr-4 font-semibold">{textos.etiquetas.quePasa}</th>
+                  <th scope="col" className="py-2 pr-4 font-semibold">{textos.etiquetas.detalleDiferencia}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {diferencias.map((d) => (
+                  <tr key={`${d.respuestaId}-${d.itemId ?? 'resp'}`} className="border-b border-borde align-top last:border-0">
+                    <td className="py-2 pr-4">
+                      <Link
+                        href={`/admin/auditorias/respuesta/${encodeURIComponent(d.respuestaId)}${d.itemId ? `#item-${encodeURIComponent(d.itemId)}` : ''}`}
+                        className="inline-flex min-h-11 items-center text-marca underline underline-offset-4 sm:min-h-0"
+                      >
+                        {d.tecnico}
+                      </Link>
+                    </td>
+                    <td className="py-2 pr-4 [overflow-wrap:anywhere]">{d.herramienta}</td>
+                    <td className="py-2 pr-4">
+                      <span className="flex flex-wrap gap-1">
+                        {d.motivos.map((m) => (
+                          <Insignia key={m.texto} tono={m.tono}>{m.texto}</Insignia>
+                        ))}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-4 [overflow-wrap:anywhere]">{d.detalle ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );
