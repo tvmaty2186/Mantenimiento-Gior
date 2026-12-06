@@ -690,7 +690,14 @@ function crearOrdenes() {
     const historial: PasoHistorialOrden[] = [{ id: `${id}-h0`, fecha: creadoEn, de: null, a: 'nueva', motivo: null, por: 'Carlos Coordinador' }];
     let anterior: EstadoOrden = 'nueva';
     pasos.forEach(([a, motivo], i) => {
-      historial.push({ id: `${id}-h${i + 1}`, fecha: creadoEn, de: anterior, a, motivo, por: a === 'validada' || a === 'asignada' ? 'Carlos Coordinador' : 'Tomás Técnico' });
+      const delTecnico = a === 'en_curso' || a === 'pausada' || a === 'finalizada';
+      historial.push({
+        id: `${id}-h${i + 1}`, fecha: creadoEn, de: anterior, a, motivo, por: a === 'validada' || a === 'asignada' ? 'Carlos Coordinador' : 'Tomás Técnico',
+        // Sello de ubicación de la app (ADR 060): en el local, salvo una pausa lejos para ver el aviso.
+        ubicacion: delTecnico
+          ? { lat: -34.5889, lng: -58.4305, precisionM: 12, distanciaLocalM: a === 'pausada' ? 640 : 15 + i }
+          : null,
+      });
       anterior = a;
     });
     ordenes.set(id, {

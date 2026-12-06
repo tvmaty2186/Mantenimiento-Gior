@@ -3,11 +3,14 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { textos } from '@gior/ui/textos';
 import { ProveedorSesion, useSesion } from '@/lib/sesion';
+import { useSeguimiento } from '@/lib/seguimiento';
 import { colores } from '@/theme';
 
 /** Cada pantalla se muestra solo cuando corresponde: sin sesión → ingresar; sin empresa → elegirla; sin términos → aceptarlos. */
 function Navegacion() {
   const { cargando, sesion, empresa, terminosOk } = useSesion();
+  // Posición en horario laboral, solo con sesión, empresa y términos aceptados (ADR 060).
+  useSeguimiento(sesion && empresa && terminosOk ? empresa.id : null);
   if (cargando && !sesion) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo }}>

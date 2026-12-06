@@ -7,6 +7,7 @@ import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
+import { posicionActual } from '@/lib/ubicacion';
 import { cambiarEstado, detalleOrden, formulariosOrden, type DetalleOrden, type FormularioDeOrden } from '@/lib/datos';
 import { colores, espacio, letra, type Tono } from '@/theme';
 import { mensajeError } from '@/utils/errores';
@@ -65,7 +66,9 @@ export default function DetalleOt() {
     setError(null);
     setOk(null);
     try {
-      await cambiarEstado(orden.id, accion, orden.version, accion === 'pausada' ? motivo.trim() : undefined);
+      // Sello de ubicación (ADR 060): sin la posición del momento no se cambia el estado.
+      const posicion = await posicionActual();
+      await cambiarEstado(orden.id, accion, orden.version, posicion, accion === 'pausada' ? motivo.trim() : undefined);
       setOk(MENSAJE_OK[accion]);
       setPausando(false);
       setMotivo('');
@@ -155,7 +158,9 @@ export default function DetalleOt() {
           <Boton variante="secundario" onPress={() => setPausando(false)}>{textos.botones.volver}</Boton>
         </View>
       ) : (
-        acciones.map((a) => (
+        acciones.map((a, i) => (
+          <View key={a} style={{ gap: 8 }}>
+          {i === 0 ? <Text style={estilos.etiqueta}>{textos.ayudas.selloUbicacion}</Text> : null}
           <Boton
             key={a}
             variante={a === 'pausada' ? 'secundario' : 'principal'}
@@ -165,6 +170,7 @@ export default function DetalleOt() {
           >
             {textoAccion(a, orden.estado)}
           </Boton>
+          </View>
         ))
       )}
     </Pantalla>

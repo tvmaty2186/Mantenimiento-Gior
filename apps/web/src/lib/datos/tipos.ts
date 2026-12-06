@@ -884,7 +884,12 @@ export interface PasoHistorialOrden {
   a: EstadoOrden;
   motivo: string | null;
   por: string | null;
+  /** Sello de ubicación de la app (ADR 060): dónde estaba el técnico al iniciar, pausar o finalizar. */
+  ubicacion?: { lat: number; lng: number; precisionM: number | null; distanciaLocalM: number | null } | null;
 }
+
+/** Más lejos que esto del local, el historial lo marca (ADR 060). */
+export const LEJOS_DEL_LOCAL_M = 200;
 
 export interface ComentarioOrden {
   id: string;

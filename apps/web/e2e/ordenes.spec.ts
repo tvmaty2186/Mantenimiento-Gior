@@ -107,4 +107,13 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByText('El estado de la OT cambió.')).toBeVisible();
     await expect(page.getByText('Cancelada', { exact: true }).first()).toBeVisible();
   });
+
+  test('el historial muestra dónde estaba el técnico (sello de ubicación de la app)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/ordenes/ot-3');
+    const historial = page.getByRole('region', { name: 'Historial', exact: true });
+    await expect(historial.getByText(/^a \d+ m del local$/).first()).toBeVisible();
+    await expect(historial.getByText('Lejos del local (640 m)')).toBeVisible();
+    await expect(historial.getByRole('link', { name: 'Ver en el mapa' }).first()).toHaveAttribute('href', /openstreetmap\.org/);
+  });
 });

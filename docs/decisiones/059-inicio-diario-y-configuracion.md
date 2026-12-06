@@ -42,7 +42,7 @@ Perdida no dice cómo está y el aviso de revisión queda en su tarjeta; "Atenci
 y el tipo de cada lugar al pasar el mouse; Cargar turno sugiere a los técnicos primero
 y, si el horario se pisa, dice con qué turno. El menú de arriba usa el mismo orden (`armarMenu` en `componentes/menu.ts`): Operación, Activos,
 Personal, Materiales (nuevo: Stock, Herramientas, Auditorías, Entregas, Solicitudes) y Configuración, que empieza
-con "Ver todo" (la pantalla). Queda pendiente: el formato de los campos de fecha lo pone el idioma
+con "Ver todo" (la pantalla). En Nueva OT, Equipos va al lado de Local. Queda pendiente: el formato de los campos de fecha lo pone el idioma
 del navegador (es el control nativo; en uno en inglés se ve mm/dd).
 
 ## Consecuencias

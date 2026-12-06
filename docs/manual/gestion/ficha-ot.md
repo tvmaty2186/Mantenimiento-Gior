@@ -1,0 +1,35 @@
+# Ficha de la OT – Historial
+
+**Para qué sirve:** ver cada cambio de estado de la OT, quién lo hizo, cuándo y, si lo hizo el técnico desde la app,
+dónde estaba.
+**Quién la ve:** permiso `ordenes.ver` · **Cómo se llega:** Operación › Órdenes de trabajo › tocá el número de la OT
+(`/admin/ordenes/(id)`), sección **Historial** (al final).
+Las otras partes de la ficha tienen su propia ficha: técnicos (`asignar-tecnicos.md`), fotos y archivos
+(`fotos-y-archivos.md`) e informe (`informe-de-trabajo.md`).
+
+## Qué hay en la pantalla
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| Historial | Sección | Un renglón por cambio de estado, del más nuevo al más viejo | Siempre |
+| Estado anterior → Estado nuevo | Insignias | El cambio | Siempre |
+| Fecha · persona | Texto | Cuándo y quién | Siempre |
+| Motivo | Texto | Por qué se pausó, devolvió o canceló | Si se escribió |
+| Ubicación: a 15 m del local | Texto | Dónde estaba el técnico al iniciar, pausar o finalizar desde la app | Si el paso se hizo desde la app |
+| Lejos del local (640 m) | Insignia (amarilla) | El técnico estaba a más de 200 m del local | Si estaba lejos |
+| Ver en el mapa | Enlace | Abre la posición en OpenStreetMap, en otra pestaña | Si el paso tiene ubicación |
+
+## Acciones
+### Ver dónde estaba el técnico al trabajar la OT
+1. Abrí la OT y bajá hasta **Historial**.
+2. En los pasos **En curso**, **Pausada** y **Finalizada** mirá **Ubicación**.
+3. Si querés verlo en un mapa, tocá **Ver en el mapa**.
+**Resultado:** ves a qué distancia del local estaba en cada paso.
+**Captura:** `gestion/ordenes/historial-ubicacion`
+
+## Reglas
+- Desde la app, iniciar, pausar, seguir y finalizar **piden la ubicación**: sin GPS no se puede (ADR 060).
+- Los cambios hechos desde el panel no llevan ubicación.
+- La distancia se calcula contra la ubicación del local; si el local no tiene ubicación, se muestran las coordenadas.
+
+## Datos demo
+OT-000003 "Cámara con temperatura alta": todos los pasos de Tomás tienen ubicación y la pausa está "Lejos del local (640 m)".

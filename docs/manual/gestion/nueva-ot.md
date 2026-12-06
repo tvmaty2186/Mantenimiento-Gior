@@ -9,14 +9,14 @@
 |---|---|---|---|
 | Local | Lista desplegable (una opción) con Buscar | Elige el local | — |
 | + Nuevo local | Última opción de la lista Local | Abre "Nuevo local"; al tocar **Guardar y volver** regresa con lo cargado y el local nuevo elegido | Sin permiso `locales.crear` |
+| Equipos | Lista desplegable (varias), al lado de Local | **Solo los equipos del local elegido**; lo elegido queda como etiquetas con ✕ | Deshabilitada hasta elegir el local (ayuda: "Elegí el local para ver sus equipos.") |
+| + Nuevo equipo | Última opción de Equipos | Abre "Nuevo equipo" con el local de la OT; **Guardar y volver** regresa con todo y el equipo elegido | Sin permiso `equipos.crear` o sin local |
 | Título | Campo | Qué hay que hacer | — |
 | Descripción (opcional) | Texto largo | Detalle | — |
 | Prioridad · Cuándo se atiende | Listas | Prioridad: qué tan grave es. Cuándo se atiende: Programada (cuando se agende) o Inmediata (va a quien está de turno o de guardia) | — |
 | Especialidad (opcional) | Lista desplegable (una opción) | Especialidad de la OT; la ✕ al lado del campo (o tocarla otra vez) la quita | — |
 | + Nueva especialidad | Última opción de Área | Ventana para crearla; queda elegida | Sin permiso `configuracion.administrar` |
 | Programada para · Vence | Fecha y hora | — | — |
-| Equipos | Lista desplegable (varias) | **Solo los equipos del local elegido**; lo elegido queda como etiquetas con ✕ | Deshabilitada hasta elegir el local (ayuda: "Elegí el local para ver sus equipos.") |
-| + Nuevo equipo | Última opción de Equipos | Abre "Nuevo equipo" con el local de la OT; **Guardar y volver** regresa con todo y el equipo elegido | Sin permiso `equipos.crear` o sin local |
 | Técnicos (opcional) | Lista desplegable (varias) | Igual que en la ficha de la OT: grupos **Sugeridos** y **Otros** con el motivo en gris. Ayuda: "El primero que elijas queda como principal. Podés cambiarlo después en la OT." | Sin permiso `ordenes.asignar`; deshabilitada hasta elegir el local ("Elegí el local para ver quién lo atiende.") |
 | Formularios a completar | Lista desplegable (varias) | Grupos **Sugeridos** (los del tipo de equipo elegido, o del local si no hay equipos) y **Otros** | Sin formularios publicados |
 | Crear OT | Botón principal | Crea la OT | — |

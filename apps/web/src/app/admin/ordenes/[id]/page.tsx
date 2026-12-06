@@ -5,7 +5,7 @@ import { ArrowLeft, FileText } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, BarraEstados, Insignia, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden } from '@/lib/datos';
-import type { AsignacionAutomatica, TipoTurno } from '@/lib/datos/tipos';
+import { LEJOS_DEL_LOCAL_M, type AsignacionAutomatica, type PasoHistorialOrden, type TipoTurno } from '@/lib/datos/tipos';
 import { contexto } from '@/lib/contexto';
 import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -29,7 +29,9 @@ const CON_ASIGNACION: EstadoOrden[] = ['nueva', 'asignada', 'pausada', 'devuelta
 function Seccion({ id, titulo, children }: { id: string; titulo: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4 hoja p-5">
-      <h2 id={id} className="text-xl font-semibold">{titulo}</h2>
+      <h2 id={id} className="text-xl font-semibold">
+        {titulo}
+      </h2>
       {children}
     </section>
   );
@@ -42,7 +44,8 @@ const FLUJO_OT: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'finalizada', 
 function motivosAsignacion(a: AsignacionAutomatica) {
   const m: string[] = [a.cobertura === 'local' ? 'cubre el local' : 'cubre todos los locales'];
   if (a.turno && a.turno in TIPO_TURNO) m.push(TIPO_TURNO[a.turno as TipoTurno].texto.toLowerCase());
-  if (a.distanciaM !== null) m.push(a.distanciaM < 1000 ? `a ${a.distanciaM} m` : `a ${(a.distanciaM / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
+  if (a.distanciaM !== null)
+    m.push(a.distanciaM < 1000 ? `a ${a.distanciaM} m` : `a ${(a.distanciaM / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
   m.push(a.carga === 1 ? '1 OT abierta' : `${a.carga} OT abiertas`);
   return m.join(' · ');
 }
@@ -94,9 +97,7 @@ export default async function PaginaOrden({
   const estado = ESTADO_ORDEN[orden.estado];
   const prioridad = PRIORIDAD_ORDEN[orden.prioridad];
   const automatica =
-    orden.asignacionAutomatica && orden.asignados.some((a) => a.id === orden.asignacionAutomatica!.usuarioId)
-      ? orden.asignacionAutomatica
-      : null;
+    orden.asignacionAutomatica && orden.asignados.some((a) => a.id === orden.asignacionAutomatica!.usuarioId) ? orden.asignacionAutomatica : null;
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -173,7 +174,9 @@ export default async function PaginaOrden({
 
       <Seccion id="asignacion" titulo={textos.titulos.asignacion}>
         {puedeAsignar ? (
-          <Asignacion orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }} tecnicos={sugerirTecnicos(tecnicos, { orden, areas, turnos: turnosAsignacion, ordenes: ordenesAsignacion })}
+          <Asignacion
+            orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }}
+            tecnicos={sugerirTecnicos(tecnicos, { orden, areas, turnos: turnosAsignacion, ordenes: ordenesAsignacion })}
             {...(cercanos ? { cercanos: { lista: cercanos.lista, aviso: avisoCercanos(cercanos) } } : {})}
           />
         ) : orden.asignados.length === 0 ? (
@@ -299,6 +302,7 @@ export default async function PaginaOrden({
                 {h.por ? ` · ${h.por}` : ''}
               </span>
               {h.motivo ? <p className="[overflow-wrap:anywhere]">{h.motivo}</p> : null}
+              {h.ubicacion ? <UbicacionPaso u={h.ubicacion} /> : null}
             </li>
           ))}
         </ol>
@@ -306,3 +310,32 @@ export default async function PaginaOrden({
     </div>
   );
 }
+
+/** Dónde estaba el técnico en ese paso (ADR 060), con enlace al mapa. */
+function UbicacionPaso({ u }: { u: NonNullable<PasoHistorialOrden['ubicacion']> }) {
+  const lejos = u.distanciaLocalM !== null && u.distanciaLocalM > LEJOS_DEL_LOCAL_M;
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <span className="text-texto-2">{textos.etiquetas.ubicacion}:</span>
+      {u.distanciaLocalM !== null ? (
+        lejos ? (
+          <Insignia tono="alerta">{`${textos.estados.lejosDelLocal} (${metros(u.distanciaLocalM)})`}</Insignia>
+        ) : (
+          <span>{`${textos.etiquetas.aDelLocal} ${metros(u.distanciaLocalM)} ${textos.etiquetas.delLocal}`}</span>
+        )
+      ) : (
+        <span className="numeros">{`${u.lat.toFixed(5)}, ${u.lng.toFixed(5)}`}</span>
+      )}
+      <a
+        href={`https://www.openstreetmap.org/?mlat=${u.lat}&mlon=${u.lng}#map=18/${u.lat}/${u.lng}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-marca underline underline-offset-4"
+      >
+        {textos.botones.verEnMapa}
+      </a>
+    </p>
+  );
+}
+
+const metros = (m: number) => (m >= 1000 ? `${(m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km` : `${m} m`);

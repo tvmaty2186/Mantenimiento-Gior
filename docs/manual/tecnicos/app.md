@@ -47,7 +47,8 @@
 | Completar | Botón | Abre el formulario para completarlo | OT En curso y formulario sin enviar |
 | Ver respuestas | Botón | Abre el formulario guardado | Formulario con borrador o enviado, cuando no se puede completar |
 | "Lo completa el técnico asignado mientras la OT está en curso." | Ayuda | Explica por qué no aparece Completar | OT no en curso y algún formulario sin enviar |
-| Iniciar | Botón | Pasa la OT a En curso | OT Asignada |
+| "Al iniciar, pausar o finalizar se guarda dónde estás (hace falta el GPS)." | Ayuda | Avisa que se toma la ubicación | Arriba de los botones de la OT |
+| Iniciar | Botón | Toma tu ubicación y pasa la OT a En curso | OT Asignada |
 | Seguir con la OT | Botón | Vuelve a En curso | OT Pausada o Devuelta |
 | Finalizar | Botón | Pasa la OT a Finalizada | OT En curso |
 | Pausar | Botón | Pide el motivo | OT En curso |
@@ -82,8 +83,8 @@
 
 ### Empezar una OT
 1. En **Mis OTs**, tocá la OT.
-2. Tocá **Iniciar**.
-**Resultado:** aviso "Empezaste la OT." y el estado pasa a **En curso**.
+2. Tocá **Iniciar**. La primera vez el celular pide permiso de ubicación: tocá **Permitir**.
+**Resultado:** aviso "Empezaste la OT." y el estado pasa a **En curso**. Tu ubicación queda en el historial de la OT.
 **Captura:** `tecnicos/app/iniciar`
 
 ### Pausar una OT
@@ -110,6 +111,10 @@ queda **Enviado**.
 - Solo ves las OTs asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
 - Asignada → En curso → (Pausada ↔ En curso) → Finalizada. Si el coordinador la devuelve, aparece Devuelta y la seguís.
 - Para finalizar, los formularios de la OT tienen que estar enviados.
+- **Iniciar, pausar, seguir y finalizar toman tu ubicación** (sello de ubicación, ADR 060). Sin GPS no se puede: el
+  panel muestra a qué distancia del local estabas.
+- Con la app abierta y en el horario de trabajo que configuró la empresa, la app manda tu posición cada 2 minutos
+  (si te moviste; si estás quieto, una cada 30 minutos). Fuera de horario no manda nada.
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
 
 ## Errores y mensajes
@@ -125,6 +130,8 @@ queda **Enviado**.
 | Corregí lo marcado antes de enviar. | Faltan datos obligatorios o hay datos mal | Mirá los mensajes en rojo debajo de cada pregunta |
 | Para esto la app necesita la cámara. Activala en los ajustes del celular. | Sin permiso de cámara o fotos | Dale permiso en los ajustes |
 | La app necesita la ubicación. Activala en los ajustes del celular. | Sin permiso de ubicación | Dale permiso en los ajustes |
+| El GPS está apagado. Prendelo y probá de nuevo. | Ubicación del celular apagada al iniciar, pausar o finalizar | Prendé la ubicación y volvé a tocar el botón |
+| No pudimos ubicarte. Salí a un lugar abierto y probá de nuevo. | El GPS no encontró la posición en 15 segundos | Acercate a una ventana o salí y probá de nuevo |
 | Ese código no es de un equipo de Gior. | El QR no es una etiqueta de equipo | Escaneá la etiqueta del equipo |
 | Firmá con el dedo dentro del recuadro. | Tocaste Usar esta firma sin firmar | Firmá y volvé a tocar |
 | Ese tipo de archivo no se puede adjuntar en esta pregunta. | El archivo no es de los tipos que pide | Elegí otro archivo |

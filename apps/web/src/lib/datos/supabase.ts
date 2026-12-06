@@ -1115,7 +1115,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('ot_historial')
-      .select('id, creado_en, estado_anterior, estado_nuevo, motivo, creado_por')
+      .select('id, creado_en, estado_anterior, estado_nuevo, motivo, creado_por, lat, lng, precision_m, distancia_local_m')
       .eq('empresa_id', empresaId)
       .eq('ot_id', id)
       .order('creado_en', { ascending: false });
@@ -1128,6 +1128,15 @@ export const repositorioSupabase: Repositorio = {
       a: h.estado_nuevo as EstadoOrden,
       motivo: h.motivo as string | null,
       por: mapa.get(h.creado_por as string) ?? null,
+      ubicacion:
+        h.lat === null || h.lat === undefined
+          ? null
+          : {
+              lat: Number(h.lat),
+              lng: Number(h.lng),
+              precisionM: h.precision_m === null ? null : Number(h.precision_m),
+              distanciaLocalM: h.distancia_local_m === null ? null : Number(h.distancia_local_m),
+            },
     }));
   },
 

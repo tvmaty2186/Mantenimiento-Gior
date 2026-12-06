@@ -128,7 +128,10 @@ export function FormularioOrden({
   const tiposElegidos = equiposLocal.filter((x) => equiposElegidos.includes(x.id)).map((x) => x.tipo ?? '');
   const { sugeridos, otros } = separarSugeridos(formularios, tiposElegidos);
   const opcionesFormularios = sugeridos.length
-    ? [...sugeridos.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: true })), ...otros.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: false }))]
+    ? [
+        ...sugeridos.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: true })),
+        ...otros.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: false })),
+      ]
     : formularios.map((f) => ({ id: f.id, nombre: f.nombre }));
 
   const opcionesTecnicos = asignacion
@@ -153,24 +156,51 @@ export function FormularioOrden({
         ) : null}
         <fieldset key={vuelta} disabled={!editable} className="flex min-w-0 flex-col gap-5">
           {nueva ? (
-            <Campo etiqueta={textos.etiquetas.local} error={e.localId} className="max-w-xl">
-              <Desplegable
-                name="localId"
-                opciones={locales}
-                valor={localId ? [localId] : []}
-                alCambiar={(ids) => {
-                  const nuevo = ids[0] ?? '';
-                  // Los equipos son del local: si cambia el local, se eligen de nuevo.
-                  if (nuevo !== localId) setEquiposElegidos([]);
-                  setLocalId(nuevo);
-                }}
-                textoVacio={textos.etiquetas.elegirUna}
-                crear={puedeCrearLocal ? { texto: textos.botones.nuevoLocal, alTocar: () => irACrear('/admin/locales/nuevo') } : undefined}
-              />
-            </Campo>
+            // Local y sus equipos juntos, arriba (revisión UX): los equipos dependen del local.
+            <div className="grid items-start gap-5 md:grid-cols-2">
+              <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
+                <Desplegable
+                  name="localId"
+                  opciones={locales}
+                  valor={localId ? [localId] : []}
+                  alCambiar={(ids) => {
+                    const nuevo = ids[0] ?? '';
+                    // Los equipos son del local: si cambia el local, se eligen de nuevo.
+                    if (nuevo !== localId) setEquiposElegidos([]);
+                    setLocalId(nuevo);
+                  }}
+                  textoVacio={textos.etiquetas.elegirUna}
+                  crear={puedeCrearLocal ? { texto: textos.botones.nuevoLocal, alTocar: () => irACrear('/admin/locales/nuevo') } : undefined}
+                />
+              </Campo>
+              <Campo
+                etiqueta={textos.titulos.equiposOrden}
+                ayuda={!localId ? textos.mensajes.eligeLocalPrimero : equiposLocal.length === 0 ? textos.mensajes.sinEquiposLocal : undefined}
+              >
+                {/* Filtro estricto (ADR 058): solo los equipos del local elegido. */}
+                <Desplegable
+                  name="equipos"
+                  multiple
+                  disabled={!localId}
+                  opciones={equiposLocal.map((x) => ({ id: x.id, nombre: `${x.codigo} · ${x.nombre}` }))}
+                  valor={equiposElegidos}
+                  alCambiar={setEquiposElegidos}
+                  crear={
+                    puedeCrearEquipo && localId
+                      ? { texto: textos.botones.nuevoEquipo, alTocar: () => irACrear('/admin/equipos/nuevo', { local: localId }) }
+                      : undefined
+                  }
+                />
+              </Campo>
+            </div>
           ) : null}
           <Campo etiqueta={textos.etiquetas.titulo} error={e.titulo}>
-            <Entrada name="titulo" maxLength={120} defaultValue={valor('titulo', orden?.titulo ?? '')} placeholder="Por ejemplo: Freidora no calienta" />
+            <Entrada
+              name="titulo"
+              maxLength={120}
+              defaultValue={valor('titulo', orden?.titulo ?? '')}
+              placeholder="Por ejemplo: Freidora no calienta"
+            />
           </Campo>
           <Campo etiqueta={textos.etiquetas.descripcion} error={e.descripcion} opcional>
             <AreaTexto name="descripcion" maxLength={4000} defaultValue={valor('descripcion', orden?.descripcion ?? '')} />
@@ -201,10 +231,17 @@ export function FormularioOrden({
                 opciones={opcionesAreas}
                 valor={areaId ? [areaId] : []}
                 alCambiar={(ids) => setAreaId(ids[0] ?? '')}
-                crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: (buscado) => {
-                        setNombreArea(buscado);
-                        setCreandoArea(true);
-                      } } : undefined}
+                crear={
+                  puedeCrearEspecialidad
+                    ? {
+                        texto: textos.botones.nuevaEspecialidad,
+                        alTocar: (buscado) => {
+                          setNombreArea(buscado);
+                          setCreandoArea(true);
+                        },
+                      }
+                    : undefined
+                }
               />
             </Campo>
           </div>
@@ -225,27 +262,14 @@ export function FormularioOrden({
           {nueva ? (
             <div className="grid items-start gap-5 md:grid-cols-2">
               <Campo
-                etiqueta={textos.titulos.equiposOrden}
-                ayuda={!localId ? textos.mensajes.eligeLocalPrimero : equiposLocal.length === 0 ? textos.mensajes.sinEquiposLocal : undefined}
-              >
-                {/* Filtro estricto (ADR 058): solo los equipos del local elegido. */}
-                <Desplegable
-                  name="equipos"
-                  multiple
-                  disabled={!localId}
-                  opciones={equiposLocal.map((x) => ({ id: x.id, nombre: `${x.codigo} · ${x.nombre}` }))}
-                  valor={equiposElegidos}
-                  alCambiar={setEquiposElegidos}
-                  crear={
-                    puedeCrearEquipo && localId
-                      ? { texto: textos.botones.nuevoEquipo, alTocar: () => irACrear('/admin/equipos/nuevo', { local: localId }) }
-                      : undefined
-                  }
-                />
-              </Campo>
-              <Campo
                 etiqueta={textos.titulos.formulariosOrden}
-                ayuda={formularios.length === 0 ? textos.mensajes.sinFormulariosPublicados : sugeridos.length ? textos.ayudas.formulariosSugeridos : undefined}
+                ayuda={
+                  formularios.length === 0
+                    ? textos.mensajes.sinFormulariosPublicados
+                    : sugeridos.length
+                      ? textos.ayudas.formulariosSugeridos
+                      : undefined
+                }
               >
                 <Desplegable
                   name="formularios"

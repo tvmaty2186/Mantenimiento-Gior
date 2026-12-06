@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
-import { VERSION_TERMINOS, type DefinicionFormulario, type Valores } from '@gior/shared';
+import { VERSION_TERMINOS, type ConfigSeguimiento, type DefinicionFormulario, type Valores } from '@gior/shared';
+import type { Posicion } from './ubicacion';
 import { supabase } from './supabase';
 import { ESTADOS_ABIERTOS, aOrden, ordenarOrdenes, type AccionOrden, type OrdenApp } from '@/utils/ordenes';
 
@@ -80,15 +81,57 @@ export async function detalleOrden(id: string): Promise<DetalleOrden | null> {
   };
 }
 
-/** Iniciar, pausar o finalizar: la base valida la transición, el permiso y la versión. */
-export async function cambiarEstado(id: string, estado: AccionOrden, version: number, motivo?: string): Promise<void> {
-  const { error } = await supabase.rpc('cambiar_estado_ot', {
+/**
+ * Iniciar, pausar o finalizar con el sello de ubicación (ADR 060): la base valida la transición, el permiso, la
+ * versión y que venga la posición, y la guarda en el historial de la OT.
+ */
+export async function cambiarEstado(id: string, estado: AccionOrden, version: number, posicion: Posicion, motivo?: string): Promise<void> {
+  const { error } = await supabase.rpc('cambiar_estado_ot_app', {
     p_ot: id,
     p_estado: estado,
     p_motivo: motivo ?? null,
     p_version: version,
+    p_lat: posicion.lat,
+    p_lng: posicion.lng,
+    p_precision: posicion.precisionM,
+    p_simulada: posicion.simulada,
   });
   if (error) fallo(error);
+}
+
+/** Configuración de seguimiento de la empresa (la base deja leerla a quien ejecuta OTs). */
+export async function configSeguimiento(empresaId: string): Promise<ConfigSeguimiento | null> {
+  const { data, error } = await supabase
+    .from('config_seguimiento')
+    .select('activo, intervalo_seg, distancia_m, distancia_minima_m, dias, hora_desde, hora_hasta')
+    .eq('empresa_id', empresaId)
+    .maybeSingle();
+  if (error) fallo(error);
+  if (!data) return null;
+  return {
+    activo: data.activo,
+    intervaloSeg: data.intervalo_seg,
+    distanciaM: data.distancia_m,
+    distanciaMinimaM: data.distancia_minima_m,
+    dias: data.dias,
+    horaDesde: String(data.hora_desde).slice(0, 5),
+    horaHasta: String(data.hora_hasta).slice(0, 5),
+  };
+}
+
+/** Manda una posición de seguimiento. La base decide si la guarda (horario, mismo lugar). */
+export async function enviarPosicion(empresaId: string, p: Posicion, registradaEn: Date): Promise<{ guardada: boolean }> {
+  const { data, error } = await supabase.rpc('registrar_ubicacion', {
+    p_empresa: empresaId,
+    p_lat: p.lat,
+    p_lng: p.lng,
+    p_precision: p.precisionM,
+    p_registrada_en: registradaEn.toISOString(),
+    p_origen: 'seguimiento',
+    p_simulada: p.simulada,
+  });
+  if (error) fallo(error);
+  return { guardada: (data as { guardada?: boolean } | null)?.guardada === true };
 }
 
 export interface FormularioDeOrden {

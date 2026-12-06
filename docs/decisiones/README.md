@@ -64,3 +64,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [057](057-inicio-de-lo-general-a-lo-particular.md) | Inicio ordenado de lo más general a lo más particular | Aceptada (Inicio: reemplazada por 059) |
 | [058](058-listas-desplegables-con-crear-y-sugeridos.md) | Listas desplegables: filtradas, con "+ Crear …" y Sugeridos / Otros | Aceptada |
 | [059](059-inicio-diario-y-configuracion.md) | Inicio con lo de todos los días; lo demás en Configuración | Aceptada |
+| [060](060-sello-de-ubicacion-y-seguimiento-en-la-app.md) | Sello de ubicación en las acciones de la OT y seguimiento desde la app | Aceptada |
