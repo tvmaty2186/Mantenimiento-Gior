@@ -254,9 +254,12 @@ desarrollador de Apple (solo para publicar en iPhone).
 2. ~~Avisos push (Expo Notifications) y la tabla `dispositivos_push`~~ (ADR 061; llegan solo en el APK).
 3. ~~Trabajo sin señal (cola de envíos)~~ (ADR 062). Falta: check-in/check-out en el local y seguimiento en segundo plano.
 4. ~~Auditorías de herramientas en la app (foto solo con cámara)~~ (ADR 063).
-5. APK interno con EAS (`eas build -p android --profile preview`): necesita que el dueño conecte su cuenta Expo
-   (`maty2186`) y cargar en EAS las variables `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`;
-   para los avisos push, `eas init` (deja el `projectId`) y la clave FCM v1 de Firebase en las credenciales de EAS.
+5. APK interno con EAS. **Listo en el repo:** `apps/mobile/eas.json` (perfil `preview` = APK de distribución interna,
+   con la URL y la clave pública de Supabase). **Falta, del dueño, una sola vez en https://expo.dev (entra con GitHub,
+   usuario `maty2186`):** crear el proyecto `gior-tecnicos` y en *Project settings → GitHub* conectar el repositorio
+   con carpeta base `apps/mobile`. Después Claude, con el conector de Expo, pone el `projectId` en `app.json`
+   (`extra.eas.projectId`) y dispara el build `preview` (Android). Para avisos push además hace falta la clave FCM v1
+   de Firebase en las credenciales de EAS (ADR 061). Nunca se piden claves por el chat.
 
 **Cómo se trabaja con el dueño:** no hacer preguntas ni mostrar diálogos (tiene dislexia); avanzar solo con lo que
 convenga; responder corto, en lista y en castellano rioplatense; "Dale", "Ok", "Seguí" = seguir. Nunca pedir
