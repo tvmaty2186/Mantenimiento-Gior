@@ -1238,6 +1238,8 @@ function crearSeguimiento() {
   // Recorrido de hoy: cada 10 minutos durante las últimas 2 horas (Tomás: Palermo → Belgrano; Tamara: Barracas → Recoleta).
   const posiciones: EstadoDemo['posiciones'] = [];
   const ahora = Date.now();
+  // Cerca de la medianoche el recorrido se aprieta para que siga siendo "de hoy" (hora de Argentina).
+  const paso = Math.min(600_000, Math.max(5_000, (ahora - new Date(inicioDia(diaDe(new Date(ahora)))).getTime() - 120_000) / 12));
   const recorrido = (usuarioId: string, desde: [number, number], hasta: [number, number]) => {
     for (let i = 0; i <= 12; i += 1) {
       const t = i / 12;
@@ -1246,7 +1248,7 @@ function crearSeguimiento() {
         lat: Math.round((desde[0] + (hasta[0] - desde[0]) * t) * 1e6) / 1e6,
         lng: Math.round((desde[1] + (hasta[1] - desde[1]) * t) * 1e6) / 1e6,
         precisionM: 12, origen: 'seguimiento', simulada: false, sinConexion: false,
-        registradaEn: new Date(ahora - (12 - i) * 600_000 - 60_000).toISOString(),
+        registradaEn: new Date(ahora - (12 - i) * paso - 60_000).toISOString(),
       });
     }
   };
