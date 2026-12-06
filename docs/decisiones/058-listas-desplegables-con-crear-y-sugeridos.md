@@ -68,7 +68,15 @@ motivos pueden ocupar 2 líneas dentro de la lista (doc 11 §4.2); el valor eleg
 - En pantallas táctiles el buscador no toma el foco solo (no abre el teclado).
 - Opción múltiple: el campo dice "Elegiste N"; los nombres, solo en las etiquetas. Opción única opcional: ✕ al lado
   del campo para vaciarla.
+- Nueva OT suma la lista Técnicos (Sugeridos / Otros, con la especialidad, el local y la fecha programada que se
+  van eligiendo); `crearOrden` asigna después de crear (el primero es el principal).
 - Si nadie queda en Sugeridos, la lista lo avisa arriba ("Sugeridos: nadie cumple todo. Elegí de Otros.").
+- Lo escrito en Buscar llega como nombre a "+ Nueva especialidad"; el buscador se anuncia "Buscar en <campo>"
+  (toma la etiqueta del campo al abrir).
+- Al volver con "Guardar y volver" desde un equipo nuevo, la planilla avisa "Guardaste el equipo y ya quedó elegido."
+- "Dónde retira" (entregas) suma "+ Nuevo sitio" en una ventana (`FormularioSitio` con `enVentana`), sin salir.
+- En Cargar turno, la lista Persona pone a los técnicos en Sugeridos.
+- `Selector` usa la misma flecha que el desplegable (`select.selector-gior`, variable `--gior-flecha` por tema).
 
 ## Consecuencias
 - (+) Se carga todo sin salir de la tarea; las pantallas de listas auxiliares podrán salir de Inicio (ADR 057).

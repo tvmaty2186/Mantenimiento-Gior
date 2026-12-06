@@ -19,7 +19,7 @@ export function diferenciasAuditoria(respuestas: RespuestaAuditoria[]): Diferenc
   const filas: Diferencia[] = [];
   for (const r of respuestas) {
     if (r.estado === 'pendiente') {
-      filas.push({ respuestaId: r.id, itemId: null, tecnico: r.tecnicoNombre, herramienta: '—', motivos: [{ tono: 'alerta', texto: textos.estados.sinEnviarAud }], detalle: null });
+      filas.push({ respuestaId: r.id, itemId: null, tecnico: r.tecnicoNombre, herramienta: '—', motivos: [{ tono: 'alerta', texto: textos.estados.audPendiente }], detalle: null });
       continue;
     }
     for (const i of r.items) {

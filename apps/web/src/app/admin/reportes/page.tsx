@@ -8,7 +8,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { BotonImprimir } from '@/componentes/BotonImprimir';
 import { Encabezado } from '@/componentes/Encabezado';
-import { leerPeriodo } from '@/lib/periodo';
+import { atajosPeriodo, leerPeriodo } from '@/lib/periodo';
 import { calcularReporte } from '@/lib/reportes';
 import { TablaReporteLocales, TablaReporteTecnicos } from './TablasReporte';
 
@@ -71,10 +71,22 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
         <Boton type="submit" variante="secundario" icono={<Filter className="size-5" />}>
           {textos.botones.filtrarReporte}
         </Boton>
+        <nav aria-label={textos.etiquetas.atajosPeriodo} className="flex flex-wrap gap-2">
+          {atajosPeriodo().map((a) => (
+            <BotonEnlace
+              key={a.clave}
+              href={`/admin/reportes?desde=${a.desde}&hasta=${a.hasta}`}
+              variante={a.desde === periodo.desde && a.hasta === periodo.hasta ? 'secundario' : 'terciario'}
+            >
+              {textos.botones[a.clave]}
+            </BotonEnlace>
+          ))}
+        </nav>
       </form>
       <p className="hidden print:block">
         {textos.etiquetas.desde} {periodo.desde.split('-').reverse().join('/')} · {textos.etiquetas.hasta} {periodo.hasta.split('-').reverse().join('/')}
       </p>
+      {periodo.invalida ? <Alerta tono="alerta">{textos.mensajes.fechaInvalidaReporte}</Alerta> : null}
       {periodo.invertidas ? <Alerta tono="alerta">{textos.mensajes.fechasInvertidas}</Alerta> : null}
       {!periodo.invertidas && vacio ? <Alerta tono="info">{textos.mensajes.sinDatosReporte}</Alerta> : null}
 

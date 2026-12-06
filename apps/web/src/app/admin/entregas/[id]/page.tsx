@@ -129,6 +129,7 @@ export default async function PaginaEntrega({
                 entrega={entrega}
                 tecnicos={tecnicos.map((t) => ({ id: t.id, nombre: t.nombre }))}
                 sitios={sitios.filter((s) => s.activo).map((s) => ({ id: s.id, nombre: s.nombre }))}
+                puedeCrearSitio={puede(permisos, 'configuracion.administrar')}
                 articulos={articulos.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre, codigo: a.codigo, unidad: a.unidad }))}
               />
             </div>

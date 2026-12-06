@@ -17,11 +17,14 @@ export default async function PaginaNuevaSolicitud() {
   const repo = await repositorio();
   // Quien pide con alcance de empresa puede pedir para otra persona (ej. coordinación para un técnico).
   const paraOtros = puede(permisos, 'solicitudes.crear', 'empresa');
-  const [articulos, personas, locales] = await Promise.all([
+  const [articulos, personas, locales, conStock] = await Promise.all([
     repo.catalogoSolicitudes(empresa.id),
     paraOtros ? repo.tecnicos(empresa.id) : Promise.resolve([]),
     puede(permisos, 'locales.ver') ? repo.locales(empresa.id) : Promise.resolve([]),
+    // Quien ve el stock lo ve también al pedir (prueba con usuario inexperto).
+    puede(permisos, 'stock.ver') ? repo.articulos(empresa.id) : Promise.resolve(null),
   ]);
+  const stock = conStock ? Object.fromEntries(conStock.map((a) => [a.id, a.stockTotal])) : undefined;
   const lista = paraOtros && !personas.some((p) => p.id === sesion.usuarioId) ? [{ id: sesion.usuarioId, nombre: sesion.nombre }, ...personas] : personas;
   return (
     <div className="flex w-full flex-col gap-6">
@@ -34,6 +37,7 @@ export default async function PaginaNuevaSolicitud() {
       <section className="hoja p-5">
         <FormularioSolicitud
           articulos={articulos}
+          stock={stock}
           personas={lista}
           locales={locales.filter((l) => l.activo).map((l) => ({ id: l.id, nombre: l.nombre }))}
           yo={sesion.usuarioId}

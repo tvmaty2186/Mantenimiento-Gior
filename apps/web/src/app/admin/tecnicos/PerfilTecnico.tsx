@@ -33,6 +33,7 @@ export function PerfilTecnico({
   const [especialidades, setEspecialidades] = useState(tecnico.especialidades);
   const [localesElegidos, setLocalesElegidos] = useState(tecnico.locales);
   const [creando, setCreando] = useState(false);
+  const [nombreArea, setNombreArea] = useState('');
   const [creada, setCreada] = useState(false);
 
   return (
@@ -50,7 +51,10 @@ export function PerfilTecnico({
               opciones={opcionesAreas}
               valor={especialidades}
               alCambiar={setEspecialidades}
-              crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: () => setCreando(true) } : undefined}
+              crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: (buscado) => {
+                        setNombreArea(buscado);
+                        setCreando(true);
+                      } } : undefined}
             />
           </Campo>
           <Campo etiqueta={textos.etiquetas.localesTrabajo}>
@@ -66,6 +70,8 @@ export function PerfilTecnico({
       {/* Fuera del formulario del técnico: la ventana tiene su propio formulario. */}
       <Ventana abierta={creando} titulo={textos.botones.nuevaEspecialidad} alCerrar={() => setCreando(false)}>
         <NuevaEspecialidad
+            key={nombreArea}
+            nombreInicial={nombreArea}
           alCancelar={() => setCreando(false)}
           alCrear={(area) => {
             setOpcionesAreas((lista) => [...lista, area].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { textos } from '@gior/ui';
+import { Alerta, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -26,6 +26,7 @@ export default async function PaginaNuevoDocumento({ searchParams }: { searchPar
         </BotonEnlace>
       </div>
       <Encabezado titulo={textos.titulos.nuevoDocumento} ayuda={textos.ayudas.documentos} />
+      {equipoNuevo ? <Alerta tono="exito">{textos.mensajes.equipoElegido}</Alerta> : null}
       <FormularioDocumento
         {...opciones}
         localInicial={opciones.locales.some((l) => l.id === local) ? local : undefined}

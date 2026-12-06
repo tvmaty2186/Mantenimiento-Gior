@@ -207,20 +207,20 @@ usuario)~~; ~~sacar de Inicio lo que se carga "de pasada" y dejarlo en su pantal
 
 **Pendientes de las revisiones del 2026-12-06** (`docs/revisiones/`: UX, diseño y usuario inexperto; lo ya corregido
 está tachado en cada informe o anotado en los ADR 058 y 059):
-1. Asignar técnico **al crear** la OT (hoy se asigna después, en la ficha, debajo de "Cancelar OT").
-2. Fechas: los campos de fecha siguen el idioma del navegador (en uno en inglés se ven mm/dd y AM/PM); Reportes
-   ignora sin aviso una fecha mal escrita y le falta "Este mes".
-3. Solicitudes: mostrar la unidad (y el stock) del artículo al cargar la cantidad.
-4. Dar de alta personas: acceso a "Usuarios › Invitar" desde Técnicos y desde la ficha del local (encargado).
-5. Mismo nombre para lo mismo: Prestar/Entregar, Atención/Urgencia/Prioridad; errores que digan el porqué concreto
-   (ej.: con qué turno se pisa).
-6. Menú de arriba con el mismo orden y grupos que Inicio y Configuración.
-7. "+ Nuevo sitio" en las listas de sitios; en Cargar turno, sugerir técnicos primero.
-8. Lo buscado pasa al nombre en "+ Nueva especialidad"; aviso "Guardaste el equipo y volviste a la OT".
-9. `Selector` común con la misma flecha que el desplegable; el buscador del desplegable anunciado como
-   "Buscar en <campo>".
-10. Auditorías: etiquetas que no se contradigan ("Perdida" + "Bien") y orden estable al revisar; mapa del
-    seguimiento con referencias legibles (no solo L/O/TP/D).
+1. ~~Asignar técnico **al crear** la OT~~ (hecho: lista Técnicos en Nueva OT).
+2. Fechas: los campos de fecha siguen el idioma del navegador (en uno en inglés se ven mm/dd y AM/PM); ~~Reportes
+   ignora sin aviso una fecha mal escrita y le falta "Este mes"~~ (hecho).
+3. ~~Solicitudes: mostrar la unidad del artículo al cargar la cantidad~~ (hecho, también en entregas); ~~falta el stock~~ (hecho: "En stock: N" en la lista, para quien ve el stock).
+4. ~~Dar de alta personas desde Técnicos~~ (botón "Sumar persona"); ~~falta desde la ficha del local (encargado)~~ (hecho: "Sumar encargado").
+5. ~~Mismo nombre para lo mismo: Prestar/Entregar, Atención/Urgencia/Prioridad~~ (hecho: "Prestar o asignar", "Cuándo se atiende"); errores que digan el porqué concreto
+   (~~con qué turno se pisa~~, hecho).
+6. ~~Menú de arriba con el mismo orden y grupos que Inicio y Configuración~~ (hecho: grupo Materiales, "Ver todo").
+7. ~~"+ Nuevo sitio" en las listas de sitios~~ (hecho, en "Dónde retira"); ~~en Cargar turno, sugerir técnicos primero~~ (hecho).
+8. ~~Lo buscado pasa al nombre en "+ Nueva especialidad"~~ (hecho); ~~aviso "Guardaste el equipo" al volver~~ (hecho).
+9. ~~`Selector` común con la misma flecha que el desplegable~~ (hecho); ~~el buscador del desplegable anunciado como
+   "Buscar en <campo>"~~ (hecho).
+10. ~~Auditorías: etiquetas que no se contradigan ("Perdida" + "Bien") y orden estable al revisar~~ (hecho); ~~mapa del
+    seguimiento con referencias legibles~~ (hecho: leyenda arriba y nombre con tipo al pasar el mouse).
 
 **Panel, lo que falta (en este orden):**
 Con la app: control de visitas y consultar ubicación al momento.
@@ -309,5 +309,6 @@ demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo
 | 2026-12-06 | ADR 058, segunda entrega: Nueva OT, Nuevo ticket y Nuevo plan con "+ Nuevo local / equipo" ("Guardar y volver") y "+ Nueva especialidad". Sin migraciones. |
 | 2026-12-06 | ADR 058, tercera entrega: documento, turno, entrega, movimiento de stock, herramientas, solicitud y usuario con el desplegable. Sin migraciones. |
 | 2026-12-06 | Inicio con 14 botones de uso diario + Configuración; Reportes, Turnos y Auditorías dentro de su pantalla madre (ADR 059). Sin migraciones. |
+| 2026-12-06 | Pendientes de las revisiones (ADR 058/059): técnicos al crear la OT, menú con grupo Materiales, "+ Nuevo sitio", "Sumar encargado", stock al pedir, atajos de Reportes, auditorías y mapa más claros, nombres parejos. Sin migraciones. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

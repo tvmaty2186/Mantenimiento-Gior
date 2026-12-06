@@ -7,6 +7,7 @@
 ## Lista de técnicos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
+| Sumar persona | Botón (arriba a la derecha) | Abre "Invitar a una persona" (mail, nombre y rol) para dar de alta un técnico o un encargado | Sin permiso `usuarios.invitar` |
 | Turnos y guardias | Botón (arriba a la derecha) | Abre Turnos y guardias (ya no está en Inicio, ADR 059) | Sin permiso `turnos.ver` |
 | Especialidades | Botón (arriba a la derecha) | Abre la lista de especialidades para crear o editar sin cargar un técnico | Sin permiso `configuracion.administrar` |
 | Tabla de técnicos | Tabla | Nombre, especialidades, locales y turno de hoy | — |
@@ -32,7 +33,7 @@
 ### Agregar especialidades a un técnico
 1. Andá a Personal › **Técnicos** y tocá el nombre.
 2. Tocá **Especialidades**. Se abre la lista.
-3. Escribí en **Buscar** (no hace falta poner tildes) o tildá directamente las que correspondan. Podés tildar varias.
+3. Escribí en **Buscar** (si no está y tocás **+ Nueva especialidad**, lo escrito ya viene en Nombre) (no hace falta poner tildes) o tildá directamente las que correspondan. Podés tildar varias.
 4. Tocá fuera de la lista (o Escape) para cerrarla. Lo elegido queda abajo como etiquetas.
 5. Tocá **Guardar técnico**.
 **Resultado:** "Las especialidades y los locales se guardaron."

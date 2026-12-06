@@ -10,6 +10,8 @@ import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 
 export interface EstadoSitio {
   mensaje?: string;
+  /** Alta desde la lista de otra planilla (ventana "Nuevo sitio"): se queda ahí con el sitio elegido. */
+  creado?: { id: string; nombre: string };
   errores?: Record<string, string>;
 }
 
@@ -49,5 +51,6 @@ export async function guardarSitio(_previo: EstadoSitio, formulario: FormData): 
   const res = await repo.guardarSitio(empresa.id, id, { ...r.data, activo: formulario.get('activo') === 'si' }, version);
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/sitios');
+  if (!id && formulario.get('enVentana') === 'si') return { creado: { id: res.datos.id, nombre: r.data.nombre } };
   redirect('/admin/sitios?guardado=1');
 }

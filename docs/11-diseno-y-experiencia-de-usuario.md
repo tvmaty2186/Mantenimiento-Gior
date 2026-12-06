@@ -258,9 +258,10 @@ Storybook y sus pruebas, no dentro de una pantalla.
 
 ### 9.1 Panel de gestión (escritorio)
 
-- **Estructura (ADR 018):** barra superior de color marca con menús desplegables por grupo (Operación, Personal,
-  Activos, Configuración, según permisos), empresa activa y usuario. Inicio es una grilla de aplicaciones,
-  ordenada de lo más general a lo más particular (empresa, lugares y equipos, personas, materiales, trabajo, resultados – ADR 057).
+- **Estructura (ADR 018):** barra superior de color marca con menús desplegables por grupo (Operación, Activos,
+  Personal, Materiales, Configuración, según permisos), empresa activa y usuario. Inicio es una grilla de aplicaciones
+  con lo de todos los días y, al final, Configuración (ADR 059); el menú de arriba sigue el mismo orden y Configuración
+  empieza con "Ver todo".
   Las fichas con flujo (OT, ticket) muestran la **barra de estados** con el paso actual.
 - **Lista + detalle:** listados con filtros arriba y detalle en panel lateral o página propia; volver no pierde filtros ni posición.
 - **Acciones masivas:** seleccionar varias filas → barra de acciones (asignar, cambiar estado, exportar).

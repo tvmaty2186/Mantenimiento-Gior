@@ -2,7 +2,7 @@
 
 **Para qué sirve:** anotar lo que entra, sale, pasa a otro depósito o se corrige por recuento.
 **Quién la ve:** permiso `stock.mover` (el ajuste por recuento pide `stock.ajustar`) ·
-**Cómo se llega:** Activos › Stock › **Registrar movimiento** (`/admin/stock/movimiento`)
+**Cómo se llega:** Materiales › Stock › **Registrar movimiento** (`/admin/stock/movimiento`)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |

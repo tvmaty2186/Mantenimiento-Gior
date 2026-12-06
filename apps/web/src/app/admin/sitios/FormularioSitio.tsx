@@ -1,16 +1,30 @@
 'use client';
 
+import { useEffect } from 'react';
 import { MapPinPlus, Save } from 'lucide-react';
 import { TIPOS_SITIO } from '@gior/shared';
-import { Alerta, Boton, Campo, Casilla, Entrada, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Casilla, Entrada, GrupoBotones, textos } from '@gior/ui';
 import type { Sitio } from '@/lib/datos/tipos';
 import { TIPO_SITIO } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarSitio, type EstadoSitio } from './acciones';
 
-export function FormularioSitio({ sitio }: { sitio?: Sitio }) {
+interface EnVentana {
+  alCrear: (sitio: { id: string; nombre: string }) => void;
+  alCancelar: () => void;
+  /** Lo que se escribió en Buscar antes de tocar "+ Nuevo sitio". */
+  nombreInicial?: string;
+}
+
+/** Alta y edición de un sitio. Con `enVentana`, es el alta desde la lista de otra planilla (ADR 058). */
+export function FormularioSitio({ sitio, enVentana }: { sitio?: Sitio; enVentana?: EnVentana }) {
   const { estado, enviar, enviando } = useEnvio<EstadoSitio>(guardarSitio, {});
   const e = estado.errores ?? {};
+  useEffect(() => {
+    if (estado.creado) enVentana?.alCrear(estado.creado);
+    // Solo cuando llega un sitio nuevo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estado.creado]);
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
@@ -20,9 +34,10 @@ export function FormularioSitio({ sitio }: { sitio?: Sitio }) {
           <input type="hidden" name="version" value={sitio.version} />
         </>
       ) : null}
+      {enVentana ? <input type="hidden" name="enVentana" value="si" /> : null}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         <Campo etiqueta={textos.etiquetas.nombre} error={e.nombre}>
-          <Entrada name="nombre" maxLength={80} defaultValue={sitio?.nombre ?? ''} />
+          <Entrada name="nombre" maxLength={80} defaultValue={sitio?.nombre ?? enVentana?.nombreInicial ?? ''} autoFocus={!!enVentana} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.direccion} opcional error={e.direccion}>
           <Entrada name="direccion" maxLength={200} defaultValue={sitio?.direccion ?? ''} autoComplete="street-address" />
@@ -51,11 +66,16 @@ export function FormularioSitio({ sitio }: { sitio?: Sitio }) {
         ) : null}
       </fieldset>
       <Casilla name="activo" value="si" etiqueta={textos.etiquetas.activo} defaultChecked={sitio?.activo ?? true} />
-      <div>
+      <GrupoBotones>
         <Boton type="submit" icono={sitio ? <Save className="size-5" /> : <MapPinPlus className="size-5" />} cargando={enviando}>
-          {sitio ? textos.botones.guardar : textos.botones.nuevoSitio}
+          {sitio ? textos.botones.guardar : enVentana ? textos.botones.crear : textos.botones.nuevoSitio}
         </Boton>
-      </div>
+        {enVentana ? (
+          <Boton type="button" variante="secundario" onClick={enVentana.alCancelar}>
+            {textos.botones.cancelar}
+          </Boton>
+        ) : null}
+      </GrupoBotones>
     </form>
   );
 }

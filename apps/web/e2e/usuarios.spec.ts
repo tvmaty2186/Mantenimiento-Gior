@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { elegidasEn, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** Usuarios e invitaciones (ADR 032). */
 test.describe('Usuarios', () => {
@@ -57,5 +57,14 @@ test.describe('Usuarios', () => {
     await expect(page.getByText('Sos vos: no podés cambiar tu rol ni desactivarte.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Rol', exact: true })).toBeDisabled();
     await expect(page.getByLabel('Puede entrar')).toBeDisabled();
+  });
+
+  test('"Sumar encargado" desde la ficha del local trae el rol y el local elegidos', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/locales/loc-palermo');
+    await page.getByRole('link', { name: 'Sumar encargado' }).click();
+    await expect(page).toHaveURL(/\/admin\/usuarios\/invitar\?local=loc-palermo/);
+    await expect(page.getByRole('button', { name: 'Rol', exact: true })).toHaveText('Encargado de local');
+    await expect(elegidasEn(page).first()).toContainText('Palermo Soho');
   });
 });

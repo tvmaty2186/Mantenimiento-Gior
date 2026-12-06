@@ -12,18 +12,20 @@ interface Props {
   roles: RolAsignable[];
   locales: Array<{ id: string; nombre: string }>;
   valores?: { membresiaId: string; version: number; rolId: string; locales: string[]; activo: boolean };
+  /** Al invitar desde la ficha de un local: rol y locales ya elegidos. */
+  inicial?: { rolId: string; locales: string[] } | undefined;
   /** Editarse a uno mismo: no se cambia el rol ni se desactiva. */
   esVos?: boolean;
   puedeEditar?: boolean;
   puedeDesactivar?: boolean;
 }
 
-export function FormularioUsuario({ modo, roles, locales, valores, esVos = false, puedeEditar = true, puedeDesactivar = true }: Props) {
+export function FormularioUsuario({ modo, roles, locales, valores, inicial, esVos = false, puedeEditar = true, puedeDesactivar = true }: Props) {
   const { estado, enviar, enviando } = useEnvio<EstadoUsuario>(modo === 'invitar' ? invitar : guardarUsuario, {});
   const e = estado.errores ?? {};
   // Rol y locales con el desplegable (ADR 058). Deshabilitado igual manda lo elegido (campos ocultos).
-  const [rolId, setRolId] = useState(valores?.rolId ?? '');
-  const [localesElegidos, setLocalesElegidos] = useState(valores?.locales ?? []);
+  const [rolId, setRolId] = useState(valores?.rolId ?? inicial?.rolId ?? '');
+  const [localesElegidos, setLocalesElegidos] = useState(valores?.locales ?? inicial?.locales ?? []);
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}

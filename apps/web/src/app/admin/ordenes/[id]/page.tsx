@@ -136,7 +136,11 @@ export default async function PaginaOrden({
           pasos={FLUJO_OT.map((e) => ({ id: e, texto: ESTADO_ORDEN[e].texto }))}
         />
       ) : null}
-      {creada ? <Alerta tono="exito">{textos.mensajes.ordenCreada}</Alerta> : null}
+      {creada === 'sin-asignar' ? (
+        <Alerta tono="alerta">{textos.mensajes.ordenCreadaSinAsignar}</Alerta>
+      ) : creada ? (
+        <Alerta tono="exito">{textos.mensajes.ordenCreada}</Alerta>
+      ) : null}
       {cambioEstado ? <Alerta tono="exito">{textos.mensajes.estadoCambiado}</Alerta> : null}
       {formularioEnviado ? <Alerta tono="exito">{textos.mensajes.formularioEnviado}</Alerta> : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}

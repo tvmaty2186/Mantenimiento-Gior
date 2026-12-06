@@ -61,6 +61,7 @@ export function FormularioTicket({
   const [campos, setCampos] = useState<Record<string, string | string[]> | null>(null);
   const [vuelta, setVuelta] = useState(0);
   const [creandoArea, setCreandoArea] = useState(false);
+  const [nombreArea, setNombreArea] = useState('');
   const e = estado.errores ?? {};
   const equiposLocal = equipos.filter((x) => x.localId === localId);
 
@@ -148,7 +149,10 @@ export function FormularioTicket({
             opciones={opcionesAreas}
             valor={areaId ? [areaId] : []}
             alCambiar={(ids) => setAreaId(ids[0] ?? '')}
-            crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: () => setCreandoArea(true) } : undefined}
+            crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: (buscado) => {
+                        setNombreArea(buscado);
+                        setCreandoArea(true);
+                      } } : undefined}
           />
         </Campo>
         <Campo etiqueta={textos.etiquetas.atencion} error={e.atencion} ayuda={textos.ayudas.atencion}>
@@ -179,6 +183,8 @@ export function FormularioTicket({
     {puedeCrearEspecialidad ? (
       <Ventana abierta={creandoArea} titulo={textos.botones.nuevaEspecialidad} alCerrar={() => setCreandoArea(false)}>
         <NuevaEspecialidad
+            key={nombreArea}
+            nombreInicial={nombreArea}
           alCancelar={() => setCreandoArea(false)}
           alCrear={(area) => {
             setOpcionesAreas((lista) => [...lista, area].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));

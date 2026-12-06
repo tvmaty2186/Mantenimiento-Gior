@@ -158,7 +158,7 @@ export function Selector({
 }: SelectHTMLAttributes<HTMLSelectElement> & { compacto?: boolean; children: ReactNode }) {
   return (
     <select
-      className={cx(BASE_CONTROL, 'pr-8', compacto ? 'h-11 sm:h-9 text-sm sm:text-base' : 'h-11 sm:h-10', className)}
+      className={cx(BASE_CONTROL, 'selector-gior pr-9', compacto ? 'h-11 sm:h-9 text-sm sm:text-base' : 'h-11 sm:h-10', className)}
       {...props}
     >
       {children}

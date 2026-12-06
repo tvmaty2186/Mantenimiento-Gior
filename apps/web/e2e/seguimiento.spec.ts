@@ -8,7 +8,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
 
   test('programar una entrega, avisar al llegar al pañol y firmar la recepción', async ({ page }) => {
     await ingresar(page);
-    await irAlMenu(page, 'Personal', 'Entregas');
+    await irAlMenu(page, 'Materiales', 'Entregas');
     await expect(page.getByRole('heading', { name: 'Entregas a técnicos', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Nueva entrega' }).click();
     await expect(page.getByRole('heading', { name: 'Nueva entrega', level: 1 })).toBeVisible();

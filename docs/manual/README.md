@@ -5,7 +5,7 @@ tutoriales. **Reglas y formato: [doc 13](../13-manual-y-material-para-videos.md)
 cambio que la pantalla, y cada cambio se anota en [NOVEDADES.md](NOVEDADES.md).
 
 ## Índice
-- **Gestión** (panel web): `gestion/` – una ficha por pantalla del menú (Inicio, Tablero, Operación, Personal, Activos, Configuración).
+- **Gestión** (panel web): `gestion/` – una ficha por pantalla del menú (Inicio, Tablero, Operación, Activos, Personal, Materiales, Configuración).
 - **Encargados** (portal de local): `encargados/`.
 - **Técnicos** (app): `tecnicos/`.
 

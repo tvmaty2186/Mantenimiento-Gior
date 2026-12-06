@@ -13,6 +13,7 @@
 ### Ficha del local
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
+| Sumar encargado | Botón (arriba a la derecha) | Abre "Invitar a una persona" con el rol de encargado y este local ya elegidos | Con permiso `usuarios.invitar` |
 | Imagen del local | Sección | Muestra la imagen (o "Sin imagen") | Si tiene imagen, o si podés cambiarla |
 | Imagen nueva | Selector de archivo | Elegí una imagen PNG, JPG o Webp de hasta 1 MB. En el celular podés sacar una foto | Con permiso `locales.editar` |
 | Quitar la imagen | Casilla | Al guardar, deja el local sin imagen | Con permiso `locales.editar` y si hay imagen |
@@ -25,6 +26,13 @@
 | Equipos del local, Agregar equipo | Sección y botón | Equipos del local; agregar uno nuevo | Con permiso `equipos.ver` / `equipos.crear` |
 
 ## Acciones
+### Sumar al encargado del local
+1. En la ficha del local, tocá **Sumar encargado**.
+2. Escribí el **Email** y el **Nombre** (el **Rol** "Encargado de local" y el local ya vienen elegidos).
+3. Tocá **Invitar**.
+**Resultado:** le llega el mail de invitación; cuando entra, ve solo este local.
+**Captura:** `gestion/locales/sumar-encargado`
+
 ### Poner o cambiar la imagen del local
 1. Abrí la ficha del local (tocá su nombre en la tabla).
 2. En **Imagen del local**, tocá **Imagen nueva** y elegí la foto del frente o el logo del local.

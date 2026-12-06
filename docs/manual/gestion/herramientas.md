@@ -4,7 +4,7 @@
 taller), saber quién la tiene, prestarla con fecha de devolución o dejarla a cargo de un técnico, y registrar cómo
 vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma del técnico.
 **Quién la ve:** permiso `herramientas.ver` o `herramientas.administrar` (el técnico ve solo las que tiene o tuvo) ·
-**Cómo se llega:** Personal › Herramientas (`/admin/herramientas`)
+**Cómo se llega:** Materiales › Herramientas (`/admin/herramientas`)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
@@ -38,7 +38,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Dónde está | Sección | Si alguien la tiene: Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo. Si no: su lugar. Abajo, Dónde se guarda y los datos | Siempre |
 | Historial | Sección | Entregas, devoluciones, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256 | Siempre |
 | Comprobante en PDF | Enlace (en el Historial) | Abre el comprobante de esa entrega o devolución firmada, para imprimir o guardar como PDF (ver comprobantes.md) | En movimientos sin firma |
-| Entregar: Técnico (lista desplegable con Buscar), Asignación o préstamo, Devolver antes del, Motivo, Nombre de quien recibe, Firma, Firmo escribiendo mi nombre, Entregar y firmar | Campos y botón | Entrega la herramienta con la firma del técnico | Pañol, con la herramienta "Disponible" |
+| Prestar o asignar: Técnico (lista desplegable con Buscar), Asignación o préstamo, Devolver antes del, Motivo, Nombre de quien recibe, Firma, Firmo escribiendo mi nombre, Entregar y firmar | Campos y botón | Entrega la herramienta con la firma del técnico | Pañol, con la herramienta "Disponible" |
 | Devolución: Cómo volvió, Notas, Nombre de quien devuelve, Firma, Registrar devolución | Campos y botón | Registra la devolución | Pañol, si alguien la tiene |
 | Extender préstamo: Nueva fecha de devolución, Motivo, Extender préstamo | Campos y botón | Corre la fecha de devolución | Pañol, si está prestada |
 | Cambiar de lugar: Nuevo lugar (lista desplegable con Buscar), Motivo, Cambiar de lugar | Campos y botón | Pasa la herramienta a otro pañol, depósito o taller | Pañol, si nadie la tiene |
@@ -63,7 +63,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 
 ### Prestar o asignar (pañol)
 1. Abrí la herramienta "Disponible".
-2. En **Entregar**, elegí el **Técnico** y **Asignación o préstamo**.
+2. En **Prestar o asignar**, elegí el **Técnico** y **Asignación o préstamo**.
 3. Si es préstamo, revisá **Devolver antes del** (viene con 7 días). Si querés, escribí el **Motivo** (ejemplo: `Obra Palermo`).
 4. El técnico firma en el recuadro **Firma** (o marcá **Firmo escribiendo mi nombre**).
 5. Tocá **Entregar y firmar**.

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { textos } from '@gior/ui';
+import { Alerta, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -27,6 +27,18 @@ export default async function PaginaNuevaOrden({
     puede(permisos, 'formularios.ver') ? repo.formularios(empresa.id) : Promise.resolve([]),
   ]);
   const activos = locales.filter((l) => l.activo);
+  // Asignar al crear (pedido de la prueba con usuario inexperto): mismos sugeridos que en la ficha de la OT (ADR 058).
+  const asigna = puede(permisos, 'ordenes.asignar', 'locales_asignados');
+  const ahora = Date.now();
+  const [tecnicos, turnos, ordenes] = asigna
+    ? await Promise.all([
+        repo.tecnicosDetalle(empresa.id),
+        puede(permisos, 'turnos.ver', 'empresa')
+          ? repo.turnos(empresa.id, new Date(ahora - 86_400_000).toISOString(), new Date(ahora + 31 * 86_400_000).toISOString())
+          : Promise.resolve(null),
+        repo.ordenes(empresa.id),
+      ])
+    : [[], null, []];
   return (
     <div className="flex w-full flex-col gap-6">
       <div>
@@ -35,6 +47,7 @@ export default async function PaginaNuevaOrden({
         </BotonEnlace>
       </div>
       <Encabezado titulo={textos.titulos.nuevaOrden} />
+      {equipoNuevo ? <Alerta tono="exito">{textos.mensajes.equipoElegido}</Alerta> : null}
       <section className="hoja p-5">
         <FormularioOrden
           locales={activos.map((l) => ({ id: l.id, nombre: l.nombre }))}
@@ -49,6 +62,15 @@ export default async function PaginaNuevaOrden({
           puedeCrearLocal={puede(permisos, 'locales.crear', 'empresa')}
           puedeCrearEquipo={puede(permisos, 'equipos.crear')}
           puedeCrearEspecialidad={puede(permisos, 'configuracion.administrar')}
+          asignacion={
+            asigna
+              ? {
+                  tecnicos,
+                  turnos: turnos?.map((t) => ({ usuarioId: t.usuarioId, tipo: t.tipo, inicio: t.inicio, fin: t.fin })) ?? null,
+                  ordenes: ordenes.map((o) => ({ id: o.id, estado: o.estado, tecnicoIds: o.tecnicoIds })),
+                }
+              : undefined
+          }
         />
       </section>
     </div>

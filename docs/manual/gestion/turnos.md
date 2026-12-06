@@ -9,7 +9,7 @@ asignación de técnicos de la OT para saber quién está de turno (ADR 058).
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
 | Turnos y guardias | Enlace | Vuelve a la grilla de la semana | — |
-| Persona | Lista desplegable con Buscar | Quién tiene el turno. Al tocarla se abre la lista con **Buscar** arriba (no hace falta poner tildes) | — |
+| Persona | Lista desplegable con Buscar | Quién tiene el turno. Al tocarla se abre la lista con **Buscar** arriba (no hace falta poner tildes). Los técnicos aparecen primero, en **Sugeridos**; el resto del personal, en **Otros** | — |
 | Tipo de turno | Lista | Trabajo, Guardia activa, Guardia pasiva, Vacaciones, Licencia o Franco | — |
 | Guardia pasiva: atiende llamados fuera de horario. Puede caer en un franco. | Ayuda | Explica la guardia pasiva | Solo con "Guardia pasiva" |
 | Desde / Hasta | Fecha y hora | Inicio y fin. Una guardia puede cruzar la medianoche | — |
@@ -38,7 +38,7 @@ asignación de técnicos de la OT para saber quién está de turno (ADR 058).
 | Mensaje (texto exacto) | Cuándo | Qué hacer |
 |---|---|---|
 | Se cargaron los turnos. | Se guardó | — |
-| Ese horario se pisa con otro turno de la misma persona. | Ya tiene un turno en ese horario | Cambiá el horario o editá el otro turno |
+| Ese horario se pisa con (tipo) ((horario)). — ej.: "Ese horario se pisa con trabajo (08:00–16:00)." | Ya tiene un turno en ese horario; dice cuál | Cambiá el horario o editá el otro turno |
 | El turno se borró. | Se borró | — |
 
 ## Datos demo

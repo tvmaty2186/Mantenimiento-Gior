@@ -8,7 +8,7 @@ test.describe('Stock', () => {
 
   test('ver alertas, mover y ajustar stock', async ({ page }) => {
     await ingresar(page);
-    await irAlMenu(page, 'Activos', 'Stock');
+    await irAlMenu(page, 'Materiales', 'Stock');
     await expect(page.getByRole('heading', { name: 'Stock', level: 1 })).toBeVisible();
     await expect(page.getByText('Hay 1 artículo sin stock.')).toBeVisible();
     await expect(page.getByText('Hay 1 artículo bajo el mínimo.')).toBeVisible();

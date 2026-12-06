@@ -36,14 +36,14 @@ export interface MarcadorMapa {
  * Color y letra de cada clase. Color + letra + nombre en la leyenda: el tipo nunca depende solo del color (doc 11).
  * Colores oscuros con texto blanco (contraste ≥ 4,5:1).
  */
-const ESTILO: Record<ClasePunto | 'tecnico', { color: string; letra: string; texto: string }> = {
-  local: { color: '#2f7a3b', letra: 'L', texto: 'Locales' },
-  oficina: { color: '#1d6fa5', letra: 'O', texto: 'Oficinas' },
-  taller: { color: '#a1531a', letra: 'T', texto: 'Talleres' },
-  deposito: { color: '#6b5b16', letra: 'D', texto: 'Depósitos' },
-  panol: { color: '#0e7490', letra: 'P', texto: 'Pañoles' },
-  otro: { color: '#475569', letra: 'S', texto: 'Otros sitios' },
-  tecnico: { color: '#714b67', letra: '', texto: 'Técnicos' },
+const ESTILO: Record<ClasePunto | 'tecnico', { color: string; letra: string; texto: string; uno: string }> = {
+  local: { color: '#2f7a3b', letra: 'L', texto: 'Locales', uno: 'Local' },
+  oficina: { color: '#1d6fa5', letra: 'O', texto: 'Oficinas', uno: 'Oficina' },
+  taller: { color: '#a1531a', letra: 'T', texto: 'Talleres', uno: 'Taller' },
+  deposito: { color: '#6b5b16', letra: 'D', texto: 'Depósitos', uno: 'Depósito' },
+  panol: { color: '#0e7490', letra: 'P', texto: 'Pañoles', uno: 'Pañol' },
+  otro: { color: '#475569', letra: 'S', texto: 'Otros sitios', uno: 'Otro sitio' },
+  tecnico: { color: '#714b67', letra: '', texto: 'Técnicos', uno: 'Técnico' },
 };
 const ORDEN: Array<ClasePunto | 'tecnico'> = ['tecnico', 'local', 'oficina', 'taller', 'deposito', 'panol', 'otro'];
 const TESELAS = process.env.NEXT_PUBLIC_MAPA_TESELAS || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -107,7 +107,8 @@ export function Mapa({
         L.marker([zona.lat, zona.lng], {
           icon: L.divIcon({ html, className: '', iconSize: [0, 0] }),
           keyboard: false,
-          title: zona.nombre,
+          // Al pasar el mouse dice qué es cada letra (prueba con usuario inexperto: L / O / TP / D no se entendían).
+          title: `${zona.nombre} (${zona.clases.map((c) => ESTILO[c].uno).join(', ')})`,
           alt: zona.nombre,
         })
           .bindTooltip(escapar(zona.nombre), etiquetaFija)
@@ -148,18 +149,7 @@ export function Mapa({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative">
-        <div
-          ref={contenedor}
-          role="region"
-          aria-label={etiqueta}
-          className={`${alto} w-full overflow-hidden rounded border border-borde bg-superficie-2`}
-        />
-        <div className="absolute right-2 top-2 z-[500] flex flex-col gap-2">
-          <BotonIcono etiqueta={textos.botones.acercar} icono={<Plus className="size-5" />} onClick={() => mapa.current?.zoomIn()} />
-          <BotonIcono etiqueta={textos.botones.alejar} icono={<Minus className="size-5" />} onClick={() => mapa.current?.zoomOut()} />
-        </div>
-      </div>
+      {/* La leyenda va arriba: antes de mirar el mapa se sabe qué es cada letra. */}
       {presentes.length > 0 ? (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-base font-semibold">{textos.etiquetas.mostrarEnMapa}</legend>
@@ -184,6 +174,18 @@ export function Mapa({
           </div>
         </fieldset>
       ) : null}
+      <div className="relative">
+        <div
+          ref={contenedor}
+          role="region"
+          aria-label={etiqueta}
+          className={`${alto} w-full overflow-hidden rounded border border-borde bg-superficie-2`}
+        />
+        <div className="absolute right-2 top-2 z-[500] flex flex-col gap-2">
+          <BotonIcono etiqueta={textos.botones.acercar} icono={<Plus className="size-5" />} onClick={() => mapa.current?.zoomIn()} />
+          <BotonIcono etiqueta={textos.botones.alejar} icono={<Minus className="size-5" />} onClick={() => mapa.current?.zoomOut()} />
+        </div>
+      </div>
       <p className="text-sm text-texto-2">{textos.mensajes.atribucionMapa}</p>
     </div>
   );

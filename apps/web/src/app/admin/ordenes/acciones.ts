@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { TIPOS_ATENCION, validarRespuesta, type Valores } from '@gior/shared';
+import { TIPOS_ATENCION, puede, validarRespuesta, type Valores } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoOrden, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -54,15 +54,24 @@ export async function crearOrden(_previo: EstadoAccion, formulario: FormData): P
   const errores = r.success ? {} : erroresPorCampo(r.error);
   if (!localId) errores.localId = 'Elegí el local.';
   if (!r.success || !localId) return { errores, mensaje: 'Revisá los campos marcados.' };
-  const { empresa } = await contexto();
+  const { empresa, permisos } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const equipos = formulario.getAll('equipos').map(String).filter(Boolean);
   const formularios = formulario.getAll('formularios').map(String).filter(Boolean);
+  const tecnicos = formulario.getAll('tecnicos').map(String).filter(Boolean);
   const repo = await repositorio();
   const resultado = await repo.crearOrden(empresa.id, localId, r.data, equipos, formularios);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
+  const id = resultado.datos.id;
+  // Técnicos elegidos al crear (el primero queda como principal). Si no se puede, la OT queda creada igual.
+  let asignada = true;
+  if (tecnicos.length && puede(permisos, 'ordenes.asignar', 'locales_asignados')) {
+    const nueva = await repo.orden(empresa.id, id);
+    const a = nueva ? await repo.asignarTecnicos(empresa.id, id, tecnicos, tecnicos[0]!, nueva.version) : null;
+    asignada = !!a?.ok;
+  }
   rutas();
-  redirect(`/admin/ordenes/${resultado.datos.id}?creada=1`);
+  redirect(`/admin/ordenes/${id}?creada=${asignada ? '1' : 'sin-asignar'}`);
 }
 
 export async function guardarOrden(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {

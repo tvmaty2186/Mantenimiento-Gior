@@ -33,6 +33,18 @@ Configuración ve una sola pantalla, va directo en Inicio; el botón dentro de T
 ("Turnos y guardias"); el grupo Configuración del menú de arriba queda marcado en la pantalla Configuración; en Nueva
 OT el campo se llama "Especialidad" (como su "+ Nueva especialidad").
 
+**Ajustes tras la prueba con usuario inexperto (docs/revisiones/2026-12-06-usuario-inexperto.md):** Reportes suma
+"Este mes", "Mes pasado" y "Últimos 30 días" y avisa si una fecha llega mal escrita (`leerPeriodo().invalida`,
+`atajosPeriodo()` en `lib/periodo.ts`); Técnicos suma "Sumar persona" y la ficha del local "Sumar encargado" (invitar con
+rol y local elegidos); Solicitudes muestra "En stock: N" a quien ve el stock; en Auditorías una herramienta
+Perdida no dice cómo está y el aviso de revisión queda en su tarjeta; "Atención" pasa a "Cuándo se atiende" (no se confunde con Urgencia o Prioridad) y la sección
+"Entregar" de la herramienta a "Prestar o asignar"; el mapa de Seguimiento tiene la leyenda arriba
+y el tipo de cada lugar al pasar el mouse; Cargar turno sugiere a los técnicos primero
+y, si el horario se pisa, dice con qué turno. El menú de arriba usa el mismo orden (`armarMenu` en `componentes/menu.ts`): Operación, Activos,
+Personal, Materiales (nuevo: Stock, Herramientas, Auditorías, Entregas, Solicitudes) y Configuración, que empieza
+con "Ver todo" (la pantalla). Queda pendiente: el formato de los campos de fecha lo pone el idioma
+del navegador (es el control nativo; en uno en inglés se ve mm/dd).
+
 ## Consecuencias
 - (+) De 28 a 15 botones para el administrador; el encargado ve 4 o 5.
 - (+) Nada desaparece: menú de arriba, Configuración y botones dentro de cada pantalla.

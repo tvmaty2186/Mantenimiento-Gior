@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Plus, UserPlus } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -43,7 +43,17 @@ export default async function PaginaLocal({
           {textos.botones.volver}
         </BotonEnlace>
       </div>
-      <Encabezado titulo={local.nombre} ayuda={local.direccion ?? undefined} />
+      <Encabezado
+        titulo={local.nombre}
+        ayuda={local.direccion ?? undefined}
+        acciones={
+          puede(permisos, 'usuarios.invitar') ? (
+            <BotonEnlace href={`/admin/usuarios/invitar?local=${encodeURIComponent(local.id)}`} variante="secundario" icono={<UserPlus className="size-5" />}>
+              {textos.botones.sumarEncargado}
+            </BotonEnlace>
+          ) : null
+        }
+      />
       {creado ? <Alerta tono="exito">{textos.mensajes.localGuardado}</Alerta> : null}
       {imagen ? <Alerta tono="exito">{textos.mensajes.imagenGuardada}</Alerta> : null}
       <SeccionImagen

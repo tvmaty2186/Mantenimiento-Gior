@@ -25,7 +25,7 @@ test.describe('Auditorías de herramientas', () => {
 
   test('el pañol la manda con plazo de 24 h como mínimo', async ({ page }) => {
     await ingresar(page);
-    await irAlMenu(page, 'Personal', 'Auditorías');
+    await irAlMenu(page, 'Materiales', 'Auditorías');
     await expect(page.getByRole('heading', { name: 'Auditorías de herramientas', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Nueva auditoría' }).click();
     await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
@@ -113,7 +113,7 @@ test.describe('Auditorías de herramientas', () => {
 
   test('el técnico confirma el préstamo que le hizo otro técnico', async ({ page }) => {
     await ingresar(page, 'tecnico@demo.gior');
-    await irAlMenu(page, 'Personal', 'Auditorías');
+    await irAlMenu(page, 'Materiales', 'Auditorías');
     const prestamos = page.getByRole('region', { name: 'Préstamos por confirmar' });
     await expect(prestamos.getByText('Juego de destornilladores aislados')).toBeVisible();
     await expect(prestamos.getByText('Te la prestó: Tamara Técnica')).toBeVisible();
@@ -149,7 +149,7 @@ test.describe('Auditorías de herramientas', () => {
     await expect(fila('Multímetro digital').getByText('Perdida')).toBeVisible();
     await expect(fila('PIN-01 · Pinza amperométrica').getByText('Dañada')).toBeVisible();
     await expect(fila('Linterna frontal').getByText('Agregada')).toBeVisible();
-    await expect(fila('Tomás Técnico').getByText('Sin enviar')).toBeVisible();
+    await expect(fila('Tomás Técnico').getByText('Sin responder')).toBeVisible();
     await page.goto('/admin/auditorias/aud-ini');
     const ini = page.getByRole('region', { name: 'Diferencias' }).getByRole('row').filter({ hasText: 'Escalera chica de aluminio' });
     await expect(ini.getByText('Observada')).toBeVisible();

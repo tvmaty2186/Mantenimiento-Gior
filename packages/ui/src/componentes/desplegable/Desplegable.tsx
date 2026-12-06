@@ -20,7 +20,8 @@ export interface DesplegableProps {
   /** Texto cuando no hay nada elegido. */
   textoVacio?: string;
   /** Última opción de la lista: "+ Crear …". Solo se pasa si el usuario tiene permiso para crear. */
-  crear?: { texto: string; alTocar: () => void };
+  /** `alTocar` recibe lo escrito en Buscar, para usarlo como nombre de lo nuevo. */
+  crear?: { texto: string; alTocar: (buscado: string) => void };
   disabled?: boolean;
   /** Los pone `Campo` (etiqueta, ayuda y error). */
   id?: string;
@@ -53,6 +54,7 @@ export function Desplegable({
   const idLista = `${idCampo}-lista`;
   const [abierto, setAbierto] = useState(false);
   const [busqueda, setBusqueda] = useState('');
+  const [nombreCampo, setNombreCampo] = useState('');
   const [activa, setActiva] = useState(0);
   const [haciaArriba, setHaciaArriba] = useState(false);
   const [altoMaximo, setAltoMaximo] = useState<number | undefined>(undefined);
@@ -123,8 +125,9 @@ export function Desplegable({
   };
 
   const tocarCrear = () => {
+    const buscado = busqueda.trim();
     cerrar(false);
-    crear?.alTocar();
+    crear?.alTocar(buscado);
   };
 
   const teclas = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -171,7 +174,12 @@ export function Desplegable({
           aria-controls={abierto ? idLista : undefined}
           aria-describedby={describe}
           aria-invalid={invalido}
-          onClick={() => (abierto ? cerrar() : setAbierto(true))}
+          onClick={() => {
+            if (abierto) return cerrar();
+            // El buscador se anuncia "Buscar en <campo>" (prueba con usuario inexperto).
+            setNombreCampo(boton.current?.labels?.[0]?.textContent?.trim() ?? '');
+            setAbierto(true);
+          }}
           className={cx(
             'flex h-11 w-full min-w-0 items-center gap-2 rounded border border-borde-campo bg-fondo pl-3 pr-2 text-left text-base sm:h-10',
             'aria-[invalid=true]:border-2 aria-[invalid=true]:border-peligro disabled:cursor-not-allowed disabled:bg-superficie-2',
@@ -232,7 +240,7 @@ export function Desplegable({
               ref={entrada}
               type="search"
               role="combobox"
-              aria-label={textos.etiquetas.buscar}
+              aria-label={nombreCampo ? `${textos.etiquetas.buscarEn} ${nombreCampo}` : textos.etiquetas.buscar}
               aria-expanded
               aria-controls={idLista}
               aria-autocomplete="list"

@@ -120,6 +120,7 @@ export function FormularioPlan({
   const [areaId, setAreaId] = useState(plan?.areaId ?? "");
   const [opcionesAreas, setOpcionesAreas] = useState(areas);
   const [creandoArea, setCreandoArea] = useState(false);
+  const [nombreArea, setNombreArea] = useState('');
   const [campos, setCampos] = useState<Record<string, string | string[]> | null>(null);
   const [vuelta, setVuelta] = useState(0);
   const [formularioId, setFormularioId] = useState(plan?.formularioId ?? "");
@@ -365,7 +366,10 @@ export function FormularioPlan({
                 puedeCrearEspecialidad
                   ? {
                       texto: textos.botones.nuevaEspecialidad,
-                      alTocar: () => setCreandoArea(true),
+                      alTocar: (buscado) => {
+                        setNombreArea(buscado);
+                        setCreandoArea(true);
+                      },
                     }
                   : undefined
               }
@@ -527,6 +531,8 @@ export function FormularioPlan({
         alCerrar={() => setCreandoArea(false)}
       >
         <NuevaEspecialidad
+            key={nombreArea}
+            nombreInicial={nombreArea}
           alCancelar={() => setCreandoArea(false)}
           alCrear={(area) => {
             setOpcionesAreas((lista) =>

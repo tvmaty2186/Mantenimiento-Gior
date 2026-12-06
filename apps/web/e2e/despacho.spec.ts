@@ -10,7 +10,9 @@ async function modo(page: Page, texto: 'Manual' | 'Automático') {
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page).toHaveURL(/guardado=1/);
   await expect(page.getByText('Guardamos cómo se asignan las tareas.')).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  // Esperar "red quieta" fallaba según lo que hubiera corrido antes: se confirma leyendo lo guardado.
+  await page.reload();
+  await expect(page.getByLabel('Cómo se asignan')).toHaveValue(texto === 'Manual' ? 'manual' : 'automatico');
 }
 
 test.describe('Despacho de tareas', () => {
@@ -32,7 +34,7 @@ test.describe('Despacho de tareas', () => {
     await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
     await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría (despacho)');
     await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
-    await expect(page.getByLabel('Atención', { exact: true })).toHaveValue('programada');
+    await expect(page.getByLabel('Cuándo se atiende', { exact: true })).toHaveValue('programada');
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Cámara no enfría \(despacho\)/ })).toBeVisible();
     const asignacion = page.getByRole('region', { name: 'Técnicos asignados' });
@@ -51,7 +53,7 @@ test.describe('Despacho de tareas', () => {
     await page.goto('/admin/tickets/nuevo');
     await page.getByLabel('Qué pasa').fill('Se cortó la luz de la cocina');
     await elegirEnDesplegable(page, /Especialidad que necesitás/, 'Electricidad');
-    await page.getByLabel('Atención', { exact: true }).selectOption({ label: 'Inmediata' });
+    await page.getByLabel('Cuándo se atiende', { exact: true }).selectOption({ label: 'Inmediata' });
     await page.getByRole('button', { name: 'Enviar ticket' }).click();
     const datos = page.getByRole('region', { name: 'Datos del ticket' });
     await expect(datos).toContainText('Con OT');
@@ -63,7 +65,7 @@ test.describe('Despacho de tareas', () => {
     await page.goto('/admin/ordenes/nueva');
     await elegirEnDesplegable(page, 'Local', 'Belgrano');
     await page.getByLabel('Título', { exact: true }).fill('Pierde gas la hornalla');
-    await page.getByLabel('Atención', { exact: true }).selectOption({ label: 'Inmediata' });
+    await page.getByLabel('Cuándo se atiende', { exact: true }).selectOption({ label: 'Inmediata' });
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ })).toBeVisible();
     await expect(page.getByText('Inmediata').first()).toBeVisible();

@@ -10,7 +10,7 @@ test.describe('Herramientas', () => {
   test('el pañol da de alta, presta con firma, extiende y recibe la devolución dañada', async ({ page }) => {
     const codigo = `HE-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
     await ingresar(page);
-    await irAlMenu(page, 'Personal', 'Herramientas');
+    await irAlMenu(page, 'Materiales', 'Herramientas');
     await expect(page.getByRole('heading', { name: 'Herramientas', level: 1 })).toBeVisible();
     // El préstamo vencido de la demo se ve marcado.
     await expect(page.getByRole('row', { name: /PIN-01/ }).getByText('Préstamo vencido')).toBeVisible();
@@ -38,7 +38,7 @@ test.describe('Herramientas', () => {
     await expect(page.getByText('Cambio de lugar')).toBeVisible();
 
     // Préstamo: sin firma no se puede.
-    const entregar = page.getByRole('region', { name: 'Entregar' });
+    const entregar = page.getByRole('region', { name: 'Prestar o asignar' });
     await elegirEnDesplegable(entregar, 'Técnico', 'Tomás Técnico');
     await expect(entregar.getByLabel('Nombre de quien recibe')).toHaveValue('Tomás Técnico');
     await entregar.getByLabel('Motivo').fill('Ajuste de compresor');
@@ -70,7 +70,7 @@ test.describe('Herramientas', () => {
     await page.getByRole('button', { name: 'Cambiar estado' }).click();
     await expect(page.getByText('Listo. Se cambió el estado.')).toBeVisible();
     await page.goto(url);
-    await expect(page.getByRole('heading', { name: 'Entregar', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Prestar o asignar', level: 2 })).toBeVisible();
     // Volvió a su lugar.
     await expect(page.getByRole('region', { name: 'Dónde está' }).getByText('Taller Barracas').first()).toBeVisible();
 

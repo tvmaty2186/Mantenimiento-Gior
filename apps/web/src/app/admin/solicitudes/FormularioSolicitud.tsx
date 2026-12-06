@@ -20,11 +20,14 @@ interface Renglon {
 /** Pedido de ropa, EPP, herramientas, repuestos, insumos o compras (ADR 035). */
 export function FormularioSolicitud({
   articulos,
+  stock,
   personas,
   locales,
   yo,
 }: {
   articulos: ArticuloCatalogo[];
+  /** Stock total por artículo; solo si quien pide puede ver el stock. */
+  stock?: Record<string, number> | undefined;
   /** Vacío: solo puede pedir para sí. */
   personas: Array<{ id: string; nombre: string }>;
   locales: Array<{ id: string; nombre: string }>;
@@ -46,6 +49,7 @@ export function FormularioSolicitud({
   const opcionesArticulos = articulos.map((a) => ({
     id: a.id,
     nombre: `${a.codigo} · ${a.nombre}`,
+    ...(stock ? { motivos: [`${textos.etiquetas.enStock}: ${(stock[a.id] ?? 0).toLocaleString('es-AR')} ${a.unidad}`] } : {}),
   }));
   const cambiar = (clave: number, cambios: Partial<Renglon>) => setRenglones((rs) => rs.map((r) => (r.clave === clave ? { ...r, ...cambios } : r)));
 
@@ -101,7 +105,7 @@ export function FormularioSolicitud({
                   onChange={(ev) => cambiar(r.clave, { descripcion: ev.target.value })}
                 />
               </Campo>
-              <Campo etiqueta={textos.etiquetas.cantidad} error={e[`cantidad-${r.clave}`]}>
+              <Campo etiqueta={etiquetaCantidad(articulos.find((a) => a.id === r.articuloId)?.unidad)} error={e[`cantidad-${r.clave}`]}>
                 <Entrada
                   name={`cantidad-${r.clave}`}
                   inputMode="decimal"
@@ -151,4 +155,9 @@ export function FormularioSolicitud({
       </div>
     </form>
   );
+}
+
+/** "Cantidad (caja)": la unidad del artículo a la vista, para no pedir cajas cuando se querían pares. */
+function etiquetaCantidad(unidad?: string) {
+  return unidad ? `${textos.etiquetas.cantidad} (${unidad})` : textos.etiquetas.cantidad;
 }

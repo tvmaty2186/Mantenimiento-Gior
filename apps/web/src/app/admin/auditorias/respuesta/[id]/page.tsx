@@ -46,7 +46,8 @@ function Insignias({ i }: { i: ItemAuditoria }) {
       ) : (
         <Insignia tono="neutro">{textos.estados.sinCompletar}</Insignia>
       )}
-      {i.estado && i.situacion ? <Insignia tono={ESTADO_HERR_AUDITADA[i.estado].tono}>{ESTADO_HERR_AUDITADA[i.estado].texto}</Insignia> : null}
+      {/* Si se perdió, no tiene sentido decir cómo está (revisión con usuario inexperto). */}
+      {i.estado && i.situacion && i.situacion !== 'perdida' ? <Insignia tono={ESTADO_HERR_AUDITADA[i.estado].tono}>{ESTADO_HERR_AUDITADA[i.estado].texto}</Insignia> : null}
       {i.revision === 'aceptada' ? <Insignia tono="exito">{textos.estados.itemAceptado}</Insignia> : null}
       {i.revision === 'observada' ? <Insignia tono="peligro">{textos.estados.itemObservado}</Insignia> : null}
     </div>
@@ -181,7 +182,7 @@ export default async function PaginaRespuesta({ params, searchParams }: { params
             </p>
           ) : null}
           {editable ? <ItemRespuesta respuestaId={r.id} item={i} tecnicos={tecnicos} /> : null}
-          {revisa && i.revision !== 'aceptada' ? <RevisarItem respuestaId={r.id} item={i} /> : null}
+          {revisa ? <RevisarItem respuestaId={r.id} item={i} /> : null}
         </section>
       ))}
 

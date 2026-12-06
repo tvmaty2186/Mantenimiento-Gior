@@ -4,7 +4,7 @@ import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { Layers, CalendarClock } from 'lucide-react';
+import { Layers, CalendarClock, UserPlus } from 'lucide-react';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { diaDe, inicioDia, sumarDias } from '@/lib/fechas';
@@ -46,6 +46,11 @@ export default async function PaginaTecnicos() {
             {puede(permisos, 'turnos.ver') ? (
               <BotonEnlace href="/admin/turnos" variante="secundario" icono={<CalendarClock className="size-5" />}>
                 {textos.botones.turnos}
+              </BotonEnlace>
+            ) : null}
+            {puede(permisos, 'usuarios.invitar') ? (
+              <BotonEnlace href="/admin/usuarios/invitar" variante="secundario" icono={<UserPlus className="size-5" />}>
+                {textos.botones.sumarPersona}
               </BotonEnlace>
             ) : null}
             {puede(permisos, 'configuracion.administrar') ? (

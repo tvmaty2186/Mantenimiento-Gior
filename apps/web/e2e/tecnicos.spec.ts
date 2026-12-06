@@ -122,7 +122,7 @@ test.describe('Turnos y guardias', () => {
     await page.getByLabel('Desde', { exact: true }).fill(`${lunes}T10:00`);
     await page.getByLabel('Hasta', { exact: true }).fill(`${lunes}T12:00`);
     await page.getByRole('button', { name: 'Cargar turno' }).click();
-    await expect(page.getByText('Ese horario se pisa con otro turno de la misma persona.')).toBeVisible();
+    await expect(page.getByText(/^Ese horario se pisa con [a-z ]+ \(.+\)\.$/)).toBeVisible();
     await expect(page.getByLabel('Desde', { exact: true })).toHaveValue(`${lunes}T10:00`);
 
     await page.getByLabel('Hasta', { exact: true }).fill(`${lunes}T09:00`);

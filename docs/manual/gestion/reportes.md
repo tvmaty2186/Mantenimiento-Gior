@@ -13,6 +13,7 @@ menú › Reportes (`/admin/reportes`)
 | Imprimir | Botón | Abre la impresión; elegí "Guardar como PDF" para tener el PDF | — |
 | Desde / Hasta | Fechas | Período del reporte (por defecto, últimos 30 días) | — |
 | Ver reporte | Botón | Recalcula con las fechas elegidas | — |
+| Este mes / Mes pasado / Últimos 30 días | Botones (Períodos rápidos) | Ponen las fechas y muestran el reporte de una vez; el que está en uso se ve resaltado | — |
 | OTs creadas, Terminadas, Fuera de plazo, Respuesta (horas), Solución (horas), Tickets | Números | Totales del período | — |
 | Por local | Tabla | Una fila por local: OTs creadas, correctivas, preventivas, terminadas, siguen abiertas, fuera de plazo, respuesta, solución, preventivas al día (%) y tickets | Sin datos |
 | Por técnico | Tabla | Una fila por técnico: OTs asignadas, terminadas, siguen abiertas, fuera de plazo, horas de trabajo y locales atendidos | Sin datos |
@@ -25,6 +26,11 @@ menú › Reportes (`/admin/reportes`)
 3. Tocá **Ver reporte**.
 **Resultado:** se actualizan los números y las dos tablas.
 **Captura:** `gestion/reportes/periodo`
+
+### Ver el mes en curso o el anterior
+1. Tocá **Este mes** (del 1 a hoy) o **Mes pasado**.
+**Resultado:** el reporte se actualiza y el botón tocado queda resaltado.
+**Captura:** `gestion/reportes/este-mes`
 
 ### Bajarlo a Excel
 1. Con el período elegido, tocá **Exportar a Excel**.
@@ -40,6 +46,7 @@ menú › Reportes (`/admin/reportes`)
 |---|---|---|
 | No hay OTs ni tickets creados en esas fechas. | El período está vacío | Elegí otras fechas |
 | La fecha Desde tiene que ser antes que Hasta. | Pusiste las fechas al revés | Corregilas |
+| Una fecha no se entendió. Mostramos los últimos 30 días. | Una fecha quedó mal escrita (por ejemplo, desde un enlace armado a mano) | Elegila de nuevo en el calendario |
 
 ## Reglas
 - Cuentan las OTs y tickets **creados** en el período; las OTs canceladas no cuentan.

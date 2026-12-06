@@ -15,12 +15,13 @@ export interface ItemMenu {
   inicio?: 'configuracion' | 'adentro';
 }
 
-export type GrupoMenu = 'operacion' | 'personal' | 'activos' | 'configuracion';
+export type GrupoMenu = 'operacion' | 'activos' | 'personal' | 'materiales' | 'configuracion';
 
 export const GRUPOS_MENU: Array<{ id: GrupoMenu; texto: string }> = [
   { id: 'operacion', texto: textos.menu.operacion },
-  { id: 'personal', texto: textos.menu.personal },
   { id: 'activos', texto: textos.menu.activos },
+  { id: 'personal', texto: textos.menu.personal },
+  { id: 'materiales', texto: textos.menu.materiales },
   { id: 'configuracion', texto: textos.menu.configuracion },
 ];
 
@@ -50,11 +51,11 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', grupo: 'personal', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
   // Materiales y herramientas
-  { href: '/admin/stock', texto: textos.menu.stock, icono: 'stock', grupo: 'activos', algunPermiso: ['stock.ver', 'articulos.administrar'] },
-  { href: '/admin/herramientas', texto: textos.menu.herramientas, icono: 'herramientas', grupo: 'personal', algunPermiso: ['herramientas.ver', 'herramientas.administrar'] },
-  { href: '/admin/auditorias', texto: textos.menu.auditorias, icono: 'auditorias', grupo: 'personal', algunPermiso: ['herramientas.ver', 'herramientas.auditar', 'herramientas.administrar'], inicio: 'adentro' },
-  { href: '/admin/entregas', texto: textos.menu.entregas, icono: 'entregas', grupo: 'personal', algunPermiso: ['entregas.ver', 'entregas.registrar'] },
-  { href: '/admin/solicitudes', texto: textos.menu.solicitudes, icono: 'solicitudes', grupo: 'personal', algunPermiso: ['solicitudes.ver', 'solicitudes.crear'] },
+  { href: '/admin/stock', texto: textos.menu.stock, icono: 'stock', grupo: 'materiales', algunPermiso: ['stock.ver', 'articulos.administrar'] },
+  { href: '/admin/herramientas', texto: textos.menu.herramientas, icono: 'herramientas', grupo: 'materiales', algunPermiso: ['herramientas.ver', 'herramientas.administrar'] },
+  { href: '/admin/auditorias', texto: textos.menu.auditorias, icono: 'auditorias', grupo: 'materiales', algunPermiso: ['herramientas.ver', 'herramientas.auditar', 'herramientas.administrar'], inicio: 'adentro' },
+  { href: '/admin/entregas', texto: textos.menu.entregas, icono: 'entregas', grupo: 'materiales', algunPermiso: ['entregas.ver', 'entregas.registrar'] },
+  { href: '/admin/solicitudes', texto: textos.menu.solicitudes, icono: 'solicitudes', grupo: 'materiales', algunPermiso: ['solicitudes.ver', 'solicitudes.crear'] },
   // Trabajo
   { href: '/admin/formularios', texto: textos.menu.formularios, icono: 'formularios', grupo: 'configuracion', permiso: 'formularios.ver', inicio: 'configuracion' },
   { href: '/admin/planes', texto: textos.menu.planes, icono: 'planes', grupo: 'operacion', algunPermiso: ['planes.ver', 'planes.administrar'] },
@@ -139,4 +140,26 @@ export function appsInicio(visibles: ItemMenu[]): ItemMenu[] {
 function posicion(href: string) {
   const i = ORDEN_INICIO.indexOf(href);
   return i === -1 ? ORDEN_INICIO.length : i;
+}
+
+const ORDEN_CONFIGURACION = GRUPOS_CONFIGURACION.flatMap((g) => g.hrefs);
+
+/**
+ * Menú de arriba con el mismo orden que Inicio y Configuración (revisión UX del 2026-12-06): Operación, Activos,
+ * Personal, Materiales y Configuración; adentro de cada grupo, el orden de `ORDEN_INICIO` o de
+ * `GRUPOS_CONFIGURACION`. Si se ve más de una pantalla de configuración, la primera opción lleva a la pantalla
+ * Configuración.
+ */
+export function armarMenu(items: ItemMenu[]) {
+  const lugar = (i: ItemMenu) => (i.grupo === 'configuracion' ? ORDEN_CONFIGURACION.indexOf(i.href) : posicion(i.href));
+  const sueltos = items.filter((i) => !i.grupo);
+  const grupos = GRUPOS_MENU.map((g) => {
+    const propios = items.filter((i) => i.grupo === g.id).sort((a, b) => lugar(a) - lugar(b));
+    const conPantalla =
+      g.id === 'configuracion' && propios.length > 1
+        ? [{ href: '/admin/configuracion', texto: textos.menu.verConfiguracion, icono: 'configuracion' as const, grupo: g.id }, ...propios]
+        : propios;
+    return { ...g, items: conPantalla };
+  }).filter((g) => g.items.length > 0);
+  return { sueltos, grupos };
 }

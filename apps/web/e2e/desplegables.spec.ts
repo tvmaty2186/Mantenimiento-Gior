@@ -8,11 +8,13 @@ test.describe('Desplegables', () => {
     await ingresar(page);
     await page.goto('/admin/tecnicos/usr-tec2');
     await page.getByRole('button', { name: 'Especialidades', exact: true }).click();
-    await page.getByRole('combobox', { name: 'Buscar' }).fill('plomeria');
+    await page.getByRole('combobox', { name: 'Buscar en Especialidades' }).fill('plomeria');
     await expect(page.getByText('No hay opciones con ese nombre.')).toBeVisible();
     await page.getByRole('button', { name: 'Nueva especialidad' }).click();
 
     const ventana = page.getByRole('dialog', { name: 'Nueva especialidad' });
+    // Lo que se buscó viene como nombre.
+    await expect(ventana.getByLabel('Nombre', { exact: true })).toHaveValue('plomeria');
     await ventana.getByLabel('Nombre', { exact: true }).fill('Plomería');
     await ventana.getByRole('button', { name: 'Crear' }).click();
     await expect(ventana).toBeHidden();
@@ -51,6 +53,7 @@ test.describe('Desplegables', () => {
 
     // De vuelta en la OT: lo cargado sigue y el equipo nuevo quedó elegido.
     await expect(page).toHaveURL(/\/admin\/ordenes\/nueva/);
+    await expect(page.getByText('Guardaste el equipo y ya quedó elegido.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Belgrano');
     await expect(page.getByLabel('Título', { exact: true })).toHaveValue('Revisar la heladera nueva');
     await expect(page.getByLabel('Prioridad')).toHaveValue('alta');
@@ -59,6 +62,24 @@ test.describe('Desplegables', () => {
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Revisar la heladera nueva/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Heladera exhibidora/ })).toBeVisible();
+  });
+
+  test('Nueva OT: asignar técnicos al crearla, con Sugeridos / Otros', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/ordenes/nueva');
+    // Sin local no se puede elegir: los sugeridos dependen del local.
+    await expect(page.getByRole('button', { name: 'Técnicos (opcional)', exact: true })).toBeDisabled();
+    await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
+    await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría');
+    await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
+    await page.getByRole('button', { name: 'Técnicos (opcional)', exact: true }).click();
+    await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible();
+    await page.getByRole('listbox').getByRole('option', { name: /Tamara Técnica/ }).click();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByText('La OT se creó.')).toBeVisible();
+    await expect(elegidasEn(page).first()).toContainText('Tamara Técnica');
   });
 
   test('sin permiso para crear especialidades no aparece "Nueva especialidad"', async ({ page }) => {
@@ -143,5 +164,22 @@ test.describe('Desplegables', () => {
     await page.getByRole('button', { name: 'Especialidades', exact: true }).click();
     await expect(page.getByRole('listbox')).toBeVisible();
     await controlarAccesibilidad(page);
+  });
+
+  test('entrega: crear un sitio desde "Dónde retira" y queda elegido', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/entregas/nueva');
+    await page.getByRole('button', { name: 'Dónde retira', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Buscar en Dónde retira' }).fill('Pañol Norte');
+    await page.getByRole('button', { name: 'Nuevo sitio' }).click();
+    const ventana = page.getByRole('dialog', { name: 'Nuevo sitio' });
+    await expect(ventana.getByLabel('Nombre', { exact: true })).toHaveValue('Pañol Norte');
+    await ventana.getByLabel('Latitud').fill('-34.55');
+    await ventana.getByLabel('Longitud').fill('-58.46');
+    await ventana.getByLabel('Pañol').check();
+    await ventana.getByRole('button', { name: 'Crear' }).click();
+    await expect(ventana).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Dónde retira', exact: true })).toHaveText('Pañol Norte');
   });
 });

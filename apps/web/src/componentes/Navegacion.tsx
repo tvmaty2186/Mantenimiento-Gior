@@ -5,18 +5,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BarChart3, Building, Building2, Camera, History, CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, FileText, FileUp, Gauge, Hammer, PackageOpen, HandHelping, HardHat, Home, Layers, MapPinned, Navigation, Palette, Package, Repeat, ShieldCheck, Store, Ticket, Settings, Users, Workflow, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';
-import { GRUPOS_MENU, type ItemMenu } from './menu';
+import { armarMenu, type ItemMenu } from './menu';
 
 const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package, seguimiento: Navigation, sitios: MapPinned, entregas: HandHelping, despacho: Workflow, usuarios: Users, empresas: Building2, solicitudes: PackageOpen, herramientas: Hammer, auditorias: Camera, historial: History, marca: Palette, miEmpresa: Building, reportes: BarChart3, configuracion: Settings };
 
-const esActual = (ruta: string, href: string) => (href === '/admin' ? ruta === '/admin' : ruta.startsWith(href));
+const esActual = (ruta: string, href: string) => (href === '/admin' ? ruta === '/admin' : ruta === href || ruta.startsWith(`${href}/`));
 
 /** Ítems sueltos y grupos en el orden del menú. */
-function armar(items: ItemMenu[]) {
-  const sueltos = items.filter((i) => !i.grupo);
-  const grupos = GRUPOS_MENU.map((g) => ({ ...g, items: items.filter((i) => i.grupo === g.id) })).filter((g) => g.items.length > 0);
-  return { sueltos, grupos };
-}
+const armar = armarMenu;
 
 /**
  * Menú principal en columna (celular y tableta): grupos con título, como las secciones de Odoo.
@@ -103,7 +99,7 @@ export function NavegacionBarra({ items }: { items: ItemMenu[] }) {
           );
         })}
         {grupos.map((g) => {
-          const actual = g.items.some((i) => esActual(ruta, i.href)) || (g.id === 'configuracion' && ruta.startsWith('/admin/configuracion'));
+          const actual = g.items.some((i) => esActual(ruta, i.href));
           const estaAbierto = abierto === g.id;
           return (
             <li key={g.id} className="relative">

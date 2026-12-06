@@ -2,7 +2,7 @@
 
 **Para qué sirve:** contestar las auditorías que manda el pañol: una foto nueva de cada herramienta, cómo está y
 dónde está. También confirmar las herramientas que te prestó otro técnico.
-**Quién la ve:** todos los técnicos · **Cómo se llega:** el aviso "Auditoría de tus herramientas", o Personal ›
+**Quién la ve:** todos los técnicos · **Cómo se llega:** el aviso "Auditoría de tus herramientas", o Materiales ›
 Auditorías (`/admin/auditorias`)
 
 ## Qué hay en la pantalla

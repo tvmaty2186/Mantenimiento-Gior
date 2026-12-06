@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { textos } from '@gior/ui';
+import { Alerta, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -31,6 +31,7 @@ export default async function PaginaNuevoPlan({
         </BotonEnlace>
       </div>
       <Encabezado titulo={textos.titulos.nuevoPlan} ayuda={textos.ayudas.planes} />
+      {q.equipoNuevo ? <Alerta tono="exito">{textos.mensajes.equipoElegido}</Alerta> : null}
       <FormularioPlan
         {...opciones}
         hoy={diaDe(new Date())}

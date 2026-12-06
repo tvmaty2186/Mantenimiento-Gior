@@ -10,7 +10,7 @@ test.describe('Solicitudes', () => {
   test('el técnico pide guantes, coordinación aprueba, el pañol prepara y el técnico firma', async ({ page }) => {
     const motivo = `Se rompieron ${Math.random().toString(36).slice(2, 7)}`;
     await ingresar(page, 'tecnico@demo.gior');
-    await irAlMenu(page, 'Personal', 'Solicitudes');
+    await irAlMenu(page, 'Materiales', 'Solicitudes');
     await expect(page.getByRole('heading', { name: 'Solicitudes', level: 1 })).toBeVisible();
     // Solo ve las suyas.
     await expect(page.getByRole('row', { name: /SOL-000003/ })).toHaveCount(0);
@@ -20,7 +20,8 @@ test.describe('Solicitudes', () => {
     await expect(page.getByText('Elegí qué tipo de pedido es.')).toBeVisible();
     await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'EPP' });
     await elegirEnDesplegable(page, /^Artículo 1/, 'GUA-NIT · Guantes de nitrilo');
-    await page.getByLabel('Cantidad').fill('2');
+    // La unidad del artículo queda a la vista.
+    await page.getByLabel('Cantidad (caja)').fill('2');
     await page.getByLabel('Motivo').fill(motivo);
     await page.getByRole('button', { name: 'Enviar solicitud' }).click();
     await expect(page.getByText('Listo. Enviamos la solicitud.')).toBeVisible();
@@ -90,5 +91,12 @@ test.describe('Solicitudes', () => {
     await expect(page.getByRole('button', { name: 'Aprobar' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Cancelar solicitud' }).click();
     await expect(page.getByRole('main').getByText('Cancelada', { exact: true }).first()).toBeVisible();
+  });
+
+  test('quien ve el stock lo ve al elegir el artículo', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/solicitudes/nueva');
+    await page.getByRole('button', { name: /^Artículo 1/ }).click();
+    await expect(page.getByRole('option', { name: /GUA-NIT · Guantes de nitrilo/ })).toContainText(/En stock: \d+/);
   });
 });

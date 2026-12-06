@@ -219,6 +219,8 @@ export function EnviarAuditoria({ respuestaId }: { respuestaId: string }) {
 /** El pañol acepta u observa una herramienta (observar pide nota). */
 export function RevisarItem({ respuestaId, item }: { respuestaId: string; item: ItemAuditoria }) {
   const { estado, enviar, enviando } = useEnvio<EstadoAuditoriaForm>(revisarItem.bind(null, respuestaId, item.id), {});
+  // Aceptada: el formulario se va pero el aviso queda en la misma tarjeta, sin que nada salte de lugar.
+  if (item.revision === 'aceptada') return estado.ok ? <Alerta tono="exito">{textos.mensajes.itemRevisado}</Alerta> : null;
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-3 border-t border-borde pt-4">
       <input type="hidden" name="version" value={item.version} />

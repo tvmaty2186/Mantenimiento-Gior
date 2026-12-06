@@ -6,6 +6,8 @@ import { Plus, Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
 import { PRIORIDADES_ORDEN, type Orden, type UsoFormulario } from '@/lib/datos/tipos';
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
+import { sugerirTecnicos, type ContextoSugerencia } from './sugerencias';
+import type { Tecnico } from '@/lib/datos/tipos';
 import { TIPOS_ATENCION } from '@gior/shared';
 import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { guardarBorrador, tomarBorrador, valoresFormulario } from '@/componentes/borrador';
@@ -26,6 +28,7 @@ interface BorradorOrden {
   areaId: string;
   equipos: string[];
   formularios: string[];
+  tecnicos?: string[];
 }
 const CLAVE_BORRADOR = 'ot-nueva';
 const VOLVER = '/admin/ordenes/nueva?borrador=1';
@@ -48,6 +51,7 @@ export function FormularioOrden({
   puedeCrearLocal = false,
   puedeCrearEquipo = false,
   puedeCrearEspecialidad = false,
+  asignacion,
 }: {
   orden?: Orden;
   locales?: Opcion[];
@@ -62,6 +66,8 @@ export function FormularioOrden({
   puedeCrearLocal?: boolean;
   puedeCrearEquipo?: boolean;
   puedeCrearEspecialidad?: boolean;
+  /** Si el usuario puede asignar: técnicos con Sugeridos / Otros ya al crear la OT. */
+  asignacion?: { tecnicos: Tecnico[]; turnos: ContextoSugerencia['turnos']; ordenes: ContextoSugerencia['ordenes'] };
 }) {
   const nueva = !orden;
   const router = useRouter();
@@ -72,9 +78,12 @@ export function FormularioOrden({
   const [opcionesAreas, setOpcionesAreas] = useState(areas);
   const [equiposElegidos, setEquiposElegidos] = useState<string[]>(equipoInicial ? [equipoInicial] : []);
   const [formulariosElegidos, setFormulariosElegidos] = useState<string[]>([]);
+  const [tecnicosElegidos, setTecnicosElegidos] = useState<string[]>([]);
+  const [programada, setProgramada] = useState('');
   const [campos, setCampos] = useState<Record<string, string | string[]> | null>(null);
   const [vuelta, setVuelta] = useState(0);
   const [creandoArea, setCreandoArea] = useState(false);
+  const [nombreArea, setNombreArea] = useState('');
   const e = estado.errores ?? {};
 
   // Al volver de crear un local o un equipo: lo cargado antes, más lo nuevo ya elegido.
@@ -87,6 +96,9 @@ export function FormularioOrden({
     setAreaId(b.areaId);
     setEquiposElegidos(local === b.localId ? [...new Set([...b.equipos, ...(equipoInicial ? [equipoInicial] : [])])] : []);
     setFormulariosElegidos(b.formularios);
+    setTecnicosElegidos(b.tecnicos ?? []);
+    const p = b.campos.programadaPara;
+    if (typeof p === 'string') setProgramada(p);
     setCampos(b.campos);
     setVuelta((v) => v + 1);
     // Solo al llegar a la pantalla.
@@ -106,6 +118,7 @@ export function FormularioOrden({
         areaId,
         equipos: equiposElegidos,
         formularios: formulariosElegidos,
+        tecnicos: tecnicosElegidos,
       } satisfies BorradorOrden);
     }
     router.push(rutaCrear(destino, VOLVER, parametros));
@@ -117,6 +130,15 @@ export function FormularioOrden({
   const opcionesFormularios = sugeridos.length
     ? [...sugeridos.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: true })), ...otros.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: false }))]
     : formularios.map((f) => ({ id: f.id, nombre: f.nombre }));
+
+  const opcionesTecnicos = asignacion
+    ? sugerirTecnicos(asignacion.tecnicos, {
+        orden: { localId, areaId: areaId || null, programadaPara: programada ? new Date(programada).toISOString() : null },
+        areas: opcionesAreas,
+        turnos: asignacion.turnos,
+        ordenes: asignacion.ordenes,
+      }).map((t) => ({ id: t.id, nombre: t.nombre, sugerida: t.sugerida, motivos: t.motivos }))
+    : [];
 
   return (
     <>
@@ -179,13 +201,21 @@ export function FormularioOrden({
                 opciones={opcionesAreas}
                 valor={areaId ? [areaId] : []}
                 alCambiar={(ids) => setAreaId(ids[0] ?? '')}
-                crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: () => setCreandoArea(true) } : undefined}
+                crear={puedeCrearEspecialidad ? { texto: textos.botones.nuevaEspecialidad, alTocar: (buscado) => {
+                        setNombreArea(buscado);
+                        setCreandoArea(true);
+                      } } : undefined}
               />
             </Campo>
           </div>
           <div className="flex flex-wrap items-start gap-5 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-48">
             <Campo etiqueta={textos.etiquetas.programadaPara} error={e.programadaPara} opcional>
-              <Entrada name="programadaPara" type="datetime-local" defaultValue={valor('programadaPara', aEntradaFechaHora(orden?.programadaPara ?? null))} />
+              <Entrada
+                name="programadaPara"
+                type="datetime-local"
+                defaultValue={valor('programadaPara', aEntradaFechaHora(orden?.programadaPara ?? null))}
+                onChange={(ev) => setProgramada(ev.target.value)}
+              />
             </Campo>
             <Campo etiqueta={textos.etiquetas.venceEn} error={e.venceEn} opcional>
               <Entrada name="venceEn" type="datetime-local" defaultValue={valor('venceEn', aEntradaFechaHora(orden?.venceEn ?? null))} />
@@ -226,6 +256,22 @@ export function FormularioOrden({
                   alCambiar={setFormulariosElegidos}
                 />
               </Campo>
+              {asignacion ? (
+                <Campo
+                  etiqueta={textos.etiquetas.tecnicos}
+                  opcional
+                  ayuda={!localId ? textos.mensajes.eligeLocalTecnicos : textos.ayudas.tecnicosAlCrear}
+                >
+                  <Desplegable
+                    name="tecnicos"
+                    multiple
+                    disabled={!localId}
+                    opciones={opcionesTecnicos}
+                    valor={tecnicosElegidos}
+                    alCambiar={setTecnicosElegidos}
+                  />
+                </Campo>
+              ) : null}
             </div>
           ) : null}
         </fieldset>
@@ -240,6 +286,8 @@ export function FormularioOrden({
       {puedeCrearEspecialidad ? (
         <Ventana abierta={creandoArea} titulo={textos.botones.nuevaEspecialidad} alCerrar={() => setCreandoArea(false)}>
           <NuevaEspecialidad
+            key={nombreArea}
+            nombreInicial={nombreArea}
             alCancelar={() => setCreandoArea(false)}
             alCrear={(area) => {
               setOpcionesAreas((lista) => [...lista, area].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));

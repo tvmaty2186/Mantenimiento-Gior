@@ -32,7 +32,7 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 | 14 | Solicitudes | Pedidos de materiales y herramientas |
 | 15 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho e historial (ver [Configuración](configuracion.md)) |
 
-El menú de la barra de arriba (Operación, Personal, Activos, Configuración) sigue teniendo **todas** las pantallas.
+El menú de la barra de arriba (Operación, Activos, Personal, Materiales, Configuración) sigue teniendo **todas** las pantallas, en el mismo orden que Inicio. En Configuración, la primera opción, **Ver todo**, abre la pantalla Configuración.
 
 **Según el perfil:** si no podés entrar a la pantalla madre, lo de adentro aparece suelto en Inicio (ej.: el técnico
 ve **Turnos y guardias** porque no entra a Técnicos). Si de Configuración podés ver una sola cosa (ej.: Formularios),

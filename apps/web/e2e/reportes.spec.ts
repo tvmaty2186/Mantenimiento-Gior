@@ -28,6 +28,16 @@ test.describe('Reportes', () => {
     await expect(page.getByText('No hay OTs ni tickets creados en esas fechas.')).toBeVisible();
     await page.goto('/admin/reportes?desde=2026-12-10&hasta=2026-12-01');
     await expect(page.getByText('La fecha Desde tiene que ser antes que Hasta.')).toBeVisible();
+    await page.goto('/admin/reportes?desde=15/03/2026');
+    await expect(page.getByText('Una fecha no se entendió. Mostramos los últimos 30 días.')).toBeVisible();
+  });
+
+  test('atajo "Este mes" pone del 1 a hoy', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/reportes');
+    await page.getByRole('navigation', { name: 'Períodos rápidos' }).getByRole('link', { name: 'Este mes' }).click();
+    await expect(page).toHaveURL(/desde=\d{4}-\d{2}-01&hasta=\d{4}-\d{2}-\d{2}/);
+    await expect(page.getByLabel('Desde')).toHaveValue(/^\d{4}-\d{2}-01$/);
   });
 
   test('sin permiso no se entra', async ({ page }) => {

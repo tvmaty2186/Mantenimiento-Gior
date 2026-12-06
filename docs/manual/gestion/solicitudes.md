@@ -2,7 +2,7 @@
 
 **Para qué sirve:** pedir ropa de trabajo, EPP, herramientas, repuestos, insumos o compras, y seguir el pedido
 hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigue lo que falta.
-**Quién la ve:** permiso `solicitudes.ver` o `solicitudes.crear` (el técnico ve solo las suyas) · **Cómo se llega:** Personal › Solicitudes (`/admin/solicitudes`)
+**Quién la ve:** permiso `solicitudes.ver` o `solicitudes.crear` (el técnico ve solo las suyas) · **Cómo se llega:** Materiales › Solicitudes (`/admin/solicitudes`)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
@@ -23,7 +23,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Qué tipo de pedido | Lista | Ropa de trabajo, EPP, Herramienta, Repuesto, Insumo o Compra | — |
 | Para quién | Lista desplegable con Buscar | Para quién es el pedido (de entrada, vos) | Si solo podés pedir para vos |
 | Local | Lista desplegable con Buscar (opcional) | Local donde se usa; la ✕ al lado del campo (o tocarlo otra vez) lo quita | Sin permiso para ver locales |
-| Artículo N, Descripción, Cantidad, Talle | Campos por renglón | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre | — |
+| Artículo N, Descripción, Cantidad, Talle | Campos por renglón (con artículo elegido, la cantidad muestra su unidad: "Cantidad (caja)") | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre. Con permiso para ver el stock, cada artículo de la lista dice debajo "En stock: 120 par" (suma de todos los depósitos) | — |
 | Quitar N | Botón | Saca el renglón | Si queda uno solo |
 | Agregar renglón | Botón | Suma otro renglón (hasta 30) | — |
 | Motivo | Texto (opcional) | Por qué lo pedís | — |

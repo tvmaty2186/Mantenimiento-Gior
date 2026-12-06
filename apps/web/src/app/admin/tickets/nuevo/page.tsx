@@ -30,6 +30,7 @@ export default async function PaginaNuevoTicket({
         </Link>
       </p>
       <Encabezado titulo={textos.titulos.nuevoTicket} ayuda={textos.ayudas.nuevoTicket} />
+      {q.equipoNuevo ? <Alerta tono="exito">{textos.mensajes.equipoElegido}</Alerta> : null}
       {activos.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinLocalesTicket}</Alerta>
       ) : (

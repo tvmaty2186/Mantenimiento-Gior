@@ -5,6 +5,23 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/nueva-ot.md, gestion/nuevo-ticket.md, gestion/herramientas.md | "Atención" pasa a llamarse **Cuándo se atiende** (en OT, ticket y la tabla de OTs); la sección "Entregar" de la herramienta pasa a **Prestar o asignar**. |
+| 2026-12-06 | gestion/locales.md | Botón **Sumar encargado** en la ficha del local: invita con el rol y el local ya elegidos. |
+| 2026-12-06 | gestion/solicitudes.md | Quien puede ver el stock ve "En stock: N (unidad)" debajo de cada artículo al pedir. |
+| 2026-12-06 | gestion/seguimiento.md | Nueva ficha. Mapa: la leyenda (qué es cada letra) va arriba del mapa y, al pasar el mouse por un lugar, dice su nombre y qué es. |
+| 2026-12-06 | gestion/auditorias.md | Revisar auditorías: el aviso "Se guardó la revisión." queda en su tarjeta; una herramienta Perdida ya no dice "Bien"; "Sin responder" en todos lados. |
+| 2026-12-06 | gestion/inicio.md | El menú de arriba sigue el orden de Inicio; Stock, Herramientas, Auditorías, Entregas y Solicitudes pasan al grupo nuevo **Materiales**; Configuración empieza con **Ver todo**. |
+| 2026-12-06 | gestion/reportes.md | Reportes suma "Este mes", "Mes pasado" y "Últimos 30 días", y avisa si una fecha no se entendió. |
+| 2026-12-06 | gestion/entregas.md | "Dónde retira" suma "+ Nuevo sitio": se crea en una ventana y queda elegido. |
+| 2026-12-06 | gestion/turnos.md | En Cargar turno, la lista Persona muestra primero a los técnicos (Sugeridos) y después al resto (Otros). |
+| 2026-12-06 | gestion/inicio.md | Todas las listas muestran la misma flecha hacia abajo, en claro y en oscuro. |
+| 2026-12-06 | gestion/tecnicos.md | El lector de pantalla anuncia el buscador de cada lista como "Buscar en" y el nombre del campo. |
+| 2026-12-06 | gestion/nueva-ot.md | Al volver de crear un equipo con "Guardar y volver" aparece "Guardaste el equipo y ya quedó elegido." (también en ticket, plan y documento). |
+| 2026-12-06 | gestion/tecnicos.md | "+ Nueva especialidad" trae como nombre lo que se escribió en Buscar. |
+| 2026-12-06 | gestion/turnos.md | El error de turno que se pisa dice con cuál (tipo y horario). |
+| 2026-12-06 | gestion/tecnicos.md | Técnicos suma el botón **Sumar persona** (lleva a Invitar a una persona). |
+| 2026-12-06 | gestion/solicitudes.md, gestion/entregas.md | La cantidad de cada renglón muestra la unidad del artículo elegido ("Cantidad (caja)"). |
+| 2026-12-06 | gestion/nueva-ot.md | Nueva OT suma **Técnicos** (Sugeridos / Otros): se asigna al crearla. Mensaje nuevo si no se pudo asignar. |
 | 2026-12-06 | gestion/inicio.md, gestion/tecnicos.md, gestion/nueva-ot.md | Revisión de UX: el técnico ve Turnos y guardias en Inicio; quien ve una sola pantalla de configuración la tiene directo en Inicio; el botón de Técnicos dice "Turnos y guardias"; en Nueva OT "Área" pasa a "Especialidad"; las listas vacías de varias opciones dicen "Tocá para elegir". |
 | 2026-12-06 | gestion/inicio.md, gestion/configuracion.md, gestion/tecnicos.md, gestion/asignar-tecnicos.md, gestion/turnos.md, gestion/nueva-ot.md, gestion/nuevo-ticket.md, gestion/documentos.md, gestion/solicitudes.md | Revisión de diseño: el título de Inicio queda a la izquierda como en el resto; Configuración muestra los grupos uno al lado del otro; las listas desplegables nunca se salen de la pantalla, dicen "Elegiste N" en las de varias, tienen una ✕ al lado para vaciar las opcionales, y avisan "Sugeridos: nadie cumple todo. Elegí de Otros.". En el celular la lista no abre el teclado sola. |
 | 2026-12-06 | gestion/inicio.md, gestion/configuracion.md, gestion/tecnicos.md, gestion/herramientas.md | Inicio queda con 14 botones de uso diario y uno nuevo, **Configuración** (Empresa, Personas, Lugares y datos, Trabajo, Control). Reportes pasa a un botón dentro de Tablero, Turnos dentro de Técnicos y Auditorías dentro de Herramientas. El menú de arriba no cambia (ADR 059). |

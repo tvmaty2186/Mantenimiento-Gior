@@ -7,6 +7,9 @@ import { repositorio } from '@/lib/datos';
 import { TIPOS_TURNO, type TipoTurno } from '@/lib/datos/tipos';
 import { contexto } from '@/lib/contexto';
 import { desdeEntradaFechaHora, diaDe, diaCorto, esDia, lunesDe } from '@/lib/fechas';
+import { TIPO_TURNO } from '@/componentes/estados';
+import { horarioTurno } from '@/lib/turnos';
+import type { DatosTurno } from '@/lib/datos/tipos';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 
 const DIA_MS = 24 * 3600_000;
@@ -53,6 +56,23 @@ export interface EstadoTurno {
   errores?: Record<string, string>;
 }
 
+/**
+ * Si el horario se pisa con otro turno, dice con cuál (pedido de la prueba con usuario inexperto).
+ * Si no encuentra cuál, devuelve el mensaje del repositorio tal cual.
+ */
+async function conCualSePisa(
+  repo: Awaited<ReturnType<typeof repositorio>>,
+  empresaId: string,
+  id: string | null,
+  datos: DatosTurno,
+  mensaje: string,
+): Promise<string> {
+  if (!mensaje.includes('se pisa')) return mensaje;
+  const otros = await repo.turnos(empresaId, datos.inicio, datos.fin, datos.usuarioId);
+  const otro = otros.find((t) => t.id !== id && t.inicio < datos.fin && t.fin > datos.inicio);
+  return otro ? `Ese horario se pisa con ${TIPO_TURNO[otro.tipo].texto.toLowerCase()} (${horarioTurno(otro)}).` : mensaje;
+}
+
 const mas = (iso: string, dias: number) => new Date(Date.parse(iso) + dias * DIA_MS).toISOString();
 
 /** Crea uno o varios turnos (uno por día si se pide repetir) o modifica uno. */
@@ -68,7 +88,7 @@ export async function guardarTurno(_previo: EstadoTurno, formulario: FormData): 
 
   if (id) {
     const resultado = await repo.guardarTurno(empresa.id, id, datos, Number(formulario.get('version')));
-    if (!resultado.ok) return { mensaje: resultado.mensaje };
+    if (!resultado.ok) return { mensaje: await conCualSePisa(repo, empresa.id, id, datos, resultado.mensaje) };
   } else {
     const dias = repetirHasta
       ? Math.round((Date.parse(`${repetirHasta}T00:00:00Z`) - Date.parse(`${diaDe(datos.inicio)}T00:00:00Z`)) / DIA_MS)
@@ -77,6 +97,7 @@ export async function guardarTurno(_previo: EstadoTurno, formulario: FormData): 
       const copia = { ...datos, inicio: mas(datos.inicio, k), fin: mas(datos.fin, k) };
       const resultado = await repo.guardarTurno(empresa.id, null, copia, null);
       if (!resultado.ok) {
+        resultado.mensaje = await conCualSePisa(repo, empresa.id, null, copia, resultado.mensaje);
         if (k > 0) revalidatePath('/admin/turnos');
         return {
           mensaje: k === 0 ? resultado.mensaje : `Se cargaron ${k} turnos. El del ${diaCorto(diaDe(copia.inicio))} no: ${resultado.mensaje}`,

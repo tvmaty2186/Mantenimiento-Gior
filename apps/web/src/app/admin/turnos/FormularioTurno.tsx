@@ -11,6 +11,8 @@ import { aEntradaFechaHora } from '@/lib/fechas';
 import { borrarTurno, guardarTurno, type EstadoTurno } from './acciones';
 
 type Opcion = { id: string; nombre: string };
+/** Personas: los técnicos van primero, en "Sugeridos" (prueba con usuario inexperto). */
+type Persona = Opcion & { esTecnico?: boolean };
 
 /** Alta (con opción de repetir día por día) o edición de un turno. Persona y especialidad con el desplegable (ADR 058). */
 export function FormularioTurno({
@@ -21,7 +23,7 @@ export function FormularioTurno({
   puedeCrearEspecialidad = false,
 }: {
   turno?: Turno;
-  personas: Opcion[];
+  personas: Persona[];
   areas: Opcion[];
   /** Valores iniciales del alta (persona, inicio y fin en formato datetime-local). */
   inicial?: { usuarioId: string; inicio: string; fin: string };
@@ -31,6 +33,7 @@ export function FormularioTurno({
   const [areaId, setAreaId] = useState(turno?.areaId ?? '');
   const [opcionesAreas, setOpcionesAreas] = useState(areas);
   const [creandoArea, setCreandoArea] = useState(false);
+  const [nombreArea, setNombreArea] = useState('');
   const { estado, enviar, enviando } = useEnvio<EstadoTurno>(guardarTurno, {});
   const [tipo, setTipo] = useState<string>(turno?.tipo ?? 'trabajo');
   const e = estado.errores ?? {};
@@ -48,7 +51,7 @@ export function FormularioTurno({
           <Campo etiqueta={textos.etiquetas.persona} error={e.usuarioId}>
             <Desplegable
               name="usuarioId"
-              opciones={personas}
+              opciones={personas.map((p) => ({ id: p.id, nombre: p.nombre, sugerida: p.esTecnico ?? true }))}
               valor={usuarioId ? [usuarioId] : []}
               alCambiar={(ids) => setUsuarioId(ids[0] ?? '')}
             />
@@ -92,7 +95,10 @@ export function FormularioTurno({
                 puedeCrearEspecialidad
                   ? {
                       texto: textos.botones.nuevaEspecialidad,
-                      alTocar: () => setCreandoArea(true),
+                      alTocar: (buscado) => {
+                        setNombreArea(buscado);
+                        setCreandoArea(true);
+                      },
                     }
                   : undefined
               }
@@ -115,6 +121,8 @@ export function FormularioTurno({
       {puedeCrearEspecialidad ? (
         <Ventana abierta={creandoArea} titulo={textos.botones.nuevaEspecialidad} alCerrar={() => setCreandoArea(false)}>
           <NuevaEspecialidad
+            key={nombreArea}
+            nombreInicial={nombreArea}
             alCancelar={() => setCreandoArea(false)}
             alCrear={(area) => {
               setOpcionesAreas((lista) => [...lista, area].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));

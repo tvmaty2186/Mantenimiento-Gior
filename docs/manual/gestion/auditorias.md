@@ -3,7 +3,7 @@
 **Para qué sirve:** pedirle a los técnicos una foto de cada herramienta que tienen, ver cómo están y revisar las
 diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en la lista).
 **Quién la ve:** permiso `herramientas.auditar` (manda auditorías) o `herramientas.administrar` (revisa) ·
-**Cómo se llega:** Personal › Auditorías (`/admin/auditorias`)
+**Cómo se llega:** Materiales › Auditorías (`/admin/auditorias`)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
@@ -27,7 +27,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 |---|---|---|
 | Fecha, Vence, Respondidas, Revisadas | Datos | Cómo va la auditoría. "Vence" en rojo si pasó el plazo y falta gente |
 | Respuestas de los técnicos | Lista | Un técnico por fila con su estado. El nombre abre su respuesta |
-| Diferencias | Tabla | Técnico (abre la herramienta en su respuesta), Herramienta, Qué pasa (Perdida, Dañada, Incompleta, Sin confirmar, No la tiene, Observada, Agregada, Sin completar, Sin enviar) y Detalle (a quién se prestó, nota de la revisión). Sin diferencias: "No hay diferencias: todo está en orden." |
+| Diferencias | Tabla | Técnico (abre la herramienta en su respuesta), Herramienta, Qué pasa (Perdida, Dañada, Incompleta, Sin confirmar, No la tiene, Observada, Agregada, Sin completar, Sin responder). En una herramienta Perdida no se muestra cómo está (Bien, Dañada…) y Detalle (a quién se prestó, nota de la revisión). Sin diferencias: "No hay diferencias: todo está en orden." |
 
 ### Respuesta de un técnico (revisar)
 | Elemento (texto exacto) | Tipo | Qué hace |
@@ -37,7 +37,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 | Foto anterior · Foto nueva | Fotos | Una al lado de la otra para comparar. Tocá una para verla grande. "Sin foto" si no hay |
 | Se la prestaste a + insignia | Dato | A quién dice que se la prestó y si lo confirmó: "Sin confirmar", "Confirmado" o "No la tiene" |
 | Nota del pañol | Texto (opcional para aceptar) | Qué hay que corregir. El técnico la ve |
-| Aceptar | Botón | Da por buena la herramienta |
+| Aceptar | Botón | Da por buena la respuesta del técnico. En una herramienta **Perdida**, aceptar confirma la pérdida y la saca de su lista |
 | Observar | Botón | Marca una diferencia. Pide la nota |
 
 ### Auditorías programadas
@@ -64,7 +64,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 2. En cada herramienta compará la **Foto anterior** con la **Foto nueva**.
 3. Si está bien, tocá **Aceptar**. Si hay algo raro, escribí la **Nota del pañol** y tocá **Observar**.
 4. Si una herramienta del pañol volvió dañada o se perdió, abrila (tocá su nombre) y registrá el cambio en su ficha.
-**Resultado:** "Se guardó la revisión." Cuando están todas revisadas, la respuesta queda "Revisada" y al técnico le llega un aviso.
+**Resultado:** "Se guardó la revisión.", en la misma tarjeta (las tarjetas no cambian de lugar). Cuando están todas revisadas, la respuesta queda "Revisada" y al técnico le llega un aviso.
 **Captura:** `gestion/auditorias/revisar`
 
 ### Ver qué no está en orden
