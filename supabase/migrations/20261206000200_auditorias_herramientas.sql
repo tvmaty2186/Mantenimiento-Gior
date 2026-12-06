@@ -622,6 +622,24 @@ revoke all on function privado.gestiona_auditorias(uuid) from public, anon;
 revoke all on function privado.ve_respuesta_auditoria(uuid) from public, anon;
 grant execute on function privado.gestiona_auditorias(uuid) to authenticated;
 grant execute on function privado.ve_respuesta_auditoria(uuid) to authenticated;
+-- Técnicos de la empresa (los que ejecutan sus propias OT): a quién mandar la auditoría o prestar una herramienta.
+-- Cualquier integrante de la empresa los ve (solo id y nombre).
+create or replace function public.tecnicos_auditoria(p_empresa uuid)
+returns table (id uuid, nombre text)
+language sql stable security definer
+set search_path = ''
+as $$
+  select distinct u.id, trim(u.nombre || ' ' || u.apellido)
+    from public.membresias m
+    join public.usuarios u      on u.id = m.usuario_id and u.activo
+    join public.roles ro        on ro.id = m.rol_id and ro.activo
+    join public.rol_permisos rp on rp.rol_id = ro.id and rp.permiso_codigo = 'ordenes.ejecutar' and rp.alcance = 'propio'
+   where m.empresa_id = p_empresa and m.activo and privado.es_miembro(p_empresa)
+   order by 2;
+$$;
+revoke all on function public.tecnicos_auditoria(uuid) from public, anon;
+grant execute on function public.tecnicos_auditoria(uuid) to authenticated;
+
 revoke all on function privado.crear_auditoria_interna(uuid, text, uuid[], timestamptz, text, text, uuid) from public, anon, authenticated;
 revoke all on function privado.respuesta_propia_pendiente(uuid) from public, anon, authenticated;
 revoke all on function privado.proxima_auditoria(timestamptz, integer, integer, integer) from public, anon;

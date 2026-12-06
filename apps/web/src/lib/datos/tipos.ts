@@ -440,7 +440,7 @@ export interface Documento extends DatosDocumento {
 }
 
 /** Archivo guardado en Storage (ADR 038). Inmutable: uno nuevo es una versión nueva. */
-export type EntidadArchivo = 'documento';
+export type EntidadArchivo = 'documento' | 'auditoria_item';
 
 export interface Archivo {
   id: string;
@@ -481,6 +481,107 @@ export interface DatosMarca {
 
 /** Dónde va una imagen de marca: el logo de una empresa o la imagen de un local (ADR 040). */
 export type DestinoImagen = { tipo: 'empresa'; empresaId: string } | { tipo: 'local'; empresaId: string; localId: string };
+
+/** Auditorías de herramientas (ADR 041). */
+export type TipoAuditoria = 'inicial' | 'control';
+export type EstadoRespuestaAuditoria = 'pendiente' | 'enviada' | 'revisada';
+export const ESTADOS_HERR_AUDITADA = ['bien', 'danada', 'incompleta'] as const;
+export type EstadoHerrAuditada = (typeof ESTADOS_HERR_AUDITADA)[number];
+export const SITUACIONES_AUDITADA = ['la_tengo', 'perdida', 'prestada'] as const;
+export type SituacionAuditada = (typeof SITUACIONES_AUDITADA)[number];
+
+export interface AuditoriaResumen {
+  id: string;
+  tipo: TipoAuditoria;
+  mensaje: string | null;
+  origen: 'manual' | 'programada';
+  venceEn: string;
+  creadoEn: string;
+  creadoPorNombre: string | null;
+  total: number;
+  enviadas: number;
+  revisadas: number;
+}
+
+export interface RespuestaAuditoriaResumen {
+  id: string;
+  auditoriaId: string;
+  tipo: TipoAuditoria;
+  mensaje: string | null;
+  tecnicoId: string;
+  tecnicoNombre: string;
+  estado: EstadoRespuestaAuditoria;
+  venceEn: string;
+  enviadaEn: string | null;
+  cantidadItems: number;
+  /** Ítems que el pañol observó (para el técnico). */
+  observados: number;
+}
+
+export interface ItemAuditoria {
+  id: string;
+  descripcion: string;
+  esNueva: boolean;
+  herramientaId: string | null;
+  declaradaId: string | null;
+  modalidad: TipoEntregaHerramienta | null;
+  estado: EstadoHerrAuditada | null;
+  situacion: SituacionAuditada | null;
+  prestadaA: string | null;
+  prestadaANombre: string | null;
+  confirmacionPrestamo: 'pendiente' | 'confirmada' | 'rechazada' | null;
+  fotoId: string | null;
+  /** La última foto aceptada de esa herramienta, para compararla con la nueva. */
+  fotoAnteriorId: string | null;
+  respondidoEn: string | null;
+  lat: number | null;
+  lng: number | null;
+  revision: 'aceptada' | 'observada' | null;
+  notaRevision: string | null;
+  version: number;
+}
+
+export interface RespuestaAuditoria extends RespuestaAuditoriaResumen {
+  lat: number | null;
+  lng: number | null;
+  precisionM: number | null;
+  revisadaEn: string | null;
+  items: ItemAuditoria[];
+}
+
+export interface PrestamoPorConfirmar {
+  itemId: string;
+  descripcion: string;
+  deNombre: string;
+  fotoId: string | null;
+  respondidoEn: string | null;
+}
+
+export interface DatosProgramaAuditoria {
+  nombre: string;
+  /** Vacío: todos los técnicos. */
+  tecnicos: string[];
+  porMes: number;
+  horaDesde: number;
+  horaHasta: number;
+  plazoHoras: number;
+  activo: boolean;
+}
+
+export interface ProgramaAuditoria extends DatosProgramaAuditoria {
+  id: string;
+  proximaEn: string | null;
+  version: number;
+}
+
+export interface DatosItemAuditoria {
+  estado: EstadoHerrAuditada;
+  situacion: SituacionAuditada;
+  prestadaA: string | null;
+  fotoId: string | null;
+  lat: number | null;
+  lng: number | null;
+}
 
 /** Conformidad del encargado sobre una OT (ADR 023). Inmutable: una corrección es una firma nueva. */
 export interface DatosConformidad {
@@ -947,6 +1048,23 @@ export interface Repositorio {
   /** Sube el archivo y lo registra. Quién puede subir sale de la entidad. */
   subirArchivo(empresaId: string, entidad: EntidadArchivo, entidadId: string, archivo: ArchivoNuevo): Promise<Resultado<{ id: string }>>;
   abrirArchivo(empresaId: string, id: string): Promise<ArchivoAbierto | null>;
+  /** Auditorías de herramientas (ADR 041). Quien gestiona: todas; el técnico: las suyas. */
+  /** Técnicos a los que se les puede mandar una auditoría o prestar una herramienta (cualquiera de la empresa los ve). */
+  tecnicosAuditoria(empresaId: string): Promise<Persona[]>;
+  auditorias(empresaId: string): Promise<AuditoriaResumen[]>;
+  auditoria(empresaId: string, id: string): Promise<{ auditoria: AuditoriaResumen; respuestas: RespuestaAuditoriaResumen[] } | null>;
+  misAuditorias(empresaId: string): Promise<RespuestaAuditoriaResumen[]>;
+  respuestaAuditoria(empresaId: string, id: string): Promise<RespuestaAuditoria | null>;
+  prestamosPorConfirmar(empresaId: string): Promise<PrestamoPorConfirmar[]>;
+  crearAuditoria(empresaId: string, datos: { tipo: TipoAuditoria; tecnicos: string[]; venceEn: string; mensaje: string | null }): Promise<Resultado<{ id: string }>>;
+  agregarItemAuditoria(empresaId: string, respuestaId: string, descripcion: string, modalidad: TipoEntregaHerramienta): Promise<Resultado<{ id: string }>>;
+  quitarItemAuditoria(empresaId: string, itemId: string): Promise<Resultado<null>>;
+  responderItemAuditoria(empresaId: string, itemId: string, datos: DatosItemAuditoria, version: number): Promise<Resultado<null>>;
+  enviarAuditoria(empresaId: string, respuestaId: string, ubicacion: { lat: number; lng: number; precision: number | null } | null): Promise<Resultado<null>>;
+  confirmarPrestamoAuditoria(empresaId: string, itemId: string, laTengo: boolean): Promise<Resultado<null>>;
+  revisarItemAuditoria(empresaId: string, itemId: string, resultado: 'aceptada' | 'observada', nota: string | null, version: number): Promise<Resultado<null>>;
+  programasAuditoria(empresaId: string): Promise<ProgramaAuditoria[]>;
+  guardarProgramaAuditoria(empresaId: string, id: string | null, datos: DatosProgramaAuditoria, version: number | null): Promise<Resultado<{ id: string }>>;
   /** Conformidades de la OT, la más nueva primero. */
   conformidades(empresaId: string, ordenId: string): Promise<Conformidad[]>;
   otParaConformidad(empresaId: string, ordenId: string): Promise<OtParaConformidad | null>;

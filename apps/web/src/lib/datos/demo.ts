@@ -89,6 +89,14 @@ import type {
   ModalidadHerramienta,
   MovimientoHerramienta,
   TipoEntregaHerramienta,
+  AuditoriaResumen,
+  CodigoError,
+  EstadoHerrAuditada,
+  EstadoRespuestaAuditoria,
+  ItemAuditoria,
+  ProgramaAuditoria,
+  RespuestaAuditoriaResumen,
+  TipoAuditoria,
 } from './tipos';
 
 /**
@@ -169,6 +177,11 @@ interface EstadoDemo {
   herramientas: Map<string, HerramientaDemo>;
   asignacionesHerr: AsignacionHerrDemo[];
   movimientosHerr: MovimientoHerrDemo[];
+  auditorias: Map<string, AuditoriaDemo>;
+  respuestasAud: Map<string, RespuestaAudDemo>;
+  itemsAud: Map<string, ItemAudDemo>;
+  declaradas: Map<string, DeclaradaDemo>;
+  programasAud: Map<string, ProgramaAuditoria & { empresaId: string }>;
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
 }
 
@@ -242,6 +255,19 @@ type MovimientoDemo = Omit<MovimientoStock, 'articuloNombre' | 'unidad' | 'depos
 };
 type ConformidadDemo = Omit<Conformidad, 'registradoPorNombre'> & { empresaId: string; otId: string; registradoPor: string };
 type DocumentoDemo = DatosDocumento & { id: string; empresaId: string; actualizadoEn: string; version: number };
+type AuditoriaDemo = {
+  id: string; empresaId: string; tipo: TipoAuditoria; mensaje: string | null; origen: 'manual' | 'programada';
+  programaId: string | null; venceEn: string; creadoEn: string; creadoPor: string | null;
+};
+type RespuestaAudDemo = {
+  id: string; empresaId: string; auditoriaId: string; tecnicoId: string; estado: EstadoRespuestaAuditoria; enviadaEn: string | null;
+  lat: number | null; lng: number | null; precisionM: number | null; revisadaEn: string | null; version: number;
+};
+type ItemAudDemo = Omit<ItemAuditoria, 'prestadaANombre' | 'fotoAnteriorId'> & { empresaId: string; respuestaId: string };
+type DeclaradaDemo = {
+  id: string; empresaId: string; tecnicoId: string; descripcion: string; modalidad: TipoEntregaHerramienta;
+  estado: EstadoHerrAuditada; situacion: 'activa' | 'perdida'; fotoId: string | null; version: number;
+};
 type ArchivoDemo = {
   id: string; empresaId: string; entidad: EntidadArchivo; entidadId: string; nombre: string; tipoMime: string;
   datos: Uint8Array; sha256: string; subidoPor: string; creadoEn: string;
@@ -305,7 +331,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'usuarios.ver': 'empresa', 'tecnicos.ver': 'empresa', 'solicitudes.ver': 'empresa',
       'solicitudes.gestionar_area': 'empresa', 'stock.ver': 'empresa', 'stock.mover': 'empresa',
       'stock.ajustar': 'empresa', 'articulos.administrar': 'empresa', 'herramientas.ver': 'empresa',
-      'herramientas.administrar': 'empresa', 'entregas.ver': 'empresa', 'entregas.registrar': 'empresa',
+      'herramientas.administrar': 'empresa', 'herramientas.auditar': 'empresa', 'entregas.ver': 'empresa', 'entregas.registrar': 'empresa',
     },
   },
   {
@@ -912,11 +938,35 @@ function crearArchivos() {
   arch('arch-hab-2025', 'doc-hab-palermo', 'habilitacion-2025.pdf', 'Habilitacion municipal 2025', '2025-11-20T13:00:00.000Z');
   arch('arch-hab-2026', 'doc-hab-palermo', 'habilitacion-2026.pdf', 'Habilitacion municipal 2026', '2026-11-18T14:30:00.000Z');
   arch('arch-seguro', 'doc-seguro', 'poliza-rc.pdf', 'Poliza de responsabilidad civil', '2026-04-02T12:00:00.000Z');
+  // Fotos de las auditorías de herramientas de ejemplo (ADR 041).
+  const foto = (id: string, itemId: string, tecnicoId: string, color: [number, number, number], horas: number) => {
+    const datos = pngDemo(320, 240, color);
+    archivos.set(id, {
+      id, empresaId: 'emp-demo-1', entidad: 'auditoria_item', entidadId: itemId, nombre: `${id}.png`, tipoMime: 'image/png', datos,
+      sha256: createHash('sha256').update(datos).digest('hex'), subidoPor: tecnicoId,
+      creadoEn: new Date(Date.now() - horas * 3600_000).toISOString(),
+    });
+  };
+  foto('foto-ini-dest', 'it-ini-dest', 'usr-tec2', [180, 60, 40], 230);
+  foto('foto-ini-mult', 'it-ini-mult', 'usr-tec2', [230, 170, 20], 230);
+  foto('foto-ini-esc', 'it-ini-esc', 'usr-tec', [120, 120, 130], 228);
+  foto('foto-ctl-mano', 'it-ctl-mano', 'usr-tec', [40, 90, 160], 3);
+  foto('foto-ctl-pinza', 'it-ctl-pinza', 'usr-tec2', [200, 120, 20], 2);
+  foto('foto-ctl-dest', 'it-ctl-dest', 'usr-tec2', [150, 50, 35], 2);
+  foto('foto-ctl-lint', 'it-ctl-lint', 'usr-tec2', [30, 30, 30], 2);
   return archivos;
 }
 
 /** Como privado.puede_ver_entidad / puede_subir_entidad de la base. */
 async function puedeArchivoEn(empresaId: string, entidad: EntidadArchivo, entidadId: string, accion: 'ver' | 'subir') {
+  if (entidad === 'auditoria_item') {
+    const i = estado().itemsAud.get(entidadId);
+    const r = i ? estado().respuestasAud.get(i.respuestaId) : undefined;
+    const u = await usuarioActual();
+    if (!i || !r || !u || i.empresaId !== empresaId) return false;
+    if (accion === 'subir') return r.tecnicoId === u.usuarioId && r.estado === 'pendiente';
+    return r.tecnicoId === u.usuarioId || i.prestadaA === u.usuarioId || (await gestionaAuditoriasDemo(empresaId));
+  }
   if (entidad !== 'documento') return false;
   const d = estado().documentos.get(entidadId);
   if (!d || d.empresaId !== empresaId) return false;
@@ -1225,6 +1275,7 @@ function crearSeguimiento() {
     sitios,
     solicitudes: crearSolicitudes(ahora),
     ...crearHerramientas(ahora),
+    ...crearAuditorias(ahora),
     seguimiento: new Map([['emp-demo-1', { ...CONFIG_SEGUIMIENTO_INICIAL, activo: true, version: 1 }]]),
     despacho: new Map(),
     avisos: new Map(),
@@ -1333,6 +1384,136 @@ function crearHerramientas(ahora: number) {
   mov('her-amoladora', 'estado', 'baja', 600, { comentario: 'Motor quemado, no conviene repararla' });
   return { herramientas, asignacionesHerr, movimientosHerr };
 }
+
+/** Auditorías de herramientas de ejemplo (ADR 041): una inicial revisada y un control en curso. */
+function crearAuditorias(ahora: number) {
+  const hace = (h: number) => new Date(ahora - h * 3600_000).toISOString();
+  const E = 'emp-demo-1';
+  const auditorias = new Map<string, AuditoriaDemo>();
+  const respuestasAud = new Map<string, RespuestaAudDemo>();
+  const itemsAud = new Map<string, ItemAudDemo>();
+  const declaradas = new Map<string, DeclaradaDemo>();
+  const programasAud = new Map<string, ProgramaAuditoria & { empresaId: string }>();
+  const aud = (id: string, tipo: TipoAuditoria, mensaje: string | null, creado: number, vence: number) =>
+    auditorias.set(id, { id, empresaId: E, tipo, mensaje, origen: 'manual', programaId: null, venceEn: hace(vence), creadoEn: hace(creado), creadoPor: 'usr-admin' });
+  const resp = (id: string, auditoriaId: string, tecnicoId: string, estado: EstadoRespuestaAuditoria, enviada: number | null, revisada: number | null) =>
+    respuestasAud.set(id, {
+      id, empresaId: E, auditoriaId, tecnicoId, estado, enviadaEn: enviada === null ? null : hace(enviada),
+      lat: enviada === null ? null : -34.5889, lng: enviada === null ? null : -58.4305, precisionM: enviada === null ? null : 18,
+      revisadaEn: revisada === null ? null : hace(revisada), version: 1,
+    });
+  const item = (id: string, respuestaId: string, descripcion: string, d: Partial<ItemAudDemo>) =>
+    itemsAud.set(id, {
+      id, empresaId: E, respuestaId, descripcion, esNueva: false, herramientaId: null, declaradaId: null, modalidad: null, estado: null,
+      situacion: null, prestadaA: null, confirmacionPrestamo: null, fotoId: null, respondidoEn: null, lat: null, lng: null,
+      revision: null, notaRevision: null, version: 1, ...d,
+    });
+  const lugar = { lat: -34.5889, lng: -58.4305 };
+
+  // Inventario inicial: Tamara cargó dos herramientas (aceptadas); Tomás una que quedó observada.
+  aud('aud-ini', 'inicial', 'Cargá todas las herramientas que tenés', 240, 192);
+  resp('resp-ini-tec2', 'aud-ini', 'usr-tec2', 'revisada', 230, 220);
+  item('it-ini-dest', 'resp-ini-tec2', 'Juego de destornilladores aislados', {
+    declaradaId: 'dec-destornilladores', modalidad: 'asignacion', estado: 'bien', situacion: 'la_tengo', fotoId: 'foto-ini-dest',
+    respondidoEn: hace(231), ...lugar, revision: 'aceptada', version: 3,
+  });
+  item('it-ini-mult', 'resp-ini-tec2', 'Multímetro digital', {
+    declaradaId: 'dec-multimetro', modalidad: 'prestamo', estado: 'bien', situacion: 'la_tengo', fotoId: 'foto-ini-mult',
+    respondidoEn: hace(231), ...lugar, revision: 'aceptada', version: 3,
+  });
+  resp('resp-ini-tec', 'aud-ini', 'usr-tec', 'revisada', 226, 221);
+  item('it-ini-esc', 'resp-ini-tec', 'Escalera chica de aluminio', {
+    esNueva: true, modalidad: 'asignacion', estado: 'bien', situacion: 'la_tengo', fotoId: 'foto-ini-esc',
+    respondidoEn: hace(227), ...lugar, revision: 'observada', notaRevision: 'Es del local Palermo, no tuya. No la cargues.', version: 3,
+  });
+  declaradas.set('dec-destornilladores', {
+    id: 'dec-destornilladores', empresaId: E, tecnicoId: 'usr-tec2', descripcion: 'Juego de destornilladores aislados',
+    modalidad: 'asignacion', estado: 'bien', situacion: 'activa', fotoId: 'foto-ini-dest', version: 1,
+  });
+  declaradas.set('dec-multimetro', {
+    id: 'dec-multimetro', empresaId: E, tecnicoId: 'usr-tec2', descripcion: 'Multímetro digital',
+    modalidad: 'prestamo', estado: 'bien', situacion: 'activa', fotoId: 'foto-ini-mult', version: 1,
+  });
+
+  // Control en curso: Tomás la está respondiendo; Tamara ya la envió y espera la revisión del pañol.
+  aud('aud-ctl', 'control', 'Control de diciembre', 6, -42);
+  resp('resp-ctl-tec', 'aud-ctl', 'usr-tec', 'pendiente', null, null);
+  item('it-ctl-taladro', 'resp-ctl-tec', 'TAL-01 · Taladro percutor', { herramientaId: 'her-taladro', modalidad: 'prestamo' });
+  item('it-ctl-mano', 'resp-ctl-tec', 'MAN-01 · Juego de manómetros', {
+    herramientaId: 'her-mano', modalidad: 'asignacion', estado: 'bien', situacion: 'la_tengo', fotoId: 'foto-ctl-mano',
+    respondidoEn: hace(3), ...lugar, version: 2,
+  });
+  resp('resp-ctl-tec2', 'aud-ctl', 'usr-tec2', 'enviada', 2, null);
+  item('it-ctl-pinza', 'resp-ctl-tec2', 'PIN-01 · Pinza amperométrica', {
+    herramientaId: 'her-pinza', modalidad: 'prestamo', estado: 'danada', situacion: 'la_tengo', fotoId: 'foto-ctl-pinza',
+    respondidoEn: hace(2.2), ...lugar, version: 2,
+  });
+  item('it-ctl-dest', 'resp-ctl-tec2', 'Juego de destornilladores aislados', {
+    declaradaId: 'dec-destornilladores', modalidad: 'asignacion', estado: 'bien', situacion: 'prestada', prestadaA: 'usr-tec',
+    confirmacionPrestamo: 'pendiente', fotoId: 'foto-ctl-dest', respondidoEn: hace(2.2), ...lugar, version: 2,
+  });
+  item('it-ctl-mult', 'resp-ctl-tec2', 'Multímetro digital', {
+    declaradaId: 'dec-multimetro', modalidad: 'prestamo', estado: 'bien', situacion: 'perdida', respondidoEn: hace(2.1), ...lugar, version: 2,
+  });
+  item('it-ctl-lint', 'resp-ctl-tec2', 'Linterna frontal', {
+    esNueva: true, modalidad: 'asignacion', estado: 'bien', situacion: 'la_tengo', fotoId: 'foto-ctl-lint',
+    respondidoEn: hace(2.1), ...lugar, version: 2,
+  });
+
+  programasAud.set('prog-quincenal', {
+    id: 'prog-quincenal', empresaId: E, nombre: 'Control quincenal', tecnicos: [], porMes: 2, horaDesde: 9, horaHasta: 12,
+    plazoHoras: 48, activo: true, proximaEn: proximaAuditoriaDemo(ahora, 2, 9, 12), version: 1,
+  });
+  return { auditorias, respuestasAud, itemsAud, declaradas, programasAud };
+}
+
+/** Como privado.proxima_auditoria: un día al azar (unos 30/porMes días después) y una hora al azar del horario, hora de Argentina. */
+function proximaAuditoriaDemo(desde: number, porMes: number, horaDesde: number, horaHasta: number): string {
+  const AR = -3 * 3600_000;
+  const dia = new Date(desde + (30 / porMes) * (0.5 + Math.random()) * 86400_000 + AR);
+  dia.setUTCHours(0, 0, 0, 0);
+  const minutos = horaDesde * 60 + Math.floor(Math.random() * (horaHasta - horaDesde) * 60);
+  let res = dia.getTime() + minutos * 60_000 - AR;
+  if (res <= desde) res += 86400_000;
+  return new Date(res).toISOString();
+}
+
+async function gestionaAuditoriasDemo(empresaId: string) {
+  return (await puedeEn(empresaId, 'herramientas.auditar')) || (await puedeEn(empresaId, 'herramientas.administrar'));
+}
+
+function aAuditoriaResumen(a: AuditoriaDemo): AuditoriaResumen {
+  const r = [...estado().respuestasAud.values()].filter((x) => x.auditoriaId === a.id);
+  return {
+    id: a.id, tipo: a.tipo, mensaje: a.mensaje, origen: a.origen, venceEn: a.venceEn, creadoEn: a.creadoEn,
+    creadoPorNombre: a.creadoPor ? nombreDe(a.creadoPor) || null : null, total: r.length,
+    enviadas: r.filter((x) => x.estado !== 'pendiente').length, revisadas: r.filter((x) => x.estado === 'revisada').length,
+  };
+}
+
+const itemsDeRespuesta = (respuestaId: string) => [...estado().itemsAud.values()].filter((i) => i.respuestaId === respuestaId);
+
+function aRespuestaResumenDemo(r: RespuestaAudDemo): RespuestaAuditoriaResumen {
+  const a = estado().auditorias.get(r.auditoriaId)!;
+  const items = itemsDeRespuesta(r.id);
+  return {
+    id: r.id, auditoriaId: r.auditoriaId, tipo: a.tipo, mensaje: a.mensaje, tecnicoId: r.tecnicoId, tecnicoNombre: nombreDe(r.tecnicoId),
+    estado: r.estado, venceEn: a.venceEn, enviadaEn: r.enviadaEn, cantidadItems: items.length,
+    observados: items.filter((i) => i.revision === 'observada').length,
+  };
+}
+
+/** Como privado.respuesta_propia_pendiente. */
+async function respuestaPropiaPendiente(empresaId: string, respuestaId: string): Promise<RespuestaAudDemo | { ok: false; codigo: CodigoError; mensaje: string }> {
+  const u = await usuarioActual();
+  const r = estado().respuestasAud.get(respuestaId);
+  if (!u || !r || r.empresaId !== empresaId || r.tecnicoId !== u.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta auditoría no es tuya.' };
+  if (r.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'Esta auditoría ya se envió.' };
+  return r;
+}
+
+const fechaCorta = (iso: string) =>
+  new Date(iso).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 
 const nombreDe = (usuarioId: string) => estado().usuarios.find((u) => u.usuarioId === usuarioId)?.nombre ?? '';
 
@@ -2383,6 +2564,282 @@ export const repositorioDemo: Repositorio = {
     const a = estado().archivos.get(id);
     if (!a || a.empresaId !== empresaId || !(await puedeArchivoEn(empresaId, a.entidad, a.entidadId, 'ver'))) return null;
     return { tipo: 'datos', datos: a.datos, mime: a.tipoMime, nombre: a.nombre };
+  },
+
+  // ---- Auditorías de herramientas (ADR 041): mismas reglas que las funciones de la base.
+  async tecnicosAuditoria(empresaId) {
+    const u = await usuarioActual();
+    if (!u || !(u.membresias[empresaId] || u.esSuperadmin)) return [];
+    return estado()
+      .usuarios.filter((x) => alcanceDemo(x, empresaId, 'ordenes.ejecutar') === 'propio')
+      .map((x) => ({ id: x.usuarioId, nombre: x.nombre }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async auditorias(empresaId) {
+    if (!(await gestionaAuditoriasDemo(empresaId))) return [];
+    return [...estado().auditorias.values()]
+      .filter((a) => a.empresaId === empresaId)
+      .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+      .map(aAuditoriaResumen);
+  },
+
+  async auditoria(empresaId, id) {
+    const a = estado().auditorias.get(id);
+    if (!a || a.empresaId !== empresaId || !(await gestionaAuditoriasDemo(empresaId))) return null;
+    const respuestas = [...estado().respuestasAud.values()]
+      .filter((r) => r.auditoriaId === id)
+      .map(aRespuestaResumenDemo)
+      .sort((x, y) => x.tecnicoNombre.localeCompare(y.tecnicoNombre, 'es'));
+    return { auditoria: aAuditoriaResumen(a), respuestas };
+  },
+
+  async misAuditorias(empresaId) {
+    const u = await usuarioActual();
+    if (!u) return [];
+    return [...estado().respuestasAud.values()]
+      .filter((r) => r.empresaId === empresaId && r.tecnicoId === u.usuarioId)
+      .map(aRespuestaResumenDemo)
+      .sort((a, b) => b.venceEn.localeCompare(a.venceEn));
+  },
+
+  async respuestaAuditoria(empresaId, id) {
+    const u = await usuarioActual();
+    const r = estado().respuestasAud.get(id);
+    if (!u || !r || r.empresaId !== empresaId) return null;
+    if (r.tecnicoId !== u.usuarioId && !(await gestionaAuditoriasDemo(empresaId))) return null;
+    const items = itemsDeRespuesta(id).sort((a, b) => Number(a.esNueva) - Number(b.esNueva) || a.descripcion.localeCompare(b.descripcion, 'es'));
+    const anterior = (i: ItemAudDemo) => {
+      if (i.declaradaId) return estado().declaradas.get(i.declaradaId)?.fotoId ?? null;
+      if (!i.herramientaId) return null;
+      const previos = [...estado().itemsAud.values()]
+        .filter((x) => x.herramientaId === i.herramientaId && x.respuestaId !== id && x.revision === 'aceptada' && x.fotoId)
+        .sort((a, b) => (b.respondidoEn ?? '').localeCompare(a.respondidoEn ?? ''));
+      return previos[0]?.fotoId ?? null;
+    };
+    return {
+      ...aRespuestaResumenDemo(r), lat: r.lat, lng: r.lng, precisionM: r.precisionM, revisadaEn: r.revisadaEn,
+      items: items.map(({ empresaId: _e, respuestaId: _r, ...i }) => ({
+        ...i, prestadaANombre: i.prestadaA ? nombreDe(i.prestadaA) || null : null, fotoAnteriorId: anterior({ ...i, empresaId: _e, respuestaId: _r }),
+      })),
+    };
+  },
+
+  async prestamosPorConfirmar(empresaId) {
+    const u = await usuarioActual();
+    if (!u) return [];
+    return [...estado().itemsAud.values()]
+      .filter((i) => i.empresaId === empresaId && i.prestadaA === u.usuarioId && i.confirmacionPrestamo === 'pendiente'
+        && estado().respuestasAud.get(i.respuestaId)?.estado !== 'pendiente')
+      .map((i) => ({
+        itemId: i.id, descripcion: i.descripcion, deNombre: nombreDe(estado().respuestasAud.get(i.respuestaId)!.tecnicoId),
+        fotoId: i.fotoId, respondidoEn: i.respondidoEn,
+      }));
+  },
+
+  async crearAuditoria(empresaId, d) {
+    const u = await usuarioActual();
+    if (!u || !(await puedeEn(empresaId, 'herramientas.auditar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para enviar auditorías.' };
+    }
+    if (d.tipo !== 'inicial' && d.tipo !== 'control') return { ok: false, codigo: 'validacion', mensaje: 'Elegí el tipo de auditoría.' };
+    const tecnicos = [...new Set(d.tecnicos)];
+    if (tecnicos.length === 0) return { ok: false, codigo: 'validacion', mensaje: 'Elegí al menos un técnico.' };
+    if (!(new Date(d.venceEn).getTime() >= Date.now() + 24 * 3600_000)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El plazo tiene que ser de 24 horas como mínimo.' };
+    }
+    if (tecnicos.some((t) => !estado().usuarios.find((x) => x.usuarioId === t)?.membresias[empresaId])) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Uno de los técnicos no es de la empresa.' };
+    }
+    const id = `aud-${crypto.randomUUID()}`;
+    const creadoEn = new Date().toISOString();
+    estado().auditorias.set(id, {
+      id, empresaId, tipo: d.tipo, mensaje: d.mensaje?.trim() || null, origen: 'manual', programaId: null, venceEn: d.venceEn, creadoEn, creadoPor: u.usuarioId,
+    });
+    for (const t of tecnicos) {
+      const respuestaId = `resp-${crypto.randomUUID()}`;
+      estado().respuestasAud.set(respuestaId, {
+        id: respuestaId, empresaId, auditoriaId: id, tecnicoId: t, estado: 'pendiente', enviadaEn: null, lat: null, lng: null,
+        precisionM: null, revisadaEn: null, version: 1,
+      });
+      if (d.tipo === 'control') {
+        const base = { empresaId, respuestaId, esNueva: false, estado: null, situacion: null, prestadaA: null, confirmacionPrestamo: null,
+          fotoId: null, respondidoEn: null, lat: null, lng: null, revision: null, notaRevision: null, version: 1 } as const;
+        for (const a of estado().asignacionesHerr.filter((x) => x.empresaId === empresaId && x.tecnicoId === t && !x.devueltaEn)) {
+          const h = estado().herramientas.get(a.herramientaId)!;
+          const itemId = `it-${crypto.randomUUID()}`;
+          estado().itemsAud.set(itemId, { ...base, id: itemId, herramientaId: h.id, declaradaId: null, descripcion: `${h.codigo} · ${h.nombre}`, modalidad: a.modalidad });
+        }
+        for (const dd of [...estado().declaradas.values()].filter((x) => x.empresaId === empresaId && x.tecnicoId === t && x.situacion === 'activa')) {
+          const itemId = `it-${crypto.randomUUID()}`;
+          estado().itemsAud.set(itemId, { ...base, id: itemId, herramientaId: null, declaradaId: dd.id, descripcion: dd.descripcion, modalidad: dd.modalidad });
+        }
+      }
+      notificarDemo(empresaId, t, 'auditoria.recibida', d.tipo === 'inicial' ? 'Cargá las herramientas que tenés' : 'Auditoría de tus herramientas',
+        `Tenés tiempo hasta el ${fechaCorta(d.venceEn)}.`, `/admin/auditorias/respuesta/${respuestaId}`);
+    }
+    return { ok: true, datos: { id } };
+  },
+
+  async agregarItemAuditoria(empresaId, respuestaId, descripcion, modalidad) {
+    const r = await respuestaPropiaPendiente(empresaId, respuestaId);
+    if ('ok' in r) return r;
+    const texto = descripcion.trim();
+    if (texto.length < 2 || texto.length > 120) return { ok: false, codigo: 'validacion', mensaje: 'Escribí qué herramienta es.' };
+    if (modalidad !== 'asignacion' && modalidad !== 'prestamo') return { ok: false, codigo: 'validacion', mensaje: 'Elegí si es asignada o prestada.' };
+    const id = `it-${crypto.randomUUID()}`;
+    estado().itemsAud.set(id, {
+      id, empresaId, respuestaId, descripcion: texto, esNueva: true, herramientaId: null, declaradaId: null, modalidad, estado: null,
+      situacion: null, prestadaA: null, confirmacionPrestamo: null, fotoId: null, respondidoEn: null, lat: null, lng: null,
+      revision: null, notaRevision: null, version: 1,
+    });
+    return { ok: true, datos: { id } };
+  },
+
+  async quitarItemAuditoria(empresaId, itemId) {
+    const i = estado().itemsAud.get(itemId);
+    if (!i) return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta auditoría no es tuya.' };
+    const r = await respuestaPropiaPendiente(empresaId, i.respuestaId);
+    if ('ok' in r) return r;
+    if (!i.esNueva) return { ok: false, codigo: 'validacion', mensaje: 'Solo se quitan las que agregaste vos.' };
+    estado().itemsAud.delete(itemId);
+    return { ok: true, datos: null };
+  },
+
+  async responderItemAuditoria(empresaId, itemId, d, version) {
+    const i = estado().itemsAud.get(itemId);
+    if (!i) return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta auditoría no es tuya.' };
+    const r = await respuestaPropiaPendiente(empresaId, i.respuestaId);
+    if ('ok' in r) return r;
+    if (i.version !== version) return CONFLICTO;
+    if (!['bien', 'danada', 'incompleta'].includes(d.estado)) return { ok: false, codigo: 'validacion', mensaje: 'Elegí cómo está la herramienta.' };
+    if (!['la_tengo', 'perdida', 'prestada'].includes(d.situacion)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Elegí si la tenés, la perdiste o la prestaste.' };
+    }
+    if (d.situacion === 'prestada' && (!d.prestadaA || d.prestadaA === r.tecnicoId
+      || !estado().usuarios.find((x) => x.usuarioId === d.prestadaA)?.membresias[empresaId])) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Elegí a qué técnico se la prestaste.' };
+    }
+    if (d.fotoId) {
+      const f = estado().archivos.get(d.fotoId);
+      if (!f || f.entidad !== 'auditoria_item' || f.entidadId !== i.id || !f.tipoMime.startsWith('image/')) {
+        return { ok: false, codigo: 'validacion', mensaje: 'La foto no es de esta herramienta.' };
+      }
+    }
+    if (d.situacion !== 'perdida' && !(d.fotoId ?? i.fotoId)) return { ok: false, codigo: 'validacion', mensaje: 'Sacale una foto a la herramienta.' };
+    Object.assign(i, {
+      estado: d.estado, situacion: d.situacion, prestadaA: d.situacion === 'prestada' ? d.prestadaA : null,
+      confirmacionPrestamo: d.situacion === 'prestada' ? 'pendiente' : null, fotoId: d.fotoId ?? i.fotoId,
+      respondidoEn: new Date().toISOString(), lat: d.lat, lng: d.lng, version: i.version + 1,
+    });
+    return { ok: true, datos: null };
+  },
+
+  async enviarAuditoria(empresaId, respuestaId, ubicacion) {
+    const r = await respuestaPropiaPendiente(empresaId, respuestaId);
+    if ('ok' in r) return r;
+    const items = itemsDeRespuesta(r.id);
+    if (items.length === 0) return { ok: false, codigo: 'validacion', mensaje: 'Cargá al menos una herramienta.' };
+    if (items.some((i) => !i.situacion)) return { ok: false, codigo: 'validacion', mensaje: 'Te faltan herramientas por completar.' };
+    Object.assign(r, {
+      estado: 'enviada', enviadaEn: new Date().toISOString(), lat: ubicacion?.lat ?? null, lng: ubicacion?.lng ?? null,
+      precisionM: ubicacion?.precision ?? null, version: r.version + 1,
+    });
+    const nombre = nombreDe(r.tecnicoId) || 'Un técnico';
+    avisarConPermisoDemo('herramientas.administrar', empresaId, null, {
+      tipo: 'auditoria.respondida', titulo: `${nombre} respondió la auditoría`, cuerpo: 'Revisá las fotos y confirmá las diferencias.',
+      enlace: `/admin/auditorias/respuesta/${r.id}`,
+    }, r.tecnicoId);
+    for (const i of items.filter((x) => x.situacion === 'prestada')) {
+      notificarDemo(empresaId, i.prestadaA, 'auditoria.prestamo', `${nombre} dice que te prestó una herramienta`,
+        `${i.descripcion}. Confirmá si la tenés.`, '/admin/auditorias');
+    }
+    return { ok: true, datos: null };
+  },
+
+  async confirmarPrestamoAuditoria(empresaId, itemId, laTengo) {
+    const u = await usuarioActual();
+    const i = estado().itemsAud.get(itemId);
+    if (!u || !i || i.empresaId !== empresaId || i.prestadaA !== u.usuarioId) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No te prestaron esta herramienta.' };
+    }
+    if (i.confirmacionPrestamo !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'Ya lo confirmaste.' };
+    Object.assign(i, { confirmacionPrestamo: laTengo ? 'confirmada' : 'rechazada', version: i.version + 1 });
+    return { ok: true, datos: null };
+  },
+
+  async revisarItemAuditoria(empresaId, itemId, resultado, nota, version) {
+    const u = await usuarioActual();
+    const i = estado().itemsAud.get(itemId);
+    if (!u || !i || i.empresaId !== empresaId || !(await puedeEn(empresaId, 'herramientas.administrar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para revisar auditorías.' };
+    }
+    const r = estado().respuestasAud.get(i.respuestaId)!;
+    if (r.estado === 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'El técnico todavía no la envió.' };
+    if (i.version !== version) return CONFLICTO;
+    if (resultado !== 'aceptada' && resultado !== 'observada') return { ok: false, codigo: 'validacion', mensaje: 'Elegí aceptar u observar.' };
+    if (resultado === 'observada' && !nota?.trim()) return { ok: false, codigo: 'validacion', mensaje: 'Escribí qué hay que corregir.' };
+    const duenio = i.situacion === 'prestada' && i.confirmacionPrestamo === 'confirmada' ? i.prestadaA! : r.tecnicoId;
+    if (resultado === 'aceptada' && i.revision !== 'aceptada') {
+      if (i.esNueva && i.situacion !== 'perdida') {
+        const id = `dec-${crypto.randomUUID()}`;
+        estado().declaradas.set(id, {
+          id, empresaId, tecnicoId: duenio, descripcion: i.descripcion, modalidad: i.modalidad ?? 'asignacion', estado: i.estado ?? 'bien',
+          situacion: 'activa', fotoId: i.fotoId, version: 1,
+        });
+        Object.assign(i, { declaradaId: id, esNueva: false });
+      } else if (i.declaradaId) {
+        const dd = estado().declaradas.get(i.declaradaId);
+        if (dd) {
+          Object.assign(dd, {
+            estado: i.estado ?? dd.estado, situacion: i.situacion === 'perdida' ? 'perdida' : 'activa',
+            tecnicoId: i.situacion === 'prestada' && i.confirmacionPrestamo === 'confirmada' ? i.prestadaA! : dd.tecnicoId,
+            fotoId: i.fotoId ?? dd.fotoId,
+          });
+        }
+      }
+    }
+    Object.assign(i, { revision: resultado, notaRevision: nota?.trim() || null, version: i.version + 1 });
+    if (r.estado !== 'revisada' && itemsDeRespuesta(r.id).every((x) => x.revision)) {
+      Object.assign(r, { estado: 'revisada', revisadaEn: new Date().toISOString(), version: r.version + 1 });
+      notificarDemo(empresaId, r.tecnicoId, 'auditoria.revisada', 'Revisaron tu auditoría de herramientas',
+        itemsDeRespuesta(r.id).some((x) => x.revision === 'observada') ? 'Hay herramientas observadas: mirá las notas.' : 'Todo en orden.',
+        `/admin/auditorias/respuesta/${r.id}`);
+    }
+    return { ok: true, datos: null };
+  },
+
+  async programasAuditoria(empresaId) {
+    if (!(await gestionaAuditoriasDemo(empresaId))) return [];
+    return [...estado().programasAud.values()]
+      .filter((p) => p.empresaId === empresaId)
+      .map(({ empresaId: _e, ...p }) => p)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async guardarProgramaAuditoria(empresaId, id, d, version) {
+    if (!(await gestionaAuditoriasDemo(empresaId))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar esta auditoría programada.' };
+    const nombre = d.nombre.trim();
+    if (nombre.length < 2 || nombre.length > 80) return { ok: false, codigo: 'validacion', mensaje: 'Escribí un nombre de 2 a 80 letras.' };
+    if (!(d.porMes >= 1 && d.porMes <= 8)) return { ok: false, codigo: 'validacion', mensaje: 'Elegí de 1 a 8 auditorías por mes.' };
+    if (!(d.horaDesde >= 0 && d.horaHasta <= 24 && d.horaHasta > d.horaDesde)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La hora de fin tiene que ser después de la de inicio.' };
+    }
+    if (!(d.plazoHoras >= 24 && d.plazoHoras <= 168)) return { ok: false, codigo: 'validacion', mensaje: 'El plazo va de 24 a 168 horas.' };
+    const proxima = (p: ProgramaAuditoria | null) =>
+      !d.activo ? null
+        : p && p.proximaEn && p.porMes === d.porMes && p.horaDesde === d.horaDesde && p.horaHasta === d.horaHasta && p.activo
+          ? p.proximaEn : proximaAuditoriaDemo(Date.now(), d.porMes, d.horaDesde, d.horaHasta);
+    if (id === null) {
+      const nuevo = `prog-${crypto.randomUUID()}`;
+      estado().programasAud.set(nuevo, { ...d, nombre, id: nuevo, empresaId, proximaEn: proxima(null), version: 1 });
+      return { ok: true, datos: { id: nuevo } };
+    }
+    const p = estado().programasAud.get(id);
+    if (!p || p.empresaId !== empresaId) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar esta auditoría programada.' };
+    if (p.version !== version) return CONFLICTO;
+    Object.assign(p, { ...d, nombre, proximaEn: proxima(p), version: p.version + 1 });
+    return { ok: true, datos: { id } };
   },
 
   async articulos(empresaId) {

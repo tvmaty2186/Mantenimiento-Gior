@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(27);
+select plan(29);
 
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
 select pruebas.crear_usuario('admin.a@a.test') as admin_a \gset
@@ -23,6 +23,16 @@ insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'panol',
 insert into public.depositos (empresa_id, nombre) values (:'emp_a', 'Pañol central') returning id as dep \gset
 insert into public.herramientas (empresa_id, codigo, nombre, deposito_id) values (:'emp_a', 'TAL-01', 'Taladro', :'dep') returning id as taladro \gset
 select public.entregar_herramienta(:'taladro', :'tecnico', 'asignacion', null, null, null, null, 'Técnico', null, true);
+reset role;
+
+-- Lista de técnicos: la ve cualquiera de la empresa; otra empresa no.
+select pruebas.como(:'panol');
+set local role authenticated;
+select is((select count(*)::int from public.tecnicos_auditoria(:'emp_a')), 2, 'El pañol ve los dos técnicos');
+reset role;
+select pruebas.como(:'admin_b');
+set local role authenticated;
+select is((select count(*)::int from public.tecnicos_auditoria(:'emp_a')), 0, 'Otra empresa no ve los técnicos');
 reset role;
 
 -- El técnico no manda auditorías; plazo mínimo 24 h.
