@@ -36,7 +36,7 @@ test.describe('Desplegables', () => {
     await elegirEnDesplegable(page, 'Local', 'Belgrano');
     await page.getByLabel('Título', { exact: true }).fill('Revisar la heladera nueva');
     await page.getByLabel('Prioridad').selectOption('alta');
-    await elegirEnDesplegable(page, 'Área (opcional)', 'Refrigeración');
+    await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
 
     // Los equipos son solo los del local elegido (filtro estricto) y abajo está "+ Nuevo equipo".
     await page.getByRole('button', { name: 'Equipos', exact: true }).click();
@@ -54,7 +54,7 @@ test.describe('Desplegables', () => {
     await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Belgrano');
     await expect(page.getByLabel('Título', { exact: true })).toHaveValue('Revisar la heladera nueva');
     await expect(page.getByLabel('Prioridad')).toHaveValue('alta');
-    await expect(page.getByRole('button', { name: 'Área (opcional)', exact: true })).toHaveText('Refrigeración');
+    await expect(page.getByRole('button', { name: 'Especialidad (opcional)', exact: true })).toHaveText('Refrigeración');
     await expect(elegidasEn(page).first()).toContainText('Heladera exhibidora');
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Revisar la heladera nueva/ })).toBeVisible();

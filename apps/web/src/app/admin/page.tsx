@@ -17,7 +17,7 @@ export default async function PaginaInicio() {
         titulo={textos.titulos.inicio}
         ayuda={
           <>
-            Hola, {sesion.nombre}. Estás trabajando en <strong className="text-texto">{empresa?.nombre}</strong>.
+            Hola, {sesion.nombre}. Estás trabajando en <strong className="text-texto">{empresa?.nombre.replace(/\.$/, '')}</strong>.
           </>
         }
       />

@@ -103,7 +103,7 @@ export function NavegacionBarra({ items }: { items: ItemMenu[] }) {
           );
         })}
         {grupos.map((g) => {
-          const actual = g.items.some((i) => esActual(ruta, i.href));
+          const actual = g.items.some((i) => esActual(ruta, i.href)) || (g.id === 'configuracion' && ruta.startsWith('/admin/configuracion'));
           const estaAbierto = abierto === g.id;
           return (
             <li key={g.id} className="relative">

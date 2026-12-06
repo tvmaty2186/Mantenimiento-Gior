@@ -45,11 +45,20 @@ test('lo que salió de Inicio se encuentra en su pantalla madre', async ({ page 
   await page.locator('#contenido').getByRole('link', { name: 'Reportes', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/reportes$/);
   await page.goto('/admin/tecnicos');
-  await page.locator('#contenido').getByRole('link', { name: 'Turnos', exact: true }).click();
+  await page.locator('#contenido').getByRole('link', { name: 'Turnos y guardias', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/turnos$/);
   await page.goto('/admin/herramientas');
   await page.locator('#contenido').getByRole('link', { name: 'Auditorías', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/auditorias$/);
+});
+
+test('el técnico ve sus turnos en Inicio y no un Configuración casi vacío', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await ingresar(page, 'tecnico@demo.gior');
+  await page.goto('/admin');
+  const nombres = (await page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link').allInnerTexts()).map((n) => n.trim());
+  expect(nombres).toContain('Turnos y guardias');
+  expect(nombres).not.toContain('Configuración');
 });
 
 test('el encargado ve pocos botones y sin Configuración', async ({ page }) => {

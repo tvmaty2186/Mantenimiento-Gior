@@ -31,7 +31,7 @@ test.describe('Despacho de tareas', () => {
     await page.goto('/admin/ordenes/nueva');
     await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
     await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría (despacho)');
-    await elegirEnDesplegable(page, 'Área (opcional)', 'Refrigeración');
+    await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
     await expect(page.getByLabel('Atención', { exact: true })).toHaveValue('programada');
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Cámara no enfría \(despacho\)/ })).toBeVisible();

@@ -85,6 +85,7 @@ export function menuVisible(permisos: PermisosEfectivos, esSuperadmin = false): 
  */
 export const ORDEN_INICIO = [
   '/admin/tablero',
+  '/admin/reportes',
   '/admin/tickets',
   '/admin/ordenes',
   '/admin/agenda',
@@ -93,9 +94,11 @@ export const ORDEN_INICIO = [
   '/admin/equipos',
   '/admin/documentos',
   '/admin/tecnicos',
+  '/admin/turnos',
   '/admin/seguimiento',
   '/admin/stock',
   '/admin/herramientas',
+  '/admin/auditorias',
   '/admin/entregas',
   '/admin/solicitudes',
 ];
@@ -109,13 +112,28 @@ export const GRUPOS_CONFIGURACION: Array<{ titulo: string; hrefs: string[] }> = 
   { titulo: textos.titulos.grupoControl, hrefs: ['/admin/historial'] },
 ];
 
-/** Botones de Inicio: los de uso diario en su orden y, si ve algo de configuración, el botón Configuración. */
+/** Pantalla madre de lo que va "adentro" (ADR 059). */
+const MADRE: Record<string, string> = {
+  '/admin/reportes': '/admin/tablero',
+  '/admin/turnos': '/admin/tecnicos',
+  '/admin/auditorias': '/admin/herramientas',
+};
+
+/**
+ * Botones de Inicio: los de uso diario en su orden y, al final, Configuración.
+ * - Lo que va "adentro" de otra pantalla aparece en Inicio si el usuario no puede entrar a esa pantalla
+ *   (ej.: el técnico ve Turnos y guardias aunque no vea Técnicos).
+ * - Si de configuración ve una sola cosa, va directo en Inicio en vez del botón Configuración.
+ */
 export function appsInicio(visibles: ItemMenu[]): ItemMenu[] {
+  const ve = (href: string) => visibles.some((i) => i.href === href);
+  const config = visibles.filter((i) => i.inicio === 'configuracion');
   const propios = visibles
-    .filter((i) => !i.inicio && i.href !== '/admin')
+    .filter((i) => i.href !== '/admin' && (!i.inicio || (i.inicio === 'adentro' && !ve(MADRE[i.href] ?? ''))))
     .sort((a, b) => posicion(a.href) - posicion(b.href));
-  const config = visibles.some((i) => i.inicio === 'configuracion');
-  return config ? [...propios, { href: '/admin/configuracion', texto: textos.menu.configuracion, icono: 'configuracion' }] : propios;
+  if (config.length === 0) return propios;
+  if (config.length === 1) return [...propios, config[0]!];
+  return [...propios, { href: '/admin/configuracion', texto: textos.menu.configuracion, icono: 'configuracion' }];
 }
 
 function posicion(href: string) {

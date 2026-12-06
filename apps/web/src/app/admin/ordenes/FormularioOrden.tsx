@@ -172,7 +172,7 @@ export function FormularioOrden({
                 ))}
               </Selector>
             </Campo>
-            <Campo etiqueta={textos.etiquetas.area} error={e.areaId} opcional>
+            <Campo etiqueta={textos.etiquetas.especialidad} error={e.areaId} opcional>
               <Desplegable
                 name="areaId"
                 opcional

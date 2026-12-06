@@ -24,7 +24,7 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 | 6 | Locales | Los locales que se mantienen |
 | 7 | Equipos | Los equipos de cada local |
 | 8 | Documentos | Papeles con vencimiento de locales y equipos |
-| 9 | Técnicos | Los técnicos. Adentro, los botones **Turnos** y **Especialidades** |
+| 9 | Técnicos | Los técnicos. Adentro, los botones **Turnos y guardias** y **Especialidades** |
 | 10 | Seguimiento GPS | Dónde están los técnicos |
 | 11 | Stock | Repuestos y materiales |
 | 12 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
@@ -34,10 +34,14 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 
 El menú de la barra de arriba (Operación, Personal, Activos, Configuración) sigue teniendo **todas** las pantallas.
 
+**Según el perfil:** si no podés entrar a la pantalla madre, lo de adentro aparece suelto en Inicio (ej.: el técnico
+ve **Turnos y guardias** porque no entra a Técnicos). Si de Configuración podés ver una sola cosa (ej.: Formularios),
+aparece directo en Inicio en lugar del botón Configuración.
+
 ## Acciones
 ### Abrir algo que no está en Inicio
 1. Tocá **Configuración** (último botón) y después el botón que buscás, o
-2. entrá a la pantalla madre: **Reportes** está en Tablero, **Turnos** en Técnicos, **Auditorías** en Herramientas.
+2. entrá a la pantalla madre: **Reportes** está en Tablero, **Turnos y guardias** en Técnicos, **Auditorías** en Herramientas.
 También podés usar el menú de arriba, que tiene todo.
 
 ### Abrir una aplicación

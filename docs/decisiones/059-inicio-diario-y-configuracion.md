@@ -27,6 +27,12 @@ planillas, así que ya no hace falta tenerlos a mano.
 la grilla tiene al menos 2 columnas también en celular con letra grande; en Configuración los grupos van uno al lado
 del otro (botones de ancho fijo, `GrillaApps fila`) con el título del grupo subrayado.
 
+**Ajustes tras la revisión de UX (docs/revisiones/2026-12-06-ux-inicio-y-listas.md):** lo de "adentro" aparece
+suelto en Inicio si el usuario no puede entrar a la pantalla madre (el técnico ve Turnos y guardias); si de
+Configuración ve una sola pantalla, va directo en Inicio; el botón dentro de Técnicos se llama igual que la pantalla
+("Turnos y guardias"); el grupo Configuración del menú de arriba queda marcado en la pantalla Configuración; en Nueva
+OT el campo se llama "Especialidad" (como su "+ Nueva especialidad").
+
 ## Consecuencias
 - (+) De 28 a 15 botones para el administrador; el encargado ve 4 o 5.
 - (+) Nada desaparece: menú de arriba, Configuración y botones dentro de cada pantalla.

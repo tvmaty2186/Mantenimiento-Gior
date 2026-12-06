@@ -76,22 +76,30 @@ export function Desplegable({
   // se achica a ese lugar. Si no hay lugar de ningún lado (letra grande, celular), primero centra el campo.
   useLayoutEffect(() => {
     if (!abierto || !boton.current) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const lugar = () => {
       const r = boton.current!.getBoundingClientRect();
       return { abajo: window.innerHeight - r.bottom - 8, arriba: r.top - bordeBarrasFijas() - 8 };
     };
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const deseado = Math.min(24 * rem, window.innerHeight * 0.7);
-    let { abajo, arriba } = lugar();
-    if (Math.max(abajo, arriba) < Math.min(deseado, 14 * rem)) {
-      boton.current.scrollIntoView({ block: 'center' });
-      ({ abajo, arriba } = lugar());
-    }
-    const arribaMejor = abajo < deseado && arriba > abajo;
-    setHaciaArriba(arribaMejor);
-    setAltoMaximo(Math.max(Math.min(deseado, arribaMejor ? arriba : abajo), 8 * rem));
-    // En pantallas táctiles no se abre el teclado solo: tapaba la mitad de la lista.
-    if (window.matchMedia('(pointer: fine)').matches) entrada.current?.focus();
+    const medir = () => {
+      if (!boton.current) return;
+      const deseado = Math.min(24 * rem, window.innerHeight * 0.7);
+      const { abajo, arriba } = lugar();
+      const arribaMejor = abajo < deseado && arriba > abajo;
+      setHaciaArriba(arribaMejor);
+      setAltoMaximo(Math.max(Math.min(deseado, arribaMejor ? arriba : abajo), 6 * rem));
+    };
+    const { abajo, arriba } = lugar();
+    if (Math.max(abajo, arriba) < Math.min(24 * rem, window.innerHeight * 0.7, 14 * rem)) boton.current.scrollIntoView({ block: 'center' });
+    medir();
+    // En pantallas táctiles no se abre el teclado solo (tapaba la mitad de la lista). Sin desplazar la página.
+    if (window.matchMedia('(pointer: fine)').matches) entrada.current?.focus({ preventScroll: true });
+    window.addEventListener('scroll', medir, { passive: true });
+    window.addEventListener('resize', medir);
+    return () => {
+      window.removeEventListener('scroll', medir);
+      window.removeEventListener('resize', medir);
+    };
   }, [abierto]);
 
   useEffect(() => {
@@ -215,7 +223,7 @@ export function Desplegable({
           data-flotante
           style={altoMaximo ? { maxHeight: altoMaximo } : undefined}
           className={cx(
-            'absolute inset-x-0 z-40 flex max-h-[min(24rem,70vh)] flex-col overflow-hidden rounded border border-borde bg-fondo shadow-lg',
+            'absolute inset-x-0 z-40 flex flex-col overflow-hidden rounded border border-borde bg-fondo shadow-lg',
             haciaArriba ? 'bottom-full mb-1' : 'top-11 mt-1 sm:top-10',
           )}
         >

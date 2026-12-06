@@ -7,14 +7,14 @@
 ## Lista de técnicos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Turnos | Botón (arriba a la derecha) | Abre Turnos y guardias (ya no está en Inicio, ADR 059) | Sin permiso `turnos.ver` |
+| Turnos y guardias | Botón (arriba a la derecha) | Abre Turnos y guardias (ya no está en Inicio, ADR 059) | Sin permiso `turnos.ver` |
 | Especialidades | Botón (arriba a la derecha) | Abre la lista de especialidades para crear o editar sin cargar un técnico | Sin permiso `configuracion.administrar` |
 | Tabla de técnicos | Tabla | Nombre, especialidades, locales y turno de hoy | — |
 
 ## Ficha del técnico › "Especialidades y locales"
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Especialidades | Lista desplegable de opción múltiple | Muestra "Elegí una o varias", o "Elegiste N" (los nombres quedan abajo, como etiquetas con ✕). Al tocarla se abre la lista con **Buscar** arriba y una casilla por especialidad | Sin `tecnicos.administrar` (se ve como texto) |
+| Especialidades | Lista desplegable de opción múltiple | Muestra "Tocá para elegir", o "Elegiste N" (los nombres quedan abajo, como etiquetas con ✕). Al tocarla se abre la lista con **Buscar** arriba y una casilla por especialidad | Sin `tecnicos.administrar` (se ve como texto) |
 | Etiquetas debajo de la lista (ej.: "Gas ✕") | Etiquetas | Lo elegido; la ✕ ("Quitar Gas") lo saca | Sin nada elegido |
 | + Nueva especialidad | Última opción de la lista | Abre la ventana "Nueva especialidad" | Sin permiso `configuracion.administrar` |
 | Locales donde trabaja | Lista desplegable de opción múltiple | Igual que Especialidades, con los locales | — |
