@@ -67,12 +67,12 @@ export default async function PaginaInformeOrden({ params }: { params: Promise<{
 
       <article className="hoja flex flex-col gap-5 p-6 print:border-0 print:p-0 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
+          <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center gap-4">
             {empresa.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- logo de la empresa (ADR 040)
               <img src={empresa.logoUrl} alt={`${textos.titulos.logoEmpresa}: ${empresa.nombre}`} className="h-14 w-auto max-w-40 object-contain" />
             ) : null}
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1 basis-40">
               <p className="font-semibold [overflow-wrap:anywhere]">{empresa.nombre}</p>
               <h1 className="text-2xl font-semibold">{textos.titulos.informeTrabajo}</h1>
             </div>
