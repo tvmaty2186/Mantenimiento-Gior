@@ -16,6 +16,7 @@ import {
   fechaPlan,
   CONFIG_DESPACHO_INICIAL,
   CONFIG_SEGUIMIENTO_INICIAL,
+  mismoLugar,
   candidatosDespacho,
   type ConfigDespacho,
   distanciaMetros,
@@ -3211,6 +3212,11 @@ export const repositorioDemo: Repositorio = {
     if (d.origen === 'seguimiento') {
       const config = e.seguimiento.get(empresaId);
       if (!config || !enHorarioSeguimiento(config, ahora)) return { ok: true, datos: { guardada: false, avisos: 0, motivo: 'fuera_de_horario' } };
+      // Mismo lugar (ADR 056): no se repite la posición si se movió menos de la distancia mínima.
+      const ultima = e.posiciones
+        .filter((p) => p.empresaId === empresaId && p.usuarioId === usuarioId && p.origen === 'seguimiento')
+        .reduce<(typeof e.posiciones)[number] | null>((a, p) => (!a || p.registradaEn > a.registradaEn ? p : a), null);
+      if (mismoLugar(ultima, d, config.distanciaMinimaM, ahora)) return { ok: true, datos: { guardada: false, avisos: 0, motivo: 'mismo_lugar' } };
     }
     e.posiciones.push({
       id: `pos-${crypto.randomUUID()}`, empresaId, usuarioId, lat: d.lat, lng: d.lng, precisionM: d.precisionM, origen: d.origen,

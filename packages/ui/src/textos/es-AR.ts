@@ -216,6 +216,7 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    distanciaMinimaM: 'Mismo lugar: menos de (metros)',
     motivoPausa: 'Por qué la pausás',
     planesConFormulario: 'Planes preventivos',
     otsSinTerminar: 'OTs sin terminar',
@@ -1076,6 +1077,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    distanciaMinimaM: 'Si el técnico se movió menos que esto, no se guarda otra posición (sí una cada 30 minutos). Entre 10 y 500.',
     firmaApp: 'Firmá con el dedo dentro del recuadro y tocá Usar esta firma.',
     qrApp: 'Apuntá la cámara a la etiqueta QR del equipo.',
     terminosApp: 'Para usar la app tenés que leer y aceptar estos términos. Queda registrado con fecha y hora.',

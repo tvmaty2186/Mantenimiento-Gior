@@ -60,3 +60,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [053](053-comprobantes-en-pdf.md) | Comprobante de entrega y ticket en PDF | Aceptada |
 | [054](054-app-tecnicos-primera-entrega.md) | App de técnicos: ingreso, términos y mis OTs | Aceptada |
 | [055](055-formularios-en-la-app.md) | Formularios en la app (fotos, firma, GPS y QR) | Aceptada |
+| [056](056-gps-sin-repetir-el-mismo-lugar.md) | GPS: no guardar la misma posición repetida | Aceptada |

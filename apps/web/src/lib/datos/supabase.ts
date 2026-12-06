@@ -1296,7 +1296,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('config_seguimiento')
-      .select('activo, intervalo_seg, distancia_m, dias, hora_desde, hora_hasta, version')
+      .select('activo, intervalo_seg, distancia_m, distancia_minima_m, dias, hora_desde, hora_hasta, version')
       .eq('empresa_id', empresaId)
       .maybeSingle();
     if (error) throw error;
@@ -1305,6 +1305,7 @@ export const repositorioSupabase: Repositorio = {
       activo: data.activo,
       intervaloSeg: data.intervalo_seg,
       distanciaM: data.distancia_m,
+      distanciaMinimaM: data.distancia_minima_m,
       dias: data.dias,
       horaDesde: String(data.hora_desde).slice(0, 5),
       horaHasta: String(data.hora_hasta).slice(0, 5),
@@ -1318,6 +1319,7 @@ export const repositorioSupabase: Repositorio = {
       activo: d.activo,
       intervalo_seg: d.intervaloSeg,
       distancia_m: d.distanciaM,
+      distancia_minima_m: d.distanciaMinimaM,
       dias: d.dias,
       hora_desde: d.horaDesde,
       hora_hasta: d.horaHasta,

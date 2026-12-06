@@ -38,6 +38,9 @@ export function FormularioConfig({ config }: { config: ConfigSeguimientoGuardada
         <Campo etiqueta={textos.etiquetas.distanciaM} error={e.distanciaM}>
           <Entrada name="distanciaM" type="number" inputMode="numeric" min={10} max={1000} defaultValue={config.distanciaM} />
         </Campo>
+        <Campo etiqueta={textos.etiquetas.distanciaMinimaM} ayuda={textos.ayudas.distanciaMinimaM} error={e.distanciaMinimaM}>
+          <Entrada name="distanciaMinimaM" type="number" inputMode="numeric" min={10} max={500} defaultValue={config.distanciaMinimaM} />
+        </Campo>
       </div>
       <div>
         <Boton type="submit" icono={<Save className="size-5" />} cargando={enviando}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG_SEGUIMIENTO_INICIAL, distanciaMetros, enHorarioSeguimiento, puntoMasCercano } from '../src/ubicacion';
+import { CONFIG_SEGUIMIENTO_INICIAL, distanciaMetros, enHorarioSeguimiento, puntoMasCercano, mismoLugar } from '../src/ubicacion';
 
 describe('distanciaMetros', () => {
   it('mide distancias cortas con precisión de metros', () => {
@@ -42,5 +42,26 @@ describe('puntoMasCercano', () => {
     expect(r?.dentro).toBe(true);
     expect(puntoMasCercano(-34.605, -58.405, puntos)?.dentro).toBe(false);
     expect(puntoMasCercano(0, 0, [])).toBeNull();
+  });
+});
+
+describe('mismoLugar (ADR 056)', () => {
+  const ahora = new Date('2026-12-06T15:00:00Z');
+  const hace = (min: number) => new Date(ahora.getTime() - min * 60_000).toISOString();
+  const base = { lat: -34.5889, lng: -58.4305 };
+  it('no repite una posición a menos de la distancia mínima', () => {
+    // ~30 m al norte
+    expect(mismoLugar({ ...base, registradaEn: hace(2) }, { lat: -34.58863, lng: -58.4305 }, 50, ahora)).toBe(true);
+  });
+  it('guarda si se movió más que la distancia mínima', () => {
+    // ~110 m al norte
+    expect(mismoLugar({ ...base, registradaEn: hace(2) }, { lat: -34.5879, lng: -58.4305 }, 50, ahora)).toBe(false);
+  });
+  it('guarda una cada 30 minutos aunque siga en el mismo lugar', () => {
+    expect(mismoLugar({ ...base, registradaEn: hace(29) }, base, 50, ahora)).toBe(true);
+    expect(mismoLugar({ ...base, registradaEn: hace(30) }, base, 50, ahora)).toBe(false);
+  });
+  it('la primera siempre se guarda', () => {
+    expect(mismoLugar(null, base, 50, ahora)).toBe(false);
   });
 });

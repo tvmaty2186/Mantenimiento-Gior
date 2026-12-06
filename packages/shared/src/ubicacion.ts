@@ -24,6 +24,8 @@ export interface ConfigSeguimiento {
   intervaloSeg: number;
   /** O cada cuántos metros recorridos, lo que pase primero. */
   distanciaM: number;
+  /** Si el técnico se movió menos que esto desde la última posición guardada, no se guarda otra (ADR 056). */
+  distanciaMinimaM: number;
   /** Días de la semana: 1 = lunes … 7 = domingo. */
   dias: number[];
   /** HH:MM, hora de Argentina. */
@@ -35,6 +37,7 @@ export const CONFIG_SEGUIMIENTO_INICIAL: ConfigSeguimiento = {
   activo: false,
   intervaloSeg: 120,
   distanciaM: 100,
+  distanciaMinimaM: 50,
   dias: [1, 2, 3, 4, 5],
   horaDesde: '08:00',
   horaHasta: '18:00',
@@ -93,4 +96,23 @@ export function puntoMasCercano<T extends PuntoConRadio>(
     if (!mejor || distanciaM < mejor.distanciaM) mejor = { punto, distanciaM, dentro: distanciaM <= punto.radioM };
   }
   return mejor;
+}
+
+/**
+ * Seguimiento sin repetir el mismo lugar (ADR 056). Si el técnico está quieto (a menos de `distanciaMinimaM` de la
+ * última posición guardada) no se guarda otra, salvo una cada MINUTOS_SIGUE_AHI para saber que el celular sigue
+ * andando. Misma regla que public.registrar_ubicacion() en la base.
+ */
+export const MINUTOS_SIGUE_AHI = 30;
+
+export function mismoLugar(
+  ultima: { lat: number; lng: number; registradaEn: string } | null,
+  nueva: { lat: number; lng: number },
+  distanciaMinimaM: number,
+  ahora: Date,
+): boolean {
+  if (!ultima) return false;
+  const minutos = (ahora.getTime() - new Date(ultima.registradaEn).getTime()) / 60_000;
+  if (minutos >= MINUTOS_SIGUE_AHI || minutos < 0) return false;
+  return distanciaMetros(ultima.lat, ultima.lng, nueva.lat, nueva.lng) < distanciaMinimaM;
 }

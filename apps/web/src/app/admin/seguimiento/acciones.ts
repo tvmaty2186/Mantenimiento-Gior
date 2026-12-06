@@ -18,6 +18,7 @@ const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Poné una hora (HH:M
 const esquemaConfig = z.object({
   intervaloSeg: z.coerce.number({ message: 'Poné un número.' }).int('Usá un número entero.').min(30, 'Mínimo 30 s.').max(120, 'Máximo 120 s (2 minutos).'),
   distanciaM: z.coerce.number({ message: 'Poné un número.' }).int('Usá un número entero.').min(10, 'Mínimo 10 m.').max(1000, 'Máximo 1000 m.'),
+  distanciaMinimaM: z.coerce.number({ message: 'Poné un número.' }).int('Usá un número entero.').min(10, 'Mínimo 10 m.').max(500, 'Máximo 500 m.'),
   dias: z.array(z.coerce.number().int().min(1).max(7)).min(1, 'Elegí al menos un día.'),
   horaDesde: hora,
   horaHasta: hora,
@@ -25,7 +26,7 @@ const esquemaConfig = z.object({
 
 export async function guardarConfigSeguimiento(_previo: EstadoSeguimiento, formulario: FormData): Promise<EstadoSeguimiento> {
   const r = esquemaConfig.safeParse({
-    ...leer(formulario, ['intervaloSeg', 'distanciaM', 'horaDesde', 'horaHasta']),
+    ...leer(formulario, ['intervaloSeg', 'distanciaM', 'distanciaMinimaM', 'horaDesde', 'horaHasta']),
     dias: formulario.getAll('dias').map(String),
   });
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
