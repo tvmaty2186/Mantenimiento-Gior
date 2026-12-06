@@ -1,18 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
-import { cambiarEstado, detalleOrden, type DetalleOrden } from '@/lib/datos';
-import { colores, espacio, letra } from '@/theme';
+import { cambiarEstado, detalleOrden, formulariosOrden, type DetalleOrden, type FormularioDeOrden } from '@/lib/datos';
+import { colores, espacio, letra, type Tono } from '@/theme';
 import { mensajeError } from '@/utils/errores';
 import {
   ESTADO_ORDEN, PRIORIDAD_ORDEN, accionesDisponibles, codigoOrden, fechaCorta, textoAccion, type AccionOrden,
 } from '@/utils/ordenes';
+
+const ESTADO_RESPUESTA: Record<'sin' | 'borrador' | 'enviada', { tono: Tono; texto: string }> = {
+  sin: { tono: 'neutro', texto: textos.estados.sinEmpezar },
+  borrador: { tono: 'alerta', texto: textos.estados.borrador },
+  enviada: { tono: 'exito', texto: textos.estados.enviado },
+};
 
 const MENSAJE_OK: Record<AccionOrden, string> = {
   en_curso: textos.mensajes.otIniciada,
@@ -29,19 +35,25 @@ export default function DetalleOt() {
   const [enviando, setEnviando] = useState<AccionOrden | null>(null);
   const [pausando, setPausando] = useState(false);
   const [motivo, setMotivo] = useState('');
+  const [formularios, setFormularios] = useState<FormularioDeOrden[]>([]);
 
   const cargar = useCallback(async () => {
     try {
-      setOrden(await detalleOrden(id));
+      const [o, f] = await Promise.all([detalleOrden(id), formulariosOrden(id)]);
+      setOrden(o);
+      setFormularios(f);
     } catch (e) {
       setError(mensajeError(e));
       setOrden((o) => o ?? null);
     }
   }, [id]);
 
-  useEffect(() => {
-    void cargar();
-  }, [cargar]);
+  // Al volver de un formulario se recarga (puede haber cambiado su estado).
+  useFocusEffect(
+    useCallback(() => {
+      void cargar();
+    }, [cargar]),
+  );
 
   async function hacer(accion: AccionOrden) {
     if (!orden) return;
@@ -101,10 +113,30 @@ export default function DetalleOt() {
       {orden.equipos.length ? (
         <Dato etiqueta={textos.etiquetas.equipos} valor={orden.equipos.map((e) => `${e.codigo} · ${e.nombre}`).join('\n')} />
       ) : null}
-      {orden.formularios.length ? (
+      {formularios.length ? (
         <View style={estilos.dato}>
-          <Dato etiqueta={textos.etiquetas.formularios} valor={orden.formularios.map((f) => f.nombre).join('\n')} />
-          <Text style={estilos.ayuda}>{textos.ayudas.formulariosEnPanel}</Text>
+          <Text style={estilos.etiqueta}>{textos.etiquetas.formularios}</Text>
+          {formularios.map((f) => {
+            const e = ESTADO_RESPUESTA[f.respuesta?.estado ?? 'sin'];
+            const completa = orden.estado === 'en_curso' && f.respuesta?.estado !== 'enviada';
+            return (
+              <View key={f.id} style={estilos.formulario}>
+                <Text style={estilos.valor}>{f.nombre}</Text>
+                <Insignia tono={e.tono} texto={e.texto} />
+                {completa || f.respuesta ? (
+                  <Boton
+                    variante={completa ? 'principal' : 'secundario'}
+                    onPress={() => router.push({ pathname: '/formulario', params: { ot: orden.id, vinculo: f.id } })}
+                  >
+                    {completa ? textos.botones.completar : textos.botones.verRespuestas}
+                  </Boton>
+                ) : null}
+              </View>
+            );
+          })}
+          {orden.estado !== 'en_curso' && formularios.some((f) => f.respuesta?.estado !== 'enviada') ? (
+            <Text style={estilos.ayuda}>{textos.ayudas.soloVerFormulario}</Text>
+          ) : null}
         </View>
       ) : null}
 
@@ -156,4 +188,5 @@ const estilos = StyleSheet.create({
   etiqueta: { fontSize: letra.chica, fontWeight: '600', color: colores.texto2 },
   valor: { fontSize: letra.base, color: colores.texto, lineHeight: 24 },
   ayuda: { fontSize: letra.chica, color: colores.texto2 },
+  formulario: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.m, gap: espacio.m },
 });

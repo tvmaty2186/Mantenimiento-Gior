@@ -37,6 +37,7 @@ function Navegacion() {
       <Stack.Protected guard={conSesion && !!empresa && terminosOk}>
         <Stack.Screen name="index" options={{ title: textos.titulos.misOrdenes }} />
         <Stack.Screen name="ot/[id]" options={{ title: '' }} />
+        <Stack.Screen name="formulario" options={{ title: '' }} />
       </Stack.Protected>
     </Stack>
   );

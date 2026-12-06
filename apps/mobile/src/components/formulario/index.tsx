@@ -1,0 +1,265 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  esNoConforme, evaluarCondiciones,
+  type Campo as CampoFormulario, type DefinicionFormulario, type EstadoItemChecklist, type ValorCampo, type Valores,
+} from '@gior/shared';
+import { textos } from '@gior/ui/textos';
+import { Campo } from '@/components/campo';
+import { Insignia } from '@/components/insignia';
+import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
+import { EntradaFecha } from './fecha';
+import { Firma } from './firma';
+import { Adjuntos } from './fotos';
+import { Grupo, Opcion } from './grupo';
+import { EscanearQr } from './qr';
+import { Ubicacion } from './ubicacion';
+import { leerNumero } from '@/utils/numeros';
+
+/** Dónde se suben las fotos, firmas y archivos: a la OT (ADR 043). */
+export interface ContextoAdjuntos { empresaId: string; otId: string }
+
+/**
+ * Dibuja el formulario a partir de su definición con las MISMAS reglas que el panel (@gior/shared, ADR 013):
+ * condiciones en cada cambio, los campos ocultos no se muestran.
+ */
+export function VistaFormulario({
+  definicion, valores, errores, alCambiar, contexto, alError,
+}: {
+  definicion: DefinicionFormulario;
+  valores: Valores;
+  errores: Record<string, string>;
+  alCambiar: (campoId: string, valor: ValorCampo | undefined) => void;
+  contexto: ContextoAdjuntos;
+  alError: (m: string | null) => void;
+}) {
+  const estado = evaluarCondiciones(definicion, valores);
+  return (
+    <View style={estilos.formulario}>
+      {definicion.secciones.map((s) => {
+        const visibles = s.campos.filter((c) => estado.get(c.id)?.visible);
+        if (visibles.length === 0) return null;
+        return (
+          <View key={s.id} style={estilos.seccion}>
+            <Text accessibilityRole="header" style={estilos.tituloSeccion}>{s.titulo}</Text>
+            {visibles.map((c) => (
+              <Pregunta
+                key={c.id}
+                campo={c}
+                valor={valores[c.id] ?? undefined}
+                error={errores[c.id]}
+                obligatorio={estado.get(c.id)?.obligatorio ?? false}
+                alCambiar={(v) => alCambiar(c.id, v)}
+                contexto={contexto}
+                alError={alError}
+              />
+            ))}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Número: se guarda el texto tal cual se escribe (con coma) y se pasa el número al formulario. */
+function EntradaNumero({
+  valor, alCambiar, ...comun
+}: {
+  valor: ValorCampo | undefined;
+  alCambiar: (v: ValorCampo | undefined) => void;
+  etiqueta: string;
+  ayuda?: string | undefined;
+  error?: string | undefined;
+  opcional: boolean;
+}) {
+  const [texto, setTexto] = useState(typeof valor === 'number' ? String(valor).replace('.', ',') : '');
+  return (
+    <Campo
+      {...comun}
+      value={texto}
+      keyboardType="decimal-pad"
+      onChangeText={(t) => {
+        setTexto(t);
+        alCambiar(leerNumero(t));
+      }}
+    />
+  );
+}
+
+function Pregunta({
+  campo: c, valor, error, obligatorio, alCambiar, contexto, alError,
+}: {
+  campo: CampoFormulario;
+  valor: ValorCampo | undefined;
+  error: string | undefined;
+  obligatorio: boolean;
+  alCambiar: (v: ValorCampo | undefined) => void;
+  contexto: ContextoAdjuntos;
+  alError: (m: string | null) => void;
+}) {
+  const comun = { etiqueta: c.etiqueta, error, opcional: !obligatorio, ayuda: c.ayuda };
+  const texto = typeof valor === 'string' ? valor : typeof valor === 'number' ? String(valor).replace('.', ',') : '';
+
+  switch (c.tipo) {
+    case 'texto_corto':
+    case 'texto_largo':
+      return (
+        <Campo
+          {...comun}
+          value={texto}
+          maxLength={c.config.max_largo}
+          multiline={c.tipo === 'texto_largo'}
+          onChangeText={(t) => alCambiar(t || undefined)}
+        />
+      );
+    case 'numero':
+    case 'medicion': {
+      const unidad = c.config.unidad;
+      let ayuda = c.ayuda;
+      if (c.tipo === 'medicion') {
+        const { min_ok, max_ok } = c.config;
+        const rango = min_ok !== undefined && max_ok !== undefined ? `Aceptable: de ${min_ok} a ${max_ok} ${unidad}.`
+          : min_ok !== undefined ? `Aceptable: desde ${min_ok} ${unidad}.`
+            : max_ok !== undefined ? `Aceptable: hasta ${max_ok} ${unidad}.` : undefined;
+        ayuda = [c.ayuda, rango].filter(Boolean).join(' ') || undefined;
+      }
+      return (
+        <View style={{ gap: espacio.s }}>
+          <EntradaNumero
+            {...comun}
+            ayuda={ayuda}
+            etiqueta={unidad ? `${c.etiqueta} (${unidad})` : c.etiqueta}
+            valor={valor}
+            alCambiar={alCambiar}
+          />
+          {esNoConforme(c, valor) ? <Insignia tono="alerta" texto={textos.estados.fueraDeRango} /> : null}
+        </View>
+      );
+    }
+    case 'escala':
+      return (
+        <Grupo {...comun}>
+          <View style={estilos.escala}>
+            {Array.from({ length: c.config.max }, (_, i) => i + 1).map((n) => (
+              <Pressable
+                key={n}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: valor === n }}
+                accessibilityLabel={String(n)}
+                onPress={() => alCambiar(n)}
+                style={[estilos.punto, valor === n && estilos.puntoElegido]}
+              >
+                <Text style={[estilos.textoPunto, valor === n && { color: colores.sobreMarca }]}>{n}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {c.config.etiqueta_min || c.config.etiqueta_max ? (
+            <Text style={estilos.nota}>{`1: ${c.config.etiqueta_min ?? '—'} · ${c.config.max}: ${c.config.etiqueta_max ?? '—'}`}</Text>
+          ) : null}
+        </Grupo>
+      );
+    case 'fecha':
+    case 'hora':
+    case 'fecha_hora':
+      return <EntradaFecha tipo={c.tipo} valor={valor} alCambiar={alCambiar} {...comun} />;
+    case 'lista':
+    case 'opcion_unica':
+      return (
+        <Grupo {...comun}>
+          {c.config.opciones.map((o) => (
+            <Opcion key={o.id} tipo="radio" marcada={valor === o.id} onPress={() => alCambiar(o.id)}>{o.texto}</Opcion>
+          ))}
+        </Grupo>
+      );
+    case 'opcion_multiple': {
+      const elegidas = Array.isArray(valor) ? (valor as string[]) : [];
+      return (
+        <Grupo {...comun}>
+          {c.config.opciones.map((o) => {
+            const m = elegidas.includes(o.id);
+            return (
+              <Opcion key={o.id} tipo="checkbox" marcada={m} onPress={() => alCambiar(m ? elegidas.filter((x) => x !== o.id) : [...elegidas, o.id])}>
+                {o.texto}
+              </Opcion>
+            );
+          })}
+        </Grupo>
+      );
+    }
+    case 'si_no':
+      return (
+        <Grupo {...comun}>
+          <Opcion tipo="radio" marcada={valor === true} onPress={() => alCambiar(true)}>{textos.botones.si}</Opcion>
+          <Opcion tipo="radio" marcada={valor === false} onPress={() => alCambiar(false)}>{textos.botones.no}</Opcion>
+        </Grupo>
+      );
+    case 'checklist': {
+      const resp = (valor && typeof valor === 'object' && !Array.isArray(valor) ? valor : {}) as Record<string, EstadoItemChecklist>;
+      const estados: Array<[EstadoItemChecklist, string]> = [
+        ['ok', textos.etiquetas.bien],
+        ['no_ok', textos.etiquetas.mal],
+        ...(c.config.permitir_na ? ([['na', textos.etiquetas.noAplica]] as Array<[EstadoItemChecklist, string]>) : []),
+      ];
+      return (
+        <Grupo {...comun}>
+          {c.config.items.map((i) => (
+            <View key={i.id} style={estilos.item}>
+              <Text style={estilos.textoItem}>{i.texto}</Text>
+              <View style={estilos.estadosItem}>
+                {estados.map(([e, t]) => (
+                  <Opcion key={e} tipo="radio" marcada={resp[i.id] === e} peligro={e === 'no_ok'} onPress={() => alCambiar({ ...resp, [i.id]: e })}>
+                    {t}
+                  </Opcion>
+                ))}
+              </View>
+            </View>
+          ))}
+        </Grupo>
+      );
+    }
+    case 'imagen':
+      return (
+        <Grupo {...comun}>
+          <Adjuntos tipo="imagen" valor={valor} alCambiar={alCambiar} max={c.config.max} origen={c.config.origen} contexto={contexto} alError={alError} />
+        </Grupo>
+      );
+    case 'archivo':
+      return (
+        <Grupo {...comun}>
+          <Adjuntos tipo="archivo" valor={valor} alCambiar={alCambiar} max={c.config.max} extensiones={c.config.extensiones} contexto={contexto} alError={alError} />
+        </Grupo>
+      );
+    case 'firma':
+      return (
+        <Grupo {...comun}>
+          <Firma valor={valor} alCambiar={alCambiar} contexto={contexto} alError={alError} />
+        </Grupo>
+      );
+    case 'ubicacion':
+      return (
+        <Grupo {...comun}>
+          <Ubicacion valor={valor} alCambiar={alCambiar} alError={alError} />
+        </Grupo>
+      );
+    case 'qr_equipo':
+      return (
+        <Grupo {...comun}>
+          <EscanearQr valor={valor} alCambiar={alCambiar} alError={alError} />
+        </Grupo>
+      );
+  }
+}
+
+const estilos = StyleSheet.create({
+  formulario: { gap: espacio.xl },
+  seccion: { gap: espacio.l },
+  tituloSeccion: { fontSize: letra.grande, fontWeight: '700', color: colores.texto, borderBottomWidth: 1, borderColor: colores.borde, paddingBottom: espacio.s },
+  escala: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
+  punto: { width: ALTO_TACTIL, height: ALTO_TACTIL, borderRadius: 8, borderWidth: 1, borderColor: colores.bordeCampo, alignItems: 'center', justifyContent: 'center' },
+  puntoElegido: { backgroundColor: colores.marca, borderColor: colores.marca },
+  textoPunto: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
+  nota: { fontSize: letra.chica, color: colores.texto2 },
+  item: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.m },
+  textoItem: { fontSize: letra.base, color: colores.texto, fontWeight: '600' },
+  estadosItem: { flexDirection: 'row', flexWrap: 'wrap', columnGap: espacio.l },
+});

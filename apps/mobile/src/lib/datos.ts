@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { VERSION_TERMINOS } from '@gior/shared';
+import { VERSION_TERMINOS, type DefinicionFormulario, type Valores } from '@gior/shared';
 import { supabase } from './supabase';
 import { ESTADOS_ABIERTOS, aOrden, ordenarOrdenes, type AccionOrden, type OrdenApp } from '@/utils/ordenes';
 
@@ -11,7 +11,6 @@ export interface EmpresaApp { id: string; nombre: string }
 
 export interface DetalleOrden extends OrdenApp {
   equipos: { id: string; codigo: string; nombre: string }[];
-  formularios: { id: string; nombre: string }[];
 }
 
 const COLUMNAS = 'id, numero, titulo, descripcion, estado, prioridad, tipo, programada_para, vence_en, version, locales (nombre)';
@@ -68,7 +67,7 @@ export async function misOrdenes(empresaId: string, usuarioId: string): Promise<
 export async function detalleOrden(id: string): Promise<DetalleOrden | null> {
   const { data, error } = await supabase
     .from('ordenes_trabajo')
-    .select(`${COLUMNAS}, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (id, formularios (nombre))`)
+    .select(`${COLUMNAS}, ot_equipos (equipos (id, codigo, nombre))`)
     .eq('id', id)
     .maybeSingle();
   if (error) fallo(error);
@@ -78,7 +77,6 @@ export async function detalleOrden(id: string): Promise<DetalleOrden | null> {
   return {
     ...aOrden(f),
     equipos: (f.ot_equipos ?? []).map((e: { equipos: { id: string; codigo: string; nombre: string } }) => e.equipos).filter(Boolean),
-    formularios: (f.ot_formularios ?? []).map((x: { id: string; formularios: { nombre: string } | null }) => ({ id: x.id, nombre: x.formularios?.nombre ?? '' })),
   };
 }
 
@@ -91,4 +89,56 @@ export async function cambiarEstado(id: string, estado: AccionOrden, version: nu
     p_version: version,
   });
   if (error) fallo(error);
+}
+
+export interface FormularioDeOrden {
+  /** id del vínculo ot_formularios (es lo que se completa). */
+  id: string;
+  nombre: string;
+  definicion: DefinicionFormulario;
+  respuesta: { estado: 'borrador' | 'enviada'; valores: Valores; version: number } | null;
+}
+
+/** Formularios de la OT con la versión que se usa y la respuesta guardada (si hay). */
+export async function formulariosOrden(otId: string): Promise<FormularioDeOrden[]> {
+  const [vinculos, respuestas] = await Promise.all([
+    supabase
+      .from('ot_formularios')
+      .select('id, formularios (nombre), formulario_versiones (definicion)')
+      .eq('ot_id', otId)
+      .order('creado_en'),
+    supabase.from('respuestas_formulario').select('ot_formulario_id, estado, valores, version').eq('ot_id', otId),
+  ]);
+  if (vinculos.error) fallo(vinculos.error);
+  if (respuestas.error) fallo(respuestas.error);
+  const porVinculo = new Map((respuestas.data ?? []).map((r) => [r.ot_formulario_id as string, r]));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (vinculos.data ?? []).map((f: any) => {
+    const r = porVinculo.get(f.id);
+    return {
+      id: f.id,
+      nombre: f.formularios?.nombre ?? '',
+      definicion: f.formulario_versiones?.definicion ?? { version_esquema: 1, secciones: [] },
+      respuesta: r ? { estado: r.estado, valores: (r.valores ?? {}) as Valores, version: r.version as number } : null,
+    };
+  });
+}
+
+/** Guarda el borrador o envía la respuesta (la base controla técnico asignado, OT en curso y versión). */
+export async function guardarRespuesta(
+  otFormularioId: string,
+  datos: { valores: Valores; noConforme: boolean; camposNoConformes: string[] },
+  enviar: boolean,
+  version: number | null,
+): Promise<number> {
+  const { data, error } = await supabase.rpc('guardar_respuesta_formulario', {
+    p_ot_formulario: otFormularioId,
+    p_valores: datos.valores,
+    p_no_conforme: datos.noConforme,
+    p_campos_no_conformes: datos.camposNoConformes,
+    p_enviar: enviar,
+    ...(version === null ? {} : { p_version: version }),
+  });
+  if (error) fallo(error);
+  return data as number;
 }

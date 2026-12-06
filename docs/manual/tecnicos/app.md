@@ -1,6 +1,6 @@
 # App Gior Técnicos (celular)
 
-**Para qué sirve:** ver las OTs que tenés asignadas y moverlas (iniciar, pausar, finalizar) desde el celular.
+**Para qué sirve:** ver las OTs que tenés asignadas, completar sus formularios (con fotos, firma, GPS y QR) y moverlas (iniciar, pausar, finalizar) desde el celular.
 **Quién la ve:** técnicos (permiso `ordenes.ejecutar` para mover las OTs) · **Cómo se llega:** abrí la app
 "Gior Técnicos" en el celular.
 
@@ -42,13 +42,33 @@
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Título, estado y prioridad | Texto e insignias | Datos de la OT (el código va arriba) | Siempre |
-| Local · Programada para · Descripción · Equipos · Formularios | Datos | Lo que hay que hacer | Si la OT los tiene |
-| "Los formularios de la OT todavía se completan desde el panel." | Ayuda | Por ahora los formularios no se completan en la app | Si la OT tiene formularios |
+| Local · Programada para · Descripción · Equipos | Datos | Lo que hay que hacer | Si la OT los tiene |
+| Formularios: nombre y estado (Sin empezar, Borrador, Enviado) | Lista | Los formularios de la OT | Si la OT tiene formularios |
+| Completar | Botón | Abre el formulario para completarlo | OT En curso y formulario sin enviar |
+| Ver respuestas | Botón | Abre el formulario guardado | Formulario con borrador o enviado, cuando no se puede completar |
+| "Lo completa el técnico asignado mientras la OT está en curso." | Ayuda | Explica por qué no aparece Completar | OT no en curso y algún formulario sin enviar |
 | Iniciar | Botón | Pasa la OT a En curso | OT Asignada |
 | Seguir con la OT | Botón | Vuelve a En curso | OT Pausada o Devuelta |
 | Finalizar | Botón | Pasa la OT a Finalizada | OT En curso |
 | Pausar | Botón | Pide el motivo | OT En curso |
 | Por qué la pausás · Confirmar · Volver | Campo y botones | Escribís el motivo y confirmás la pausa, o volvés sin pausar | Después de tocar Pausar |
+
+### Completar un formulario
+| Elemento (texto exacto) | Tipo | Qué hace |
+|---|---|---|
+| "Podés guardar un borrador y seguir después. Al enviar, ya no se puede cambiar." | Ayuda | Explica la pantalla |
+| Preguntas de texto, número, medición, escala, opciones, Sí / No y checklist (Bien, Mal, No aplica) | Campos | Se responden tocando o escribiendo. Las que no dicen "(opcional)" son obligatorias |
+| Fuera de rango | Insignia | La medición está fuera de lo aceptable |
+| Elegir fecha · Elegir hora | Botones | Abren el calendario o el reloj del celular |
+| Sacar foto · Elegir de la galería | Botones | Agregan una foto (se achica sola). Según la pregunta aparece uno o los dos |
+| Adjuntar archivo | Botón | Agrega un PDF, foto, Word o Excel (hasta 4 MB) |
+| Quitar | Botón | Saca esa foto o archivo de la respuesta |
+| Firmar · Usar esta firma · Borrar firma · Firmar de nuevo | Botones | Firmar abre el recuadro; firmás con el dedo y tocás Usar esta firma. "Firmada" cuando ya está |
+| Tomar ubicación | Botón | Guarda la posición del celular y su precisión (± metros) |
+| Escanear QR · Cancelar | Botones | Abre la cámara para leer la etiqueta del equipo |
+| "Hay mediciones fuera de rango o ítems con falla." | Aviso | Hay algo fuera de lo normal |
+| Enviar formulario | Botón | Revisa y envía. Después ya no se cambia |
+| Guardar borrador | Botón | Guarda lo que hay para seguir después |
 
 ## Acciones
 ### Entrar por primera vez
@@ -73,6 +93,14 @@
 **Resultado:** aviso "Pausaste la OT." y el estado pasa a **Pausada**. Para retomarla tocá **Seguir con la OT**.
 **Captura:** `tecnicos/app/pausar`
 
+### Completar un formulario
+1. En la OT en curso, tocá **Completar** en el formulario.
+2. Respondé las preguntas. Para fotos tocá **Sacar foto**; para la firma, **Firmar**, firmá y tocá **Usar esta firma**.
+3. Tocá **Guardar borrador** si querés seguir después, o **Enviar formulario**.
+**Resultado:** con borrador, aviso "Guardamos el borrador del formulario."; al enviar volvés a la OT y el formulario
+queda **Enviado**.
+**Captura:** `tecnicos/app/formulario`, `tecnicos/app/formulario-firma`
+
 ### Finalizar una OT
 1. En la OT en curso, tocá **Finalizar**.
 **Resultado:** aviso "Finalizaste la OT."; la OT sale de Mis OTs y queda para que la valide el coordinador.
@@ -81,7 +109,8 @@
 ## Estados y reglas
 - Solo ves las OTs asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
 - Asignada → En curso → (Pausada ↔ En curso) → Finalizada. Si el coordinador la devuelve, aparece Devuelta y la seguís.
-- Para finalizar, los formularios de la OT tienen que estar enviados (por ahora desde el panel).
+- Para finalizar, los formularios de la OT tienen que estar enviados.
+- Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
 
 ## Errores y mensajes
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
@@ -92,4 +121,12 @@
 | La app no está configurada. Avisale a administración. | La app se compiló sin los datos de conexión | Avisale a administración |
 | Contá por qué la pausás (por ejemplo: falta un repuesto). Mínimo 3 letras. | Motivo vacío o muy corto | Escribí el motivo |
 | No tenés OTs abiertas asignadas. | No hay OTs para vos | Nada: cuando te asignen una, aparece |
-| Completá y enviá los formularios de la OT antes de finalizarla. | Hay formularios sin enviar | Completalos en el panel y volvé a tocar Finalizar |
+| Completá y enviá los formularios de la OT antes de finalizarla. | Hay formularios sin enviar | Completalos y volvé a tocar Finalizar |
+| Corregí lo marcado antes de enviar. | Faltan datos obligatorios o hay datos mal | Mirá los mensajes en rojo debajo de cada pregunta |
+| Para esto la app necesita la cámara. Activala en los ajustes del celular. | Sin permiso de cámara o fotos | Dale permiso en los ajustes |
+| La app necesita la ubicación. Activala en los ajustes del celular. | Sin permiso de ubicación | Dale permiso en los ajustes |
+| Ese código no es de un equipo de Gior. | El QR no es una etiqueta de equipo | Escaneá la etiqueta del equipo |
+| Firmá con el dedo dentro del recuadro. | Tocaste Usar esta firma sin firmar | Firmá y volvé a tocar |
+| Ese tipo de archivo no se puede adjuntar en esta pregunta. | El archivo no es de los tipos que pide | Elegí otro archivo |
+| El archivo pesa más de 4 MB. | Archivo grande | Elegí uno más chico |
+| Hay una foto, firma o archivo que no es de esta OT. Volvé a cargarlo. | Un adjunto no corresponde a la OT | Quitalo y volvé a sacar la foto o firmar |

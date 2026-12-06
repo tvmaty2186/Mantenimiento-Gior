@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import type { Adjunto, ExtensionArchivo } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
+import { Boton } from '@/components/boton';
+import { achicarFoto, subirAdjunto, urlAdjunto } from '@/lib/archivos';
+import { colores, espacio, letra } from '@/theme';
+import { mimesParaSelector } from '@/utils/adjuntos';
+import { mensajeError } from '@/utils/errores';
+import type { ContextoAdjuntos } from './index';
+
+/** Fotos (cámara y/o galería, se achican antes de subir) o archivos de la pregunta. */
+export function Adjuntos({
+  tipo, valor, alCambiar, max, origen, extensiones, contexto, alError,
+}: {
+  tipo: 'imagen' | 'archivo';
+  valor: unknown;
+  alCambiar: (v: Adjunto[] | undefined) => void;
+  max: number;
+  origen?: readonly ('camara' | 'galeria')[];
+  extensiones?: readonly ExtensionArchivo[];
+  contexto: ContextoAdjuntos;
+  alError: (m: string | null) => void;
+}) {
+  const lista = Array.isArray(valor) ? (valor as Adjunto[]) : [];
+  const [subiendo, setSubiendo] = useState(false);
+  const lleno = lista.length >= max;
+
+  async function agregar(uri: string, nombre: string) {
+    setSubiendo(true);
+    alError(null);
+    try {
+      const a = await subirAdjunto(contexto.empresaId, contexto.otId, uri, nombre, extensiones);
+      alCambiar([...lista, a]);
+    } catch (e) {
+      alError(mensajeError(e));
+    } finally {
+      setSubiendo(false);
+    }
+  }
+
+  async function foto(desde: 'camara' | 'galeria') {
+    const permiso = desde === 'camara'
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permiso.granted) {
+      alError(textos.mensajes.sinPermisoCamara);
+      return;
+    }
+    const opciones: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, exif: false };
+    const r = desde === 'camara' ? await ImagePicker.launchCameraAsync(opciones) : await ImagePicker.launchImageLibraryAsync(opciones);
+    const elegida = r.canceled ? null : r.assets[0];
+    if (!elegida) return;
+    const uri = await achicarFoto(elegida.uri, elegida.width);
+    await agregar(uri, `foto-${Date.now()}.jpg`);
+  }
+
+  async function archivo() {
+    const r = await DocumentPicker.getDocumentAsync({ type: mimesParaSelector(extensiones ?? []), copyToCacheDirectory: true });
+    const elegido = r.canceled ? null : r.assets[0];
+    if (!elegido) return;
+    await agregar(elegido.uri, elegido.name);
+  }
+
+  return (
+    <View style={estilos.caja}>
+      {lista.map((a, i) => (
+        <View key={a.adjunto_id} style={estilos.fila}>
+          {tipo === 'imagen' ? <Miniatura id={a.adjunto_id} /> : null}
+          <Text style={estilos.nombre} numberOfLines={1}>{a.nombre ?? a.adjunto_id}</Text>
+          <Boton variante="secundario" onPress={() => alCambiar(lista.filter((_, j) => j !== i))}>
+            {textos.botones.quitar}
+          </Boton>
+        </View>
+      ))}
+      {subiendo ? <Text style={estilos.nombre}>{textos.mensajes.subiendoArchivo}</Text> : null}
+      {!lleno && tipo === 'imagen' && (origen ?? ['camara']).includes('camara') ? (
+        <Boton variante="secundario" cargando={subiendo} onPress={() => foto('camara')}>{textos.botones.sacarFoto}</Boton>
+      ) : null}
+      {!lleno && tipo === 'imagen' && (origen ?? []).includes('galeria') ? (
+        <Boton variante="secundario" deshabilitado={subiendo} onPress={() => foto('galeria')}>{textos.botones.elegirFoto}</Boton>
+      ) : null}
+      {!lleno && tipo === 'archivo' ? (
+        <Boton variante="secundario" cargando={subiendo} onPress={archivo}>{textos.botones.adjuntarArchivo}</Boton>
+      ) : null}
+    </View>
+  );
+}
+
+function Miniatura({ id }: { id: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    urlAdjunto(id).then((u) => vigente && setUrl(u)).catch(() => undefined);
+    return () => {
+      vigente = false;
+    };
+  }, [id]);
+  return url ? <Image source={{ uri: url }} style={estilos.miniatura} accessibilityIgnoresInvertColors /> : <View style={estilos.miniatura} />;
+}
+
+const estilos = StyleSheet.create({
+  caja: { gap: espacio.m },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
+  nombre: { flex: 1, fontSize: letra.chica, color: colores.texto2 },
+  miniatura: { width: 56, height: 56, borderRadius: 8, backgroundColor: colores.superficie },
+});

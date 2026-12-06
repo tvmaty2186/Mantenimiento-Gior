@@ -59,3 +59,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [052](052-plan-en-varios-locales.md) | Plan en varios locales de una vez (o por tipo de equipo) | Aceptada |
 | [053](053-comprobantes-en-pdf.md) | Comprobante de entrega y ticket en PDF | Aceptada |
 | [054](054-app-tecnicos-primera-entrega.md) | App de técnicos: ingreso, términos y mis OTs | Aceptada |
+| [055](055-formularios-en-la-app.md) | Formularios en la app (fotos, firma, GPS y QR) | Aceptada |

@@ -10,14 +10,18 @@ type PropsEntrada = Omit<ComponentProps<typeof TextInput>, 'style' | 'secureText
   error?: string;
   /** Contraseña: siempre con el botón para verla (CLAUDE.md regla 9, doc 11 §4.2). */
   contrasena?: boolean;
+  opcional?: boolean;
 };
 
 /** Etiqueta arriba, ayuda y error debajo; la entrada ocupa todo el ancho. */
-export function Campo({ etiqueta, ayuda, error, contrasena = false, ...resto }: PropsEntrada) {
+export function Campo({ etiqueta, ayuda, error, contrasena = false, opcional = false, ...resto }: PropsEntrada) {
   const [visible, setVisible] = useState(false);
   return (
     <View style={estilos.campo}>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
+      <Text style={estilos.etiqueta}>
+        {etiqueta}
+        {opcional ? <Text style={estilos.opcional}> (opcional)</Text> : null}
+      </Text>
       <View style={[estilos.caja, error ? estilos.cajaError : null]}>
         <TextInput
           {...resto}
@@ -47,6 +51,7 @@ export function Campo({ etiqueta, ayuda, error, contrasena = false, ...resto }: 
 const estilos = StyleSheet.create({
   campo: { gap: espacio.s },
   etiqueta: { fontSize: letra.base, fontWeight: '600', color: colores.texto },
+  opcional: { fontWeight: '400', color: colores.texto2 },
   caja: {
     flexDirection: 'row',
     alignItems: 'center',

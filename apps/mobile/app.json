@@ -31,7 +31,28 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La cámara se usa para sacar fotos del trabajo y leer el QR de los equipos.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Se usa para adjuntar fotos del trabajo a la OT.",
+          "cameraPermission": "La cámara se usa para sacar fotos del trabajo."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "La ubicación queda guardada en los registros del trabajo (OT, formularios y firmas)."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

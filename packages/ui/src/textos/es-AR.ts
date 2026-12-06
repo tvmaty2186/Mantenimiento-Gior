@@ -16,6 +16,15 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    volverAFirmar: 'Firmar de nuevo',
+    sacarFoto: 'Sacar foto',
+    elegirFoto: 'Elegir de la galería',
+    firmarAca: 'Firmar',
+    usarFirma: 'Usar esta firma',
+    tomarUbicacion: 'Tomar ubicación',
+    adjuntarArchivo: 'Adjuntar archivo',
+    elegirFecha: 'Elegir fecha',
+    elegirHora: 'Elegir hora',
     iniciarOt: 'Iniciar',
     pausarOt: 'Pausar',
     reanudarOt: 'Seguir con la OT',
@@ -561,6 +570,7 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    firmada: 'Firmada',
     audMixta: 'Mixta',
     sinEnviarAud: 'Sin enviar',
     otPreventiva: 'Preventiva',
@@ -840,6 +850,13 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinPermisoCamara: 'Para esto la app necesita la cámara. Activala en los ajustes del celular.',
+    sinPermisoGps: 'La app necesita la ubicación. Activala en los ajustes del celular.',
+    subiendoArchivo: 'Subiendo…',
+    archivoTipoCampo: 'Ese tipo de archivo no se puede adjuntar en esta pregunta.',
+    archivoMuyGrande: 'El archivo pesa más de 4 MB.',
+    qrNoEsEquipo: 'Ese código no es de un equipo de Gior.',
+    firmaVacia: 'Firmá con el dedo dentro del recuadro.',
     sinOrdenesAsignadas: 'No tenés OTs abiertas asignadas.',
     sinConexion: 'No pudimos conectarnos. Revisá la señal y probá de nuevo.',
     sinEmpresasApp: 'Tu usuario no tiene acceso a ninguna empresa activa.',
@@ -1059,9 +1076,10 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    firmaApp: 'Firmá con el dedo dentro del recuadro y tocá Usar esta firma.',
+    qrApp: 'Apuntá la cámara a la etiqueta QR del equipo.',
     terminosApp: 'Para usar la app tenés que leer y aceptar estos términos. Queda registrado con fecha y hora.',
     motivoPausa: 'Contá por qué la pausás (por ejemplo: falta un repuesto). Mínimo 3 letras.',
-    formulariosEnPanel: 'Los formularios de la OT todavía se completan desde el panel.',
     ticketPdf: 'Imprimilo o guardalo como PDF para mandarlo o archivarlo.',
     comprobanteEntrega: 'Imprimilo o guardalo como PDF. La huella SHA-256 sirve para probar que no se cambió.',
     dondeSeUsa: 'Al publicar una versión nueva, las OTs que se creen desde ahora la usan. Las que ya existen siguen igual.',

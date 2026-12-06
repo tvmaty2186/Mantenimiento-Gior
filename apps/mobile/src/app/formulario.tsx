@@ -1,0 +1,123 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { esNoConforme, evaluarCondiciones, todosLosCampos, validarRespuesta, type Valores } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
+import { Aviso } from '@/components/aviso';
+import { Boton } from '@/components/boton';
+import { VistaFormulario } from '@/components/formulario';
+import { Pantalla } from '@/components/pantalla';
+import { formulariosOrden, guardarRespuesta, type FormularioDeOrden } from '@/lib/datos';
+import { useSesion } from '@/lib/sesion';
+import { colores, letra } from '@/theme';
+import { mensajeError } from '@/utils/errores';
+
+/** Completar un formulario de la OT: guardar borrador (seguir después) o enviar (ya no se cambia). */
+export default function CompletarFormulario() {
+  const { ot, vinculo } = useLocalSearchParams<{ ot: string; vinculo: string }>();
+  const { empresa } = useSesion();
+  const [formulario, setFormulario] = useState<FormularioDeOrden | null | undefined>(undefined);
+  const [valores, setValores] = useState<Valores>({});
+  const [errores, setErrores] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState<'borrador' | 'enviar' | null>(null);
+
+  const cargar = useCallback(async () => {
+    try {
+      const f = (await formulariosOrden(ot)).find((x) => x.id === vinculo) ?? null;
+      setFormulario(f);
+      setValores(f?.respuesta?.valores ?? {});
+    } catch (e) {
+      setError(mensajeError(e));
+      setFormulario((x) => x ?? null);
+    }
+  }, [ot, vinculo]);
+
+  useEffect(() => {
+    void cargar();
+  }, [cargar]);
+
+  if (formulario === undefined) {
+    return (
+      <View style={estilos.centro}>
+        <ActivityIndicator size="large" color={colores.marca} />
+      </View>
+    );
+  }
+  if (!formulario || !empresa) {
+    return (
+      <Pantalla>
+        <Aviso tono="peligro">{error ?? textos.mensajes.sinConexion}</Aviso>
+        <Boton variante="secundario" onPress={cargar}>{textos.botones.reintentar}</Boton>
+      </Pantalla>
+    );
+  }
+
+  const enviada = formulario.respuesta?.estado === 'enviada';
+  const visibles = evaluarCondiciones(formulario.definicion, valores);
+  const noConforme = todosLosCampos(formulario.definicion).some((c) => visibles.get(c.id)?.visible && esNoConforme(c, valores[c.id]));
+
+  async function guardar(enviar: boolean) {
+    if (!formulario) return;
+    setError(null);
+    setOk(null);
+    const r = validarRespuesta(formulario.definicion, valores, enviar ? 'enviar' : 'borrador');
+    setErrores(r.errores);
+    if (!r.ok) {
+      setError(textos.mensajes.corregirRespuesta);
+      return;
+    }
+    setEnviando(enviar ? 'enviar' : 'borrador');
+    try {
+      await guardarRespuesta(formulario.id, r, enviar, formulario.respuesta?.version ?? null);
+      if (enviar) {
+        router.back();
+        return;
+      }
+      setOk(textos.mensajes.borradorRespuestaGuardado);
+      await cargar();
+    } catch (e) {
+      setError(mensajeError(e));
+    } finally {
+      setEnviando(null);
+    }
+  }
+
+  return (
+    <Pantalla>
+      <Stack.Screen options={{ title: formulario.nombre }} />
+      {enviada ? <Aviso tono="exito">{textos.mensajes.formularioEnviado}</Aviso> : null}
+      {ok ? <Aviso tono="exito">{ok}</Aviso> : null}
+      {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+      {enviada ? null : (
+        <>
+          <Text style={estilos.nota}>{textos.ayudas.completarFormulario}</Text>
+          <VistaFormulario
+            definicion={formulario.definicion}
+            valores={valores}
+            errores={errores}
+            contexto={{ empresaId: empresa.id, otId: ot }}
+            alError={setError}
+            alCambiar={(id, v) => {
+              setValores((x) => ({ ...x, [id]: v }));
+              setErrores((e) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== id)));
+            }}
+          />
+          {noConforme ? <Aviso tono="alerta">{textos.mensajes.noConforme}</Aviso> : null}
+          <Boton onPress={() => guardar(true)} cargando={enviando === 'enviar'} deshabilitado={enviando !== null}>
+            {textos.botones.enviarFormulario}
+          </Boton>
+          <Boton variante="secundario" onPress={() => guardar(false)} cargando={enviando === 'borrador'} deshabilitado={enviando !== null}>
+            {textos.botones.guardarBorrador}
+          </Boton>
+        </>
+      )}
+    </Pantalla>
+  );
+}
+
+const estilos = StyleSheet.create({
+  centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
+  nota: { fontSize: letra.base, color: colores.texto2 },
+});
