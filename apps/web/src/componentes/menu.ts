@@ -4,9 +4,15 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'marca' | 'miEmpresa' | 'reportes';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
+  /**
+   * Dónde aparece en Inicio (ADR 059). Sin valor: botón propio en Inicio. `configuracion`: adentro del botón
+   * Configuración. `adentro`: se llega desde otra pantalla (Reportes en Tablero, Turnos en Técnicos, Auditorías en
+   * Herramientas). En el menú de arriba aparece siempre.
+   */
+  inicio?: 'configuracion' | 'adentro';
 }
 
 export type GrupoMenu = 'operacion' | 'personal' | 'activos' | 'configuracion';
@@ -28,39 +34,39 @@ export const GRUPOS_MENU: Array<{ id: GrupoMenu; texto: string }> = [
 export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: CodigoPermiso[]; soloSuperadmin?: boolean }> = [
   // Empresa (lo más general)
   { href: '/admin', texto: textos.menu.inicio, icono: 'inicio' },
-  { href: '/admin/empresas', texto: textos.menu.empresas, icono: 'empresas', grupo: 'configuracion', soloSuperadmin: true },
-  { href: '/admin/marca', texto: textos.menu.marca, icono: 'marca', grupo: 'configuracion', soloSuperadmin: true },
-  { href: '/admin/mi-empresa', texto: textos.menu.miEmpresa, icono: 'miEmpresa', grupo: 'configuracion', permiso: 'configuracion.administrar' },
+  { href: '/admin/empresas', texto: textos.menu.empresas, icono: 'empresas', grupo: 'configuracion', soloSuperadmin: true, inicio: 'configuracion' },
+  { href: '/admin/marca', texto: textos.menu.marca, icono: 'marca', grupo: 'configuracion', soloSuperadmin: true, inicio: 'configuracion' },
+  { href: '/admin/mi-empresa', texto: textos.menu.miEmpresa, icono: 'miEmpresa', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   // Lugares y activos de la empresa
-  { href: '/admin/sitios', texto: textos.menu.sitios, icono: 'sitios', grupo: 'configuracion', permiso: 'configuracion.administrar' },
+  { href: '/admin/sitios', texto: textos.menu.sitios, icono: 'sitios', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/locales', texto: textos.menu.locales, icono: 'locales', grupo: 'activos', permiso: 'locales.ver' },
   { href: '/admin/equipos', texto: textos.menu.equipos, icono: 'equipos', grupo: 'activos', permiso: 'equipos.ver' },
-  { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', grupo: 'configuracion', algunPermiso: ['locales.crear', 'equipos.crear'] },
+  { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', grupo: 'configuracion', algunPermiso: ['locales.crear', 'equipos.crear'], inicio: 'configuracion' },
   { href: '/admin/documentos', texto: textos.menu.documentos, icono: 'documentos', grupo: 'activos', algunPermiso: ['documentos.ver', 'documentos.administrar'] },
   // Personas
-  { href: '/admin/usuarios', texto: textos.menu.usuarios, icono: 'usuarios', grupo: 'configuracion', permiso: 'usuarios.ver' },
-  { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver' },
-  { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar' },
+  { href: '/admin/usuarios', texto: textos.menu.usuarios, icono: 'usuarios', grupo: 'configuracion', permiso: 'usuarios.ver', inicio: 'configuracion' },
+  { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver', inicio: 'configuracion' },
+  { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', grupo: 'personal', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
-  { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver' },
+  { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
   // Materiales y herramientas
   { href: '/admin/stock', texto: textos.menu.stock, icono: 'stock', grupo: 'activos', algunPermiso: ['stock.ver', 'articulos.administrar'] },
   { href: '/admin/herramientas', texto: textos.menu.herramientas, icono: 'herramientas', grupo: 'personal', algunPermiso: ['herramientas.ver', 'herramientas.administrar'] },
-  { href: '/admin/auditorias', texto: textos.menu.auditorias, icono: 'auditorias', grupo: 'personal', algunPermiso: ['herramientas.ver', 'herramientas.auditar', 'herramientas.administrar'] },
+  { href: '/admin/auditorias', texto: textos.menu.auditorias, icono: 'auditorias', grupo: 'personal', algunPermiso: ['herramientas.ver', 'herramientas.auditar', 'herramientas.administrar'], inicio: 'adentro' },
   { href: '/admin/entregas', texto: textos.menu.entregas, icono: 'entregas', grupo: 'personal', algunPermiso: ['entregas.ver', 'entregas.registrar'] },
   { href: '/admin/solicitudes', texto: textos.menu.solicitudes, icono: 'solicitudes', grupo: 'personal', algunPermiso: ['solicitudes.ver', 'solicitudes.crear'] },
   // Trabajo
-  { href: '/admin/formularios', texto: textos.menu.formularios, icono: 'formularios', grupo: 'configuracion', permiso: 'formularios.ver' },
+  { href: '/admin/formularios', texto: textos.menu.formularios, icono: 'formularios', grupo: 'configuracion', permiso: 'formularios.ver', inicio: 'configuracion' },
   { href: '/admin/planes', texto: textos.menu.planes, icono: 'planes', grupo: 'operacion', algunPermiso: ['planes.ver', 'planes.administrar'] },
   { href: '/admin/agenda', texto: textos.menu.agenda, icono: 'agenda', grupo: 'operacion', permiso: 'agenda.ver' },
   { href: '/admin/tickets', texto: textos.menu.tickets, icono: 'tickets', grupo: 'operacion', permiso: 'tickets.ver' },
-  { href: '/admin/despacho', texto: textos.menu.despacho, icono: 'despacho', grupo: 'configuracion', permiso: 'configuracion.administrar' },
+  { href: '/admin/despacho', texto: textos.menu.despacho, icono: 'despacho', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/ordenes', texto: textos.menu.ordenes, icono: 'ordenes', grupo: 'operacion', permiso: 'ordenes.ver' },
   { href: '/admin/seguimiento', texto: textos.menu.seguimiento, icono: 'seguimiento', grupo: 'personal', permiso: 'tecnicos.consultar_ubicacion' },
   // Resultados y control
   { href: '/admin/tablero', texto: textos.menu.tablero, icono: 'tablero', permiso: 'reportes.ver' },
-  { href: '/admin/reportes', texto: textos.menu.reportes, icono: 'reportes', permiso: 'reportes.ver' },
-  { href: '/admin/historial', texto: textos.menu.historial, icono: 'historial', grupo: 'configuracion', permiso: 'auditoria.ver' },
+  { href: '/admin/reportes', texto: textos.menu.reportes, icono: 'reportes', permiso: 'reportes.ver', inicio: 'adentro' },
+  { href: '/admin/historial', texto: textos.menu.historial, icono: 'historial', grupo: 'configuracion', permiso: 'auditoria.ver', inicio: 'configuracion' },
 ];
 
 /** Ítems del menú que el usuario puede ver según sus permisos. */
@@ -70,5 +76,49 @@ export function menuVisible(permisos: PermisosEfectivos, esSuperadmin = false): 
       (!i.soloSuperadmin || esSuperadmin) &&
       (!i.permiso || puede(permisos, i.permiso)) &&
       (!i.algunPermiso || i.algunPermiso.some((p) => puede(permisos, p))),
-  ).map(({ href, texto, icono, grupo }) => (grupo ? { href, texto, icono, grupo } : { href, texto, icono }));
+  ).map(({ href, texto, icono, grupo, inicio }) => ({ href, texto, icono, ...(grupo ? { grupo } : {}), ...(inicio ? { inicio } : {}) }));
+}
+
+/**
+ * Orden de los botones de Inicio (ADR 059): primero lo que se mira (Tablero), después el trabajo, los lugares, las
+ * personas y los materiales. Al final, Configuración.
+ */
+export const ORDEN_INICIO = [
+  '/admin/tablero',
+  '/admin/tickets',
+  '/admin/ordenes',
+  '/admin/agenda',
+  '/admin/planes',
+  '/admin/locales',
+  '/admin/equipos',
+  '/admin/documentos',
+  '/admin/tecnicos',
+  '/admin/seguimiento',
+  '/admin/stock',
+  '/admin/herramientas',
+  '/admin/entregas',
+  '/admin/solicitudes',
+];
+
+/** Grupos de la pantalla Configuración (ADR 059), con los ítems en este orden. */
+export const GRUPOS_CONFIGURACION: Array<{ titulo: string; hrefs: string[] }> = [
+  { titulo: textos.titulos.grupoEmpresa, hrefs: ['/admin/empresas', '/admin/mi-empresa', '/admin/marca'] },
+  { titulo: textos.titulos.grupoPersonas, hrefs: ['/admin/usuarios', '/admin/roles', '/admin/areas'] },
+  { titulo: textos.titulos.grupoLugares, hrefs: ['/admin/sitios', '/admin/importar'] },
+  { titulo: textos.titulos.grupoTrabajo, hrefs: ['/admin/formularios', '/admin/despacho'] },
+  { titulo: textos.titulos.grupoControl, hrefs: ['/admin/historial'] },
+];
+
+/** Botones de Inicio: los de uso diario en su orden y, si ve algo de configuración, el botón Configuración. */
+export function appsInicio(visibles: ItemMenu[]): ItemMenu[] {
+  const propios = visibles
+    .filter((i) => !i.inicio && i.href !== '/admin')
+    .sort((a, b) => posicion(a.href) - posicion(b.href));
+  const config = visibles.some((i) => i.inicio === 'configuracion');
+  return config ? [...propios, { href: '/admin/configuracion', texto: textos.menu.configuracion, icono: 'configuracion' }] : propios;
+}
+
+function posicion(href: string) {
+  const i = ORDEN_INICIO.indexOf(href);
+  return i === -1 ? ORDEN_INICIO.length : i;
 }

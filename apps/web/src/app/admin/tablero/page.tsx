@@ -5,7 +5,9 @@ import { estadoDocumento, puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden, type OrdenResumen } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { BarChart3 } from 'lucide-react';
 import { Encabezado } from '@/componentes/Encabezado';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { ESTADO_DOCUMENTO, PRIORIDAD_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
 import { diaDe, fechaHora } from '@/lib/fechas';
 
@@ -79,7 +81,15 @@ export default async function PaginaTablero() {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <Encabezado titulo={textos.titulos.tablero} ayuda={textos.ayudas.tablero} />
+      <Encabezado
+        titulo={textos.titulos.tablero}
+        ayuda={textos.ayudas.tablero}
+        acciones={
+          <BotonEnlace href="/admin/reportes" variante="secundario" icono={<BarChart3 className="size-5" />}>
+            {textos.botones.reportes}
+          </BotonEnlace>
+        }
+      />
 
       <section aria-label={textos.titulos.tablero} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador etiqueta={textos.etiquetas.otAbiertas} valor={String(d.abiertas)} href="/admin/ordenes" />

@@ -5,6 +5,7 @@ import { ANCHOS, controlarAccesibilidad, esperarSinProblemas, ingresar } from '.
 const PANTALLAS = [
   { ruta: '/ingresar', nombre: 'Ingresar', conSesion: false },
   { ruta: '/admin', nombre: 'Inicio', conSesion: true },
+  { ruta: '/admin/configuracion', nombre: 'Configuración', conSesion: true },
   { ruta: '/admin/roles', nombre: 'Roles y permisos', conSesion: true },
   { ruta: '/admin/locales', nombre: 'Locales', conSesion: true },
   { ruta: '/admin/locales/nuevo', nombre: 'Nuevo local', conSesion: true },

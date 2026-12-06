@@ -11,44 +11,35 @@
 | Botones de aplicaciones (ícono de color + nombre) | Botones | Abren cada aplicación | Cada uno aparece solo si tenés el permiso de esa aplicación |
 
 ## Orden de los botones
-Van **de lo más general a lo más particular**: cada botón se relaciona con el siguiente, en el orden en que se arma
-y se usa el sistema (ADR 057). Si no tenés permiso para alguno, se saltea y el resto mantiene el orden.
+Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está en **Configuración**, el último botón
+(ADR 059). Si no tenés permiso para alguno, se saltea y el resto mantiene el orden.
 
-| # | Botón | Por qué va ahí |
+| # | Botón | Para qué |
 |---|---|---|
-| 1 | Empresas | Todas las empresas (solo superadministrador de Gior) |
-| 2 | Marca | Cómo se ve el sistema para todas (solo superadministrador) |
-| 3 | Mi empresa | La empresa con la que estás trabajando |
-| 4 | Sitios | Lugares propios de la empresa (depósito, oficina) |
-| 5 | Locales | Los locales que se mantienen |
-| 6 | Equipos | Los equipos de cada local |
-| 7 | Importar | Carga masiva de locales y equipos |
+| 1 | Tablero | Indicadores del día. Adentro, el botón **Reportes** (resumen por local y por técnico) |
+| 2 | Tickets | Pedidos de los locales |
+| 3 | Órdenes de trabajo | Las órdenes de trabajo (OT) |
+| 4 | Agenda | Calendario de trabajos |
+| 5 | Preventivos | Mantenimiento preventivo que se repite |
+| 6 | Locales | Los locales que se mantienen |
+| 7 | Equipos | Los equipos de cada local |
 | 8 | Documentos | Papeles con vencimiento de locales y equipos |
-| 9 | Usuarios | Quiénes entran al sistema |
-| 10 | Roles y permisos | Qué puede hacer cada usuario |
-| 11 | Especialidades | Rubros de trabajo de los técnicos |
-| 12 | Técnicos | Los técnicos y sus especialidades |
-| 13 | Turnos y guardias | Cuándo trabaja cada técnico |
-| 14 | Stock | Repuestos y materiales |
-| 15 | Herramientas | Herramientas y préstamos |
-| 16 | Auditorías | Control de las herramientas de cada técnico |
-| 17 | Entregas | Entregas de materiales y herramientas a técnicos |
-| 18 | Solicitudes | Pedidos de materiales y herramientas |
-| 19 | Formularios | Las planillas que se completan en los trabajos |
-| 20 | Preventivos | Mantenimiento preventivo que se repite |
-| 21 | Agenda | Calendario de trabajos |
-| 22 | Tickets | Pedidos de los locales |
-| 23 | Despacho | Reparto automático de tareas |
-| 24 | Órdenes de trabajo | Las órdenes de trabajo (OT) |
-| 25 | Seguimiento GPS | Dónde están los técnicos |
-| 26 | Tablero | Indicadores del día |
-| 27 | Reportes | Resumen por local y por técnico |
-| 28 | Historial | Quién cambió qué |
+| 9 | Técnicos | Los técnicos. Adentro, los botones **Turnos** y **Especialidades** |
+| 10 | Seguimiento GPS | Dónde están los técnicos |
+| 11 | Stock | Repuestos y materiales |
+| 12 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
+| 13 | Entregas | Entregas de materiales y herramientas a técnicos |
+| 14 | Solicitudes | Pedidos de materiales y herramientas |
+| 15 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho e historial (ver [Configuración](configuracion.md)) |
 
-Los menús desplegables de la barra de arriba (Operación, Personal, Activos, Configuración) muestran sus opciones en
-este mismo orden.
+El menú de la barra de arriba (Operación, Personal, Activos, Configuración) sigue teniendo **todas** las pantallas.
 
 ## Acciones
+### Abrir algo que no está en Inicio
+1. Tocá **Configuración** (último botón) y después el botón que buscás, o
+2. entrá a la pantalla madre: **Reportes** está en Tablero, **Turnos** en Técnicos, **Auditorías** en Herramientas.
+También podés usar el menú de arriba, que tiene todo.
+
 ### Abrir una aplicación
 1. Tocá **Inicio** en la barra de arriba.
 2. Tocá el botón de la aplicación.
@@ -56,5 +47,5 @@ este mismo orden.
 **Captura:** `gestion/inicio/grilla`
 
 ## Datos demo
-Con `admin@demo.gior` (superadministrador) se ven los 28 botones; con `coordinador@demo.gior` o `encargado@demo.gior`,
-solo los que permite su rol, en el mismo orden.
+Con `admin@demo.gior` (superadministrador) se ven los 15 botones; con `encargado@demo.gior`, 4 o 5 y sin Configuración;
+con `coordinador@demo.gior`, solo los que permite su rol, en el mismo orden.

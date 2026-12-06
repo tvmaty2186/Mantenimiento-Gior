@@ -4,7 +4,7 @@ import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { Layers } from 'lucide-react';
+import { Layers, CalendarClock } from 'lucide-react';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { diaDe, inicioDia, sumarDias } from '@/lib/fechas';
@@ -42,11 +42,18 @@ export default async function PaginaTecnicos() {
         titulo={textos.titulos.tecnicos}
         ayuda={textos.ayudas.tecnicos}
         acciones={
-          puede(permisos, 'configuracion.administrar') ? (
-            <BotonEnlace href="/admin/areas" variante="secundario" icono={<Layers className="size-5" />}>
-              {textos.botones.especialidades}
-            </BotonEnlace>
-          ) : null
+          <div className="flex flex-wrap gap-2">
+            {puede(permisos, 'turnos.ver') ? (
+              <BotonEnlace href="/admin/turnos" variante="secundario" icono={<CalendarClock className="size-5" />}>
+                {textos.botones.turnos}
+              </BotonEnlace>
+            ) : null}
+            {puede(permisos, 'configuracion.administrar') ? (
+              <BotonEnlace href="/admin/areas" variante="secundario" icono={<Layers className="size-5" />}>
+                {textos.botones.especialidades}
+              </BotonEnlace>
+            ) : null}
+          </div>
         }
       />
       {filas.length === 0 ? (

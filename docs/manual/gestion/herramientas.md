@@ -9,6 +9,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
+| Auditorías | Botón | Abre Auditorías de herramientas (ya no está en Inicio, ADR 059) | — |
 | Qué tiene cada uno | Botón | Abre "Qué tiene cada técnico" | — |
 | Nueva herramienta | Botón | Abre el alta | Sin permiso `herramientas.administrar` |
 | Tabla: Código, Nombre, Estado, Dónde está, Devolver antes del, Marca, Número de serie, Dónde se guarda | Tabla | Herramientas. "Dónde está" muestra el técnico que la tiene o, si nadie la tiene, su lugar. El código abre la ficha | — |

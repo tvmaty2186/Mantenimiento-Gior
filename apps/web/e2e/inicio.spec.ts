@@ -1,32 +1,76 @@
 import { expect, test } from '@playwright/test';
 import { ingresar } from './ayudas';
 
-/** Inicio ordena las aplicaciones de lo más general a lo más particular (ADR 057). */
-test('Inicio: botones de lo más general a lo más particular', async ({ page }) => {
+/** Inicio: lo de todos los días y, al final, Configuración (ADR 059). */
+test('Inicio: botones de uso diario y Configuración al final', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await ingresar(page);
   await page.goto('/admin');
   const nombres = await page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link').allInnerTexts();
   expect(nombres.map((n) => n.trim())).toEqual([
-    'Empresas', 'Marca', 'Mi empresa',
-    'Sitios', 'Locales', 'Equipos', 'Importar', 'Documentos',
-    'Usuarios', 'Roles y permisos', 'Especialidades', 'Técnicos', 'Turnos y guardias',
-    'Stock', 'Herramientas', 'Auditorías', 'Entregas', 'Solicitudes',
-    'Formularios', 'Preventivos', 'Agenda', 'Tickets', 'Despacho', 'Órdenes de trabajo', 'Seguimiento GPS',
-    'Tablero', 'Reportes', 'Historial',
+    'Tablero', 'Tickets', 'Órdenes de trabajo', 'Agenda', 'Preventivos',
+    'Locales', 'Equipos', 'Documentos',
+    'Técnicos', 'Seguimiento GPS',
+    'Stock', 'Herramientas', 'Entregas', 'Solicitudes',
+    'Configuración',
   ]);
   await page.screenshot({ path: process.env.CAPTURA_INICIO ?? 'test-results/inicio.png', fullPage: true });
 });
 
+test('Configuración agrupa lo que se arma una vez', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await ingresar(page);
+  await page.goto('/admin');
+  await page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link', { name: 'Configuración' }).click();
+  await expect(page.getByRole('heading', { name: 'Configuración', level: 1 })).toBeVisible();
+  const grupos = {
+    Empresa: ['Empresas', 'Mi empresa', 'Marca'],
+    Personas: ['Usuarios', 'Roles y permisos', 'Especialidades'],
+    'Lugares y datos': ['Sitios', 'Importar'],
+    Trabajo: ['Formularios', 'Despacho'],
+    Control: ['Historial'],
+  };
+  for (const [grupo, apps] of Object.entries(grupos)) {
+    const nombres = await page.getByRole('region', { name: grupo }).getByRole('link').allInnerTexts();
+    expect(nombres.map((n) => n.trim()), grupo).toEqual(apps);
+  }
+  await page.getByRole('region', { name: 'Personas' }).getByRole('link', { name: 'Especialidades' }).click();
+  await expect(page).toHaveURL(/\/admin\/areas$/);
+});
+
+test('lo que salió de Inicio se encuentra en su pantalla madre', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await ingresar(page);
+  await page.goto('/admin/tablero');
+  await page.locator('#contenido').getByRole('link', { name: 'Reportes', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/reportes$/);
+  await page.goto('/admin/tecnicos');
+  await page.locator('#contenido').getByRole('link', { name: 'Turnos', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/turnos$/);
+  await page.goto('/admin/herramientas');
+  await page.locator('#contenido').getByRole('link', { name: 'Auditorías', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/auditorias$/);
+});
+
+test('el encargado ve pocos botones y sin Configuración', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await ingresar(page, 'encargado@demo.gior');
+  await page.goto('/admin');
+  const nombres = (await page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link').allInnerTexts()).map((n) => n.trim());
+  expect(nombres).not.toContain('Configuración');
+  expect(nombres.length).toBeLessThanOrEqual(8);
+  await page.goto('/admin/configuracion');
+  await expect(page.getByRole('heading', { name: 'Configuración', level: 1 })).toHaveCount(0);
+});
+
 /** Ningún nombre de aplicación se corta a mitad de palabra (ej.: "Especialidade / s"). */
-for (const ancho of [360, 768, 1280]) {
-  test(`Inicio: nombres sin cortar palabras a ${ancho} px`, async ({ page }) => {
+for (const [ruta, ancho] of [360, 768, 1280].flatMap((a) => [['/admin', a], ['/admin/configuracion', a]] as const)) {
+  test(`${ruta}: nombres sin cortar palabras a ${ancho} px`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 900 });
     await ingresar(page);
-    await page.goto('/admin');
+    await page.goto(ruta);
     const cortados = await page
-      .getByRole('navigation', { name: 'Aplicaciones' })
-      .locator('a > span:last-child')
+      .locator('main ul a > span:last-child')
       .evaluateAll((spans) =>
         spans
           .filter((s) => {

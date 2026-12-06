@@ -1,0 +1,31 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { textos } from '@gior/ui';
+import { contexto } from '@/lib/contexto';
+import { GRUPOS_CONFIGURACION, menuVisible } from '@/componentes/menu';
+import { Encabezado } from '@/componentes/Encabezado';
+import { GrillaApps } from '@/componentes/GrillaApps';
+
+export const metadata: Metadata = { title: 'Configuración' };
+
+/** Lo que se arma una vez, agrupado (ADR 059). Cada grupo muestra solo lo que el usuario puede ver. */
+export default async function PaginaConfiguracion() {
+  const { sesion, permisos } = await contexto();
+  const visibles = menuVisible(permisos, sesion.esSuperadmin);
+  const grupos = GRUPOS_CONFIGURACION.map((g) => ({
+    titulo: g.titulo,
+    apps: g.hrefs.map((h) => visibles.find((i) => i.href === h)).filter((i) => i !== undefined),
+  })).filter((g) => g.apps.length > 0);
+  if (grupos.length === 0) notFound();
+  return (
+    <div className="flex w-full flex-col gap-8">
+      <Encabezado titulo={textos.titulos.configuracion} ayuda={textos.ayudas.configuracion} />
+      {grupos.map((g) => (
+        <section key={g.titulo} aria-label={g.titulo} className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold">{g.titulo}</h2>
+          <GrillaApps apps={g.apps} />
+        </section>
+      ))}
+    </div>
+  );
+}

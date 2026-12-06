@@ -1,6 +1,6 @@
 # ADR 057 – Inicio ordenado de lo más general a lo más particular
 
-**Fecha:** 2026-12-06 · **Estado:** aceptada (pedido del dueño). Complementa el ADR 018 (estilo Odoo).
+**Fecha:** 2026-12-06 · **Estado:** aceptada (pedido del dueño); el orden de Inicio lo reemplaza el ADR 059 (sigue valiendo para el menú de arriba). Complementa el ADR 018 (estilo Odoo).
 
 ## Contexto
 La grilla de Inicio mostraba las aplicaciones en el orden en que se fueron agregando (Tablero, Reportes, Tickets,
