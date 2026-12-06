@@ -1,7 +1,7 @@
-# Comprobante de entrega y ticket en PDF
+# Comprobantes en PDF: entregas, herramientas y tickets
 
-**Para qué sirve:** tener en PDF (o en papel) lo que recibió un técnico, con su firma, y cada ticket con sus fotos
-y la conversación.
+**Para qué sirve:** tener en PDF (o en papel) lo que recibió un técnico, con su firma; cada préstamo o devolución de
+herramienta; y cada ticket con sus fotos y la conversación.
 **Quién la ve:** quien ve la entrega o el ticket · **Cómo se llega:** ficha de la entrega › **Comprobante en PDF**
 (`/admin/entregas/(id)/comprobante`); ficha del ticket › **Ticket en PDF** (`/admin/tickets/(id)/pdf`)
 
@@ -17,6 +17,14 @@ y la conversación.
 | Técnico, Retira en, Fecha, Entregada por, Recibió, Nota | Datos | — | Nota: si no tiene |
 | Qué se entrega | Tabla | Cantidad, Artículo y Categoría | — |
 | Recepción | Sección | Firma (o "firmó en papel") y SHA-256 | — |
+
+### Comprobante de herramienta (préstamo, asignación o devolución)
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Comprobante en PDF | Enlace en cada entrega o devolución firmada del Historial de la herramienta | Abre el comprobante de ese movimiento | En cambios de estado, de lugar y extensiones |
+| Entrega de herramienta / Devolución de herramienta | Título | Con logo, nombre de la empresa y "Emitido el" | — |
+| Código y nombre, Marca, Número de serie, Técnico, Fecha, Registrado por, Devolver antes de, Nota | Datos | — | Los vacíos no aparecen |
+| Firma | Sección | Firma (o "firmó en papel" con el nombre) y SHA-256 | — |
 
 ### Ticket en PDF
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -35,6 +43,12 @@ y la conversación.
 3. Tocá **Imprimir** y elegí **Guardar como PDF**.
 **Resultado:** un PDF con los artículos, la firma y la huella.
 **Captura:** `gestion/comprobantes/entrega`
+
+### Guardar el comprobante de un préstamo o devolución
+1. Abrí la herramienta (Pañol › Herramientas).
+2. En **Historial**, en la entrega o devolución, tocá **Comprobante en PDF**.
+3. Tocá **Imprimir** y elegí **Guardar como PDF**.
+**Captura:** `gestion/comprobantes/herramienta`
 
 ### Guardar un ticket en PDF
 1. Abrí el ticket.

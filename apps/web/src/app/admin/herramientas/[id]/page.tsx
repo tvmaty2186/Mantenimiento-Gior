@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, FileText } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, VerFirma, textos } from '@gior/ui';
 import { repositorio, type MovimientoHerramienta } from '@/lib/datos';
@@ -152,6 +153,17 @@ export default async function PaginaHerramienta({
                   </p>
                 ) : null}
                 {m.nombreFirma ? <p className="numeros break-all text-xs text-texto-2">SHA-256: {m.hash}</p> : null}
+                {m.nombreFirma && (m.tipo === 'entrega' || m.tipo === 'devolucion') ? (
+                  <p>
+                    <Link
+                      href={`/admin/herramientas/${h.id}/comprobante/${m.hash}`}
+                      className="inline-flex min-h-11 items-center gap-2 font-semibold text-marca underline underline-offset-4"
+                    >
+                      <FileText className="size-5" aria-hidden />
+                      {textos.botones.comprobantePdf}
+                    </Link>
+                  </p>
+                ) : null}
               </li>
             ))}
           </ol>

@@ -36,6 +36,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 |---|---|---|---|
 | Dónde está | Sección | Si alguien la tiene: Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo. Si no: su lugar. Abajo, Dónde se guarda y los datos | Siempre |
 | Historial | Sección | Entregas, devoluciones, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256 | Siempre |
+| Comprobante en PDF | Enlace (en el Historial) | Abre el comprobante de esa entrega o devolución firmada, para imprimir o guardar como PDF (ver comprobantes.md) | En movimientos sin firma |
 | Entregar: Técnico, Asignación o préstamo, Devolver antes del, Motivo, Nombre de quien recibe, Firma, Firmo escribiendo mi nombre, Entregar y firmar | Campos y botón | Entrega la herramienta con la firma del técnico | Pañol, con la herramienta "Disponible" |
 | Devolución: Cómo volvió, Notas, Nombre de quien devuelve, Firma, Registrar devolución | Campos y botón | Registra la devolución | Pañol, si alguien la tiene |
 | Extender préstamo: Nueva fecha de devolución, Motivo, Extender préstamo | Campos y botón | Corre la fecha de devolución | Pañol, si está prestada |

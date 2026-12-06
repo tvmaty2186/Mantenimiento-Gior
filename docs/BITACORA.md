@@ -185,11 +185,11 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 2. ~~Marca: sistema, empresas y locales~~ (hecho, ADR 039 y 040).
 3. ~~Auditorías de herramientas~~ (hecho, ADR 041, web para el celular).
 4. App de técnicos (Expo): OTs, formularios, fotos solo con cámara, GPS, push, sin conexión, auditorías.
-5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobante de entrega y ticket en PDF~~ (ADR 053). Falta: comprobante de préstamos de herramientas.
+5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobante de entrega y ticket en PDF~~ (ADR 053).; comprobante de préstamos y devoluciones de herramientas (ADR 053).
 6. Agente de IA (al final).
 
 **Panel, lo que falta (en este orden):**
-comprobante de préstamo y devolución de herramientas. Con la app: control de visitas y consultar ubicación al momento.
+Con la app: control de visitas y consultar ubicación al momento.
 
 **Otros pendientes:** solicitudes v2 (tipos y áreas configurables, reservar y descontar stock al entregar, fotos);
 herramientas: etiqueta QR imprimible, entregar herramientas desde una solicitud, vencimiento y reposición de EPP,

@@ -682,6 +682,8 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    comprobanteEntregaHerramienta: 'Entrega de herramienta',
+    comprobanteDevolucion: 'Devolución de herramienta',
     comprobanteEntrega: 'Comprobante de entrega',
     dondeSeUsa: 'Dónde se usa',
     nuevoPlanVarios: 'Plan en varios locales',

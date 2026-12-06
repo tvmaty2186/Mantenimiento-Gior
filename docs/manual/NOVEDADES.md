@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/comprobantes.md, gestion/herramientas.md | Historial de la herramienta: enlace "Comprobante en PDF" en cada entrega o devolución firmada; páginas "Entrega de herramienta" y "Devolución de herramienta" (ADR 053). |
 | 2026-12-06 | gestion/comprobantes.md | Nuevos botones "Comprobante en PDF" (entrega recibida) y "Ticket en PDF" (ficha del ticket), con páginas para imprimir o guardar como PDF (ADR 053). |
 | 2026-12-06 | gestion/formularios.md | La ficha del formulario suma la sección "Dónde se usa": planes preventivos y OTs sin terminar que lo tienen, con enlaces (ADR 051). |
 | 2026-12-06 | gestion/planes-varios.md | Nueva: botón "Plan en varios locales" en Planes; elegís locales (o Todos los locales) y, si querés, un tipo de equipo; muestra cuántos planes se crean; "Crear planes" y aviso "Planes creados: N" (ADR 052). |
