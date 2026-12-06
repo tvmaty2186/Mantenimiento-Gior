@@ -12,7 +12,7 @@ El detalle de cada tema está en `docs/` (índice en `docs/README.md`) y cada de
 ## 1. Qué es
 Sistema de gestión de mantenimiento para locales gastronómicos. Tres partes:
 1. **Panel web** (hecho): administración, órdenes de trabajo, tickets, planes preventivos, stock, GPS, etc.
-2. **App de técnicos** (pendiente): celular Android/iPhone con Expo.
+2. **App de técnicos** (primera entrega, ADR 054): celular Android/iPhone con Expo, en `apps/mobile`. Ingreso, términos y mis OTs.
 3. **Portal de encargados de local**: hoy entran al mismo panel con un rol que solo ve su local y sus tickets.
 
 Multi-empresa: cada empresa cliente está aislada de las demás por la base de datos (no por la pantalla).
@@ -74,7 +74,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 | Monorepo | **pnpm** (workspaces) + **Turborepo** · Node.js 22 |
 | Pruebas | **vitest** (unitarias), **pgTAP** (base de datos y seguridad), **Playwright** + **axe** (pantallas, diseño y accesibilidad) |
 | CI | **GitHub Actions** (`.github/workflows/ci.yml`) |
-| App móvil (pendiente) | **Expo / React Native** (ADR 004) |
+| App móvil | **Expo SDK 58 / React Native + Expo Router** (ADR 004 y 054), en `apps/mobile` |
 
 ## 4. Estructura del repositorio
 ```
@@ -82,6 +82,7 @@ apps/web            Panel (Next.js). Pantallas en src/app/admin/*, login en src/
   src/lib/datos     Acceso a datos: interfaz Repositorio con 2 versiones:
                       supabase.ts (real) y demo.ts (datos de prueba en memoria)
   e2e/              Pruebas Playwright (flujos + controles de diseño en todos los anchos)
+apps/mobile         App de técnicos (Expo). Pantallas en src/app, conexión en src/lib (ADR 054)
 packages/shared     Reglas compartidas: permisos.ts (catálogo), formularios.ts, ubicacion.ts, validaciones
 packages/ui         Sistema de diseño (Boton, Campo, TablaDatos...) y TODOS los textos (src/textos/es-AR.ts)
 supabase/migrations Cambios de la base, en orden (única forma de cambiarla)
@@ -151,6 +152,12 @@ Panel sin Supabase: `GIOR_MODO_DEMO=1 pnpm --filter @gior/web build` y `... star
 `coordinador@demo.gior`, `tecnico@demo.gior`, `tecnico2@demo.gior`, `encargado@demo.gior`, contraseña `demo1234`.
 Pantallas: `pnpm --filter @gior/web e2e`.
 
+**Probar la app de técnicos** (`apps/mobile`, ADR 054): copiar `apps/mobile/.env.example` como `apps/mobile/.env`
+con la URL del proyecto y la clave **pública** (anon/publishable) de Supabase (Settings → API). Luego, dentro de
+`apps/mobile`: `npx expo start` y abrir con Expo Go en el celular, o `npx expo start --web`. Revisar:
+`pnpm --filter @gior/mobile typecheck` y `... test`. Para el APK interno: cuenta Expo (`maty2186`) con
+`eas build -p android --profile preview` (las dos variables `EXPO_PUBLIC_*` se cargan en EAS → Environment variables).
+
 **Si algo falla en producción:** Vercel → proyecto → Logs (errores del panel); Supabase → Logs (base y Auth);
 Supabase → Table Editor / SQL Editor para mirar datos (cuidado: el SQL Editor entra como dueño y saltea RLS).
 
@@ -172,7 +179,7 @@ sitios, entregas a técnicos con aviso al llegar, avisos (campanita), mapa con "
 y tickets (ADR 029), "Mis avisos" (ADR 030), usuarios e invitaciones por mail (ADR 032), solicitudes de ropa, EPP,
 herramientas, repuestos y compras (ADR 035), herramientas con código, préstamos con firma y "Qué tiene cada técnico"
 (ADR 036), archivos en Storage (ADR 038), marca del sistema, empresas y locales (ADR 039 y 040), auditorías de
-herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044), informe de trabajo de la OT en PDF (ADR 045), diferencias de auditorías (ADR 046), GPS cada 2 minutos y 15 días guardado (ADR 047), tipo de auditoría automático (ADR 048), reportes de gerencia por local y por técnico (ADR 049), listas grandes sin el corte de 1000 filas (ADR 050), formularios con "para qué se usa", sugerencias y "dónde se usa" (ADR 051), plan en varios locales (ADR 052), comprobante de entrega y ticket en PDF (ADR 053).
+herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044), informe de trabajo de la OT en PDF (ADR 045), diferencias de auditorías (ADR 046), GPS cada 2 minutos y 15 días guardado (ADR 047), tipo de auditoría automático (ADR 048), reportes de gerencia por local y por técnico (ADR 049), listas grandes sin el corte de 1000 filas (ADR 050), formularios con "para qué se usa", sugerencias y "dónde se usa" (ADR 051), plan en varios locales (ADR 052), comprobante de entrega y ticket en PDF (ADR 053), app de técnicos: ingreso, términos y mis OTs (ADR 054).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033). Editar el link (dominio) desde el panel: es riesgoso
 (Vercel, Supabase Auth y los mails dependen de él) y se configura una sola vez cuando haya dominio propio.
@@ -184,7 +191,7 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 1. ~~Archivos y fotos en Supabase Storage~~ (hecho, ADR 038: documentos). Falta sumar fotos de OTs, tickets y formularios.
 2. ~~Marca: sistema, empresas y locales~~ (hecho, ADR 039 y 040).
 3. ~~Auditorías de herramientas~~ (hecho, ADR 041, web para el celular).
-4. App de técnicos (Expo): OTs, formularios, fotos solo con cámara, GPS, push, sin conexión, auditorías.
+4. App de técnicos (Expo): ~~ingreso, términos y mis OTs~~ (hecho, ADR 054). Falta: formularios, fotos solo con cámara, GPS, push, sin conexión, auditorías y el APK.
 5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobante de entrega y ticket en PDF~~ (ADR 053).; comprobante de préstamos y devoluciones de herramientas (ADR 053).
 6. Agente de IA (al final).
 
@@ -235,5 +242,6 @@ desarrollador de Apple (solo para publicar en iPhone).
 | 2026-12-06 | Formularios por uso y sugerencias (ADR 051): migración 20261206000700 aplicada en producción. |
 | 2026-12-06 | Plan en varios locales o por tipo de equipo (ADR 052). Sin migraciones. |
 | 2026-12-06 | Comprobante de entrega y ticket en PDF (ADR 053). Sin migraciones. |
+| 2026-12-06 | App de técnicos, primera entrega (ADR 054): `apps/mobile` (Expo SDK 58) y migración `20261206000800_terminos_aceptaciones.sql`. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

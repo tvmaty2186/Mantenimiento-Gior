@@ -17,7 +17,8 @@ Dónde está alojado cada cosa (Supabase, Vercel, cuentas): `docs/BITACORA.md` �
   (`Repositorio`: `supabase.ts` real, `demo.ts` en memoria – ADR 011). Pruebas de punta a punta en `apps/web/e2e`.
 - `docs/` – documento de ingeniería; `docs/decisiones/` – ADRs.
 - `docs/manual/` – manual técnico de usuario por perfil (fuente de los videos tutoriales – doc 13).
-- Próximamente: `apps/mobile` (Expo).
+- `apps/mobile` – app de técnicos (Expo SDK 58, Expo Router – ADR 054). Rutas solo en `src/app/`; datos vía
+  `src/lib/datos.ts` con la sesión del técnico (RLS). Textos de `@gior/ui/textos`. Instalar paquetes con `npx expo install`.
 
 ## Comandos
 

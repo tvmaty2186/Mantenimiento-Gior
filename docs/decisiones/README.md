@@ -58,3 +58,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [051](051-formularios-reutilizables-por-uso.md) | Para qué se usa cada formulario y sugerencias al armar OTs y planes | Aceptada |
 | [052](052-plan-en-varios-locales.md) | Plan en varios locales de una vez (o por tipo de equipo) | Aceptada |
 | [053](053-comprobantes-en-pdf.md) | Comprobante de entrega y ticket en PDF | Aceptada |
+| [054](054-app-tecnicos-primera-entrega.md) | App de técnicos: ingreso, términos y mis OTs | Aceptada |
