@@ -63,7 +63,7 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
                 <ul className="mt-2 flex flex-col gap-1">
                   {usos.planes.map((p) => (
                     <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <Link href={`/admin/planes/${p.id}`} className="font-semibold text-marca underline underline-offset-4">
+                      <Link href={`/admin/planes/${p.id}`} className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4">
                         {p.titulo}
                       </Link>
                       <span className="text-texto-2">
@@ -84,7 +84,7 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
                 <ul className="mt-2 flex flex-col gap-1">
                   {usos.ordenes.map((o) => (
                     <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <Link href={`/admin/ordenes/${o.id}`} className="font-semibold text-marca underline underline-offset-4">
+                      <Link href={`/admin/ordenes/${o.id}`} className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4">
                         {codigoOrden(o.numero)} · {o.titulo}
                       </Link>
                       <span className="text-texto-2">{o.localNombre}</span>
