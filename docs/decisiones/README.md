@@ -45,3 +45,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [038](038-archivos-en-storage.md) | Archivos en Supabase Storage: privados, versionados y con URL firmada corta | Aceptada |
 | [039](039-marca-del-sistema.md) | Marca del sistema: nombre y logo editables por el superadministrador | Aceptada |
 | [040](040-logo-de-empresa-e-imagen-de-local.md) | Logo de cada empresa e imagen de cada local | Aceptada |
+| [041](041-auditorias-de-herramientas.md) | Auditorías de herramientas con foto, GPS y revisión del pañol | Aceptada |

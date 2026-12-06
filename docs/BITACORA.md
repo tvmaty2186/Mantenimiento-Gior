@@ -163,7 +163,7 @@ Supabase → Table Editor / SQL Editor para mirar datos (cuidado: el SQL Editor 
 6. Cada decisión nueva: un ADR y actualizar `docs/` en el mismo cambio.
 7. Ramas separadas y CI como árbitro (doc 09 §8).
 
-## 9. Qué está hecho, qué se decidió y qué sigue (al 2026-12-05)
+## 9. Qué está hecho, qué se decidió y qué sigue (al 2026-12-06)
 **Hecho (panel + base, publicado):** empresas (alta por el superadministrador, ADR 034), locales con ubicación y QR,
 equipos y etiquetas QR, áreas, roles y permisos, constructor de formularios, órdenes de trabajo, tickets, agenda,
 técnicos con especialidades y turnos, planes preventivos automáticos, tablero de indicadores, documentos con
@@ -171,28 +171,19 @@ vencimiento, conformidad firmada, exportar/importar Excel, stock y movimientos, 
 sitios, entregas a técnicos con aviso al llegar, avisos (campanita), mapa con "Buscar técnico cerca", despacho de OTs
 y tickets (ADR 029), "Mis avisos" (ADR 030), usuarios e invitaciones por mail (ADR 032), solicitudes de ropa, EPP,
 herramientas, repuestos y compras (ADR 035), herramientas con código, préstamos con firma y "Qué tiene cada técnico"
-(ADR 036).
+(ADR 036), archivos en Storage (ADR 038), marca del sistema, empresas y locales (ADR 039 y 040), auditorías de
+herramientas con foto, GPS y revisión del pañol (ADR 041).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033). Editar el link (dominio) desde el panel: es riesgoso
 (Vercel, Supabase Auth y los mails dependen de él) y se configura una sola vez cuando haya dominio propio.
 
 **Decidido con el dueño (falta hacerlo):**
-- **Marca:** nombre y logo del sistema editables por el superadministrador (login, menú, pestaña y mails). Después,
-  nombre e imagen propios por empresa y por local.
-- **Auditorías de herramientas:** las manda quien tenga permiso (pañol, administración, encargado) a uno, varios o
-  todos los técnicos. Primera vez = inventario inicial: el técnico carga descripción, foto de cámara, si es asignada o
-  préstamo y el estado; queda "por validar" hasta que el pañol lo aprueba. Las siguientes: la lista sale de lo
-  asignado por el pañol + lo validado; por cada herramienta foto nueva obligatoria, estado (bien / dañada /
-  incompleta) y situación (la tengo / la perdí / la presté a otro técnico, que la tiene que confirmar), más "tengo otra
-  que no está en la lista". Plazo para responder de **24 h como mínimo** (sin plazos cortos: pueden estar trabajando).
-  Programadas: cuántas por mes y en qué horario, días al azar. Contra trampas: hora del servidor, GPS y la foto
-  nueva al lado de la anterior. El pañol revisa las diferencias y confirma; recién ahí cambia el estado.
-  Foto solo con cámara: se garantiza en la app (en la web del celular no se puede forzar).
+- Foto solo con cámara en las auditorías: se garantiza en la app (en la web del celular no se puede forzar).
 
 **Sigue, en este orden:**
 1. ~~Archivos y fotos en Supabase Storage~~ (hecho, ADR 038: documentos). Falta sumar fotos de OTs, tickets y formularios.
 2. ~~Marca: sistema, empresas y locales~~ (hecho, ADR 039 y 040).
-3. Auditorías de herramientas (web para el celular primero).
+3. ~~Auditorías de herramientas~~ (hecho, ADR 041, web para el celular).
 4. App de técnicos (Expo): OTs, formularios, fotos solo con cámara, GPS, push, sin conexión, auditorías.
 5. Reportes en PDF y Excel (comprobantes de entregas y préstamos incluidos).
 6. Agente de IA (al final).
@@ -228,5 +219,6 @@ desarrollador de Apple (solo para publicar en iPhone).
 | 2026-12-05 | Marca del sistema (ADR 039): migración `20261205002600_marca.sql`, bucket público `marca` (logos, 1 MB). Pantalla Configuración › Marca. |
 | 2026-12-05 | Logo de empresa e imagen de local (ADR 040): migración `20261205002700_marca_empresas_locales.sql`. |
 | 2026-12-05 | Decididos con el dueño: marca editable (sistema, empresa, local), auditorías de herramientas y el orden de trabajo (ver §9). |
+| 2026-12-06 | Auditorías de herramientas (ADR 041): migraciones `20261206000100_catalogo_permisos.sql` (permiso `herramientas.auditar`) y `20261206000200_auditorias_herramientas.sql`, tarea programada `gior-auditorias` (cada hora, minuto 41). Pantalla Personal › Auditorías. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

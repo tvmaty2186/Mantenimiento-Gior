@@ -41,7 +41,7 @@ Cada módulo nuevo agrega sus permisos al catálogo en `packages/shared/permisos
 | Turnos y guardias | `turnos.ver` (empresa o propio), `turnos.editar` |
 | Solicitudes | `solicitudes.ver`, `solicitudes.crear`, `solicitudes.aprobar`, `solicitudes.gestionar_area` |
 | Stock | `stock.ver`, `stock.mover`, `stock.ajustar`, `articulos.administrar` |
-| Herramientas | `herramientas.ver`, `herramientas.administrar` |
+| Herramientas | `herramientas.ver`, `herramientas.administrar`, `herramientas.auditar` (mandar auditorías, ADR 041) |
 | Entregas | `entregas.ver`, `entregas.registrar` |
 | Documentos | `documentos.ver`, `documentos.subir`, `documentos.administrar` |
 | Reportes | `reportes.ver`, `reportes.exportar` |
