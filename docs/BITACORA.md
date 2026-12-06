@@ -195,8 +195,9 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobante de entrega y ticket en PDF~~ (ADR 053).; comprobante de préstamos y devoluciones de herramientas (ADR 053).
 6. Agente de IA (al final).
 
-**Listas desplegables (ADR 058), lo que falta:** equipos, locales y formularios en OT, ticket y preventivo con
-"Guardar y volver"; el resto de las planillas; luego sacar de Inicio lo que se carga "de pasada" (Especialidades,
+**Listas desplegables (ADR 058), lo que falta:** ~~técnico y asignación de OT~~, ~~Nueva OT, Nuevo ticket y Nuevo
+plan con "Guardar y volver"~~; el resto de las planillas (documento, entrega, stock, herramientas, solicitud, turno,
+usuario); luego sacar de Inicio lo que se carga "de pasada" (Especialidades,
 Sitios, Formularios, Roles, Importar) y dejarlo en su pantalla madre y en Configuración.
 
 **Panel, lo que falta (en este orden):**
@@ -251,5 +252,6 @@ desarrollador de Apple (solo para publicar en iPhone).
 | 2026-12-06 | GPS sin repetir el mismo lugar (ADR 056): migración `20261206001000_gps_mismo_lugar.sql` (50 m por defecto, una cada 30 min si está quieto). |
 | 2026-12-06 | Inicio ordenado de lo general a lo particular (ADR 057). Sin migraciones. |
 | 2026-12-06 | Listas desplegables con "+ Crear" y Sugeridos / Otros (ADR 058), piloto: ficha del técnico y asignación de OT. Sin migraciones. |
+| 2026-12-06 | ADR 058, segunda entrega: Nueva OT, Nuevo ticket y Nuevo plan con "+ Nuevo local / equipo" ("Guardar y volver") y "+ Nueva especialidad". Sin migraciones. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

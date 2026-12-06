@@ -333,7 +333,8 @@ desborde de texto, botón en dos líneas, aire ≥ 8 px y centrado vertical, sup
 debajo de 600 px, sin desplazamiento horizontal de la página, axe AA; anchos 320, 390, 768, 1024 y 1440 px y letra
 al 150 %, y a 1920 px el contenido ocupa todo el ancho útil (ADR 026). Pendiente: tema oscuro, letra al 200 %, datos extremos y regresión visual por capturas.
 Una capa flotante abierta (`data-flotante`, ej.: la lista de un `Desplegable`) puede tapar lo de abajo y no cuenta
-como encimado; lo que está dentro de ella sí se controla (`e2e/desplegables.spec.ts`, con la lista abierta en todos los anchos).
+como encimado; lo que está dentro de ella sí se controla. En los botones, el texto recortado a propósito con "…"
+(con `title`) se mide hasta donde se ve (`e2e/desplegables.spec.ts`, con la lista abierta en todos los anchos).
 Notas: los botones sin borde ni fondo (títulos de tabla, enlaces) toman el aire de su contenedor; los elementos
 dentro de una tabla con desplazamiento propio no cuentan como superpuestos; los textos `sr-only` no se miden.
 El ancho mínimo de cada columna incluye el botón de autofiltro de 44 px y crece con el tamaño de letra.

@@ -102,11 +102,11 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     // Cada fila tiene distancia (los dos técnicos mandaron posición hoy).
     await expect(filas.nth(1).getByRole('cell').nth(3)).toHaveText(/\d+(,\d)? k?m/);
     // Elegir desde la lista marca al técnico en la asignación.
-    const asignacion = page.getByRole('group', { name: 'Técnicos', exact: true });
-    const tamara = asignacion.getByLabel(/Tamara Técnica/);
-    const antes = await tamara.isChecked();
-    await cerca.getByLabel('Elegir Tamara Técnica').setChecked(!antes);
-    await expect(tamara).toBeChecked({ checked: !antes });
+    // (La asignación muestra a los elegidos como etiquetas con "Quitar …", ADR 058.)
+    const elegir = cerca.getByLabel('Elegir Tamara Técnica');
+    const antes = await elegir.isChecked();
+    await elegir.setChecked(!antes);
+    await expect(page.getByRole('button', { name: 'Quitar Tamara Técnica' })).toHaveCount(antes ? 0 : 1);
 
     await page.goto('/admin/tickets/tk-1');
     await page.getByRole('button', { name: 'Buscar técnico cerca' }).click();

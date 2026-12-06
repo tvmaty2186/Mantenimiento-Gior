@@ -21,6 +21,7 @@
 | Ubicación: Latitud, Longitud, Radio de tolerancia (m) | Campos | Dónde está el local y a qué distancia se considera que el técnico está ahí | Siempre |
 | Usar mi ubicación, Ver en el mapa, Validar ubicación, Quitar ubicación | Botones | Toman, muestran, validan o borran la ubicación | Según permisos y si hay ubicación |
 | Guardar local | Botón | Guarda los datos | Con permiso `locales.editar` |
+| Guardar y volver | Botón (en lugar de "Guardar local") | Cuando el local se crea desde "+ Nuevo local" de otra planilla (ej.: Nueva OT): lo guarda y vuelve a esa planilla con el local elegido (ADR 058) | Solo al crear desde otra planilla |
 | Equipos del local, Agregar equipo | Sección y botón | Equipos del local; agregar uno nuevo | Con permiso `equipos.ver` / `equipos.crear` |
 
 ## Acciones

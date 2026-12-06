@@ -22,10 +22,13 @@ export function FormularioLocal({
   local,
   editable,
   puedeValidar,
+  volver,
 }: {
   local: Local | null;
   editable: boolean;
   puedeValidar: boolean;
+  /** Creado desde la lista de otra planilla: al guardar vuelve ahí (ADR 058). */
+  volver?: string | null;
 }) {
   const [estado, accion, guardando] = useActionState<EstadoFormularioLocal, FormData>(guardarLocal, {});
   const [, iniciar] = useTransition();
@@ -82,6 +85,7 @@ export function FormularioLocal({
     <form onSubmit={enviar} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="id" value={local?.id ?? ''} />
       <input type="hidden" name="version" value={local?.version ?? ''} />
+      {volver ? <input type="hidden" name="volver" value={volver} /> : null}
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       {estado.ok ? <Alerta tono="exito">{textos.mensajes.localGuardado}</Alerta> : null}
       {!editable ? <Alerta tono="info">{textos.mensajes.sinPermisoEditarDatos}</Alerta> : null}
@@ -174,7 +178,7 @@ export function FormularioLocal({
       {editable ? (
         <div>
           <Boton type="submit" icono={<Save className="size-5" />} cargando={guardando}>
-            {textos.botones.guardarLocal}
+            {volver ? textos.botones.guardarYVolver : textos.botones.guardarLocal}
           </Boton>
         </div>
       ) : null}

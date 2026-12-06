@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    guardarYVolver: 'Guardar y volver',
     nuevaEspecialidad: 'Nueva especialidad',
     especialidades: 'Especialidades',
     volverAFirmar: 'Firmar de nuevo',

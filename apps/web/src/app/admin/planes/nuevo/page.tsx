@@ -13,7 +13,12 @@ import { opcionesPlan } from '../datos';
 
 export const metadata: Metadata = { title: 'Nuevo plan preventivo' };
 
-export default async function PaginaNuevoPlan() {
+export default async function PaginaNuevoPlan({
+  searchParams,
+}: {
+  searchParams: Promise<{ local?: string; equipoNuevo?: string; borrador?: string }>;
+}) {
+  const q = await searchParams;
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'planes.administrar')) notFound();
   const repo = await repositorio();
@@ -26,7 +31,16 @@ export default async function PaginaNuevoPlan() {
         </BotonEnlace>
       </div>
       <Encabezado titulo={textos.titulos.nuevoPlan} ayuda={textos.ayudas.planes} />
-      <FormularioPlan {...opciones} hoy={diaDe(new Date())} />
+      <FormularioPlan
+        {...opciones}
+        hoy={diaDe(new Date())}
+        localInicial={q.local ?? ''}
+        equipoInicial={q.equipoNuevo ?? ''}
+        restaurar={q.borrador === '1'}
+        puedeCrearLocal={puede(permisos, 'locales.crear', 'empresa')}
+        puedeCrearEquipo={puede(permisos, 'equipos.crear')}
+        puedeCrearEspecialidad={puede(permisos, 'configuracion.administrar')}
+      />
     </div>
   );
 }

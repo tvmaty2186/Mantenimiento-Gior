@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, elegirEnDesplegable } from './ayudas';
+import { ingresar, elegirEnDesplegable, elegidasEn } from './ayudas';
 
 test.describe('Órdenes de trabajo', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,11 +11,11 @@ test.describe('Órdenes de trabajo', () => {
     await page.goto('/admin/equipos/eq-emp-demo-1-2');
     await page.getByRole('link', { name: 'Nueva OT' }).click();
     // El local y el equipo vienen elegidos.
-    await expect(page.getByLabel('Local', { exact: true })).toHaveValue('loc-palermo');
-    await expect(page.getByLabel(/Horno convector/)).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Palermo Soho');
+    await expect(elegidasEn(page).first()).toContainText('Horno convector');
     await page.getByLabel('Título', { exact: true }).fill('Horno no enciende');
     await page.getByLabel('Prioridad').selectOption('urgente');
-    await page.getByLabel('Control de cámara frigorífica').check();
+    await elegirEnDesplegable(page, 'Formularios a completar', 'Control de cámara frigorífica');
     await page.getByRole('button', { name: 'Crear OT' }).click();
 
     await expect(page).toHaveURL(/\/admin\/ordenes\/ot-.+\?creada=1/);
@@ -37,12 +37,13 @@ test.describe('Órdenes de trabajo', () => {
   test('un título vacío marca el error sin borrar lo escrito', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/ordenes/nueva');
-    await page.getByLabel('Local', { exact: true }).selectOption('loc-belgrano');
+    await elegirEnDesplegable(page, 'Local', 'Belgrano');
     await page.getByLabel('Descripción').fill('Pierde agua por abajo');
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByText('Contá en pocas palabras qué hay que hacer.')).toBeVisible();
     await expect(page.getByLabel('Descripción')).toHaveValue('Pierde agua por abajo');
-    await expect(page.getByText('Cámara de congelados')).toBeVisible();
+    await page.getByRole('button', { name: 'Equipos', exact: true }).click();
+    await expect(page.getByRole('option', { name: /Cámara de congelados/ })).toBeVisible();
   });
 
   test('validar una OT finalizada', async ({ page }) => {

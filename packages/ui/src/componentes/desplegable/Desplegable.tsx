@@ -15,6 +15,8 @@ export interface DesplegableProps {
   alCambiar: (ids: string[]) => void;
   /** Opción múltiple: se eligen varias y quedan a la vista como etiquetas con ✕. */
   multiple?: boolean;
+  /** Opción única que se puede dejar vacía: tocar la elegida la quita. */
+  opcional?: boolean;
   /** Texto cuando no hay nada elegido. */
   textoVacio?: string;
   /** Última opción de la lista: "+ Crear …". Solo se pasa si el usuario tiene permiso para crear. */
@@ -38,6 +40,7 @@ export function Desplegable({
   valor,
   alCambiar,
   multiple = false,
+  opcional = false,
   textoVacio,
   crear,
   disabled,
@@ -93,7 +96,7 @@ export function Desplegable({
   }, [activa, idLista]);
 
   const elegir = (opcion: OpcionDesplegable) => {
-    alCambiar(alternar(valor, opcion.id, multiple));
+    alCambiar(alternar(valor, opcion.id, multiple, opcional));
     if (!multiple) cerrar();
   };
 

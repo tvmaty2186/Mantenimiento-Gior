@@ -93,7 +93,15 @@ export async function controlarDiseno(page: Page): Promise<Problema[]> {
         if (!(n.textContent ?? '').trim() || !visible(n.parentElement!)) continue;
         const r = document.createRange();
         r.selectNodeContents(n);
-        rects.push(...[...r.getClientRects()].filter((x) => x.width > 0));
+        let propios = [...r.getClientRects()].filter((x) => x.width > 0);
+        // Recorte intencional con "…" (dato largo, doc 11 §4.4): el texto visible termina donde termina su caja.
+        const padre = n.parentElement!;
+        const sp = getComputedStyle(padre);
+        if (sp.textOverflow === 'ellipsis' && padre.hasAttribute('title')) {
+          const caja = padre.getBoundingClientRect();
+          propios = propios.map((x) => new DOMRect(x.left, x.top, Math.max(0, Math.min(x.right, caja.right) - x.left), x.height));
+        }
+        rects.push(...propios);
       }
       if (rects.length === 0) continue;
       const tops = rects.map((r) => r.top);
@@ -177,8 +185,8 @@ export async function irAlMenu(page: Page, grupo: string, opcion: string) {
 }
 
 /** Abre el desplegable con esa etiqueta y elige (o quita) la opción (ADR 058). Escape lo cierra. */
-export async function elegirEnDesplegable(lugar: Page | Locator, etiqueta: string, opcion: string) {
-  await lugar.getByRole('button', { name: etiqueta, exact: true }).click();
+export async function elegirEnDesplegable(lugar: Page | Locator, etiqueta: string | RegExp, opcion: string) {
+  await lugar.getByRole('button', { name: etiqueta, exact: typeof etiqueta === 'string' }).click();
   const pagina = 'page' in lugar ? lugar.page() : lugar;
   await pagina.getByRole('listbox').getByRole('option', { name: opcion }).click();
   await pagina.keyboard.press('Escape');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ANCHOS, controlarAccesibilidad, elegidasEn, esperarSinProblemas, ingresar } from './ayudas';
+import { ANCHOS, controlarAccesibilidad, elegidasEn, elegirEnDesplegable, esperarSinProblemas, ingresar } from './ayudas';
 
 /** Listas desplegables (ADR 058): buscar, elegir varias, crear desde la lista, Sugeridos / Otros con motivo. */
 test.describe('Desplegables', () => {
@@ -27,6 +27,38 @@ test.describe('Desplegables', () => {
     // Quitar con la ✕ de la etiqueta.
     await page.getByRole('button', { name: 'Quitar Plomería' }).click();
     await expect(elegidasEn(page).first()).not.toContainText('Plomería');
+  });
+
+  test('Nueva OT: crear un equipo desde la lista y volver con todo lo cargado', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/ordenes/nueva');
+    await elegirEnDesplegable(page, 'Local', 'Belgrano');
+    await page.getByLabel('Título', { exact: true }).fill('Revisar la heladera nueva');
+    await page.getByLabel('Prioridad').selectOption('alta');
+    await elegirEnDesplegable(page, 'Área (opcional)', 'Refrigeración');
+
+    // Los equipos son solo los del local elegido (filtro estricto) y abajo está "+ Nuevo equipo".
+    await page.getByRole('button', { name: 'Equipos', exact: true }).click();
+    await expect(page.getByRole('option', { name: /Horno convector/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Nuevo equipo' }).click();
+
+    // La planilla del equipo viene con el local de la OT.
+    await expect(page).toHaveURL(/\/admin\/equipos\/nuevo\?/);
+    await expect(page.getByLabel('Local', { exact: true })).toHaveValue('loc-belgrano');
+    await page.getByLabel('Nombre', { exact: true }).fill('Heladera exhibidora');
+    await page.getByRole('button', { name: 'Guardar y volver' }).click();
+
+    // De vuelta en la OT: lo cargado sigue y el equipo nuevo quedó elegido.
+    await expect(page).toHaveURL(/\/admin\/ordenes\/nueva/);
+    await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Belgrano');
+    await expect(page.getByLabel('Título', { exact: true })).toHaveValue('Revisar la heladera nueva');
+    await expect(page.getByLabel('Prioridad')).toHaveValue('alta');
+    await expect(page.getByRole('button', { name: 'Área (opcional)', exact: true })).toHaveText('Refrigeración');
+    await expect(elegidasEn(page).first()).toContainText('Heladera exhibidora');
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Revisar la heladera nueva/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Heladera exhibidora/ })).toBeVisible();
   });
 
   test('sin permiso para crear especialidades no aparece "Nueva especialidad"', async ({ page }) => {

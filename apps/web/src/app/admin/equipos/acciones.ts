@@ -7,6 +7,7 @@ import { normalizarCodigoQr } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { repositorio, ESTADOS_EQUIPO, type EstadoEquipo } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { conParametros, volverSeguro } from '@/lib/volver';
 import { erroresPorCampo, fechaOpcional, leer, textoOpcional } from '@/lib/validacion';
 
 const esquema = z
@@ -65,6 +66,9 @@ export async function guardarEquipo(_previo: EstadoFormulario, formulario: FormD
   }
   revalidatePath('/admin/equipos');
   revalidatePath('/admin/locales', 'layout');
+  // Creado desde la lista de otra planilla (ADR 058): vuelve ahí con el equipo ya elegido.
+  const volver = id ? null : volverSeguro(formulario.get('volver'));
+  if (volver) redirect(conParametros(volver, { local: r.data.localId, equipoNuevo: resultado.datos.id }));
   if (!id) redirect(`/admin/equipos/${resultado.datos.id}?creado=1`);
   revalidatePath(`/admin/equipos/${id}`);
   return { ok: true };

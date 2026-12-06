@@ -34,5 +34,6 @@ describe('desplegable', () => {
     expect(alternar(['a', 'b'], 'a', true)).toEqual(['b']);
     expect(alternar(['a'], 'b', false)).toEqual(['b']);
     expect(alternar(['a'], 'a', false)).toEqual(['a']);
+    expect(alternar(['a'], 'a', false, true)).toEqual([]);
   });
 });

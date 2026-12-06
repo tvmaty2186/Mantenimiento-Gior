@@ -43,8 +43,11 @@ export function agrupar(opciones: OpcionDesplegable[]): GrupoDesplegable[] {
   return grupos.filter((g) => g.opciones.length > 0);
 }
 
-/** Elegir o quitar una opción. En opción única, elegir reemplaza (y tocar la elegida no la quita). */
-export function alternar(valor: string[], id: string, multiple: boolean): string[] {
-  if (!multiple) return [id];
+/**
+ * Elegir o quitar una opción. En opción única, elegir reemplaza; tocar la elegida la quita solo si el campo
+ * es opcional.
+ */
+export function alternar(valor: string[], id: string, multiple: boolean, opcional = false): string[] {
+  if (!multiple) return opcional && valor.includes(id) ? [] : [id];
   return valor.includes(id) ? valor.filter((x) => x !== id) : [...valor, id];
 }

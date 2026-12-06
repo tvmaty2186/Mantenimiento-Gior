@@ -39,9 +39,22 @@ motivos pueden ocupar 2 líneas dentro de la lista (doc 11 §4.2); el valor eleg
   empresa carga turnos y el usuario puede verlos. Las OT abiertas se muestran para todos y ordenan (menos cargados
   primero), pero no sacan a nadie de Sugeridos.
 
+**Segunda entrega (mismo día):** Nueva OT, Nuevo ticket y Nuevo plan preventivo.
+- Local, Equipo(s), Área / Especialidad y Formulario(s) pasan al `Desplegable`. Equipos: filtro estricto por el local
+  (al cambiar de local se sacan los elegidos). Formularios: Sugeridos / Otros según el tipo de equipo (ADR 051).
+- "+ Nuevo local" y "+ Nuevo equipo" llevan a la planilla completa con `?volver=<planilla>?borrador=1`
+  (`lib/volver.ts`: solo rutas internas `/admin/…`). Esa planilla muestra **"Guardar y volver"** y, al crear, redirige
+  a la planilla de origen con `local=<id>` y `equipoNuevo=<id>`. Lo cargado se guarda antes de salir en
+  `sessionStorage` (`componentes/borrador.ts`, se borra al leerlo) y se recupera al volver. El equipo nuevo viene con
+  el local de la tarea.
+- "+ Nueva especialidad" abre la ventana (`componentes/NuevaEspecialidad.tsx`, la misma de la ficha del técnico).
+- En la edición de un plan y en "Plan en varios locales" no hay "+ Nuevo local/equipo" (los locales de "varios"
+  siguen como casillas con "Todos los locales").
+
 ## Consecuencias
 - (+) Se carga todo sin salir de la tarea; las pantallas de listas auxiliares podrán salir de Inicio (ADR 057).
 - (+) Un solo control, igual en todo el panel, con su control de diseño con la lista abierta (`e2e/desplegables.spec.ts`).
 - (−) El control de "encimados" (doc 11 §10) ignora lo que tapa una capa flotante abierta; lo de adentro se controla igual.
-- Próximas entregas: equipos, locales y formularios en OT, ticket y preventivo (con "Guardar y volver"); el resto de
-  las planillas; técnicos sugeridos también en turnos; reordenar Inicio y Configuración.
+  El control de "aire" de los botones mide el texto recortado con "…" (dato largo, doc 11 §4.4) hasta donde se ve.
+- Próximas entregas: el resto de las planillas (documento, entrega, movimiento de stock, herramientas, solicitud,
+  turno, usuario › rol); técnicos sugeridos también en turnos; reordenar Inicio y Configuración.
