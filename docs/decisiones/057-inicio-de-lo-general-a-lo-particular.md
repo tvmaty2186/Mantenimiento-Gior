@@ -20,6 +20,8 @@ un lado a otro.
   en ese mismo orden.
 - Los menús desplegables de la barra de arriba usan el mismo arreglo, así que dentro de cada grupo también quedan en
   este orden. El orden de los grupos (Operación, Personal, Activos, Configuración) no cambia.
+- Cada botón mide al menos 8,5 rem de ancho para que ningún nombre se corte a mitad de palabra
+  ("Especialidades" no entraba en 7,5 rem). Lo controla `apps/web/e2e/inicio.spec.ts` a 360, 768 y 1280 px.
 
 ## Consecuencias
 - (+) Leída de izquierda a derecha, la grilla es el orden en que se arma y se usa el sistema.
