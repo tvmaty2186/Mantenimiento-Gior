@@ -82,7 +82,7 @@ export default async function PaginaInicio() {
         </p>
       </div>
       <nav aria-label="Aplicaciones">
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-6">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-6">
           {apps.map((i) => {
             const { Icono, fondo } = APPS[i.icono];
             return (
