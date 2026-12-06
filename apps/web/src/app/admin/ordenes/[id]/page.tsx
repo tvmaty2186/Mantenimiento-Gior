@@ -336,7 +336,7 @@ function UbicacionPaso({ u }: { u: NonNullable<PasoHistorialOrden['ubicacion']> 
         href={`https://www.openstreetmap.org/?mlat=${u.lat}&mlon=${u.lng}#map=18/${u.lat}/${u.lng}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="font-semibold text-marca underline underline-offset-4"
+        className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4"
       >
         {textos.botones.verEnMapa}
       </a>

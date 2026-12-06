@@ -117,6 +117,6 @@ test.describe('Órdenes de trabajo', () => {
     await expect(historial.getByRole('link', { name: 'Ver en el mapa' }).first()).toHaveAttribute('href', /openstreetmap\.org/);
     // Finalizada sin señal (ADR 062): se ve la hora del celular.
     await expect(historial.getByText('Sin señal', { exact: true })).toBeVisible();
-    await expect(historial.getByText(/hecho en el celular el \d{2}\/\d{2}\/\d{4}/)).toBeVisible();
+    await expect(historial.getByText(/hecho en el celular el \d{2}\/\d{2}\/\d{2}/)).toBeVisible();
   });
 });

@@ -33,6 +33,18 @@ export async function subirAdjunto(
   nombre: string,
   extensiones?: readonly ExtensionArchivo[],
 ): Promise<Adjunto> {
+  return subirArchivo(empresaId, 'orden', otId, uri, nombre, extensiones);
+}
+
+/** Igual que subirAdjunto, para otra entidad (por ejemplo, la foto de una herramienta auditada – ADR 063). */
+export async function subirArchivo(
+  empresaId: string,
+  entidad: 'orden' | 'auditoria_item',
+  entidadId: string,
+  uri: string,
+  nombre: string,
+  extensiones?: readonly ExtensionArchivo[],
+): Promise<Adjunto> {
   const bytes = await leerBytes(uri);
   const nombreLimpio = nombreArchivoSeguro(nombre);
   const tipo = detectarTipoArchivo(bytes, nombreLimpio);
@@ -40,12 +52,12 @@ export async function subirAdjunto(
   if (extensiones && !tipoPermitido(tipo, extensiones)) throw new Error(textos.mensajes.archivoTipoCampo);
   if (bytes.byteLength > TAMANO_MAXIMO_ARCHIVO) throw new Error(textos.mensajes.archivoMuyGrande);
   const sha256 = aHex(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes));
-  const ruta = `${empresaId}/orden/${otId}/${Crypto.randomUUID()}.${TIPOS_ARCHIVO[tipo]}`;
+  const ruta = `${empresaId}/${entidad}/${entidadId}/${Crypto.randomUUID()}.${TIPOS_ARCHIVO[tipo]}`;
   const subida = await supabase.storage.from('archivos').upload(ruta, bytes, { contentType: tipo, upsert: false });
   if (subida.error) throw new Error(subida.error.message);
   const { data, error } = await supabase
     .from('archivos')
-    .insert({ empresa_id: empresaId, entidad: 'orden', entidad_id: otId, ruta, nombre: nombreLimpio, tipo_mime: tipo, tamano: bytes.byteLength, sha256 })
+    .insert({ empresa_id: empresaId, entidad, entidad_id: entidadId, ruta, nombre: nombreLimpio, tipo_mime: tipo, tamano: bytes.byteLength, sha256 })
     .select('id')
     .single();
   if (error) throw new Error(error.message);
