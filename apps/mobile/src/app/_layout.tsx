@@ -48,6 +48,8 @@ function Navegacion() {
         <Stack.Screen name="index" options={{ title: textos.titulos.misOrdenes }} />
         <Stack.Screen name="ot/[id]" options={{ title: '' }} />
         <Stack.Screen name="formulario" options={{ title: '' }} />
+        <Stack.Screen name="auditorias" options={{ title: textos.titulos.auditorias }} />
+        <Stack.Screen name="auditoria/[id]" options={{ title: '' }} />
       </Stack.Protected>
     </Stack>
   );

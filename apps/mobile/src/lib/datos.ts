@@ -21,7 +21,7 @@ export interface DetalleOrden extends OrdenApp {
 
 const COLUMNAS = 'id, numero, titulo, descripcion, estado, prioridad, tipo, programada_para, vence_en, version, locales (nombre)';
 
-function fallo(error: { message?: string } | null): never {
+export function fallo(error: { message?: string } | null): never {
   throw new Error(error?.message ?? 'Error');
 }
 

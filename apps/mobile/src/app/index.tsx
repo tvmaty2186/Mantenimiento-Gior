@@ -7,6 +7,7 @@ import { Boton } from '@/components/boton';
 import { TarjetaOrden } from '@/components/tarjeta-orden';
 import { EstadoCola } from '@/components/estado-cola';
 import { useCola } from '@/lib/cola';
+import { misAuditorias } from '@/lib/auditorias';
 import { misOrdenesGuardadas } from '@/lib/datos';
 import { useSesion } from '@/lib/sesion';
 import { colores, espacio } from '@/theme';
@@ -21,6 +22,7 @@ export default function MisOrdenes() {
   const [actualizando, setActualizando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
+  const [auditoriasPendientes, setAuditoriasPendientes] = useState(0);
   const { cola, pendientes } = useCola(sesion?.user.id ?? null);
 
   const cargar = useCallback(async () => {
@@ -31,6 +33,10 @@ export default function MisOrdenes() {
       setOrdenes(r.datos);
       setGuardadoEn(r.guardadoEn);
       setError(null);
+      // Auditorías de herramientas por responder (ADR 063). Sin señal no se cuentan.
+      misAuditorias(empresa.id, sesion.user.id)
+        .then((l) => setAuditoriasPendientes(l.filter((a) => a.estado === 'pendiente').length))
+        .catch(() => undefined);
     } catch (e) {
       setError(mensajeError(e));
     } finally {
@@ -74,6 +80,12 @@ export default function MisOrdenes() {
         <View style={estilos.cabecera}>
           {sesion ? <EstadoCola usuarioId={sesion.user.id} guardadoEn={guardadoEn} /> : null}
           {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+          {auditoriasPendientes ? (
+            <>
+              <Aviso tono="alerta">{`${textos.mensajes.audTenesPendientes} ${auditoriasPendientes}`}</Aviso>
+              <Boton onPress={() => router.push('/auditorias')}>{textos.botones.auditorias}</Boton>
+            </>
+          ) : null}
         </View>
       }
       ListEmptyComponent={ordenes && !error ? <Aviso tono="info">{textos.mensajes.sinOrdenesAsignadas}</Aviso> : undefined}
@@ -86,6 +98,9 @@ export default function MisOrdenes() {
               {textos.botones.reintentar}
             </Boton>
           ) : null}
+          <Boton variante="secundario" onPress={() => router.push('/auditorias')}>
+            {textos.botones.auditorias}
+          </Boton>
           {empresas.length > 1 ? (
             <Boton variante="secundario" onPress={() => elegirEmpresa(null)}>
               {textos.botones.cambiarEmpresa}
