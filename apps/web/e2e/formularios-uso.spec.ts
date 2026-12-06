@@ -56,4 +56,18 @@ test.describe('Formularios: para qué se usan', () => {
     await page.getByLabel(/^Formulario/).selectOption({ label: 'Revisión de termotanque' });
     await expect(page.getByLabel(/^Formulario/)).toHaveValue('frm-termo');
   });
+
+  test('la ficha del formulario muestra dónde se usa', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/formularios/frm-termo');
+    const donde = page.getByRole('region', { name: 'Dónde se usa' });
+    await expect(donde.getByRole('heading', { name: /^Planes preventivos \(\d+\)$/ })).toBeVisible();
+    await donde.locator('a[href^="/admin/planes/"]').first().click();
+    await expect(page).toHaveURL(/\/admin\/planes\/plan-/);
+
+    await page.goto('/admin/formularios/frm-visita');
+    await expect(
+      page.getByRole('region', { name: 'Dónde se usa' }).getByText('Todavía no está en ningún plan ni en OTs sin terminar.'),
+    ).toBeVisible();
+  });
 });

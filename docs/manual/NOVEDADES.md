@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/formularios.md | La ficha del formulario suma la sección "Dónde se usa": planes preventivos y OTs sin terminar que lo tienen, con enlaces (ADR 051). |
 | 2026-12-06 | gestion/planes-varios.md | Nueva: botón "Plan en varios locales" en Planes; elegís locales (o Todos los locales) y, si querés, un tipo de equipo; muestra cuántos planes se crean; "Crear planes" y aviso "Planes creados: N" (ADR 052). |
 | 2026-12-06 | gestion/formularios.md | Nueva: "Para qué se usa" en el formulario (Cualquier tarea, Tipos de equipo, El local entero), columna en la lista y grupos "Sugeridos" y "Otros formularios" en Nueva OT y en el plan (ADR 051). |
 | 2026-12-06 | gestion/reportes.md | Nueva: menú › Reportes, por local y por técnico en las fechas elegidas, con Exportar a Excel e Imprimir (PDF) (ADR 049). |

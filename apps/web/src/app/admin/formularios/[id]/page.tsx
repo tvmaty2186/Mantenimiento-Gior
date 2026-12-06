@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { Alerta, textos } from '@gior/ui';
+import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { fechaCorta } from '@/componentes/estados';
+import { ESTADO_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
+import Link from 'next/link';
 import { Constructor } from './Constructor';
 
 export const metadata: Metadata = { title: 'Formulario' };
@@ -20,10 +21,11 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
   const formulario = await repo.formulario(empresa.id, id);
   if (!formulario) notFound();
   const puedeEditar = puede(permisos, 'formularios.editar');
-  const [areas, versiones, equipos] = await Promise.all([
+  const [areas, versiones, equipos, usos] = await Promise.all([
     repo.areas(empresa.id),
     repo.versionesFormulario(empresa.id, id),
     repo.equipos(empresa.id),
+    repo.usosFormulario(empresa.id, id),
   ]);
   const tiposEquipo = [...new Set(equipos.map((e) => e.tipo?.trim()).filter((t): t is string => !!t))];
 
@@ -44,6 +46,57 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
         puedeEditar={puedeEditar}
         puedePublicar={puede(permisos, 'formularios.publicar')}
       />
+      <section aria-labelledby="donde-se-usa" className="hoja flex flex-col gap-4 p-5">
+        <h2 id="donde-se-usa" className="text-xl font-semibold">
+          {textos.titulos.dondeSeUsa}
+        </h2>
+        {usos.planes.length === 0 && usos.ordenes.length === 0 ? (
+          <p className="text-texto-2">{textos.mensajes.formularioSinUso}</p>
+        ) : (
+          <>
+            <p className="text-sm text-texto-2">{textos.ayudas.dondeSeUsa}</p>
+            {usos.planes.length > 0 ? (
+              <div>
+                <h3 className="font-semibold">
+                  {textos.etiquetas.planesConFormulario} ({usos.planes.length})
+                </h3>
+                <ul className="mt-2 flex flex-col gap-1">
+                  {usos.planes.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <Link href={`/admin/planes/${p.id}`} className="font-semibold text-marca underline underline-offset-4">
+                        {p.titulo}
+                      </Link>
+                      <span className="text-texto-2">
+                        {p.localNombre}
+                        {p.equipoNombre ? ` · ${p.equipoNombre}` : ''}
+                      </span>
+                      {!p.activo ? <Insignia tono="neutro">{textos.estados.inactivo}</Insignia> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {usos.ordenes.length > 0 ? (
+              <div>
+                <h3 className="font-semibold">
+                  {textos.etiquetas.otsSinTerminar} ({usos.ordenes.length})
+                </h3>
+                <ul className="mt-2 flex flex-col gap-1">
+                  {usos.ordenes.map((o) => (
+                    <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <Link href={`/admin/ordenes/${o.id}`} className="font-semibold text-marca underline underline-offset-4">
+                        {codigoOrden(o.numero)} · {o.titulo}
+                      </Link>
+                      <span className="text-texto-2">{o.localNombre}</span>
+                      <Insignia tono={ESTADO_ORDEN[o.estado].tono}>{ESTADO_ORDEN[o.estado].texto}</Insignia>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </>
+        )}
+      </section>
       <section aria-labelledby="versiones" className="hoja p-5">
         <h2 id="versiones" className="text-xl font-semibold">{textos.titulos.versiones}</h2>
         {versiones.length === 0 ? (

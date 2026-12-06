@@ -198,6 +198,8 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    planesConFormulario: 'Planes preventivos',
+    otsSinTerminar: 'OTs sin terminar',
     locales: 'Locales',
     todosLosLocales: 'Todos los locales',
     tipoEquipo: 'Tipo de equipo',
@@ -678,6 +680,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    dondeSeUsa: 'Dónde se usa',
     nuevoPlanVarios: 'Plan en varios locales',
     reportes: 'Reportes',
     reportePorLocal: 'Por local',
@@ -820,6 +823,7 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    formularioSinUso: 'Todavía no está en ningún plan ni en OTs sin terminar.',
     seCreaUnPlan: 'Se va a crear 1 plan.',
     seCreanPlanes: 'Planes que se van a crear:',
     planesCreados: 'Planes creados:',
@@ -1031,6 +1035,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    dondeSeUsa: 'Al publicar una versión nueva, las OTs que se creen desde ahora la usan. Las que ya existen siguen igual.',
     planVariosTipo: 'Con un tipo, se crea un plan por cada equipo de ese tipo. Sin tipo, uno por local.',
     planesVarios: 'Crea el mismo plan en muchos locales de una vez. Después cada plan se edita por separado.',
     usoFormulario: 'Sirve para sugerirlo al armar una OT o un plan. Los tipos salen de los equipos cargados.',

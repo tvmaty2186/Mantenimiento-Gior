@@ -2258,14 +2258,45 @@ export const repositorioSupabase: Repositorio = {
 
   async planes(empresaId) {
     const sb = await clienteServidor();
-    const { data, error } = await sb
-      .from('planes_mantenimiento')
-      .select(COLUMNAS_PLAN)
-      .eq('empresa_id', empresaId)
-      .order('activo', { ascending: false })
-      .order('proxima_fecha');
-    if (error) throw error;
-    return (data ?? []).map(aPlan);
+    const data = await todas((a, b) =>
+      sb
+        .from('planes_mantenimiento')
+        .select(COLUMNAS_PLAN)
+        .eq('empresa_id', empresaId)
+        .order('activo', { ascending: false })
+        .order('proxima_fecha')
+        .order('id')
+        .range(a, b),
+    );
+    return data.map(aPlan);
+  },
+
+  async usosFormulario(empresaId, formularioId) {
+    const sb = await clienteServidor();
+    const [planes, ordenes] = await Promise.all([
+      todas((a, b) =>
+        sb.from('planes_mantenimiento').select(COLUMNAS_PLAN).eq('empresa_id', empresaId).eq('formulario_id', formularioId).order('id').range(a, b),
+      ),
+      sb
+        .from('ot_formularios')
+        .select('ordenes_trabajo!inner (id, numero, titulo, estado, locales (nombre))')
+        .eq('empresa_id', empresaId)
+        .eq('formulario_id', formularioId)
+        .in('ordenes_trabajo.estado', ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'])
+        .limit(200),
+    ]);
+    if (ordenes.error) throw ordenes.error;
+    return {
+      planes: planes.map(aPlan).map((p) => ({ id: p.id, titulo: p.titulo, localNombre: p.localNombre, equipoNombre: p.equipoNombre, activo: p.activo })),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ordenes: (ordenes.data ?? []).map((f: any) => ({
+        id: f.ordenes_trabajo.id,
+        numero: f.ordenes_trabajo.numero,
+        titulo: f.ordenes_trabajo.titulo,
+        localNombre: f.ordenes_trabajo.locales?.nombre ?? '',
+        estado: f.ordenes_trabajo.estado,
+      })).sort((x: { numero: number }, y: { numero: number }) => y.numero - x.numero),
+    };
   },
 
   async plan(empresaId, id) {

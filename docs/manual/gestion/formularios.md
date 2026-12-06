@@ -5,7 +5,7 @@ y usarlo en todas las OTs y planes que haga falta. El sistema te lo sugiere seg�
 **Quién la ve:** permiso `formularios.ver` (cambiarlo pide `formularios.editar`) · **Cómo se llega:**
 menú › Formularios (`/admin/formularios`)
 
-> Esta ficha cubre "Para qué se usa" y las sugerencias (ADR 051). Las preguntas, condiciones y versiones se
+> Esta ficha cubre "Para qué se usa", las sugerencias y "Dónde se usa" (ADR 051). Las preguntas, condiciones y versiones se
 > explican en el doc 05 (ADR 005 y 013).
 
 ## Qué hay en la pantalla
@@ -20,6 +20,15 @@ menú › Formularios (`/admin/formularios`)
 | Para qué se usa | Lista | Cualquier tarea · Tipos de equipo · El local entero | — |
 | Ayuda: "Sirve para sugerirlo al armar una OT o un plan. Los tipos salen de los equipos cargados." | Texto | — | — |
 | Tipos de equipo | Casillas | Un casillero por cada tipo cargado en los equipos (Freidora, Cámara, Termotanque...) | Si no elegiste "Tipos de equipo" |
+
+### Ficha del formulario (sección Dónde se usa)
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Dónde se usa | Sección | Lista los planes y las OTs sin terminar que tienen este formulario | — |
+| Ayuda: "Al publicar una versión nueva, las OTs que se creen desde ahora la usan. Las que ya existen siguen igual." | Texto | — | Si no se usa en ningún lado |
+| Planes preventivos (N) | Lista | Cada plan con su local y equipo; enlace a la ficha del plan; "Inactivo" si está pausado | Sin planes |
+| OTs sin terminar (N) | Lista | Cada OT (nueva, asignada, en curso, pausada o devuelta) con su local y estado; enlace a la OT | Sin OTs abiertas |
+| "Todavía no está en ningún plan ni en OTs sin terminar." | Texto | — | Si se usa en algún lado |
 
 ### Nueva OT (sección Formularios)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -57,6 +66,13 @@ menú › Formularios (`/admin/formularios`)
 3. En **Formulario**, los de arriba (Sugeridos) son los de ese equipo. Elegí uno.
 4. Elegí cada cuánto y tocá **Guardar plan**.
 **Resultado:** cada OT que genere el plan lleva ese formulario.
+
+### Ver a quién afecta un cambio
+1. Abrí el formulario.
+2. Bajá hasta **Dónde se usa**.
+3. Tocá un plan o una OT para abrirlo.
+**Resultado:** sabés qué planes y OTs lo usan antes de publicar una versión nueva.
+**Captura:** `gestion/formularios/donde-se-usa`
 
 ## Mensajes posibles
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |

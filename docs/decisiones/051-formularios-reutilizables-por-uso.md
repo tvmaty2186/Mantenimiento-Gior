@@ -16,9 +16,9 @@ pero con muchos formularios había que buscarlos a mano.
   de uso `local`. Van primero ("Sugeridos") y el resto debajo ("Otros formularios"). No se tilda nada solo.
 - Cambiar el uso no crea versión nueva ni pide publicar (no cambia las preguntas).
 
-## Siguiente (acordado con el dueño)
-- Plan en muchos locales a la vez ("aire cada 3 meses en todos los locales").
-- "Dónde se usa" en la ficha del formulario.
+- **Dónde se usa** (ficha del formulario): planes que lo tienen y OTs sin terminar (hasta 200), con enlaces.
+  `Repositorio.usosFormulario`. Así se sabe a quién afecta una versión nueva.
+- Plan en muchos locales a la vez: ver ADR 052.
 
 ## Consecuencias
 - Migración `20261206000700_formularios_uso.sql`; prueba `033_formularios_uso.sql`.

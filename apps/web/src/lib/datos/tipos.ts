@@ -327,6 +327,12 @@ export interface Formulario extends FormularioResumen {
   borrador: DefinicionFormulario;
 }
 
+export interface UsosFormulario {
+  planes: Array<{ id: string; titulo: string; localNombre: string; equipoNombre: string | null; activo: boolean }>;
+  /** OTs sin terminar (nueva, asignada, en curso, pausada, devuelta), hasta 200. */
+  ordenes: Array<{ id: string; numero: number; titulo: string; localNombre: string; estado: EstadoOrden }>;
+}
+
 export interface VersionFormulario {
   numero: number;
   publicadaEn: string; // ISO
@@ -1066,6 +1072,8 @@ export interface Repositorio {
   guardarPlan(empresaId: string, id: string | null, datos: DatosPlan, version: number | null): Promise<Resultado<{ id: string }>>;
   /** Crea varios planes juntos (ADR 052): o se crean todos o ninguno. */
   crearPlanes(empresaId: string, lista: DatosPlan[]): Promise<Resultado<{ creados: number }>>;
+  /** Dónde se usa un formulario (ADR 051): planes y OTs sin terminar que lo tienen. */
+  usosFormulario(empresaId: string, formularioId: string): Promise<UsosFormulario>;
   /** Genera ahora las OT preventivas que caen dentro de la anticipación de cada plan activo. */
   generarPreventivas(empresaId: string): Promise<Resultado<{ creadas: number }>>;
   /** Documentos que el usuario puede ver (los de la empresa y los de sus locales). */

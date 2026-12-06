@@ -2488,6 +2488,21 @@ export const repositorioDemo: Repositorio = {
     return lista.sort((a, b) => Number(b.activo) - Number(a.activo) || a.proximaFecha.localeCompare(b.proximaFecha));
   },
 
+  async usosFormulario(empresaId, formularioId) {
+    const planes = (await this.planes(empresaId))
+      .filter((p) => p.formularioId === formularioId)
+      .map((p) => ({ id: p.id, titulo: p.titulo, localNombre: p.localNombre, equipoNombre: p.equipoNombre, activo: p.activo }));
+    const abiertas: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'];
+    const ordenes = [];
+    for (const o of estado().ordenes.values()) {
+      if (o.empresaId !== empresaId || !abiertas.includes(o.estado) || !o.formularios.some((f) => f.id === formularioId)) continue;
+      if (!(await puedeEnOrden(o, 'ordenes.ver'))) continue;
+      const r = aOrden(o);
+      ordenes.push({ id: r.id, numero: r.numero, titulo: r.titulo, localNombre: r.localNombre, estado: r.estado });
+    }
+    return { planes, ordenes: ordenes.sort((x, y) => y.numero - x.numero).slice(0, 200) };
+  },
+
   async plan(empresaId, id) {
     const p = estado().planes.get(id);
     if (!p || p.empresaId !== empresaId) return null;
