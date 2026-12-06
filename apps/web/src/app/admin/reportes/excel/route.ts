@@ -43,8 +43,8 @@ export async function GET(pedido: Request) {
   const periodo = leerPeriodo({ desde: url.searchParams.get('desde') ?? undefined, hasta: url.searchParams.get('hasta') ?? undefined });
   const repo = await repositorio();
   const [ordenes, tickets] = await Promise.all([
-    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
-    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { creadasDesde: periodo.desdeIso, creadasHasta: periodo.hastaIso }) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { creadosDesde: periodo.desdeIso, creadosHasta: periodo.hastaIso }) : Promise.resolve([]),
   ]);
   const r = calcularReporte(ordenes, tickets, periodo.desdeIso, periodo.hastaIso, Date.now());
   const anchos = <F,>(c: Col<F>[]) => c.map(([titulo, , ancho]) => ({ width: ancho ?? Math.max(12, titulo.length + 4) }));

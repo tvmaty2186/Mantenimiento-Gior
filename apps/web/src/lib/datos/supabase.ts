@@ -14,6 +14,7 @@ import {
 } from '@gior/shared';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
+import { todas } from './paginas';
 import { resumenItems } from './solicitudes';
 import { ordenarACargo } from './herramientas';
 import { inicioDia, sumarDias } from '../fechas';
@@ -234,10 +235,11 @@ const filaDeposito = (d: DatosDeposito) => ({ nombre: d.nombre, tipo: d.tipo, te
 
 /** Totales por artículo a partir de la vista stock_saldos. */
 async function totalesStock(sb: Awaited<ReturnType<typeof clienteServidor>>, empresaId: string) {
-  const { data, error } = await sb.from('stock_saldos').select('articulo_id, cantidad').eq('empresa_id', empresaId);
-  if (error) throw error;
+  const data = await todas((a, b) =>
+    sb.from('stock_saldos').select('articulo_id, deposito_id, cantidad').eq('empresa_id', empresaId).order('articulo_id').order('deposito_id').range(a, b),
+  );
   const t = new Map<string, number>();
-  for (const f of data ?? []) t.set(f.articulo_id, Math.round(((t.get(f.articulo_id) ?? 0) + Number(f.cantidad)) * 100) / 100);
+  for (const f of data) t.set(f.articulo_id, Math.round(((t.get(f.articulo_id) ?? 0) + Number(f.cantidad)) * 100) / 100);
   return t;
 }
 
@@ -755,14 +757,13 @@ export const repositorioSupabase: Repositorio = {
 
   async locales(empresaId) {
     const sb = await clienteServidor();
-    const [{ data, error }, equipos] = await Promise.all([
-      sb.from('locales').select(COLUMNAS_LOCAL).eq('empresa_id', empresaId).order('nombre'),
-      sb.from('equipos').select('local_id').eq('empresa_id', empresaId).eq('activo', true),
+    const [data, equipos] = await Promise.all([
+      todas((a, b) => sb.from('locales').select(COLUMNAS_LOCAL).eq('empresa_id', empresaId).order('nombre').order('id').range(a, b)),
+      todas((a, b) => sb.from('equipos').select('id, local_id').eq('empresa_id', empresaId).eq('activo', true).order('id').range(a, b)),
     ]);
-    if (error) throw error;
     const cuenta = new Map<string, number>();
-    for (const e of equipos.data ?? []) cuenta.set(e.local_id, (cuenta.get(e.local_id) ?? 0) + 1);
-    return (data ?? []).map((f) => aLocal(f, cuenta.get(f.id) ?? 0));
+    for (const e of equipos) cuenta.set(e.local_id, (cuenta.get(e.local_id) ?? 0) + 1);
+    return data.map((f) => aLocal(f, cuenta.get(f.id) ?? 0));
   },
 
   async local(empresaId, id) {
@@ -835,11 +836,12 @@ export const repositorioSupabase: Repositorio = {
 
   async equipos(empresaId, localId) {
     const sb = await clienteServidor();
-    let consulta = sb.from('equipos').select(COLUMNAS_EQUIPO).eq('empresa_id', empresaId);
-    if (localId) consulta = consulta.eq('local_id', localId);
-    const { data, error } = await consulta.order('codigo');
-    if (error) throw error;
-    return (data ?? []).map(aEquipo);
+    const data = await todas((a, b) => {
+      let consulta = sb.from('equipos').select(COLUMNAS_EQUIPO).eq('empresa_id', empresaId);
+      if (localId) consulta = consulta.eq('local_id', localId);
+      return consulta.order('codigo').order('id').range(a, b);
+    });
+    return data.map(aEquipo);
   },
 
   async equipo(empresaId, id) {
@@ -1020,13 +1022,15 @@ export const repositorioSupabase: Repositorio = {
       ids = (data ?? []).map((x) => x.ot_id as string);
       if (ids.length === 0) return [];
     }
-    let consulta = sb.from('ordenes_trabajo').select(COLUMNAS_ORDEN).eq('empresa_id', empresaId);
-    if (filtro.localId) consulta = consulta.eq('local_id', filtro.localId);
-    if (filtro.planId) consulta = consulta.eq('plan_id', filtro.planId);
-    if (ids) consulta = consulta.in('id', ids);
-    const { data, error } = await consulta.order('numero', { ascending: false }).limit(2000);
-    if (error) throw error;
-    const filas = data ?? [];
+    const filas = await todas((a, b) => {
+      let consulta = sb.from('ordenes_trabajo').select(COLUMNAS_ORDEN).eq('empresa_id', empresaId);
+      if (filtro.localId) consulta = consulta.eq('local_id', filtro.localId);
+      if (filtro.planId) consulta = consulta.eq('plan_id', filtro.planId);
+      if (filtro.creadasDesde) consulta = consulta.gte('creado_en', filtro.creadasDesde);
+      if (filtro.creadasHasta) consulta = consulta.lt('creado_en', filtro.creadasHasta);
+      if (ids) consulta = consulta.in('id', ids);
+      return consulta.order('numero', { ascending: false }).range(a, b);
+    });
     const mapa = await nombres(
       empresaId,
       filas.flatMap((f) => ((f as { ot_tecnicos?: Array<{ usuario_id: string }> }).ot_tecnicos ?? []).map((t) => t.usuario_id)),
@@ -1142,12 +1146,13 @@ export const repositorioSupabase: Repositorio = {
 
   async articulos(empresaId) {
     const sb = await clienteServidor();
-    const [{ data, error }, totales] = await Promise.all([
-      sb.from('articulos').select(COLUMNAS_ARTICULO).eq('empresa_id', empresaId).order('activo', { ascending: false }).order('nombre'),
+    const [data, totales] = await Promise.all([
+      todas((a, b) =>
+        sb.from('articulos').select(COLUMNAS_ARTICULO).eq('empresa_id', empresaId).order('activo', { ascending: false }).order('nombre').order('id').range(a, b),
+      ),
       totalesStock(sb, empresaId),
     ]);
-    if (error) throw error;
-    return (data ?? []).map((f) => aArticulo(f, totales.get(f.id) ?? 0));
+    return data.map((f) => aArticulo(f, totales.get(f.id) ?? 0));
   },
 
   async articulo(empresaId, id) {
@@ -1337,16 +1342,17 @@ export const repositorioSupabase: Repositorio = {
 
   async posiciones(empresaId, desde, hasta, usuarioId) {
     const sb = await clienteServidor();
-    let q = sb
-      .from('ubicaciones_tecnico')
-      .select('id, usuario_id, lat, lng, precision_m, origen, simulada, sin_conexion, registrada_en, usuarios (nombre)')
-      .eq('empresa_id', empresaId)
-      .gte('registrada_en', desde)
-      .lt('registrada_en', hasta);
-    if (usuarioId) q = q.eq('usuario_id', usuarioId);
-    const { data, error } = await q.order('registrada_en').limit(5000);
-    if (error) throw error;
-    return (data ?? []).map((f: any) => ({
+    const data = await todas((a, b) => {
+      let q = sb
+        .from('ubicaciones_tecnico')
+        .select('id, usuario_id, lat, lng, precision_m, origen, simulada, sin_conexion, registrada_en, usuarios (nombre)')
+        .eq('empresa_id', empresaId)
+        .gte('registrada_en', desde)
+        .lt('registrada_en', hasta);
+      if (usuarioId) q = q.eq('usuario_id', usuarioId);
+      return q.order('registrada_en').order('id').range(a, b);
+    }, 5000);
+    return data.map((f: any) => ({
       id: f.id,
       usuarioId: f.usuario_id,
       usuarioNombre: f.usuarios?.nombre ?? '',
@@ -1379,9 +1385,10 @@ export const repositorioSupabase: Repositorio = {
 
   async entregas(empresaId) {
     const sb = await clienteServidor();
-    const { data, error } = await sb.from('entregas_programadas').select(COLUMNAS_ENTREGA).eq('empresa_id', empresaId).order('numero', { ascending: false });
-    if (error) throw error;
-    const filas = (data ?? []) as any[];
+    const data = await todas((a, b) =>
+      sb.from('entregas_programadas').select(COLUMNAS_ENTREGA).eq('empresa_id', empresaId).order('numero', { ascending: false }).range(a, b),
+    );
+    const filas = data as any[];
     const n = await nombres(empresaId, filas.flatMap((f) => [f.tecnico_id, f.creado_por]));
     return filas.map((f) => {
       const { nota: _n, items: _i, entregadaEn: _e, motivoCancelacion: _m, recepcion: _r, version: _v, ...resumen } = aEntrega(f, n);
@@ -1545,15 +1552,16 @@ export const repositorioSupabase: Repositorio = {
 
   async herramientas(empresaId) {
     const sb = await clienteServidor();
-    const { data, error } = await sb
-      .from('herramientas')
-      .select(COLUMNAS_HERRAMIENTA)
-      .eq('empresa_id', empresaId)
-      .is('asignaciones_herramienta.devuelta_en', null)
-      .order('codigo')
-      .limit(2000);
-    if (error) throw error;
-    const filas = (data ?? []) as any[];
+    const filas = (await todas((a, b) =>
+      sb
+        .from('herramientas')
+        .select(COLUMNAS_HERRAMIENTA)
+        .eq('empresa_id', empresaId)
+        .is('asignaciones_herramienta.devuelta_en', null)
+        .order('codigo')
+        .order('id')
+        .range(a, b),
+    )) as any[];
     const n = await nombres(empresaId, filas.flatMap((f) => (f.asignaciones_herramienta ?? []).map((a: any) => a.tecnico_id)));
     return filas.map((f) => aHerramientaResumen(f, n));
   },
@@ -2433,11 +2441,15 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true };
   },
 
-  async tickets(empresaId) {
+  async tickets(empresaId, filtro = {}) {
     const sb = await clienteServidor();
-    const { data, error } = await sb.from('tickets').select(COLUMNAS_TICKET).eq('empresa_id', empresaId).order('numero', { ascending: false });
-    if (error) throw error;
-    const filas = (data ?? []) as unknown as Array<Record<string, unknown>>;
+    const data = await todas((a, b) => {
+      let q = sb.from('tickets').select(COLUMNAS_TICKET).eq('empresa_id', empresaId);
+      if (filtro.creadosDesde) q = q.gte('creado_en', filtro.creadosDesde);
+      if (filtro.creadosHasta) q = q.lt('creado_en', filtro.creadosHasta);
+      return q.order('numero', { ascending: false }).range(a, b);
+    });
+    const filas = data as unknown as Array<Record<string, unknown>>;
     const n = await nombres(empresaId, filas.map((f) => f.creado_por as string | null));
     return filas.map((f) => aTicket(f, n));
   },

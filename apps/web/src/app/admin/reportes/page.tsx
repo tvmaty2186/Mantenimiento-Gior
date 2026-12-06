@@ -35,8 +35,8 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
   const periodo = leerPeriodo(await searchParams);
   const repo = await repositorio();
   const [ordenes, tickets, prefLocales, prefTecnicos] = await Promise.all([
-    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
-    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { creadasDesde: periodo.desdeIso, creadasHasta: periodo.hastaIso }) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { creadosDesde: periodo.desdeIso, creadosHasta: periodo.hastaIso }) : Promise.resolve([]),
     repo.preferencia(CLAVE_LOCALES, empresa.id),
     repo.preferencia(CLAVE_TECNICOS, empresa.id),
   ]);

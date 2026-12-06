@@ -1048,7 +1048,10 @@ export interface Repositorio {
   publicarFormulario(empresaId: string, id: string, version: number): Promise<Resultado<{ numero: number }>>;
   archivarFormulario(empresaId: string, id: string, version: number, archivar: boolean): Promise<Resultado>;
   versionesFormulario(empresaId: string, id: string): Promise<VersionFormulario[]>;
-  ordenes(empresaId: string, filtro?: { localId?: string; equipoId?: string; planId?: string }): Promise<OrdenResumen[]>;
+  ordenes(
+    empresaId: string,
+    filtro?: { localId?: string; equipoId?: string; planId?: string; creadasDesde?: string; creadasHasta?: string },
+  ): Promise<OrdenResumen[]>;
   /** Planes preventivos que el usuario puede ver. */
   planes(empresaId: string): Promise<Plan[]>;
   plan(empresaId: string, id: string): Promise<Plan | null>;
@@ -1241,7 +1244,8 @@ export interface Repositorio {
   /** Crea (id = null) o modifica un turno. */
   guardarTurno(empresaId: string, id: string | null, datos: DatosTurno, version: number | null): Promise<Resultado<{ id: string }>>;
   borrarTurno(empresaId: string, id: string): Promise<Resultado>;
-  tickets(empresaId: string): Promise<TicketResumen[]>;
+  /** Con fechas (ISO), solo los creados en [desde, hasta). */
+  tickets(empresaId: string, filtro?: { creadosDesde?: string; creadosHasta?: string }): Promise<TicketResumen[]>;
   ticket(empresaId: string, id: string): Promise<Ticket | null>;
   crearTicket(empresaId: string, datos: DatosTicket): Promise<Resultado<{ id: string }>>;
   /** Administración clasifica: especialidad, urgencia, título y descripción. */

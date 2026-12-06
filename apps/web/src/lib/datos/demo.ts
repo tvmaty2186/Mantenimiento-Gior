@@ -2296,6 +2296,8 @@ export const repositorioDemo: Repositorio = {
       if (filtro.planId && o.planId !== filtro.planId) continue;
       if (!(await puedeEnOrden(o, 'ordenes.ver'))) continue;
       const { equipos: _e, formularios: _f, asignados: _a, validadaEn: _v, ...r } = aOrden(o);
+      if (filtro.creadasDesde && r.creadoEn < filtro.creadasDesde) continue;
+      if (filtro.creadasHasta && r.creadoEn >= filtro.creadasHasta) continue;
       visibles.push(r);
     }
     return visibles.sort((a, b) => b.numero - a.numero);
@@ -3975,10 +3977,16 @@ export const repositorioDemo: Repositorio = {
     return { ok: true };
   },
 
-  async tickets(empresaId) {
+  async tickets(empresaId, filtro = {}) {
     const lista = [...estado().tickets.values()].filter((t) => t.empresaId === empresaId);
     const visibles: TicketResumen[] = [];
-    for (const t of lista) if (await puedeVerTicket(t)) visibles.push(aTicket(t));
+    for (const t of lista) {
+      if (!(await puedeVerTicket(t))) continue;
+      const r = aTicket(t);
+      if (filtro.creadosDesde && r.creadoEn < filtro.creadosDesde) continue;
+      if (filtro.creadosHasta && r.creadoEn >= filtro.creadosHasta) continue;
+      visibles.push(r);
+    }
     return visibles.sort((a, b) => b.numero - a.numero);
   },
 
