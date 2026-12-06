@@ -16,6 +16,8 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    crearPlanes: 'Crear planes',
+    nuevoPlanVarios: 'Plan en varios locales',
     filtrarReporte: 'Ver reporte',
     informePdf: 'Informe en PDF',
     subirFotoArchivo: 'Subir foto o archivo',
@@ -196,6 +198,10 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    locales: 'Locales',
+    todosLosLocales: 'Todos los locales',
+    tipoEquipo: 'Tipo de equipo',
+    sinEquipo: 'Sin equipo (uno por local)',
     usoFormulario: 'Para qué se usa',
     usoGeneral: 'Cualquier tarea',
     usoEquipo: 'Tipos de equipo',
@@ -672,6 +678,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    nuevoPlanVarios: 'Plan en varios locales',
     reportes: 'Reportes',
     reportePorLocal: 'Por local',
     reportePorTecnico: 'Por técnico',
@@ -813,6 +820,9 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    seCreaUnPlan: 'Se va a crear 1 plan.',
+    seCreanPlanes: 'Planes que se van a crear:',
+    planesCreados: 'Planes creados:',
     sinTiposEquipo: 'Todavía no hay equipos con tipo cargado.',
     sinDatosReporte: 'No hay OTs ni tickets creados en esas fechas.',
     sinDiferencias: 'No hay diferencias: todo está en orden.',
@@ -1021,6 +1031,8 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    planVariosTipo: 'Con un tipo, se crea un plan por cada equipo de ese tipo. Sin tipo, uno por local.',
+    planesVarios: 'Crea el mismo plan en muchos locales de una vez. Después cada plan se edita por separado.',
     usoFormulario: 'Sirve para sugerirlo al armar una OT o un plan. Los tipos salen de los equipos cargados.',
     formulariosSugeridos: 'Primero van los que sirven para los equipos elegidos (o para el local, si no elegiste equipos).',
     reportes: 'OTs y tickets creados en las fechas elegidas. Respuesta: de creada a empezada. Solución: de creada a terminada.',

@@ -2297,6 +2297,18 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { id } };
   },
 
+  async crearPlanes(empresaId, lista) {
+    if (lista.length === 0) return { ok: true, datos: { creados: 0 } };
+    const sb = await clienteServidor();
+    // Un solo insert: si una fila falla (permiso, validación), no se crea ninguna.
+    const { data, error } = await sb
+      .from('planes_mantenimiento')
+      .insert(lista.map((d) => ({ empresa_id: empresaId, ...filaPlan(d) })))
+      .select('id');
+    if (error) return traducir(error);
+    return { ok: true, datos: { creados: data?.length ?? 0 } };
+  },
+
   async generarPreventivas(empresaId) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('generar_ot_preventivas', { p_empresa: empresaId });

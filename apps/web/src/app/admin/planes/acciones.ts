@@ -8,6 +8,7 @@ import { repositorio, PRIORIDADES_ORDEN, type PrioridadOrden } from '@/lib/datos
 import { contexto } from '@/lib/contexto';
 import { esDia } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
+import { destinosPlan, MAX_PLANES_JUNTOS } from '@/lib/planes-varios';
 
 const entero = (min: number, max: number, mensaje: string) =>
   z
@@ -60,6 +61,37 @@ export async function guardarPlan(_previo: EstadoPlan, formulario: FormData): Pr
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   revalidatePath('/admin/planes');
   redirect(`/admin/planes/${resultado.datos.id}?${id ? 'guardado' : 'creado'}=1`);
+}
+
+/**
+ * Plan en varios locales (ADR 052): crea un plan por local, o por cada equipo del tipo elegido.
+ * Los destinos se calculan acá con los datos del servidor (no se confía en el navegador).
+ */
+export async function crearPlanesVarios(_previo: EstadoPlan, formulario: FormData): Promise<EstadoPlan> {
+  const r = esquema
+    .omit({ localId: true, equipoId: true })
+    .safeParse(leer(formulario, CAMPOS.filter((c) => c !== 'localId' && c !== 'equipoId')));
+  const localesElegidos = formulario.getAll('locales').map(String).filter(Boolean);
+  const errores = r.success ? {} : erroresPorCampo(r.error);
+  if (localesElegidos.length === 0) errores.locales = 'Elegí al menos un local.';
+  if (!r.success || localesElegidos.length === 0) return { errores, mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const [locales, equipos] = await Promise.all([repo.locales(empresa.id), repo.equipos(empresa.id)]);
+  const activos = new Set(locales.filter((l) => l.activo).map((l) => l.id));
+  const tipo = String(formulario.get('tipoEquipo') ?? '').trim() || null;
+  const destinos = destinosPlan(localesElegidos.filter((id) => activos.has(id)), equipos, tipo);
+  if (destinos.length === 0) return { errores: { tipoEquipo: 'No hay equipos de ese tipo en los locales elegidos.' }, mensaje: 'Revisá los campos marcados.' };
+  if (destinos.length > MAX_PLANES_JUNTOS) return { mensaje: `Son ${destinos.length} planes: hacelo en partes de hasta ${MAX_PLANES_JUNTOS}.` };
+  const activo = formulario.get('activo') === 'si';
+  const resultado = await repo.crearPlanes(
+    empresa.id,
+    destinos.map((d) => ({ ...r.data, ...d, activo })),
+  );
+  if (!resultado.ok) return { mensaje: resultado.mensaje };
+  revalidatePath('/admin/planes');
+  redirect(`/admin/planes?creados=${resultado.datos.creados}`);
 }
 
 /** Genera ahora las OT preventivas y vuelve a la lista con la cantidad creada. */

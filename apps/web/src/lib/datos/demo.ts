@@ -2525,6 +2525,29 @@ export const repositorioDemo: Repositorio = {
     return { ok: true, datos: { id } };
   },
 
+  async crearPlanes(empresaId, lista) {
+    if (!(await puedeEn(empresaId, 'planes.administrar'))) return SIN_PERMISO;
+    const e = estado();
+    // Primero se valida todo (como el insert único de Supabase: todos o ninguno).
+    for (const datos of lista) {
+      if (e.locales.get(datos.localId)?.empresaId !== empresaId) return { ok: false, codigo: 'validacion', mensaje: 'El local no pertenece a la empresa del plan.' };
+      if (datos.equipoId && e.equipos.get(datos.equipoId)?.localId !== datos.localId) {
+        return { ok: false, codigo: 'validacion', mensaje: 'El equipo no está en el local del plan.' };
+      }
+      if (datos.formularioId) {
+        const f = e.formularios.get(datos.formularioId);
+        if (!f || f.empresaId !== empresaId || f.estado !== 'publicado') {
+          return { ok: false, codigo: 'validacion', mensaje: 'El formulario tiene que ser uno publicado de la empresa.' };
+        }
+      }
+    }
+    for (const datos of lista) {
+      const nuevo = `plan-${crypto.randomUUID()}`;
+      e.planes.set(nuevo, { ...datos, id: nuevo, empresaId, generadas: 0, version: 1 });
+    }
+    return { ok: true, datos: { creados: lista.length } };
+  },
+
   async generarPreventivas(empresaId) {
     if (!(await puedeEn(empresaId, 'planes.administrar'))) {
       return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para generar las órdenes preventivas.' };

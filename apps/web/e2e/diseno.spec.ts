@@ -40,6 +40,7 @@ const PANTALLAS = [
   { ruta: '/admin/herramientas/a-cargo', nombre: 'Qué tiene cada técnico', conSesion: true },
   { ruta: '/admin/mi-empresa', nombre: 'Mi empresa', conSesion: true },
   { ruta: '/admin/reportes', nombre: 'Reportes', conSesion: true },
+  { ruta: '/admin/planes/varios', nombre: 'Plan en varios locales', conSesion: true },
   { ruta: '/admin/historial', nombre: 'Historial de cambios', conSesion: true },
   { ruta: '/admin/historial/cam-8', nombre: 'Detalle del cambio', conSesion: true },
   { ruta: '/admin/auditorias', nombre: 'Auditorías', conSesion: true },

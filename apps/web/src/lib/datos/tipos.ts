@@ -1064,6 +1064,8 @@ export interface Repositorio {
   plan(empresaId: string, id: string): Promise<Plan | null>;
   /** Crea (id null) o edita un plan. */
   guardarPlan(empresaId: string, id: string | null, datos: DatosPlan, version: number | null): Promise<Resultado<{ id: string }>>;
+  /** Crea varios planes juntos (ADR 052): o se crean todos o ninguno. */
+  crearPlanes(empresaId: string, lista: DatosPlan[]): Promise<Resultado<{ creados: number }>>;
   /** Genera ahora las OT preventivas que caen dentro de la anticipación de cada plan activo. */
   generarPreventivas(empresaId: string): Promise<Resultado<{ creadas: number }>>;
   /** Documentos que el usuario puede ver (los de la empresa y los de sus locales). */
