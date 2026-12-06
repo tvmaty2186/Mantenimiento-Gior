@@ -83,11 +83,12 @@ apps/web            Panel (Next.js). Pantallas en src/app/admin/*, login en src/
                       supabase.ts (real) y demo.ts (datos de prueba en memoria)
   e2e/              Pruebas Playwright (flujos + controles de diseño en todos los anchos)
 apps/mobile         App de técnicos (Expo). Pantallas en src/app, conexión en src/lib (ADR 054)
+scripts/produccion  Aplicar migraciones y consultar la base de producción (sin claves adentro)
 packages/shared     Reglas compartidas: permisos.ts (catálogo), formularios.ts, ubicacion.ts, validaciones
 packages/ui         Sistema de diseño (Boton, Campo, TablaDatos...) y TODOS los textos (src/textos/es-AR.ts)
 supabase/migrations Cambios de la base, en orden (única forma de cambiarla)
 supabase/tests      Pruebas pgTAP (database/) y entorno mínimo para correrlas sin Supabase (stub/)
-docs/               Documento de ingeniería (01 a 12) y decisiones (decisiones/ADR 001 a 028)
+docs/               Documento de ingeniería (01 a 13), decisiones (decisiones/ADR 001 a 056) y manual (manual/)
 .github/workflows   ci.yml (pruebas en cada cambio) y publicar-base.yml (aplicar migraciones a Supabase)
 CLAUDE.md           Reglas obligatorias para trabajar en el proyecto (también para Claude Code)
 ```
@@ -139,6 +140,11 @@ publicada), con su prueba pgTAP. Para aplicarla en Supabase:
 - con el flujo **GitHub → Actions → Publicar base de datos** (requiere los secretos `SUPABASE_ACCESS_TOKEN`,
   `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` ), o
 - con la Supabase CLI: `supabase link --project-ref mzzpqkwwnkpaykokwikq` y `supabase db push`.
+- con el script del repo (lo que se viene usando): `python3 scripts/produccion/aplicar_migraciones.py` desde la raíz.
+  Usa la API de gestión de Supabase; la clave sale de `SUPABASE_ACCESS_TOKEN` o, en Claude Code en la nube, de la
+  credencial guardada en el entorno para `api.supabase.com` (nunca se escribe en el chat ni en el repo).
+  Consultas sueltas: `echo "select …;" | python3 scripts/produccion/consulta.py` (entra como dueño: saltea RLS).
+  **Orden:** pruebas de la base en verde → aplicar la migración → unir a `main` (Vercel publica el panel solo).
 
 **Publicar el panel a mano** (solo si hace falta sin pasar por `main`), desde una copia limpia del código:
 ```bash
@@ -192,7 +198,7 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 2. ~~Marca: sistema, empresas y locales~~ (hecho, ADR 039 y 040).
 3. ~~Auditorías de herramientas~~ (hecho, ADR 041, web para el celular).
 4. App de técnicos (Expo): ~~ingreso, términos y mis OTs~~ (ADR 054), ~~formularios con fotos, firma, GPS y QR~~ (ADR 055). Falta: GPS obligatorio y envío de posición, push, sin conexión, auditorías y el APK.
-5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobante de entrega y ticket en PDF~~ (ADR 053).; comprobante de préstamos y devoluciones de herramientas (ADR 053).
+5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobantes de entregas, herramientas y tickets en PDF~~ (ADR 053).
 6. Agente de IA (al final).
 
 **Panel, lo que falta (en este orden):**
@@ -206,7 +212,39 @@ aviso al desactivar un técnico que tiene cosas a cargo.
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Historial
+## 10. Para seguir desde otro chat (al 2026-12-06)
+**Estado:** todo está unido a `main` y publicado. Base de producción con las 37 migraciones hasta
+`20261206001000_gps_mismo_lugar.sql`. Panel en Vercel con el último `main` (estado READY). Rama de trabajo de Claude:
+`ccr-3d797079-lplndv` (igual a `main`).
+
+**Lo último que se hizo (ADR 054 a 056):**
+- App de técnicos en `apps/mobile` (Expo SDK 58): ingreso con ojo en la contraseña, elegir empresa, términos con
+  aceptación registrada (tabla `terminos_aceptaciones`), Mis OTs, detalle con Iniciar / Pausar / Seguir / Finalizar
+  y formularios completos (fotos, archivos, firma, GPS, QR). Ficha: `docs/manual/tecnicos/app.md`.
+- La base rechaza adjuntos de formularios que no sean archivos de esa OT.
+- GPS: no se guarda la posición si el técnico se movió menos de 50 m (configurable); una cada 30 min si está quieto.
+
+**La app todavía NO está probada en un celular real ni con un usuario técnico real.** Para probarla: crear
+`apps/mobile/.env` desde `.env.example` (URL y clave pública de Supabase) y `npx expo start` con Expo Go.
+
+**Próximo paso sugerido (app, en este orden):**
+1. Ubicación obligatoria para iniciar OT (sello de ubicación en cada acción) y envío de posición en horario laboral
+   (cada 2 min; usar `mismoLugar()` de `packages/shared` para no mandar lo que la base no va a guardar).
+2. Avisos push (Expo Notifications) y la tabla `dispositivos_push`.
+3. Trabajo sin señal (SQLite + cola de envíos), check-in/check-out en el local.
+4. Auditorías de herramientas en la app (foto solo con cámara).
+5. APK interno con EAS (`eas build -p android --profile preview`): necesita que el dueño conecte su cuenta Expo
+   (`maty2186`) y cargar en EAS las variables `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+
+**Cómo se trabaja con el dueño:** no hacer preguntas ni mostrar diálogos (tiene dislexia); avanzar solo con lo que
+convenga; responder corto, en lista y en castellano rioplatense; "Dale", "Ok", "Seguí" = seguir. Nunca pedir
+contraseñas ni que pegue claves en el chat (las credenciales se guardan en el entorno). Al terminar cada parte:
+pruebas → migración a producción → unir a `main` → revisar que Vercel quede READY.
+
+**Comprobaciones rápidas:** `pnpm typecheck`, `pnpm test`, `pnpm test:db` (557 pruebas), en `apps/web` el build
+demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo export --platform android`.
+
+## 11. Historial
 | Fecha | Qué se hizo |
 |-------|-------------|
 | 2026-12-04 | Plan, documento de ingeniería y Fase 0 (monorepo, base, permisos, login, CI). |

@@ -33,6 +33,10 @@ Dónde está alojado cada cosa (Supabase, Vercel, cuentas): `docs/BITACORA.md` �
   Datos nuevos del panel: agregarlos a la interfaz `Repositorio` y a sus DOS implementaciones (demo y Supabase).
 - `pnpm --filter @gior/web e2e` – flujos y controles de diseño (doc 11 §13) con Playwright, después del build demo.
   En este contenedor: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- App de técnicos (`apps/mobile`): `pnpm --filter @gior/mobile typecheck` / `test`; compilar con
+  `npx expo export --platform android` (o `web`) dentro de `apps/mobile`. Conexión: `apps/mobile/.env` (ver `.env.example`).
+- Base de producción: `python3 scripts/produccion/aplicar_migraciones.py` (después de `pnpm test:db` en verde) y
+  `scripts/produccion/consulta.py` para mirar datos. Ver `docs/BITACORA.md` §7 y §10 (dónde quedó el trabajo).
 
 ## Reglas obligatorias
 
