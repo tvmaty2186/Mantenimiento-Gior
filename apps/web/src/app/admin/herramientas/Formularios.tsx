@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { CalendarPlus, Hammer, MapPin, PackageCheck, RefreshCw, Save, Undo2 } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, PanelFirma, Selector, textos } from '@gior/ui';
 import { ESTADOS_DEVOLUCION, type EstadoDevolucion, type EstadoHerramienta, type Herramienta, type TipoEntregaHerramienta } from '@/lib/datos/tipos';
@@ -19,9 +19,15 @@ import {
 type Lugar = { id: string; nombre: string };
 
 /** Lista de lugares o técnicos con búsqueda (ADR 058). */
-function ElegirUno({ name, opciones, inicial = '' }: { name: string; opciones: Lugar[]; inicial?: string }) {
+function ElegirUno({
+  name,
+  opciones,
+  inicial = '',
+  ...resto
+}: { name: string; opciones: Lugar[]; inicial?: string } & Pick<ComponentProps<typeof Desplegable>, 'id' | 'aria-describedby' | 'aria-invalid'>) {
+  // `resto`: id y aria que pone Campo, para que la etiqueta nombre a la lista.
   const [id, setId] = useState(inicial);
-  return <Desplegable name={name} opciones={opciones} valor={id ? [id] : []} alCambiar={(ids) => setId(ids[0] ?? '')} />;
+  return <Desplegable {...resto} name={name} opciones={opciones} valor={id ? [id] : []} alCambiar={(ids) => setId(ids[0] ?? '')} />;
 }
 
 /** Alta o edición de los datos de una herramienta. Al crearla se elige dónde se guarda; entregarla es otra cosa. */
