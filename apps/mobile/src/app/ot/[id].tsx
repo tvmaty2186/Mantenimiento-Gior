@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
@@ -8,12 +8,14 @@ import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
 import { posicionActual } from '@/lib/ubicacion';
-import { cambiarEstado, detalleOrden, formulariosOrden, type DetalleOrden, type FormularioDeOrden } from '@/lib/datos';
+import { EstadoCola } from '@/components/estado-cola';
+import { encolar, enviarCola, useCola } from '@/lib/cola';
+import { cambiarEstado, detalleOrdenGuardado, formulariosOrdenGuardados, type DetalleOrden, type FormularioDeOrden } from '@/lib/datos';
+import { useSesion } from '@/lib/sesion';
+import { estadoConCola, pendientesDeOrden, respuestaConCola } from '@/utils/cola';
 import { colores, espacio, letra, type Tono } from '@/theme';
-import { mensajeError } from '@/utils/errores';
-import {
-  ESTADO_ORDEN, PRIORIDAD_ORDEN, accionesDisponibles, codigoOrden, fechaCorta, textoAccion, type AccionOrden,
-} from '@/utils/ordenes';
+import { esSinConexion, mensajeError } from '@/utils/errores';
+import { ESTADO_ORDEN, PRIORIDAD_ORDEN, accionesDisponibles, codigoOrden, fechaCorta, textoAccion, type AccionOrden } from '@/utils/ordenes';
 
 const ESTADO_RESPUESTA: Record<'sin' | 'borrador' | 'enviada', { tono: Tono; texto: string }> = {
   sin: { tono: 'neutro', texto: textos.estados.sinEmpezar },
@@ -37,17 +39,30 @@ export default function DetalleOt() {
   const [pausando, setPausando] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [formularios, setFormularios] = useState<FormularioDeOrden[]>([]);
+  const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
+  const { sesion, empresa } = useSesion();
+  const usuarioId = sesion?.user.id ?? '';
+  const { cola, pendientes } = useCola(usuarioId || null);
 
   const cargar = useCallback(async () => {
     try {
-      const [o, f] = await Promise.all([detalleOrden(id), formulariosOrden(id)]);
-      setOrden(o);
-      setFormularios(f);
+      const [o, f] = await Promise.all([detalleOrdenGuardado(id), formulariosOrdenGuardados(id)]);
+      setOrden(o.datos);
+      setFormularios(f.datos);
+      setGuardadoEn(o.guardadoEn ?? f.guardadoEn);
     } catch (e) {
       setError(mensajeError(e));
       setOrden((o) => o ?? null);
     }
   }, [id]);
+
+  // Cuando termina de mandarse lo hecho sin señal, se vuelve a pedir (versión y estado nuevos).
+  const hayPendientes = pendientes.length > 0;
+  const habia = useRef(hayPendientes);
+  useEffect(() => {
+    if (habia.current && !hayPendientes) void cargar();
+    habia.current = hayPendientes;
+  }, [hayPendientes, cargar]);
 
   // Al volver de un formulario se recarga (puede haber cambiado su estado).
   useFocusEffect(
@@ -68,11 +83,35 @@ export default function DetalleOt() {
     try {
       // Sello de ubicación (ADR 060): sin la posición del momento no se cambia el estado.
       const posicion = await posicionActual();
-      await cambiarEstado(orden.id, accion, orden.version, posicion, accion === 'pausada' ? motivo.trim() : undefined);
-      setOk(MENSAJE_OK[accion]);
+      const m = accion === 'pausada' ? motivo.trim() : undefined;
+      // Sin señal (ADR 062): se guarda en el celular y se manda después, en orden, con la hora y el lugar de ahora.
+      const guardarEnCola = () => {
+        encolar(usuarioId, {
+          tipo: 'estado',
+          otId: orden.id,
+          codigo: codigoOrden(orden.numero),
+          estado: accion,
+          estadoAnterior: estadoConCola(orden.id, orden.estado, cola),
+          motivo: m,
+          posicion,
+        });
+        if (empresa) void enviarCola(empresa.id, usuarioId);
+      };
+      let enCola = pendientes.length > 0;
+      if (enCola) guardarEnCola();
+      else {
+        try {
+          await cambiarEstado(orden.id, accion, orden.version, posicion, m);
+        } catch (e) {
+          if (!esSinConexion(e)) throw e;
+          guardarEnCola();
+          enCola = true;
+        }
+      }
+      setOk(enCola ? textos.mensajes.guardadoSinSenal : MENSAJE_OK[accion]);
       setPausando(false);
       setMotivo('');
-      await cargar();
+      if (!enCola) await cargar();
     } catch (e) {
       setError(mensajeError(e));
     } finally {
@@ -91,22 +130,32 @@ export default function DetalleOt() {
     return (
       <Pantalla>
         <Aviso tono="peligro">{error ?? textos.mensajes.sinConexion}</Aviso>
-        <Boton variante="secundario" onPress={cargar}>{textos.botones.reintentar}</Boton>
+        <Boton variante="secundario" onPress={cargar}>
+          {textos.botones.reintentar}
+        </Boton>
       </Pantalla>
     );
   }
 
-  const estado = ESTADO_ORDEN[orden.estado];
+  // Lo hecho sin señal se ve ya (ADR 062).
+  const estadoVisto = estadoConCola(orden.id, orden.estado, cola);
+  const sinEnviar = pendientesDeOrden(orden.id, cola) > 0;
+  const formulariosVistos = formularios.map((f) => ({ ...f, respuesta: respuestaConCola(f.id, f.respuesta, cola) }));
+  const estado = ESTADO_ORDEN[estadoVisto];
   const prioridad = PRIORIDAD_ORDEN[orden.prioridad];
-  const acciones = accionesDisponibles(orden.estado);
+  const acciones = accionesDisponibles(estadoVisto);
   return (
     <Pantalla>
       <Stack.Screen options={{ title: codigoOrden(orden.numero) }} />
-      <Text accessibilityRole="header" style={estilos.titulo}>{orden.titulo}</Text>
+      <Text accessibilityRole="header" style={estilos.titulo}>
+        {orden.titulo}
+      </Text>
       <View style={estilos.fila}>
         <Insignia tono={estado.tono} texto={estado.texto} />
         <Insignia tono={prioridad.tono} texto={prioridad.texto} />
+        {sinEnviar ? <Insignia tono="alerta" texto={textos.estados.sinEnviar} /> : null}
       </View>
+      {usuarioId ? <EstadoCola usuarioId={usuarioId} guardadoEn={guardadoEn} /> : null}
       {ok ? <Aviso tono="exito">{ok}</Aviso> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
 
@@ -116,12 +165,12 @@ export default function DetalleOt() {
       {orden.equipos.length ? (
         <Dato etiqueta={textos.etiquetas.equipos} valor={orden.equipos.map((e) => `${e.codigo} · ${e.nombre}`).join('\n')} />
       ) : null}
-      {formularios.length ? (
+      {formulariosVistos.length ? (
         <View style={estilos.dato}>
           <Text style={estilos.etiqueta}>{textos.etiquetas.formularios}</Text>
-          {formularios.map((f) => {
+          {formulariosVistos.map((f) => {
             const e = ESTADO_RESPUESTA[f.respuesta?.estado ?? 'sin'];
-            const completa = orden.estado === 'en_curso' && f.respuesta?.estado !== 'enviada';
+            const completa = estadoVisto === 'en_curso' && f.respuesta?.estado !== 'enviada';
             return (
               <View key={f.id} style={estilos.formulario}>
                 <Text style={estilos.valor}>{f.nombre}</Text>
@@ -137,7 +186,7 @@ export default function DetalleOt() {
               </View>
             );
           })}
-          {orden.estado !== 'en_curso' && formularios.some((f) => f.respuesta?.estado !== 'enviada') ? (
+          {estadoVisto !== 'en_curso' && formulariosVistos.some((f) => f.respuesta?.estado !== 'enviada') ? (
             <Text style={estilos.ayuda}>{textos.ayudas.soloVerFormulario}</Text>
           ) : null}
         </View>
@@ -154,22 +203,26 @@ export default function DetalleOt() {
             multiline
             autoFocus
           />
-          <Boton onPress={() => hacer('pausada')} cargando={enviando === 'pausada'}>{textos.botones.confirmar}</Boton>
-          <Boton variante="secundario" onPress={() => setPausando(false)}>{textos.botones.volver}</Boton>
+          <Boton onPress={() => hacer('pausada')} cargando={enviando === 'pausada'}>
+            {textos.botones.confirmar}
+          </Boton>
+          <Boton variante="secundario" onPress={() => setPausando(false)}>
+            {textos.botones.volver}
+          </Boton>
         </View>
       ) : (
         acciones.map((a, i) => (
           <View key={a} style={{ gap: 8 }}>
-          {i === 0 ? <Text style={estilos.etiqueta}>{textos.ayudas.selloUbicacion}</Text> : null}
-          <Boton
-            key={a}
-            variante={a === 'pausada' ? 'secundario' : 'principal'}
-            cargando={enviando === a}
-            deshabilitado={enviando !== null}
-            onPress={() => (a === 'pausada' ? setPausando(true) : hacer(a))}
-          >
-            {textoAccion(a, orden.estado)}
-          </Boton>
+            {i === 0 ? <Text style={estilos.etiqueta}>{textos.ayudas.selloUbicacion}</Text> : null}
+            <Boton
+              key={a}
+              variante={a === 'pausada' ? 'secundario' : 'principal'}
+              cargando={enviando === a}
+              deshabilitado={enviando !== null}
+              onPress={() => (a === 'pausada' ? setPausando(true) : hacer(a))}
+            >
+              {textoAccion(a, estadoVisto)}
+            </Boton>
           </View>
         ))
       )}

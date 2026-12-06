@@ -2,13 +2,18 @@ import { Platform } from 'react-native';
 import { VERSION_TERMINOS, type ConfigSeguimiento, type DefinicionFormulario, type Valores } from '@gior/shared';
 import type { Posicion } from './ubicacion';
 import { supabase } from './supabase';
+import { conCache } from './almacen';
+import type { AccionGuardada } from '@/utils/cola';
 import { ESTADOS_ABIERTOS, aOrden, ordenarOrdenes, type AccionOrden, type OrdenApp } from '@/utils/ordenes';
 
 /**
  * Todo lo que la app lee o escribe pasa por acá. Cada consulta va con la sesión del técnico:
  * la base (RLS) decide qué puede ver y hacer; la app no tiene ningún permiso especial.
  */
-export interface EmpresaApp { id: string; nombre: string }
+export interface EmpresaApp {
+  id: string;
+  nombre: string;
+}
 
 export interface DetalleOrden extends OrdenApp {
   equipos: { id: string; codigo: string; nombre: string }[];
@@ -157,11 +162,7 @@ export interface FormularioDeOrden {
 /** Formularios de la OT con la versión que se usa y la respuesta guardada (si hay). */
 export async function formulariosOrden(otId: string): Promise<FormularioDeOrden[]> {
   const [vinculos, respuestas] = await Promise.all([
-    supabase
-      .from('ot_formularios')
-      .select('id, formularios (nombre), formulario_versiones (definicion)')
-      .eq('ot_id', otId)
-      .order('creado_en'),
+    supabase.from('ot_formularios').select('id, formularios (nombre), formulario_versiones (definicion)').eq('ot_id', otId).order('creado_en'),
     supabase.from('respuestas_formulario').select('ot_formulario_id, estado, valores, version').eq('ot_id', otId),
   ]);
   if (vinculos.error) fallo(vinculos.error);
@@ -196,4 +197,42 @@ export async function guardarRespuesta(
   });
   if (error) fallo(error);
   return data as number;
+}
+
+// -------------------------------------------------------------------------------------
+// Sin señal (ADR 062): lo último que bajó queda en el celular y lo hecho se manda después.
+// -------------------------------------------------------------------------------------
+
+export const misOrdenesGuardadas = (empresaId: string, usuarioId: string) =>
+  conCache(`ordenes.${empresaId}.${usuarioId}`, () => misOrdenes(empresaId, usuarioId));
+export const detalleOrdenGuardado = (id: string) => conCache(`ot.${id}`, () => detalleOrden(id));
+export const formulariosOrdenGuardados = (otId: string) => conCache(`formularios.${otId}`, () => formulariosOrden(otId));
+
+/** Manda un cambio de estado hecho sin señal (idempotente: el id de la acción es la operación). */
+export async function sincronizarEstado(item: AccionGuardada): Promise<{ estado: 'aplicada' | 'rechazada'; mensaje?: string }> {
+  const { data, error } = await supabase.rpc('sincronizar_estado_ot', {
+    p_operacion: item.id,
+    p_ot: item.otId,
+    p_estado: item.estado,
+    p_motivo: item.motivo ?? null,
+    p_lat: item.posicion.lat,
+    p_lng: item.posicion.lng,
+    p_precision: item.posicion.precisionM,
+    p_simulada: item.posicion.simulada,
+    p_hora: item.hora,
+  });
+  if (error) fallo(error);
+  return data as { estado: 'aplicada' | 'rechazada'; mensaje?: string };
+}
+
+/** Manda una respuesta guardada sin señal con la versión que tenga ahora la base. Si ya estaba enviada, no hace nada. */
+export async function guardarRespuestaCola(
+  otFormularioId: string,
+  datos: { valores: Valores; noConforme: boolean; camposNoConformes: string[] },
+  enviar: boolean,
+): Promise<void> {
+  const { data, error } = await supabase.from('respuestas_formulario').select('estado, version').eq('ot_formulario_id', otFormularioId).maybeSingle();
+  if (error) fallo(error);
+  if (data?.estado === 'enviada') return;
+  await guardarRespuesta(otFormularioId, datos, enviar, (data?.version as number | undefined) ?? null);
 }

@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | tecnicos/app.md, gestion/ficha-ot.md | La app funciona sin señal: guarda lo hecho y lo manda solo; avisos "Sin señal…", "Sin enviar" y "No se pudo enviar" con **Entendido**. El historial de la OT marca "Sin señal" con la hora del celular. |
 | 2026-12-06 | tecnicos/app.md | La app manda avisos al celular (OT asignada, urgente, devuelta…): pide permiso al entrar y al tocar el aviso abre la OT. |
 | 2026-12-06 | tecnicos/app.md, gestion/ficha-ot.md | La app pide la ubicación al iniciar, pausar, seguir y finalizar; el historial de la OT muestra a qué distancia del local estaba el técnico ("Lejos del local" si pasa de 200 m). La app manda la posición cada 2 minutos en horario de trabajo. |
 | 2026-12-06 | gestion/nueva-ot.md | En Nueva OT, **Equipos** está al lado de **Local** (arriba de todo). |

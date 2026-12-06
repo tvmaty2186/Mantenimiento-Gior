@@ -697,6 +697,8 @@ function crearOrdenes() {
         ubicacion: delTecnico
           ? { lat: -34.5889, lng: -58.4305, precisionM: 12, distanciaLocalM: a === 'pausada' ? 640 : 15 + i }
           : null,
+        // Sin señal (ADR 062): la finalización se hizo media hora antes de llegar.
+        horaCelular: a === 'finalizada' ? new Date(Date.parse(creadoEn) - 30 * 60_000).toISOString() : null,
       });
       anterior = a;
     });

@@ -301,6 +301,12 @@ export default async function PaginaOrden({
                 {fechaHora(h.fecha)}
                 {h.por ? ` · ${h.por}` : ''}
               </span>
+              {h.horaCelular ? (
+                <p className="text-sm">
+                  <Insignia tono="info">{textos.estados.sinSenal}</Insignia>
+                  {` ${textos.etiquetas.hechoALas} ${fechaHora(h.horaCelular)}`}
+                </p>
+              ) : null}
               {h.motivo ? <p className="[overflow-wrap:anywhere]">{h.motivo}</p> : null}
               {h.ubicacion ? <UbicacionPaso u={h.ubicacion} /> : null}
             </li>

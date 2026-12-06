@@ -886,6 +886,8 @@ export interface PasoHistorialOrden {
   por: string | null;
   /** Sello de ubicación de la app (ADR 060): dónde estaba el técnico al iniciar, pausar o finalizar. */
   ubicacion?: { lat: number; lng: number; precisionM: number | null; distanciaLocalM: number | null } | null;
+  /** Hecho en la app sin señal (ADR 062): hora del celular; `fecha` es cuando llegó. */
+  horaCelular?: string | null;
 }
 
 /** Más lejos que esto del local, el historial lo marca (ADR 060). */

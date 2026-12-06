@@ -6,13 +6,17 @@ import type { Adjunto } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Boton } from '@/components/boton';
 import { subirAdjunto } from '@/lib/archivos';
+import { guardarAdjuntoLocal } from '@/lib/cola';
 import { colores, espacio, letra } from '@/theme';
-import { mensajeError } from '@/utils/errores';
+import { esSinConexion, mensajeError } from '@/utils/errores';
 import type { ContextoAdjuntos } from './index';
 
 /** Firma con el dedo: se dibuja, se guarda como imagen PNG y se sube como archivo de la OT. */
 export function Firma({
-  valor, alCambiar, contexto, alError,
+  valor,
+  alCambiar,
+  contexto,
+  alError,
 }: {
   valor: unknown;
   alCambiar: (v: Adjunto | undefined) => void;
@@ -53,7 +57,14 @@ export function Firma({
     alError(null);
     try {
       const uri = await captureRef(lienzo as never, { format: 'png', quality: 1, result: 'tmpfile' });
-      alCambiar(await subirAdjunto(contexto.empresaId, contexto.otId, uri, `firma-${Date.now()}.png`));
+      const nombre = `firma-${Date.now()}.png`;
+      try {
+        alCambiar(await subirAdjunto(contexto.empresaId, contexto.otId, uri, nombre));
+      } catch (e) {
+        // Sin señal (ADR 062): la firma queda en el celular y se sube al mandar el formulario.
+        if (!esSinConexion(e)) throw e;
+        alCambiar(guardarAdjuntoLocal(uri, nombre));
+      }
       setDibujando(false);
       setTrazos([]);
     } catch (e) {
@@ -67,7 +78,13 @@ export function Firma({
     return (
       <View style={estilos.caja}>
         {firmada ? <Text style={estilos.ok}>✓ {textos.estados.firmada}</Text> : null}
-        <Boton variante="secundario" onPress={() => { alCambiar(undefined); setDibujando(true); }}>
+        <Boton
+          variante="secundario"
+          onPress={() => {
+            alCambiar(undefined);
+            setDibujando(true);
+          }}
+        >
           {firmada ? textos.botones.volverAFirmar : textos.botones.firmarAca}
         </Boton>
       </View>
@@ -83,8 +100,12 @@ export function Firma({
           ))}
         </Svg>
       </View>
-      <Boton onPress={usar} cargando={subiendo}>{textos.botones.usarFirma}</Boton>
-      <Boton variante="secundario" deshabilitado={subiendo} onPress={() => setTrazos([])}>{textos.botones.borrarFirma}</Boton>
+      <Boton onPress={usar} cargando={subiendo}>
+        {textos.botones.usarFirma}
+      </Boton>
+      <Boton variante="secundario" deshabilitado={subiendo} onPress={() => setTrazos([])}>
+        {textos.botones.borrarFirma}
+      </Boton>
     </View>
   );
 }

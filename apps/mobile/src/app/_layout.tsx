@@ -5,6 +5,7 @@ import { textos } from '@gior/ui/textos';
 import { ProveedorSesion, useSesion } from '@/lib/sesion';
 import { useSeguimiento } from '@/lib/seguimiento';
 import { useAvisosPush } from '@/lib/avisos';
+import { useEnvioCola } from '@/lib/cola';
 import { colores } from '@/theme';
 
 /** Cada pantalla se muestra solo cuando corresponde: sin sesión → ingresar; sin empresa → elegirla; sin términos → aceptarlos. */
@@ -15,6 +16,8 @@ function Navegacion() {
   useSeguimiento(listo);
   // Avisos push: registra el celular y al tocar un aviso abre la OT (ADR 061).
   useAvisosPush(listo);
+  // Lo hecho sin señal se manda solo cuando vuelve (ADR 062).
+  useEnvioCola(listo, listo ? sesion!.user.id : null);
   if (cargando && !sesion) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo }}>

@@ -7,15 +7,20 @@ import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { VistaFormulario } from '@/components/formulario';
 import { Pantalla } from '@/components/pantalla';
-import { formulariosOrden, guardarRespuesta, type FormularioDeOrden } from '@/lib/datos';
+import { encolar, enviarCola, leerCola } from '@/lib/cola';
+import { formulariosOrdenGuardados, guardarRespuesta, type FormularioDeOrden } from '@/lib/datos';
 import { useSesion } from '@/lib/sesion';
 import { colores, letra } from '@/theme';
-import { mensajeError } from '@/utils/errores';
+import { esAdjuntoLocal, pendientes, respuestaConCola } from '@/utils/cola';
+import { esSinConexion, mensajeError } from '@/utils/errores';
+
+const tieneLocales = (v: Valores) => Object.values(v).some((x) => esAdjuntoLocal(x) || (Array.isArray(x) && x.some(esAdjuntoLocal)));
 
 /** Completar un formulario de la OT: guardar borrador (seguir después) o enviar (ya no se cambia). */
 export default function CompletarFormulario() {
   const { ot, vinculo } = useLocalSearchParams<{ ot: string; vinculo: string }>();
-  const { empresa } = useSesion();
+  const { empresa, sesion } = useSesion();
+  const usuarioId = sesion?.user.id ?? '';
   const [formulario, setFormulario] = useState<FormularioDeOrden | null | undefined>(undefined);
   const [valores, setValores] = useState<Valores>({});
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -25,14 +30,16 @@ export default function CompletarFormulario() {
 
   const cargar = useCallback(async () => {
     try {
-      const f = (await formulariosOrden(ot)).find((x) => x.id === vinculo) ?? null;
+      const encontrado = (await formulariosOrdenGuardados(ot)).datos.find((x) => x.id === vinculo) ?? null;
+      // Con lo guardado sin señal que todavía no se mandó (ADR 062).
+      const f = encontrado ? { ...encontrado, respuesta: respuestaConCola(encontrado.id, encontrado.respuesta, leerCola(usuarioId)) } : null;
       setFormulario(f);
       setValores(f?.respuesta?.valores ?? {});
     } catch (e) {
       setError(mensajeError(e));
       setFormulario((x) => x ?? null);
     }
-  }, [ot, vinculo]);
+  }, [ot, vinculo, usuarioId]);
 
   useEffect(() => {
     void cargar();
@@ -49,7 +56,9 @@ export default function CompletarFormulario() {
     return (
       <Pantalla>
         <Aviso tono="peligro">{error ?? textos.mensajes.sinConexion}</Aviso>
-        <Boton variante="secundario" onPress={cargar}>{textos.botones.reintentar}</Boton>
+        <Boton variante="secundario" onPress={cargar}>
+          {textos.botones.reintentar}
+        </Boton>
       </Pantalla>
     );
   }
@@ -70,7 +79,36 @@ export default function CompletarFormulario() {
     }
     setEnviando(enviar ? 'enviar' : 'borrador');
     try {
-      await guardarRespuesta(formulario.id, r, enviar, formulario.respuesta?.version ?? null);
+      // Sin señal, con fotos sin subir o con cosas pendientes antes: se guarda en el celular y se manda después.
+      const guardarEnCola = () => {
+        encolar(usuarioId, {
+          tipo: 'respuesta',
+          otId: ot,
+          otFormularioId: formulario.id,
+          nombre: formulario.nombre,
+          valores: r.valores,
+          noConforme: r.noConforme,
+          camposNoConformes: r.camposNoConformes,
+          enviar,
+        });
+        if (empresa) void enviarCola(empresa.id, usuarioId);
+      };
+      let enCola = pendientes(leerCola(usuarioId)).length > 0 || tieneLocales(r.valores);
+      if (enCola) guardarEnCola();
+      else {
+        try {
+          await guardarRespuesta(formulario.id, r, enviar, formulario.respuesta?.version ?? null);
+        } catch (e) {
+          if (!esSinConexion(e)) throw e;
+          guardarEnCola();
+          enCola = true;
+        }
+      }
+      if (enCola && !enviar) {
+        setOk(textos.mensajes.guardadoSinSenal);
+        await cargar();
+        return;
+      }
       if (enviar) {
         router.back();
         return;

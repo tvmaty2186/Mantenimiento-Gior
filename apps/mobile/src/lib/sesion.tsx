@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { olvidarDispositivoPush } from './avisos';
+import { borrarTodo } from './almacen';
 import { aceptarTerminos as registrarAceptacion, aceptoTerminos, misEmpresas, type EmpresaApp } from './datos';
 
 const CLAVE_EMPRESA = 'gior.empresa';
@@ -99,6 +100,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const salir = useCallback(async () => {
     await olvidarDispositivoPush();
     await supabase.auth.signOut();
+    borrarTodo(); // Lo guardado para trabajar sin señal no queda para el próximo (la cola sí: se manda al volver a entrar).
   }, []);
 
   const valor: EstadoSesion = {

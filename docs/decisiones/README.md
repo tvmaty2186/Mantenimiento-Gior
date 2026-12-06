@@ -66,3 +66,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [059](059-inicio-diario-y-configuracion.md) | Inicio con lo de todos los días; lo demás en Configuración | Aceptada |
 | [060](060-sello-de-ubicacion-y-seguimiento-en-la-app.md) | Sello de ubicación en las acciones de la OT y seguimiento desde la app | Aceptada |
 | [061](061-avisos-push-en-la-app.md) | Avisos push en la app de técnicos | Aceptada |
+| [062](062-trabajo-sin-senal-en-la-app.md) | Trabajo sin señal en la app de técnicos | Aceptada |

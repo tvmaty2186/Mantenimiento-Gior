@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import type { Valores } from '@gior/shared';
+import { agregarACola, estadoConCola, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola } from './cola';
+
+const pos = { lat: -34.6, lng: -58.4, precisionM: 8, simulada: false };
+const accion = (id: string, estado: 'en_curso' | 'pausada' | 'finalizada', extra: Partial<ItemCola> = {}): ItemCola =>
+  ({
+    id,
+    tipo: 'estado',
+    otId: 'ot1',
+    codigo: 'OT-000001',
+    estado,
+    estadoAnterior: 'asignada',
+    posicion: pos,
+    hora: '2026-12-06T10:00:00Z',
+    ...extra,
+  }) as ItemCola;
+const respuesta = (id: string, enviar: boolean, valores: Valores = {}): ItemCola => ({
+  id,
+  tipo: 'respuesta',
+  otId: 'ot1',
+  otFormularioId: 'f1',
+  nombre: 'Check',
+  valores,
+  noConforme: false,
+  camposNoConformes: [],
+  enviar,
+  hora: '2026-12-06T10:05:00Z',
+});
+
+describe('cola sin señal', () => {
+  it('el estado que se ve suma lo pendiente, no lo rechazado', () => {
+    const cola = [accion('a', 'en_curso'), accion('b', 'pausada', { rechazo: 'No se puede' })];
+    expect(estadoConCola('ot1', 'asignada', cola)).toBe('en_curso');
+    expect(estadoConCola('otra', 'asignada', cola)).toBe('asignada');
+    expect(pendientesDeOrden('ot1', cola)).toBe(1);
+  });
+
+  it('un borrador nuevo reemplaza al anterior en su lugar; al enviar, el borrador viejo se saca', () => {
+    let cola = agregarACola([], respuesta('r1', false, { p: 'a' }));
+    cola = agregarACola(cola, accion('a', 'en_curso'));
+    cola = agregarACola(cola, respuesta('r2', false, { p: 'b' }));
+    expect(cola.map((i) => i.id)).toEqual(['r2', 'a']);
+    cola = agregarACola(cola, respuesta('r3', true, { p: 'c' }));
+    expect(cola.map((i) => i.id)).toEqual(['a', 'r3']);
+    expect(respuestaConCola('f1', null, cola)).toEqual({ estado: 'enviada', valores: { p: 'c' }, version: 0 });
+  });
+
+  it('sube solo los adjuntos locales y deja los demás', async () => {
+    const valores: Valores = {
+      fotos: [{ adjunto_id: 'ya-subida' }, { adjunto_id: 'local:1', nombre: 'f.jpg', uri_local: 'file:///f.jpg' } as never],
+      firma: { adjunto_id: 'local:2', nombre: 'firma.png', uri_local: 'file:///firma.png' } as never,
+      texto: 'hola',
+    };
+    const subidas: string[] = [];
+    const r = await reemplazarAdjuntosLocales(valores, async (a) => {
+      subidas.push(a.uri_local);
+      return { adjunto_id: `nuevo-${subidas.length}`, nombre: a.nombre };
+    });
+    expect(subidas).toEqual(['file:///f.jpg', 'file:///firma.png']);
+    expect(r).toEqual({
+      fotos: [{ adjunto_id: 'ya-subida' }, { adjunto_id: 'nuevo-1', nombre: 'f.jpg' }],
+      firma: { adjunto_id: 'nuevo-2', nombre: 'firma.png' },
+      texto: 'hola',
+    });
+  });
+});

@@ -113,6 +113,16 @@ queda **Enviado**.
 **Resultado:** aviso "Finalizaste la OT."; la OT sale de Mis OTs y queda para que la valide el coordinador.
 **Captura:** `tecnicos/app/finalizar`
 
+### Trabajar sin señal
+1. Sin señal, abrí la app como siempre: ves lo último que bajó y arriba el aviso "Sin señal: ves lo último que bajó (hora)."
+2. Iniciá, pausá, completá formularios (con fotos y firma) y finalizá igual que con señal.
+**Resultado:** aviso "Sin señal: lo guardamos y se manda solo cuando vuelva."; la OT muestra **Sin enviar** y en
+Mis OTs aparece "Cambios sin enviar (se mandan solos con señal): N". Cuando vuelve la señal se manda todo solo, en
+el orden en que lo hiciste y con la hora en que lo hiciste.
+3. Si algo no se pudo aplicar (por ejemplo, cancelaron la OT mientras no tenías señal), aparece en rojo
+"No se pudo enviar: …" con el motivo. Leelo y tocá **Entendido**.
+**Captura:** `tecnicos/app/sin-senal`, `tecnicos/app/sin-enviar`, `tecnicos/app/no-se-envio`
+
 ## Estados y reglas
 - Solo ves las OTs asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
 - Asignada → En curso → (Pausada ↔ En curso) → Finalizada. Si el coordinador la devuelve, aparece Devuelta y la seguís.
@@ -124,11 +134,18 @@ queda **Enviado**.
 - **Avisos en el celular** (ADR 061): te llegan los avisos que elegiste en **Mis avisos** del panel (OT asignada,
   urgente, devuelta, cancelada, entregas). Llegan aunque la app esté cerrada. Al tocar **Salir**, ese celular deja de
   recibirlos; si otra persona entra en tu celular, los avisos pasan a ser de ella.
+- **Sin señal** (ADR 062) trabajás igual: lo hecho queda en el celular y se manda solo. Al tocar **Salir** se
+  borra lo guardado (lo que falta mandar queda y sale cuando vuelvas a entrar).
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
 
 ## Errores y mensajes
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
 |---|---|---|
+| Sin señal: ves lo último que bajó (hh:mm). | No hay conexión | Nada: trabajá igual |
+| Sin señal: lo guardamos y se manda solo cuando vuelva. | Hiciste algo sin conexión | Nada: se manda solo |
+| Cambios sin enviar (se mandan solos con señal): N | Quedan cosas por mandar | Buscá señal o esperá |
+| No se pudo enviar: … | La base no aceptó lo guardado (dice por qué) | Leelo, tocá **Entendido** y avisale al coordinador si hace falta |
+| La hora del celular no es válida. Revisá la fecha y la hora del teléfono. | El celular tiene mal la fecha | Corregí la fecha del teléfono |
 | Email o contraseña incorrectos. Revisalos y probá de nuevo. | Datos mal escritos o vacíos | Revisalos (usá el ojo) |
 | No pudimos conectarnos. Revisá la señal y probá de nuevo. | Sin internet | Buscá señal y tocá Probar de nuevo o tirá hacia abajo |
 | Tu usuario no tiene acceso a ninguna empresa activa. | No tenés empresa asignada | Avisale a administración |

@@ -6,14 +6,23 @@ import type { Adjunto, ExtensionArchivo } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Boton } from '@/components/boton';
 import { achicarFoto, subirAdjunto, urlAdjunto } from '@/lib/archivos';
+import { guardarAdjuntoLocal } from '@/lib/cola';
+import { esAdjuntoLocal } from '@/utils/cola';
 import { colores, espacio, letra } from '@/theme';
 import { mimesParaSelector } from '@/utils/adjuntos';
-import { mensajeError } from '@/utils/errores';
+import { esSinConexion, mensajeError } from '@/utils/errores';
 import type { ContextoAdjuntos } from './index';
 
 /** Fotos (cámara y/o galería, se achican antes de subir) o archivos de la pregunta. */
 export function Adjuntos({
-  tipo, valor, alCambiar, max, origen, extensiones, contexto, alError,
+  tipo,
+  valor,
+  alCambiar,
+  max,
+  origen,
+  extensiones,
+  contexto,
+  alError,
 }: {
   tipo: 'imagen' | 'archivo';
   valor: unknown;
@@ -35,16 +44,16 @@ export function Adjuntos({
       const a = await subirAdjunto(contexto.empresaId, contexto.otId, uri, nombre, extensiones);
       alCambiar([...lista, a]);
     } catch (e) {
-      alError(mensajeError(e));
+      // Sin señal (ADR 062): queda en el celular y se sube al mandar el formulario.
+      if (esSinConexion(e)) alCambiar([...lista, guardarAdjuntoLocal(uri, nombre)]);
+      else alError(mensajeError(e));
     } finally {
       setSubiendo(false);
     }
   }
 
   async function foto(desde: 'camara' | 'galeria') {
-    const permiso = desde === 'camara'
-      ? await ImagePicker.requestCameraPermissionsAsync()
-      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const permiso = desde === 'camara' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permiso.granted) {
       alError(textos.mensajes.sinPermisoCamara);
       return;
@@ -68,8 +77,10 @@ export function Adjuntos({
     <View style={estilos.caja}>
       {lista.map((a, i) => (
         <View key={a.adjunto_id} style={estilos.fila}>
-          {tipo === 'imagen' ? <Miniatura id={a.adjunto_id} /> : null}
-          <Text style={estilos.nombre} numberOfLines={1}>{a.nombre ?? a.adjunto_id}</Text>
+          {tipo === 'imagen' ? <Miniatura adjunto={a} /> : null}
+          <Text style={estilos.nombre} numberOfLines={1}>
+            {a.nombre ?? a.adjunto_id}
+          </Text>
           <Boton variante="secundario" onPress={() => alCambiar(lista.filter((_, j) => j !== i))}>
             {textos.botones.quitar}
           </Boton>
@@ -77,27 +88,39 @@ export function Adjuntos({
       ))}
       {subiendo ? <Text style={estilos.nombre}>{textos.mensajes.subiendoArchivo}</Text> : null}
       {!lleno && tipo === 'imagen' && (origen ?? ['camara']).includes('camara') ? (
-        <Boton variante="secundario" cargando={subiendo} onPress={() => foto('camara')}>{textos.botones.sacarFoto}</Boton>
+        <Boton variante="secundario" cargando={subiendo} onPress={() => foto('camara')}>
+          {textos.botones.sacarFoto}
+        </Boton>
       ) : null}
       {!lleno && tipo === 'imagen' && (origen ?? []).includes('galeria') ? (
-        <Boton variante="secundario" deshabilitado={subiendo} onPress={() => foto('galeria')}>{textos.botones.elegirFoto}</Boton>
+        <Boton variante="secundario" deshabilitado={subiendo} onPress={() => foto('galeria')}>
+          {textos.botones.elegirFoto}
+        </Boton>
       ) : null}
       {!lleno && tipo === 'archivo' ? (
-        <Boton variante="secundario" cargando={subiendo} onPress={archivo}>{textos.botones.adjuntarArchivo}</Boton>
+        <Boton variante="secundario" cargando={subiendo} onPress={archivo}>
+          {textos.botones.adjuntarArchivo}
+        </Boton>
       ) : null}
     </View>
   );
 }
 
-function Miniatura({ id }: { id: string }) {
-  const [url, setUrl] = useState<string | null>(null);
+function Miniatura({ adjunto }: { adjunto: Adjunto }) {
+  const local = esAdjuntoLocal(adjunto) ? adjunto.uri_local : null;
+  const id = adjunto.adjunto_id;
+  const [remota, setUrl] = useState<string | null>(null);
   useEffect(() => {
+    if (local) return;
     let vigente = true;
-    urlAdjunto(id).then((u) => vigente && setUrl(u)).catch(() => undefined);
+    urlAdjunto(id)
+      .then((u) => vigente && setUrl(u))
+      .catch(() => undefined);
     return () => {
       vigente = false;
     };
-  }, [id]);
+  }, [id, local]);
+  const url = local ?? remota;
   return url ? <Image source={{ uri: url }} style={estilos.miniatura} accessibilityIgnoresInvertColors /> : <View style={estilos.miniatura} />;
 }
 

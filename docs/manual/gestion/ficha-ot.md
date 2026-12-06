@@ -16,6 +16,7 @@ Las otras partes de la ficha tienen su propia ficha: técnicos (`asignar-tecnico
 | Motivo | Texto | Por qué se pausó, devolvió o canceló | Si se escribió |
 | Ubicación: a 15 m del local | Texto | Dónde estaba el técnico al iniciar, pausar o finalizar desde la app | Si el paso se hizo desde la app |
 | Lejos del local (640 m) | Insignia (amarilla) | El técnico estaba a más de 200 m del local | Si estaba lejos |
+| Sin señal · hecho en el celular el (fecha y hora) | Insignia y texto | El técnico lo hizo sin señal: la hora del renglón es cuando llegó y esta es cuando lo hizo | Si se hizo sin señal |
 | Ver en el mapa | Enlace | Abre la posición en OpenStreetMap, en otra pestaña | Si el paso tiene ubicación |
 
 ## Acciones
@@ -32,4 +33,4 @@ Las otras partes de la ficha tienen su propia ficha: técnicos (`asignar-tecnico
 - La distancia se calcula contra la ubicación del local; si el local no tiene ubicación, se muestran las coordenadas.
 
 ## Datos demo
-OT-000003 "Cámara con temperatura alta": todos los pasos de Tomás tienen ubicación y la pausa está "Lejos del local (640 m)".
+OT-000003 "Cámara con temperatura alta": todos los pasos de Tomás tienen ubicación y la pausa está "Lejos del local (640 m)". La finalización se hizo sin señal (media hora antes de llegar).
