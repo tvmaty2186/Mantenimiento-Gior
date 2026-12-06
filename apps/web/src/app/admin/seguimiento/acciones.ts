@@ -16,7 +16,7 @@ export interface EstadoSeguimiento {
 const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Poné una hora (HH:MM).');
 
 const esquemaConfig = z.object({
-  intervaloSeg: z.coerce.number({ message: 'Poné un número.' }).int('Usá un número entero.').min(30, 'Mínimo 30 s.').max(3600, 'Máximo 3600 s.'),
+  intervaloSeg: z.coerce.number({ message: 'Poné un número.' }).int('Usá un número entero.').min(30, 'Mínimo 30 s.').max(120, 'Máximo 120 s (2 minutos).'),
   distanciaM: z.coerce.number({ message: 'Poné un número.' }).int('Usá un número entero.').min(10, 'Mínimo 10 m.').max(1000, 'Máximo 1000 m.'),
   dias: z.array(z.coerce.number().int().min(1).max(7)).min(1, 'Elegí al menos un día.'),
   horaDesde: hora,

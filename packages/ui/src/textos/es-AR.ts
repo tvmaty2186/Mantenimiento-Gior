@@ -1043,7 +1043,7 @@ export const textos = {
     tecnicosCerca: 'Primero los de la especialidad de la tarea; entre ellos, los más cerca según su última posición de hoy.',
     seguimiento: 'Dónde está cada técnico y su recorrido de hoy. Solo se sigue en los días y horas de trabajo configurados.',
     configSeguimiento: 'Fuera de estos días y horas el celular no manda la posición y la base no la guarda.',
-    intervaloSeg: 'Entre 30 y 3600. Cada 120 s es un buen equilibrio entre precisión y batería.',
+    intervaloSeg: 'Entre 30 y 120 (2 minutos como máximo). Las posiciones se guardan 15 días.',
     sitios: 'Oficinas, talleres, depósitos y pañoles. Si están en el mismo lugar, marcá varios tipos en el mismo sitio.',
     radioSitio: 'Cuando el técnico entra en este radio, se considera que llegó. Entre 20 y 2000 m.',
     entregas: 'Cargá lo que tiene que retirar cada técnico. Le llega un aviso, y otro a los dos cuando llega al sitio.',

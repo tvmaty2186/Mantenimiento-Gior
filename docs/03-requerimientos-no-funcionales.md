@@ -25,7 +25,7 @@
 | RNF-PRIV-02 | Términos y condiciones versionados; aceptación registrada por usuario (fecha, hora, versión, dispositivo). |
 | RNF-PRIV-03 | La ubicación se toma solo en acciones definidas y consultas a demanda; no hay seguimiento continuo. |
 | RNF-PRIV-04 | Para publicar en tiendas: pantalla de aviso destacado sobre ubicación en segundo plano (exigencia de Google Play / App Store). |
-| RNF-PRIV-05 | Política de retención configurable para ubicaciones y fotos (ej. conservar ubicaciones 2 años). |
+| RNF-PRIV-05 | Retención: las posiciones del seguimiento GPS se guardan 15 días y después se borran solas (ADR 047). Fotos y archivos: sin vencimiento por ahora. |
 
 ## RNF-DIS – Disponibilidad y respaldo
 

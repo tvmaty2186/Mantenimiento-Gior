@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | – (Seguimiento › Configuración) | "Enviar posición cada (segundos)" acepta de 30 a 120. Ayuda nueva: "Entre 30 y 120 (2 minutos como máximo). Las posiciones se guardan 15 días." (ADR 047). |
 | 2026-12-06 | gestion/auditorias.md | La auditoría suma la sección Diferencias (perdidas, dañadas, préstamos sin confirmar, observadas, agregadas y quién no envió) (ADR 046). |
 | 2026-12-06 | gestion/informe-de-trabajo.md | Nueva: botón Informe en PDF en la ficha de la OT; el informe se imprime o se guarda como PDF (ADR 045). |
 | 2026-12-06 | gestion/mi-empresa.md | Nueva: Configuración › Mi empresa, el administrador cambia o quita el logo de su empresa (ADR 044). |

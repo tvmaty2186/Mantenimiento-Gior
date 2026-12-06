@@ -125,8 +125,8 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 | Tabla | Campos principales |
 |-------|--------------------|
 | `sitios` | empresa_id, nombre, **tipos[]** (`oficina`/`taller`/`deposito`/`panol`/`otro`, uno o más), direccion, lat, lng, radio_m, activo, version |
-| `config_seguimiento` | empresa_id (clave), activo, intervalo_seg, distancia_m, dias[] (1 = lunes), hora_desde, hora_hasta (hora de Argentina) |
-| `ubicaciones_tecnico` (inmutable) | empresa_id, usuario_id, lat, lng, precision_m, velocidad_mps, bateria, simulada, origen (`seguimiento`/`consulta`/`accion`), registrada_en, recibida_en, sin_conexion. Solo con `registrar_ubicacion()`. |
+| `config_seguimiento` | empresa_id (clave), activo, intervalo_seg (30 a 120, ADR 047), distancia_m, dias[] (1 = lunes), hora_desde, hora_hasta (hora de Argentina) |
+| `ubicaciones_tecnico` (inmutable) | empresa_id, usuario_id, lat, lng, precision_m, velocidad_mps, bateria, simulada, origen (`seguimiento`/`consulta`/`accion`), registrada_en, recibida_en, sin_conexion. Solo con `registrar_ubicacion()`. Se guardan 15 días: `privado.purgar_ubicaciones()` (pg_cron diario) borra las más viejas; no van a `auditoria` (ADR 047). |
 
 ## 7. Solicitudes, stock, herramientas, entregas
 

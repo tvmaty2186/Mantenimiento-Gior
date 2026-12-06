@@ -42,6 +42,7 @@ Dónde está alojado cada cosa (Supabase, Vercel, cuentas): `docs/BITACORA.md` �
 3. **Nunca**: desactivar RLS, usar la clave `service_role` en código de cliente, editar migraciones ya publicadas,
    saltear o borrar pruebas para que CI pase.
 4. **Evidencias inmutables** (auditoría, eventos, firmas, entregas, ubicaciones, movimientos): solo INSERT.
+   Única excepción: las posiciones del GPS se borran solas a los 15 días (ADR 047).
 5. **Funciones `security definer`**: siempre con `set search_path = ''` y nombres calificados (`public.`, `privado.`).
 6. **Textos de interfaz** en español rioplatense (voseo), cortos y dentro de los límites del doc 11.
 7. **Interfaz**: respetar el doc 11 (botones en una línea, nada encimado, tablas estilo Excel, preferencias guardadas,

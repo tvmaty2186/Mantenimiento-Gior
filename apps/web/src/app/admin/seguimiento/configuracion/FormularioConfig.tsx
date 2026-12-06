@@ -33,7 +33,7 @@ export function FormularioConfig({ config }: { config: ConfigSeguimientoGuardada
           <Entrada name="horaHasta" type="time" defaultValue={config.horaHasta} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.intervaloSeg} ayuda={textos.ayudas.intervaloSeg} error={e.intervaloSeg}>
-          <Entrada name="intervaloSeg" type="number" inputMode="numeric" min={30} max={3600} defaultValue={config.intervaloSeg} />
+          <Entrada name="intervaloSeg" type="number" inputMode="numeric" min={30} max={120} defaultValue={config.intervaloSeg} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.distanciaM} error={e.distanciaM}>
           <Entrada name="distanciaM" type="number" inputMode="numeric" min={10} max={1000} defaultValue={config.distanciaM} />
