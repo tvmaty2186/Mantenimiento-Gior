@@ -9,6 +9,7 @@
 |---|---|---|---|
 | Técnicos | Lista desplegable de opción múltiple | Al tocarla se abre con **Buscar**, y los técnicos en dos grupos: **Sugeridos** y **Otros** | — |
 | Sugeridos | Grupo de la lista | Tienen la especialidad (área) de la OT, atienden ese local y están de turno en el momento de la OT | Si nadie cumple todo |
+| Sugeridos: nadie cumple todo. Elegí de Otros. | Aviso arriba de la lista | Nadie tiene la especialidad, atiende el local y está de turno | Si hay sugeridos |
 | Otros | Grupo de la lista | Los demás. Debajo del nombre, en gris, el motivo | Si todos cumplen |
 | Motivos (texto gris) | Texto | "Sin especialidad (área)", "No atiende este local", "No está de turno", "De vacaciones", "De licencia", "De franco" y "N OT abiertas" | — |
 | Etiquetas con ✕ | Etiquetas | Los técnicos elegidos; la ✕ los saca | Sin elegidos |

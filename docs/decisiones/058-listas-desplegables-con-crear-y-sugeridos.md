@@ -61,6 +61,15 @@ motivos pueden ocupar 2 líneas dentro de la lista (doc 11 §4.2); el valor eleg
 - Quedan como lista común (`Selector`) las listas cortas y fijas que no son "otra cosa" (tipo, categoría, estado,
   prioridad, urgencia, modalidad): no tienen nada que buscar ni crear.
 
+**Ajustes tras la revisión de diseño (docs/revisiones/2026-12-06-diseno-inicio-y-listas.md):**
+- La lista abierta mide el lugar real arriba y abajo del campo (restando las barras fijas, marcadas con
+  `data-barra-fija`), se abre del lado con más lugar y se achica a ese lugar; si no entra de ningún lado, centra el
+  campo primero. Control: `e2e/desplegables.spec.ts` (letra al 100 % y 150 %).
+- En pantallas táctiles el buscador no toma el foco solo (no abre el teclado).
+- Opción múltiple: el campo dice "Elegiste N"; los nombres, solo en las etiquetas. Opción única opcional: ✕ al lado
+  del campo para vaciarla.
+- Si nadie queda en Sugeridos, la lista lo avisa arriba ("Sugeridos: nadie cumple todo. Elegí de Otros.").
+
 ## Consecuencias
 - (+) Se carga todo sin salir de la tarea; las pantallas de listas auxiliares podrán salir de Inicio (ADR 057).
 - (+) Un solo control, igual en todo el panel, con su control de diseño con la lista abierta (`e2e/desplegables.spec.ts`).

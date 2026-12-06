@@ -55,6 +55,7 @@ export function Desplegable({
   const [busqueda, setBusqueda] = useState('');
   const [activa, setActiva] = useState(0);
   const [haciaArriba, setHaciaArriba] = useState(false);
+  const [altoMaximo, setAltoMaximo] = useState<number | undefined>(undefined);
   const raiz = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
@@ -71,13 +72,26 @@ export function Desplegable({
     if (devolverFoco) boton.current?.focus();
   };
 
-  // Abre hacia arriba si abajo no entra y arriba hay más lugar (nunca sale de la pantalla, doc 11 §4.5).
+  // La lista nunca sale de la pantalla ni queda bajo una barra fija (doc 11 §4.5): se abre del lado con más lugar y
+  // se achica a ese lugar. Si no hay lugar de ningún lado (letra grande, celular), primero centra el campo.
   useLayoutEffect(() => {
-    if (!abierto || !raiz.current) return;
-    const r = raiz.current.getBoundingClientRect();
-    const abajo = window.innerHeight - r.bottom;
-    setHaciaArriba(abajo < 320 && r.top > abajo);
-    entrada.current?.focus();
+    if (!abierto || !boton.current) return;
+    const lugar = () => {
+      const r = boton.current!.getBoundingClientRect();
+      return { abajo: window.innerHeight - r.bottom - 8, arriba: r.top - bordeBarrasFijas() - 8 };
+    };
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const deseado = Math.min(24 * rem, window.innerHeight * 0.7);
+    let { abajo, arriba } = lugar();
+    if (Math.max(abajo, arriba) < Math.min(deseado, 14 * rem)) {
+      boton.current.scrollIntoView({ block: 'center' });
+      ({ abajo, arriba } = lugar());
+    }
+    const arribaMejor = abajo < deseado && arriba > abajo;
+    setHaciaArriba(arribaMejor);
+    setAltoMaximo(Math.max(Math.min(deseado, arribaMejor ? arriba : abajo), 8 * rem));
+    // En pantallas táctiles no se abre el teclado solo: tapaba la mitad de la lista.
+    if (window.matchMedia('(pointer: fine)').matches) entrada.current?.focus();
   }, [abierto]);
 
   useEffect(() => {
@@ -124,13 +138,10 @@ export function Desplegable({
     }
   };
 
-  const resumen = multiple
-    ? elegidas.length === 0
-      ? null
-      : elegidas.length === 1
-        ? elegidas[0]!.nombre
-        : `${elegidas.length} ${textos.etiquetas.elegidas}`
-    : (elegidas[0]?.nombre ?? null);
+  // En múltiple el campo dice cuántas hay; los nombres van una sola vez, en las etiquetas de abajo.
+  const resumen = multiple ? (elegidas.length === 0 ? null : `${textos.etiquetas.elegiste} ${elegidas.length}`) : (elegidas[0]?.nombre ?? null);
+  const vaciable = !multiple && opcional && elegidas.length > 0 && !disabled;
+  const soloOtros = grupos.length > 0 && grupos[0]!.clave === 'otros';
 
   const mostrado = resumen ?? textoVacio ?? (multiple ? textos.etiquetas.elegirVarias : textos.etiquetas.elegirUna);
 
@@ -141,34 +152,49 @@ export function Desplegable({
       {valor.map((v) => (
         <input key={v} type="hidden" name={name} value={v} />
       ))}
-      <button
-        ref={boton}
-        id={idCampo}
-        type="button"
-        disabled={disabled}
-        aria-haspopup="listbox"
-        aria-expanded={abierto}
-        aria-controls={abierto ? idLista : undefined}
-        aria-describedby={describe}
-        aria-invalid={invalido}
-        onClick={() => (abierto ? cerrar() : setAbierto(true))}
-        className={cx(
-          'flex h-11 w-full min-w-0 items-center gap-2 rounded border border-borde-campo bg-fondo pl-3 pr-2 text-left text-base sm:h-10',
-          'aria-[invalid=true]:border-2 aria-[invalid=true]:border-peligro disabled:cursor-not-allowed disabled:bg-superficie-2',
-        )}
-      >
-        {/* Con "…" si no entra (renglones angostos, texto agrandado): el texto completo queda en el title. */}
-        <span className={cx('min-w-0 flex-1 truncate', resumen ? 'text-texto' : 'text-texto-2')} title={mostrado}>
-          {mostrado}
-        </span>
-        <ChevronDown aria-hidden="true" className={cx('size-5 shrink-0 text-texto-2 transition-transform', abierto && 'rotate-180')} />
-      </button>
+      <div className="flex min-w-0 items-center gap-1">
+        <button
+          ref={boton}
+          id={idCampo}
+          type="button"
+          disabled={disabled}
+          aria-haspopup="listbox"
+          aria-expanded={abierto}
+          aria-controls={abierto ? idLista : undefined}
+          aria-describedby={describe}
+          aria-invalid={invalido}
+          onClick={() => (abierto ? cerrar() : setAbierto(true))}
+          className={cx(
+            'flex h-11 w-full min-w-0 items-center gap-2 rounded border border-borde-campo bg-fondo pl-3 pr-2 text-left text-base sm:h-10',
+            'aria-[invalid=true]:border-2 aria-[invalid=true]:border-peligro disabled:cursor-not-allowed disabled:bg-superficie-2',
+          )}
+        >
+          {/* Con "…" si no entra (renglones angostos, texto agrandado): el texto completo queda en el title. */}
+          <span className={cx('min-w-0 flex-1 truncate', resumen ? 'text-texto' : 'text-texto-2')} title={mostrado}>
+            {mostrado}
+          </span>
+          <ChevronDown aria-hidden="true" className={cx('size-5 shrink-0 text-texto-2 transition-transform', abierto && 'rotate-180')} />
+        </button>
+        {vaciable ? (
+          <button
+            type="button"
+            onClick={() => alCambiar([])}
+            aria-label={`${textos.botones.quitar} ${elegidas[0]!.nombre}`}
+            title={`${textos.botones.quitar} ${elegidas[0]!.nombre}`}
+            className="flex size-11 shrink-0 items-center justify-center rounded text-texto-2 hover:bg-superficie hover:text-texto sm:size-10"
+          >
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        ) : null}
+      </div>
 
       {multiple && elegidas.length > 0 ? (
         <ul aria-label={textos.etiquetas.elegidas} className="flex flex-wrap gap-2">
           {elegidas.map((o) => (
             <li key={o.id} className="flex h-11 max-w-full items-center rounded-full bg-marca-suave pl-3 text-sm font-semibold text-texto sm:h-8">
-              <span className="truncate" title={o.nombre}>{o.nombre}</span>
+              <span className="truncate" title={o.nombre}>
+                {o.nombre}
+              </span>
               <button
                 type="button"
                 disabled={disabled}
@@ -187,6 +213,7 @@ export function Desplegable({
       {abierto ? (
         <div
           data-flotante
+          style={altoMaximo ? { maxHeight: altoMaximo } : undefined}
           className={cx(
             'absolute inset-x-0 z-40 flex max-h-[min(24rem,70vh)] flex-col overflow-hidden rounded border border-borde bg-fondo shadow-lg',
             haciaArriba ? 'bottom-full mb-1' : 'top-11 mt-1 sm:top-10',
@@ -209,58 +236,71 @@ export function Desplegable({
               className="block h-11 w-full min-w-0 rounded border border-borde-campo bg-fondo px-3 text-base text-texto placeholder:text-texto-2 sm:h-10"
             />
           </div>
-          <ul id={idLista} role="listbox" aria-multiselectable={multiple || undefined} aria-label={textos.etiquetas.opciones} className="min-h-0 flex-1 overflow-y-auto py-1">
+          <ul
+            id={idLista}
+            role="listbox"
+            aria-multiselectable={multiple || undefined}
+            aria-label={textos.etiquetas.opciones}
+            className="min-h-0 flex-1 overflow-y-auto py-1"
+          >
             {grupos.length === 0 ? (
-              <li role="presentation" className="px-3 py-2 text-texto-2">{textos.mensajes.sinOpciones}</li>
+              <li role="presentation" className="px-3 py-2 text-texto-2">
+                {textos.mensajes.sinOpciones}
+              </li>
             ) : (
-              grupos.map((g) => (
-                <li key={g.clave ?? 'todas'} role="presentation">
-                  {g.clave ? (
-                    <p role="presentation" className="px-3 pb-1 pt-2 text-sm font-semibold text-texto-2">
-                      {g.clave === 'sugeridos' ? textos.etiquetas.sugeridos : textos.etiquetas.otros}
-                    </p>
-                  ) : null}
-                  <ul role="group" aria-label={g.clave ? (g.clave === 'sugeridos' ? textos.etiquetas.sugeridos : textos.etiquetas.otros) : undefined}>
-                    {g.opciones.map((o) => {
-                      posicion += 1;
-                      const i = posicion;
-                      const elegida = valor.includes(o.id);
-                      return (
-                        <li
-                          key={o.id}
-                          id={`${idLista}-${i}`}
-                          role="option"
-                          aria-selected={elegida}
-                          onPointerDown={(e) => e.preventDefault()}
-                          onClick={() => elegir(o)}
-                          onPointerMove={() => setActiva(i)}
-                          className={cx(
-                            'flex min-h-11 cursor-pointer items-start gap-3 px-3 py-2 sm:min-h-10',
-                            i === activa && 'bg-superficie',
-                          )}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={cx(
-                              'mt-0.5 flex size-5 shrink-0 items-center justify-center border-2',
-                              multiple ? 'rounded' : 'rounded-full',
-                              elegida ? 'border-marca bg-marca text-sobre-marca' : 'border-borde-campo',
-                            )}
+              <>
+                {soloOtros ? (
+                  <li role="presentation" className="px-3 pb-1 pt-2 text-sm text-texto-2">
+                    <span className="font-semibold">{textos.etiquetas.sugeridos}:</span> {textos.mensajes.nadieSugerido}
+                  </li>
+                ) : null}
+                {grupos.map((g) => (
+                  <li key={g.clave ?? 'todas'} role="presentation">
+                    {g.clave ? (
+                      <p role="presentation" className="px-3 pb-1 pt-2 text-sm font-semibold text-texto-2">
+                        {g.clave === 'sugeridos' ? textos.etiquetas.sugeridos : textos.etiquetas.otros}
+                      </p>
+                    ) : null}
+                    <ul
+                      role="group"
+                      aria-label={g.clave ? (g.clave === 'sugeridos' ? textos.etiquetas.sugeridos : textos.etiquetas.otros) : undefined}
+                    >
+                      {g.opciones.map((o) => {
+                        posicion += 1;
+                        const i = posicion;
+                        const elegida = valor.includes(o.id);
+                        return (
+                          <li
+                            key={o.id}
+                            id={`${idLista}-${i}`}
+                            role="option"
+                            aria-selected={elegida}
+                            onPointerDown={(e) => e.preventDefault()}
+                            onClick={() => elegir(o)}
+                            onPointerMove={() => setActiva(i)}
+                            className={cx('flex min-h-11 cursor-pointer items-start gap-3 px-3 py-2 sm:min-h-10', i === activa && 'bg-superficie')}
                           >
-                            {elegida ? <Check className="size-3.5" strokeWidth={3} /> : null}
-                          </span>
-                          <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="font-semibold [overflow-wrap:anywhere]">{o.nombre}</span>
-                            {o.motivos?.length ? (
-                              <span className="text-sm text-texto-2">{o.motivos.join(' · ')}</span>
-                            ) : null}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              ))
+                            <span
+                              aria-hidden="true"
+                              className={cx(
+                                'mt-0.5 flex size-5 shrink-0 items-center justify-center border-2',
+                                multiple ? 'rounded' : 'rounded-full',
+                                elegida ? 'border-marca bg-marca text-sobre-marca' : 'border-borde-campo',
+                              )}
+                            >
+                              {elegida ? <Check className="size-3.5" strokeWidth={3} /> : null}
+                            </span>
+                            <span className="flex min-w-0 flex-1 flex-col">
+                              <span className="font-semibold [overflow-wrap:anywhere]">{o.nombre}</span>
+                              {o.motivos?.length ? <span className="text-sm text-texto-2">{o.motivos.join(' · ')}</span> : null}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
+                ))}
+              </>
             )}
           </ul>
           {crear ? (
@@ -285,4 +325,15 @@ export function Desplegable({
       ) : null}
     </div>
   );
+}
+
+/** Borde inferior de las barras fijas de arriba (`data-barra-fija`), para que la lista no quede debajo. */
+function bordeBarrasFijas(): number {
+  let borde = 0;
+  document.querySelectorAll<HTMLElement>('[data-barra-fija]').forEach((el) => {
+    const pos = getComputedStyle(el).position;
+    const r = el.getBoundingClientRect();
+    if ((pos === 'sticky' || pos === 'fixed') && r.top <= 1) borde = Math.max(borde, r.bottom);
+  });
+  return borde;
 }

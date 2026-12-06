@@ -8,7 +8,7 @@
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
 | Local | Lista desplegable (una opción) con Buscar | Elige el local (si tenés uno solo, ya viene elegido) | — |
-| Equipo (opcional) | Lista desplegable (una opción) | **Solo los equipos del local elegido**; tocar el elegido lo quita | Deshabilitada hasta elegir el local |
+| Equipo (opcional) | Lista desplegable (una opción) | **Solo los equipos del local elegido**; la ✕ al lado del campo (o tocarlo otra vez) lo quita | Deshabilitada hasta elegir el local |
 | + Nuevo equipo | Última opción de Equipo | Abre "Nuevo equipo" con el local del ticket; **Guardar y volver** regresa con lo cargado y el equipo elegido | Sin permiso `equipos.crear` (los encargados no lo tienen) |
 | Qué pasa · Descripción | Campos | El problema | — |
 | Especialidad que necesitás (opcional) | Lista desplegable (una opción) | Qué tipo de técnico hace falta | — |

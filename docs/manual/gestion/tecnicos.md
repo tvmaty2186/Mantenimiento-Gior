@@ -14,7 +14,7 @@
 ## Ficha del técnico › "Especialidades y locales"
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Especialidades | Lista desplegable de opción múltiple | Muestra "Elegí una o varias", el nombre si hay una o "N elegidas". Al tocarla se abre la lista con **Buscar** arriba y una casilla por especialidad | Sin `tecnicos.administrar` (se ve como texto) |
+| Especialidades | Lista desplegable de opción múltiple | Muestra "Elegí una o varias", o "Elegiste N" (los nombres quedan abajo, como etiquetas con ✕). Al tocarla se abre la lista con **Buscar** arriba y una casilla por especialidad | Sin `tecnicos.administrar` (se ve como texto) |
 | Etiquetas debajo de la lista (ej.: "Gas ✕") | Etiquetas | Lo elegido; la ✕ ("Quitar Gas") lo saca | Sin nada elegido |
 | + Nueva especialidad | Última opción de la lista | Abre la ventana "Nueva especialidad" | Sin permiso `configuracion.administrar` |
 | Locales donde trabaja | Lista desplegable de opción múltiple | Igual que Especialidades, con los locales | — |

@@ -22,7 +22,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 |---|---|---|---|
 | Qué tipo de pedido | Lista | Ropa de trabajo, EPP, Herramienta, Repuesto, Insumo o Compra | — |
 | Para quién | Lista desplegable con Buscar | Para quién es el pedido (de entrada, vos) | Si solo podés pedir para vos |
-| Local | Lista desplegable con Buscar (opcional) | Local donde se usa; tocar el elegido lo quita | Sin permiso para ver locales |
+| Local | Lista desplegable con Buscar (opcional) | Local donde se usa; la ✕ al lado del campo (o tocarlo otra vez) lo quita | Sin permiso para ver locales |
 | Artículo N, Descripción, Cantidad, Talle | Campos por renglón | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre | — |
 | Quitar N | Botón | Saca el renglón | Si queda uno solo |
 | Agregar renglón | Botón | Suma otro renglón (hasta 30) | — |

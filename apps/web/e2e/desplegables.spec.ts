@@ -97,6 +97,45 @@ test.describe('Desplegables', () => {
     });
   }
 
+  // La lista abierta entra en la pantalla y no queda bajo la barra fija, también con letra al 150 % (doc 11 §4.5).
+  const casos: Array<{ ancho: number; alto: number; ruta: string; campo: string | RegExp; letra: number }> = [
+    { ancho: 390, alto: 844, ruta: '/admin/usuarios/m-usr-enc', campo: 'Rol', letra: 100 },
+    { ancho: 390, alto: 844, ruta: '/admin/ordenes/nueva', campo: 'Local', letra: 150 },
+    { ancho: 768, alto: 1024, ruta: '/admin/entregas/nueva', campo: /^Artículo 1/, letra: 150 },
+    { ancho: 1440, alto: 900, ruta: '/admin/turnos/nuevo', campo: /^Especialidad/, letra: 150 },
+    { ancho: 1440, alto: 900, ruta: '/admin/ordenes/ot-1', campo: 'Técnicos', letra: 150 },
+  ];
+  for (const c of casos) {
+    test(`lista abierta entra en la pantalla: ${c.ruta} › ${c.campo} a ${c.ancho} px, letra ${c.letra} %`, async ({ page }) => {
+      await page.setViewportSize({ width: c.ancho, height: c.alto });
+      await ingresar(page);
+      await page.goto(c.ruta);
+      if (c.letra !== 100) await page.addStyleTag({ content: `html { font-size: ${c.letra}% !important; }` });
+      await page.getByRole('button', { name: c.campo, exact: typeof c.campo === 'string' }).click();
+      const capa = page.locator('[data-flotante]');
+      await expect(capa).toBeVisible();
+      const { arriba, abajo, barra, alto } = await capa.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const h = document.querySelector('[data-barra-fija]');
+        const fija = h && ['sticky', 'fixed'].includes(getComputedStyle(h).position) && h.getBoundingClientRect().top <= 1;
+        return { arriba: r.top, abajo: r.bottom, barra: fija ? h.getBoundingClientRect().bottom : 0, alto: window.innerHeight };
+      });
+      expect(arriba).toBeGreaterThanOrEqual(barra);
+      expect(abajo).toBeLessThanOrEqual(alto);
+      await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible();
+    });
+  }
+
+  test('opción única opcional: la ✕ al lado del campo la vacía', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/turnos/nuevo');
+    await elegirEnDesplegable(page, /^Especialidad/, 'Gas');
+    await expect(page.getByRole('button', { name: /^Especialidad/ })).toHaveText('Gas');
+    await page.getByRole('button', { name: 'Quitar Gas' }).click();
+    await expect(page.getByRole('button', { name: /^Especialidad/ })).toHaveText('Elegí una opción');
+  });
+
   test('lista abierta: accesibilidad AA', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await ingresar(page);

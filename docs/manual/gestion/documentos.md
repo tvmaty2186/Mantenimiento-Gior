@@ -20,7 +20,7 @@ de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento
 |---|---|---|---|
 | Nombre | Texto | Nombre del documento | — |
 | Categoría | Lista | Habilitación, Certificado, Seguro, Contrato, Manual, Garantía, Plano u Otro | — |
-| Local | Lista desplegable con Buscar (opcional) | De qué local es. Vacía muestra "Toda la empresa"; tocar el elegido lo quita | — |
+| Local | Lista desplegable con Buscar (opcional) | De qué local es. Vacía muestra "Toda la empresa"; la ✕ al lado del campo (o tocarlo otra vez) lo quita | — |
 | Equipo | Lista desplegable con Buscar (opcional) | **Solo los equipos del local elegido** (sin local, todos). Al final, **+ Nuevo equipo** abre la planilla del equipo; con **Guardar y volver** vuelve acá con lo cargado y el equipo nuevo elegido | "+ Nuevo equipo" sin permiso `equipos.crear` |
 | Número o referencia | Texto (opcional) | Número de habilitación, póliza, etc. | — |
 | Fecha de emisión / Vence | Fechas (opcionales) | Vence tiene que ser después de la emisión | — |

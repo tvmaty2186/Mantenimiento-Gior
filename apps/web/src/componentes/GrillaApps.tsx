@@ -68,13 +68,26 @@ const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
 };
 
 /** Grilla de "aplicaciones" (Inicio y Configuración): ícono de color y nombre abajo (ADR 018, 059). */
-export function GrillaApps({ apps }: { apps: ItemMenu[] }) {
+export function GrillaApps({
+  apps,
+  fila = false,
+}: {
+  apps: ItemMenu[];
+  /** Botones de ancho fijo, uno al lado del otro (grupos de Configuración). */ fila?: boolean;
+}) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-6">
+    <ul
+      className={
+        fila
+          ? 'flex flex-wrap gap-x-4 gap-y-6'
+          : // Al menos 2 columnas también en celular con letra grande.
+            'grid grid-cols-[repeat(auto-fill,minmax(min(8.5rem,calc(50%_-_0.5rem)),1fr))] gap-x-4 gap-y-6'
+      }
+    >
       {apps.map((i) => {
         const { Icono, fondo } = APPS[i.icono];
         return (
-          <li key={i.href}>
+          <li key={i.href} className={fila ? 'w-[8.5rem]' : undefined}>
             <Link href={i.href} className="group flex flex-col items-center gap-2 rounded p-2 text-center hover:bg-fondo">
               <span
                 aria-hidden="true"
@@ -83,7 +96,7 @@ export function GrillaApps({ apps }: { apps: ItemMenu[] }) {
               >
                 <Icono className="size-8" />
               </span>
-              <span className="text-base font-semibold [overflow-wrap:anywhere]">{i.texto}</span>
+              <span className="text-base font-semibold hyphens-auto [overflow-wrap:break-word]">{i.texto}</span>
             </Link>
           </li>
         );

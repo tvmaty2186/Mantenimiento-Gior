@@ -12,7 +12,7 @@
 | Título | Campo | Qué hay que hacer | — |
 | Descripción (opcional) | Texto largo | Detalle | — |
 | Prioridad · Atención | Listas | Como siempre | — |
-| Área (opcional) | Lista desplegable (una opción) | Especialidad de la OT; tocar la elegida la quita | — |
+| Área (opcional) | Lista desplegable (una opción) | Especialidad de la OT; la ✕ al lado del campo (o tocarla otra vez) la quita | — |
 | + Nueva especialidad | Última opción de Área | Ventana para crearla; queda elegida | Sin permiso `configuracion.administrar` |
 | Programada para · Vence | Fecha y hora | — | — |
 | Equipos | Lista desplegable (varias) | **Solo los equipos del local elegido**; lo elegido queda como etiquetas con ✕ | Deshabilitada hasta elegir el local (ayuda: "Elegí el local para ver sus equipos.") |

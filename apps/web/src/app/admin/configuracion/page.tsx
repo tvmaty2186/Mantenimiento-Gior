@@ -20,12 +20,15 @@ export default async function PaginaConfiguracion() {
   return (
     <div className="flex w-full flex-col gap-8">
       <Encabezado titulo={textos.titulos.configuracion} ayuda={textos.ayudas.configuracion} />
-      {grupos.map((g) => (
-        <section key={g.titulo} aria-label={g.titulo} className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">{g.titulo}</h2>
-          <GrillaApps apps={g.apps} />
-        </section>
-      ))}
+      {/* Grupos uno al lado del otro en pantallas anchas (todo el ancho, ADR 026). */}
+      <div className="flex flex-wrap gap-x-16 gap-y-8">
+        {grupos.map((g) => (
+          <section key={g.titulo} aria-label={g.titulo} className="flex w-full flex-col gap-3 sm:w-auto">
+            <h2 className="border-b border-borde pb-2 text-xl font-semibold">{g.titulo}</h2>
+            <GrillaApps apps={g.apps} fila />
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

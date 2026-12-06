@@ -23,6 +23,10 @@ planillas, así que ya no hace falta tenerlos a mano.
   todo sigue a un clic. La grilla de íconos es un solo componente (`componentes/GrillaApps.tsx`) para Inicio y
   Configuración.
 
+**Ajustes tras la revisión de diseño:** Inicio usa el mismo encabezado que el resto (título y saludo a la izquierda);
+la grilla tiene al menos 2 columnas también en celular con letra grande; en Configuración los grupos van uno al lado
+del otro (botones de ancho fijo, `GrillaApps fila`) con el título del grupo subrayado.
+
 ## Consecuencias
 - (+) De 28 a 15 botones para el administrador; el encargado ve 4 o 5.
 - (+) Nada desaparece: menú de arriba, Configuración y botones dentro de cada pantalla.

@@ -232,6 +232,7 @@ export const textos = {
     elegidas: 'elegidas',
     elegirVarias: 'Elegí una o varias',
     elegirUna: 'Elegí una opción',
+    elegiste: 'Elegiste',
     sugeridos: 'Sugeridos',
     otros: 'Otros',
     distanciaMinimaM: 'Mismo lugar: menos de (metros)',
@@ -876,6 +877,7 @@ export const textos = {
   },
   mensajes: {
     sinOpciones: 'No hay opciones con ese nombre.',
+    nadieSugerido: 'nadie cumple todo. Elegí de Otros.',
     especialidadCreada: 'Se creó la especialidad y quedó elegida.',
     sinPermisoCamara: 'Para esto la app necesita la cámara. Activala en los ajustes del celular.',
     sinPermisoGps: 'La app necesita la ubicación. Activala en los ajustes del celular.',

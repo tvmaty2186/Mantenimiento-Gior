@@ -43,7 +43,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
       ) : null}
 
       {/* Barra superior al estilo Odoo (ADR 018): marca, menús desplegables y usuario. */}
-      <header className="z-40 bg-marca text-sobre-marca shadow-sm md:sticky md:top-0 print:hidden">
+      <header data-barra-fija className="z-40 bg-marca text-sobre-marca shadow-sm md:sticky md:top-0 print:hidden">
         <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
           <MenuMovil items={items} />
           <Link href="/admin" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold sm:h-10 hover:bg-marca-hover">

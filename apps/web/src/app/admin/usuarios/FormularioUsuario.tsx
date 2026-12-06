@@ -53,31 +53,26 @@ export function FormularioUsuario({ modo, roles, locales, valores, esVos = false
             disabled={esVos || !puedeEditar}
           />
         </Campo>
+        {locales.length > 0 ? (
+          <Campo etiqueta={textos.etiquetas.localesACargo} ayuda={textos.ayudas.localesACargo} error={e.locales}>
+            <Desplegable name="locales" multiple opciones={locales} valor={localesElegidos} alCambiar={setLocalesElegidos} disabled={!puedeEditar} />
+          </Campo>
+        ) : null}
       </div>
-      {locales.length > 0 ? (
-        <Campo etiqueta={textos.etiquetas.localesACargo} ayuda={textos.ayudas.localesACargo} error={e.locales} className="max-w-xl">
-          <Desplegable
-            name="locales"
-            multiple
-            opciones={locales}
-            valor={localesElegidos}
-            alCambiar={setLocalesElegidos}
-            disabled={!puedeEditar}
-          />
-        </Campo>
-      ) : null}
       {modo === 'editar' ? (
         <>
-          <Casilla name="activo" value="si" etiqueta={textos.etiquetas.puedeEntrar} defaultChecked={valores?.activo ?? true} disabled={esVos || !puedeDesactivar} />
+          <Casilla
+            name="activo"
+            value="si"
+            etiqueta={textos.etiquetas.puedeEntrar}
+            defaultChecked={valores?.activo ?? true}
+            disabled={esVos || !puedeDesactivar}
+          />
           {esVos || !puedeDesactivar ? <input type="hidden" name="activo" value={valores?.activo ? 'si' : 'no'} /> : null}
         </>
       ) : null}
       <div>
-        <Boton
-          type="submit"
-          icono={modo === 'invitar' ? <Send className="size-5" /> : <Save className="size-5" />}
-          cargando={enviando}
-        >
+        <Boton type="submit" icono={modo === 'invitar' ? <Send className="size-5" /> : <Save className="size-5" />} cargando={enviando}>
           {modo === 'invitar' ? textos.botones.invitar : textos.botones.guardar}
         </Boton>
       </div>
