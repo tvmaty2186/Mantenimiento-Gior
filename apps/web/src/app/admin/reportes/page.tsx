@@ -1,0 +1,100 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { FileSpreadsheet, Filter } from 'lucide-react';
+import { puede } from '@gior/shared';
+import { Alerta, Boton, Campo, Entrada, textos, type PreferenciasTabla } from '@gior/ui';
+import { repositorio } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { BotonImprimir } from '@/componentes/BotonImprimir';
+import { Encabezado } from '@/componentes/Encabezado';
+import { leerPeriodo } from '@/lib/periodo';
+import { calcularReporte } from '@/lib/reportes';
+import { TablaReporteLocales, TablaReporteTecnicos } from './TablasReporte';
+
+export const metadata: Metadata = { title: 'Reportes' };
+
+const CLAVE_LOCALES = 'tabla:reporte_locales';
+const CLAVE_TECNICOS = 'tabla:reporte_tecnicos';
+
+function Numero({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+  return (
+    <div className="hoja flex min-h-28 flex-col justify-between gap-2 p-4">
+      <span className="break-words text-sm font-semibold text-texto-2">{etiqueta}</span>
+      <span className="numeros text-3xl font-semibold leading-none">{valor}</span>
+    </div>
+  );
+}
+
+const n = (v: number | null, sufijo = '') => (v === null ? '—' : `${v.toLocaleString('es-AR')}${sufijo}`);
+
+/** Reportes para la gerencia (ADR 049): por local y por técnico, con Excel e impresión (PDF). */
+export default async function PaginaReportes({ searchParams }: { searchParams: Promise<{ desde?: string; hasta?: string }> }) {
+  const { empresa, permisos } = await contexto();
+  if (!empresa || !puede(permisos, 'reportes.ver')) notFound();
+  const periodo = leerPeriodo(await searchParams);
+  const repo = await repositorio();
+  const [ordenes, tickets, prefLocales, prefTecnicos] = await Promise.all([
+    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+    repo.preferencia(CLAVE_LOCALES, empresa.id),
+    repo.preferencia(CLAVE_TECNICOS, empresa.id),
+  ]);
+  const r = calcularReporte(ordenes, tickets, periodo.desdeIso, periodo.hastaIso, Date.now());
+  const t = r.totales;
+  const vacio = t.creadas === 0 && t.tickets === 0;
+  const consulta = `desde=${periodo.desde}&hasta=${periodo.hasta}`;
+
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <Encabezado
+        titulo={textos.titulos.reportes}
+        ayuda={textos.ayudas.reportes}
+        acciones={
+          <div className="flex flex-wrap gap-2 print:hidden">
+            {puede(permisos, 'reportes.exportar') ? (
+              <BotonEnlace href={`/admin/reportes/excel?${consulta}`} variante="secundario" icono={<FileSpreadsheet className="size-5" />} descarga>
+                {textos.botones.exportarExcel}
+              </BotonEnlace>
+            ) : null}
+            <BotonImprimir />
+          </div>
+        }
+      />
+      <form method="get" className="hoja flex flex-wrap items-end gap-4 p-5 print:hidden">
+        <Campo etiqueta={textos.etiquetas.desde} className="w-44">
+          <Entrada type="date" name="desde" defaultValue={periodo.desde} />
+        </Campo>
+        <Campo etiqueta={textos.etiquetas.hasta} className="w-44">
+          <Entrada type="date" name="hasta" defaultValue={periodo.hasta} />
+        </Campo>
+        <Boton type="submit" variante="secundario" icono={<Filter className="size-5" />}>
+          {textos.botones.filtrarReporte}
+        </Boton>
+      </form>
+      <p className="hidden print:block">
+        {textos.etiquetas.desde} {periodo.desde.split('-').reverse().join('/')} · {textos.etiquetas.hasta} {periodo.hasta.split('-').reverse().join('/')}
+      </p>
+      {periodo.invertidas ? <Alerta tono="alerta">{textos.mensajes.fechasInvertidas}</Alerta> : null}
+      {!periodo.invertidas && vacio ? <Alerta tono="info">{textos.mensajes.sinDatosReporte}</Alerta> : null}
+
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4">
+        <Numero etiqueta={textos.etiquetas.otsCreadas} valor={n(t.creadas)} />
+        <Numero etiqueta={textos.etiquetas.otsTerminadas} valor={n(t.terminadas)} />
+        <Numero etiqueta={textos.etiquetas.otsFueraDePlazo} valor={n(t.fueraDePlazo)} />
+        <Numero etiqueta={textos.etiquetas.respuestaHoras} valor={n(t.respuestaHoras)} />
+        <Numero etiqueta={textos.etiquetas.preventivasAlDiaPct} valor={n(t.preventivasAlDia, ' %')} />
+        <Numero etiqueta={textos.etiquetas.ticketsCreados} valor={n(t.tickets)} />
+      </div>
+
+      <section aria-labelledby="por-local" className="flex flex-col gap-3 break-inside-avoid-page">
+        <h2 id="por-local" className="text-xl font-semibold">{textos.titulos.reportePorLocal}</h2>
+        <TablaReporteLocales filas={r.locales} preferencias={(prefLocales as PreferenciasTabla | null) ?? undefined} clave={CLAVE_LOCALES} />
+      </section>
+      <section aria-labelledby="por-tecnico" className="flex flex-col gap-3 break-inside-avoid-page">
+        <h2 id="por-tecnico" className="text-xl font-semibold">{textos.titulos.reportePorTecnico}</h2>
+        <TablaReporteTecnicos filas={r.tecnicos} preferencias={(prefTecnicos as PreferenciasTabla | null) ?? undefined} clave={CLAVE_TECNICOS} />
+      </section>
+    </div>
+  );
+}

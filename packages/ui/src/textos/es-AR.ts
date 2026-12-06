@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    filtrarReporte: 'Ver reporte',
     informePdf: 'Informe en PDF',
     subirFotoArchivo: 'Subir foto o archivo',
     filtrarHistorial: 'Filtrar',
@@ -195,6 +196,19 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    otsCreadas: 'OTs creadas',
+    otsCorrectivas: 'Correctivas',
+    otsPreventivas: 'Preventivas',
+    otsTerminadas: 'Terminadas',
+    otsAbiertas: 'Siguen abiertas',
+    otsFueraDePlazo: 'Fuera de plazo',
+    respuestaHoras: 'Respuesta (horas)',
+    solucionHoras: 'Solución (horas)',
+    preventivasAlDiaPct: 'Preventivas al día',
+    ticketsCreados: 'Tickets',
+    otsAsignadas: 'OTs asignadas',
+    trabajoHoras: 'Trabajo (horas)',
+    localesAtendidos: 'Locales',
     prestadaAQuien: 'Prestada a',
     detalleDiferencia: 'Detalle',
     emitidoEl: 'Emitido el',
@@ -487,6 +501,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    reportes: 'Reportes',
     miEmpresa: 'Mi empresa',
     historial: 'Historial',
     auditorias: 'Auditorías',
@@ -650,6 +665,9 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    reportes: 'Reportes',
+    reportePorLocal: 'Por local',
+    reportePorTecnico: 'Por técnico',
     diferencias: 'Diferencias',
     informeTrabajo: 'Informe de trabajo',
     trabajoRealizado: 'Trabajo realizado',
@@ -788,6 +806,7 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinDatosReporte: 'No hay OTs ni tickets creados en esas fechas.',
     sinDiferencias: 'No hay diferencias: todo está en orden.',
     sinFotosArchivos: 'Todavía no hay fotos ni archivos.',
     sinCambios: 'No hay cambios con estos filtros.',
@@ -994,6 +1013,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    reportes: 'OTs y tickets creados en las fechas elegidas. Respuesta: de creada a empezada. Solución: de creada a terminada.',
     diferencias: 'Lo que no está en orden: perdidas, dañadas, préstamos sin confirmar, observadas, agregadas y quien no envió.',
     informeTrabajo: 'Tocá Imprimir y elegí "Guardar como PDF" para mandarlo por mail o WhatsApp.',
     miEmpresa: 'El logo se ve en la barra de arriba. Para cambiar el nombre u otros datos, pedíselo a Gior.',

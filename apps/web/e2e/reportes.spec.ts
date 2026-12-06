@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test';
+import { ingresar } from './ayudas';
+
+/** Reportes de gerencia por local y por técnico (ADR 049). */
+test.describe('Reportes', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('el gerente ve el reporte por local y por técnico y lo baja a Excel', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin');
+    await page.getByRole('link', { name: 'Reportes' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Reportes', level: 1 })).toBeVisible();
+    await expect(page.getByText('OTs creadas').first()).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Por local' }).first().getByText('Palermo')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Por técnico' }).first().getByText('Tomás Técnico')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Imprimir' })).toBeVisible();
+
+    const descarga = page.waitForEvent('download');
+    await page.getByRole('link', { name: 'Exportar a Excel' }).click();
+    expect((await descarga).suggestedFilename()).toMatch(/^reporte-\d{4}-\d{2}-\d{2}-a-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  });
+
+  test('sin datos o con fechas al revés avisa', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/reportes?desde=2020-01-01&hasta=2020-01-31');
+    await expect(page.getByText('No hay OTs ni tickets creados en esas fechas.')).toBeVisible();
+    await page.goto('/admin/reportes?desde=2026-12-10&hasta=2026-12-01');
+    await expect(page.getByText('La fecha Desde tiene que ser antes que Hasta.')).toBeVisible();
+  });
+
+  test('sin permiso no se entra', async ({ page }) => {
+    await ingresar(page, 'tecnico@demo.gior');
+    const r = await page.goto('/admin/reportes');
+    expect(r?.status()).toBe(404);
+    const x = await page.request.get('/admin/reportes/excel');
+    expect(x.status()).toBe(403);
+  });
+});

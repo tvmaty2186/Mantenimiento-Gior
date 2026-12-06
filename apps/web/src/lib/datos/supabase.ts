@@ -1032,7 +1032,7 @@ export const repositorioSupabase: Repositorio = {
       filas.flatMap((f) => ((f as { ot_tecnicos?: Array<{ usuario_id: string }> }).ot_tecnicos ?? []).map((t) => t.usuario_id)),
     );
     return filas.map((f) => {
-      const { equipos: _e, formularios: _f, asignados: _a, iniciadaEn: _i, finalizadaEn: _fi, validadaEn: _v, ...r } = aOrden(f, mapa);
+      const { equipos: _e, formularios: _f, asignados: _a, validadaEn: _v, ...r } = aOrden(f, mapa);
       return r;
     });
   },

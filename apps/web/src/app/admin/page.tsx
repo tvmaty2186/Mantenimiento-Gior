@@ -29,6 +29,7 @@ import {
   Users,
   Wrench,
   Building,
+  BarChart3,
 } from 'lucide-react';
 import { textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
@@ -53,6 +54,7 @@ const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
   historial: { Icono: History, fondo: '#5b4a2f' },
   marca: { Icono: Palette, fondo: '#7c3a5d' },
   miEmpresa: { Icono: Building, fondo: '#3d4f6b' },
+  reportes: { Icono: BarChart3, fondo: '#1f5f8b' },
   entregas: { Icono: HandHelping, fondo: '#8b3a3a' },
   tickets: { Icono: Ticket, fondo: '#b4234a' },
   ordenes: { Icono: ClipboardCheck, fondo: '#017e84' },

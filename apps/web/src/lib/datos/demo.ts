@@ -2295,7 +2295,7 @@ export const repositorioDemo: Repositorio = {
       if (filtro.equipoId && !o.equipos.includes(filtro.equipoId)) continue;
       if (filtro.planId && o.planId !== filtro.planId) continue;
       if (!(await puedeEnOrden(o, 'ordenes.ver'))) continue;
-      const { equipos: _e, formularios: _f, asignados: _a, iniciadaEn: _i, finalizadaEn: _fi, validadaEn: _v, ...r } = aOrden(o);
+      const { equipos: _e, formularios: _f, asignados: _a, validadaEn: _v, ...r } = aOrden(o);
       visibles.push(r);
     }
     return visibles.sort((a, b) => b.numero - a.numero);

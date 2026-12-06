@@ -361,14 +361,14 @@ export interface OrdenResumen extends DatosOrden {
   version: number;
   /** Plan preventivo del que salió (ADR 020). */
   planId?: string | null;
+  iniciadaEn: string | null;
+  finalizadaEn: string | null;
 }
 
 export interface Orden extends OrdenResumen {
   equipos: Array<{ id: string; codigo: string; nombre: string }>;
   formularios: Array<{ id: string; nombre: string; version: number }>;
   asignados: Array<{ id: string; nombre: string; principal: boolean }>;
-  iniciadaEn: string | null;
-  finalizadaEn: string | null;
   validadaEn: string | null;
   /** Ticket del que salió la OT (si salió de uno). */
   ticketId?: string | null;
