@@ -95,6 +95,7 @@ export const PERMISOS = {
   // Herramientas
   'herramientas.ver': { modulo: 'herramientas', descripcion: 'Ver herramientas', alcances: [E, P] },
   'herramientas.administrar': { modulo: 'herramientas', descripcion: 'Administrar herramientas y préstamos', alcances: [E] },
+  'herramientas.auditar': { modulo: 'herramientas', descripcion: 'Enviar auditorías de herramientas', alcances: [E] },
   // Entregas
   'entregas.ver': { modulo: 'entregas', descripcion: 'Ver entregas', alcances: [E, P] },
   'entregas.registrar': { modulo: 'entregas', descripcion: 'Registrar entregas y devoluciones', alcances: [E] },

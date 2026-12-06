@@ -36,6 +36,11 @@ export const TIPOS_AVISO = {
   'herramienta.entregada': { grupo: 'entregas', etiqueta: 'Me asignan o prestan una herramienta', permisos: ['herramientas.ver'], destino: 'propio' },
   'herramienta.por_vencer': { grupo: 'entregas', etiqueta: 'Un préstamo mío está por vencer', permisos: ['herramientas.ver'], destino: 'propio' },
   'herramienta.vencida': { grupo: 'entregas', etiqueta: 'Un préstamo mío venció', permisos: ['herramientas.ver'], destino: 'propio' },
+  // Auditorías de herramientas (ADR 041).
+  'auditoria.recibida': { grupo: 'entregas', etiqueta: 'Me piden una auditoría de herramientas', permisos: ['herramientas.ver'], destino: 'propio' },
+  'auditoria.por_vencer': { grupo: 'entregas', etiqueta: 'Mi auditoría de herramientas está por vencer', permisos: ['herramientas.ver'], destino: 'propio' },
+  'auditoria.prestamo': { grupo: 'entregas', etiqueta: 'Otro técnico dice que me prestó una herramienta', permisos: ['herramientas.ver'], destino: 'propio' },
+  'auditoria.revisada': { grupo: 'entregas', etiqueta: 'Revisaron mi auditoría de herramientas', permisos: ['herramientas.ver'], destino: 'propio' },
   // Encargados: sus tickets.
   'ticket.estado': { grupo: 'mis_tickets', etiqueta: 'Cambia el estado de mi ticket', permisos: ['tickets.crear'], destino: 'propio' },
   'ticket.mensaje': { grupo: 'mis_tickets', etiqueta: 'Me escriben en un ticket', permisos: ['tickets.crear', 'tickets.gestionar'], destino: 'propio' },
@@ -58,6 +63,7 @@ export const TIPOS_AVISO = {
   // Pañol, administración y compras.
   'entrega.recibida': { grupo: 'panol', etiqueta: 'El técnico recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
   'herramienta.vencida_panol': { grupo: 'panol', etiqueta: 'Un técnico no devolvió un préstamo', permisos: ['herramientas.administrar'], destino: 'gestion' },
+  'auditoria.respondida': { grupo: 'panol', etiqueta: 'Un técnico respondió una auditoría', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'stock.bajo_minimo': { grupo: 'panol', etiqueta: 'Un artículo quedó bajo el mínimo', permisos: ['stock.mover', 'stock.ajustar'], destino: 'gestion' },
   // Documentos (habilitaciones, certificados).
   'documento.vence': { grupo: 'documentos', etiqueta: 'Un documento está por vencer', permisos: ['documentos.administrar', 'documentos.ver'], destino: 'gestion' },
