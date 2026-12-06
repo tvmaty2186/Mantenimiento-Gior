@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    subirFotoArchivo: 'Subir foto o archivo',
     filtrarHistorial: 'Filtrar',
     nuevaAuditoria: 'Nueva auditoría',
     verProgramadas: 'Auditorías programadas',
@@ -193,6 +194,7 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    fotoOArchivo: 'Foto o archivo',
     quien: 'Quién',
     queRegistro: 'Qué',
     registroCambio: 'Registro',
@@ -637,6 +639,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    fotosArchivos: 'Fotos y archivos',
     historialCambios: 'Historial de cambios',
     detalleCambio: 'Detalle del cambio',
     auditorias: 'Auditorías de herramientas',
@@ -770,6 +773,7 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinFotosArchivos: 'Todavía no hay fotos ni archivos.',
     sinCambios: 'No hay cambios con estos filtros.',
     historialLimite: 'Se ven los 500 cambios más nuevos. Achicá las fechas para ver los demás.',
     fechasInvertidas: 'La fecha Desde tiene que ser antes que Hasta.',
@@ -974,6 +978,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    fotosArchivos: 'Foto (se achica sola), PDF, Word o Excel, hasta 4 MB. Lo que se sube no se puede borrar.',
     historial: 'Quién creó, cambió o borró cada dato y cuándo. Nadie lo puede modificar.',
     auditorias: 'Pedile a los técnicos una foto de cada herramienta que tienen. El pañol revisa las diferencias.',
     tipoAuditoria: 'Inicial: el técnico carga todo lo que tiene. Control: revisa la lista de lo que tiene a cargo.',

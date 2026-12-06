@@ -82,6 +82,7 @@ const PANTALLAS = [
   { ruta: '/admin/ordenes/ot-9', nombre: 'OT con conformidad', conSesion: true },
   { ruta: '/admin/tickets/tk-5', nombre: 'Ticket con conformidad', conSesion: true },
   { ruta: '/admin/ordenes/ot-1', nombre: 'Ficha de OT asignada', conSesion: true },
+  { ruta: '/admin/ordenes/ot-2', nombre: 'OT con fotos y archivos', conSesion: true },
   { ruta: '/admin/ordenes/ot-3/formularios/ot-3%7Cfrm-camara', nombre: 'Respuestas de formulario', conSesion: true },
   { ruta: '/admin/formularios/nuevo', nombre: 'Nuevo formulario', conSesion: true },
   { ruta: '/admin/formularios/frm-camara', nombre: 'Constructor de formulario', conSesion: true },

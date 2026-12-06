@@ -1,0 +1,50 @@
+# Fotos y archivos en tickets y órdenes de trabajo
+
+**Para qué sirve:** mostrar el problema y el trabajo con fotos (antes y después) y sumar papeles como un presupuesto
+o un remito. Lo subido no se puede borrar.
+**Quién la ve:** quien puede ver el ticket o la OT: el encargado de ese local, el técnico asignado, coordinación y
+administración · **Cómo se llega:** abrí un ticket (Tickets › tocá el ticket) o una OT (Órdenes de trabajo › tocá la OT);
+la sección **Fotos y archivos** está en la ficha.
+
+## Qué hay en la pantalla
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Fotos y archivos | Título de sección | — | — |
+| Miniaturas de las fotos | Imágenes | Al tocar una, se abre grande en otra pestaña. Debajo: fecha y quién la subió | Sin fotos |
+| Lista de archivos (nombre, fecha, tamaño, "Subido por") | Lista | PDF, Word o Excel subidos | Sin archivos que no sean fotos |
+| Ver | Botón | Abre el archivo en otra pestaña | — |
+| Foto o archivo | Campo para elegir archivo | En el celular deja sacar una foto o elegirla. La foto se achica sola | — |
+| Subir foto o archivo | Botón | Sube lo elegido | — |
+
+## Acciones
+### Subir una foto desde el celular
+1. Abrí el ticket o la OT.
+2. Bajá hasta **Fotos y archivos**.
+3. Tocá **Foto o archivo** y sacá la foto (o elegila de la galería).
+4. Tocá **Subir foto o archivo**.
+**Resultado:** aparece "Archivo subido." y la foto se ve en miniatura.
+**Captura:** `gestion/fotos-y-archivos/subida`
+
+### Sumar un presupuesto o remito
+1. En **Foto o archivo** elegí el PDF, Word o Excel (hasta 4 MB).
+2. Tocá **Subir foto o archivo**.
+**Resultado:** queda en la lista con su fecha y quién lo subió. **Ver** lo abre.
+
+## Mensajes posibles
+| Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
+|---|---|---|
+| Archivo subido. | Se subió bien | — |
+| Todavía no hay fotos ni archivos. | No se subió nada todavía | — |
+| Elegí un archivo. | Tocaste Subir sin elegir nada | Elegí la foto o el archivo |
+| El archivo pesa más de 4 MB. Achicalo o sacá una foto más liviana. | Es muy pesado | Achicalo o subí otra |
+| Ese tipo no se puede subir. Usá PDF, foto, Word o Excel. | Es de otro tipo | Pasalo a PDF |
+
+## Reglas
+- Lo subido no se borra: queda como evidencia.
+- Se puede subir aunque el ticket o la OT estén cerrados.
+- Cada uno ve solo lo de los tickets y OTs que puede ver.
+
+## Datos demo para practicar
+- `encargado@demo.gior`: ticket #1 "Pierde agua la bacha de la cocina" con una foto.
+- `tecnico@demo.gior`: OT "Termotanque sin agua caliente" con una foto y un presupuesto en PDF.
+- `admin@demo.gior`: ticket #3 sin fotos (se ve el aviso).

@@ -7,27 +7,8 @@ import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gio
 import type { EstadoHerrAuditada, ItemAuditoria, SituacionAuditada, TipoEntregaHerramienta } from '@/lib/datos/tipos';
 import { ESTADO_HERR_AUDITADA, SITUACION_AUDITADA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
+import { achicarFoto, reemplazarArchivo } from '@/lib/fotos';
 import { agregarItem, enviarAuditoria, quitarItem, responderItem, revisarItem, type EstadoAuditoriaForm } from '../../acciones';
-
-const LADO_MAXIMO = 1600;
-
-/** Achica la foto del celular (JPG, lado mayor 1600 px) para no pasar el límite de subida. Si no se puede, deja la original. */
-async function achicarFoto(archivo: File): Promise<File> {
-  if (!archivo.type.startsWith('image/')) return archivo;
-  try {
-    const imagen = await createImageBitmap(archivo);
-    const escala = Math.min(1, LADO_MAXIMO / Math.max(imagen.width, imagen.height));
-    const lienzo = document.createElement('canvas');
-    lienzo.width = Math.round(imagen.width * escala);
-    lienzo.height = Math.round(imagen.height * escala);
-    lienzo.getContext('2d')?.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-    const blob = await new Promise<Blob | null>((ok) => lienzo.toBlob(ok, 'image/jpeg', 0.82));
-    if (!blob || blob.size >= archivo.size) return archivo;
-    return new File([blob], 'foto.jpg', { type: 'image/jpeg' });
-  } catch {
-    return archivo;
-  }
-}
 
 /** Ubicación del celular (si la persona la permite). */
 function ubicacion(): Promise<GeolocationPosition | null> {
@@ -68,15 +49,7 @@ export function ItemRespuesta({
       campo.value = '';
       return setVista(null);
     }
-    if (foto !== original) {
-      try {
-        const dt = new DataTransfer();
-        dt.items.add(foto);
-        campo.files = dt.files;
-      } catch {
-        // Navegador viejo: se sube la original (el servidor revisa el tamaño).
-      }
-    }
+    if (foto !== original) reemplazarArchivo(campo, foto);
     setVista(URL.createObjectURL(foto));
     void ubicacion().then((p) => setPosicion(p ? { lat: p.coords.latitude, lng: p.coords.longitude } : null));
   };

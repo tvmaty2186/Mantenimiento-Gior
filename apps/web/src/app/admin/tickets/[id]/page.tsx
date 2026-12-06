@@ -15,6 +15,7 @@ import { AccionesTicket } from '../AccionesTicket';
 import { NuevoMensaje } from '../Conversacion';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { FormularioTicket } from '../FormularioTicket';
+import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 
 export const metadata: Metadata = { title: 'Ticket' };
 
@@ -35,7 +36,7 @@ export default async function PaginaTicket({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string; conformidad?: string }>;
+  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string; conformidad?: string; subido?: string }>;
 }) {
   const { id } = await params;
   const q = await searchParams;
@@ -45,12 +46,13 @@ export default async function PaginaTicket({
   const ticket = await repo.ticket(empresa.id, id);
   if (!ticket) notFound();
   const gestiona = puede(permisos, 'tickets.gestionar', 'locales_asignados');
-  const [mensajes, areas, todos, otConformidad, conformidades] = await Promise.all([
+  const [mensajes, areas, todos, otConformidad, conformidades, archivos] = await Promise.all([
     repo.mensajesTicket(empresa.id, id),
     gestiona ? repo.areas(empresa.id) : Promise.resolve([]),
     gestiona ? repo.tickets(empresa.id) : Promise.resolve([]),
     ticket.otId ? repo.otParaConformidad(empresa.id, ticket.otId) : Promise.resolve(null),
     ticket.otId ? repo.conformidades(empresa.id, ticket.otId) : Promise.resolve([]),
+    repo.archivos(empresa.id, 'ticket', id),
   ]);
   const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
   const cercanos = gestiona && abierto ? await tecnicosCercanos(repo, empresa.id, permisos, ticket) : null;
@@ -126,6 +128,8 @@ export default async function PaginaTicket({
           firmada={!!q.conformidad}
         />
       ) : null}
+
+      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir subido={!!q.subido} />
 
       <section aria-labelledby="acciones-ticket" className="hoja p-5">
         <h2 id="acciones-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.gestionTicket}</h2>

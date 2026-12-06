@@ -440,7 +440,7 @@ export interface Documento extends DatosDocumento {
 }
 
 /** Archivo guardado en Storage (ADR 038). Inmutable: uno nuevo es una versión nueva. */
-export type EntidadArchivo = 'documento' | 'auditoria_item';
+export type EntidadArchivo = 'documento' | 'auditoria_item' | 'ticket' | 'orden';
 
 export interface Archivo {
   id: string;

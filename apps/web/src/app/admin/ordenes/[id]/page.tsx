@@ -11,6 +11,7 @@ import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, TIPO_TURNO, codigoOrden } from '@/componentes/estados';
+import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { fechaHora } from '@/lib/fechas';
 import { AccionesOrden } from '../AccionesOrden';
 import { Asignacion } from '../Asignacion';
@@ -51,12 +52,12 @@ export default async function PaginaOrden({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string }>;
+  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const { id } = await params;
-  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada } = await searchParams;
+  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido } = await searchParams;
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
@@ -65,7 +66,7 @@ export default async function PaginaOrden({
   const coordina = (p: Parameters<typeof puede>[1]) => puede(permisos, p, 'locales_asignados');
   const cerrada = CERRADAS.includes(orden.estado);
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
-  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades] = await Promise.all([
+  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades, archivos] = await Promise.all([
     repo.areas(empresa.id),
     puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
@@ -73,6 +74,7 @@ export default async function PaginaOrden({
     repo.formulariosOrden(empresa.id, id),
     repo.otParaConformidad(empresa.id, id),
     repo.conformidades(empresa.id, id),
+    repo.archivos(empresa.id, 'orden', id),
   ]);
   const cercanos = puedeAsignar ? await tecnicosCercanos(repo, empresa.id, permisos, orden) : null;
   const completa = puedeCompletarFormularios(orden, sesion.usuarioId, permisos);
@@ -239,6 +241,8 @@ export default async function PaginaOrden({
           firmada={!!conformidadFirmada}
         />
       ) : null}
+
+      <SeccionArchivos entidad="orden" entidadId={orden.id} archivos={archivos} puedeSubir subido={!!subido} />
 
       <Seccion id="comentarios" titulo={textos.titulos.comentarios}>
         {comentarios.length === 0 ? (

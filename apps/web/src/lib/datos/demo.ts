@@ -958,6 +958,18 @@ function crearArchivos() {
   foto('foto-ctl-pinza', 'it-ctl-pinza', 'usr-tec2', [200, 120, 20], 2);
   foto('foto-ctl-dest', 'it-ctl-dest', 'usr-tec2', [150, 50, 35], 2);
   foto('foto-ctl-lint', 'it-ctl-lint', 'usr-tec2', [30, 30, 30], 2);
+  // Fotos y archivos de tickets y OTs (ADR 043): la pérdida de la bacha, y el termotanque con foto y presupuesto.
+  const adjunto = (id: string, entidad: 'ticket' | 'orden', entidadId: string, nombre: string, quien: string, horas: number, color?: [number, number, number]) => {
+    const datos = color ? pngDemo(320, 240, color) : pdfDemo(nombre);
+    archivos.set(id, {
+      id, empresaId: 'emp-demo-1', entidad, entidadId, nombre, tipoMime: color ? 'image/png' : 'application/pdf', datos,
+      sha256: createHash('sha256').update(datos).digest('hex'), subidoPor: quien,
+      creadoEn: new Date(Date.now() - horas * 3600_000).toISOString(),
+    });
+  };
+  adjunto('foto-tk1-bacha', 'ticket', 'tk-1', 'bacha-cocina.png', 'usr-enc', 2.5, [70, 110, 150]);
+  adjunto('foto-ot2-termo', 'orden', 'ot-2', 'termotanque.png', 'usr-tec', 20, [160, 90, 60]);
+  adjunto('arch-ot2-presupuesto', 'orden', 'ot-2', 'presupuesto-valvula.pdf', 'usr-tec', 19);
   return archivos;
 }
 
@@ -971,6 +983,9 @@ async function puedeArchivoEn(empresaId: string, entidad: EntidadArchivo, entida
     if (accion === 'subir') return r.tecnicoId === u.usuarioId && r.estado === 'pendiente';
     return r.tecnicoId === u.usuarioId || i.prestadaA === u.usuarioId || (await gestionaAuditoriasDemo(empresaId));
   }
+  // Ticket u OT: quien los ve, los sube (como privado.puede_ver_ticket / puede_en_ot).
+  if (entidad === 'ticket') return (await repositorioDemo.ticket(empresaId, entidadId)) !== null;
+  if (entidad === 'orden') return (await repositorioDemo.orden(empresaId, entidadId)) !== null;
   if (entidad !== 'documento') return false;
   const d = estado().documentos.get(entidadId);
   if (!d || d.empresaId !== empresaId) return false;
