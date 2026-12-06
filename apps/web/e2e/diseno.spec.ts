@@ -38,6 +38,8 @@ const PANTALLAS = [
   { ruta: '/admin/herramientas/her-detector', nombre: 'Herramienta disponible', conSesion: true },
   { ruta: '/admin/herramientas/her-pinza', nombre: 'Préstamo vencido', conSesion: true },
   { ruta: '/admin/herramientas/a-cargo', nombre: 'Qué tiene cada técnico', conSesion: true },
+  { ruta: '/admin/historial', nombre: 'Historial de cambios', conSesion: true },
+  { ruta: '/admin/historial/cam-8', nombre: 'Detalle del cambio', conSesion: true },
   { ruta: '/admin/auditorias', nombre: 'Auditorías', conSesion: true },
   { ruta: '/admin/auditorias/nueva', nombre: 'Nueva auditoría', conSesion: true },
   { ruta: '/admin/auditorias/aud-ctl', nombre: 'Auditoría en curso', conSesion: true },

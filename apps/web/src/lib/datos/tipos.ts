@@ -482,6 +482,34 @@ export interface DatosMarca {
 /** Dónde va una imagen de marca: el logo de una empresa o la imagen de un local (ADR 040). */
 export type DestinoImagen = { tipo: 'empresa'; empresaId: string } | { tipo: 'local'; empresaId: string; localId: string };
 
+/** Historial de cambios (ADR 042): una fila de public.auditoria, lista para mostrar. */
+export interface CambioResumen {
+  id: string;
+  creadoEn: string;
+  accion: 'INSERT' | 'UPDATE' | 'DELETE';
+  tabla: string;
+  registroId: string | null;
+  actorId: string | null;
+  actorNombre: string | null;
+  /** usuario, sistema o agente (IA). */
+  actorTipo: string;
+  titulo: string;
+  campos: string[];
+}
+
+export interface Cambio extends CambioResumen {
+  antes: Record<string, unknown> | null;
+  despues: Record<string, unknown> | null;
+}
+
+export interface FiltroHistorial {
+  /** Día (AAAA-MM-DD, hora de Argentina) desde y hasta, incluidos. */
+  desde: string;
+  hasta: string;
+  tabla: string | null;
+  actorId: string | null;
+}
+
 /** Auditorías de herramientas (ADR 041). */
 export type TipoAuditoria = 'inicial' | 'control';
 export type EstadoRespuestaAuditoria = 'pendiente' | 'enviada' | 'revisada';
@@ -1048,6 +1076,9 @@ export interface Repositorio {
   /** Sube el archivo y lo registra. Quién puede subir sale de la entidad. */
   subirArchivo(empresaId: string, entidad: EntidadArchivo, entidadId: string, archivo: ArchivoNuevo): Promise<Resultado<{ id: string }>>;
   abrirArchivo(empresaId: string, id: string): Promise<ArchivoAbierto | null>;
+  /** Historial de cambios de la empresa (ADR 042): hasta 500, el más nuevo primero. Pide auditoria.ver. */
+  historial(empresaId: string, filtro: FiltroHistorial): Promise<CambioResumen[]>;
+  cambio(empresaId: string, id: string): Promise<Cambio | null>;
   /** Auditorías de herramientas (ADR 041). Quien gestiona: todas; el técnico: las suyas. */
   /** Técnicos a los que se les puede mandar una auditoría o prestar una herramienta (cualquiera de la empresa los ve). */
   tecnicosAuditoria(empresaId: string): Promise<Persona[]>;

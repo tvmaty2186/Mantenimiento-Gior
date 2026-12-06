@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/historial.md | Nueva: Historial de cambios (quién creó, cambió o borró cada dato, con lo de antes y lo de después) en Configuración › Historial (ADR 042). |
 | 2026-12-06 | gestion/auditorias.md, tecnicos/auditorias.md, gestion/mis-avisos.md | Nuevas: Auditorías de herramientas (mandar, revisar con foto anterior y nueva, programadas) y cómo las responde el técnico (foto, cómo está, dónde está, préstamos por confirmar, envío con ubicación). Mis avisos suma 5 avisos de auditorías (ADR 041). |
 | 2026-12-05 | gestion/empresas.md, gestion/locales.md | Logo de la empresa (ficha de la empresa, se ve en la barra) e Imagen del local (ficha del local). Nueva ficha de Locales (ADR 040). |
 | 2026-12-05 | gestion/marca.md | Nueva: Marca del sistema (nombre y logo). El nombre y el logo se ven en el ingreso, la bienvenida, la barra y la pestaña (ADR 039). |

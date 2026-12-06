@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    filtrarHistorial: 'Filtrar',
     nuevaAuditoria: 'Nueva auditoría',
     verProgramadas: 'Auditorías programadas',
     enviarATecnicos: 'Enviar a los técnicos',
@@ -192,6 +193,17 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    quien: 'Quién',
+    queRegistro: 'Qué',
+    registroCambio: 'Registro',
+    queCambio: 'Qué cambió',
+    valorAntes: 'Antes',
+    valorDespues: 'Después',
+    campoCambio: 'Dato',
+    tipoRegistro: 'Tipo de registro',
+    accionCambio: 'Acción',
+    todosLosTipos: 'Todos',
+    todasLasPersonas: 'Todas',
     tipoAuditoria: 'Tipo de auditoría',
     todosLosTecnicos: 'Todos los técnicos',
     plazoHasta: 'Tienen tiempo hasta',
@@ -467,6 +479,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    historial: 'Historial',
     auditorias: 'Auditorías',
     marca: 'Marca',
     herramientas: 'Herramientas',
@@ -499,6 +512,11 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    accionAlta: 'Creado',
+    accionCambio: 'Cambiado',
+    accionBaja: 'Borrado',
+    actorSistema: 'Sistema',
+    actorAgente: 'Asistente IA',
     audPendiente: 'Sin responder',
     audEnviada: 'Para revisar',
     audRevisada: 'Revisada',
@@ -619,6 +637,8 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    historialCambios: 'Historial de cambios',
+    detalleCambio: 'Detalle del cambio',
     auditorias: 'Auditorías de herramientas',
     nuevaAuditoria: 'Nueva auditoría',
     misAuditorias: 'Mis auditorías',
@@ -750,6 +770,9 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinCambios: 'No hay cambios con estos filtros.',
+    historialLimite: 'Se ven los 500 cambios más nuevos. Achicá las fechas para ver los demás.',
+    fechasInvertidas: 'La fecha Desde tiene que ser antes que Hasta.',
     auditoriaCreada: 'Se envió la auditoría a los técnicos.',
     itemAuditoriaGuardado: 'Se guardó la herramienta.',
     auditoriaEnviada: 'Enviaste la auditoría. El pañol la va a revisar.',
@@ -951,6 +974,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    historial: 'Quién creó, cambió o borró cada dato y cuándo. Nadie lo puede modificar.',
     auditorias: 'Pedile a los técnicos una foto de cada herramienta que tienen. El pañol revisa las diferencias.',
     tipoAuditoria: 'Inicial: el técnico carga todo lo que tiene. Control: revisa la lista de lo que tiene a cargo.',
     plazoAuditoria: 'Como mínimo 24 horas: el técnico puede estar trabajando y no poder parar.',

@@ -16,8 +16,11 @@ import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
 import { resumenItems } from './solicitudes';
 import { ordenarACargo } from './herramientas';
+import { inicioDia, sumarDias } from '../fechas';
+import { camposCambiados, tituloRegistro, TABLAS_OCULTAS } from '../historial';
 import type {
   AuditoriaResumen,
+  CambioResumen,
   RespuestaAuditoriaResumen,
   ACargoTecnico,
   EstadoHerramienta,
@@ -509,6 +512,26 @@ async function nombres(empresaId: string, ids: Array<string | null | undefined>)
   const sb = await clienteServidor();
   const { data } = await sb.rpc('nombres_usuarios', { p_empresa: empresaId, p_ids: unicos });
   return new Map(((data ?? []) as Array<{ id: string; nombre: string }>).map((u) => [u.id, u.nombre]));
+}
+
+interface FilaAuditoria {
+  id: string;
+  creado_en: string;
+  accion: 'INSERT' | 'UPDATE' | 'DELETE';
+  tabla: string;
+  registro_id: string | null;
+  actor_id: string | null;
+  actor_tipo: string;
+  datos_antes: Record<string, unknown> | null;
+  datos_despues: Record<string, unknown> | null;
+}
+
+function aCambio(x: FilaAuditoria, n: Map<string, string>): CambioResumen {
+  return {
+    id: x.id, creadoEn: x.creado_en, accion: x.accion, tabla: x.tabla, registroId: x.registro_id, actorId: x.actor_id,
+    actorNombre: x.actor_id ? n.get(x.actor_id) ?? null : null, actorTipo: x.actor_tipo,
+    titulo: tituloRegistro(x.datos_antes, x.datos_despues), campos: camposCambiados(x.accion, x.datos_antes, x.datos_despues),
+  };
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
@@ -1874,6 +1897,41 @@ export const repositorioSupabase: Repositorio = {
     if (error) return traducir(error);
     if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para editar este documento.' };
     return { ok: true, datos: { id } };
+  },
+
+  async historial(empresaId, f) {
+    const sb = await clienteServidor();
+    let q = sb
+      .from('auditoria')
+      .select('id, creado_en, accion, tabla, registro_id, actor_id, actor_tipo, datos_antes, datos_despues')
+      .eq('empresa_id', empresaId)
+      .gte('creado_en', inicioDia(f.desde))
+      .lt('creado_en', inicioDia(sumarDias(f.hasta, 1)))
+      .not('tabla', 'in', `(${TABLAS_OCULTAS.join(',')})`)
+      .order('creado_en', { ascending: false })
+      .limit(500);
+    if (f.tabla) q = q.eq('tabla', f.tabla);
+    if (f.actorId) q = q.eq('actor_id', f.actorId);
+    const { data, error } = await q;
+    if (error) throw error;
+    const filas = (data ?? []) as FilaAuditoria[];
+    const n = await nombres(empresaId, filas.map((x) => x.actor_id));
+    return filas.map((x) => aCambio(x, n));
+  },
+
+  async cambio(empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('auditoria')
+      .select('id, creado_en, accion, tabla, registro_id, actor_id, actor_tipo, datos_antes, datos_despues')
+      .eq('empresa_id', empresaId)
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const x = data as FilaAuditoria;
+    const n = await nombres(empresaId, [x.actor_id]);
+    return { ...aCambio(x, n), antes: x.datos_antes, despues: x.datos_despues };
   },
 
   async tecnicosAuditoria(empresaId) {

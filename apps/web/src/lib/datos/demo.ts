@@ -26,6 +26,7 @@ import {
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
+import { camposCambiados, tituloRegistro } from '../historial';
 import { ordenarACargo } from './herramientas';
 import type {
   Area,
@@ -90,6 +91,7 @@ import type {
   MovimientoHerramienta,
   TipoEntregaHerramienta,
   AuditoriaResumen,
+  Cambio,
   CodigoError,
   EstadoHerrAuditada,
   EstadoRespuestaAuditoria,
@@ -182,6 +184,8 @@ interface EstadoDemo {
   itemsAud: Map<string, ItemAudDemo>;
   declaradas: Map<string, DeclaradaDemo>;
   programasAud: Map<string, ProgramaAuditoria & { empresaId: string }>;
+  /** Historial de cambios (como public.auditoria). El más nuevo al final. */
+  historial: Array<Cambio & { empresaId: string }>;
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
 }
 
@@ -1278,6 +1282,7 @@ function crearSeguimiento() {
     solicitudes: crearSolicitudes(ahora),
     ...crearHerramientas(ahora),
     ...crearAuditorias(ahora),
+    historial: crearHistorial(ahora),
     seguimiento: new Map([['emp-demo-1', { ...CONFIG_SEGUIMIENTO_INICIAL, activo: true, version: 1 }]]),
     despacho: new Map(),
     avisos: new Map(),
@@ -1516,6 +1521,51 @@ async function respuestaPropiaPendiente(empresaId: string, respuestaId: string):
 
 const fechaCorta = (iso: string) =>
   new Date(iso).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+
+/** Historial de cambios de ejemplo (ADR 042): de personas, del sistema y de otra empresa (no se ve). */
+function crearHistorial(ahora: number) {
+  const lista: Array<Cambio & { empresaId: string }> = [];
+  const n = (id: string | null) => ({ 'usr-admin': 'Ana Administradora', 'usr-coord': 'Carlos Coordinador', 'usr-tec': 'Tomás Técnico' } as Record<string, string>)[id ?? ''] ?? null;
+  const c = (horas: number, empresaId: string, actorId: string | null, accion: Cambio['accion'], tabla: string, registroId: string,
+    antes: Record<string, unknown> | null, despues: Record<string, unknown> | null) => {
+    lista.push({
+      id: `cam-${lista.length + 1}`, empresaId, creadoEn: new Date(ahora - horas * 3600_000).toISOString(), accion, tabla, registroId,
+      actorId, actorNombre: n(actorId), actorTipo: actorId ? 'usuario' : 'sistema', titulo: tituloRegistro(antes, despues),
+      campos: camposCambiados(accion, antes, despues), antes, despues,
+    });
+  };
+  c(120, 'emp-demo-1', 'usr-tec', 'UPDATE', 'ordenes_trabajo', 'ot-1',
+    { numero: 1, titulo: 'Cámara de frío no enfría', estado: 'asignada', version: 2 }, { numero: 1, titulo: 'Cámara de frío no enfría', estado: 'en_curso', version: 3 });
+  c(100, 'emp-demo-1', 'usr-admin', 'DELETE', 'sitios', 'sit-viejo',
+    { nombre: 'Depósito Barracas viejo', direccion: 'Av. Montes de Oca 1500', activo: false }, null);
+  c(70, 'emp-demo-1', null, 'INSERT', 'ordenes_trabajo', 'ot-7',
+    null, { numero: 7, titulo: 'Limpieza de campana', tipo: 'preventiva', estado: 'nueva', prioridad: 'media' });
+  c(50, 'emp-demo-1', 'usr-admin', 'INSERT', 'invitaciones', 'inv-1', null, { email: 'nora@demo.gior', nombre: 'Nora Nueva' });
+  c(30, 'emp-demo-1', 'usr-admin', 'UPDATE', 'roles', 'rol-panol',
+    { nombre: 'Pañol / Suministro', descripcion: 'Pañol', version: 1 }, { nombre: 'Pañol / Suministro', descripcion: 'Pañol, depósitos y entregas', version: 2 });
+  c(26, 'emp-demo-1', 'usr-coord', 'INSERT', 'ordenes_trabajo', 'ot-3',
+    null, { numero: 3, titulo: 'Revisar cámara de frío', tipo: 'correctiva', estado: 'nueva', prioridad: 'alta' });
+  c(5, 'emp-demo-1', 'usr-admin', 'UPDATE', 'herramientas', 'her-soldadora',
+    { codigo: 'SOL-01', nombre: 'Soldadora inverter', estado: 'disponible', version: 1 }, { codigo: 'SOL-01', nombre: 'Soldadora inverter', estado: 'en_reparacion', version: 2 });
+  c(2, 'emp-demo-1', 'usr-admin', 'UPDATE', 'locales', 'loc-palermo',
+    { nombre: 'Palermo', codigo: 'PAL', horario: 'Lunes a domingo de 9 a 23', version: 1 }, { nombre: 'Palermo', codigo: 'PAL', horario: 'Lunes a domingo de 8 a 24', version: 2 });
+  c(3, 'emp-demo-2', 'usr-admin', 'UPDATE', 'locales', 'loc-otra', { nombre: 'Cafetería Centro' }, { nombre: 'Cafetería Centro Norte' });
+  return lista;
+}
+
+/** Como el trigger privado.auditar(): guarda el cambio con las columnas en snake_case. */
+function registrarCambioDemo(empresaId: string, actorId: string | null, accion: Cambio['accion'], tabla: string, registroId: string,
+  antes: object | null, despues: object | null) {
+  const snake = (o: object | null) =>
+    o ? Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'empresaId').map(([k, v]) => [k.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`), v])) : null;
+  const a = snake(antes);
+  const d = snake(despues);
+  estado().historial.push({
+    id: `cam-${crypto.randomUUID()}`, empresaId, creadoEn: new Date().toISOString(), accion, tabla, registroId, actorId,
+    actorNombre: actorId ? nombreDe(actorId) || null : null, actorTipo: actorId ? 'usuario' : 'sistema',
+    titulo: tituloRegistro(a, d), campos: camposCambiados(accion, a, d), antes: a, despues: d,
+  });
+}
 
 const nombreDe = (usuarioId: string) => estado().usuarios.find((u) => u.usuarioId === usuarioId)?.nombre ?? '';
 
@@ -1935,13 +1985,16 @@ export const repositorioDemo: Repositorio = {
       const l: LocalDemo = { ...datos, id: nuevoId, empresaId, ubicacionEstado: 'sin_ubicacion', ubicacionOrigen: null, version: 1 };
       aplicarUbicacion(l, datos, await puedeEn(empresaId, 'locales.validar_ubicacion'), true);
       estado().locales.set(nuevoId, l);
+      registrarCambioDemo(empresaId, (await usuarioActual())?.usuarioId ?? null, 'INSERT', 'locales', nuevoId, null, l);
       return { ok: true, datos: { id: nuevoId } };
     }
     const l = estado().locales.get(id);
     if (!l || l.empresaId !== empresaId || !(await puedeEn(empresaId, 'locales.editar', id))) return SIN_PERMISO;
     if (l.version !== version) return CONFLICTO;
+    const antes = { ...l };
     aplicarUbicacion(l, datos, await puedeEn(empresaId, 'locales.validar_ubicacion', id), false);
     Object.assign(l, datos, { version: l.version + 1 });
+    registrarCambioDemo(empresaId, (await usuarioActual())?.usuarioId ?? null, 'UPDATE', 'locales', id, antes, l);
     return { ok: true, datos: { id } };
   },
 
@@ -2566,6 +2619,29 @@ export const repositorioDemo: Repositorio = {
     const a = estado().archivos.get(id);
     if (!a || a.empresaId !== empresaId || !(await puedeArchivoEn(empresaId, a.entidad, a.entidadId, 'ver'))) return null;
     return { tipo: 'datos', datos: a.datos, mime: a.tipoMime, nombre: a.nombre };
+  },
+
+  // ---- Historial de cambios (ADR 042): como la política auditoria_ver.
+  async historial(empresaId, f) {
+    const u = await usuarioActual();
+    if (!u || !(u.esSuperadmin || (await puedeEn(empresaId, 'auditoria.ver')))) return [];
+    const desde = inicioDia(f.desde);
+    const hasta = inicioDia(sumarDias(f.hasta, 1));
+    return estado()
+      .historial.filter((x) => x.empresaId === empresaId && x.creadoEn >= desde && x.creadoEn < hasta
+        && (!f.tabla || x.tabla === f.tabla) && (!f.actorId || x.actorId === f.actorId))
+      .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+      .slice(0, 500)
+      .map(({ empresaId: _e, antes: _a, despues: _d, ...x }) => x);
+  },
+
+  async cambio(empresaId, id) {
+    const u = await usuarioActual();
+    if (!u || !(u.esSuperadmin || (await puedeEn(empresaId, 'auditoria.ver')))) return null;
+    const x = estado().historial.find((y) => y.id === id && y.empresaId === empresaId);
+    if (!x) return null;
+    const { empresaId: _e, ...resto } = x;
+    return resto;
   },
 
   // ---- Auditorías de herramientas (ADR 041): mismas reglas que las funciones de la base.
