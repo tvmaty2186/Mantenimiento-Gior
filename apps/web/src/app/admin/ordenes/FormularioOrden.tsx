@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { Plus, Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
-import { PRIORIDADES_ORDEN, type Orden } from '@/lib/datos/tipos';
+import { PRIORIDADES_ORDEN, type Orden, type UsoFormulario } from '@/lib/datos/tipos';
+import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { TIPOS_ATENCION } from '@gior/shared';
 import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
@@ -11,6 +12,8 @@ import { aEntradaFechaHora } from '@/lib/fechas';
 import { crearOrden, guardarOrden, type EstadoAccion } from './acciones';
 
 type Opcion = { id: string; nombre: string };
+export type OpcionFormulario = Opcion & { uso?: UsoFormulario; tiposEquipo?: string[] };
+type OpcionEquipo = Opcion & { localId: string; codigo: string; tipo?: string | null };
 
 /**
  * Alta (con local, equipos y formularios) o edición de los datos de una OT.
@@ -29,8 +32,8 @@ export function FormularioOrden({
   orden?: Orden;
   locales?: Opcion[];
   areas: Opcion[];
-  equipos?: Array<Opcion & { localId: string; codigo: string }>;
-  formularios?: Opcion[];
+  equipos?: OpcionEquipo[];
+  formularios?: OpcionFormulario[];
   localInicial?: string;
   equipoInicial?: string;
   editable?: boolean;
@@ -40,6 +43,21 @@ export function FormularioOrden({
   const [localId, setLocalId] = useState(localInicial);
   const e = estado.errores ?? {};
   const equiposLocal = equipos.filter((x) => x.localId === localId);
+  const [equiposElegidos, setEquiposElegidos] = useState<string[]>(equipoInicial ? [equipoInicial] : []);
+  const [formulariosElegidos, setFormulariosElegidos] = useState<string[]>([]);
+  const tiposElegidos = equiposLocal.filter((x) => equiposElegidos.includes(x.id)).map((x) => x.tipo ?? '');
+  const { sugeridos, otros } = separarSugeridos(formularios, tiposElegidos);
+  const alternar = (lista: string[], id: string, si: boolean) => (si ? [...lista, id] : lista.filter((x) => x !== id));
+  const casillaFormulario = (f: OpcionFormulario) => (
+    <Casilla
+      key={f.id}
+      name="formularios"
+      value={f.id}
+      checked={formulariosElegidos.includes(f.id)}
+      onChange={(ev) => setFormulariosElegidos(alternar(formulariosElegidos, f.id, ev.target.checked))}
+      etiqueta={f.nombre}
+    />
+  );
 
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
@@ -123,7 +141,8 @@ export function FormularioOrden({
                     key={x.id}
                     name="equipos"
                     value={x.id}
-                    defaultChecked={x.id === equipoInicial}
+                    checked={equiposElegidos.includes(x.id)}
+                    onChange={(ev) => setEquiposElegidos(alternar(equiposElegidos, x.id, ev.target.checked))}
                     etiqueta={`${x.codigo} · ${x.nombre}`}
                   />
                 ))
@@ -133,8 +152,22 @@ export function FormularioOrden({
               <legend className="mb-1.5 font-semibold">{textos.titulos.formulariosOrden}</legend>
               {formularios.length === 0 ? (
                 <p className="text-texto-2">{textos.mensajes.sinFormulariosPublicados}</p>
+              ) : sugeridos.length === 0 ? (
+                formularios.map(casillaFormulario)
               ) : (
-                formularios.map((f) => <Casilla key={f.id} name="formularios" value={f.id} etiqueta={f.nombre} />)
+                <>
+                  <p className="text-sm text-texto-2">{textos.ayudas.formulariosSugeridos}</p>
+                  <div role="group" aria-label={textos.etiquetas.formulariosSugeridos} className="flex flex-col gap-1">
+                    <p className="text-sm font-semibold">{textos.etiquetas.formulariosSugeridos}</p>
+                    {sugeridos.map(casillaFormulario)}
+                  </div>
+                  {otros.length > 0 ? (
+                    <div role="group" aria-label={textos.etiquetas.otrosFormularios} className="mt-2 flex flex-col gap-1">
+                      <p className="text-sm font-semibold">{textos.etiquetas.otrosFormularios}</p>
+                      {otros.map(casillaFormulario)}
+                    </div>
+                  ) : null}
+                </>
               )}
             </fieldset>
           </>

@@ -20,9 +20,9 @@ import {
   type TipoCampo,
   type Valores,
 } from '@gior/shared';
-import { Alerta, AreaTexto, Boton, Campo, Entrada, GrupoBotones, Insignia, Selector, cx, textos } from '@gior/ui';
-import type { Formulario } from '@/lib/datos/tipos';
-import { ESTADO_FORMULARIO } from '@/componentes/estados';
+import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, GrupoBotones, Insignia, Selector, cx, textos } from '@gior/ui';
+import { USOS_FORMULARIO, type Formulario, type UsoFormulario } from '@/lib/datos/tipos';
+import { ESTADO_FORMULARIO, TEXTO_USO } from '@/componentes/estados';
 import { BotonIcono } from '@/componentes/BotonIcono';
 import { EditorCampo } from '@/componentes/formularios/EditorCampo';
 import { VistaFormulario } from '@/componentes/formularios/VistaFormulario';
@@ -35,11 +35,14 @@ const GRUPOS: GrupoTipo[] = ['texto', 'opciones', 'numeros', 'fechas', 'adjuntos
 export function Constructor({
   formulario,
   areas,
+  tiposEquipo = [],
   puedeEditar,
   puedePublicar,
 }: {
   formulario: Formulario;
   areas: Array<{ id: string; nombre: string }>;
+  /** Tipos de equipo cargados en la empresa (para "Para qué se usa"). */
+  tiposEquipo?: string[];
   puedeEditar: boolean;
   puedePublicar: boolean;
 }) {
@@ -47,8 +50,14 @@ export function Constructor({
     nombre: formulario.nombre,
     descripcion: formulario.descripcion ?? '',
     areaId: formulario.areaId ?? '',
+    uso: formulario.uso ?? 'general',
+    tiposEquipo: formulario.tiposEquipo ?? [],
   });
   const [def, setDef] = useState<DefinicionFormulario>(formulario.borrador);
+  const tiposDisponibles = useMemo(
+    () => [...new Set([...tiposEquipo, ...datos.tiposEquipo])].sort((x, y) => x.localeCompare(y, 'es')),
+    [tiposEquipo, datos.tiposEquipo],
+  );
   const [version, setVersion] = useState(formulario.version);
   const [guardado, setGuardado] = useState(() => JSON.stringify({ datos, def }));
   const [modo, setModo] = useState<'editar' | 'vista'>(puedeEditar ? 'editar' : 'vista');
@@ -345,6 +354,40 @@ export function Constructor({
                 ))}
               </Selector>
             </Campo>
+            <Campo etiqueta={textos.etiquetas.usoFormulario} ayuda={textos.ayudas.usoFormulario}>
+              <Selector value={datos.uso} onChange={(e) => setDatos({ ...datos, uso: e.target.value as UsoFormulario })}>
+                {USOS_FORMULARIO.map((u) => (
+                  <option key={u} value={u}>
+                    {TEXTO_USO[u]}
+                  </option>
+                ))}
+              </Selector>
+            </Campo>
+            {datos.uso === 'equipo' ? (
+              <fieldset className="flex flex-col gap-1">
+                <legend className="mb-1.5 font-semibold">{textos.etiquetas.tiposEquipo}</legend>
+                {erroresDatos.tiposEquipo ? <p className="text-peligro">{erroresDatos.tiposEquipo}</p> : null}
+                {tiposDisponibles.length === 0 ? (
+                  <p className="text-texto-2">{textos.mensajes.sinTiposEquipo}</p>
+                ) : (
+                  <div className="flex flex-wrap gap-x-6 gap-y-1">
+                    {tiposDisponibles.map((t) => (
+                      <Casilla
+                        key={t}
+                        etiqueta={t}
+                        checked={datos.tiposEquipo.includes(t)}
+                        onChange={(e) =>
+                          setDatos({
+                            ...datos,
+                            tiposEquipo: e.target.checked ? [...datos.tiposEquipo, t] : datos.tiposEquipo.filter((x) => x !== t),
+                          })
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </fieldset>
+            ) : null}
           </section>
 
           {def.secciones.map((s, si) => {

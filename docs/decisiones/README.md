@@ -55,3 +55,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [048](048-tipo-de-auditoria-automatico.md) | El tipo de auditoría lo decide el sistema, técnico por técnico | Aceptada |
 | [049](049-reportes-de-gerencia.md) | Reportes de gerencia por local y por técnico, a Excel y PDF | Aceptada |
 | [050](050-listas-grandes.md) | Listas grandes: de a 1000 filas e índices por fecha | Aceptada |
+| [051](051-formularios-reutilizables-por-uso.md) | Para qué se usa cada formulario y sugerencias al armar OTs y planes | Aceptada |

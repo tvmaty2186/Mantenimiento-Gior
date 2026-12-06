@@ -196,6 +196,13 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    usoFormulario: 'Para qué se usa',
+    usoGeneral: 'Cualquier tarea',
+    usoEquipo: 'Tipos de equipo',
+    usoLocal: 'El local entero',
+    tiposEquipo: 'Tipos de equipo',
+    formulariosSugeridos: 'Sugeridos',
+    otrosFormularios: 'Otros formularios',
     otsCreadas: 'OTs creadas',
     otsCorrectivas: 'Correctivas',
     otsPreventivas: 'Preventivas',
@@ -806,6 +813,7 @@ export const textos = {
     sinFecha: 'Sin fecha programada',
   },
   mensajes: {
+    sinTiposEquipo: 'Todavía no hay equipos con tipo cargado.',
     sinDatosReporte: 'No hay OTs ni tickets creados en esas fechas.',
     sinDiferencias: 'No hay diferencias: todo está en orden.',
     sinFotosArchivos: 'Todavía no hay fotos ni archivos.',
@@ -1013,6 +1021,8 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    usoFormulario: 'Sirve para sugerirlo al armar una OT o un plan. Los tipos salen de los equipos cargados.',
+    formulariosSugeridos: 'Primero van los que sirven para los equipos elegidos (o para el local, si no elegiste equipos).',
     reportes: 'OTs y tickets creados en las fechas elegidas. Respuesta: de creada a empezada. Solución: de creada a terminada.',
     diferencias: 'Lo que no está en orden: perdidas, dañadas, préstamos sin confirmar, observadas, agregadas y quien no envió.',
     informeTrabajo: 'Tocá Imprimir y elegí "Guardar como PDF" para mandarlo por mail o WhatsApp.',

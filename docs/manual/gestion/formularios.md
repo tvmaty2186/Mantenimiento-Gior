@@ -1,0 +1,71 @@
+# Formularios: para qué se usan y cómo se reutilizan
+
+**Para qué sirve:** crear un formulario una sola vez (por ejemplo "Mantenimiento de aire" o "Limpieza de freidora")
+y usarlo en todas las OTs y planes que haga falta. El sistema te lo sugiere según el equipo que elijas.
+**Quién la ve:** permiso `formularios.ver` (cambiarlo pide `formularios.editar`) · **Cómo se llega:**
+menú › Formularios (`/admin/formularios`)
+
+> Esta ficha cubre "Para qué se usa" y las sugerencias (ADR 051). Las preguntas, condiciones y versiones se
+> explican en el doc 05 (ADR 005 y 013).
+
+## Qué hay en la pantalla
+### Lista de formularios
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Para qué se usa | Columna | "Cualquier tarea", "El local entero" o "Tipos de equipo: Freidora, ..." | — |
+
+### Ficha del formulario (Datos del formulario)
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Para qué se usa | Lista | Cualquier tarea · Tipos de equipo · El local entero | — |
+| Ayuda: "Sirve para sugerirlo al armar una OT o un plan. Los tipos salen de los equipos cargados." | Texto | — | — |
+| Tipos de equipo | Casillas | Un casillero por cada tipo cargado en los equipos (Freidora, Cámara, Termotanque...) | Si no elegiste "Tipos de equipo" |
+
+### Nueva OT (sección Formularios)
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Ayuda: "Primero van los que sirven para los equipos elegidos (o para el local, si no elegiste equipos)." | Texto | — | Si no hay sugeridos |
+| Sugeridos | Grupo de casillas | Los formularios que sirven para lo que elegiste | Si no hay sugeridos |
+| Otros formularios | Grupo de casillas | El resto de los publicados | Si no hay sugeridos (se ve la lista común) |
+
+### Nuevo plan / Editar plan (campo Formulario)
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Sugeridos / Otros formularios | Grupos dentro de la lista Formulario | Los que sirven para el equipo elegido van arriba | Si no hay sugeridos |
+
+## Acciones
+### Marcar un formulario para un tipo de equipo
+1. Andá a **Formularios** y abrí el formulario.
+2. En **Para qué se usa** elegí **Tipos de equipo**.
+3. Tildá los tipos, por ejemplo **Freidora**.
+4. Tocá **Guardar borrador**.
+**Resultado:** "El borrador se guardó." y en la lista se ve "Tipos de equipo: Freidora".
+**Captura:** `gestion/formularios/uso`
+
+### Usarlo en una OT (tarea suelta)
+1. Andá a **Órdenes de trabajo** › **Nueva OT**.
+2. Elegí el **Local** (por ejemplo Palermo Soho).
+3. Tildá el equipo (por ejemplo Freidora doble).
+4. En **Sugeridos** tildá el formulario.
+5. Completá lo demás y tocá **Crear OT**.
+**Resultado:** la OT queda con ese formulario para el técnico.
+**Captura:** `gestion/formularios/sugeridos-ot`
+
+### Usarlo en un plan (tarea que se repite)
+1. Andá a **Planes** › **Nuevo plan**.
+2. Elegí **Local** y **Equipo**.
+3. En **Formulario**, los de arriba (Sugeridos) son los de ese equipo. Elegí uno.
+4. Elegí cada cuánto y tocá **Guardar plan**.
+**Resultado:** cada OT que genere el plan lleva ese formulario.
+
+## Mensajes posibles
+| Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
+|---|---|---|
+| Elegí al menos un tipo de equipo. | Elegiste "Tipos de equipo" sin tildar ninguno | Tildá uno o cambiá "Para qué se usa" |
+| Todavía no hay equipos con tipo cargado. | Ningún equipo tiene el campo Tipo | Cargá el tipo en los equipos |
+
+## Reglas
+- Un formulario sirve para muchas OTs y planes: no hace falta copiarlo por local.
+- La sugerencia no tilda nada sola: solo ordena. Podés elegir cualquier formulario publicado.
+- El tipo se compara sin importar mayúsculas: "freidora" y "Freidora" son lo mismo.
+- Cambiar "Para qué se usa" no pide volver a publicar.

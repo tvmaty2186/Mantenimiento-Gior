@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
 import type { Atencion, CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, UsoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -15,6 +15,13 @@ export const ESTADO_EQUIPO: Record<EstadoEquipo, { tono: TonoEstado; texto: stri
   con_falla: { tono: 'alerta', texto: textos.estados.conFalla },
   fuera_de_servicio: { tono: 'peligro', texto: textos.estados.fueraDeServicio },
   de_baja: { tono: 'neutro', texto: textos.estados.deBaja },
+};
+
+/** Para qué se usa un formulario (ADR 051). */
+export const TEXTO_USO: Record<UsoFormulario, string> = {
+  general: textos.etiquetas.usoGeneral,
+  equipo: textos.etiquetas.usoEquipo,
+  local: textos.etiquetas.usoLocal,
 };
 
 export const ESTADO_FORMULARIO: Record<EstadoFormulario, { tono: TonoEstado; texto: string }> = {

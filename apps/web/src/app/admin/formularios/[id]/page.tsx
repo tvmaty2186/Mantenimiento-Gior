@@ -20,7 +20,12 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
   const formulario = await repo.formulario(empresa.id, id);
   if (!formulario) notFound();
   const puedeEditar = puede(permisos, 'formularios.editar');
-  const [areas, versiones] = await Promise.all([repo.areas(empresa.id), repo.versionesFormulario(empresa.id, id)]);
+  const [areas, versiones, equipos] = await Promise.all([
+    repo.areas(empresa.id),
+    repo.versionesFormulario(empresa.id, id),
+    repo.equipos(empresa.id),
+  ]);
+  const tiposEquipo = [...new Set(equipos.map((e) => e.tipo?.trim()).filter((t): t is string => !!t))];
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -34,6 +39,7 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
       <Constructor
         key={formulario.id}
         formulario={formulario}
+        tiposEquipo={tiposEquipo}
         areas={areas.filter((a) => a.activo || a.id === formulario.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
         puedeEditar={puedeEditar}
         puedePublicar={puede(permisos, 'formularios.publicar')}

@@ -12,6 +12,16 @@ const esquemaDatos = z.object({
   nombre: z.string().trim().min(1, 'Ingresá el nombre del formulario.').max(120, 'Usá hasta 120 caracteres.'),
   descripcion: textoOpcional(500, 'Descripción'),
   areaId: z.string().transform((v) => v || null),
+  uso: z.enum(['general', 'equipo', 'local']).default('general'),
+  tiposEquipo: z
+    .array(z.string().trim().min(1).max(60))
+    .max(30, 'Elegí hasta 30 tipos de equipo.')
+    .default([])
+    .transform((v) => [...new Set(v)]),
+}).superRefine((d, ctx) => {
+  if (d.uso === 'equipo' && d.tiposEquipo.length === 0) {
+    ctx.addIssue({ code: 'custom', path: ['tiposEquipo'], message: 'Elegí al menos un tipo de equipo.' });
+  }
 });
 
 export interface EstadoNuevoFormulario {
@@ -39,7 +49,7 @@ export type ResultadoAccion =
 export async function guardarFormulario(entrada: {
   id: string;
   version: number;
-  datos: { nombre: string; descripcion: string; areaId: string };
+  datos: { nombre: string; descripcion: string; areaId: string; uso?: string; tiposEquipo?: string[] };
   definicion: unknown;
 }): Promise<ResultadoAccion> {
   const d = esquemaDatos.safeParse(entrada.datos);

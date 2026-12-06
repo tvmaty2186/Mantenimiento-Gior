@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { FormularioResumen } from '@/lib/datos/tipos';
-import { ESTADO_FORMULARIO, fechaCorta } from '@/componentes/estados';
+import { ESTADO_FORMULARIO, TEXTO_USO, fechaCorta } from '@/componentes/estados';
 import { guardarPreferencia } from '../acciones';
 
 export function TablaFormularios({
@@ -31,6 +31,13 @@ export function TablaFormularios({
         anchoMin: 160,
       },
       { id: 'area', titulo: textos.etiquetas.area, valor: (f) => f.areaNombre },
+      {
+        id: 'uso',
+        titulo: textos.etiquetas.usoFormulario,
+        valor: (f) =>
+          f.uso === 'equipo' && f.tiposEquipo?.length ? `${TEXTO_USO.equipo}: ${f.tiposEquipo.join(', ')}` : TEXTO_USO[f.uso ?? 'general'],
+        anchoMin: 160,
+      },
       {
         id: 'estado',
         titulo: textos.etiquetas.estado,

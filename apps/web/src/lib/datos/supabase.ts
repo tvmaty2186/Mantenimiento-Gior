@@ -49,6 +49,7 @@ import type {
   Equipo,
   EstadoEquipo,
   EstadoFormulario,
+  UsoFormulario,
   EstadoOrden,
   Formulario,
   Orden,
@@ -176,6 +177,8 @@ const aFormulario = (f: any): Formulario => ({
   descripcion: f.descripcion,
   areaId: f.area_gestion_id,
   areaNombre: f.areas_gestion?.nombre ?? null,
+  uso: (f.uso ?? 'general') as UsoFormulario,
+  tiposEquipo: (f.tipos_equipo ?? []) as string[],
   estado: f.estado as EstadoFormulario,
   versionPublicada: f.version_publicada,
   cambiosSinPublicar: f.cambios_sin_publicar,
@@ -573,7 +576,7 @@ const filaOrden = (d: {
 });
 
 const COLUMNAS_FORMULARIO =
-  'id, nombre, descripcion, area_gestion_id, estado, version_publicada, cambios_sin_publicar, borrador, actualizado_en, version, ' +
+  'id, nombre, descripcion, area_gestion_id, uso, tipos_equipo, estado, version_publicada, cambios_sin_publicar, borrador, actualizado_en, version, ' +
   'areas_gestion (nombre)';
 
 const filaLocal = (d: DatosLocal) => ({
@@ -962,6 +965,8 @@ export const repositorioSupabase: Repositorio = {
         nombre: datos.nombre,
         descripcion: datos.descripcion,
         area_gestion_id: datos.areaId,
+        uso: datos.uso ?? 'general',
+        tipos_equipo: datos.uso === 'equipo' ? (datos.tiposEquipo ?? []) : [],
         borrador: definicion,
       })
       .select('id')
@@ -974,7 +979,15 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('formularios')
-      .update({ nombre: datos.nombre, descripcion: datos.descripcion, area_gestion_id: datos.areaId, borrador: definicion, version })
+      .update({
+        nombre: datos.nombre,
+        descripcion: datos.descripcion,
+        area_gestion_id: datos.areaId,
+        uso: datos.uso ?? 'general',
+        tipos_equipo: datos.uso === 'equipo' ? (datos.tiposEquipo ?? []) : [],
+        borrador: definicion,
+        version,
+      })
       .eq('id', id)
       .eq('empresa_id', empresaId)
       .select('version')

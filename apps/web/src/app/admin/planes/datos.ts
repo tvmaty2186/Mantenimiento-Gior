@@ -12,7 +12,7 @@ export async function opcionesPlan(repo: Repositorio, empresaId: string) {
   return {
     locales: locales.filter((l) => l.activo).map((l) => ({ id: l.id, nombre: l.nombre })),
     areas: areas.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre })),
-    equipos: equipos.filter((e) => e.activo).map((e) => ({ id: e.id, nombre: e.nombre, localId: e.localId })),
-    formularios: formularios.filter((f) => f.estado === 'publicado').map((f) => ({ id: f.id, nombre: f.nombre })),
+    equipos: equipos.filter((e) => e.activo).map((e) => ({ id: e.id, nombre: e.nombre, localId: e.localId, tipo: e.tipo })),
+    formularios: formularios.filter((f) => f.estado === 'publicado').map((f) => ({ id: f.id, nombre: f.nombre, uso: f.uso, tiposEquipo: f.tiposEquipo })),
   };
 }

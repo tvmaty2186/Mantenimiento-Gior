@@ -299,10 +299,17 @@ export interface Traslado {
 export type EstadoFormulario = 'borrador' | 'publicado' | 'archivado';
 
 /** Datos generales de un formulario (la definición va aparte). */
+/** Para qué se usa un formulario (ADR 051): sirve para sugerirlo al armar una OT o un plan. */
+export type UsoFormulario = 'general' | 'equipo' | 'local';
+export const USOS_FORMULARIO: readonly UsoFormulario[] = ['general', 'equipo', 'local'];
+
 export interface DatosFormulario {
   nombre: string;
   descripcion: string | null;
   areaId: string | null;
+  uso?: UsoFormulario;
+  /** Tipos de equipo (como en el equipo) para los que se sugiere; solo con uso 'equipo'. */
+  tiposEquipo?: string[];
 }
 
 export interface FormularioResumen extends DatosFormulario {

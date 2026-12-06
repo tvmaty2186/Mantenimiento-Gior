@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { CalendarPlus, Save } from 'lucide-react';
 import { FRECUENCIAS_PLAN, fechaPlan, textoFrecuencia, type FrecuenciaPlan } from '@gior/shared';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
-import { PRIORIDADES_ORDEN, type Plan } from '@/lib/datos/tipos';
+import { PRIORIDADES_ORDEN, type Plan, type UsoFormulario } from '@/lib/datos/tipos';
+import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { PRIORIDAD_ORDEN, fechaCorta } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarPlan, type EstadoPlan } from './acciones';
@@ -31,14 +32,23 @@ export function FormularioPlan({
 }: {
   plan?: Plan;
   locales: Opcion[];
-  equipos: Array<Opcion & { localId: string }>;
+  equipos: Array<Opcion & { localId: string; tipo?: string | null }>;
   areas: Opcion[];
-  formularios: Opcion[];
+  formularios: Array<Opcion & { uso?: UsoFormulario; tiposEquipo?: string[] }>;
   hoy: string;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoPlan>(guardarPlan, {});
   const e = estado.errores ?? {};
   const [localId, setLocalId] = useState(plan?.localId ?? '');
+  const [equipoId, setEquipoId] = useState(plan?.equipoId ?? '');
+  const [formularioId, setFormularioId] = useState(plan?.formularioId ?? '');
+  const equipoElegido = equipos.find((x) => x.id === equipoId && x.localId === localId);
+  const { sugeridos, otros } = separarSugeridos(formularios, equipoElegido ? [equipoElegido.tipo ?? ''] : []);
+  const opcion = (f: Opcion) => (
+    <option key={f.id} value={f.id}>
+      {f.nombre}
+    </option>
+  );
   const [frecuencia, setFrecuencia] = useState<FrecuenciaPlan>(plan?.frecuencia ?? 'mensual');
   const [cada, setCada] = useState(String(plan?.cada ?? 1));
   const [inicio, setInicio] = useState(plan?.fechaInicio ?? hoy);
@@ -67,7 +77,14 @@ export function FormularioPlan({
         </Campo>
         <div className="grid gap-5 md:grid-cols-2">
           <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
-            <Selector name="localId" value={localId} onChange={(ev) => setLocalId(ev.target.value)}>
+            <Selector
+              name="localId"
+              value={localId}
+              onChange={(ev) => {
+                setLocalId(ev.target.value);
+                setEquipoId('');
+              }}
+            >
               <option value="">—</option>
               {locales.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -77,7 +94,7 @@ export function FormularioPlan({
             </Selector>
           </Campo>
           <Campo etiqueta={textos.etiquetas.equipo} opcional error={e.equipoId}>
-            <Selector name="equipoId" key={localId} defaultValue={plan?.localId === localId ? plan?.equipoId ?? '' : ''}>
+            <Selector name="equipoId" value={equipoId} onChange={(ev) => setEquipoId(ev.target.value)}>
               <option value="">—</option>
               {equipos
                 .filter((x) => x.localId === localId)
@@ -98,14 +115,22 @@ export function FormularioPlan({
               ))}
             </Selector>
           </Campo>
-          <Campo etiqueta={textos.etiquetas.formulario} opcional error={e.formularioId}>
-            <Selector name="formularioId" defaultValue={plan?.formularioId ?? ''}>
+          <Campo
+            etiqueta={textos.etiquetas.formulario}
+            opcional
+            error={e.formularioId}
+            ayuda={sugeridos.length > 0 ? textos.ayudas.formulariosSugeridos : undefined}
+          >
+            <Selector name="formularioId" value={formularioId} onChange={(ev) => setFormularioId(ev.target.value)}>
               <option value="">—</option>
-              {formularios.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.nombre}
-                </option>
-              ))}
+              {sugeridos.length === 0 ? (
+                formularios.map(opcion)
+              ) : (
+                <>
+                  <optgroup label={textos.etiquetas.formulariosSugeridos}>{sugeridos.map(opcion)}</optgroup>
+                  {otros.length > 0 ? <optgroup label={textos.etiquetas.otrosFormularios}>{otros.map(opcion)}</optgroup> : null}
+                </>
+              )}
             </Selector>
           </Campo>
           <Campo etiqueta={textos.etiquetas.prioridad} error={e.prioridad}>

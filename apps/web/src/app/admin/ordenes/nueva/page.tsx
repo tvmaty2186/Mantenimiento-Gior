@@ -41,8 +41,8 @@ export default async function PaginaNuevaOrden({
           areas={areas.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre }))}
           equipos={equipos
             .filter((e) => e.activo)
-            .map((e) => ({ id: e.id, nombre: e.nombre, codigo: e.codigo, localId: e.localId }))}
-          formularios={formularios.filter((f) => f.estado === 'publicado').map((f) => ({ id: f.id, nombre: f.nombre }))}
+            .map((e) => ({ id: e.id, nombre: e.nombre, codigo: e.codigo, localId: e.localId, tipo: e.tipo }))}
+          formularios={formularios.filter((f) => f.estado === 'publicado').map((f) => ({ id: f.id, nombre: f.nombre, uso: f.uso, tiposEquipo: f.tiposEquipo }))}
           localInicial={activos.some((l) => l.id === local) ? local : ''}
           equipoInicial={equipo}
         />

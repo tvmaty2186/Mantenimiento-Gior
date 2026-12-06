@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/formularios.md | Nueva: "Para qué se usa" en el formulario (Cualquier tarea, Tipos de equipo, El local entero), columna en la lista y grupos "Sugeridos" y "Otros formularios" en Nueva OT y en el plan (ADR 051). |
 | 2026-12-06 | gestion/reportes.md | Nueva: menú › Reportes, por local y por técnico en las fechas elegidas, con Exportar a Excel e Imprimir (PDF) (ADR 049). |
 | 2026-12-06 | gestion/auditorias.md | Nueva auditoría ya no pide el tipo: aviso "El tipo es automático...". Inicial si el técnico no tiene lista, control si la tiene; "Mixta" si hay de los dos (ADR 048). |
 | 2026-12-06 | – (Seguimiento › Configuración) | "Enviar posición cada (segundos)" acepta de 30 a 120. Ayuda nueva: "Entre 30 y 120 (2 minutos como máximo). Las posiciones se guardan 15 días." (ADR 047). |

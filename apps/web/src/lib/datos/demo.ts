@@ -64,6 +64,7 @@ import type {
   Sitio,
   RespuestaFormulario,
   EstadoOrden,
+  DatosFormulario,
   Formulario,
   FormularioResumen,
   Orden,
@@ -645,11 +646,12 @@ function crearFormularios() {
   };
   const vacio: DefinicionFormulario = { version_esquema: 1, secciones: [{ id: 's_1', titulo: 'Sección 1', campos: [] }] };
   const base = (id: string, empresaId: string, nombre: string, extra: Partial<FormularioDemo>): FormularioDemo => ({
-    id, empresaId, nombre, descripcion: null, areaId: null, estado: 'borrador', versionPublicada: null,
+    id, empresaId, nombre, descripcion: null, areaId: null, uso: 'general', tiposEquipo: [], estado: 'borrador', versionPublicada: null,
     cambiosSinPublicar: true, actualizadoEn: '2026-11-20T12:00:00.000Z', version: 1, borrador: vacio, versiones: [], ...extra,
   });
   formularios.set('frm-camara', base('frm-camara', 'emp-demo-1', 'Control de cámara frigorífica', {
-    descripcion: 'Control mensual de temperatura y estado.', areaId: 'area-0', estado: 'publicado', versionPublicada: 1,
+    descripcion: 'Control mensual de temperatura y estado.', areaId: 'area-0', uso: 'equipo', tiposEquipo: ['Cámara', 'Heladera'],
+    estado: 'publicado', versionPublicada: 1,
     cambiosSinPublicar: false, borrador: camara, version: 2,
     versiones: [{ numero: 1, publicadaEn: '2026-11-20T12:00:00.000Z', definicion: structuredClone(camara) }],
   }));
@@ -657,12 +659,13 @@ function crearFormularios() {
     descripcion: 'Registro de una reparación.', borrador: visita,
   }));
   formularios.set('frm-termo', base('frm-termo', 'emp-demo-1', 'Revisión de termotanque', {
-    descripcion: 'Control de encendido, temperatura y seguridad.', areaId: 'area-4', estado: 'publicado', versionPublicada: 1,
+    descripcion: 'Control de encendido, temperatura y seguridad.', areaId: 'area-4', uso: 'equipo', tiposEquipo: ['Termotanque'],
+    estado: 'publicado', versionPublicada: 1,
     cambiosSinPublicar: false, borrador: termo, version: 2,
     versiones: [{ numero: 1, publicadaEn: '2026-11-22T12:00:00.000Z', definicion: structuredClone(termo) }],
   }));
   formularios.set('frm-viejo', base('frm-viejo', 'emp-demo-1', 'Checklist de apertura (anterior)', {
-    estado: 'archivado', versionPublicada: 1, cambiosSinPublicar: false, borrador: visita,
+    uso: 'local', estado: 'archivado', versionPublicada: 1, cambiosSinPublicar: false, borrador: visita,
     versiones: [{ numero: 1, publicadaEn: '2026-06-01T12:00:00.000Z', definicion: structuredClone(visita) }],
   }));
   formularios.set('frm-cafe', base('frm-cafe', 'emp-demo-2', 'Limpieza de cafetera', { borrador: vacio }));
@@ -1136,6 +1139,12 @@ function aEquipo(e: EquipoDemo): Equipo {
     localNombre: estado().locales.get(e.localId)?.nombre ?? '',
     areaNombre: e.areaId ? estado().areas.get(e.areaId)?.nombre ?? null : null,
   };
+}
+
+/** Uso del formulario (ADR 051): los tipos de equipo solo valen para uso 'equipo'. */
+function usoDe(d: DatosFormulario) {
+  const uso = d.uso ?? 'general';
+  return { uso, tiposEquipo: uso === 'equipo' ? [...(d.tiposEquipo ?? [])] : [] };
 }
 
 function aFormulario(f: FormularioDemo): Formulario {
@@ -2227,7 +2236,7 @@ export const repositorioDemo: Repositorio = {
     }
     const id = `frm-${crypto.randomUUID()}`;
     estado().formularios.set(id, {
-      ...datos, id, empresaId, estado: 'borrador', versionPublicada: null, cambiosSinPublicar: true,
+      ...datos, ...usoDe(datos), id, empresaId, estado: 'borrador', versionPublicada: null, cambiosSinPublicar: true,
       actualizadoEn: new Date().toISOString(), version: 1, borrador: structuredClone(definicion), versiones: [],
     });
     return { ok: true, datos: { id } };
@@ -2241,7 +2250,7 @@ export const repositorioDemo: Repositorio = {
       return { ok: false, codigo: 'validacion', mensaje: 'El área no pertenece a la empresa del formulario.' };
     }
     const cambio = JSON.stringify(f.borrador) !== JSON.stringify(definicion);
-    Object.assign(f, datos, {
+    Object.assign(f, datos, usoDe(datos), {
       borrador: structuredClone(definicion),
       cambiosSinPublicar: f.cambiosSinPublicar || cambio,
       actualizadoEn: new Date().toISOString(),
