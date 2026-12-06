@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/inicio.md | Nueva ficha. Inicio ordena los botones de lo más general a lo más particular: Empresas, Marca, Mi empresa, Sitios, Locales, Equipos... hasta Tablero, Reportes e Historial. Los menús de arriba siguen el mismo orden dentro de cada grupo (ADR 057). |
 | 2026-12-06 | gestion/seguimiento-configuracion.md | Nueva ficha. Campo nuevo "Mismo lugar: menos de (metros)" (viene en 50): si el técnico no se movió, no se guarda otra posición (sí una cada 30 minutos) (ADR 056). |
 | 2026-12-06 | tecnicos/app.md | La app completa los formularios de la OT: Completar / Ver respuestas en la OT; fotos (Sacar foto, Elegir de la galería), Adjuntar archivo, Firmar y Usar esta firma, Tomar ubicación, Escanear QR, Elegir fecha y hora; Enviar formulario y Guardar borrador (ADR 055). |
 | 2026-12-06 | tecnicos/app.md | Nueva: app Gior Técnicos (celular). Ingresar (con ojo en la contraseña), Elegí la empresa, Términos de uso con "Acepto", Mis OTs y detalle con Iniciar, Seguir con la OT, Pausar (con motivo) y Finalizar (ADR 054). |
