@@ -37,6 +37,13 @@ export async function guardarLogoEmpresa(empresaId: string, _previo: EstadoImage
   return guardar({ tipo: 'empresa', empresaId }, formulario, `/admin/empresas/${empresaId}`);
 }
 
+/** Logo de la empresa activa desde "Mi empresa" (administrador de la empresa, ADR 044). */
+export async function guardarLogoMiEmpresa(_previo: EstadoImagen, formulario: FormData): Promise<EstadoImagen> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  return guardar({ tipo: 'empresa', empresaId: empresa.id }, formulario, '/admin/mi-empresa');
+}
+
 /** Imagen del local de la empresa activa: locales.editar (lo controla la base). */
 export async function guardarImagenLocal(localId: string, _previo: EstadoImagen, formulario: FormData): Promise<EstadoImagen> {
   const { empresa } = await contexto();

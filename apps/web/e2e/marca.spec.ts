@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, irAlMenu } from './ayudas';
 
 // PNG de 1×1 (transparente).
 const PNG = Buffer.from(
@@ -77,6 +77,21 @@ test.describe('Marca del sistema', () => {
     await imagen.getByLabel('Quitar la imagen').check();
     await imagen.getByRole('button', { name: 'Guardar imagen' }).click();
     await expect(imagen.getByText('Sin imagen')).toBeVisible();
+  });
+
+  test('el administrador cambia el logo desde Mi empresa', async ({ page }) => {
+    await ingresar(page);
+    await irAlMenu(page, 'Configuración', 'Mi empresa');
+    await expect(page.getByRole('heading', { name: 'Mi empresa · Gastronomía Demo S.A.', level: 1 })).toBeVisible();
+    const logo = page.getByRole('region', { name: 'Logo de la empresa' });
+    await logo.getByLabel(/^Imagen nueva/).setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
+    await logo.getByRole('button', { name: 'Guardar imagen' }).click();
+    await expect(page.getByText('Se guardó la imagen.')).toBeVisible();
+    await expect(page.getByRole('banner').locator('img[src*="empresa%3Aemp-demo-1"]')).toHaveCount(1);
+    await page.context().clearCookies();
+    await ingresar(page, 'coordinador@demo.gior');
+    const r = await page.goto('/admin/mi-empresa');
+    expect(r?.status()).toBe(404);
   });
 
   test('el encargado ve la imagen de su local pero no la cambia', async ({ page }) => {

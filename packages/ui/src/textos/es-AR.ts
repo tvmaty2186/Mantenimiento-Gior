@@ -481,6 +481,7 @@ export const textos = {
     sinAsignar: 'Sin asignar',
   },
   menu: {
+    miEmpresa: 'Mi empresa',
     historial: 'Historial',
     auditorias: 'Auditorías',
     marca: 'Marca',
@@ -639,6 +640,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    miEmpresa: 'Mi empresa',
     fotosArchivos: 'Fotos y archivos',
     historialCambios: 'Historial de cambios',
     detalleCambio: 'Detalle del cambio',
@@ -978,6 +980,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    miEmpresa: 'El logo se ve en la barra de arriba. Para cambiar el nombre u otros datos, pedíselo a Gior.',
     fotosArchivos: 'Foto (se achica sola), PDF, Word o Excel, hasta 4 MB. Lo que se sube no se puede borrar.',
     historial: 'Quién creó, cambió o borró cada dato y cuándo. Nadie lo puede modificar.',
     auditorias: 'Pedile a los técnicos una foto de cada herramienta que tienen. El pañol revisa las diferencias.',

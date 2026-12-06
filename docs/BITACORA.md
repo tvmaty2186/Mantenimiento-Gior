@@ -172,7 +172,7 @@ sitios, entregas a técnicos con aviso al llegar, avisos (campanita), mapa con "
 y tickets (ADR 029), "Mis avisos" (ADR 030), usuarios e invitaciones por mail (ADR 032), solicitudes de ropa, EPP,
 herramientas, repuestos y compras (ADR 035), herramientas con código, préstamos con firma y "Qué tiene cada técnico"
 (ADR 036), archivos en Storage (ADR 038), marca del sistema, empresas y locales (ADR 039 y 040), auditorías de
-herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043).
+herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033). Editar el link (dominio) desde el panel: es riesgoso
 (Vercel, Supabase Auth y los mails dependen de él) y se configura una sola vez cuando haya dominio propio.
@@ -188,7 +188,7 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 5. Reportes en PDF y Excel (comprobantes de entregas y préstamos incluidos).
 6. Agente de IA (al final).
 
-**Panel, lo que falta (en este orden):** "Mi empresa" (logo por el administrador de la empresa);
+**Panel, lo que falta (en este orden):**
 reportes PDF y Excel; reporte de diferencias de auditorías. Con la app: control de visitas y consultar ubicación al momento.
 
 **Otros pendientes:** solicitudes v2 (tipos y áreas configurables, reservar y descontar stock al entregar, fotos);
@@ -225,5 +225,6 @@ desarrollador de Apple (solo para publicar en iPhone).
 | 2026-12-06 | Auditorías de herramientas (ADR 041): migraciones `20261206000100_catalogo_permisos.sql` (permiso `herramientas.auditar`) y `20261206000200_auditorias_herramientas.sql`, tarea programada `gior-auditorias` (cada hora, minuto 41). Pantalla Personal › Auditorías. |
 | 2026-12-06 | Historial de cambios (ADR 042): pantalla Configuración › Historial, sin cambios en la base. |
 | 2026-12-06 | Fotos y archivos en tickets y OTs (ADR 043): migración 20261206000300 aplicada en producción. |
+| 2026-12-06 | "Mi empresa" (ADR 044): el administrador cambia el logo de su empresa. Sin cambios en la base. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
