@@ -12,7 +12,7 @@ async function crearAuditoria(page: Page, tipo: 'Inicial' | 'Control', tecnico: 
   await page.getByLabel(tecnico).check();
   await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
   await expect(page.getByText('Se envió la auditoría a los técnicos.')).toBeVisible();
-  await page.getByRole('link', { name: tecnico }).click();
+  await page.getByRole('region', { name: 'Respuestas de los técnicos' }).getByRole('link', { name: tecnico }).click();
   await page.waitForURL('**/admin/auditorias/respuesta/**');
   return new URL(page.url()).pathname;
 }
@@ -42,8 +42,9 @@ test.describe('Auditorías de herramientas', () => {
     await page.getByLabel('Tienen tiempo hasta').fill(enDosDias);
     await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
     await expect(page.getByText('Se envió la auditoría a los técnicos.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Tamara Técnica' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Tomás Técnico' })).toBeVisible();
+    const respuestas = page.getByRole('region', { name: 'Respuestas de los técnicos' });
+    await expect(respuestas.getByRole('link', { name: 'Tamara Técnica' })).toBeVisible();
+    await expect(respuestas.getByRole('link', { name: 'Tomás Técnico' })).toBeVisible();
     await expect(page.getByText('0 de 2').first()).toBeVisible();
   });
 
