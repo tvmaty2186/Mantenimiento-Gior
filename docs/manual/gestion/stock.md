@@ -1,0 +1,28 @@
+# Stock › Registrar movimiento
+
+**Para qué sirve:** anotar lo que entra, sale, pasa a otro depósito o se corrige por recuento.
+**Quién la ve:** permiso `stock.mover` (el ajuste por recuento pide `stock.ajustar`) ·
+**Cómo se llega:** Activos › Stock › **Registrar movimiento** (`/admin/stock/movimiento`)
+
+## Qué hay en la pantalla
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
+|---|---|---|---|
+| Tipo de movimiento | Lista | Ingreso (entra al depósito), Egreso (sale del depósito), Transferencia a otro depósito o Ajuste por recuento | "Ajuste por recuento" sin `stock.ajustar` |
+| Artículo | Lista desplegable con Buscar | Qué artículo se mueve | — |
+| Depósito | Lista desplegable con Buscar | De qué depósito. Si hay uno solo, ya viene elegido | — |
+| Depósito de destino | Lista desplegable con Buscar | Adónde va. No muestra el depósito de origen | Solo con "Transferencia a otro depósito" |
+| Cantidad (unidad) / Cantidad contada | Número | Cuánto se mueve; en el ajuste, lo que contaste | — |
+| Para un recuento: poné lo que contaste y se registra la diferencia. | Ayuda | Explica el ajuste | Solo con "Ajuste por recuento" |
+| Motivo | Texto | Por qué. Obligatorio en el ajuste | — |
+| Registrar | Botón | Guarda el movimiento | — |
+
+## Acciones
+### Pasar un artículo a la camioneta de un técnico
+1. Tocá **Registrar movimiento**.
+2. En **Tipo de movimiento** elegí `Transferencia a otro depósito`.
+3. Tocá **Artículo**, escribí parte del nombre o del código y elegilo (ejemplo: `Térmica 16 A (TER-16)`).
+4. Elegí el **Depósito** (ejemplo: `Pañol central`) y el **Depósito de destino** (ejemplo: `Camioneta de Tomás`).
+5. Completá la **Cantidad** y tocá **Registrar**.
+
+## Datos demo
+- Depósitos: Pañol central, Camioneta de Tomás. Artículo: Térmica 16 A (TER-16).

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,9 +12,9 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(page.getByRole('heading', { name: 'Entregas a técnicos', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Nueva entrega' }).click();
     await expect(page.getByRole('heading', { name: 'Nueva entrega', level: 1 })).toBeVisible();
-    await page.getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tamara Técnica' });
-    await page.getByLabel('Dónde retira').selectOption({ label: 'Taller y pañol Barracas' });
-    await page.getByLabel(/^Artículo 1/).selectOption({ label: 'GUA-NIT · Guantes de nitrilo' });
+    await elegirEnDesplegable(page, 'Técnico', 'Tamara Técnica');
+    await elegirEnDesplegable(page, 'Dónde retira', 'Taller y pañol Barracas');
+    await elegirEnDesplegable(page, /^Artículo 1/, 'GUA-NIT · Guantes de nitrilo');
     await page.getByLabel(/^Cantidad/).fill('1');
     await page.getByRole('button', { name: 'Agregar renglón' }).click();
     await page.getByLabel(/^Descripción/).nth(1).fill('Taladro percutor');

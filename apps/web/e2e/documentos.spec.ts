@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 test.describe('Documentos', () => {
   test.beforeEach(async ({ page }) => {
@@ -32,8 +32,8 @@ test.describe('Documentos', () => {
     await expect(page.getByRole('heading', { name: 'Nuevo documento' })).toBeVisible();
     await page.getByLabel('Nombre').fill('Garantía de la plancha');
     await page.getByLabel('Categoría').selectOption({ label: 'Garantía' });
-    await page.getByLabel(/^Local/).selectOption({ label: 'Caballito' });
-    await page.getByLabel(/^Equipo/).selectOption({ label: 'Plancha bifera' });
+    await elegirEnDesplegable(page, /^Local/, 'Caballito');
+    await elegirEnDesplegable(page, /^Equipo/, 'Plancha bifera');
     await page.getByLabel(/^Enlace al archivo/).fill('http://inseguro.test/garantia.pdf');
     await page.getByLabel(/^Fecha de emisión/).fill('2027-02-01');
     await page.getByLabel(/^Vence/).fill('2027-01-01');

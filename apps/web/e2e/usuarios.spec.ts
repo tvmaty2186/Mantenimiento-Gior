@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** Usuarios e invitaciones (ADR 032). */
 test.describe('Usuarios', () => {
@@ -15,8 +15,8 @@ test.describe('Usuarios', () => {
     await expect(page.getByRole('heading', { name: 'Invitar a una persona', level: 1 })).toBeVisible();
     await page.getByLabel('Email', { exact: true }).fill('Nueva.Encargada@demo.gior');
     await page.getByLabel('Nombre', { exact: true }).fill('Nadia Nueva');
-    await page.getByLabel('Rol', { exact: true }).selectOption({ label: 'Encargado de local' });
-    await page.getByLabel('Palermo Soho').check();
+    await elegirEnDesplegable(page, 'Rol', 'Encargado de local');
+    await elegirEnDesplegable(page, /^Locales a cargo/, 'Palermo Soho');
     await page.getByRole('button', { name: 'Invitar' }).click();
     await expect(page.getByText('Listo. Le mandamos el mail de invitación.')).toBeVisible();
     const fila = page.getByRole('row', { name: /Nadia Nueva/ });
@@ -28,7 +28,7 @@ test.describe('Usuarios', () => {
     await page.getByRole('link', { name: 'Invitar' }).click();
     await expect(page.getByRole('heading', { name: 'Invitar a una persona', level: 1 })).toBeVisible();
     await page.getByLabel('Email', { exact: true }).fill('nueva.encargada@demo.gior');
-    await page.getByLabel('Rol', { exact: true }).selectOption({ label: 'Técnico' });
+    await elegirEnDesplegable(page, 'Rol', 'Técnico');
     await page.getByRole('button', { name: 'Invitar' }).click();
     await expect(page.getByText('Esa persona ya es parte de la empresa.')).toBeVisible();
 
@@ -55,7 +55,7 @@ test.describe('Usuarios', () => {
     await page.goto('/admin/usuarios');
     await page.getByRole('link', { name: 'Ana Administradora' }).click();
     await expect(page.getByText('Sos vos: no podés cambiar tu rol ni desactivarte.')).toBeVisible();
-    await expect(page.getByLabel('Rol', { exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Rol', exact: true })).toBeDisabled();
     await expect(page.getByLabel('Puede entrar')).toBeDisabled();
   });
 });

@@ -51,10 +51,20 @@ motivos pueden ocupar 2 líneas dentro de la lista (doc 11 §4.2); el valor eleg
 - En la edición de un plan y en "Plan en varios locales" no hay "+ Nuevo local/equipo" (los locales de "varios"
   siguen como casillas con "Todos los locales").
 
+**Tercera entrega (mismo día):** el resto de las planillas.
+- Documento: Local (opcional, vacío = "Toda la empresa") y Equipo (estricto por el local, "+ Nuevo equipo" con
+  "Guardar y volver"; lo cargado se recupera con el hook `useBorrador`).
+- Turno: Persona y Especialidad ("+ Nueva especialidad" en ventana).
+- Entrega, movimiento de stock, herramientas (alta, cambiar de lugar, entregar) y solicitud: técnico, lugar o
+  depósito, artículo y destino pasan al `Desplegable` (en la transferencia, el destino no muestra el origen).
+- Usuario: Rol y Locales a cargo (múltiple). Deshabilitado sigue mandando lo elegido (campos ocultos del componente).
+- Quedan como lista común (`Selector`) las listas cortas y fijas que no son "otra cosa" (tipo, categoría, estado,
+  prioridad, urgencia, modalidad): no tienen nada que buscar ni crear.
+
 ## Consecuencias
 - (+) Se carga todo sin salir de la tarea; las pantallas de listas auxiliares podrán salir de Inicio (ADR 057).
 - (+) Un solo control, igual en todo el panel, con su control de diseño con la lista abierta (`e2e/desplegables.spec.ts`).
 - (−) El control de "encimados" (doc 11 §10) ignora lo que tapa una capa flotante abierta; lo de adentro se controla igual.
   El control de "aire" de los botones mide el texto recortado con "…" (dato largo, doc 11 §4.4) hasta donde se ve.
-- Próximas entregas: el resto de las planillas (documento, entrega, movimiento de stock, herramientas, solicitud,
-  turno, usuario › rol); técnicos sugeridos también en turnos; reordenar Inicio y Configuración.
+- Próximas entregas: técnicos sugeridos también en turnos; reordenar Inicio y Configuración (sacar de Inicio lo que
+  ahora se carga "de pasada").

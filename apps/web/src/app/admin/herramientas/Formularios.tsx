@@ -2,14 +2,8 @@
 
 import { useState } from 'react';
 import { CalendarPlus, Hammer, MapPin, PackageCheck, RefreshCw, Save, Undo2 } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, PanelFirma, Selector, textos } from '@gior/ui';
-import {
-  ESTADOS_DEVOLUCION,
-  type EstadoDevolucion,
-  type EstadoHerramienta,
-  type Herramienta,
-  type TipoEntregaHerramienta,
-} from '@/lib/datos/tipos';
+import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, PanelFirma, Selector, textos } from '@gior/ui';
+import { ESTADOS_DEVOLUCION, type EstadoDevolucion, type EstadoHerramienta, type Herramienta, type TipoEntregaHerramienta } from '@/lib/datos/tipos';
 import { ESTADO_DEVOLUCION, ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import {
@@ -23,6 +17,12 @@ import {
 } from './acciones';
 
 type Lugar = { id: string; nombre: string };
+
+/** Lista de lugares o técnicos con búsqueda (ADR 058). */
+function ElegirUno({ name, opciones, inicial = '' }: { name: string; opciones: Lugar[]; inicial?: string }) {
+  const [id, setId] = useState(inicial);
+  return <Desplegable name={name} opciones={opciones} valor={id ? [id] : []} alCambiar={(ids) => setId(ids[0] ?? '')} />;
+}
 
 /** Alta o edición de los datos de una herramienta. Al crearla se elige dónde se guarda; entregarla es otra cosa. */
 export function FormularioHerramienta({ herramienta, lugares }: { herramienta?: Herramienta; lugares: Lugar[] }) {
@@ -52,14 +52,7 @@ export function FormularioHerramienta({ herramienta, lugares }: { herramienta?: 
         </Campo>
         {herramienta ? null : (
           <Campo etiqueta={textos.etiquetas.lugarHerramienta} ayuda={textos.ayudas.lugarHerramienta} error={e.depositoId}>
-            <Selector name="depositoId" defaultValue={lugares.length === 1 ? lugares[0]!.id : ''}>
-              <option value="">—</option>
-              {lugares.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.nombre}
-                </option>
-              ))}
-            </Selector>
+            <ElegirUno name="depositoId" opciones={lugares} inicial={lugares.length === 1 ? lugares[0]!.id : ''} />
           </Campo>
         )}
       </div>
@@ -84,14 +77,7 @@ export function MoverHerramienta({ id, version, lugares }: { id: string; version
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.nuevoLugar} error={e.depositoId}>
-          <Selector name="depositoId" defaultValue="">
-            <option value="">—</option>
-            {lugares.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.nombre}
-              </option>
-            ))}
-          </Selector>
+          <ElegirUno name="depositoId" opciones={lugares} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.motivo} opcional error={e.comentario}>
           <Entrada name="comentario" maxLength={300} autoComplete="off" />
@@ -157,14 +143,7 @@ export function EntregarHerramienta({
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.tecnico} error={e.tecnicoId}>
-          <Selector name="tecnicoId" value={tecnico} onChange={(ev) => setTecnico(ev.target.value)}>
-            <option value="">—</option>
-            {tecnicos.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.nombre}
-              </option>
-            ))}
-          </Selector>
+          <Desplegable name="tecnicoId" opciones={tecnicos} valor={tecnico ? [tecnico] : []} alCambiar={(ids) => setTecnico(ids[0] ?? '')} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.tipoEntregaHerr} ayuda={textos.ayudas.modalidadHerramienta} error={e.modalidad}>
           <Selector name="modalidad" value={tipo} onChange={(ev) => setTipo(ev.target.value as TipoEntregaHerramienta)}>

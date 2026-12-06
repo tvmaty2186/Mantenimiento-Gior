@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Send, Trash2 } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, Selector, textos } from '@gior/ui';
 import { CATEGORIAS_SOLICITUD, type ArticuloCatalogo } from '@/lib/datos/tipos';
 import { CATEGORIA_SOLICITUD } from '@/componentes/estados';
 import { BotonIcono } from '@/componentes/BotonIcono';
@@ -32,11 +32,22 @@ export function FormularioSolicitud({
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoSolicitudForm>(crearSolicitud, {});
   const e = estado.errores ?? {};
-  const vacio = (clave: number): Renglon => ({ clave, articuloId: '', descripcion: '', cantidad: '1', talle: '' });
+  const vacio = (clave: number): Renglon => ({
+    clave,
+    articuloId: '',
+    descripcion: '',
+    cantidad: '1',
+    talle: '',
+  });
   const [renglones, setRenglones] = useState<Renglon[]>([vacio(0)]);
   const [siguiente, setSiguiente] = useState(1);
-  const cambiar = (clave: number, cambios: Partial<Renglon>) =>
-    setRenglones((rs) => rs.map((r) => (r.clave === clave ? { ...r, ...cambios } : r)));
+  const [paraId, setParaId] = useState(yo);
+  const [localId, setLocalId] = useState('');
+  const opcionesArticulos = articulos.map((a) => ({
+    id: a.id,
+    nombre: `${a.codigo} · ${a.nombre}`,
+  }));
+  const cambiar = (clave: number, cambios: Partial<Renglon>) => setRenglones((rs) => rs.map((r) => (r.clave === clave ? { ...r, ...cambios } : r)));
 
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
@@ -54,24 +65,11 @@ export function FormularioSolicitud({
         </Campo>
         {personas.length > 0 ? (
           <Campo etiqueta={textos.etiquetas.paraQuien} error={e.paraId}>
-            <Selector name="paraId" defaultValue={yo}>
-              {personas.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre}
-                </option>
-              ))}
-            </Selector>
+            <Desplegable name="paraId" opciones={personas} valor={paraId ? [paraId] : []} alCambiar={(ids) => setParaId(ids[0] ?? paraId)} />
           </Campo>
         ) : null}
         <Campo etiqueta={textos.etiquetas.local} opcional error={e.localId}>
-          <Selector name="localId" defaultValue="">
-            <option value="">—</option>
-            {locales.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.nombre}
-              </option>
-            ))}
-          </Selector>
+          <Desplegable name="localId" opcional opciones={locales} valor={localId ? [localId] : []} alCambiar={(ids) => setLocalId(ids[0] ?? '')} />
         </Campo>
       </div>
 
@@ -86,14 +84,13 @@ export function FormularioSolicitud({
             >
               <input type="hidden" name="renglon" value={r.clave} />
               <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={e[`articuloId-${r.clave}`]}>
-                <Selector name={`articuloId-${r.clave}`} value={r.articuloId} onChange={(ev) => cambiar(r.clave, { articuloId: ev.target.value })}>
-                  <option value="">—</option>
-                  {articulos.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.codigo} · {a.nombre}
-                    </option>
-                  ))}
-                </Selector>
+                <Desplegable
+                  name={`articuloId-${r.clave}`}
+                  opcional
+                  opciones={opcionesArticulos}
+                  valor={r.articuloId ? [r.articuloId] : []}
+                  alCambiar={(ids) => cambiar(r.clave, { articuloId: ids[0] ?? '' })}
+                />
               </Campo>
               <Campo etiqueta={textos.etiquetas.descripcion} opcional={!!r.articuloId} error={e[`descripcion-${r.clave}`]}>
                 <Entrada
@@ -105,7 +102,12 @@ export function FormularioSolicitud({
                 />
               </Campo>
               <Campo etiqueta={textos.etiquetas.cantidad} error={e[`cantidad-${r.clave}`]}>
-                <Entrada name={`cantidad-${r.clave}`} inputMode="decimal" value={r.cantidad} onChange={(ev) => cambiar(r.clave, { cantidad: ev.target.value })} />
+                <Entrada
+                  name={`cantidad-${r.clave}`}
+                  inputMode="decimal"
+                  value={r.cantidad}
+                  onChange={(ev) => cambiar(r.clave, { cantidad: ev.target.value })}
+                />
               </Campo>
               <Campo etiqueta={textos.etiquetas.talle} opcional error={e[`talle-${r.clave}`]}>
                 <Entrada name={`talle-${r.clave}`} maxLength={10} value={r.talle} onChange={(ev) => cambiar(r.clave, { talle: ev.target.value })} />

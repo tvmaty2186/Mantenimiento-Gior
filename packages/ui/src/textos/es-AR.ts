@@ -1145,7 +1145,7 @@ export const textos = {
     cuit: 'Opcional. 11 números, con o sin guiones.',
     empresaActiva: 'Si la desactivás, nadie puede entrar a trabajar en ella. Los datos no se borran.',
     usuarios: 'Invitá a cada persona por mail. Entra con su propia contraseña.',
-    localesACargo: 'Para encargados: marcá los locales que tiene a cargo.',
+    localesACargo: 'Para encargados: elegí los locales que tiene a cargo.',
     bienvenida: 'Elegí tu contraseña para entrar. Mínimo 8 caracteres.',
     rolInvitacion: 'Solo aparecen los roles que podés dar.',
     misAvisos: 'Marcá los avisos que querés recibir. Los urgentes conviene dejarlos.',

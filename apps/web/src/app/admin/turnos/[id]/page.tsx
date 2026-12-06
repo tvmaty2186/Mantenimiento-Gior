@@ -39,6 +39,7 @@ export default async function PaginaTurno({ params }: { params: Promise<{ id: st
               turno={turno}
               personas={personal}
               areas={areas.filter((a) => a.activo || a.id === turno.areaId)}
+              puedeCrearEspecialidad={puede(permisos, 'configuracion.administrar')}
             />
           </section>
           <BorrarTurno id={turno.id} semana={semana} />

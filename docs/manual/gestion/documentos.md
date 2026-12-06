@@ -20,7 +20,8 @@ de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento
 |---|---|---|---|
 | Nombre | Texto | Nombre del documento | — |
 | Categoría | Lista | Habilitación, Certificado, Seguro, Contrato, Manual, Garantía, Plano u Otro | — |
-| Local / Equipo | Listas (opcionales) | De qué es. Sin local ni equipo, es de toda la empresa. El equipo fija el local | — |
+| Local | Lista desplegable con Buscar (opcional) | De qué local es. Vacía muestra "Toda la empresa"; tocar el elegido lo quita | — |
+| Equipo | Lista desplegable con Buscar (opcional) | **Solo los equipos del local elegido** (sin local, todos). Al final, **+ Nuevo equipo** abre la planilla del equipo; con **Guardar y volver** vuelve acá con lo cargado y el equipo nuevo elegido | "+ Nuevo equipo" sin permiso `equipos.crear` |
 | Número o referencia | Texto (opcional) | Número de habilitación, póliza, etc. | — |
 | Fecha de emisión / Vence | Fechas (opcionales) | Vence tiene que ser después de la emisión | — |
 | Avisar con (días antes) | Número (0 a 365) | Desde cuándo se marca "Por vencer" | — |
@@ -43,7 +44,7 @@ de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento
 ### Cargar un documento
 1. Tocá **Nuevo documento**.
 2. Completá **Nombre** (ejemplo: `Habilitación municipal`) y elegí **Categoría** (ejemplo: `Habilitación`).
-3. Si es de un local o de un equipo, elegí **Local** y **Equipo**.
+3. Si es de un local o de un equipo, tocá **Local**, escribí parte del nombre en **Buscar** y elegilo; después hacé lo mismo con **Equipo** (solo muestra los de ese local). Si el equipo no existe, tocá **+ Nuevo equipo**, cargalo y tocá **Guardar y volver**.
 4. Si vence, completá **Vence** y **Avisar con (días antes)**.
 5. Tocá **Cargar documento**.
 **Resultado:** "Se cargó el documento." Se abre su ficha, donde podés subir el archivo.

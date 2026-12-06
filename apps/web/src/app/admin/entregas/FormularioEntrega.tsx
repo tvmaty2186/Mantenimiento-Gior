@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Send, Trash2 } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, textos } from '@gior/ui';
 import { CATEGORIAS_ARTICULO, type Entrega, type ItemEntrega } from '@/lib/datos/tipos';
 import { CATEGORIA_ARTICULO } from '@/componentes/estados';
 import { BotonIcono } from '@/componentes/BotonIcono';
@@ -20,17 +20,31 @@ export function FormularioEntrega({
   entrega?: Entrega;
   tecnicos: Array<{ id: string; nombre: string }>;
   sitios: Array<{ id: string; nombre: string }>;
-  articulos: Array<{ id: string; nombre: string; codigo: string; unidad: string }>;
+  articulos: Array<{
+    id: string;
+    nombre: string;
+    codigo: string;
+    unidad: string;
+  }>;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoEntrega>(guardarEntrega, {});
   const e = estado.errores ?? {};
-  const vacio = (clave: number): Renglon => ({ clave, articuloId: null, descripcion: null, categoria: 'otro', cantidad: 1 });
-  const [renglones, setRenglones] = useState<Renglon[]>(
-    entrega?.items.map((i, clave) => ({ ...i, clave })) ?? [vacio(0)],
-  );
+  const vacio = (clave: number): Renglon => ({
+    clave,
+    articuloId: null,
+    descripcion: null,
+    categoria: 'otro',
+    cantidad: 1,
+  });
+  const [renglones, setRenglones] = useState<Renglon[]>(entrega?.items.map((i, clave) => ({ ...i, clave })) ?? [vacio(0)]);
   const [siguiente, setSiguiente] = useState(renglones.length);
-  const cambiar = (clave: number, cambios: Partial<Renglon>) =>
-    setRenglones((rs) => rs.map((r) => (r.clave === clave ? { ...r, ...cambios } : r)));
+  const [tecnicoId, setTecnicoId] = useState(entrega?.tecnicoId ?? '');
+  const [sitioId, setSitioId] = useState(entrega?.sitioId ?? (sitios.length === 1 ? sitios[0]!.id : ''));
+  const opcionesArticulos = articulos.map((a) => ({
+    id: a.id,
+    nombre: `${a.codigo} · ${a.nombre}`,
+  }));
+  const cambiar = (clave: number, cambios: Partial<Renglon>) => setRenglones((rs) => rs.map((r) => (r.clave === clave ? { ...r, ...cambios } : r)));
 
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
@@ -43,24 +57,10 @@ export function FormularioEntrega({
       ) : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.tecnico} error={e.tecnicoId}>
-          <Selector name="tecnicoId" defaultValue={entrega?.tecnicoId ?? ''}>
-            <option value="">—</option>
-            {tecnicos.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.nombre}
-              </option>
-            ))}
-          </Selector>
+          <Desplegable name="tecnicoId" opciones={tecnicos} valor={tecnicoId ? [tecnicoId] : []} alCambiar={(ids) => setTecnicoId(ids[0] ?? '')} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.retiraEn} error={e.sitioId}>
-          <Selector name="sitioId" defaultValue={entrega?.sitioId ?? (sitios.length === 1 ? sitios[0]!.id : '')}>
-            <option value="">—</option>
-            {sitios.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre}
-              </option>
-            ))}
-          </Selector>
+          <Desplegable name="sitioId" opciones={sitios} valor={sitioId ? [sitioId] : []} alCambiar={(ids) => setSitioId(ids[0] ?? '')} />
         </Campo>
       </div>
 
@@ -75,18 +75,13 @@ export function FormularioEntrega({
             >
               <input type="hidden" name="renglon" value={r.clave} />
               <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={e[`articuloId-${r.clave}`]}>
-                <Selector
+                <Desplegable
                   name={`articuloId-${r.clave}`}
-                  value={r.articuloId ?? ''}
-                  onChange={(ev) => cambiar(r.clave, { articuloId: ev.target.value || null })}
-                >
-                  <option value="">—</option>
-                  {articulos.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.codigo} · {a.nombre}
-                    </option>
-                  ))}
-                </Selector>
+                  opcional
+                  opciones={opcionesArticulos}
+                  valor={r.articuloId ? [r.articuloId] : []}
+                  alCambiar={(ids) => cambiar(r.clave, { articuloId: ids[0] ?? null })}
+                />
               </Campo>
               <Campo etiqueta={textos.etiquetas.descripcion} opcional={!!r.articuloId} error={e[`descripcion-${r.clave}`]}>
                 <Entrada
@@ -102,7 +97,11 @@ export function FormularioEntrega({
                   name={`categoria-${r.clave}`}
                   value={r.categoria}
                   disabled={!!r.articuloId}
-                  onChange={(ev) => cambiar(r.clave, { categoria: ev.target.value as Renglon['categoria'] })}
+                  onChange={(ev) =>
+                    cambiar(r.clave, {
+                      categoria: ev.target.value as Renglon['categoria'],
+                    })
+                  }
                 >
                   {CATEGORIAS_ARTICULO.map((c) => (
                     <option key={c} value={c}>
@@ -116,7 +115,11 @@ export function FormularioEntrega({
                   name={`cantidad-${r.clave}`}
                   inputMode="decimal"
                   value={String(r.cantidad)}
-                  onChange={(ev) => cambiar(r.clave, { cantidad: ev.target.value as unknown as number })}
+                  onChange={(ev) =>
+                    cambiar(r.clave, {
+                      cantidad: ev.target.value as unknown as number,
+                    })
+                  }
                 />
               </Campo>
               <div className="flex md:pb-0.5">
