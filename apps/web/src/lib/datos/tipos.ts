@@ -518,9 +518,12 @@ export type EstadoHerrAuditada = (typeof ESTADOS_HERR_AUDITADA)[number];
 export const SITUACIONES_AUDITADA = ['la_tengo', 'perdida', 'prestada'] as const;
 export type SituacionAuditada = (typeof SITUACIONES_AUDITADA)[number];
 
+/** De una auditoría: 'mixta' si a unos técnicos les tocó la inicial y a otros el control (ADR 048). */
+export type TipoAuditoriaGeneral = TipoAuditoria | 'mixta';
+
 export interface AuditoriaResumen {
   id: string;
-  tipo: TipoAuditoria;
+  tipo: TipoAuditoriaGeneral;
   mensaje: string | null;
   origen: 'manual' | 'programada';
   venceEn: string;
@@ -1087,7 +1090,7 @@ export interface Repositorio {
   misAuditorias(empresaId: string): Promise<RespuestaAuditoriaResumen[]>;
   respuestaAuditoria(empresaId: string, id: string): Promise<RespuestaAuditoria | null>;
   prestamosPorConfirmar(empresaId: string): Promise<PrestamoPorConfirmar[]>;
-  crearAuditoria(empresaId: string, datos: { tipo: TipoAuditoria; tecnicos: string[]; venceEn: string; mensaje: string | null }): Promise<Resultado<{ id: string }>>;
+  crearAuditoria(empresaId: string, datos: { tecnicos: string[]; venceEn: string; mensaje: string | null }): Promise<Resultado<{ id: string }>>;
   agregarItemAuditoria(empresaId: string, respuestaId: string, descripcion: string, modalidad: TipoEntregaHerramienta): Promise<Resultado<{ id: string }>>;
   quitarItemAuditoria(empresaId: string, itemId: string): Promise<Resultado<null>>;
   responderItemAuditoria(empresaId: string, itemId: string, datos: DatosItemAuditoria, version: number): Promise<Resultado<null>>;

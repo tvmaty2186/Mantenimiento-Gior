@@ -161,8 +161,8 @@ extensión, estado o traslado, con firma, lugar, hora del servidor y hash). ADR 
 se guarda (pañol, depósito o taller); asignación o préstamo se elige al entregar. `epp_entregados` sigue pendiente: hoy la ropa y el EPP
 recibidos salen de las entregas firmadas.
 
-**Auditorías de herramientas (ADR 041):** `auditorias_herramienta` (inmutable: tipo inicial/control, mensaje,
-origen, programa_id, vence_en ≥ creación + 24 h), `auditoria_respuestas` (una por técnico: pendiente/enviada/revisada,
+**Auditorías de herramientas (ADR 041):** `auditorias_herramienta` (inmutable: tipo inicial/control/mixta, mensaje,
+origen, programa_id, vence_en ≥ creación + 24 h), `auditoria_respuestas` (una por técnico; tipo inicial/control según si ya tiene lista, ADR 048; pendiente/enviada/revisada,
 enviada_en, lat, lng, precisión), `auditoria_items` (herramienta_id, declarada_id o es_nueva; estado, situación,
 prestada_a + confirmación, foto_archivo_id, GPS, revisión + nota), `herramientas_declaradas` (lo que el técnico tiene
 fuera del pañol, aceptado) y `auditoria_programas` (técnicos, por_mes, horario, plazo_horas, proxima_en).

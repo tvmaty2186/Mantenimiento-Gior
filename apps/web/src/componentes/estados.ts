@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
 import type { Atencion, CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoria, EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -199,9 +199,10 @@ export const ESTADO_RESPUESTA_AUDITORIA: Record<EstadoRespuestaAuditoria, { tono
   revisada: { tono: 'exito', texto: textos.estados.audRevisada },
 };
 
-export const TIPO_AUDITORIA: Record<TipoAuditoria, string> = {
+export const TIPO_AUDITORIA: Record<TipoAuditoriaGeneral, string> = {
   inicial: textos.estados.audInicial,
   control: textos.estados.audControl,
+  mixta: textos.estados.audMixta,
 };
 
 export const ESTADO_HERR_AUDITADA: Record<EstadoHerrAuditada, { tono: TonoEstado; texto: string }> = {

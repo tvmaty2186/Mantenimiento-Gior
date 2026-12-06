@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(29);
+select plan(34);
 
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
 select pruebas.crear_usuario('admin.a@a.test') as admin_a \gset
@@ -22,7 +22,6 @@ insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'tecnico
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'panol', :'emp_a', pruebas.rol(:'emp_a', 'Pañol / Suministro'));
 insert into public.depositos (empresa_id, nombre) values (:'emp_a', 'Pañol central') returning id as dep \gset
 insert into public.herramientas (empresa_id, codigo, nombre, deposito_id) values (:'emp_a', 'TAL-01', 'Taladro', :'dep') returning id as taladro \gset
-select public.entregar_herramienta(:'taladro', :'tecnico', 'asignacion', null, null, null, null, 'Técnico', null, true);
 reset role;
 
 -- Lista de técnicos: la ve cualquiera de la empresa; otra empresa no.
@@ -38,16 +37,17 @@ reset role;
 -- El técnico no manda auditorías; plazo mínimo 24 h.
 select pruebas.como(:'tecnico');
 set local role authenticated;
-select throws_ok(format($$ select public.crear_auditoria(%L, 'inicial', array[%L]::uuid[], now() + interval '2 days', null) $$, :'emp_a', :'tecnico'),
+select throws_ok(format($$ select public.crear_auditoria(%L, array[%L]::uuid[], now() + interval '2 days', null) $$, :'emp_a', :'tecnico'),
   '42501', null, 'El técnico no manda auditorías');
 reset role;
 
 select pruebas.como(:'panol');
 set local role authenticated;
-select throws_ok(format($$ select public.crear_auditoria(%L, 'inicial', array[%L]::uuid[], now() + interval '3 hours', null) $$, :'emp_a', :'tecnico'),
+select throws_ok(format($$ select public.crear_auditoria(%L, array[%L]::uuid[], now() + interval '3 hours', null) $$, :'emp_a', :'tecnico'),
   '22023', null, 'Plazo de 24 h como mínimo');
-select public.crear_auditoria(:'emp_a', 'inicial', array[:'tecnico']::uuid[], now() + interval '2 days', 'Cargá lo tuyo') as aud_ini \gset
+select public.crear_auditoria(:'emp_a', array[:'tecnico']::uuid[], now() + interval '2 days', 'Cargá lo tuyo') as aud_ini \gset
 select is((select count(*)::int from public.auditoria_respuestas where auditoria_id = :'aud_ini'), 1, 'Una respuesta por técnico');
+select is((select tipo from public.auditoria_respuestas where auditoria_id = :'aud_ini'), 'inicial', 'Sin lista de herramientas: le toca la inicial');
 reset role;
 
 select id as resp_ini from public.auditoria_respuestas where auditoria_id = :'aud_ini' \gset
@@ -91,10 +91,13 @@ select is((select descripcion || '|' || modalidad from public.herramientas_decla
 select is((select estado from public.auditoria_respuestas where id = :'resp_ini'), 'revisada', 'Todo revisado: queda revisada');
 
 -- Control: la lista sale de lo entregado y lo declarado.
-select public.crear_auditoria(:'emp_a', 'control', array[:'tecnico']::uuid[], now() + interval '2 days', null) as aud_ctl \gset
+select public.entregar_herramienta(:'taladro', :'tecnico', 'asignacion', null, null, null, null, 'Técnico', null, true);
+select public.crear_auditoria(:'emp_a', array[:'tecnico']::uuid[], now() + interval '2 days', null) as aud_ctl \gset
 reset role;
 select id as resp_ctl from public.auditoria_respuestas where auditoria_id = :'aud_ctl' \gset
 select is((select count(*)::int from public.auditoria_items where respuesta_id = :'resp_ctl'), 2, 'Control: taladro + pinza declarada');
+select is((select tipo from public.auditoria_respuestas where id = :'resp_ctl'), 'control', 'Con lista: le toca el control');
+select is((select tipo from public.auditorias_herramienta where id = :'aud_ctl'), 'control', 'La auditoría queda de control');
 
 select pruebas.como(:'tecnico');
 set local role authenticated;
@@ -145,6 +148,10 @@ update public.auditoria_programas set proxima_en = now() - interval '1 minute', 
 select is(privado.disparar_auditorias(), 1, 'La tarea dispara la programada');
 select ok((select count(*) = 2 from public.auditoria_respuestas r join public.auditorias_herramienta a on a.id = r.auditoria_id
            where a.programa_id = :'prog'), 'Va a todos los técnicos');
+select is((select tipo from public.auditorias_herramienta where programa_id = :'prog'), 'mixta',
+  'Uno tiene lista y el otro no: la auditoría es mixta');
+select is((select r.tipo from public.auditoria_respuestas r join public.auditorias_herramienta a on a.id = r.auditoria_id
+           where a.programa_id = :'prog' and r.tecnico_id = :'tecnico2'), 'inicial', 'Al que no tiene lista le toca la inicial');
 
 select * from finish();
 rollback;

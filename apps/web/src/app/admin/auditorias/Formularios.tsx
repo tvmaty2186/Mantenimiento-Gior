@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { CalendarClock, Send } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
-import type { ProgramaAuditoria, TipoAuditoria } from '@/lib/datos/tipos';
-import { TIPO_AUDITORIA } from '@/componentes/estados';
+import type { ProgramaAuditoria } from '@/lib/datos/tipos';
 import { useEnvio } from '@/componentes/useEnvio';
 import { crearAuditoria, guardarPrograma, type EstadoAuditoriaForm } from './acciones';
 
@@ -43,20 +42,11 @@ function ElegirTecnicos({ tecnicos, iniciales, error, ayuda }: { tecnicos: Perso
 export function FormularioAuditoria({ tecnicos, venceSugerido, venceMinimo }: { tecnicos: Persona[]; venceSugerido: string; venceMinimo: string }) {
   const { estado, enviar, enviando } = useEnvio<EstadoAuditoriaForm>(crearAuditoria, {});
   const e = estado.errores ?? {};
-  const tipos: TipoAuditoria[] = ['control', 'inicial'];
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
+      <Alerta tono="info">{textos.ayudas.tipoAuditoria}</Alerta>
       <div className="grid gap-5 md:grid-cols-2">
-        <Campo etiqueta={textos.etiquetas.tipoAuditoria} ayuda={textos.ayudas.tipoAuditoria} error={e.tipo}>
-          <Selector name="tipo" defaultValue="control">
-            {tipos.map((t) => (
-              <option key={t} value={t}>
-                {TIPO_AUDITORIA[t]}
-              </option>
-            ))}
-          </Selector>
-        </Campo>
         <Campo etiqueta={textos.etiquetas.plazoHasta} ayuda={textos.ayudas.plazoAuditoria} error={e.vence}>
           <Entrada name="vence" type="datetime-local" defaultValue={venceSugerido} min={venceMinimo} />
         </Campo>

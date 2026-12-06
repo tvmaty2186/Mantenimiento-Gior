@@ -536,7 +536,7 @@ function aCambio(x: FilaAuditoria, n: Map<string, string>): CambioResumen {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 const COLUMNAS_RESPUESTA =
-  'id, auditoria_id, tecnico_id, estado, enviada_en, auditorias_herramienta (tipo, mensaje, vence_en), auditoria_items (id, revision)';
+  'id, auditoria_id, tecnico_id, tipo, estado, enviada_en, auditorias_herramienta (mensaje, vence_en), auditoria_items (id, revision)';
 
 function aAuditoria(a: any, n: Map<string, string>): AuditoriaResumen {
   const r = (a.auditoria_respuestas ?? []) as Array<{ estado: string }>;
@@ -550,7 +550,7 @@ function aAuditoria(a: any, n: Map<string, string>): AuditoriaResumen {
 function aRespuestaResumen(r: any, n: Map<string, string>): RespuestaAuditoriaResumen {
   const items = (r.auditoria_items ?? []) as Array<{ revision: string | null }>;
   return {
-    id: r.id, auditoriaId: r.auditoria_id, tipo: r.auditorias_herramienta?.tipo, mensaje: r.auditorias_herramienta?.mensaje ?? null,
+    id: r.id, auditoriaId: r.auditoria_id, tipo: r.tipo, mensaje: r.auditorias_herramienta?.mensaje ?? null,
     tecnicoId: r.tecnico_id, tecnicoNombre: n.get(r.tecnico_id) ?? '', estado: r.estado, venceEn: r.auditorias_herramienta?.vence_en,
     enviadaEn: r.enviada_en, cantidadItems: items.length, observados: items.filter((i) => i.revision === 'observada').length,
   };
@@ -2060,7 +2060,7 @@ export const repositorioSupabase: Repositorio = {
   async crearAuditoria(empresaId, d) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('crear_auditoria', {
-      p_empresa: empresaId, p_tipo: d.tipo, p_tecnicos: d.tecnicos, p_vence: d.venceEn, p_mensaje: d.mensaje,
+      p_empresa: empresaId, p_tecnicos: d.tecnicos, p_vence: d.venceEn, p_mensaje: d.mensaje,
     });
     if (error) return traducir(error);
     return { ok: true, datos: { id: data as string } };

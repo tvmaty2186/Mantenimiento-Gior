@@ -30,11 +30,9 @@ const numero = (v: FormDataEntryValue | null) => {
 
 export async function crearAuditoria(_previo: EstadoAuditoriaForm, formulario: FormData): Promise<EstadoAuditoriaForm> {
   const errores: Record<string, string> = {};
-  const tipo = String(formulario.get('tipo') ?? '');
   const tecnicos = formulario.getAll('tecnicos').map(String).filter(Boolean);
   const vence = desdeEntradaFechaHora(String(formulario.get('vence') ?? ''));
   const mensaje = String(formulario.get('mensaje') ?? '').trim();
-  if (tipo !== 'inicial' && tipo !== 'control') errores.tipo = 'Elegí el tipo de auditoría.';
   if (tecnicos.length === 0) errores.tecnicos = textos.mensajes.elegiTecnicos;
   if (!vence) errores.vence = 'Ingresá una fecha y hora válidas.';
   else if (new Date(vence).getTime() < Date.now() + 24 * 3600_000) errores.vence = textos.mensajes.plazoMinimo;
@@ -43,7 +41,6 @@ export async function crearAuditoria(_previo: EstadoAuditoriaForm, formulario: F
   const emp = await empresaId();
   if (!emp) return { mensaje: 'Elegí una empresa.' };
   const r = await (await repositorio()).crearAuditoria(emp, {
-    tipo: tipo as 'inicial' | 'control',
     tecnicos,
     venceEn: vence!,
     mensaje: mensaje || null,

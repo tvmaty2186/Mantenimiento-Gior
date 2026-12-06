@@ -99,6 +99,7 @@ import type {
   ProgramaAuditoria,
   RespuestaAuditoriaResumen,
   TipoAuditoria,
+  TipoAuditoriaGeneral,
 } from './tipos';
 
 /**
@@ -260,11 +261,11 @@ type MovimientoDemo = Omit<MovimientoStock, 'articuloNombre' | 'unidad' | 'depos
 type ConformidadDemo = Omit<Conformidad, 'registradoPorNombre'> & { empresaId: string; otId: string; registradoPor: string };
 type DocumentoDemo = DatosDocumento & { id: string; empresaId: string; actualizadoEn: string; version: number };
 type AuditoriaDemo = {
-  id: string; empresaId: string; tipo: TipoAuditoria; mensaje: string | null; origen: 'manual' | 'programada';
+  id: string; empresaId: string; tipo: TipoAuditoriaGeneral; mensaje: string | null; origen: 'manual' | 'programada';
   programaId: string | null; venceEn: string; creadoEn: string; creadoPor: string | null;
 };
 type RespuestaAudDemo = {
-  id: string; empresaId: string; auditoriaId: string; tecnicoId: string; estado: EstadoRespuestaAuditoria; enviadaEn: string | null;
+  id: string; empresaId: string; auditoriaId: string; tecnicoId: string; tipo: TipoAuditoria; estado: EstadoRespuestaAuditoria; enviadaEn: string | null;
   lat: number | null; lng: number | null; precisionM: number | null; revisadaEn: string | null; version: number;
 };
 type ItemAudDemo = Omit<ItemAuditoria, 'prestadaANombre' | 'fotoAnteriorId'> & { empresaId: string; respuestaId: string };
@@ -1420,7 +1421,7 @@ function crearAuditorias(ahora: number) {
     auditorias.set(id, { id, empresaId: E, tipo, mensaje, origen: 'manual', programaId: null, venceEn: hace(vence), creadoEn: hace(creado), creadoPor: 'usr-admin' });
   const resp = (id: string, auditoriaId: string, tecnicoId: string, estado: EstadoRespuestaAuditoria, enviada: number | null, revisada: number | null) =>
     respuestasAud.set(id, {
-      id, empresaId: E, auditoriaId, tecnicoId, estado, enviadaEn: enviada === null ? null : hace(enviada),
+      id, empresaId: E, auditoriaId, tecnicoId, tipo: auditorias.get(auditoriaId)!.tipo as TipoAuditoria, estado, enviadaEn: enviada === null ? null : hace(enviada),
       lat: enviada === null ? null : -34.5889, lng: enviada === null ? null : -58.4305, precisionM: enviada === null ? null : 18,
       revisadaEn: revisada === null ? null : hace(revisada), version: 1,
     });
@@ -1519,7 +1520,7 @@ function aRespuestaResumenDemo(r: RespuestaAudDemo): RespuestaAuditoriaResumen {
   const a = estado().auditorias.get(r.auditoriaId)!;
   const items = itemsDeRespuesta(r.id);
   return {
-    id: r.id, auditoriaId: r.auditoriaId, tipo: a.tipo, mensaje: a.mensaje, tecnicoId: r.tecnicoId, tecnicoNombre: nombreDe(r.tecnicoId),
+    id: r.id, auditoriaId: r.auditoriaId, tipo: r.tipo, mensaje: a.mensaje, tecnicoId: r.tecnicoId, tecnicoNombre: nombreDe(r.tecnicoId),
     estado: r.estado, venceEn: a.venceEn, enviadaEn: r.enviadaEn, cantidadItems: items.length,
     observados: items.filter((i) => i.revision === 'observada').length,
   };
@@ -2735,7 +2736,6 @@ export const repositorioDemo: Repositorio = {
     if (!u || !(await puedeEn(empresaId, 'herramientas.auditar'))) {
       return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para enviar auditorías.' };
     }
-    if (d.tipo !== 'inicial' && d.tipo !== 'control') return { ok: false, codigo: 'validacion', mensaje: 'Elegí el tipo de auditoría.' };
     const tecnicos = [...new Set(d.tecnicos)];
     if (tecnicos.length === 0) return { ok: false, codigo: 'validacion', mensaje: 'Elegí al menos un técnico.' };
     if (!(new Date(d.venceEn).getTime() >= Date.now() + 24 * 3600_000)) {
@@ -2744,18 +2744,23 @@ export const repositorioDemo: Repositorio = {
     if (tecnicos.some((t) => !estado().usuarios.find((x) => x.usuarioId === t)?.membresias[empresaId])) {
       return { ok: false, codigo: 'validacion', mensaje: 'Uno de los técnicos no es de la empresa.' };
     }
+    // Como la base (ADR 048): inicial si el técnico no tiene lista de herramientas, control si ya la tiene.
+    const conLista = new Set(tecnicos.filter((t) =>
+      estado().asignacionesHerr.some((x) => x.empresaId === empresaId && x.tecnicoId === t && !x.devueltaEn)
+      || [...estado().declaradas.values()].some((x) => x.empresaId === empresaId && x.tecnicoId === t && x.situacion === 'activa')));
     const id = `aud-${crypto.randomUUID()}`;
     const creadoEn = new Date().toISOString();
     estado().auditorias.set(id, {
-      id, empresaId, tipo: d.tipo, mensaje: d.mensaje?.trim() || null, origen: 'manual', programaId: null, venceEn: d.venceEn, creadoEn, creadoPor: u.usuarioId,
+      id, empresaId, tipo: conLista.size === tecnicos.length ? 'control' : conLista.size === 0 ? 'inicial' : 'mixta', mensaje: d.mensaje?.trim() || null, origen: 'manual', programaId: null, venceEn: d.venceEn, creadoEn, creadoPor: u.usuarioId,
     });
     for (const t of tecnicos) {
+      const tipo: TipoAuditoria = conLista.has(t) ? 'control' : 'inicial';
       const respuestaId = `resp-${crypto.randomUUID()}`;
       estado().respuestasAud.set(respuestaId, {
-        id: respuestaId, empresaId, auditoriaId: id, tecnicoId: t, estado: 'pendiente', enviadaEn: null, lat: null, lng: null,
+        id: respuestaId, empresaId, auditoriaId: id, tecnicoId: t, tipo, estado: 'pendiente', enviadaEn: null, lat: null, lng: null,
         precisionM: null, revisadaEn: null, version: 1,
       });
-      if (d.tipo === 'control') {
+      if (tipo === 'control') {
         const base = { empresaId, respuestaId, esNueva: false, estado: null, situacion: null, prestadaA: null, confirmacionPrestamo: null,
           fotoId: null, respondidoEn: null, lat: null, lng: null, revision: null, notaRevision: null, version: 1 } as const;
         for (const a of estado().asignacionesHerr.filter((x) => x.empresaId === empresaId && x.tecnicoId === t && !x.devueltaEn)) {
@@ -2768,7 +2773,7 @@ export const repositorioDemo: Repositorio = {
           estado().itemsAud.set(itemId, { ...base, id: itemId, herramientaId: null, declaradaId: dd.id, descripcion: dd.descripcion, modalidad: dd.modalidad });
         }
       }
-      notificarDemo(empresaId, t, 'auditoria.recibida', d.tipo === 'inicial' ? 'Cargá las herramientas que tenés' : 'Auditoría de tus herramientas',
+      notificarDemo(empresaId, t, 'auditoria.recibida', tipo === 'inicial' ? 'Cargá las herramientas que tenés' : 'Auditoría de tus herramientas',
         `Tenés tiempo hasta el ${fechaCorta(d.venceEn)}.`, `/admin/auditorias/respuesta/${respuestaId}`);
     }
     return { ok: true, datos: { id } };

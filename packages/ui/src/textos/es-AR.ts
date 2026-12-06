@@ -521,6 +521,7 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    audMixta: 'Mixta',
     sinEnviarAud: 'Sin enviar',
     otPreventiva: 'Preventiva',
     otCorrectiva: 'Correctiva',
@@ -999,7 +1000,7 @@ export const textos = {
     fotosArchivos: 'Foto (se achica sola), PDF, Word o Excel, hasta 4 MB. Lo que se sube no se puede borrar.',
     historial: 'Quién creó, cambió o borró cada dato y cuándo. Nadie lo puede modificar.',
     auditorias: 'Pedile a los técnicos una foto de cada herramienta que tienen. El pañol revisa las diferencias.',
-    tipoAuditoria: 'Inicial: el técnico carga todo lo que tiene. Control: revisa la lista de lo que tiene a cargo.',
+    tipoAuditoria: 'El tipo es automático: inicial si el técnico no tiene lista de herramientas; control si ya la tiene.',
     plazoAuditoria: 'Como mínimo 24 horas: el técnico puede estar trabajando y no poder parar.',
     fotoAuditoria: 'Sacá una foto nueva ahora. Se compara con la anterior.',
     responderAuditoria: 'Completá cada herramienta con foto, cómo está y dónde está. Al final tocá Enviar auditoría.',

@@ -16,7 +16,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 ### Nueva auditoría
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
-| Tipo de auditoría | Lista | **Control**: el técnico revisa la lista de lo que tiene a cargo. **Inicial**: el técnico carga todo lo que tiene (la lista arranca vacía) |
+| Aviso: "El tipo es automático: inicial si el técnico no tiene lista de herramientas; control si ya la tiene." | Aviso | A cada técnico le llega la que le corresponde. Si a unos les toca inicial y a otros control, la auditoría figura como **Mixta** |
 | Tienen tiempo hasta | Fecha y hora | Plazo para responder. Como mínimo 24 horas (viene con 48 h) |
 | Mensaje para los técnicos | Texto (opcional) | Lo leen arriba de la auditoría |
 | Técnicos › Todos los técnicos | Casillas | Tildá los técnicos, o "Todos los técnicos" para tildarlos a todos |
@@ -52,10 +52,10 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 ## Acciones
 ### Mandar una auditoría
 1. Tocá **Nueva auditoría**.
-2. Elegí **Control** (o **Inicial** la primera vez).
-3. Dejá el plazo en 48 horas (o elegí otro, de 24 horas como mínimo).
-4. Tildá **Todos los técnicos** o algunos.
-5. Tocá **Enviar a los técnicos**.
+2. Dejá el plazo en 48 horas (o elegí otro, de 24 horas como mínimo).
+3. Tildá **Todos los técnicos** o algunos.
+4. Tocá **Enviar a los técnicos**.
+   El sistema decide solo: inicial (lista vacía) para quien no tiene herramientas cargadas, control (con su lista) para el resto.
 **Resultado:** "Se envió la auditoría a los técnicos." y la lista de técnicos con "Sin responder".
 **Captura:** `gestion/auditorias/nueva`
 
@@ -94,6 +94,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 
 ## Reglas y permisos
 - Mandar y programar: `herramientas.auditar`. Revisar: `herramientas.administrar`. Lo tienen Administrador y Pañol / Suministro.
+- Tipo automático: sin lista de herramientas (ni asignadas por el pañol ni aceptadas en una auditoría) → **Inicial**; con lista → **Control**. Las programadas siguen la misma regla.
 - Aceptar una herramienta nueva la suma a lo que tiene el técnico (aparece en el próximo control). Aceptar una pérdida la saca de la lista.
 - Las herramientas del pañol no cambian solas: el cambio se registra en su ficha.
 - Las programadas se revisan cada hora. 6 horas antes del vencimiento, el técnico recibe un aviso.

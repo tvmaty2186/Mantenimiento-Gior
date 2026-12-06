@@ -52,3 +52,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [045](045-informe-de-trabajo.md) | Informe de trabajo de la OT (imprimir o guardar como PDF) | Aceptada |
 | [046](046-diferencias-de-auditorias.md) | Diferencias de una auditoría de herramientas | Aceptada |
 | [047](047-retencion-gps.md) | Seguimiento GPS: cada 2 minutos y 15 días guardado | Aceptada |
+| [048](048-tipo-de-auditoria-automatico.md) | El tipo de auditoría lo decide el sistema, técnico por técnico | Aceptada |
