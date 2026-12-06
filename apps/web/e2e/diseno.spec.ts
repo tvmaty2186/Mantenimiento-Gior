@@ -38,6 +38,13 @@ const PANTALLAS = [
   { ruta: '/admin/herramientas/her-detector', nombre: 'Herramienta disponible', conSesion: true },
   { ruta: '/admin/herramientas/her-pinza', nombre: 'Préstamo vencido', conSesion: true },
   { ruta: '/admin/herramientas/a-cargo', nombre: 'Qué tiene cada técnico', conSesion: true },
+  { ruta: '/admin/auditorias', nombre: 'Auditorías', conSesion: true },
+  { ruta: '/admin/auditorias/nueva', nombre: 'Nueva auditoría', conSesion: true },
+  { ruta: '/admin/auditorias/aud-ctl', nombre: 'Auditoría en curso', conSesion: true },
+  { ruta: '/admin/auditorias/respuesta/resp-ctl-tec2', nombre: 'Revisar auditoría', conSesion: true },
+  { ruta: '/admin/auditorias/programadas', nombre: 'Auditorías programadas', conSesion: true },
+  { ruta: '/admin/auditorias', nombre: 'Mis auditorías (técnica)', conSesion: true, email: 'tecnico2@demo.gior' },
+  { ruta: '/admin/auditorias/respuesta/resp-ctl-tec', nombre: 'Responder auditoría', conSesion: true, email: 'tecnico@demo.gior' },
   { ruta: '/admin/solicitudes', nombre: 'Solicitudes', conSesion: true },
   { ruta: '/admin/solicitudes/nueva', nombre: 'Nueva solicitud', conSesion: true },
   { ruta: '/admin/solicitudes/sol-2', nombre: 'Solicitud en el pañol', conSesion: true },
@@ -83,7 +90,7 @@ for (const pantalla of PANTALLAS) {
     for (const ancho of ANCHOS) {
       test(`diseño correcto a ${ancho} px`, async ({ page }) => {
         await page.setViewportSize({ width: ancho, height: 900 });
-        if (pantalla.conSesion) await ingresar(page);
+        if (pantalla.conSesion) await ingresar(page, 'email' in pantalla ? pantalla.email : undefined);
         await page.goto(pantalla.ruta);
         await page.waitForLoadState('networkidle');
         await esperarSinProblemas(page, `${pantalla.nombre} a ${ancho} px`);
@@ -92,7 +99,7 @@ for (const pantalla of PANTALLAS) {
 
     test('texto agrandado al 150 % sin desbordes', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 900 });
-      if (pantalla.conSesion) await ingresar(page);
+      if (pantalla.conSesion) await ingresar(page, 'email' in pantalla ? pantalla.email : undefined);
       // Como si la persona tuviera la letra agrandada en el navegador (antes de cargar la página).
       await page.addInitScript(() => {
         document.addEventListener('DOMContentLoaded', () => {
@@ -109,7 +116,7 @@ for (const pantalla of PANTALLAS) {
     if (pantalla.conSesion) {
       test('a pantalla completa usa todo el ancho', async ({ page }) => {
         await page.setViewportSize({ width: 1920, height: 1000 });
-        await ingresar(page);
+        await ingresar(page, 'email' in pantalla ? pantalla.email : undefined);
         await page.goto(pantalla.ruta);
         await page.waitForLoadState('networkidle');
         // El contenido ocupa el ancho útil de <main> de izquierda a derecha (sin columna angosta ni márgenes vacíos).
@@ -125,7 +132,7 @@ for (const pantalla of PANTALLAS) {
 
     test('accesibilidad AA (axe)', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
-      if (pantalla.conSesion) await ingresar(page);
+      if (pantalla.conSesion) await ingresar(page, 'email' in pantalla ? pantalla.email : undefined);
       await page.goto(pantalla.ruta);
       await controlarAccesibilidad(page);
     });

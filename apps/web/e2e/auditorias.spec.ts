@@ -1,0 +1,133 @@
+import { expect, test, type Page } from '@playwright/test';
+import { ingresar, irAlMenu } from './ayudas';
+
+/** PNG de 1 × 1 px (una foto mínima válida). */
+const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
+
+/** Crea una auditoría para un técnico y devuelve la dirección de su respuesta. */
+async function crearAuditoria(page: Page, tipo: 'Inicial' | 'Control', tecnico: string, mensaje: string) {
+  await page.goto('/admin/auditorias/nueva');
+  await page.getByLabel('Tipo de auditoría').selectOption({ label: tipo });
+  await page.getByLabel('Mensaje para los técnicos').fill(mensaje);
+  await page.getByLabel(tecnico).check();
+  await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
+  await expect(page.getByText('Se envió la auditoría a los técnicos.')).toBeVisible();
+  await page.getByRole('link', { name: tecnico }).click();
+  await page.waitForURL('**/admin/auditorias/respuesta/**');
+  return new URL(page.url()).pathname;
+}
+
+/** Auditorías de herramientas (ADR 041). */
+test.describe('Auditorías de herramientas', () => {
+  test.use({ geolocation: { latitude: -34.5889, longitude: -58.4305 }, permissions: ['geolocation'] });
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('el pañol la manda con plazo de 24 h como mínimo', async ({ page }) => {
+    await ingresar(page);
+    await irAlMenu(page, 'Personal', 'Auditorías');
+    await expect(page.getByRole('heading', { name: 'Auditorías de herramientas', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Nueva auditoría' }).click();
+    await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
+    await expect(page.getByText('Elegí al menos un técnico.')).toBeVisible();
+    await page.getByLabel('Todos los técnicos').check();
+    await expect(page.getByLabel('Tamara Técnica')).toBeChecked();
+    await expect(page.getByLabel('Tomás Técnico')).toBeChecked();
+    const enTresHoras = new Date(Date.now() + 3 * 3600_000 - 3 * 3600_000).toISOString().slice(0, 16);
+    await page.getByLabel('Tienen tiempo hasta').fill(enTresHoras);
+    await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
+    await expect(page.getByText('El plazo tiene que ser de 24 horas como mínimo.')).toBeVisible();
+    const enDosDias = new Date(Date.now() + 48 * 3600_000 - 3 * 3600_000).toISOString().slice(0, 16);
+    await page.getByLabel('Tienen tiempo hasta').fill(enDosDias);
+    await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
+    await expect(page.getByText('Se envió la auditoría a los técnicos.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Tamara Técnica' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Tomás Técnico' })).toBeVisible();
+    await expect(page.getByText('0 de 2').first()).toBeVisible();
+  });
+
+  test('la técnica carga una herramienta con foto, la envía con ubicación y el pañol la revisa', async ({ page }) => {
+    const mensaje = `Inventario ${Math.random().toString(36).slice(2, 7)}`;
+    const nombre = `Llave francesa ${Math.random().toString(36).slice(2, 6)}`;
+    await ingresar(page);
+    const ruta = await crearAuditoria(page, 'Inicial', 'Tamara Técnica', mensaje);
+
+    await page.context().clearCookies();
+    await ingresar(page, 'tecnico2@demo.gior');
+    await page.goto('/admin/auditorias');
+    await expect(page.getByRole('link', { name: `Inicial · ${mensaje}` })).toBeVisible();
+    await page.goto(ruta);
+    await expect(page.getByText('No hay herramientas en la lista. Agregá las que tenés.')).toBeVisible();
+    await page.getByRole('button', { name: 'Enviar auditoría' }).click();
+    await expect(page.getByText('Cargá al menos una herramienta.')).toBeVisible();
+
+    await page.getByLabel('Qué herramienta es').fill(nombre);
+    await page.getByRole('button', { name: 'Agregar herramienta' }).click();
+    const item = page.getByRole('region', { name: nombre });
+    await expect(item).toBeVisible();
+    await item.getByLabel('Cómo está').selectOption({ label: 'Bien' });
+    await item.getByLabel('Dónde está').selectOption({ label: 'La tengo' });
+    await item.getByRole('button', { name: 'Guardar herramienta' }).click();
+    await expect(item.getByText('Sacale una foto a la herramienta.')).toBeVisible();
+    await item.getByLabel('Foto nueva').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: FOTO });
+    await item.getByRole('button', { name: 'Guardar herramienta' }).click();
+    await expect(item.getByText('Se guardó la herramienta.')).toBeVisible();
+    await expect(item.getByRole('img', { name: 'Foto nueva' }).first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Enviar auditoría' }).click();
+    await expect(page.getByText('Enviaste la auditoría. El pañol la va a revisar.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /-34.58890, -58.43050/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Guardar herramienta' })).toHaveCount(0);
+
+    await page.context().clearCookies();
+    await ingresar(page);
+    await page.goto(ruta);
+    const revisar = page.getByRole('region', { name: nombre });
+    await revisar.getByRole('button', { name: 'Observar' }).click();
+    await expect(revisar.getByText('Escribí qué hay que corregir.')).toBeVisible();
+    await revisar.getByRole('button', { name: 'Aceptar' }).click();
+    await expect(page.getByText('Revisada').first()).toBeVisible();
+    await expect(revisar.getByText('Aceptada')).toBeVisible();
+  });
+
+  test('el técnico confirma el préstamo que le hizo otro técnico', async ({ page }) => {
+    await ingresar(page, 'tecnico@demo.gior');
+    await irAlMenu(page, 'Personal', 'Auditorías');
+    const prestamos = page.getByRole('region', { name: 'Préstamos por confirmar' });
+    await expect(prestamos.getByText('Juego de destornilladores aislados')).toBeVisible();
+    await expect(prestamos.getByText('Te la prestó: Tamara Técnica')).toBeVisible();
+    await prestamos.getByRole('button', { name: 'Sí, la tengo' }).click();
+    await expect(page.getByRole('region', { name: 'Préstamos por confirmar' })).toHaveCount(0);
+    // Su propia auditoría en curso: puede responderla.
+    await expect(page.getByRole('link', { name: 'Control · Control de diciembre' })).toBeVisible();
+  });
+
+  test('el pañol arma una auditoría programada', async ({ page }) => {
+    const nombre = `Control semanal ${Math.random().toString(36).slice(2, 6)}`;
+    await ingresar(page);
+    await page.goto('/admin/auditorias');
+    await page.getByRole('link', { name: 'Auditorías programadas' }).click();
+    await expect(page.getByRole('region', { name: 'Control quincenal' })).toBeVisible();
+    const nueva = page.getByRole('region', { name: 'Nueva auditoría programada' });
+    await nueva.getByLabel('Nombre').fill(nombre);
+    await nueva.getByLabel('Auditorías por mes').selectOption('4');
+    await nueva.getByLabel('Desde la hora').selectOption('8');
+    await nueva.getByLabel('Hasta la hora').selectOption('10');
+    await nueva.getByRole('button', { name: 'Guardar programa' }).click();
+    await expect(page.getByText('Se guardó la auditoría programada.')).toBeVisible();
+    const programa = page.getByRole('region', { name: nombre });
+    await expect(programa.getByText('08:00 a 10:00')).toBeVisible();
+    await expect(programa.locator('dd').getByText('Todos los técnicos')).toBeVisible();
+  });
+
+  test('sin permiso no se entra', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    const r = await page.goto('/admin/auditorias');
+    expect(r?.status()).toBe(404);
+    await page.context().clearCookies();
+    await ingresar(page, 'tecnico@demo.gior');
+    const r2 = await page.goto('/admin/auditorias/nueva');
+    expect(r2?.status()).toBe(404);
+  });
+});

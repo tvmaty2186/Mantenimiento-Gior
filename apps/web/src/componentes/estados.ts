@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
 import type { Atencion, CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoria, EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -190,4 +190,34 @@ export const ESTADO_DEVOLUCION: Record<EstadoDevolucion, string> = {
   danada: 'Dañada',
   incompleta: 'Incompleta',
   no_devuelta: 'No la devolvió',
+};
+
+/** Auditorías de herramientas (ADR 041). */
+export const ESTADO_RESPUESTA_AUDITORIA: Record<EstadoRespuestaAuditoria, { tono: TonoEstado; texto: string }> = {
+  pendiente: { tono: 'info', texto: textos.estados.audPendiente },
+  enviada: { tono: 'alerta', texto: textos.estados.audEnviada },
+  revisada: { tono: 'exito', texto: textos.estados.audRevisada },
+};
+
+export const TIPO_AUDITORIA: Record<TipoAuditoria, string> = {
+  inicial: textos.estados.audInicial,
+  control: textos.estados.audControl,
+};
+
+export const ESTADO_HERR_AUDITADA: Record<EstadoHerrAuditada, { tono: TonoEstado; texto: string }> = {
+  bien: { tono: 'exito', texto: textos.estados.herrBien },
+  danada: { tono: 'peligro', texto: textos.estados.herrDanada },
+  incompleta: { tono: 'alerta', texto: textos.estados.herrIncompleta },
+};
+
+export const SITUACION_AUDITADA: Record<SituacionAuditada, { tono: TonoEstado; texto: string }> = {
+  la_tengo: { tono: 'exito', texto: textos.estados.laTengo },
+  perdida: { tono: 'peligro', texto: textos.estados.laPerdi },
+  prestada: { tono: 'info', texto: textos.estados.laPreste },
+};
+
+export const CONFIRMACION_PRESTAMO: Record<'pendiente' | 'confirmada' | 'rechazada', { tono: TonoEstado; texto: string }> = {
+  pendiente: { tono: 'alerta', texto: textos.estados.prestamoSinConfirmar },
+  confirmada: { tono: 'exito', texto: textos.estados.prestamoConfirmado },
+  rechazada: { tono: 'peligro', texto: textos.estados.prestamoRechazado },
 };
