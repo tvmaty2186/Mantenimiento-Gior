@@ -134,6 +134,18 @@ export async function enviarPosicion(empresaId: string, p: Posicion, registradaE
   return { guardada: (data as { guardada?: boolean } | null)?.guardada === true };
 }
 
+/** Registra el celular para recibir avisos push (ADR 061). */
+export async function registrarDispositivoPush(empresaId: string, token: string, plataforma: 'android' | 'ios' | 'web') {
+  const { error } = await supabase.rpc('registrar_dispositivo_push', { p_empresa: empresaId, p_token: token, p_plataforma: plataforma });
+  if (error) fallo(error);
+}
+
+/** Al salir, el celular deja de recibir los avisos de esta persona. */
+export async function quitarDispositivoPush(token: string) {
+  const { error } = await supabase.rpc('quitar_dispositivo_push', { p_token: token });
+  if (error) fallo(error);
+}
+
 export interface FormularioDeOrden {
   /** id del vínculo ot_formularios (es lo que se completa). */
   id: string;

@@ -107,7 +107,7 @@ CLAUDE.md           Reglas obligatorias para trabajar en el proyecto (también p
 - **Modo demo** (ADR 011): el panel puede funcionar sin Supabase con datos de prueba en memoria. Solo para desarrollo.
 
 ## 6. Base de datos, roles y permisos
-- **70 tablas** en `public`, todas con RLS. Funciones internas en el esquema `privado`.
+- **71 tablas** en `public`, todas con RLS. Funciones internas en el esquema `privado`.
 - Historial de migraciones aplicadas: tabla `supabase_migrations.schema_migrations` (17 al 2026-12-05).
 - **Superadministrador** (`usuarios.es_superadmin`): ve todas las empresas y crea empresas. Se marca una sola vez con SQL:
   ```sql
@@ -185,7 +185,7 @@ sitios, entregas a técnicos con aviso al llegar, avisos (campanita), mapa con "
 y tickets (ADR 029), "Mis avisos" (ADR 030), usuarios e invitaciones por mail (ADR 032), solicitudes de ropa, EPP,
 herramientas, repuestos y compras (ADR 035), herramientas con código, préstamos con firma y "Qué tiene cada técnico"
 (ADR 036), archivos en Storage (ADR 038), marca del sistema, empresas y locales (ADR 039 y 040), auditorías de
-herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044), informe de trabajo de la OT en PDF (ADR 045), diferencias de auditorías (ADR 046), GPS cada 2 minutos y 15 días guardado (ADR 047), tipo de auditoría automático (ADR 048), reportes de gerencia por local y por técnico (ADR 049), listas grandes sin el corte de 1000 filas (ADR 050), formularios con "para qué se usa", sugerencias y "dónde se usa" (ADR 051), plan en varios locales (ADR 052), comprobante de entrega y ticket en PDF (ADR 053), app de técnicos: ingreso, términos y mis OTs (ADR 054), formularios en la app con fotos, firma, GPS y QR (ADR 055), GPS sin repetir el mismo lugar (ADR 056), Inicio ordenado de lo general a lo particular (ADR 057) y luego con lo diario más Configuración (ADR 059), listas desplegables con "+ Crear" y Sugeridos / Otros en todas las planillas del panel (ADR 058), sello de ubicación en las acciones de la OT y seguimiento desde la app (ADR 060).
+herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044), informe de trabajo de la OT en PDF (ADR 045), diferencias de auditorías (ADR 046), GPS cada 2 minutos y 15 días guardado (ADR 047), tipo de auditoría automático (ADR 048), reportes de gerencia por local y por técnico (ADR 049), listas grandes sin el corte de 1000 filas (ADR 050), formularios con "para qué se usa", sugerencias y "dónde se usa" (ADR 051), plan en varios locales (ADR 052), comprobante de entrega y ticket en PDF (ADR 053), app de técnicos: ingreso, términos y mis OTs (ADR 054), formularios en la app con fotos, firma, GPS y QR (ADR 055), GPS sin repetir el mismo lugar (ADR 056), Inicio ordenado de lo general a lo particular (ADR 057) y luego con lo diario más Configuración (ADR 059), listas desplegables con "+ Crear" y Sugeridos / Otros en todas las planillas del panel (ADR 058), sello de ubicación en las acciones de la OT y seguimiento desde la app (ADR 060), avisos push en la app (ADR 061).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033). Editar el link (dominio) desde el panel: es riesgoso
 (Vercel, Supabase Auth y los mails dependen de él) y se configura una sola vez cuando haya dominio propio.
@@ -197,7 +197,7 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 1. ~~Archivos y fotos en Supabase Storage~~ (hecho, ADR 038: documentos). Falta sumar fotos de OTs, tickets y formularios.
 2. ~~Marca: sistema, empresas y locales~~ (hecho, ADR 039 y 040).
 3. ~~Auditorías de herramientas~~ (hecho, ADR 041, web para el celular).
-4. App de técnicos (Expo): ~~ingreso, términos y mis OTs~~ (ADR 054), ~~formularios con fotos, firma, GPS y QR~~ (ADR 055). ~~GPS obligatorio y envío de posición~~ (ADR 060, con la app abierta). Falta: push, sin conexión (y seguimiento en segundo plano), auditorías y el APK.
+4. App de técnicos (Expo): ~~ingreso, términos y mis OTs~~ (ADR 054), ~~formularios con fotos, firma, GPS y QR~~ (ADR 055). ~~GPS obligatorio y envío de posición~~ (ADR 060, con la app abierta), ~~avisos push~~ (ADR 061). Falta: sin conexión (y seguimiento en segundo plano), auditorías y el APK.
 5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobantes de entregas, herramientas y tickets en PDF~~ (ADR 053).
 6. Agente de IA (al final).
 
@@ -234,8 +234,8 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-06)
-**Estado:** todo está unido a `main` y publicado. Base de producción con las 38 migraciones hasta
-`20261206001100_sello_ubicacion_ot.sql`. Panel en Vercel con el último `main` (estado READY). Rama de trabajo de Claude:
+**Estado:** todo está unido a `main` y publicado. Base de producción con las 39 migraciones hasta
+`20261206001200_avisos_push.sql`. Panel en Vercel con el último `main` (estado READY). Rama de trabajo de Claude:
 `ccr-3d797079-lplndv` (igual a `main`).
 
 **Lo último que se hizo (ADR 054 a 056):**
@@ -251,11 +251,12 @@ desarrollador de Apple (solo para publicar en iPhone).
 **Próximo paso sugerido (app, en este orden):**
 1. ~~Ubicación obligatoria para iniciar OT y envío de posición en horario laboral~~ (ADR 060; en segundo plano
    queda para el APK).
-2. Avisos push (Expo Notifications) y la tabla `dispositivos_push`.
+2. ~~Avisos push (Expo Notifications) y la tabla `dispositivos_push`~~ (ADR 061; llegan solo en el APK).
 3. Trabajo sin señal (SQLite + cola de envíos), check-in/check-out en el local.
 4. Auditorías de herramientas en la app (foto solo con cámara).
 5. APK interno con EAS (`eas build -p android --profile preview`): necesita que el dueño conecte su cuenta Expo
-   (`maty2186`) y cargar en EAS las variables `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+   (`maty2186`) y cargar en EAS las variables `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`;
+   para los avisos push, `eas init` (deja el `projectId`) y la clave FCM v1 de Firebase en las credenciales de EAS.
 
 **Cómo se trabaja con el dueño:** no hacer preguntas ni mostrar diálogos (tiene dislexia); avanzar solo con lo que
 convenga; responder corto, en lista y en castellano rioplatense; "Dale", "Ok", "Seguí" = seguir. Nunca pedir
@@ -311,5 +312,6 @@ demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo
 | 2026-12-06 | Inicio con 14 botones de uso diario + Configuración; Reportes, Turnos y Auditorías dentro de su pantalla madre (ADR 059). Sin migraciones. |
 | 2026-12-06 | Pendientes de las revisiones (ADR 058/059): técnicos al crear la OT, menú con grupo Materiales, "+ Nuevo sitio", "Sumar encargado", stock al pedir, atajos de Reportes, auditorías y mapa más claros, nombres parejos. Sin migraciones. |
 | 2026-12-06 | ADR 060: la app guarda dónde está el técnico al iniciar, pausar y finalizar (historial de la OT con distancia al local) y manda su posición en el horario de seguimiento. Nueva OT con Equipos al lado de Local. Migración `20261206001100_sello_ubicacion_ot.sql`. |
+| 2026-12-06 | ADR 061: avisos push a la app (tabla `dispositivos_push`, envío con pg_net al servicio de Expo, revisión cada minuto). Migración `20261206001200_avisos_push.sql`. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

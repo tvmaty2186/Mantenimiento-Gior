@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | tecnicos/app.md | La app manda avisos al celular (OT asignada, urgente, devuelta…): pide permiso al entrar y al tocar el aviso abre la OT. |
 | 2026-12-06 | tecnicos/app.md, gestion/ficha-ot.md | La app pide la ubicación al iniciar, pausar, seguir y finalizar; el historial de la OT muestra a qué distancia del local estaba el técnico ("Lejos del local" si pasa de 200 m). La app manda la posición cada 2 minutos en horario de trabajo. |
 | 2026-12-06 | gestion/nueva-ot.md | En Nueva OT, **Equipos** está al lado de **Local** (arriba de todo). |
 | 2026-12-06 | gestion/nueva-ot.md, gestion/nuevo-ticket.md, gestion/herramientas.md | "Atención" pasa a llamarse **Cuándo se atiende** (en OT, ticket y la tabla de OTs); la sección "Entregar" de la herramienta pasa a **Prestar o asignar**. |

@@ -65,3 +65,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [058](058-listas-desplegables-con-crear-y-sugeridos.md) | Listas desplegables: filtradas, con "+ Crear …" y Sugeridos / Otros | Aceptada |
 | [059](059-inicio-diario-y-configuracion.md) | Inicio con lo de todos los días; lo demás en Configuración | Aceptada |
 | [060](060-sello-de-ubicacion-y-seguimiento-en-la-app.md) | Sello de ubicación en las acciones de la OT y seguimiento desde la app | Aceptada |
+| [061](061-avisos-push-en-la-app.md) | Avisos push en la app de técnicos | Aceptada |

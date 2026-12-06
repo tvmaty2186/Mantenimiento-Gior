@@ -52,6 +52,12 @@
         {
           "locationWhenInUsePermission": "La ubicación queda guardada en los registros del trabajo (OT, formularios y firmas)."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#714b67"
+        }
       ]
     ],
     "experiments": {

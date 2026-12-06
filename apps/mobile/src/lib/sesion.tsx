@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { olvidarDispositivoPush } from './avisos';
 import { aceptarTerminos as registrarAceptacion, aceptoTerminos, misEmpresas, type EmpresaApp } from './datos';
 
 const CLAVE_EMPRESA = 'gior.empresa';
@@ -96,6 +97,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   }, [empresa]);
 
   const salir = useCallback(async () => {
+    await olvidarDispositivoPush();
     await supabase.auth.signOut();
   }, []);
 

@@ -126,6 +126,7 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 |-------|--------------------|
 | `sitios` | empresa_id, nombre, **tipos[]** (`oficina`/`taller`/`deposito`/`panol`/`otro`, uno o más), direccion, lat, lng, radio_m, activo, version |
 | `config_seguimiento` | empresa_id (clave), activo, intervalo_seg (30 a 120, ADR 047), distancia_m, dias[] (1 = lunes), hora_desde, hora_hasta (hora de Argentina) |
+| `dispositivos_push` | empresa_id, usuario_id, token (Expo), plataforma, activo, registrado_en. Solo con `registrar_dispositivo_push()` / `quitar_dispositivo_push()`; cada uno ve los suyos (ADR 061). `notificaciones` suma push_estado, push_solicitud y push_tokens. |
 | `ubicaciones_tecnico` (inmutable) | empresa_id, usuario_id, lat, lng, precision_m, velocidad_mps, bateria, simulada, origen (`seguimiento`/`consulta`/`accion`), registrada_en, recibida_en, sin_conexion. Solo con `registrar_ubicacion()`. Se guardan 15 días: `privado.purgar_ubicaciones()` (pg_cron diario) borra las más viejas; no van a `auditoria` (ADR 047). |
 
 ## 7. Solicitudes, stock, herramientas, entregas

@@ -78,8 +78,14 @@
 3. Tocá **Ingresar**.
 4. Si tenés más de una empresa, tocá la tuya.
 5. Leé los términos y tocá **Acepto**.
+6. El celular pregunta si la app puede mandarte notificaciones: tocá **Permitir** (así te enterás de las OTs nuevas).
 **Resultado:** ves **Mis OTs**. La aceptación queda registrada; no se vuelve a pedir hasta que cambien los términos.
-**Captura:** `tecnicos/app/ingresar`, `tecnicos/app/terminos`
+**Captura:** `tecnicos/app/ingresar`, `tecnicos/app/terminos`, `tecnicos/app/permiso-avisos`
+
+### Abrir un aviso
+1. Cuando te llega un aviso (por ejemplo "Te asignaron la OT-000123"), tocalo.
+**Resultado:** se abre la app en esa OT. Si el aviso no es de una OT, se abre **Mis OTs**.
+**Captura:** `tecnicos/app/aviso`
 
 ### Empezar una OT
 1. En **Mis OTs**, tocá la OT.
@@ -115,6 +121,9 @@ queda **Enviado**.
   panel muestra a qué distancia del local estabas.
 - Con la app abierta y en el horario de trabajo que configuró la empresa, la app manda tu posición cada 2 minutos
   (si te moviste; si estás quieto, una cada 30 minutos). Fuera de horario no manda nada.
+- **Avisos en el celular** (ADR 061): te llegan los avisos que elegiste en **Mis avisos** del panel (OT asignada,
+  urgente, devuelta, cancelada, entregas). Llegan aunque la app esté cerrada. Al tocar **Salir**, ese celular deja de
+  recibirlos; si otra persona entra en tu celular, los avisos pasan a ser de ella.
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
 
 ## Errores y mensajes

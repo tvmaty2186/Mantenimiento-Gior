@@ -454,6 +454,7 @@ export const textos = {
     longitud: 'Longitud',
     radio: 'Radio de tolerancia (m)',
     ubicacion: 'Ubicación',
+    canalAvisos: 'Avisos de trabajo',
     aDelLocal: 'a',
     delLocal: 'del local',
     equipos: 'Equipos',

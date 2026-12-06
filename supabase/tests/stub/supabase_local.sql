@@ -75,3 +75,24 @@ $$;
 grant usage on schema storage to anon, authenticated, service_role;
 grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
 grant execute on all functions in schema storage to anon, authenticated, service_role;
+
+-- pg_net (envío HTTP asíncrono de Supabase): acá solo anota el pedido para que las pruebas lo vean.
+create schema if not exists net;
+create table if not exists net.pedidos_prueba (
+  id      bigserial primary key,
+  url     text not null,
+  body    jsonb,
+  headers jsonb
+);
+create table if not exists net._http_response (
+  id          bigint primary key,
+  status_code integer,
+  content     text,
+  created     timestamptz not null default now()
+);
+create or replace function net.http_post(
+  url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+  headers jsonb default '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds integer default 5000)
+returns bigint language sql as $$
+  insert into net.pedidos_prueba (url, body, headers) values (url, body, headers) returning id;
+$$;
