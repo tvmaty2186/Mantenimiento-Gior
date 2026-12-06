@@ -57,3 +57,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [050](050-listas-grandes.md) | Listas grandes: de a 1000 filas e índices por fecha | Aceptada |
 | [051](051-formularios-reutilizables-por-uso.md) | Para qué se usa cada formulario y sugerencias al armar OTs y planes | Aceptada |
 | [052](052-plan-en-varios-locales.md) | Plan en varios locales de una vez (o por tipo de equipo) | Aceptada |
+| [053](053-comprobantes-en-pdf.md) | Comprobante de entrega y ticket en PDF | Aceptada |

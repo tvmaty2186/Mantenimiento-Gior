@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileText } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, VerFirma, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -53,7 +53,16 @@ export default async function PaginaEntrega({
       </div>
       <Encabezado
         titulo={`${codigoEntrega(entrega.numero)} · ${entrega.tecnicoNombre}`}
-        acciones={<Insignia tono={ESTADO_ENTREGA[entrega.estado].tono}>{ESTADO_ENTREGA[entrega.estado].texto}</Insignia>}
+        acciones={
+          <>
+            <Insignia tono={ESTADO_ENTREGA[entrega.estado].tono}>{ESTADO_ENTREGA[entrega.estado].texto}</Insignia>
+            {entrega.recepcion ? (
+              <BotonEnlace href={`/admin/entregas/${entrega.id}/comprobante`} variante="secundario" icono={<FileText className="size-5" />}>
+                {textos.botones.comprobantePdf}
+              </BotonEnlace>
+            ) : null}
+          </>
+        }
       />
       {creado ? <Alerta tono="exito">{textos.mensajes.entregaGuardada}</Alerta> : null}
       {guardado ? <Alerta tono="exito">{textos.mensajes.entregaActualizada}</Alerta> : null}

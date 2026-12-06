@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Bot, Info } from 'lucide-react';
+import { Bot, FileText, Info } from 'lucide-react';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { puede } from '@gior/shared';
 import { Alerta, BarraEstados, Insignia, cx, textos } from '@gior/ui';
 import { repositorio, type EstadoTicket } from '@/lib/datos';
@@ -68,7 +69,14 @@ export default async function PaginaTicket({
           {textos.titulos.tickets}
         </Link>
       </p>
-      <Encabezado titulo={`${codigoTicket(ticket.numero)} · ${ticket.titulo}`} />
+      <Encabezado
+        titulo={`${codigoTicket(ticket.numero)} · ${ticket.titulo}`}
+        acciones={
+          <BotonEnlace href={`/admin/tickets/${ticket.id}/pdf`} variante="secundario" icono={<FileText className="size-5" />}>
+            {textos.botones.ticketPdf}
+          </BotonEnlace>
+        }
+      />
       {FLUJO_TICKET.includes(ticket.estado) ? (
         <BarraEstados
           etiqueta={textos.etiquetas.estadoTicket}

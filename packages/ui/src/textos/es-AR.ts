@@ -16,6 +16,8 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    ticketPdf: 'Ticket en PDF',
+    comprobantePdf: 'Comprobante en PDF',
     crearPlanes: 'Crear planes',
     nuevoPlanVarios: 'Plan en varios locales',
     filtrarReporte: 'Ver reporte',
@@ -680,6 +682,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    comprobanteEntrega: 'Comprobante de entrega',
     dondeSeUsa: 'Dónde se usa',
     nuevoPlanVarios: 'Plan en varios locales',
     reportes: 'Reportes',
@@ -1035,6 +1038,8 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    ticketPdf: 'Imprimilo o guardalo como PDF para mandarlo o archivarlo.',
+    comprobanteEntrega: 'Imprimilo o guardalo como PDF. La huella SHA-256 sirve para probar que no se cambió.',
     dondeSeUsa: 'Al publicar una versión nueva, las OTs que se creen desde ahora la usan. Las que ya existen siguen igual.',
     planVariosTipo: 'Con un tipo, se crea un plan por cada equipo de ese tipo. Sin tipo, uno por local.',
     planesVarios: 'Crea el mismo plan en muchos locales de una vez. Después cada plan se edita por separado.',
