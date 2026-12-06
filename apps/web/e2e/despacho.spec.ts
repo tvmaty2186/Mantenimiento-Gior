@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { ingresar, irAlMenu, elegidasEn } from './ayudas';
 
 /** Despacho de OTs y tickets (ADR 029). */
 async function modo(page: Page, texto: 'Manual' | 'Automático') {
@@ -38,7 +38,7 @@ test.describe('Despacho de tareas', () => {
     const asignacion = page.getByRole('region', { name: 'Técnicos asignados' });
     await expect(asignacion.getByText('La asignó el sistema:')).toBeVisible();
     await expect(asignacion).toContainText('cubre el local');
-    await expect(asignacion.getByLabel('Tomás Técnico')).toBeChecked();
+    await expect(elegidasEn(asignacion)).toContainText('Tomás Técnico');
     const codigo = (await page.getByRole('heading', { level: 1 }).textContent())!.match(/OT-\d{6}/)![0];
 
     // Al técnico le llega el aviso.

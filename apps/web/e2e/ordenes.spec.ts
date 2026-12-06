@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirEnDesplegable } from './ayudas';
 
 test.describe('Órdenes de trabajo', () => {
   test.beforeEach(async ({ page }) => {
@@ -23,8 +23,8 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByText('La OT se creó.')).toBeVisible();
     await expect(page.getByRole('link', { name: /Horno convector/ })).toBeVisible();
 
-    await page.getByLabel('Tomás Técnico').check();
-    await page.getByLabel('Tamara Técnica').check();
+    await elegirEnDesplegable(page, 'Técnicos', 'Tomás Técnico');
+    await elegirEnDesplegable(page, 'Técnicos', 'Tamara Técnica');
     await page.getByLabel('Técnico principal').selectOption({ label: 'Tamara Técnica' });
     await page.getByRole('button', { name: 'Guardar asignación' }).click();
     await expect(page.getByText('La asignación se guardó.')).toBeVisible();

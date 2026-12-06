@@ -1,0 +1,62 @@
+# Técnicos y ficha del técnico
+
+**Para qué sirve:** ver los técnicos y cargar en qué especialidades y en qué locales trabaja cada uno.
+**Quién la ve:** permiso `tecnicos.ver` o `tecnicos.administrar` (para cambiar: `tecnicos.administrar`) ·
+**Cómo se llega:** Personal › Técnicos (`/admin/tecnicos`) y tocando el nombre (`/admin/tecnicos/<id>`)
+
+## Lista de técnicos
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Especialidades | Botón (arriba a la derecha) | Abre la lista de especialidades para crear o editar sin cargar un técnico | Sin permiso `configuracion.administrar` |
+| Tabla de técnicos | Tabla | Nombre, especialidades, locales y turno de hoy | — |
+
+## Ficha del técnico › "Especialidades y locales"
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Especialidades | Lista desplegable de opción múltiple | Muestra "Elegí una o varias", el nombre si hay una o "N elegidas". Al tocarla se abre la lista con **Buscar** arriba y una casilla por especialidad | Sin `tecnicos.administrar` (se ve como texto) |
+| Etiquetas debajo de la lista (ej.: "Gas ✕") | Etiquetas | Lo elegido; la ✕ ("Quitar Gas") lo saca | Sin nada elegido |
+| + Nueva especialidad | Última opción de la lista | Abre la ventana "Nueva especialidad" | Sin permiso `configuracion.administrar` |
+| Locales donde trabaja | Lista desplegable de opción múltiple | Igual que Especialidades, con los locales | — |
+| Guardar técnico | Botón | Guarda especialidades y locales | — |
+
+### Ventana "Nueva especialidad"
+| Elemento | Tipo | Qué hace |
+|---|---|---|
+| Nombre | Campo | Nombre de la especialidad (hasta 60 letras) |
+| Color | Campo de color | Color con el que se ve la especialidad |
+| Crear | Botón principal | Crea la especialidad, cierra la ventana y la deja elegida en la ficha |
+| Cancelar / ✕ ("Cerrar") / tecla Escape | Botones | Cierran la ventana sin crear nada; lo cargado en la ficha queda igual |
+
+## Acciones
+### Agregar especialidades a un técnico
+1. Andá a Personal › **Técnicos** y tocá el nombre.
+2. Tocá **Especialidades**. Se abre la lista.
+3. Escribí en **Buscar** (no hace falta poner tildes) o tildá directamente las que correspondan. Podés tildar varias.
+4. Tocá fuera de la lista (o Escape) para cerrarla. Lo elegido queda abajo como etiquetas.
+5. Tocá **Guardar técnico**.
+**Resultado:** "Las especialidades y los locales se guardaron."
+**Captura:** `gestion/tecnicos/especialidades-lista`
+
+### Crear una especialidad que no está, sin salir de la ficha
+1. En la ficha del técnico, tocá **Especialidades**.
+2. Abajo de todo tocá **+ Nueva especialidad**.
+3. Escribí el **Nombre** (ej.: Plomería) y, si querés, cambiá el **Color**.
+4. Tocá **Crear**.
+**Resultado:** se cierra la ventana, aparece "Se creó la especialidad y quedó elegida." y la especialidad nueva
+queda como etiqueta. Falta tocar **Guardar técnico** para guardarla en el técnico.
+**Captura:** `gestion/tecnicos/nueva-especialidad`
+
+### Quitar una especialidad
+1. Tocá la **✕** de su etiqueta (o destildala en la lista).
+2. Tocá **Guardar técnico**.
+
+## Mensajes posibles
+| Mensaje | Cuándo |
+|---|---|
+| Las especialidades y los locales se guardaron. | Al guardar la ficha |
+| Se creó la especialidad y quedó elegida. | Al crear desde la ventana |
+| No hay opciones con ese nombre. | Lo buscado no está en la lista (podés crearlo con "+ Nueva especialidad") |
+| Ya existe un área con ese nombre. | En la ventana, si el nombre está repetido |
+
+## Datos demo
+`admin@demo.gior` ve "+ Nueva especialidad"; `coordinador@demo.gior` puede elegir especialidades pero no crearlas.

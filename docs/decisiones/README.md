@@ -62,3 +62,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [055](055-formularios-en-la-app.md) | Formularios en la app (fotos, firma, GPS y QR) | Aceptada |
 | [056](056-gps-sin-repetir-el-mismo-lugar.md) | GPS: no guardar la misma posición repetida | Aceptada |
 | [057](057-inicio-de-lo-general-a-lo-particular.md) | Inicio ordenado de lo más general a lo más particular | Aceptada |
+| [058](058-listas-desplegables-con-crear-y-sugeridos.md) | Listas desplegables: filtradas, con "+ Crear …" y Sugeridos / Otros | Aceptada |

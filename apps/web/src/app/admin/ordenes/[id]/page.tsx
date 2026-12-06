@@ -77,6 +77,16 @@ export default async function PaginaOrden({
     repo.archivos(empresa.id, 'orden', id),
   ]);
   const cercanos = puedeAsignar ? await tecnicosCercanos(repo, empresa.id, permisos, orden) : null;
+  // Para sugerir técnicos (ADR 058): turnos alrededor del momento de la OT y OT abiertas de cada uno.
+  const momento = orden.programadaPara ? new Date(orden.programadaPara) : new Date();
+  const [turnosAsignacion, ordenesAsignacion] = puedeAsignar
+    ? await Promise.all([
+        puede(permisos, 'turnos.ver', 'empresa')
+          ? repo.turnos(empresa.id, new Date(momento.getTime() - 86_400_000).toISOString(), new Date(momento.getTime() + 86_400_000).toISOString())
+          : Promise.resolve(null),
+        repo.ordenes(empresa.id),
+      ])
+    : [null, []];
   const completa = puedeCompletarFormularios(orden, sesion.usuarioId, permisos);
   const acciones: Array<'validada' | 'devuelta' | 'cancelada'> = [];
   if (orden.estado === 'finalizada' && coordina('ordenes.validar')) acciones.push('validada', 'devuelta');
@@ -159,7 +169,7 @@ export default async function PaginaOrden({
 
       <Seccion id="asignacion" titulo={textos.titulos.asignacion}>
         {puedeAsignar ? (
-          <Asignacion orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }} tecnicos={sugerirTecnicos(tecnicos, orden, areas)}
+          <Asignacion orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }} tecnicos={sugerirTecnicos(tecnicos, { orden, areas, turnos: turnosAsignacion, ordenes: ordenesAsignacion })}
             {...(cercanos ? { cercanos: { lista: cercanos.lista, aviso: avisoCercanos(cercanos) } } : {})}
           />
         ) : orden.asignados.length === 0 ? (

@@ -1,0 +1,33 @@
+# Asignar técnicos a una OT
+
+**Para qué sirve:** elegir quién hace la OT, viendo primero a los que mejor corresponden.
+**Quién la ve:** permiso `ordenes.asignar` (coordinación), con la OT sin terminar ·
+**Cómo se llega:** Operación › Órdenes de trabajo › la OT › sección **Técnicos asignados**
+
+## Qué hay en la sección
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Técnicos | Lista desplegable de opción múltiple | Al tocarla se abre con **Buscar**, y los técnicos en dos grupos: **Sugeridos** y **Otros** | — |
+| Sugeridos | Grupo de la lista | Tienen la especialidad (área) de la OT, atienden ese local y están de turno en el momento de la OT | Si nadie cumple todo |
+| Otros | Grupo de la lista | Los demás. Debajo del nombre, en gris, el motivo | Si todos cumplen |
+| Motivos (texto gris) | Texto | "Sin especialidad (área)", "No atiende este local", "No está de turno", "De vacaciones", "De licencia", "De franco" y "N OT abiertas" | — |
+| Etiquetas con ✕ | Etiquetas | Los técnicos elegidos; la ✕ los saca | Sin elegidos |
+| Técnico principal | Lista | Quién es el responsable | Con un solo técnico elegido |
+| Guardar asignación | Botón | Guarda | — |
+
+Notas:
+- "De turno" se mira para la fecha programada de la OT (o ahora, si no tiene). Si la empresa no carga turnos, no cuenta.
+- Las **OT abiertas** se muestran a todos y los menos cargados van primero, pero no sacan a nadie de Sugeridos.
+- Elegir de **Otros** está permitido y no pide confirmación (ej.: el de la especialidad no está disponible).
+
+## Acciones
+### Asignar
+1. Tocá **Técnicos**.
+2. Tildá uno o varios (primero mirá **Sugeridos**; si hace falta, elegí de **Otros** mirando el motivo).
+3. Cerrá la lista tocando afuera (o Escape). Si elegiste más de uno, elegí el **Técnico principal**.
+4. Tocá **Guardar asignación**.
+**Resultado:** "La asignación se guardó." y la OT pasa a "Asignada".
+**Captura:** `gestion/ordenes/asignar-sugeridos`
+
+## Datos demo
+`coordinador@demo.gior`, OT de Gas en Palermo (`/admin/ordenes/ot-1`): Tomás aparece en Otros con "Sin especialidad Gas".

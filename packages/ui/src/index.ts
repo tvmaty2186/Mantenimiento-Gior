@@ -9,3 +9,6 @@ export * from './componentes/tabla/logica';
 export { textos, LIMITES } from './textos/es-AR';
 export { BarraEstados, type PasoEstado } from './componentes/BarraEstados';
 export { PanelFirma, VerFirma } from './componentes/PanelFirma';
+export { Desplegable, type DesplegableProps } from './componentes/desplegable/Desplegable';
+export { agrupar, buscar, type OpcionDesplegable } from './componentes/desplegable/logica';
+export { Ventana } from './componentes/Ventana';

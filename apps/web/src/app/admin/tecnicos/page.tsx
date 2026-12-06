@@ -4,6 +4,8 @@ import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { Layers } from 'lucide-react';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { diaDe, inicioDia, sumarDias } from '@/lib/fechas';
 import { resumenTurno } from '@/lib/turnos';
@@ -36,7 +38,17 @@ export default async function PaginaTecnicos() {
   }));
   return (
     <div className="flex flex-col gap-6">
-      <Encabezado titulo={textos.titulos.tecnicos} ayuda={textos.ayudas.tecnicos} />
+      <Encabezado
+        titulo={textos.titulos.tecnicos}
+        ayuda={textos.ayudas.tecnicos}
+        acciones={
+          puede(permisos, 'configuracion.administrar') ? (
+            <BotonEnlace href="/admin/areas" variante="secundario" icono={<Layers className="size-5" />}>
+              {textos.botones.especialidades}
+            </BotonEnlace>
+          ) : null
+        }
+      />
       {filas.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinTecnicosEmpresa}</Alerta>
       ) : (

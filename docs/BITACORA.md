@@ -179,7 +179,7 @@ sitios, entregas a técnicos con aviso al llegar, avisos (campanita), mapa con "
 y tickets (ADR 029), "Mis avisos" (ADR 030), usuarios e invitaciones por mail (ADR 032), solicitudes de ropa, EPP,
 herramientas, repuestos y compras (ADR 035), herramientas con código, préstamos con firma y "Qué tiene cada técnico"
 (ADR 036), archivos en Storage (ADR 038), marca del sistema, empresas y locales (ADR 039 y 040), auditorías de
-herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044), informe de trabajo de la OT en PDF (ADR 045), diferencias de auditorías (ADR 046), GPS cada 2 minutos y 15 días guardado (ADR 047), tipo de auditoría automático (ADR 048), reportes de gerencia por local y por técnico (ADR 049), listas grandes sin el corte de 1000 filas (ADR 050), formularios con "para qué se usa", sugerencias y "dónde se usa" (ADR 051), plan en varios locales (ADR 052), comprobante de entrega y ticket en PDF (ADR 053), app de técnicos: ingreso, términos y mis OTs (ADR 054), formularios en la app con fotos, firma, GPS y QR (ADR 055), GPS sin repetir el mismo lugar (ADR 056).
+herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044), informe de trabajo de la OT en PDF (ADR 045), diferencias de auditorías (ADR 046), GPS cada 2 minutos y 15 días guardado (ADR 047), tipo de auditoría automático (ADR 048), reportes de gerencia por local y por técnico (ADR 049), listas grandes sin el corte de 1000 filas (ADR 050), formularios con "para qué se usa", sugerencias y "dónde se usa" (ADR 051), plan en varios locales (ADR 052), comprobante de entrega y ticket en PDF (ADR 053), app de técnicos: ingreso, términos y mis OTs (ADR 054), formularios en la app con fotos, firma, GPS y QR (ADR 055), GPS sin repetir el mismo lugar (ADR 056), Inicio ordenado de lo general a lo particular (ADR 057), listas desplegables con "+ Crear" y Sugeridos / Otros: piloto en técnicos y asignación de OT (ADR 058).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033). Editar el link (dominio) desde el panel: es riesgoso
 (Vercel, Supabase Auth y los mails dependen de él) y se configura una sola vez cuando haya dominio propio.
@@ -194,6 +194,10 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 4. App de técnicos (Expo): ~~ingreso, términos y mis OTs~~ (ADR 054), ~~formularios con fotos, firma, GPS y QR~~ (ADR 055). Falta: GPS obligatorio y envío de posición, push, sin conexión, auditorías y el APK.
 5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobante de entrega y ticket en PDF~~ (ADR 053).; comprobante de préstamos y devoluciones de herramientas (ADR 053).
 6. Agente de IA (al final).
+
+**Listas desplegables (ADR 058), lo que falta:** equipos, locales y formularios en OT, ticket y preventivo con
+"Guardar y volver"; el resto de las planillas; luego sacar de Inicio lo que se carga "de pasada" (Especialidades,
+Sitios, Formularios, Roles, Importar) y dejarlo en su pantalla madre y en Configuración.
 
 **Panel, lo que falta (en este orden):**
 Con la app: control de visitas y consultar ubicación al momento.
@@ -245,5 +249,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 | 2026-12-06 | App de técnicos, primera entrega (ADR 054): `apps/mobile` (Expo SDK 58) y migración `20261206000800_terminos_aceptaciones.sql`. |
 | 2026-12-06 | Formularios en la app (ADR 055): migración `20261206000900_adjuntos_respuestas.sql` (los adjuntos de una respuesta tienen que ser de esa OT). |
 | 2026-12-06 | GPS sin repetir el mismo lugar (ADR 056): migración `20261206001000_gps_mismo_lugar.sql` (50 m por defecto, una cada 30 min si está quieto). |
+| 2026-12-06 | Inicio ordenado de lo general a lo particular (ADR 057). Sin migraciones. |
+| 2026-12-06 | Listas desplegables con "+ Crear" y Sugeridos / Otros (ADR 058), piloto: ficha del técnico y asignación de OT. Sin migraciones. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.

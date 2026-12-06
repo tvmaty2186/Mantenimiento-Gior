@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { elegidasEn, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** "AAAA-MM-DD" del lunes de la semana de hoy + n semanas (hora de Argentina). */
 function lunesMas(semanas: number): string {
@@ -21,13 +21,13 @@ test.describe('Técnicos: especialidades y locales', () => {
     await expect(tabla.getByRole('row', { name: /Tomás Técnico/ })).toContainText('Electricidad, Refrigeración');
     await tabla.getByRole('link', { name: 'Tamara Técnica' }).click();
     await expect(page.getByRole('heading', { name: 'Tamara Técnica' })).toBeVisible();
-    await page.getByRole('checkbox', { name: 'Refrigeración' }).check();
-    await page.getByRole('checkbox', { name: 'Palermo Soho' }).check();
+    await elegirEnDesplegable(page, 'Especialidades', 'Refrigeración');
+    await elegirEnDesplegable(page, 'Locales donde trabaja', 'Palermo Soho');
     await page.getByRole('button', { name: 'Guardar técnico' }).click();
     await expect(page.getByText('Las especialidades y los locales se guardaron.')).toBeVisible();
     await page.reload();
-    await expect(page.getByRole('checkbox', { name: 'Refrigeración' })).toBeChecked();
-    await expect(page.getByRole('checkbox', { name: 'Palermo Soho' })).toBeChecked();
+    await expect(elegidasEn(page).first()).toContainText('Refrigeración');
+    await expect(elegidasEn(page).last()).toContainText('Palermo Soho');
   });
 
   test('editar una especialidad de la lista', async ({ page }) => {
@@ -45,9 +45,11 @@ test.describe('Técnicos: especialidades y locales', () => {
   test('al asignar una OT se sugieren técnicos por especialidad y local', async ({ page }) => {
     await ingresar(page, 'coordinador@demo.gior');
     await page.goto('/admin/ordenes/ot-1');
-    // OT de Gas en Palermo: Tamara tiene Gas; Tomás trabaja en Palermo.
-    await expect(page.getByText('Sugerido: Gas', { exact: false }).first()).toBeVisible();
-    await expect(page.getByText('Sugerido: trabaja en el local')).toBeVisible();
+    // OT de Gas en Palermo: Tamara tiene Gas; Tomás trabaja en Palermo (ADR 058: Sugeridos / Otros con motivo).
+    await page.getByRole('button', { name: 'Técnicos', exact: true }).click();
+    const lista = page.getByRole('listbox');
+    // (Lo demás depende de los turnos y OT del demo, que otras pruebas cambian.)
+    await expect(lista.getByRole('group', { name: 'Otros' }).getByRole('option', { name: /Tomás Técnico/ })).toContainText('Sin especialidad Gas');
   });
 
   test('el técnico no ve la pantalla de técnicos', async ({ page }) => {

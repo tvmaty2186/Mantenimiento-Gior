@@ -5,6 +5,8 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/asignar-tecnicos.md | Nueva ficha. "Técnicos" de la OT pasa a lista desplegable con Buscar, grupos Sugeridos y Otros, y el motivo en gris ("Sin especialidad Gas · No está de turno · 2 OT abiertas") (ADR 058). |
+| 2026-12-06 | gestion/tecnicos.md | Nueva ficha. Especialidades y Locales donde trabaja pasan a listas desplegables con Buscar y etiquetas con ✕; "+ Nueva especialidad" abre una ventana y la deja elegida; botón "Especialidades" en la lista de Técnicos (ADR 058). |
 | 2026-12-06 | gestion/inicio.md | Los nombres de los botones de Inicio ya no se cortan a mitad de palabra (antes "Especialidade / s"); los botones son un poco más anchos. |
 | 2026-12-06 | gestion/inicio.md | Nueva ficha. Inicio ordena los botones de lo más general a lo más particular: Empresas, Marca, Mi empresa, Sitios, Locales, Equipos... hasta Tablero, Reportes e Historial. Los menús de arriba siguen el mismo orden dentro de cada grupo (ADR 057). |
 | 2026-12-06 | gestion/seguimiento-configuracion.md | Nueva ficha. Campo nuevo "Mismo lugar: menos de (metros)" (viene en 50): si el técnico no se movió, no se guarda otra posición (sí una cada 30 minutos) (ADR 056). |

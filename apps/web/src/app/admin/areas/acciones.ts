@@ -13,6 +13,8 @@ const esquema = z.object({
 
 export interface EstadoNuevaArea {
   ok?: boolean;
+  /** Id y nombre de la creada: la ficha del técnico la agrega a la lista ya elegida (ADR 058). */
+  creada?: { id: string; nombre: string };
   mensaje?: string;
   errores?: Record<string, string>;
 }
@@ -26,7 +28,7 @@ export async function crearArea(_previo: EstadoNuevaArea, formulario: FormData):
   const resultado = await repo.crearArea(empresa.id, r.data.nombre, r.data.color);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   revalidatePath('/admin/areas');
-  return { ok: true };
+  return { ok: true, creada: { id: resultado.datos.id, nombre: r.data.nombre } };
 }
 
 export interface EstadoArea {

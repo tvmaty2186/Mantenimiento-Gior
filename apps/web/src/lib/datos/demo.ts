@@ -2053,7 +2053,7 @@ export const repositorioDemo: Repositorio = {
     if (existe) return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un área con ese nombre.' };
     const id = `area-${crypto.randomUUID()}`;
     estado().areas.set(id, { id, empresaId, nombre, color, activo: true, version: 1 });
-    return { ok: true };
+    return { ok: true, datos: { id } };
   },
 
   async guardarArea(empresaId, id, datos, version) {

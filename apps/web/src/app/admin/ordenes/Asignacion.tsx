@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Save } from 'lucide-react';
-import { Alerta, Boton, Campo, Casilla, Selector, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Desplegable, Selector, textos } from '@gior/ui';
 import type { Persona } from '@/lib/datos/tipos';
 import type { TecnicoSugerido } from './sugerencias';
 import type { TecnicoCercano } from '@/lib/cercanos';
@@ -16,7 +16,7 @@ export function Asignacion({
   cercanos,
 }: {
   orden: { id: string; version: number; asignados: Array<{ id: string; principal: boolean }> };
-  tecnicos: Array<Persona & Partial<TecnicoSugerido>>;
+  tecnicos: Array<Persona & TecnicoSugerido>;
   cercanos?: { lista: TecnicoCercano[]; aviso: string | null };
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoAccion>(asignarTecnicos, {});
@@ -38,20 +38,16 @@ export function Asignacion({
           alElegir={(id, si) => setElegidos((x) => (si ? [...new Set([...x, id])] : x.filter((y) => y !== id)))}
         />
       ) : null}
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1.5 font-semibold">{textos.etiquetas.tecnicos}</legend>
-        {tecnicos.map((t) => (
-          <Casilla
-            key={t.id}
-            name="tecnicos"
-            value={t.id}
-            etiqueta={t.nombre}
-            {...(t.motivo ? { ayuda: `${textos.etiquetas.sugerido}: ${t.motivo}` } : {})}
-            checked={elegidos.includes(t.id)}
-            onChange={(e) => setElegidos((x) => (e.target.checked ? [...x, t.id] : x.filter((y) => y !== t.id)))}
-          />
-        ))}
-      </fieldset>
+      {/* Filtro sugerido (ADR 058): primero los que cumplen todo; los demás en "Otros" con el motivo. */}
+      <Campo etiqueta={textos.etiquetas.tecnicos} className="max-w-xl">
+        <Desplegable
+          name="tecnicos"
+          multiple
+          opciones={tecnicos.map((t) => ({ id: t.id, nombre: t.nombre, sugerida: t.sugerida, motivos: t.motivos }))}
+          valor={elegidos}
+          alCambiar={setElegidos}
+        />
+      </Campo>
       {elegidos.length > 1 ? (
         <Campo etiqueta={textos.etiquetas.principal} className="max-w-md">
           <Selector name="principal" value={principalValido} onChange={(e) => setPrincipal(e.target.value)}>
