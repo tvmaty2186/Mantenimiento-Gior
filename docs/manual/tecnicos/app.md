@@ -123,6 +123,23 @@ el orden en que lo hiciste y con la hora en que lo hiciste.
 "No se pudo enviar: …" con el motivo. Leelo y tocá **Entendido**.
 **Captura:** `tecnicos/app/sin-senal`, `tecnicos/app/sin-enviar`, `tecnicos/app/no-se-envio`
 
+### Responder una auditoría de herramientas
+1. En **Mis OTs**, tocá **Auditorías** (si tenés pendientes, arriba aparece "Tenés auditorías de herramientas para
+   responder: N" con el mismo botón).
+2. Tocá la auditoría (las que dicen **Sin responder** van primero; **Vencida** si ya pasó la fecha).
+3. En cada herramienta: tocá **Sacar foto** (solo con la cámara), elegí **Cómo está** (Bien, Dañada, Incompleta) y
+   **Dónde está** (La tengo, Perdida, Prestada). Si la prestaste, elegí **a quién**. Tocá **Guardar herramienta**.
+4. Si tenés otra que no está en la lista, escribí **Qué herramienta es**, elegí **Asignación** o **Préstamo** y tocá
+   **Agregar herramienta**. Las que agregaste se pueden **Quitar**.
+5. Tocá **Enviar auditoría**.
+**Resultado:** volvés a la lista y la auditoría pasa a **Para revisar**. El pañol la revisa.
+**Captura:** `tecnicos/app/auditorias`, `tecnicos/app/auditoria-herramienta`, `tecnicos/app/auditoria-enviar`
+
+### Confirmar un préstamo
+1. En **Auditorías**, arriba, **Préstamos por confirmar** muestra lo que otro técnico dice que te prestó.
+2. Tocá **Sí, la tengo** o **No la tengo**.
+**Captura:** `tecnicos/app/prestamos`
+
 ## Estados y reglas
 - Solo ves las OTs asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
 - Asignada → En curso → (Pausada ↔ En curso) → Finalizada. Si el coordinador la devuelve, aparece Devuelta y la seguís.
@@ -141,6 +158,10 @@ el orden en que lo hiciste y con la hora en que lo hiciste.
 ## Errores y mensajes
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
 |---|---|---|
+| Las auditorías necesitan señal. Buscá señal y probá de nuevo. | Abriste Auditorías sin conexión | Buscá señal y tocá Probar de nuevo |
+| Sacale una foto a la herramienta. | Falta la foto (salvo si está perdida) | Tocá **Sacar foto** |
+| Elegí cómo está la herramienta. / Elegí si la tenés, la perdiste o la prestaste. / Elegí a qué técnico se la prestaste. | Falta elegir | Elegí la opción |
+| Te faltan herramientas por completar. | Al enviar, hay herramientas sin guardar | Completalas y tocá **Guardar herramienta** |
 | Sin señal: ves lo último que bajó (hh:mm). | No hay conexión | Nada: trabajá igual |
 | Sin señal: lo guardamos y se manda solo cuando vuelva. | Hiciste algo sin conexión | Nada: se manda solo |
 | Cambios sin enviar (se mandan solos con señal): N | Quedan cosas por mandar | Buscá señal o esperá |
