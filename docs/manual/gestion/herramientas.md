@@ -27,7 +27,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Nombre de la herramienta | Texto | Nombre | — |
 | Marca | Texto (opcional) | Marca | — |
 | Número de serie | Texto (opcional) | Número de serie | — |
-| Dónde se guarda | Lista | Pañol, depósito o taller donde queda cuando nadie la tiene (se cargan en Stock › Depósitos) | Al editar: se cambia con "Cambiar de lugar" |
+| Dónde se guarda | Lista desplegable con Buscar | Pañol, depósito o taller donde queda cuando nadie la tiene (se cargan en Stock › Depósitos) | Al editar: se cambia con "Cambiar de lugar" |
 | Notas | Texto (opcional) | Datos extra (ejemplo: calibración) | — |
 | Nueva herramienta / Guardar | Botón | Guarda | — |
 
@@ -37,10 +37,10 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Dónde está | Sección | Si alguien la tiene: Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo. Si no: su lugar. Abajo, Dónde se guarda y los datos | Siempre |
 | Historial | Sección | Entregas, devoluciones, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256 | Siempre |
 | Comprobante en PDF | Enlace (en el Historial) | Abre el comprobante de esa entrega o devolución firmada, para imprimir o guardar como PDF (ver comprobantes.md) | En movimientos sin firma |
-| Entregar: Técnico, Asignación o préstamo, Devolver antes del, Motivo, Nombre de quien recibe, Firma, Firmo escribiendo mi nombre, Entregar y firmar | Campos y botón | Entrega la herramienta con la firma del técnico | Pañol, con la herramienta "Disponible" |
+| Entregar: Técnico (lista desplegable con Buscar), Asignación o préstamo, Devolver antes del, Motivo, Nombre de quien recibe, Firma, Firmo escribiendo mi nombre, Entregar y firmar | Campos y botón | Entrega la herramienta con la firma del técnico | Pañol, con la herramienta "Disponible" |
 | Devolución: Cómo volvió, Notas, Nombre de quien devuelve, Firma, Registrar devolución | Campos y botón | Registra la devolución | Pañol, si alguien la tiene |
 | Extender préstamo: Nueva fecha de devolución, Motivo, Extender préstamo | Campos y botón | Corre la fecha de devolución | Pañol, si está prestada |
-| Cambiar de lugar: Nuevo lugar, Motivo, Cambiar de lugar | Campos y botón | Pasa la herramienta a otro pañol, depósito o taller | Pañol, si nadie la tiene |
+| Cambiar de lugar: Nuevo lugar (lista desplegable con Buscar), Motivo, Cambiar de lugar | Campos y botón | Pasa la herramienta a otro pañol, depósito o taller | Pañol, si nadie la tiene |
 | Cambiar estado: Nuevo estado, Motivo, Cambiar estado | Campos y botón | Pasa a Disponible, En reparación, De baja o Extraviada | Pañol, si nadie la tiene |
 | Datos de la herramienta | Formulario | Editar código, nombre, marca, serie y notas | Pañol |
 

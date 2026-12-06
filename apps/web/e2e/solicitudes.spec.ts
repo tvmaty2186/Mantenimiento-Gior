@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035). */
 test.describe('Solicitudes', () => {
@@ -19,7 +19,7 @@ test.describe('Solicitudes', () => {
     await page.getByRole('button', { name: 'Enviar solicitud' }).click();
     await expect(page.getByText('Elegí qué tipo de pedido es.')).toBeVisible();
     await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'EPP' });
-    await page.getByLabel('Artículo 1').selectOption({ label: 'GUA-NIT · Guantes de nitrilo' });
+    await elegirEnDesplegable(page, /^Artículo 1/, 'GUA-NIT · Guantes de nitrilo');
     await page.getByLabel('Cantidad').fill('2');
     await page.getByLabel('Motivo').fill(motivo);
     await page.getByRole('button', { name: 'Enviar solicitud' }).click();

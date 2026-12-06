@@ -1,7 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { Save, Send } from 'lucide-react';
-import { Alerta, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Casilla, Desplegable, Entrada, textos } from '@gior/ui';
 import type { RolAsignable } from '@/lib/datos/tipos';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarUsuario, invitar, type EstadoUsuario } from './acciones';
@@ -20,6 +21,9 @@ interface Props {
 export function FormularioUsuario({ modo, roles, locales, valores, esVos = false, puedeEditar = true, puedeDesactivar = true }: Props) {
   const { estado, enviar, enviando } = useEnvio<EstadoUsuario>(modo === 'invitar' ? invitar : guardarUsuario, {});
   const e = estado.errores ?? {};
+  // Rol y locales con el desplegable (ADR 058). Deshabilitado igual manda lo elegido (campos ocultos).
+  const [rolId, setRolId] = useState(valores?.rolId ?? '');
+  const [localesElegidos, setLocalesElegidos] = useState(valores?.locales ?? []);
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
@@ -41,35 +45,26 @@ export function FormularioUsuario({ modo, roles, locales, valores, esVos = false
       ) : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.rol} ayuda={textos.ayudas.rolInvitacion} error={e.rolId}>
-          <Selector name="rolId" defaultValue={valores?.rolId ?? ''} disabled={esVos || !puedeEditar}>
-            {modo === 'invitar' ? <option value="">—</option> : null}
-            {roles.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.nombre}
-              </option>
-            ))}
-          </Selector>
+          <Desplegable
+            name="rolId"
+            opciones={roles}
+            valor={rolId ? [rolId] : []}
+            alCambiar={(ids) => setRolId(ids[0] ?? rolId)}
+            disabled={esVos || !puedeEditar}
+          />
         </Campo>
-        {esVos || !puedeEditar ? <input type="hidden" name="rolId" value={valores?.rolId ?? ''} /> : null}
       </div>
       {locales.length > 0 ? (
-        <fieldset className="flex min-w-0 flex-col gap-2">
-          <legend className="mb-1 font-semibold">{textos.etiquetas.localesACargo}</legend>
-          <p className="text-sm text-texto-2">{textos.ayudas.localesACargo}</p>
-          <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-            {locales.map((l) => (
-              <Casilla
-                key={l.id}
-                name="locales"
-                value={l.id}
-                etiqueta={l.nombre}
-                defaultChecked={valores?.locales.includes(l.id) ?? false}
-                disabled={!puedeEditar}
-              />
-            ))}
-          </div>
-          {!puedeEditar ? valores?.locales.map((l) => <input key={l} type="hidden" name="locales" value={l} />) : null}
-        </fieldset>
+        <Campo etiqueta={textos.etiquetas.localesACargo} ayuda={textos.ayudas.localesACargo} error={e.locales} className="max-w-xl">
+          <Desplegable
+            name="locales"
+            multiple
+            opciones={locales}
+            valor={localesElegidos}
+            alCambiar={setLocalesElegidos}
+            disabled={!puedeEditar}
+          />
+        </Campo>
       ) : null}
       {modo === 'editar' ? (
         <>

@@ -132,6 +132,8 @@ export function Desplegable({
         : `${elegidas.length} ${textos.etiquetas.elegidas}`
     : (elegidas[0]?.nombre ?? null);
 
+  const mostrado = resumen ?? textoVacio ?? (multiple ? textos.etiquetas.elegirVarias : textos.etiquetas.elegirUna);
+
   let posicion = -1;
 
   return (
@@ -155,8 +157,9 @@ export function Desplegable({
           'aria-[invalid=true]:border-2 aria-[invalid=true]:border-peligro disabled:cursor-not-allowed disabled:bg-superficie-2',
         )}
       >
-        <span className={cx('min-w-0 flex-1 truncate', resumen ? 'text-texto' : 'text-texto-2')} title={resumen ?? undefined}>
-          {resumen ?? textoVacio ?? (multiple ? textos.etiquetas.elegirVarias : textos.etiquetas.elegirUna)}
+        {/* Con "…" si no entra (renglones angostos, texto agrandado): el texto completo queda en el title. */}
+        <span className={cx('min-w-0 flex-1 truncate', resumen ? 'text-texto' : 'text-texto-2')} title={mostrado}>
+          {mostrado}
         </span>
         <ChevronDown aria-hidden="true" className={cx('size-5 shrink-0 text-texto-2 transition-transform', abierto && 'rotate-180')} />
       </button>

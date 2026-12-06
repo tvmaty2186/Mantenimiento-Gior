@@ -12,10 +12,10 @@ import { opcionesDocumento } from '../datos';
 
 export const metadata: Metadata = { title: 'Nuevo documento' };
 
-export default async function PaginaNuevoDocumento({ searchParams }: { searchParams: Promise<{ local?: string }> }) {
+export default async function PaginaNuevoDocumento({ searchParams }: { searchParams: Promise<{ local?: string; equipoNuevo?: string; borrador?: string }> }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !(puede(permisos, 'documentos.subir') || puede(permisos, 'documentos.administrar'))) notFound();
-  const { local } = await searchParams;
+  const { local, equipoNuevo, borrador } = await searchParams;
   const repo = await repositorio();
   const opciones = await opcionesDocumento(repo, empresa.id);
   return (
@@ -26,7 +26,13 @@ export default async function PaginaNuevoDocumento({ searchParams }: { searchPar
         </BotonEnlace>
       </div>
       <Encabezado titulo={textos.titulos.nuevoDocumento} ayuda={textos.ayudas.documentos} />
-      <FormularioDocumento {...opciones} localInicial={opciones.locales.some((l) => l.id === local) ? local : undefined} />
+      <FormularioDocumento
+        {...opciones}
+        localInicial={opciones.locales.some((l) => l.id === local) ? local : undefined}
+        equipoInicial={equipoNuevo ?? ''}
+        restaurar={borrador === '1'}
+        puedeCrearEquipo={puede(permisos, 'equipos.crear')}
+      />
     </div>
   );
 }

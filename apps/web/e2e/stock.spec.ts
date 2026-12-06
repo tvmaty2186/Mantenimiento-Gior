@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 test.describe('Stock', () => {
   test.beforeEach(async ({ page }) => {
@@ -18,8 +18,8 @@ test.describe('Stock', () => {
     // Ingreso de térmicas: deja de estar sin stock.
     await page.getByRole('link', { name: 'Registrar movimiento' }).click();
     await page.getByLabel('Tipo de movimiento').selectOption({ label: 'Ingreso (entra al depósito)' });
-    await page.getByLabel('Artículo').selectOption({ label: 'Térmica 16 A (TER-16)' });
-    await page.getByLabel('Depósito', { exact: true }).selectOption({ label: 'Pañol central' });
+    await elegirEnDesplegable(page, 'Artículo', 'Térmica 16 A (TER-16)');
+    await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
     await page.getByLabel(/^Cantidad/).fill('3');
     await page.getByLabel(/^Motivo/).fill('Compra a Eléctrica Sur');
     await page.getByRole('button', { name: 'Registrar' }).click();
@@ -30,14 +30,14 @@ test.describe('Stock', () => {
     // No sale más de lo que hay.
     await page.getByRole('link', { name: 'Registrar movimiento' }).click();
     await page.getByLabel('Tipo de movimiento').selectOption({ label: 'Egreso (sale del depósito)' });
-    await page.getByLabel('Depósito', { exact: true }).selectOption({ label: 'Pañol central' });
+    await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
     await page.getByLabel(/^Cantidad/).fill('5');
     await page.getByRole('button', { name: 'Registrar' }).click();
     await expect(page.getByText('No hay stock suficiente en el depósito (hay 3).')).toBeVisible();
 
     // Transferencia a la camioneta y ajuste por recuento.
     await page.getByLabel('Tipo de movimiento').selectOption({ label: 'Transferencia a otro depósito' });
-    await page.getByLabel('Depósito de destino').selectOption({ label: 'Camioneta de Tomás' });
+    await elegirEnDesplegable(page, 'Depósito de destino', 'Camioneta de Tomás');
     await page.getByLabel(/^Cantidad/).fill('1');
     await page.getByRole('button', { name: 'Registrar' }).click();
     await expect(page.getByText('Se registró el movimiento.')).toBeVisible();
@@ -46,7 +46,7 @@ test.describe('Stock', () => {
 
     await page.getByRole('link', { name: 'Registrar movimiento' }).click();
     await page.getByLabel('Tipo de movimiento').selectOption({ label: 'Ajuste por recuento' });
-    await page.getByLabel('Depósito', { exact: true }).selectOption({ label: 'Pañol central' });
+    await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
     await page.getByLabel(/^Cantidad contada/).fill('1,5');
     await page.getByRole('button', { name: 'Registrar' }).click();
     await expect(page.getByText('Contá el motivo del ajuste.')).toBeVisible();

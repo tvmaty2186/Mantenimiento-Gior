@@ -1,0 +1,45 @@
+# Turnos y guardias › Cargar turno / Editar turno
+
+**Para qué sirve:** cargar el horario, la guardia, las vacaciones, la licencia o el franco de una persona. Lo usa la
+asignación de técnicos de la OT para saber quién está de turno (ADR 058).
+**Quién la ve:** permiso `turnos.editar` (sin él, la ficha del turno se ve solo como texto) ·
+**Cómo se llega:** Personal › Turnos y guardias › **Cargar turno** (`/admin/turnos/nuevo`), o tocando un turno de la grilla.
+
+## Qué hay en la pantalla
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
+|---|---|---|---|
+| Turnos y guardias | Enlace | Vuelve a la grilla de la semana | — |
+| Persona | Lista desplegable con Buscar | Quién tiene el turno. Al tocarla se abre la lista con **Buscar** arriba (no hace falta poner tildes) | — |
+| Tipo de turno | Lista | Trabajo, Guardia activa, Guardia pasiva, Vacaciones, Licencia o Franco | — |
+| Guardia pasiva: atiende llamados fuera de horario. Puede caer en un franco. | Ayuda | Explica la guardia pasiva | Solo con "Guardia pasiva" |
+| Desde / Hasta | Fecha y hora | Inicio y fin. Una guardia puede cruzar la medianoche | — |
+| Repetir todos los días hasta | Fecha (opcional) | Copia el mismo horario todos los días hasta esa fecha | Al editar |
+| Especialidad | Lista desplegable con Buscar (opcional) | Especialidad que cubre en ese turno; tocar la elegida la quita | — |
+| + Nueva especialidad | Botón al final de la lista | Abre una ventana con **Nombre** y **Color**; con **Crear** la especialidad se agrega y queda elegida, sin salir del turno | Sin permiso `configuracion.administrar` |
+| Nota | Texto (opcional) | Por ejemplo, qué locales cubre | — |
+| Cargar turno / Guardar turno | Botón | Guarda | — |
+| Borrar turno → Confirmar / Cancelar | Botones | Borra el turno en dos pasos | Al cargar uno nuevo |
+
+## Acciones
+### Cargar una guardia que se repite
+1. Tocá **Cargar turno**.
+2. Tocá **Persona**, escribí parte del nombre (ejemplo: `tam`) y elegí `Tamara Técnica`.
+3. En **Tipo de turno** elegí `Guardia pasiva`.
+4. Completá **Desde** (ejemplo: lunes 20:00) y **Hasta** (martes 08:00).
+5. En **Repetir todos los días hasta** poné el miércoles.
+6. Si cubre una especialidad, elegila en **Especialidad**. Si no está, tocá **+ Nueva especialidad**, escribí el nombre y tocá **Crear**.
+7. Tocá **Cargar turno**. Aparece "Se cargaron los turnos." y la grilla de esa semana.
+
+### Borrar un turno
+1. En la grilla, tocá el turno.
+2. Tocá **Borrar turno** y después **Confirmar**. Aparece "El turno se borró.".
+
+## Mensajes
+| Mensaje (texto exacto) | Cuándo | Qué hacer |
+|---|---|---|
+| Se cargaron los turnos. | Se guardó | — |
+| Ese horario se pisa con otro turno de la misma persona. | Ya tiene un turno en ese horario | Cambiá el horario o editá el otro turno |
+| El turno se borró. | Se borró | — |
+
+## Datos demo
+- Semana actual: turnos de trabajo de Tomás Técnico y Tamara Técnica; la semana siguiente, vacaciones de Tomás.

@@ -86,7 +86,7 @@ test.describe('Turnos y guardias', () => {
     const lunes = lunesMas(3);
     await page.goto('/admin/turnos');
     await page.getByRole('link', { name: 'Cargar turno' }).click();
-    await page.getByLabel('Persona').selectOption({ label: 'Tamara Técnica' });
+    await elegirEnDesplegable(page, 'Persona', 'Tamara Técnica');
     await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia pasiva' });
     await expect(page.getByText(/Puede caer en un franco/)).toBeVisible();
     await page.getByLabel('Desde', { exact: true }).fill(`${lunes}T20:00`);
@@ -117,7 +117,7 @@ test.describe('Turnos y guardias', () => {
     await ingresar(page);
     const lunes = lunesMas(0);
     await page.goto('/admin/turnos/nuevo');
-    await page.getByLabel('Persona').selectOption({ label: 'Tomás Técnico' });
+    await elegirEnDesplegable(page, 'Persona', 'Tomás Técnico');
     await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia activa' });
     await page.getByLabel('Desde', { exact: true }).fill(`${lunes}T10:00`);
     await page.getByLabel('Hasta', { exact: true }).fill(`${lunes}T12:00`);

@@ -21,9 +21,9 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Qué tipo de pedido | Lista | Ropa de trabajo, EPP, Herramienta, Repuesto, Insumo o Compra | — |
-| Para quién | Lista | Para quién es el pedido | Si solo podés pedir para vos |
-| Local | Lista (opcional) | Local donde se usa | Sin permiso para ver locales |
-| Artículo N, Descripción, Cantidad, Talle | Campos por renglón | Un artículo del catálogo o texto libre | — |
+| Para quién | Lista desplegable con Buscar | Para quién es el pedido (de entrada, vos) | Si solo podés pedir para vos |
+| Local | Lista desplegable con Buscar (opcional) | Local donde se usa; tocar el elegido lo quita | Sin permiso para ver locales |
+| Artículo N, Descripción, Cantidad, Talle | Campos por renglón | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre | — |
 | Quitar N | Botón | Saca el renglón | Si queda uno solo |
 | Agregar renglón | Botón | Suma otro renglón (hasta 30) | — |
 | Motivo | Texto (opcional) | Por qué lo pedís | — |

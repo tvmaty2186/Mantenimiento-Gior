@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check } from 'lucide-react';
-import { Alerta, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Desplegable, Entrada, Selector, textos } from '@gior/ui';
 import { useEnvio } from '@/componentes/useEnvio';
 import { moverStock, type EstadoStock } from './acciones';
 
@@ -33,6 +33,7 @@ export function FormularioMovimiento({
   const [tipo, setTipo] = useState<TipoAlta>(tipos[0] ?? 'ingreso');
   const [articuloId, setArticuloId] = useState(articuloInicial ?? '');
   const [depositoId, setDepositoId] = useState(depositos.length === 1 ? depositos[0]!.id : '');
+  const [destinoId, setDestinoId] = useState('');
   const unidad = articulos.find((a) => a.id === articuloId)?.unidad;
 
   return (
@@ -49,37 +50,33 @@ export function FormularioMovimiento({
           </Selector>
         </Campo>
         <Campo etiqueta={textos.etiquetas.articulo} error={e.articuloId}>
-          <Selector name="articuloId" value={articuloId} onChange={(ev) => setArticuloId(ev.target.value)}>
-            <option value="">—</option>
-            {articulos.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nombre}
-              </option>
-            ))}
-          </Selector>
+          <Desplegable
+            name="articuloId"
+            opciones={articulos}
+            valor={articuloId ? [articuloId] : []}
+            alCambiar={(ids) => setArticuloId(ids[0] ?? '')}
+          />
         </Campo>
         <Campo etiqueta={textos.etiquetas.deposito} error={e.depositoId}>
-          <Selector name="depositoId" value={depositoId} onChange={(ev) => setDepositoId(ev.target.value)}>
-            <option value="">—</option>
-            {depositos.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.nombre}
-              </option>
-            ))}
-          </Selector>
+          <Desplegable
+            name="depositoId"
+            opciones={depositos}
+            valor={depositoId ? [depositoId] : []}
+            alCambiar={(ids) => {
+              const nuevo = ids[0] ?? '';
+              if (nuevo === destinoId) setDestinoId('');
+              setDepositoId(nuevo);
+            }}
+          />
         </Campo>
         {tipo === 'transferencia' ? (
           <Campo etiqueta={textos.etiquetas.depositoDestino} error={e.destinoId}>
-            <Selector name="destinoId" defaultValue="">
-              <option value="">—</option>
-              {depositos
-                .filter((d) => d.id !== depositoId)
-                .map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.nombre}
-                  </option>
-                ))}
-            </Selector>
+            <Desplegable
+              name="destinoId"
+              opciones={depositos.filter((d) => d.id !== depositoId)}
+              valor={destinoId ? [destinoId] : []}
+              alCambiar={(ids) => setDestinoId(ids[0] ?? '')}
+            />
           </Campo>
         ) : null}
         <Campo

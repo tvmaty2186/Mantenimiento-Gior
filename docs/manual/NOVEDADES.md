@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-06 | gestion/turnos.md, gestion/entregas.md, gestion/stock.md, gestion/documentos.md, gestion/herramientas.md, gestion/solicitudes.md, gestion/usuarios.md | Nuevas fichas de Cargar turno, Nueva entrega y Registrar movimiento. Persona, Especialidad (con "+ Nueva especialidad"), Técnico, Dónde retira, Artículo, Depósito, Depósito de destino, Dónde se guarda, Nuevo lugar, Para quién, Local, Equipo (solo los del local, con "+ Nuevo equipo"), Rol y Locales a cargo pasan a listas desplegables con Buscar (ADR 058). |
 | 2026-12-06 | gestion/locales.md, gestion/nueva-ot.md | Nuevo plan preventivo: Local, Equipo, Especialidad y Formulario pasan a listas desplegables con Buscar; "+ Nuevo local", "+ Nuevo equipo" ("Guardar y volver") y "+ Nueva especialidad". "Nuevo equipo" y "Nuevo local" muestran "Guardar y volver" cuando se abren desde otra planilla (ADR 058). |
 | 2026-12-06 | gestion/nueva-ot.md, gestion/nuevo-ticket.md | Nuevas fichas. Local, Equipos, Área / Especialidad y Formularios pasan a listas desplegables con Buscar; los equipos son solo los del local; "+ Nuevo local", "+ Nuevo equipo" (con "Guardar y volver", sin perder lo cargado) y "+ Nueva especialidad" (ADR 058). |
 | 2026-12-06 | gestion/asignar-tecnicos.md | Nueva ficha. "Técnicos" de la OT pasa a lista desplegable con Buscar, grupos Sugeridos y Otros, y el motivo en gris ("Sin especialidad Gas · No está de turno · 2 OT abiertas") (ADR 058). |

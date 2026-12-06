@@ -39,6 +39,7 @@ export default async function PaginaNuevoTurno({
           personas={personal}
           areas={areas.filter((a) => a.activo)}
           inicial={{ usuarioId: q.persona ?? '', inicio: `${dia}T08:00`, fin: `${dia}T16:00` }}
+          puedeCrearEspecialidad={puede(permisos, 'configuracion.administrar')}
         />
       </section>
     </div>

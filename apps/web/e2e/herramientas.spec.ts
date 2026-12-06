@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** Herramientas con código, asignaciones y préstamos (ADR 036). */
 test.describe('Herramientas', () => {
@@ -24,7 +24,7 @@ test.describe('Herramientas', () => {
     await expect(page.getByLabel('Asignación o préstamo')).toHaveCount(0);
     await page.getByRole('button', { name: 'Nueva herramienta' }).click();
     await expect(page.getByText('Elegí dónde se guarda.')).toBeVisible();
-    await page.getByLabel('Dónde se guarda').selectOption({ label: 'Pañol central' });
+    await elegirEnDesplegable(page, 'Dónde se guarda', 'Pañol central');
     await page.getByRole('button', { name: 'Nueva herramienta' }).click();
     await expect(page.getByText('Listo. Se guardó la herramienta.')).toBeVisible();
     await expect(page.getByRole('heading', { name: `${codigo} · Llave dinamométrica` })).toBeVisible();
@@ -32,14 +32,14 @@ test.describe('Herramientas', () => {
     await expect(page.getByRole('region', { name: 'Dónde está' }).getByText('Pañol central').first()).toBeVisible();
 
     // Cambiar de lugar: queda en el historial.
-    await page.getByLabel('Nuevo lugar').selectOption({ label: 'Taller Barracas' });
+    await elegirEnDesplegable(page, 'Nuevo lugar', 'Taller Barracas');
     await page.getByRole('button', { name: 'Cambiar de lugar' }).click();
     await expect(page.getByText('Listo. Se cambió el lugar.')).toBeVisible();
     await expect(page.getByText('Cambio de lugar')).toBeVisible();
 
     // Préstamo: sin firma no se puede.
     const entregar = page.getByRole('region', { name: 'Entregar' });
-    await entregar.getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tomás Técnico' });
+    await elegirEnDesplegable(entregar, 'Técnico', 'Tomás Técnico');
     await expect(entregar.getByLabel('Nombre de quien recibe')).toHaveValue('Tomás Técnico');
     await entregar.getByLabel('Motivo').fill('Ajuste de compresor');
     await entregar.getByRole('button', { name: 'Entregar y firmar' }).click();

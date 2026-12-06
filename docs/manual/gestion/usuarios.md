@@ -18,15 +18,15 @@
 ### Invitar a una persona
 1. Tocá **Invitar**.
 2. Completá **Email** (ejemplo: `nadia@empresa.com`) y **Nombre** (ejemplo: `Nadia Pérez`).
-3. Elegí el **Rol** (solo aparecen los roles que podés dar).
-4. Si es encargada, marcá en **Locales a cargo** los locales que maneja.
+3. Tocá **Rol** y elegilo (solo aparecen los roles que podés dar). Podés escribir parte del nombre en **Buscar**.
+4. Si es encargada, tocá **Locales a cargo** y elegí uno o varios locales (ayuda: "Para encargados: elegí los locales que tiene a cargo."). Quedan a la vista como etiquetas con ✕ para quitarlos.
 5. Tocá **Invitar**.
 **Resultado:** "Listo. Le mandamos el mail de invitación." y aparece en la tabla como "Todavía no entró". Si ya tenía cuenta (de otra empresa): "Ya tenía cuenta: la sumamos a la empresa."
 **Captura:** `gestion/usuarios/invitar`
 
 ### Cambiar rol, locales o desactivar
 1. Tocá el **nombre** de la persona.
-2. Cambiá **Rol**, **Locales a cargo** o desmarcá **Puede entrar**.
+2. Cambiá **Rol** o **Locales a cargo** (listas desplegables con Buscar; cada local elegido se quita con su ✕), o desmarcá **Puede entrar**. Si sos vos, la lista **Rol** está deshabilitada.
 3. Tocá **Guardar**.
 **Resultado:** "Listo. Se guardaron los cambios."
 **Captura:** `gestion/usuarios/editar`
