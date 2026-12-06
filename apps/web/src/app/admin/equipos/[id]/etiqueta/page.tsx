@@ -8,7 +8,7 @@ import { textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
-import { BotonImprimir } from './BotonImprimir';
+import { BotonImprimir } from '@/componentes/BotonImprimir';
 
 export const metadata: Metadata = { title: 'Etiqueta QR' };
 

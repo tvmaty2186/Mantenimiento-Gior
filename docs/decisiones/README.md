@@ -49,3 +49,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [042](042-historial-de-cambios.md) | Historial de cambios en el panel (quién cambió qué y cuándo) | Aceptada |
 | [043](043-fotos-en-tickets-y-ordenes.md) | Fotos y archivos en tickets y órdenes de trabajo | Aceptada |
 | [044](044-mi-empresa.md) | "Mi empresa": el administrador cambia el logo de su empresa | Aceptada |
+| [045](045-informe-de-trabajo.md) | Informe de trabajo de la OT (imprimir o guardar como PDF) | Aceptada |

@@ -60,7 +60,7 @@ export function SeccionConformidad({
   );
 }
 
-function FichaConformidad({ c }: { c: Conformidad }) {
+export function FichaConformidad({ c }: { c: Conformidad }) {
   return (
     <article className="flex flex-col gap-3 rounded border border-borde p-4">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">

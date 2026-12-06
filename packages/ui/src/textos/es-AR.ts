@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    informePdf: 'Informe en PDF',
     subirFotoArchivo: 'Subir foto o archivo',
     filtrarHistorial: 'Filtrar',
     nuevaAuditoria: 'Nueva auditoría',
@@ -194,6 +195,9 @@ export const textos = {
     verTicket: 'Ver ticket',
   },
   etiquetas: {
+    emitidoEl: 'Emitido el',
+    tipoOrden: 'Tipo de OT',
+    otrosArchivos: 'Otros archivos',
     fotoOArchivo: 'Foto o archivo',
     quien: 'Quién',
     queRegistro: 'Qué',
@@ -515,6 +519,8 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    otPreventiva: 'Preventiva',
+    otCorrectiva: 'Correctiva',
     accionAlta: 'Creado',
     accionCambio: 'Cambiado',
     accionBaja: 'Borrado',
@@ -640,6 +646,8 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    informeTrabajo: 'Informe de trabajo',
+    trabajoRealizado: 'Trabajo realizado',
     miEmpresa: 'Mi empresa',
     fotosArchivos: 'Fotos y archivos',
     historialCambios: 'Historial de cambios',
@@ -980,6 +988,7 @@ export const textos = {
     sinOrdenesSemana: 'No hay órdenes programadas esta semana.',
   },
   ayudas: {
+    informeTrabajo: 'Tocá Imprimir y elegí "Guardar como PDF" para mandarlo por mail o WhatsApp.',
     miEmpresa: 'El logo se ve en la barra de arriba. Para cambiar el nombre u otros datos, pedíselo a Gior.',
     fotosArchivos: 'Foto (se achica sola), PDF, Word o Excel, hasta 4 MB. Lo que se sube no se puede borrar.',
     historial: 'Quién creó, cambió o borró cada dato y cuándo. Nadie lo puede modificar.',

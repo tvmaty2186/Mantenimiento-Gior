@@ -47,3 +47,30 @@ test.describe('Fotos y archivos en tickets y OTs', () => {
     expect(r.status()).toBe(404);
   });
 });
+
+/** Informe de la OT para imprimir o guardar como PDF (ADR 045). */
+test.describe('Informe de trabajo', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('desde la OT se abre el informe con respuestas, fotos e historial', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/ordenes/ot-3');
+    await page.getByRole('link', { name: 'Informe en PDF' }).click();
+    await expect(page.getByRole('heading', { name: 'Informe de trabajo', level: 1 })).toBeVisible();
+    await expect(page.getByText('Emitido el')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Imprimir' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Historial' })).toBeVisible();
+    await page.goto('/admin/ordenes/ot-2/informe');
+    const fotos = page.getByRole('region', { name: 'Fotos y archivos' });
+    await expect(fotos.getByRole('img', { name: 'termotanque.png' })).toBeVisible();
+    await expect(fotos.getByText('presupuesto-valvula.pdf')).toBeVisible();
+  });
+
+  test('el encargado no ve el informe de una OT de otro local', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    const r = await page.goto('/admin/ordenes/ot-2/informe');
+    expect(r?.status()).toBe(404);
+  });
+});
