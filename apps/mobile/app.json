@@ -74,7 +74,14 @@
     "updates": {
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/8e514392-dd1d-49fd-ab74-6a15bfd90c51"
+    },
+    "owner": "maty2186",
+    "extra": {
+      "eas": {
+        "projectId": "8e514392-dd1d-49fd-ab74-6a15bfd90c51"
+      }
     }
   }
 }
