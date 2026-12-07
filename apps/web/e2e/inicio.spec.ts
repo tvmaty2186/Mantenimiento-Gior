@@ -52,7 +52,7 @@ test('Configuración agrupa lo que se arma una vez', async ({ page }) => {
     Personas: ['Usuarios', 'Roles y permisos', 'Especialidades'],
     'Lugares y datos': ['Sitios', 'Importar'],
     Trabajo: ['Formularios', 'Despacho'],
-    Control: ['Historial'],
+    Control: ['Historial', 'Errores'],
   };
   for (const [grupo, apps] of Object.entries(grupos)) {
     const nombres = await page.getByRole('region', { name: grupo }).getByRole('link').allInnerTexts();
