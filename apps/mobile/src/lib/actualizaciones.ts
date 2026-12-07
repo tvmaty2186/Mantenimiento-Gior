@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import * as Updates from 'expo-updates';
 import { reportarError } from './errores';
+import { clasificarErrorActualizacion } from '@/utils/actualizaciones';
 
 /**
  * Actualizaciones automáticas de la app (ADR 064, EAS Update): al abrir y al volver a la app se busca una versión
@@ -36,8 +37,9 @@ export function useActualizaciones() {
         setEstado('al_dia');
       }
     } catch (e) {
-      if (manual) setEstado('sin_conexion');
-      if (!/network|fetch|timeout|internet/i.test(String(e))) reportarError(e, 'actualizaciones');
+      const r = clasificarErrorActualizacion(e);
+      if (manual) setEstado(r === 'sin_versiones' ? 'al_dia' : 'sin_conexion');
+      if (r === 'otro') reportarError(e, 'actualizaciones');
     } finally {
       ocupado.current = false;
     }

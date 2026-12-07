@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-07 | tecnicos/app.md | App: **Mi perfil** en el menú ☰, con la **credencial digital** (foto, nombre, rol, Vigente, QR) y tus datos; botones **Sacar foto** / **Cambiar foto** (solo cámara de adelante). Página web pública **Verificación de credencial** al escanear el QR. |
 | 2026-12-07 | tecnicos/app.md | App: **campanita** arriba a la derecha (al lado de ⋮) con la cantidad de avisos sin leer; pantallas **Avisos** y del aviso con **Confirmo que lo leí** ("Leído el dd/mm/aaaa hh:mm"); **Avisos** en el menú ☰. Tocar un aviso push abre el aviso, no directo la OT (**Ver OT** después de confirmar). |
 | 2026-12-07 | tecnicos/app.md | App: menú **☰** arriba a la izquierda (Mis OTs, Auditorías) y **⋮** arriba a la derecha (Buscar actualizaciones, Cambiar empresa, Salir, versión). Esos botones ya no están abajo de Mis OTs. |
 | 2026-12-07 | tecnicos/app.md, gestion/auditorias.md | Se sacaron textos de ayuda que no ayudaban: "Al iniciar, pausar o finalizar se guarda dónde estás…" (OT), "Se guardan tu ubicación y la hora del servidor…" (enviar auditoría, también en el panel), "Sacala ahora con la cámara…" y "Apuntá la cámara a la etiqueta QR…". Ya están en los términos o son obvios. |

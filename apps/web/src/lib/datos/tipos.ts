@@ -481,6 +481,14 @@ export type ArchivoAbierto =
   | { tipo: 'datos'; datos: Uint8Array; mime: string; nombre: string };
 
 /** Marca del sistema (ADR 039): nombre y logo. El logo es una URL pública (o una ruta del panel en demo). */
+/** Lo que muestra la verificación pública de una credencial (QR de la app, ADR 067). */
+export interface CredencialVerificada {
+  nombre: string;
+  empresa: string;
+  rol: string;
+  vigente: boolean;
+}
+
 export interface Marca {
   nombre: string;
   logoUrl: string | null;
@@ -1122,6 +1130,8 @@ export interface Repositorio {
   ): Promise<Resultado<{ id: string }>>;
   /** Marca del sistema. Se puede leer sin sesión (pantalla de ingreso). */
   marca(): Promise<Marca>;
+  /** Verifica el QR de la credencial de la app. Sin sesión; null si el código no existe. */
+  verificarCredencial(codigo: string): Promise<CredencialVerificada | null>;
   /** Reporte de errores (ADR 064): lo puede mandar cualquiera; verlos y cambiarlos, solo el superadministrador. */
   reportarError(r: ReporteError): Promise<void>;
   gruposErrores(): Promise<GrupoError[]>;

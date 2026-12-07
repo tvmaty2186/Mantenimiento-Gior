@@ -117,6 +117,12 @@ import type {
  */
 
 const COOKIE_SESION = 'gior_demo_sesion';
+
+/** Código de credencial del modo demo: fijo por persona y empresa (en la base es membresias.credencial). */
+export function codigoCredencialDemo(usuarioId: string, empresaId: string): string {
+  const h = createHash('sha256').update(`credencial:${usuarioId}:${empresaId}`).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
 export const CONTRASENA_DEMO = 'demo1234';
 
 interface UsuarioDemo extends Sesion {
@@ -2660,6 +2666,22 @@ export const repositorioDemo: Repositorio = {
     if (actual.version !== version) return CONFLICTO;
     Object.assign(actual, d, { actualizadoEn: ahora, version: actual.version + 1 });
     return { ok: true, datos: { id } };
+  },
+
+  async verificarCredencial(codigo) {
+    for (const u of estado().usuarios) {
+      for (const [empresaId, rolId] of Object.entries(u.membresias)) {
+        if (codigoCredencialDemo(u.usuarioId, empresaId) !== codigo.toLowerCase()) continue;
+        const e = estado().empresas.find((x) => x.id === empresaId);
+        return {
+          nombre: u.nombre,
+          empresa: e?.nombre ?? '',
+          rol: estado().roles.get(rolId)?.nombre ?? '',
+          vigente: !u.inactivo?.[empresaId] && !!e?.activo,
+        };
+      }
+    }
+    return null;
   },
 
   async marca() {

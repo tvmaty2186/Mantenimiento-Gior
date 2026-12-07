@@ -62,6 +62,8 @@ const PANTALLAS = [
   { ruta: '/admin/empresas/nueva', nombre: 'Nueva empresa', conSesion: true },
   { ruta: '/admin/empresas/emp-demo-2', nombre: 'Empresa', conSesion: true },
   { ruta: '/bienvenida', nombre: 'Bienvenida', conSesion: false },
+  { ruta: '/c/4d1242fa-c794-4ab6-847e-e3af556de6cd', nombre: 'Credencial vigente', conSesion: false },
+  { ruta: '/c/00000000-0000-4000-8000-000000000000', nombre: 'Credencial que no existe', conSesion: false },
   { ruta: '/admin/sitios/nuevo', nombre: 'Nuevo sitio', conSesion: true },
   { ruta: '/admin/sitios/sit-taller', nombre: 'Editar sitio', conSesion: true },
   { ruta: '/admin/entregas', nombre: 'Entregas a técnicos', conSesion: true },

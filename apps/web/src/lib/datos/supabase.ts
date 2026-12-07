@@ -65,6 +65,7 @@ import type {
   MensajeTicket,
   Ticket,
   CasoError,
+  CredencialVerificada,
   GrupoError,
 } from './tipos';
 
@@ -2173,6 +2174,14 @@ export const repositorioSupabase: Repositorio = {
     if (error) return traducir(error);
     if (!data || data.length === 0) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar esta auditoría programada.' };
     return { ok: true, datos: { id } };
+  },
+
+  async verificarCredencial(codigo) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(codigo)) return null;
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('verificar_credencial', { p_codigo: codigo }).maybeSingle();
+    if (error) throw error;
+    return (data as CredencialVerificada | null) ?? null;
   },
 
   async marca() {
