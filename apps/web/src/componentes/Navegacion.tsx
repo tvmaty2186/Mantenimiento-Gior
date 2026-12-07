@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Building, Building2, Camera, History, CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, FileText, FileUp, Gauge, Hammer, PackageOpen, HandHelping, HardHat, Home, Layers, MapPinned, Navigation, Palette, Package, Repeat, ShieldCheck, Store, Ticket, Settings, Users, Workflow, Wrench } from 'lucide-react';
+import { BarChart3, Bug, Building, Building2, Camera, History, CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, FileText, FileUp, Gauge, Hammer, PackageOpen, HandHelping, HardHat, Home, Layers, MapPinned, Navigation, Palette, Package, Repeat, ShieldCheck, Store, Ticket, Settings, Users, Workflow, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';
 import { armarMenu, type ItemMenu } from './menu';
 
-const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package, seguimiento: Navigation, sitios: MapPinned, entregas: HandHelping, despacho: Workflow, usuarios: Users, empresas: Building2, solicitudes: PackageOpen, herramientas: Hammer, auditorias: Camera, historial: History, marca: Palette, miEmpresa: Building, reportes: BarChart3, configuracion: Settings };
+const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package, seguimiento: Navigation, sitios: MapPinned, entregas: HandHelping, despacho: Workflow, usuarios: Users, empresas: Building2, solicitudes: PackageOpen, herramientas: Hammer, auditorias: Camera, historial: History, errores: Bug, marca: Palette, miEmpresa: Building, reportes: BarChart3, configuracion: Settings };
 
 const esActual = (ruta: string, href: string) => (href === '/admin' ? ruta === '/admin' : ruta === href || ruta.startsWith(`${href}/`));
 

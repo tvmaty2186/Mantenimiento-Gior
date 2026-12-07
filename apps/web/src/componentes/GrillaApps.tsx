@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {
+  Bug,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -48,6 +49,7 @@ const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
   herramientas: { Icono: Hammer, fondo: '#4a5d23' },
   auditorias: { Icono: Camera, fondo: '#2f5d6b' },
   historial: { Icono: History, fondo: '#5b4a2f' },
+  errores: { Icono: Bug, fondo: '#8a2f2f' },
   marca: { Icono: Palette, fondo: '#7c3a5d' },
   miEmpresa: { Icono: Building, fondo: '#3d4f6b' },
   reportes: { Icono: BarChart3, fondo: '#1f5f8b' },

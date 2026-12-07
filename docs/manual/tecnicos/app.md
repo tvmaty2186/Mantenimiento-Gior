@@ -37,6 +37,9 @@
 | Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
 | Cambiar empresa | Botón | Vuelve a "Elegí la empresa" | Si tenés más de una empresa |
 | Salir | Botón | Cierra la sesión | Siempre |
+| Buscar actualizaciones | Botón | Busca una versión nueva de la app y la baja (ADR 064) | Siempre, al final |
+| Actualizar ahora | Botón | Reinicia la app con la versión nueva | Cuando ya bajó una versión nueva |
+| Versión del sistema: (versión) | Texto | Qué versión de la app tenés | Siempre, al final |
 
 ### Detalle de la OT
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -123,6 +126,15 @@ el orden en que lo hiciste y con la hora en que lo hiciste.
 "No se pudo enviar: …" con el motivo. Leelo y tocá **Entendido**.
 **Captura:** `tecnicos/app/sin-senal`, `tecnicos/app/sin-enviar`, `tecnicos/app/no-se-envio`
 
+### Actualizar la app
+La app busca versiones nuevas sola al abrirla y al volver a ella, y las baja sin preguntar: se aplican la próxima vez
+que la abrís. Para hacerlo a mano:
+1. En Mis OTs, bajá hasta el final y tocá **Buscar actualizaciones**.
+2. Si hay una versión nueva, aparece "Descargando la actualización…" y después "La actualización está lista. Tocá Actualizar ahora."
+3. Tocá **Actualizar ahora**.
+**Resultado:** la app se reinicia con la versión nueva. Si no había, dice "Ya tenés la última versión."
+**Captura:** `tecnicos/app/actualizaciones`
+
 ### Responder una auditoría de herramientas
 1. En **Mis OTs**, tocá **Auditorías** (si tenés pendientes, arriba aparece "Tenés auditorías de herramientas para
    responder: N" con el mismo botón).
@@ -162,6 +174,11 @@ el orden en que lo hiciste y con la hora en que lo hiciste.
 | Sacale una foto a la herramienta. | Falta la foto (salvo si está perdida) | Tocá **Sacar foto** |
 | Elegí cómo está la herramienta. / Elegí si la tenés, la perdiste o la prestaste. / Elegí a qué técnico se la prestaste. | Falta elegir | Elegí la opción |
 | Te faltan herramientas por completar. | Al enviar, hay herramientas sin guardar | Completalas y tocá **Guardar herramienta** |
+| Algo salió mal. Ya avisamos para que lo arreglen. | Una pantalla falló (el error se manda solo para arreglarlo) | Tocá **Probar de nuevo** |
+| Buscando actualizaciones… / Descargando la actualización… | Tocaste Buscar actualizaciones | Esperá |
+| Ya tenés la última versión. | No hay versión nueva | Nada |
+| La actualización está lista. Tocá Actualizar ahora. | Bajó una versión nueva | Tocá **Actualizar ahora** |
+| Esta versión no se actualiza sola. Instalá la última APK. | La app instalada no recibe actualizaciones | Pedile a administración la última APK |
 | Sin señal: ves lo último que bajó (hh:mm). | No hay conexión | Nada: trabajá igual |
 | Sin señal: lo guardamos y se manda solo cuando vuelva. | Hiciste algo sin conexión | Nada: se manda solo |
 | Cambios sin enviar (se mandan solos con señal): N | Quedan cosas por mandar | Buscá señal o esperá |

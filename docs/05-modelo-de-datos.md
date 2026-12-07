@@ -187,6 +187,8 @@ las asignaciones de herramientas/EPP y actualiza la solicitud. Si algo falla, no
 | `invitaciones` | empresa_id, email, nombre, rol_id, locales uuid[], estado (`pendiente`/`aceptada`/`cancelada`), usuario_id, enviada_en (ADR 032). |
 | `vistas_guardadas` | empresa_id, tabla, nombre, configuracion jsonb, propietario_id, compartida_con_rol_id, predeterminada bool |
 | `preferencias_rol_predeterminadas` | rol_id, clave, valor jsonb (valores iniciales por rol) |
+| `errores_grupos` (del sistema, sin `empresa_id`) | huella (md5, única), origen (`panel`/`app`/`servidor`), mensaje, cantidad, primera_vez, ultima_vez, ultima_version, estado (`nuevo`/`revisando`/`resuelto`/`ignorado`), issue_numero (GitHub), nota, version. Solo el superadministrador lo ve y cambia (ADR 064). |
+| `errores_sistema` (inmutable, 90 días) | grupo_id, empresa_id (solo si quien reportó es miembro), usuario_id, origen, mensaje, pila, ruta, version_sis, dispositivo, ocurrido_en. Se carga con `reportar_error()` (con topes); se borra sola a los 90 días (pg_cron `gior-purgar-errores`). |
 | `auditoria` (inmutable) | empresa_id, actor_id, actor_tipo (`usuario`/`sistema`/`agente_ia`), accion, tabla, registro_id, datos_antes, datos_despues, ip, dispositivo, creado_en |
 
 ## 9. Tablas de soporte del backend

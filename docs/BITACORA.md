@@ -234,8 +234,8 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-06)
-**Estado:** todo está unido a `main` y publicado. Base de producción con las 40 migraciones hasta
-`20261206001300_app_sin_conexion.sql`. Panel en Vercel con el último `main` (estado READY). Rama de trabajo de Claude:
+**Estado:** todo está unido a `main` y publicado. Base de producción con las 41 migraciones hasta
+`20261207000100_reporte_errores.sql`. Panel en Vercel con el último `main` (estado READY). Rama de trabajo de Claude:
 `ccr-3d797079-lplndv` (igual a `main`).
 
 **Lo último que se hizo (ADR 054 a 056):**
@@ -261,10 +261,16 @@ desarrollador de Apple (solo para publicar en iPhone).
    (`extra.eas.projectId`) y dispara el build `preview` (Android). Para avisos push además hace falta la clave FCM v1
    de Firebase en las credenciales de EAS (ADR 061). Nunca se piden claves por el chat.
 
+**Actualizaciones y errores (ADR 064, regla 14 del CLAUDE.md):** todo sistema y APK se actualiza solo, tiene
+**Buscar actualizaciones** y reporta sus errores. Al empezar cada sesión: `python3 scripts/produccion/errores_a_github.py`
+(crea issues `error-automatico` en GitHub con los errores nuevos) y arreglar los abiertos. Para la app, las
+actualizaciones llegan con `eas update --channel preview` (o `production`) una vez creado el proyecto de Expo.
+
 **Cómo se trabaja con el dueño:** no hacer preguntas ni mostrar diálogos (tiene dislexia); avanzar solo con lo que
 convenga; responder corto, en lista y en castellano rioplatense; "Dale", "Ok", "Seguí" = seguir. Nunca pedir
 contraseñas ni que pegue claves en el chat (las credenciales se guardan en el entorno). Al terminar cada parte:
-pruebas → migración a producción → unir a `main` → revisar que Vercel quede READY.
+pruebas → migración a producción → unir a `main` → revisar que Vercel quede READY. Siempre, en todas las APK y
+sistemas: actualizaciones automáticas, botón **Buscar actualizaciones** y reporte de errores a GitHub (ADR 064).
 
 **Comprobaciones rápidas:** `pnpm typecheck`, `pnpm test`, `pnpm test:db` (557 pruebas), en `apps/web` el build
 demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo export --platform android`.
@@ -320,3 +326,4 @@ demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo
 | 2026-12-06 | ADR 063: auditorías de herramientas en la app (foto solo con cámara, préstamos por confirmar). Sin migraciones. |
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
+| 2026-12-07 | ADR 064: actualizaciones automáticas y **Buscar actualizaciones** en panel y app (expo-updates), reporte de errores de panel, app y servidor (pantalla Configuración › Errores, script `errores_a_github.py` a issues de GitHub). Migración `20261207000100_reporte_errores.sql`, tarea `gior-purgar-errores`. |

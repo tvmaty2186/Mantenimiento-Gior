@@ -24,6 +24,9 @@ import {
   HORAS_ENTRE_AVISOS,
   PRECISION_MAXIMA_AVISO,
   type ConfigSeguimiento,
+  claveHuellaError,
+  LIMITES_ERROR,
+  type ReporteError,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
@@ -102,6 +105,8 @@ import type {
   RespuestaAuditoriaResumen,
   TipoAuditoria,
   TipoAuditoriaGeneral,
+  CasoError,
+  GrupoError,
 } from './tipos';
 
 /**
@@ -148,6 +153,8 @@ interface EstadoDemo {
   roles: Map<string, RolConPermisos & { empresaId: string }>;
   usuarios: UsuarioDemo[];
   preferencias: Map<string, unknown>;
+  /** Errores del sistema agrupados por huella (ADR 064). */
+  errores: Map<string, GrupoError & { huella: string; casos: CasoError[] }>;
   locales: Map<string, LocalDemo>;
   areas: Map<string, Area & { empresaId: string }>;
   equipos: Map<string, EquipoDemo>;
@@ -379,6 +386,7 @@ function crearEstado(): EstadoDemo {
     empresas,
     roles,
     preferencias: new Map(),
+    errores: crearErrores(),
     ...estructura,
     formularios: crearFormularios(),
     ordenes: crearOrdenes(),
@@ -1091,6 +1099,33 @@ function crearRespuestas() {
 // Un solo estado por proceso (sobrevive a recargas en desarrollo).
 const global = globalThis as unknown as { __giorDemo?: EstadoDemo };
 const estado = () => (global.__giorDemo ??= crearEstado());
+
+function huellaDemo(origen: string, mensaje: string, pila: string | null): string {
+  return createHash('md5').update(claveHuellaError(origen as ReporteError['origen'], mensaje, pila)).digest('hex');
+}
+
+/** Dos errores de ejemplo: uno nuevo y uno ya pasado a GitHub (ADR 064). */
+function crearErrores(): Map<string, GrupoError & { huella: string; casos: CasoError[] }> {
+  const m = new Map<string, GrupoError & { huella: string; casos: CasoError[] }>();
+  const hace = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+  const pila1 = "TypeError: Cannot read properties of undefined (reading 'nombre')\n    at TablaOrdenes (app/admin/ordenes/TablaOrdenes.tsx:42:18)";
+  m.set('err-1', {
+    id: 'err-1', huella: huellaDemo('panel', "Cannot read properties of undefined (reading 'nombre')", pila1), origen: 'panel',
+    mensaje: "Cannot read properties of undefined (reading 'nombre')", cantidad: 3, primeraVez: hace(300), ultimaVez: hace(20),
+    ultimaVersion: 'demo', estado: 'nuevo', issueNumero: null, nota: null, version: 1,
+    casos: [20, 90, 300].map((min, i) => ({
+      id: `err-1-${i}`, mensaje: "Cannot read properties of undefined (reading 'nombre')", pila: pila1, ruta: '/admin/ordenes',
+      versionSistema: 'demo', dispositivo: 'Chrome 131 / Windows', ocurridoEn: hace(min),
+    })),
+  });
+  m.set('err-2', {
+    id: 'err-2', huella: huellaDemo('app', 'Network request failed', null), origen: 'app', mensaje: 'Network request failed',
+    cantidad: 7, primeraVez: hace(2880), ultimaVez: hace(600), ultimaVersion: '1.0.0', estado: 'revisando', issueNumero: 12,
+    nota: 'Pasa sin señal: la cola lo reintenta.', version: 2,
+    casos: [{ id: 'err-2-0', mensaje: 'Network request failed', pila: null, ruta: 'ordenes', versionSistema: '1.0.0', dispositivo: 'Android 14', ocurridoEn: hace(600) }],
+  });
+  return m;
+}
 
 /** Solo para pruebas automáticas: vuelve los datos al estado inicial. */
 export function reiniciarDemo() {
@@ -4203,6 +4238,60 @@ export const repositorioDemo: Repositorio = {
   async guardarPreferencia(clave, valor, empresaId) {
     const u = await usuarioActual();
     if (u) estado().preferencias.set(`${u.usuarioId}|${empresaId ?? ''}|${clave}`, valor);
+  },
+
+  async reportarError(r) {
+    const mensaje = r.mensaje.slice(0, LIMITES_ERROR.mensaje);
+    const huella = huellaDemo(r.origen, mensaje, r.pila);
+    const errores = estado().errores;
+    let g = [...errores.values()].find((x) => x.huella === huella);
+    const ahora = new Date().toISOString();
+    if (!g) {
+      g = {
+        id: `err-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, huella, origen: r.origen, mensaje,
+        cantidad: 0, primeraVez: ahora, ultimaVez: ahora, ultimaVersion: null, estado: 'nuevo', issueNumero: null, nota: null,
+        version: 1, casos: [],
+      };
+      errores.set(g.id, g);
+    }
+    g.cantidad += 1;
+    g.ultimaVez = ahora;
+    g.ultimaVersion = r.version ?? g.ultimaVersion;
+    if (g.estado === 'resuelto') g.estado = 'nuevo';
+    if (g.casos.length < 50) {
+      g.casos.unshift({
+        id: `${g.id}-${g.cantidad}`, mensaje, pila: r.pila, ruta: r.ruta, versionSistema: r.version, dispositivo: r.dispositivo,
+        ocurridoEn: r.ocurridoEn ?? ahora,
+      });
+    }
+  },
+
+  async gruposErrores() {
+    const u = await usuarioActual();
+    if (!u?.esSuperadmin) return [];
+    return [...estado().errores.values()]
+      .map(({ huella: _h, casos: _c, ...g }) => ({ ...g }))
+      .sort((a, b) => b.ultimaVez.localeCompare(a.ultimaVez));
+  },
+
+  async grupoError(id) {
+    const u = await usuarioActual();
+    const g = estado().errores.get(id);
+    if (!u?.esSuperadmin || !g) return null;
+    const { huella: _h, casos, ...grupo } = g;
+    return { grupo: { ...grupo }, casos: casos.slice(0, 20).map((c) => ({ ...c })) };
+  },
+
+  async cambiarEstadoError(id, d, version) {
+    const u = await usuarioActual();
+    const g = estado().errores.get(id);
+    if (!u?.esSuperadmin || !g) return SIN_PERMISO;
+    if (g.version !== version) return CONFLICTO;
+    g.estado = d.estado;
+    g.nota = d.nota;
+    g.issueNumero = d.issueNumero;
+    g.version += 1;
+    return { ok: true, datos: { version: g.version } };
   },
 };
 

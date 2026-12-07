@@ -64,6 +64,9 @@ Dónde está alojado cada cosa (Supabase, Vercel, cuentas): `docs/BITACORA.md` �
     ver doc 13 § 4 (lo necesita el equipo de videos tutoriales).
 13. **Unir a `main`:** cuando el trabajo esté terminado, Claude lo une a `main` sin preguntar, con las pruebas que
      correspondan en verde y resolviendo los conflictos (incluida la numeración de los ADR) con lo que ya esté en `main`.
+14. **Todo sistema y toda APK** (ADR 064): actualizaciones automáticas, botón **Buscar actualizaciones** y reporte de
+    errores a `public.reportar_error` (de ahí a issues de GitHub con `scripts/produccion/errores_a_github.py`).
+    Al empezar a trabajar, correr ese script y arreglar los issues `error-automatico` abiertos.
 
 ## Método de trabajo
 

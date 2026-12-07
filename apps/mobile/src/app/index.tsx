@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
+import { Actualizaciones } from '@/components/actualizaciones';
 import { TarjetaOrden } from '@/components/tarjeta-orden';
 import { EstadoCola } from '@/components/estado-cola';
 import { useCola } from '@/lib/cola';
@@ -109,6 +110,7 @@ export default function MisOrdenes() {
           <Boton variante="secundario" onPress={salir}>
             {textos.botones.salir}
           </Boton>
+          <Actualizaciones />
         </View>
       }
     />

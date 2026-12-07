@@ -64,6 +64,8 @@ import type {
   EstadoTicket,
   MensajeTicket,
   Ticket,
+  CasoError,
+  GrupoError,
 } from './tipos';
 
 interface ErrorPostgres {
@@ -2617,4 +2619,82 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.rpc('guardar_preferencia', { p_clave: clave, p_valor: valor, p_empresa: empresaId });
     if (error) console.error('No se pudo guardar la preferencia', error);
   },
+
+  async reportarError(r) {
+    try {
+      const sb = await clienteServidor();
+      const { error } = await sb.rpc('reportar_error', {
+        p_origen: r.origen, p_mensaje: r.mensaje, p_pila: r.pila, p_ruta: r.ruta, p_version: r.version,
+        p_dispositivo: r.dispositivo, p_empresa: r.empresaId, p_ocurrido_en: r.ocurridoEn,
+      });
+      if (error) console.error('No se pudo reportar el error', error.message);
+    } catch (e) {
+      console.error('No se pudo reportar el error', e);
+    }
+  },
+
+  async gruposErrores() {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('errores_grupos').select(COLUMNAS_GRUPO_ERROR).order('ultima_vez', { ascending: false }).limit(500);
+    if (error) throw error;
+    return (data ?? []).map(aGrupoError);
+  },
+
+  async grupoError(id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('errores_grupos').select(COLUMNAS_GRUPO_ERROR).eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const { data: casos, error: e2 } = await sb
+      .from('errores_sistema')
+      .select('id, mensaje, pila, ruta, version_sis, dispositivo, ocurrido_en')
+      .eq('grupo_id', id)
+      .order('ocurrido_en', { ascending: false })
+      .limit(20);
+    if (e2) throw e2;
+    return {
+      grupo: aGrupoError(data),
+      casos: (casos ?? []).map(
+        (c): CasoError => ({
+          id: c.id as string,
+          mensaje: c.mensaje as string,
+          pila: c.pila as string | null,
+          ruta: c.ruta as string | null,
+          versionSistema: c.version_sis as string | null,
+          dispositivo: c.dispositivo as string | null,
+          ocurridoEn: c.ocurrido_en as string,
+        }),
+      ),
+    };
+  },
+
+  async cambiarEstadoError(id, d, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('errores_grupos')
+      .update({ estado: d.estado, nota: d.nota, issue_numero: d.issueNumero, version })
+      .eq('id', id)
+      .select('version');
+    if (error) return traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    return { ok: true, datos: { version: data[0]!.version as number } };
+  },
 };
+
+const COLUMNAS_GRUPO_ERROR = 'id, origen, mensaje, cantidad, primera_vez, ultima_vez, ultima_version, estado, issue_numero, nota, version';
+
+function aGrupoError(g: Record<string, unknown>): GrupoError {
+  return {
+    id: g.id as string,
+    origen: g.origen as GrupoError['origen'],
+    mensaje: g.mensaje as string,
+    cantidad: Number(g.cantidad),
+    primeraVez: g.primera_vez as string,
+    ultimaVez: g.ultima_vez as string,
+    ultimaVersion: g.ultima_version as string | null,
+    estado: g.estado as GrupoError['estado'],
+    issueNumero: g.issue_numero === null ? null : Number(g.issue_numero),
+    nota: g.nota as string | null,
+    version: g.version as number,
+  };
+}
