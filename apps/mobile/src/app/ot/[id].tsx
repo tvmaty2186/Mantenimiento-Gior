@@ -213,7 +213,6 @@ export default function DetalleOt() {
       ) : (
         acciones.map((a, i) => (
           <View key={a} style={{ gap: 8 }}>
-            {i === 0 ? <Text style={estilos.etiqueta}>{textos.ayudas.selloUbicacion}</Text> : null}
             <Boton
               key={a}
               variante={a === 'pausada' ? 'secundario' : 'principal'}

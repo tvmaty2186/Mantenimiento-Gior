@@ -50,7 +50,6 @@
 | Completar | Botón | Abre el formulario para completarlo | OT En curso y formulario sin enviar |
 | Ver respuestas | Botón | Abre el formulario guardado | Formulario con borrador o enviado, cuando no se puede completar |
 | "Lo completa el técnico asignado mientras la OT está en curso." | Ayuda | Explica por qué no aparece Completar | OT no en curso y algún formulario sin enviar |
-| "Al iniciar, pausar o finalizar se guarda dónde estás (hace falta el GPS)." | Ayuda | Avisa que se toma la ubicación | Arriba de los botones de la OT |
 | Iniciar | Botón | Toma tu ubicación y pasa la OT a En curso | OT Asignada |
 | Seguir con la OT | Botón | Vuelve a En curso | OT Pausada o Devuelta |
 | Finalizar | Botón | Pasa la OT a Finalizada | OT En curso |

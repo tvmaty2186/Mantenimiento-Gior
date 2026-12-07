@@ -28,7 +28,6 @@ export function EscanearQr({
       {typeof valor === 'string' && valor ? <Text style={estilos.codigo}>✓ {valor.slice(0, 8)}…</Text> : null}
       {abierta ? (
         <>
-          <Text style={estilos.ayuda}>{textos.ayudas.qrApp}</Text>
           <CameraView
             style={estilos.camara}
             facing="back"

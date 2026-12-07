@@ -140,7 +140,6 @@ export default function ResponderAuditoria() {
               {textos.botones.agregarHerramientaAud}
             </Boton>
           </View>
-          <Text style={estilos.ayuda}>{textos.ayudas.enviarAuditoria}</Text>
           <Boton onPress={enviar} cargando={ocupado === 'enviar'} deshabilitado={ocupado !== null}>
             {textos.botones.enviarAuditoria}
           </Boton>
