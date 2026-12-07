@@ -256,7 +256,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 2. ~~Avisos push (Expo Notifications) y la tabla `dispositivos_push`~~ (ADR 061; llegan solo en el APK).
 3. ~~Trabajo sin señal (cola de envíos)~~ (ADR 062). Falta: check-in/check-out en el local y seguimiento en segundo plano.
 4. ~~Auditorías de herramientas en la app (foto solo con cámara)~~ (ADR 063).
-5. APK interno con EAS. **Listo en el repo:** `apps/mobile/eas.json` (perfil `preview` = APK de distribución interna,
+5. APK interno con EAS. **Proyecto de Expo creado (2026-12-07):** `@maty2186/gior-tecnicos`, id `8e514392-dd1d-49fd-ab74-6a15bfd90c51` (en `app.json`, con la URL de EAS Update). Antes: **Listo en el repo:** `apps/mobile/eas.json` (perfil `preview` = APK de distribución interna,
    con la URL y la clave pública de Supabase). **Falta, del dueño, una sola vez en https://expo.dev (entra con GitHub,
    usuario `maty2186`):** crear el proyecto `gior-tecnicos` y en *Project settings → GitHub* conectar el repositorio
    con carpeta base `apps/mobile`. Después Claude, con el conector de Expo, pone el `projectId` en `app.json`
