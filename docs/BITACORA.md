@@ -5,14 +5,15 @@ Responde: **qué es, cómo está hecho, dónde está alojado cada cosa, con qué
 El detalle de cada tema está en `docs/` (índice en `docs/README.md`) y cada decisión en `docs/decisiones/` (ADR).
 
 > **Claves y contraseñas: NO están en este documento ni en el repositorio.** Viven en cada servicio
-> (Supabase, Vercel, GitHub) o en el gestor de contraseñas del dueño. Acá solo se dice *dónde* están.
+> (Supabase, Vercel, GitHub, Expo, Firebase), en el entorno de Claude Code (secretos de red, §2.1) o en el gestor de
+> contraseñas del dueño. Acá solo se dice *dónde* están.
 
 ---
 
 ## 1. Qué es
 Sistema de gestión de mantenimiento para locales gastronómicos. Tres partes:
 1. **Panel web** (hecho): administración, órdenes de trabajo, tickets, planes preventivos, stock, GPS, etc.
-2. **App de técnicos** (primera entrega, ADR 054): celular Android/iPhone con Expo, en `apps/mobile`. Ingreso, términos y mis OTs.
+2. **App de técnicos** (ADR 054 a 064): celular Android con Expo, en `apps/mobile`. APK interno armado con EAS (§2.2).
 3. **Portal de encargados de local**: hoy entran al mismo panel con un rol que solo ve su local y sus tickets.
 
 Multi-empresa: cada empresa cliente está aislada de las demás por la base de datos (no por la pantalla).
@@ -24,9 +25,12 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 | Código fuente | GitHub | https://github.com/tvmaty2186/Mantenimiento-Gior | `tvmaty2186` (dueño) |
 | Base de datos, usuarios, autenticación | Supabase | https://supabase.com/dashboard/project/mzzpqkwwnkpaykokwikq | Entra con GitHub (`tvmaty2186`) |
 | Panel web publicado | Vercel | https://mantenimiento-gior.vercel.app | Entra con GitHub; proyecto `mantenimiento-gior` |
-| App del celular (compilar y push) | Expo | https://expo.dev (usuario `maty2186`) | Entra con GitHub |
+| App del celular (compilar, APK, actualizaciones) | Expo / EAS | https://expo.dev/accounts/maty2186/projects/gior-tecnicos | `maty2186`, entra con GitHub |
+| Avisos push en Android | Firebase (Google) | https://console.firebase.google.com/project/gior-tecnicos | Cuenta de Google del dueño |
 | Publicar app Android | Google Play Console | https://play.google.com/console | Cuenta personal `MATY2186` (ya pagada) |
 | Mapas | OpenStreetMap | https://tile.openstreetmap.org | Sin cuenta (gratis) |
+| Errores del sistema para arreglar | GitHub Issues | https://github.com/tvmaty2186/Mantenimiento-Gior/issues?q=label%3Aerror-automatico | Etiqueta `error-automatico` (ADR 064) |
+| Quién programa | Claude Code (en la nube) | https://claude.ai/code | Cuenta de Claude del dueño (ver §2.1) |
 
 ### Datos del proyecto Supabase
 - **Nombre:** `mantenimiento gior` · **ID (project ref):** `mzzpqkwwnkpaykokwikq`
@@ -45,7 +49,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
     hace falta un SMTP propio (ej. Resend). El correo incluido manda **2 mails por hora** como máximo.
 - **Edge Functions:** `invitar` (manda las invitaciones; ADR 032).
   - Contraseñas de 8 caracteres o más.
-- **Extensiones:** `pgcrypto`, `pg_cron` (tarea diaria `gior-ot-preventivas` a las 9:05 UTC = 6:05 Argentina).
+- **Extensiones:** `pgcrypto`, `pg_cron` (tareas programadas, ver la tabla más abajo), `pg_net` (avisos push).
 
 ### Datos del proyecto Vercel
 - **Proyecto:** `mantenimiento-gior` · **Root Directory:** `apps/web` · Framework: Next.js · Plan: Hobby.
@@ -57,6 +61,74 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   Configure → que tenga acceso a `Mantenimiento-Gior`; luego Vercel → Settings → Git → conectar el repositorio.
   Ojo: **no** unirlo a `gior-videos` (es el repositorio de los videos).
 - Hobby es para uso no comercial: cuando se use en los locales de verdad, pasar a Pro.
+
+### Datos del proyecto Expo (app de técnicos)
+- **Proyecto:** `@maty2186/gior-tecnicos` · **ID:** `8e514392-dd1d-49fd-ab74-6a15bfd90c51` (en `apps/mobile/app.json`,
+  `extra.eas.projectId`) · Paquete Android: `ar.gior.tecnicos` · Plan gratis (los builds esperan en cola, 20–30 min).
+- **Unido a GitHub** con carpeta base `apps/mobile`: los builds se disparan desde la rama `main`.
+- **Perfiles** (`apps/mobile/eas.json`): `preview` = APK de instalación directa (canal `preview`); `production` =
+  paquete para Google Play (canal `production`). Ambos traen la URL y la clave **pública** de Supabase.
+- **Firma del APK (keystore):** la generó y la guarda Expo (Credentials → Android). No se pierde ni se baja.
+- **Actualizaciones (EAS Update, ADR 064):** `runtimeVersion` = versión de la app; URL `https://u.expo.dev/<id>`.
+  Lo que no toca código nativo llega solo con `eas update --channel preview` (o `production`); si se agrega un
+  paquete nativo, subir `version` en `app.json` y armar APK nuevo.
+- **Variables de EAS:** `GOOGLE_SERVICES_JSON` (archivo, secreto, preview y production) → la toma `app.config.ts`.
+- **Credenciales de EAS:** clave FCM V1 de la cuenta de servicio `firebase-adminsdk-fbsvc@gior-tecnicos.iam.gserviceaccount.com`.
+- Primer APK: build `c2be1d68-71cb-4861-8780-6ca5b9c6d8d5` (2026-12-07). Ver builds en *Builds* del proyecto.
+
+### Datos del proyecto Firebase (solo para los avisos push)
+- **Proyecto:** `gior-tecnicos` (número `976038292206`) · **App Android:** `ar.gior.tecnicos`
+  (`1:976038292206:android:75a0f1af2bab5b1525e1ff`). No se usa nada más de Firebase (ni base ni login).
+- Recorrido de un aviso: la base crea la notificación → tarea `gior-push` (pg_cron cada minuto, pg_net) la manda al
+  servicio de Expo → Expo la entrega por Firebase (FCM) al celular (ADR 061).
+- Si hay que rehacer la clave: Firebase → Configuración del proyecto → Cuentas de servicio → Generar nueva clave
+  privada, y subirla en Expo → Credentials → Android → FCM V1 (o pedírselo a Claude con una llave de Google).
+
+### Tareas programadas en la base (pg_cron, Supabase)
+| Tarea | Cuándo (UTC) | Qué hace |
+|---|---|---|
+| `gior-inmediatas` | cada 5 min | Despacho de OTs y tickets (ADR 029) |
+| `gior-push` | cada minuto | Manda los avisos push al celular (ADR 061) |
+| `gior-ot-preventivas` | 9:05 | Crea las OTs de los planes preventivos |
+| `gior-vencimientos` | 11:17 | Avisos de documentos por vencer (ADR 030) |
+| `gior-prestamos` | minuto 23 de cada hora | Préstamos de herramientas vencidos (ADR 036) |
+| `gior-auditorias` | minuto 41 de cada hora | Auditorías de herramientas (ADR 041) |
+| `gior-purgar-ubicaciones` | 7:17 | Borra posiciones GPS de más de 15 días (ADR 047) |
+| `gior-purgar-errores` | 6:29 | Borra casos de errores de más de 90 días (ADR 064) |
+
+### 2.1 Cómo se construye: Claude Code y sus conexiones
+Todo el código, las pruebas, la base y las publicaciones los hace **Claude Code** en una sesión en la nube
+(https://claude.ai/code), con el repositorio clonado. El dueño da las indicaciones desde el chat (también desde el
+celular). Lo que Claude usa:
+
+| Herramienta | Para qué | Cómo se conectó |
+|---|---|---|
+| GitHub (`gh` y git) | Código, ramas, unir a `main`, issues de errores | App de Claude en GitHub, repositorio `tvmaty2186/Mantenimiento-Gior` |
+| Supabase | Aplicar migraciones y consultar producción (`scripts/produccion/*.py`) | Conector de Supabase + llave guardada en el entorno para `api.supabase.com` |
+| Vercel | Ver que el panel quede publicado (READY) | Llave guardada en el entorno para `api.vercel.com` |
+| Expo | Armar APK (conector de Expo) y, con `eas-cli`, variables y credenciales | Conector de Expo + llave (token de Expo, nombre `Claude`) guardada para `api.expo.dev` |
+| Google / Firebase | Crear la app Android en Firebase y la clave FCM | Token de 1 hora del **OAuth Playground** (https://developers.google.com/oauthplayground, scopes `cloud-platform` y `firebase`) guardado para `firebase.googleapis.com` e `iam.googleapis.com`. Vence solo: para repetir, sacar uno nuevo igual |
+| PostgreSQL 16 + pgTAP (en el contenedor) | `pnpm test:db` antes de tocar producción | Viene en el contenedor |
+| Chromium + Playwright (en el contenedor) | Pruebas de pantallas y diseño | Viene en el contenedor |
+
+**Cómo se dan las llaves sin pasarlas por el chat:** Claude muestra un formulario seguro ("credencial de red") y la
+llave queda guardada en el **entorno** de Claude Code (claude.ai/code → entorno "Predeterminado" → secretos de red).
+Claude nunca ve el valor: la red se lo agrega a cada pedido. Para cambiar o borrar una: configuración del entorno.
+
+**Si algo pide una cuenta del dueño** (Google, Firebase, Expo…) Claude no lo limita: pide una llave por el
+formulario seguro, o desde la compu se puede usar la extensión **Claude in Chrome** (https://claude.ai/chrome) para
+que Claude maneje el navegador con las cuentas abiertas. Desde el celular no hay extensión.
+
+### 2.2 Cómo se creó la app de técnicos (paso a paso, 2026-12-06/07)
+1. Código en `apps/mobile` con Expo SDK 58 y Expo Router (ADR 054 a 063); se prueba con `npx expo export`.
+2. `eas.json` con perfiles `preview` y `production`.
+3. El dueño creó el proyecto en expo.dev (`gior-tecnicos`) y lo unió a GitHub con carpeta `apps/mobile`.
+4. Claude puso el `projectId` y la URL de actualizaciones en `app.json` y disparó el build `preview` con el conector
+   de Expo → APK descargable (link en *Builds*; instalar permitiendo "fuentes desconocidas").
+5. Avisos push: el dueño guardó un token de Expo y uno de Google (OAuth Playground). Con eso Claude agregó la app
+   Android al proyecto de Firebase `gior-tecnicos`, subió `google-services.json` como variable `GOOGLE_SERVICES_JSON`,
+   creó la clave FCM V1 y la cargó en las credenciales de Expo, y armó un APK nuevo.
+6. De ahí en más: arreglos con `eas update` (llegan solos); APK nuevo solo si cambia algo nativo.
 
 ## 3. Lenguajes y herramientas
 
@@ -75,6 +147,12 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 | Pruebas | **vitest** (unitarias), **pgTAP** (base de datos y seguridad), **Playwright** + **axe** (pantallas, diseño y accesibilidad) |
 | CI | **GitHub Actions** (`.github/workflows/ci.yml`) |
 | App móvil | **Expo SDK 58 / React Native + Expo Router** (ADR 004 y 054), en `apps/mobile` |
+| App: paquetes clave | `expo-updates` (actualizaciones), `expo-notifications` (push), `expo-location`, `expo-camera`, `expo-image-picker`, `expo-sqlite` (guardado local sin señal), `expo-device` |
+| Compilar la app | **EAS Build** (APK en la nube de Expo) y **EAS Update** (actualizaciones), con `eas-cli` |
+| Avisos push | Servicio de push de **Expo** + **Firebase Cloud Messaging (FCM V1)**; desde la base con **pg_net** |
+| Tareas automáticas | **pg_cron** en Supabase (ver tabla de tareas en §2) |
+| Errores | Tabla `errores_grupos` + script `scripts/produccion/errores_a_github.py` → GitHub Issues (ADR 064) |
+| Scripts de producción | **Python 3** (`scripts/produccion/`), sin claves adentro |
 
 ## 4. Estructura del repositorio
 ```
