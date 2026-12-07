@@ -35,11 +35,17 @@
 | Tarjeta de OT | Botón | Muestra código (OT-000123), título, local, estado, prioridad y fecha. Al tocarla abre el detalle | Una por OT asignada a vos en Asignada, En curso, Pausada o Devuelta |
 | Tirar hacia abajo | Gesto | Actualiza la lista | Siempre |
 | Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
-| Cambiar empresa | Botón | Vuelve a "Elegí la empresa" | Si tenés más de una empresa |
-| Salir | Botón | Cierra la sesión | Siempre |
-| Buscar actualizaciones | Botón | Busca una versión nueva de la app y la baja (ADR 064) | Siempre, al final |
-| Actualizar ahora | Botón | Reinicia la app con la versión nueva | Cuando ya bajó una versión nueva |
-| Versión del sistema: (versión) | Texto | Qué versión de la app tenés | Siempre, al final |
+| ☰ (arriba a la izquierda) | Botón "Menú" | Abre el menú con las pantallas: **Mis OTs** y **Auditorías** (la que estás viendo queda marcada) | En Mis OTs |
+| ⋮ (arriba a la derecha) | Botón "Más opciones" | Abre: **Buscar actualizaciones** (o **Actualizar ahora**), **Cambiar empresa**, **Salir** y "Versión del sistema: (versión)". Tiene un punto naranja si ya bajó una versión nueva | En Mis OTs y Auditorías |
+
+#### Menú ⋮ (Más opciones)
+| Elemento (texto exacto) | Qué hace | Cuándo aparece |
+|---|---|---|
+| Buscar actualizaciones | Busca una versión nueva de la app y la baja (ADR 064) | Siempre |
+| Actualizar ahora | Reinicia la app con la versión nueva | Cuando ya bajó una versión nueva (en lugar de Buscar actualizaciones) |
+| Cambiar empresa | Vuelve a "Elegí la empresa" | Si tenés más de una empresa |
+| Salir | Cierra la sesión | Siempre |
+| Versión del sistema: (versión) | Qué versión de la app tenés | Siempre, abajo |
 
 ### Detalle de la OT
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -128,14 +134,14 @@ el orden en que lo hiciste y con la hora en que lo hiciste.
 ### Actualizar la app
 La app busca versiones nuevas sola al abrirla y al volver a ella, y las baja sin preguntar: se aplican la próxima vez
 que la abrís. Para hacerlo a mano:
-1. En Mis OTs, bajá hasta el final y tocá **Buscar actualizaciones**.
+1. Arriba a la derecha tocá **⋮** y después **Buscar actualizaciones**.
 2. Si hay una versión nueva, aparece "Descargando la actualización…" y después "La actualización está lista. Tocá Actualizar ahora."
 3. Tocá **Actualizar ahora**.
 **Resultado:** la app se reinicia con la versión nueva. Si no había, dice "Ya tenés la última versión."
 **Captura:** `tecnicos/app/actualizaciones`
 
 ### Responder una auditoría de herramientas
-1. En **Mis OTs**, tocá **Auditorías** (si tenés pendientes, arriba aparece "Tenés auditorías de herramientas para
+1. Tocá **☰** (arriba a la izquierda) y después **Auditorías** (si tenés pendientes, arriba aparece "Tenés auditorías de herramientas para
    responder: N" con el mismo botón).
 2. Tocá la auditoría (las que dicen **Sin responder** van primero; **Vencida** si ya pasó la fecha).
 3. En cada herramienta: tocá **Sacar foto** (solo con la cámara), elegí **Cómo está** (Bien, Dañada, Incompleta) y

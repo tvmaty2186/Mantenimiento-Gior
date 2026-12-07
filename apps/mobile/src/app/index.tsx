@@ -4,7 +4,6 @@ import { router, useFocusEffect } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { Actualizaciones } from '@/components/actualizaciones';
 import { TarjetaOrden } from '@/components/tarjeta-orden';
 import { EstadoCola } from '@/components/estado-cola';
 import { useCola } from '@/lib/cola';
@@ -18,7 +17,7 @@ import { ESTADOS_ABIERTOS, ordenarOrdenes, type OrdenApp } from '@/utils/ordenes
 
 /** Mis OTs: las órdenes abiertas asignadas al técnico. Se actualiza al volver a la pantalla y tirando hacia abajo. */
 export default function MisOrdenes() {
-  const { sesion, empresa, empresas, elegirEmpresa, salir } = useSesion();
+  const { sesion, empresa } = useSesion();
   const [ordenes, setOrdenes] = useState<OrdenApp[] | null>(null);
   const [actualizando, setActualizando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,18 +98,6 @@ export default function MisOrdenes() {
               {textos.botones.reintentar}
             </Boton>
           ) : null}
-          <Boton variante="secundario" onPress={() => router.push('/auditorias')}>
-            {textos.botones.auditorias}
-          </Boton>
-          {empresas.length > 1 ? (
-            <Boton variante="secundario" onPress={() => elegirEmpresa(null)}>
-              {textos.botones.cambiarEmpresa}
-            </Boton>
-          ) : null}
-          <Boton variante="secundario" onPress={salir}>
-            {textos.botones.salir}
-          </Boton>
-          <Actualizaciones />
         </View>
       }
     />

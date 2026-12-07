@@ -10,6 +10,7 @@ import { useEnvioCola } from '@/lib/cola';
 import { empresaParaErrores, instalarReporteErrores, reportarError } from '@/lib/errores';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
+import { MenuOpciones, MenuPrincipal } from '@/components/menus';
 import { colores, espacio } from '@/theme';
 
 // Errores sin atrapar → base → GitHub (ADR 064).
@@ -66,10 +67,13 @@ function Navegacion() {
         <Stack.Screen name="terminos" options={{ title: textos.titulos.terminosApp }} />
       </Stack.Protected>
       <Stack.Protected guard={conSesion && !!empresa && terminosOk}>
-        <Stack.Screen name="index" options={{ title: textos.titulos.misOrdenes }} />
+        <Stack.Screen
+          name="index"
+          options={{ title: textos.titulos.misOrdenes, headerLeft: () => <MenuPrincipal />, headerRight: () => <MenuOpciones /> }}
+        />
         <Stack.Screen name="ot/[id]" options={{ title: '' }} />
         <Stack.Screen name="formulario" options={{ title: '' }} />
-        <Stack.Screen name="auditorias" options={{ title: textos.titulos.auditorias }} />
+        <Stack.Screen name="auditorias" options={{ title: textos.titulos.auditorias, headerRight: () => <MenuOpciones /> }} />
         <Stack.Screen name="auditoria/[id]" options={{ title: '' }} />
       </Stack.Protected>
     </Stack>
