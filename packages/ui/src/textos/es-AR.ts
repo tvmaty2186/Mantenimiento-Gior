@@ -143,6 +143,8 @@ export const textos = {
     ajustarColumnas: 'Ajustar columnas',
     restablecerVista: 'Restablecer vista',
     abrirMenu: 'Menú',
+    masOpciones: 'Más opciones',
+    cerrarMenu: 'Cerrar el menú',
     cerrar: 'Cerrar',
     ordenarAsc: 'Ordenar A → Z',
     ordenarDesc: 'Ordenar Z → A',
