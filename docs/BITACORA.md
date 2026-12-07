@@ -269,7 +269,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 actualizaciones llegan con `eas update --channel preview` (o `production`) una vez creado el proyecto de Expo.
 
 **Cómo se trabaja con el dueño:** no hacer preguntas ni mostrar diálogos (tiene dislexia); avanzar solo con lo que
-convenga; responder corto, en lista y en castellano rioplatense; "Dale", "Ok", "Seguí" = seguir. Nunca pedir
+convenga; responder corto, en lista y en castellano rioplatense; "Dale", "Ok", "Seguí" = seguir. Si algo no se puede hacer desde la sesión en la nube, no limitarlo: decirle cómo conectar la herramienta para que lo haga Claude (ej.: Claude in Chrome para páginas con su cuenta de Google o expo.dev), con el texto listo para pegar. Nunca pedir
 contraseñas ni que pegue claves en el chat (las credenciales se guardan en el entorno). Al terminar cada parte:
 pruebas → migración a producción → unir a `main` → revisar que Vercel quede READY. Siempre, en todas las APK y
 sistemas: actualizaciones automáticas, botón **Buscar actualizaciones** y reporte de errores a GitHub (ADR 064).
