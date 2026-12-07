@@ -10,7 +10,8 @@ import { useEnvioCola } from '@/lib/cola';
 import { empresaParaErrores, instalarReporteErrores, reportarError } from '@/lib/errores';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { MenuOpciones, MenuPrincipal } from '@/components/menus';
+import { BarraDerecha, MenuOpciones, MenuPrincipal } from '@/components/menus';
+import { useAvisosSinLeer } from '@/lib/notificaciones';
 import { colores, espacio } from '@/theme';
 
 // Errores sin atrapar → base → GitHub (ADR 064).
@@ -37,6 +38,8 @@ function Navegacion() {
   useSeguimiento(listo);
   // Avisos push: registra el celular y al tocar un aviso abre la OT (ADR 061).
   useAvisosPush(listo);
+  // Campanita: cantidad de avisos sin leer (ADR 066).
+  useAvisosSinLeer(listo);
   // Lo hecho sin señal se manda solo cuando vuelve (ADR 062).
   useEnvioCola(listo, listo ? sesion!.user.id : null);
   useEffect(() => empresaParaErrores(empresa?.id ?? null), [empresa?.id]);
@@ -69,11 +72,13 @@ function Navegacion() {
       <Stack.Protected guard={conSesion && !!empresa && terminosOk}>
         <Stack.Screen
           name="index"
-          options={{ title: textos.titulos.misOrdenes, headerLeft: () => <MenuPrincipal />, headerRight: () => <MenuOpciones /> }}
+          options={{ title: textos.titulos.misOrdenes, headerLeft: () => <MenuPrincipal />, headerRight: () => <BarraDerecha /> }}
         />
         <Stack.Screen name="ot/[id]" options={{ title: '' }} />
         <Stack.Screen name="formulario" options={{ title: '' }} />
-        <Stack.Screen name="auditorias" options={{ title: textos.titulos.auditorias, headerRight: () => <MenuOpciones /> }} />
+        <Stack.Screen name="auditorias" options={{ title: textos.titulos.auditorias, headerRight: () => <BarraDerecha /> }} />
+        <Stack.Screen name="avisos" options={{ title: textos.titulos.avisos, headerRight: () => <MenuOpciones /> }} />
+        <Stack.Screen name="aviso/[id]" options={{ title: textos.titulos.avisos }} />
         <Stack.Screen name="auditoria/[id]" options={{ title: '' }} />
       </Stack.Protected>
     </Stack>

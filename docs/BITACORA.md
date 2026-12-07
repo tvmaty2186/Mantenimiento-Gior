@@ -318,8 +318,8 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-06)
-**Estado:** todo está unido a `main` y publicado. Base de producción con las 41 migraciones hasta
-`20261207000100_reporte_errores.sql`. Panel en Vercel con el último `main` (estado READY). Rama de trabajo de Claude:
+**Estado:** todo está unido a `main` y publicado. Base de producción con las 42 migraciones hasta
+`20261207000200_lectura_notificaciones.sql`. Panel en Vercel con el último `main` (estado READY). Rama de trabajo de Claude:
 `ccr-3d797079-lplndv` (igual a `main`).
 
 **Lo último que se hizo (ADR 054 a 056):**
@@ -414,3 +414,4 @@ demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo
 | 2026-12-07 | Proyecto de Expo `@maty2186/gior-tecnicos` y primer APK interno (perfil preview). Firebase y FCM V1 configurados por API para los avisos push. |
 | 2026-12-07 | Datos de prueba en producción: usuario técnico `tecnico.prueba@gior.com.ar` ("Técnico de Prueba", rol Técnico de Gior; la contraseña se le pasó al dueño por el chat), "Local de prueba" y OT-000001 "PRUEBA: revisar heladera del salón" asignada a él. Borrar o desactivar cuando se empiece a usar en serio. |
 | 2026-12-07 | APK con avisos push (build `256ecd08-7fa1-4f6d-8522-7c2c651b523c`). App: menús ☰ y ⋮ (ADR 065), publicados por actualización automática. |
+| 2026-12-07 | ADR 066: campanita de avisos con cantidad sin leer y **Confirmo que lo leí** en la app. Migración `20261207000200_lectura_notificaciones.sql` (constancias inmutables `notificacion_lecturas`, función `confirmar_lectura_notificacion`). Publicado por actualización automática. |

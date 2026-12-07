@@ -70,3 +70,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [063](063-auditorias-de-herramientas-en-la-app.md) | Auditorías de herramientas en la app | Aceptada |
 | [064](064-actualizaciones-y-reporte-de-errores.md) | Actualizaciones automáticas y reporte de errores en todos los sistemas | Aceptada |
 | [065](065-menus-de-la-app.md) | Menús de la app: ☰ a la izquierda y ⋮ a la derecha | Aceptada |
+| [066](066-confirmacion-de-lectura-de-avisos.md) | Campanita de avisos y confirmación de lectura con constancia | Aceptada |

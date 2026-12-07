@@ -35,7 +35,8 @@
 | Tarjeta de OT | Botón | Muestra código (OT-000123), título, local, estado, prioridad y fecha. Al tocarla abre el detalle | Una por OT asignada a vos en Asignada, En curso, Pausada o Devuelta |
 | Tirar hacia abajo | Gesto | Actualiza la lista | Siempre |
 | Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
-| ☰ (arriba a la izquierda) | Botón "Menú" | Abre el menú con las pantallas: **Mis OTs** y **Auditorías** (la que estás viendo queda marcada) | En Mis OTs |
+| ☰ (arriba a la izquierda) | Botón "Menú" | Abre el menú con las pantallas: **Mis OTs**, **Avisos** y **Auditorías** (la que estás viendo queda marcada) | En Mis OTs |
+| 🔔 Campanita (arriba a la derecha, al lado de ⋮) | Botón "Avisos" | Abre **Avisos**. Un globito rojo con número dice cuántos avisos te faltan leer (99+ si son más). Sin avisos por leer, la campana se ve vacía y sin número | En Mis OTs y Auditorías |
 | ⋮ (arriba a la derecha) | Botón "Más opciones" | Abre: **Buscar actualizaciones** (o **Actualizar ahora**), **Cambiar empresa**, **Salir** y "Versión del sistema: (versión)". Tiene un punto naranja si ya bajó una versión nueva | En Mis OTs y Auditorías |
 
 #### Menú ⋮ (Más opciones)
@@ -46,6 +47,25 @@
 | Cambiar empresa | Vuelve a "Elegí la empresa" | Si tenés más de una empresa |
 | Salir | Cierra la sesión | Siempre |
 | Versión del sistema: (versión) | Qué versión de la app tenés | Siempre, abajo |
+
+### Avisos
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| Tarjeta de aviso | Botón | Muestra el título y la fecha y hora en que llegó (dd/mm/aaaa hh:mm). Al tocarla abre el aviso | Una por aviso (los últimos 100, del más nuevo al más viejo) |
+| Sin leer | Etiqueta naranja | El aviso todavía no lo confirmaste; además la tarjeta tiene una raya violeta a la izquierda y el título en negrita | En los avisos sin confirmar |
+| No tenés avisos. | Mensaje | No hay avisos | Si la lista está vacía |
+| Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
+
+### Un aviso
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| Título del aviso | Texto | Qué pasó (por ejemplo "Te asignaron la OT-000123") | Siempre |
+| Recibido el dd/mm/aaaa hh:mm | Texto | Cuándo llegó el aviso | Siempre |
+| Mensaje | Texto | El detalle del aviso | Si el aviso tiene detalle |
+| Confirmo que lo leí | Botón | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer | Si todavía no lo confirmaste |
+| Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
+| Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
+| Ver OT | Botón | Abre la OT del aviso | Si el aviso es de una OT y ya lo confirmaste |
 
 ### Detalle de la OT
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -91,9 +111,13 @@
 **Captura:** `tecnicos/app/ingresar`, `tecnicos/app/terminos`, `tecnicos/app/permiso-avisos`
 
 ### Abrir un aviso
-1. Cuando te llega un aviso (por ejemplo "Te asignaron la OT-000123"), tocalo.
-**Resultado:** se abre la app en esa OT. Si el aviso no es de una OT, se abre **Mis OTs**.
-**Captura:** `tecnicos/app/aviso`
+1. Cuando te llega un aviso (por ejemplo "Te asignaron la OT-000123"), tocalo. También podés tocar la **campanita**
+   (arriba a la derecha) y después el aviso.
+2. Leé el mensaje y tocá **Confirmo que lo leí**.
+3. Si es de una OT, tocá **Ver OT** para abrirla.
+**Resultado:** aparece "Leído el dd/mm/aaaa hh:mm" y el número de la campanita baja en uno. La confirmación queda
+registrada con la hora del servidor y no se puede borrar.
+**Captura:** `tecnicos/app/aviso`, `tecnicos/app/avisos`, `tecnicos/app/aviso-confirmado`
 
 ### Empezar una OT
 1. En **Mis OTs**, tocá la OT.
@@ -168,6 +192,9 @@ que la abrís. Para hacerlo a mano:
 - **Avisos en el celular** (ADR 061): te llegan los avisos que elegiste en **Mis avisos** del panel (OT asignada,
   urgente, devuelta, cancelada, entregas). Llegan aunque la app esté cerrada. Al tocar **Salir**, ese celular deja de
   recibirlos; si otra persona entra en tu celular, los avisos pasan a ser de ella.
+- **Confirmar la lectura** (ADR 066): un aviso cuenta como leído solo cuando tocás **Confirmo que lo leí**. Queda
+  registrado cuándo lo leíste (hora del servidor, no la del celular); no se puede desmarcar ni borrar, y la empresa
+  lo puede ver en la auditoría.
 - **Sin señal** (ADR 062) trabajás igual: lo hecho queda en el celular y se manda solo. Al tocar **Salir** se
   borra lo guardado (lo que falta mandar queda y sale cuando vuelvas a entrar).
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
