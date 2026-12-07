@@ -229,6 +229,8 @@ Con la app: control de visitas y consultar ubicación al momento.
 herramientas: etiqueta QR imprimible, entregar herramientas desde una solicitud, vencimiento y reposición de EPP,
 aviso al desactivar un técnico que tiene cosas a cargo.
 
+**El dueño decidió (2026-12-07):** por ahora no, correo propio (SMTP) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
+
 **Solo lo puede hacer el dueño:** correo propio (SMTP, ej. Resend) para que los mails no caigan en spam y no haya
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
