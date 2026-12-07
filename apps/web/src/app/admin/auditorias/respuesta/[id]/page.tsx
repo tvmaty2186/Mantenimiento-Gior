@@ -195,7 +195,6 @@ export default async function PaginaRespuesta({ params, searchParams }: { params
           </section>
           <section aria-labelledby="enviar" className="hoja flex flex-col gap-4 p-5">
             <h2 id="enviar" className="text-xl font-semibold">{textos.titulos.enviarAuditoria}</h2>
-            <p className="text-sm text-texto-2">{textos.ayudas.enviarAuditoria}</p>
             {faltan > 0 ? <Alerta tono="alerta">{textos.mensajes.faltanCompletar}</Alerta> : null}
             <EnviarAuditoria respuestaId={r.id} />
           </section>

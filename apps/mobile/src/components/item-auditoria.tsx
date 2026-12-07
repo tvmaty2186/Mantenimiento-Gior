@@ -113,7 +113,6 @@ export function ItemAuditoria({
       {ok ? <Aviso tono="exito">{textos.mensajes.itemAuditoriaGuardado}</Aviso> : null}
       <Grupo
         etiqueta={foto ? textos.etiquetas.fotoNueva : textos.etiquetas.fotoActual}
-        ayuda={textos.ayudas.fotoSoloCamara}
         error={errores.foto}
         opcional={false}
       >
