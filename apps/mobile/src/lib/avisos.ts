@@ -54,7 +54,8 @@ export async function olvidarDispositivoPush() {
  * Avisos push (ADR 061): registra el celular con sesión, empresa y términos aceptados, y al tocar un aviso lo abre para confirmar la lectura (ADR 066).
  */
 export function useAvisosPush(empresaId: string | null) {
-  const respuesta = Notifications.useLastNotificationResponse();
+  // En web no hay avisos push (Platform.OS no cambia mientras corre la app: el hook se llama siempre igual).
+  const respuesta = Platform.OS === 'web' ? null : Notifications.useLastNotificationResponse();
 
   useEffect(() => {
     if (!empresaId) return;

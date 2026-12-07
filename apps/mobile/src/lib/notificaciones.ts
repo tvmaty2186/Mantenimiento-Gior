@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { supabase } from './supabase';
 import { fallo } from './datos';
@@ -93,11 +93,11 @@ export function useAvisosSinLeer(empresaId: string | null) {
     const estado = AppState.addEventListener('change', (s) => {
       if (s === 'active') void actualizarSinLeer();
     });
-    const llegada = Notifications.addNotificationReceivedListener(() => void actualizarSinLeer());
+    const llegada = Platform.OS === 'web' ? null : Notifications.addNotificationReceivedListener(() => void actualizarSinLeer());
     return () => {
       clearInterval(reloj);
       estado.remove();
-      llegada.remove();
+      llegada?.remove();
     };
   }, [empresaId]);
 }

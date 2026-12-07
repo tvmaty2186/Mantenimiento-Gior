@@ -35,7 +35,7 @@
 | Tarjeta de OT | Botón | Muestra código (OT-000123), título, local, estado, prioridad y fecha. Al tocarla abre el detalle | Una por OT asignada a vos en Asignada, En curso, Pausada o Devuelta |
 | Tirar hacia abajo | Gesto | Actualiza la lista | Siempre |
 | Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
-| ☰ (arriba a la izquierda) | Botón "Menú" | Abre el menú con las pantallas: **Mis OTs**, **Avisos** y **Auditorías** (la que estás viendo queda marcada) | En Mis OTs |
+| ☰ (arriba a la izquierda) | Botón "Menú" | Abre el menú con las pantallas: **Mis OTs**, **Avisos**, **Auditorías** y **Mi perfil** (la que estás viendo queda marcada) | En Mis OTs |
 | 🔔 Campanita (arriba a la derecha, al lado de ⋮) | Botón "Avisos" | Abre **Avisos**. Un globito rojo con número dice cuántos avisos te faltan leer (99+ si son más). Sin avisos por leer, la campana se ve vacía y sin número | En Mis OTs y Auditorías |
 | ⋮ (arriba a la derecha) | Botón "Más opciones" | Abre: **Buscar actualizaciones** (o **Actualizar ahora**), **Cambiar empresa**, **Salir** y "Versión del sistema: (versión)". Tiene un punto naranja si ya bajó una versión nueva | En Mis OTs y Auditorías |
 
@@ -66,6 +66,27 @@
 | Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
 | Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
 | Ver OT | Botón | Abre la OT del aviso | Si el aviso es de una OT y ya lo confirmaste |
+
+### Mi perfil
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| Credencial digital | Tarjeta | Arriba el nombre de la empresa y "Credencial digital"; en el medio tu foto (o tus iniciales si no hay), tu nombre y apellido y tu rol | Siempre |
+| Vigente / Inactivo | Etiqueta verde / roja | Si seguís activo en la empresa | Siempre, en la credencial |
+| Código QR y "Escaneá para verificar" | Imagen | Quien lo escanea con la cámara del celular abre la página **Verificación de credencial** | Siempre, en la credencial |
+| Sacar foto | Botón | Abre la cámara de adelante para sacarte la foto de la credencial (no se puede elegir de la galería) | Si todavía no tenés foto |
+| Cambiar foto | Botón | Igual que Sacar foto; la nueva reemplaza a la anterior en la credencial | Si ya tenés foto |
+| Listo. Guardamos tu foto. | Mensaje verde | La foto se guardó | Después de sacar la foto |
+| Email, Teléfono, Empresa, Rol, En la empresa desde, Especialidades, Locales | Datos | Tus datos en la empresa (los carga administración en el panel) | Los que tengan algo cargado |
+| Sin señal: ves lo último que bajó (hh:mm). | Mensaje | Sin conexión se ve lo último guardado, también la credencial | Sin señal |
+
+### Verificación de credencial (página web del QR)
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| Verificación de credencial | Título | Página pública: no hace falta ingresar | Siempre |
+| Nombre, Empresa y Rol | Datos | De la persona de la credencial | Si el código existe |
+| Vigente / Inactivo y "Credencial vigente: trabaja en la empresa." / "Esta credencial no está vigente." | Etiqueta y mensaje | Si la persona sigue activa en la empresa en este momento | Si el código existe |
+| Verificada el dd/mm/aa hh:mm | Texto | Cuándo se consultó (hora de Argentina) | Si el código existe |
+| No encontramos esta credencial. | Mensaje rojo | El código no es de ninguna credencial | Si el código no existe |
 
 ### Detalle de la OT
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -164,6 +185,19 @@ que la abrís. Para hacerlo a mano:
 **Resultado:** la app se reinicia con la versión nueva. Si no había, dice "Ya tenés la última versión."
 **Captura:** `tecnicos/app/actualizaciones`
 
+### Sacar la foto de la credencial
+1. Tocá **☰** (arriba a la izquierda) y después **Mi perfil**.
+2. Tocá **Sacar foto** (o **Cambiar foto**) y dale permiso a la cámara si lo pide.
+3. Sacate la foto de frente con la cámara de adelante, ajustá el recorte cuadrado y confirmá.
+**Resultado:** "Listo. Guardamos tu foto." y la foto aparece en la credencial.
+**Captura:** `tecnicos/app/mi-perfil`, `tecnicos/app/mi-perfil-foto`
+
+### Mostrar la credencial
+1. Tocá **☰** y después **Mi perfil**. Funciona también sin señal.
+2. Mostrá la pantalla. Quien quiera comprobarla escanea el QR con la cámara de su celular.
+**Resultado:** en su celular se abre **Verificación de credencial** con tu nombre, empresa, rol y si estás vigente.
+**Captura:** `tecnicos/app/credencial`, `tecnicos/app/verificar-credencial`
+
 ### Responder una auditoría de herramientas
 1. Tocá **☰** (arriba a la izquierda) y después **Auditorías** (si tenés pendientes, arriba aparece "Tenés auditorías de herramientas para
    responder: N" con el mismo botón).
@@ -195,6 +229,8 @@ que la abrís. Para hacerlo a mano:
 - **Confirmar la lectura** (ADR 066): un aviso cuenta como leído solo cuando tocás **Confirmo que lo leí**. Queda
   registrado cuándo lo leíste (hora del servidor, no la del celular); no se puede desmarcar ni borrar, y la empresa
   lo puede ver en la auditoría.
+- **Credencial** (ADR 067): si te dan de baja en la empresa, la verificación del QR pasa a decir que no está
+  vigente al instante, aunque tengas la credencial guardada en el celular. Las fotos anteriores quedan guardadas.
 - **Sin señal** (ADR 062) trabajás igual: lo hecho queda en el celular y se manda solo. Al tocar **Salir** se
   borra lo guardado (lo que falta mandar queda y sale cuando vuelvas a entrar).
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
