@@ -72,6 +72,10 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 - **Actualizaciones (EAS Update, ADR 064):** `runtimeVersion` = versión de la app; URL `https://u.expo.dev/<id>`.
   Lo que no toca código nativo llega solo con `eas update --channel preview` (o `production`); si se agrega un
   paquete nativo, subir `version` en `app.json` y armar APK nuevo.
+  Comando que usa Claude (desde `apps/mobile`, con la llave de Expo del entorno):
+  `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
+  (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
+  actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
 - **Variables de EAS:** `GOOGLE_SERVICES_JSON` (archivo, secreto, preview y production) → la toma `app.config.ts`.
 - **Credenciales de EAS:** clave FCM V1 de la cuenta de servicio `firebase-adminsdk-fbsvc@gior-tecnicos.iam.gserviceaccount.com`.
 - Primer APK: build `c2be1d68-71cb-4861-8780-6ca5b9c6d8d5` (2026-12-07). Ver builds en *Builds* del proyecto.
