@@ -260,7 +260,7 @@ desarrollador de Apple (solo para publicar en iPhone).
    con la URL y la clave pública de Supabase). **Falta, del dueño, una sola vez en https://expo.dev (entra con GitHub,
    usuario `maty2186`):** crear el proyecto `gior-tecnicos` y en *Project settings → GitHub* conectar el repositorio
    con carpeta base `apps/mobile`. Después Claude, con el conector de Expo, pone el `projectId` en `app.json`
-   (`extra.eas.projectId`) y dispara el build `preview` (Android). Para avisos push: el dueño sube en expo.dev el `google-services.json` como variable de tipo archivo `GOOGLE_SERVICES_JSON` (la toma `apps/mobile/app.config.ts`) y la clave FCM v1
+   (`extra.eas.projectId`) y dispara el build `preview` (Android). **Avisos push listos (2026-12-07):** Firebase `gior-tecnicos` con la app Android `ar.gior.tecnicos`; `GOOGLE_SERVICES_JSON` (archivo, secreto) en EAS y clave FCM V1 de `firebase-adminsdk-fbsvc@gior-tecnicos` cargada en las credenciales de EAS, todo por API con llaves guardadas en el entorno (Expo: `api.expo.dev`; Google: token de 1 hora del OAuth Playground para `firebase.googleapis.com` e `iam.googleapis.com`). Antes: para avisos push el dueño subía en expo.dev el `google-services.json` como variable de tipo archivo `GOOGLE_SERVICES_JSON` (la toma `apps/mobile/app.config.ts`) y la clave FCM v1
    de Firebase en las credenciales de EAS (ADR 061). Nunca se piden claves por el chat.
 
 **Actualizaciones y errores (ADR 064, regla 14 del CLAUDE.md):** todo sistema y APK se actualiza solo, tiene
@@ -329,3 +329,4 @@ demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo
 
 > Mantener esta bitácora al día: cada vez que cambie dónde está algo, una cuenta o un servicio, se anota acá.
 | 2026-12-07 | ADR 064: actualizaciones automáticas y **Buscar actualizaciones** en panel y app (expo-updates), reporte de errores de panel, app y servidor (pantalla Configuración › Errores, script `errores_a_github.py` a issues de GitHub). Migración `20261207000100_reporte_errores.sql`, tarea `gior-purgar-errores`. |
+| 2026-12-07 | Proyecto de Expo `@maty2186/gior-tecnicos` y primer APK interno (perfil preview). Firebase y FCM V1 configurados por API para los avisos push. |
