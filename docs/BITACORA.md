@@ -260,7 +260,7 @@ desarrollador de Apple (solo para publicar en iPhone).
    con la URL y la clave pública de Supabase). **Falta, del dueño, una sola vez en https://expo.dev (entra con GitHub,
    usuario `maty2186`):** crear el proyecto `gior-tecnicos` y en *Project settings → GitHub* conectar el repositorio
    con carpeta base `apps/mobile`. Después Claude, con el conector de Expo, pone el `projectId` en `app.json`
-   (`extra.eas.projectId`) y dispara el build `preview` (Android). Para avisos push además hace falta la clave FCM v1
+   (`extra.eas.projectId`) y dispara el build `preview` (Android). Para avisos push: el dueño sube en expo.dev el `google-services.json` como variable de tipo archivo `GOOGLE_SERVICES_JSON` (la toma `apps/mobile/app.config.ts`) y la clave FCM v1
    de Firebase en las credenciales de EAS (ADR 061). Nunca se piden claves por el chat.
 
 **Actualizaciones y errores (ADR 064, regla 14 del CLAUDE.md):** todo sistema y APK se actualiza solo, tiene
