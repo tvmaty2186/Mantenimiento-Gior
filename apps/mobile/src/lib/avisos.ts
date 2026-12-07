@@ -5,7 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { quitarDispositivoPush, registrarDispositivoPush } from './datos';
-import { rutaDeAviso, type DatosAviso } from '@/utils/avisos';
+import { pantallaDePush, type DatosAviso } from '@/utils/avisos';
 
 const CLAVE_TOKEN = 'gior.pushToken';
 const CANAL = 'avisos';
@@ -51,7 +51,7 @@ export async function olvidarDispositivoPush() {
 }
 
 /**
- * Avisos push (ADR 061): registra el celular con sesión, empresa y términos aceptados, y al tocar un aviso abre la OT.
+ * Avisos push (ADR 061): registra el celular con sesión, empresa y términos aceptados, y al tocar un aviso lo abre para confirmar la lectura (ADR 066).
  */
 export function useAvisosPush(empresaId: string | null) {
   const respuesta = Notifications.useLastNotificationResponse();
@@ -66,7 +66,7 @@ export function useAvisosPush(empresaId: string | null) {
   useEffect(() => {
     if (!empresaId || !respuesta) return;
     const datos = respuesta.notification.request.content.data as DatosAviso | undefined;
-    router.push(rutaDeAviso(datos));
+    router.push(pantallaDePush(datos));
     Notifications.clearLastNotificationResponse();
   }, [empresaId, respuesta]);
 }

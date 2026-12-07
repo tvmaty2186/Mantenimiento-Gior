@@ -5,17 +5,61 @@ import { router, usePathname } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { useActualizaciones, type EstadoActualizacion } from '@/lib/actualizaciones';
 import { versionApp } from '@/lib/errores';
+import { useSinLeer } from '@/lib/notificaciones';
 import { useSesion } from '@/lib/sesion';
 import { Aviso } from './aviso';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 
 /** Botón de ícono de la barra de arriba (48 × 48, doc 11). */
-function BotonBarra({ icono, etiqueta, onPress, marca }: { icono: 'menu' | 'more-vert'; etiqueta: string; onPress: () => void; marca?: boolean }) {
+function BotonBarra({
+  icono,
+  etiqueta,
+  onPress,
+  marca,
+  cantidad,
+}: {
+  icono: 'menu' | 'more-vert' | 'notifications' | 'notifications-none';
+  etiqueta: string;
+  onPress: () => void;
+  marca?: boolean;
+  cantidad?: number;
+}) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} hitSlop={4} style={estilos.botonBarra}>
       <MaterialIcons name={icono} size={26} color={colores.sobreMarca} />
       {marca ? <View style={estilos.punto} /> : null}
+      {cantidad ? (
+        <View style={estilos.globo}>
+          <Text style={estilos.numeroGlobo}>{cantidad > 99 ? '99+' : String(cantidad)}</Text>
+        </View>
+      ) : null}
     </Pressable>
+  );
+}
+
+/** Campanita de avisos: muestra cuántos faltan leer y abre la lista (ADR 066). */
+export function CampanaAvisos() {
+  const n = useSinLeer();
+  const ruta = usePathname();
+  return (
+    <BotonBarra
+      icono={n ? 'notifications' : 'notifications-none'}
+      etiqueta={n ? `${textos.titulos.avisos}: ${n} ${textos.estados.sinLeer.toLowerCase()}` : textos.titulos.avisos}
+      cantidad={n}
+      onPress={() => {
+        if (ruta !== '/avisos') router.navigate('/avisos');
+      }}
+    />
+  );
+}
+
+/** Lo que va arriba a la derecha: campanita y tres puntitos. */
+export function BarraDerecha() {
+  return (
+    <View style={estilos.barraDerecha}>
+      <CampanaAvisos />
+      <MenuOpciones />
+    </View>
   );
 }
 
@@ -54,7 +98,7 @@ export function MenuPrincipal() {
   const [abierto, setAbierto] = useState(false);
   const ruta = usePathname();
   const { empresa } = useSesion();
-  const ir = (destino: '/' | '/auditorias') => {
+  const ir = (destino: '/' | '/avisos' | '/auditorias') => {
     setAbierto(false);
     if (ruta !== destino) router.navigate(destino);
   };
@@ -67,6 +111,7 @@ export function MenuPrincipal() {
           {empresa ? <Text style={estilos.subtituloLateral}>{empresa.nombre}</Text> : null}
         </View>
         <Opcion texto={textos.titulos.misOrdenes} activa={ruta === '/'} onPress={() => ir('/')} />
+        <Opcion texto={textos.titulos.avisos} activa={ruta === '/avisos'} onPress={() => ir('/avisos')} />
         <Opcion texto={textos.botones.auditorias} activa={ruta === '/auditorias'} onPress={() => ir('/auditorias')} />
       </Hoja>
     </>
@@ -149,6 +194,22 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderColor: colores.sobreMarca,
   },
+  barraDerecha: { flexDirection: 'row', alignItems: 'center' },
+  globo: {
+    position: 'absolute',
+    top: 4,
+    right: 2,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colores.peligro,
+    borderWidth: 1,
+    borderColor: colores.sobreMarca,
+  },
+  numeroGlobo: { color: colores.sobreMarca, fontSize: 12, fontWeight: '700' },
   fondo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   lateral: { width: '78%', maxWidth: 320, height: '100%', backgroundColor: colores.fondo, paddingBottom: espacio.l },
   desplegable: {

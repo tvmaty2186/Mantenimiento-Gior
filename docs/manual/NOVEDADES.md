@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-07 | tecnicos/app.md | App: **campanita** arriba a la derecha (al lado de ⋮) con la cantidad de avisos sin leer; pantallas **Avisos** y del aviso con **Confirmo que lo leí** ("Leído el dd/mm/aaaa hh:mm"); **Avisos** en el menú ☰. Tocar un aviso push abre el aviso, no directo la OT (**Ver OT** después de confirmar). |
 | 2026-12-07 | tecnicos/app.md | App: menú **☰** arriba a la izquierda (Mis OTs, Auditorías) y **⋮** arriba a la derecha (Buscar actualizaciones, Cambiar empresa, Salir, versión). Esos botones ya no están abajo de Mis OTs. |
 | 2026-12-07 | tecnicos/app.md, gestion/auditorias.md | Se sacaron textos de ayuda que no ayudaban: "Al iniciar, pausar o finalizar se guarda dónde estás…" (OT), "Se guardan tu ubicación y la hora del servidor…" (enviar auditoría, también en el panel), "Sacala ahora con la cámara…" y "Apuntá la cámara a la etiqueta QR…". Ya están en los términos o son obvios. |
 | 2026-12-07 | gestion/errores.md (nueva), gestion/inicio.md, gestion/configuracion.md, tecnicos/app.md | Errores del sistema: el panel y la app reportan solos los errores (pantalla "Algo salió mal. Ya avisamos para que lo arreglen." con **Probar de nuevo**); el superadministrador los ve en Configuración › **Errores** y se suben a GitHub. Al pie del panel y en Mis OTs: versión y **Buscar actualizaciones**; el panel y la app se actualizan solos (**Actualizar ahora**). |

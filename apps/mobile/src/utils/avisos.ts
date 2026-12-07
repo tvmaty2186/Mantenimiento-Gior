@@ -17,3 +17,9 @@ export function rutaDeAviso(datos: DatosAviso | null | undefined): `/ot/${string
   if (m && UUID.test(m[1])) return `/ot/${m[1]}`;
   return '/';
 }
+
+/** Al tocar un aviso push se abre el aviso (para confirmar la lectura, ADR 066); si no trae id, como antes. */
+export function pantallaDePush(datos: DatosAviso | null | undefined): `/aviso/${string}` | `/ot/${string}` | '/' {
+  if (datos?.notificacion_id && UUID.test(datos.notificacion_id)) return `/aviso/${datos.notificacion_id}`;
+  return rutaDeAviso(datos);
+}

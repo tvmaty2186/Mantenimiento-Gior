@@ -29,3 +29,11 @@ export function mostrarValor(v: unknown, tipo: TipoFecha): string {
   const fecha = `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()}`;
   return tipo === 'fecha' ? fecha : `${fecha} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
+
+/** Fecha y hora de un instante (ISO) en formato dd/mm/aaaa hh:mm, sin depender del idioma del celular. */
+export function fechaHora(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
+}
