@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './globals.css';
 import { marcaActual } from '@/lib/marca';
+import { ReporteErrores } from '@/componentes/ReporteErrores';
 
 /** El nombre y el logo del sistema los elige el superadministrador (ADR 039). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +26,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-AR">
-      <body className="min-h-dvh bg-superficie text-texto antialiased">{children}</body>
+      <body className="min-h-dvh bg-superficie text-texto antialiased">
+        <ReporteErrores />
+        {children}
+      </body>
     </html>
   );
 }

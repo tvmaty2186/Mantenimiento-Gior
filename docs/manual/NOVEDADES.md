@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-07 | gestion/errores.md (nueva), gestion/inicio.md, gestion/configuracion.md, tecnicos/app.md | Errores del sistema: el panel y la app reportan solos los errores (pantalla "Algo salió mal. Ya avisamos para que lo arreglen." con **Probar de nuevo**); el superadministrador los ve en Configuración › **Errores** y se suben a GitHub. Al pie del panel y en Mis OTs: versión y **Buscar actualizaciones**; el panel y la app se actualizan solos (**Actualizar ahora**). |
 | 2026-12-06 | tecnicos/app.md | Auditorías de herramientas en la app: botón **Auditorías**, foto solo con la cámara, **Guardar herramienta**, **Agregar herramienta**, **Enviar auditoría** y **Préstamos por confirmar**. |
 | 2026-12-06 | tecnicos/app.md, gestion/ficha-ot.md | La app funciona sin señal: guarda lo hecho y lo manda solo; avisos "Sin señal…", "Sin enviar" y "No se pudo enviar" con **Entendido**. El historial de la OT marca "Sin señal" con la hora del celular. |
 | 2026-12-06 | tecnicos/app.md | La app manda avisos al celular (OT asignada, urgente, devuelta…): pide permiso al entrar y al tocar el aviso abre la OT. |

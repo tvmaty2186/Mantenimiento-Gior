@@ -1,4 +1,6 @@
 import type {
+  OrigenError,
+  ReporteError,
   Alcance,
   Atencion,
   ConfigDespacho,
@@ -1020,6 +1022,31 @@ export type Resultado<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { datos: T }))
   | { ok: false; codigo: CodigoError; mensaje: string };
 
+/** Errores de todos los sistemas (ADR 064). */
+export type EstadoErrorSistema = 'nuevo' | 'revisando' | 'resuelto' | 'ignorado';
+export interface GrupoError {
+  id: string;
+  origen: OrigenError;
+  mensaje: string;
+  cantidad: number;
+  primeraVez: string;
+  ultimaVez: string;
+  ultimaVersion: string | null;
+  estado: EstadoErrorSistema;
+  issueNumero: number | null;
+  nota: string | null;
+  version: number;
+}
+export interface CasoError {
+  id: string;
+  mensaje: string;
+  pila: string | null;
+  ruta: string | null;
+  versionSistema: string | null;
+  dispositivo: string | null;
+  ocurridoEn: string;
+}
+
 /** Acceso a datos del panel. Implementaciones: Supabase (real) y demostración (desarrollo/pruebas). */
 export interface Repositorio {
   readonly modo: 'supabase' | 'demo';
@@ -1095,6 +1122,11 @@ export interface Repositorio {
   ): Promise<Resultado<{ id: string }>>;
   /** Marca del sistema. Se puede leer sin sesión (pantalla de ingreso). */
   marca(): Promise<Marca>;
+  /** Reporte de errores (ADR 064): lo puede mandar cualquiera; verlos y cambiarlos, solo el superadministrador. */
+  reportarError(r: ReporteError): Promise<void>;
+  gruposErrores(): Promise<GrupoError[]>;
+  grupoError(id: string): Promise<{ grupo: GrupoError; casos: CasoError[] } | null>;
+  cambiarEstadoError(id: string, d: { estado: EstadoErrorSistema; nota: string | null; issueNumero: number | null }, version: number): Promise<Resultado<{ version: number }>>;
   /** Solo el superadministrador. */
   guardarMarca(datos: DatosMarca, version: number): Promise<Resultado<{ version: number }>>;
   /** Logo de empresa o imagen de local. Sin imagen (null) la quita. */

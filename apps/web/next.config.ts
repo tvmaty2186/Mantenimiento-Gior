@@ -9,7 +9,11 @@ const cabecerasSeguridad = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
 ];
 
+// Versión del panel (ADR 064): el commit publicado en Vercel o la hora del build local.
+const version = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? `local-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}`;
+
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_GIOR_VERSION: version },
   transpilePackages: ['@gior/ui', '@gior/shared'],
   poweredByHeader: false,
   // Archivos de hasta 4 MB (ADR 038) más lo que agrega el formulario. Vercel acepta hasta 4,5 MB por pedido.

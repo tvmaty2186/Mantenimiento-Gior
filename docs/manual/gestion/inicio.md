@@ -30,7 +30,7 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 | 12 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
 | 13 | Entregas | Entregas de materiales y herramientas a técnicos |
 | 14 | Solicitudes | Pedidos de materiales y herramientas |
-| 15 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho e historial (ver [Configuración](configuracion.md)) |
+| 15 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho, historial y errores (ver [Configuración](configuracion.md)) |
 
 El menú de la barra de arriba (Operación, Activos, Personal, Materiales, Configuración) sigue teniendo **todas** las pantallas, en el mismo orden que Inicio. En Configuración, la primera opción, **Ver todo**, abre la pantalla Configuración.
 
@@ -38,7 +38,22 @@ El menú de la barra de arriba (Operación, Activos, Personal, Materiales, Confi
 ve **Turnos y guardias** porque no entra a Técnicos). Si de Configuración podés ver una sola cosa (ej.: Formularios),
 aparece directo en Inicio en lugar del botón Configuración.
 
+## Al pie de todas las pantallas
+| Elemento (texto exacto) | Tipo | Qué hace |
+|---|---|---|
+| Versión del sistema: (código) | Texto | Qué versión del panel estás usando (ADR 064) |
+| Buscar actualizaciones | Botón | Mira si hay una versión nueva. Si no hay, dice "Ya tenés la última versión." |
+| "Hay una versión nueva. Se actualiza sola al dejar de usarla." + **Actualizar ahora** | Aviso abajo | Aparece solo cuando se publicó una versión nueva. **Actualizar ahora** recarga la pantalla con la versión nueva; si no lo tocás, se actualiza sola cuando cambiás de pestaña |
+
+El panel busca actualizaciones solo cada 5 minutos y al volver a la pestaña.
+
 ## Acciones
+### Buscar actualizaciones
+1. Bajá hasta el pie de cualquier pantalla.
+2. Tocá **Buscar actualizaciones**.
+**Resultado:** "Ya tenés la última versión." o el aviso de versión nueva con **Actualizar ahora**.
+**Captura:** `gestion/inicio/actualizaciones`
+
 ### Abrir algo que no está en Inicio
 1. Tocá **Configuración** (último botón) y después el botón que buscás, o
 2. entrá a la pantalla madre: **Reportes** está en Tablero, **Turnos y guardias** en Técnicos, **Auditorías** en Herramientas.

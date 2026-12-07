@@ -46,6 +46,8 @@ const PANTALLAS = [
   { ruta: '/admin/tickets/tk-1/pdf', nombre: 'Ticket en PDF', conSesion: true },
   { ruta: '/admin/historial', nombre: 'Historial de cambios', conSesion: true },
   { ruta: '/admin/historial/cam-8', nombre: 'Detalle del cambio', conSesion: true },
+  { ruta: '/admin/errores', nombre: 'Errores del sistema', conSesion: true },
+  { ruta: '/admin/errores/err-1', nombre: 'Detalle del error', conSesion: true },
   { ruta: '/admin/auditorias', nombre: 'Auditorías', conSesion: true },
   { ruta: '/admin/auditorias/nueva', nombre: 'Nueva auditoría', conSesion: true },
   { ruta: '/admin/auditorias/aud-ctl', nombre: 'Auditoría en curso', conSesion: true },

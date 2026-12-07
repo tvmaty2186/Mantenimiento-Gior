@@ -68,3 +68,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [061](061-avisos-push-en-la-app.md) | Avisos push en la app de técnicos | Aceptada |
 | [062](062-trabajo-sin-senal-en-la-app.md) | Trabajo sin señal en la app de técnicos | Aceptada |
 | [063](063-auditorias-de-herramientas-en-la-app.md) | Auditorías de herramientas en la app | Aceptada |
+| [064](064-actualizaciones-y-reporte-de-errores.md) | Actualizaciones automáticas y reporte de errores en todos los sistemas | Aceptada |

@@ -13,7 +13,7 @@ reglas del trabajo), para que Inicio quede con lo de todos los días (ADR 059).
 | Personas: Usuarios, Roles y permisos, Especialidades | Grupo de botones | Quién entra, qué puede hacer cada rol y los rubros de los técnicos | Cada uno según su permiso |
 | Lugares y datos: Sitios, Importar | Grupo de botones | Depósitos y oficinas propios; carga masiva desde Excel | Según permiso |
 | Trabajo: Formularios, Despacho | Grupo de botones | Planillas que se completan en los trabajos; reparto automático de tareas | Según permiso |
-| Control: Historial | Grupo de botones | Quién cambió qué | Según permiso |
+| Control: Historial, Errores | Grupo de botones | Quién cambió qué; errores del sistema para arreglar ([Errores](errores.md)) | Historial según permiso; Errores solo el superadministrador |
 
 Un grupo sin ningún botón permitido no se muestra. Sin ninguno, la pantalla no existe y en Inicio no aparece el botón.
 

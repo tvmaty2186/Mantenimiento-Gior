@@ -4,7 +4,7 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'errores' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
   /**
@@ -68,6 +68,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/tablero', texto: textos.menu.tablero, icono: 'tablero', permiso: 'reportes.ver' },
   { href: '/admin/reportes', texto: textos.menu.reportes, icono: 'reportes', permiso: 'reportes.ver', inicio: 'adentro' },
   { href: '/admin/historial', texto: textos.menu.historial, icono: 'historial', grupo: 'configuracion', permiso: 'auditoria.ver', inicio: 'configuracion' },
+  { href: '/admin/errores', texto: textos.menu.errores, icono: 'errores', grupo: 'configuracion', soloSuperadmin: true, inicio: 'configuracion' },
 ];
 
 /** Ítems del menú que el usuario puede ver según sus permisos. */
@@ -110,7 +111,7 @@ export const GRUPOS_CONFIGURACION: Array<{ titulo: string; hrefs: string[] }> = 
   { titulo: textos.titulos.grupoPersonas, hrefs: ['/admin/usuarios', '/admin/roles', '/admin/areas'] },
   { titulo: textos.titulos.grupoLugares, hrefs: ['/admin/sitios', '/admin/importar'] },
   { titulo: textos.titulos.grupoTrabajo, hrefs: ['/admin/formularios', '/admin/despacho'] },
-  { titulo: textos.titulos.grupoControl, hrefs: ['/admin/historial'] },
+  { titulo: textos.titulos.grupoControl, hrefs: ['/admin/historial', '/admin/errores'] },
 ];
 
 /** Pantalla madre de lo que va "adentro" (ADR 059). */
