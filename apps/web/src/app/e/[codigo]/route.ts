@@ -1,7 +1,9 @@
 import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
 import { repositorio } from '@/lib/datos';
+import { crearPermisosEfectivos } from '@gior/shared';
 import { COOKIE_EMPRESA } from '@/lib/contexto';
+import { usaPortalLocal } from '@/lib/portal';
 
 /**
  * Destino del QR pegado en cada equipo: abre la ficha del equipo en su empresa.
@@ -18,5 +20,8 @@ export async function GET(pedido: NextRequest, { params }: { params: Promise<{ c
   const equipo = await repo.equipoPorQr(codigo);
   if (!equipo) return ir('/admin/equipos');
   (await cookies()).set(COOKIE_EMPRESA, equipo.empresaId, { httpOnly: true, sameSite: 'lax', path: '/' });
+  // El encargado escanea para reportar un problema de ese equipo (ADR 068).
+  const permisos = crearPermisosEfectivos(await repo.misPermisos(equipo.empresaId));
+  if (usaPortalLocal(permisos)) return ir(`/local/nuevo?equipo=${encodeURIComponent(equipo.id)}`);
   return ir(`/admin/equipos/${equipo.id}`);
 }

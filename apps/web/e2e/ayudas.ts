@@ -8,7 +8,8 @@ export async function ingresar(page: Page, email = 'admin@demo.gior') {
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="contrasena"]').fill('demo1234');
   await page.locator('button[type="submit"]').click();
-  await page.waitForURL('**/admin**');
+  // El encargado entra a su portal (ADR 068); el resto, al panel.
+  await page.waitForURL(/\/(admin|local)/);
 }
 
 export interface Problema {

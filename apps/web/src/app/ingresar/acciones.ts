@@ -25,5 +25,6 @@ export async function ingresar(_previo: EstadoIngreso, datos: FormData): Promise
   const repo = await repositorio();
   const resultado = await repo.ingresar(r.data.email, r.data.contrasena);
   if (!resultado.ok) return { email, mensaje: resultado.mensaje };
-  redirect('/admin');
+  // La raíz manda a cada uno a lo suyo: panel o portal del local (ADR 068).
+  redirect('/');
 }

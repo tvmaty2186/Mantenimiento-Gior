@@ -38,7 +38,9 @@ export async function subirArchivoEntidad(
     sha256: createHash('sha256').update(bytes).digest('hex'),
   });
   if (!r.ok) return { mensaje: r.mensaje };
-  const ruta = `${RUTA[entidad]}${encodeURIComponent(entidadId)}`;
+  // El portal del encargado (ADR 068) vuelve a su propia pantalla del ticket.
+  const base = entidad === 'ticket' && formulario.get('volver') === 'local' ? '/local/tickets/' : RUTA[entidad];
+  const ruta = `${base}${encodeURIComponent(entidadId)}`;
   revalidatePath(ruta);
   redirect(`${ruta}?subido=1#archivos`);
 }

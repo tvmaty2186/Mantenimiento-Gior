@@ -8,6 +8,7 @@ test.describe('Tickets de los locales', () => {
 
   test('el encargado crea un ticket eligiendo la especialidad y escribe en el hilo', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/admin');
     await irAlMenu(page, 'Operación', 'Tickets');
     // Solo ve los tickets de su local.
     await expect(page.getByText('Pierde agua la bacha de la cocina')).toBeVisible();

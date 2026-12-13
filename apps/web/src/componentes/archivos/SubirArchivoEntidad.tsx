@@ -9,7 +9,7 @@ import { achicarFoto, reemplazarArchivo } from '@/lib/fotos';
 import { subirArchivoEntidad, type EstadoSubidaEntidad } from './acciones';
 
 /** Subir una foto (se achica en el celular) o un archivo a un ticket o una OT. */
-export function SubirArchivoEntidad({ entidad, entidadId }: { entidad: 'ticket' | 'orden'; entidadId: string }) {
+export function SubirArchivoEntidad({ entidad, entidadId, portal = false }: { entidad: 'ticket' | 'orden'; entidadId: string; portal?: boolean }) {
   const { estado, enviar, enviando } = useEnvio<EstadoSubidaEntidad>(subirArchivoEntidad.bind(null, entidad, entidadId), {});
   const [aviso, setAviso] = useState<string | null>(null);
   const [preparando, setPreparando] = useState(false);
@@ -35,6 +35,7 @@ export function SubirArchivoEntidad({ entidad, entidadId }: { entidad: 'ticket' 
       className="flex flex-col gap-4"
     >
       {error ? <Alerta tono="peligro">{error}</Alerta> : null}
+      {portal ? <input type="hidden" name="volver" value="local" /> : null}
       <Campo etiqueta={textos.etiquetas.fotoOArchivo} ayuda={textos.ayudas.fotosArchivos}>
         <Entrada
           type="file"

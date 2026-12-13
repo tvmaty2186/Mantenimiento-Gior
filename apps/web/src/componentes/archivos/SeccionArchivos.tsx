@@ -13,12 +13,15 @@ export function SeccionArchivos({
   archivos,
   puedeSubir,
   subido,
+  portal = false,
 }: {
   entidad: 'ticket' | 'orden';
   entidadId: string;
   archivos: Archivo[];
   puedeSubir: boolean;
   subido: boolean;
+  /** En el portal del encargado, después de subir vuelve a /local (ADR 068). */
+  portal?: boolean;
 }) {
   const fotos = archivos.filter((a) => a.tipoMime.startsWith('image/'));
   const otros = archivos.filter((a) => !a.tipoMime.startsWith('image/'));
@@ -64,7 +67,7 @@ export function SeccionArchivos({
           ))}
         </ul>
       ) : null}
-      {puedeSubir ? <SubirArchivoEntidad entidad={entidad} entidadId={entidadId} /> : null}
+      {puedeSubir ? <SubirArchivoEntidad entidad={entidad} entidadId={entidadId} portal={portal} /> : null}
     </section>
   );
 }

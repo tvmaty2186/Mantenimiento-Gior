@@ -31,6 +31,8 @@ export interface EstadoTicketForm {
 const rutas = (id?: string) => {
   revalidatePath('/admin/tickets');
   if (id) revalidatePath(`/admin/tickets/${id}`);
+  revalidatePath('/local');
+  if (id) revalidatePath(`/local/tickets/${id}`);
 };
 
 export async function crearTicket(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {

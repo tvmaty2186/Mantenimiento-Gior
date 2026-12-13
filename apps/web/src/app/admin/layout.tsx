@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Bell, LayoutGrid, LogOut } from 'lucide-react';
 import { Alerta, Boton, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
+import { usaPortalLocal } from '@/lib/portal';
 import { repositorio } from '@/lib/datos';
 import { NavegacionBarra } from '@/componentes/Navegacion';
 import { menuVisible } from '@/componentes/menu';
@@ -47,7 +48,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
       <header data-barra-fija className="z-40 bg-marca text-sobre-marca shadow-sm md:sticky md:top-0 print:hidden">
         <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
           <MenuMovil items={items} />
-          <Link href="/admin" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold sm:h-10 hover:bg-marca-hover">
+          <Link href={usaPortalLocal(permisos) ? '/local' : '/admin'} className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold sm:h-10 hover:bg-marca-hover">
             <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
           </Link>
           <div className="hidden lg:block">

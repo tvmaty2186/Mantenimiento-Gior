@@ -113,7 +113,7 @@ celular). Lo que Claude usa:
 | Expo | Armar APK (conector de Expo) y, con `eas-cli`, variables y credenciales | Conector de Expo + llave (token de Expo, nombre `Claude`) guardada para `api.expo.dev` |
 | Google / Firebase | Crear la app Android en Firebase y la clave FCM | Token de 1 hora del **OAuth Playground** (https://developers.google.com/oauthplayground, scopes `cloud-platform` y `firebase`) guardado para `firebase.googleapis.com` e `iam.googleapis.com`. Vence solo: para repetir, sacar uno nuevo igual |
 | PostgreSQL 16 + pgTAP (en el contenedor) | `pnpm test:db` antes de tocar producción | Viene en el contenedor |
-| Chromium + Playwright (en el contenedor) | Pruebas de pantallas y diseño | Viene en el contenedor |
+| Chromium + Playwright | Pruebas de pantallas y diseño | Desde 2026-12-13 el contenedor de Claude no deja bajar el navegador: esas pruebas corren en GitHub Actions (CI) en cada envío |
 
 **Cómo se dan las llaves sin pasarlas por el chat:** Claude muestra un formulario seguro ("credencial de red") y la
 llave queda guardada en el **entorno** de Claude Code (claude.ai/code → entorno "Predeterminado" → secretos de red).
@@ -133,6 +133,37 @@ que Claude maneje el navegador con las cuentas abiertas. Desde el celular no hay
    Android al proyecto de Firebase `gior-tecnicos`, subió `google-services.json` como variable `GOOGLE_SERVICES_JSON`,
    creó la clave FCM V1 y la cargó en las credenciales de Expo, y armó un APK nuevo.
 6. De ahí en más: arreglos con `eas update` (llegan solos); APK nuevo solo si cambia algo nativo.
+
+### 2.3 Proceso de trabajo y cómo replicar el proyecto (para dentro de años)
+**Resumen en una línea:** la base de datos es **PostgreSQL en Supabase** (proyecto "mantenimiento gior", región
+us-east-1, Postgres 17); el panel web está publicado en **Vercel** (mantenimiento-gior.vercel.app); la app de
+técnicos se compila con **Expo / EAS** (APK Android) y los avisos push salen por **Firebase**. El código vive en
+**GitHub**. Todo lo programa **Claude Code** en la nube.
+
+**Cómo se trabaja (proceso productivo):**
+1. El dueño pide algo por el chat (texto o voz). Claude lee esta bitácora, `CLAUDE.md` y los docs.
+2. Claude programa en el repositorio clonado y prueba en su computadora de la nube: `pnpm typecheck`, `pnpm test`
+   (unitarias), `bash scripts/test-db.sh` (base y seguridad con pgTAP) y `GIOR_MODO_DEMO=1 pnpm --filter @gior/web build`.
+3. Las pruebas de pantallas (Playwright) corren en **GitHub Actions** en cada envío.
+4. Lo probado se une a `main`. **Unir a `main` publica solo**: Vercel arma el panel y la CI aplica las
+   migraciones nuevas a Supabase. Por eso lo que trae migraciones se deja en una rama hasta revisarlo.
+5. La app del celular se publica con EAS Update (cambios de JavaScript) o un APK nuevo (cambios nativos).
+6. Cada cambio deja: un ADR en `docs/decisiones/` si es una decisión, la ficha del manual y `NOVEDADES.md` si cambia
+   la pantalla, y una línea en el historial de esta bitácora.
+
+**Para replicarlo desde cero:**
+1. Clonar `https://github.com/tvmaty2186/Mantenimiento-Gior` e instalar Node 22 y pnpm (`corepack enable`), luego
+   `pnpm install`.
+2. Probar sin cuentas: `GIOR_MODO_DEMO=1 pnpm --filter @gior/web dev` (datos de ejemplo, usuarios `@demo.gior`,
+   contraseña `demo1234`).
+3. Base nueva: crear un proyecto en Supabase y aplicar `supabase/migrations/` en orden (`supabase db push`). Las
+   tareas automáticas (pg_cron) y el bucket de archivos vienen en las migraciones. Ver `docs/12-puesta-en-marcha.md`.
+4. Panel: crear un proyecto en Vercel desde el repositorio, carpeta `apps/web`, con las variables de
+   `docs/12-puesta-en-marcha.md` (dirección y llave pública de Supabase; las llaves no se escriben acá).
+5. App: `apps/mobile` con Expo; `eas build -p android --profile preview` arma el APK. Para push, un proyecto de
+   Firebase con la app Android y la clave FCM V1 cargada en Expo (§2, Firebase).
+6. Si un servicio deja de existir: la base es PostgreSQL estándar (se puede llevar a cualquier Postgres con
+   `pg_dump`), el panel es Next.js (corre en cualquier servidor Node) y la app es React Native.
 
 ## 3. Lenguajes y herramientas
 
@@ -267,7 +298,7 @@ sitios, entregas a técnicos con aviso al llegar, avisos (campanita), mapa con "
 y tickets (ADR 029), "Mis avisos" (ADR 030), usuarios e invitaciones por mail (ADR 032), solicitudes de ropa, EPP,
 herramientas, repuestos y compras (ADR 035), herramientas con código, préstamos con firma y "Qué tiene cada técnico"
 (ADR 036), archivos en Storage (ADR 038), marca del sistema, empresas y locales (ADR 039 y 040), auditorías de
-herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044), informe de trabajo de la OT en PDF (ADR 045), diferencias de auditorías (ADR 046), GPS cada 2 minutos y 15 días guardado (ADR 047), tipo de auditoría automático (ADR 048), reportes de gerencia por local y por técnico (ADR 049), listas grandes sin el corte de 1000 filas (ADR 050), formularios con "para qué se usa", sugerencias y "dónde se usa" (ADR 051), plan en varios locales (ADR 052), comprobante de entrega y ticket en PDF (ADR 053), app de técnicos: ingreso, términos y mis OTs (ADR 054), formularios en la app con fotos, firma, GPS y QR (ADR 055), GPS sin repetir el mismo lugar (ADR 056), Inicio ordenado de lo general a lo particular (ADR 057) y luego con lo diario más Configuración (ADR 059), listas desplegables con "+ Crear" y Sugeridos / Otros en todas las planillas del panel (ADR 058), sello de ubicación en las acciones de la OT y seguimiento desde la app (ADR 060), avisos push en la app (ADR 061), trabajo sin señal en la app (ADR 062), auditorías de herramientas en la app (ADR 063).
+herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambios (ADR 042), fotos y archivos en tickets y OTs (ADR 043), "Mi empresa" (ADR 044), informe de trabajo de la OT en PDF (ADR 045), diferencias de auditorías (ADR 046), GPS cada 2 minutos y 15 días guardado (ADR 047), tipo de auditoría automático (ADR 048), reportes de gerencia por local y por técnico (ADR 049), listas grandes sin el corte de 1000 filas (ADR 050), formularios con "para qué se usa", sugerencias y "dónde se usa" (ADR 051), plan en varios locales (ADR 052), comprobante de entrega y ticket en PDF (ADR 053), app de técnicos: ingreso, términos y mis OTs (ADR 054), formularios en la app con fotos, firma, GPS y QR (ADR 055), GPS sin repetir el mismo lugar (ADR 056), Inicio ordenado de lo general a lo particular (ADR 057) y luego con lo diario más Configuración (ADR 059), listas desplegables con "+ Crear" y Sugeridos / Otros en todas las planillas del panel (ADR 058), sello de ubicación en las acciones de la OT y seguimiento desde la app (ADR 060), avisos push en la app (ADR 061), trabajo sin señal en la app (ADR 062), auditorías de herramientas en la app (ADR 063), portal del encargado **Mi local** para el celular (ADR 068).
 
 **Decidido no hacer:** doble verificación al entrar (ADR 033). Editar el link (dominio) desde el panel: es riesgoso
 (Vercel, Supabase Auth y los mails dependen de él) y se configura una sola vez cuando haya dominio propio.
@@ -416,3 +447,4 @@ demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo
 | 2026-12-07 | APK con avisos push (build `256ecd08-7fa1-4f6d-8522-7c2c651b523c`). App: menús ☰ y ⋮ (ADR 065), publicados por actualización automática. |
 | 2026-12-07 | ADR 066: campanita de avisos con cantidad sin leer y **Confirmo que lo leí** en la app. Migración `20261207000200_lectura_notificaciones.sql` (constancias inmutables `notificacion_lecturas`, función `confirmar_lectura_notificacion`). Publicado por actualización automática. |
 | 2026-12-07 | ADR 067: **Mi perfil** y credencial digital con foto y QR en la app; página pública `/c/<código>` en el panel. Migración `20261207000300_perfil_credencial.sql` (bucket privado `fotos-perfil`, tabla `fotos_perfil`, `membresias.credencial`). Paquete `qrcode` en la app (solo JavaScript). Arreglado el error automático #1 (canal sin versiones publicadas). |
+| 2026-12-13 | ADR 068: portal del encargado `/local` (Mi local): reportar un problema en 2 pantallas con equipo (lista, QR o "no sé"), urgencia y hasta 3 fotos; Para firmar, Mis pedidos y Terminados; el QR del equipo abre el pedido. Sin migraciones. Manifiesto para agregar a la pantalla de inicio; cabecera `camera=(self)` para el lector de QR. Manual `encargados/portal.md`. |
