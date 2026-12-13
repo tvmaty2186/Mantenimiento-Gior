@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Wrench } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { borradorCorrectiva } from '@/lib/correctiva';
 import { codigoOrden } from '@/componentes/estados';
 import { RespuestasFormulario } from '@/componentes/formularios/RespuestasFormulario';
 import { fechaHora } from '@/lib/fechas';
@@ -59,6 +62,17 @@ export default async function PaginaFormularioOrden({
         }
       />
       {guardado ? <Alerta tono="exito">{textos.mensajes.borradorRespuestaGuardado}</Alerta> : null}
+      {puede(permisos, 'ordenes.crear', 'locales_asignados') && borradorCorrectiva(orden, formulario) ? (
+        <div className="hoja flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
+          <p className="min-w-0 flex-1 basis-60">{textos.ayudas.crearCorrectiva}</p>
+          <BotonEnlace
+            href={`/admin/ordenes/nueva?desde=${encodeURIComponent(orden.id)}&formulario=${encodeURIComponent(formulario.id)}`}
+            icono={<Wrench className="size-5" />}
+          >
+            {textos.botones.crearCorrectiva}
+          </BotonEnlace>
+        </div>
+      ) : null}
 
       <section aria-labelledby="respuestas" className="hoja flex flex-col gap-4 p-5">
         <h2 id="respuestas" className="text-xl font-semibold">{textos.titulos.respuestas}</h2>

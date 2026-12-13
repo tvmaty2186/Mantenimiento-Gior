@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
-import { PRIORIDADES_ORDEN, type Orden, type UsoFormulario } from '@/lib/datos/tipos';
+import { PRIORIDADES_ORDEN, type Orden, type PrioridadOrden, type UsoFormulario } from '@/lib/datos/tipos';
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { sugerirTecnicos, type ContextoSugerencia } from './sugerencias';
 import type { Tecnico } from '@/lib/datos/tipos';
@@ -46,6 +46,9 @@ export function FormularioOrden({
   formularios = [],
   localInicial = '',
   equipoInicial = '',
+  tituloInicial = '',
+  descripcionInicial = '',
+  prioridadInicial,
   editable = true,
   restaurar = false,
   puedeCrearLocal = false,
@@ -60,6 +63,10 @@ export function FormularioOrden({
   formularios?: OpcionFormulario[];
   localInicial?: string;
   equipoInicial?: string;
+  /** OT correctiva que sale de las fallas de un formulario (ADR 073). */
+  tituloInicial?: string;
+  descripcionInicial?: string;
+  prioridadInicial?: PrioridadOrden;
   editable?: boolean;
   /** Vuelve de crear un local o un equipo: recupera lo que se había cargado. */
   restaurar?: boolean;
@@ -198,16 +205,16 @@ export function FormularioOrden({
             <Entrada
               name="titulo"
               maxLength={120}
-              defaultValue={valor('titulo', orden?.titulo ?? '')}
+              defaultValue={valor('titulo', orden?.titulo ?? tituloInicial)}
               placeholder="Por ejemplo: Freidora no calienta"
             />
           </Campo>
           <Campo etiqueta={textos.etiquetas.descripcion} error={e.descripcion} opcional>
-            <AreaTexto name="descripcion" maxLength={4000} defaultValue={valor('descripcion', orden?.descripcion ?? '')} />
+            <AreaTexto name="descripcion" maxLength={4000} defaultValue={valor('descripcion', orden?.descripcion ?? descripcionInicial)} />
           </Campo>
           <div className="flex flex-wrap items-start gap-5 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-48">
             <Campo etiqueta={textos.etiquetas.prioridad} error={e.prioridad}>
-              <Selector name="prioridad" defaultValue={valor('prioridad', orden?.prioridad ?? 'media')}>
+              <Selector name="prioridad" defaultValue={valor('prioridad', orden?.prioridad ?? prioridadInicial ?? 'media')}>
                 {PRIORIDADES_ORDEN.map((p) => (
                   <option key={p} value={p}>
                     {PRIORIDAD_ORDEN[p].texto}

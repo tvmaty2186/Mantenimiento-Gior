@@ -94,6 +94,7 @@ const PANTALLAS = [
   { ruta: '/admin/formularios', nombre: 'Formularios', conSesion: true },
   { ruta: '/admin/ordenes', nombre: 'Órdenes de trabajo', conSesion: true },
   { ruta: '/admin/ordenes/nueva?local=loc-palermo', nombre: 'Nueva OT', conSesion: true },
+  { ruta: '/admin/ordenes/nueva?desde=ot-3&formulario=ot-3%7Cfrm-camara', nombre: 'Nueva OT', conSesion: true },
   { ruta: '/admin/ordenes/ot-3', nombre: 'Ficha de OT finalizada', conSesion: true },
   { ruta: '/admin/ordenes/ot-9', nombre: 'OT con conformidad', conSesion: true },
   { ruta: '/admin/tickets/tk-5', nombre: 'Ticket con conformidad', conSesion: true },

@@ -38,6 +38,12 @@
 **Resultado:** "La OT se creó." y el técnico ya asignado. Si no se pudo asignar: "La OT se creó, pero no se pudo asignar. Elegí los técnicos abajo."
 **Captura:** `gestion/ordenes/nueva-con-tecnico`
 
+### Crear la OT correctiva desde las fallas de un formulario
+1. Abrí la OT donde se completó el formulario y tocá **Ver respuestas**.
+2. Si dice **Con fallas**, tocá **Crear OT correctiva**.
+3. Revisá el título, la descripción (ya trae cada falla) y el técnico. Tocá **Crear OT**.
+**Resultado:** una OT nueva en el mismo local, con prioridad Alta, que nombra la OT de origen en la descripción.
+
 ### Cambiar de local
 Si cambiás el **Local**, se sacan los equipos elegidos (son del local anterior) y se eligen de nuevo.
 

@@ -33,6 +33,19 @@ test.describe('Formularios de la OT', () => {
     await expect(page.getByRole('button', { name: 'Guardar borrador' })).toHaveCount(0);
   });
 
+  test('desde las fallas del formulario se abre la OT correctiva con todo cargado', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/ordenes/ot-3');
+    await page.getByRole('region', { name: 'Formularios a completar' }).getByRole('link', { name: 'Ver respuestas' }).click();
+    await page.getByRole('link', { name: 'Crear OT correctiva' }).click();
+    await expect(page).toHaveURL(/\/admin\/ordenes\/nueva\?desde=ot-3/);
+    await expect(page.getByText('Cargamos las fallas del formulario. Revisá y tocá Crear OT.')).toBeVisible();
+    await expect(page.getByLabel('Título')).toHaveValue('Corregir: Temperatura interior y 1 más');
+    await expect(page.getByLabel('Descripción')).toHaveValue(/Burletes de la puerta: Mal/);
+    await expect(page.getByLabel('Descripción')).not.toHaveValue(/Condensador limpio/);
+    await expect(page.getByLabel('Prioridad')).toHaveValue('alta');
+  });
+
   test('el técnico guarda un borrador, corrige lo marcado y envía', async ({ page }) => {
     await ingresar(page, 'tecnico@demo.gior');
     await page.goto('/admin/ordenes/ot-2');
