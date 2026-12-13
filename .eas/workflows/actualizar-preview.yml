@@ -1,0 +1,19 @@
+# Copia del workflow de apps/mobile/.eas/workflows para cuando Expo lee la carpeta raíz del repositorio.
+# Publica una actualización (EAS Update) de la app de técnicos en el canal preview (ver ADR 064).
+name: Actualizar app de técnicos (preview)
+
+jobs:
+  actualizar:
+    name: EAS Update al canal preview
+    environment: preview
+    env:
+      # Las dos son públicas (las mismas de eas.json); sin ellas la app queda "no configurada".
+      EXPO_PUBLIC_SUPABASE_URL: https://mzzpqkwwnkpaykokwikq.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_uqLgeG-rOQMnE32S49smKQ_gBGeEPuw
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Publicar actualización
+        run: |
+          if [ -d apps/mobile ]; then cd apps/mobile; fi
+          npx eas-cli update --channel preview --environment preview --platform android --message "Actualización desde la rama principal" --non-interactive

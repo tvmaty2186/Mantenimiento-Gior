@@ -1,0 +1,18 @@
+# Publica una actualización (EAS Update) de la app de técnicos en el canal preview.
+# Se corre desde expo.dev (Workflows → Run) o con el conector de Expo. No arma APK nuevo:
+# solo sirve si el cambio no toca código nativo (ver ADR 064).
+name: Actualizar app de técnicos (preview)
+
+jobs:
+  actualizar:
+    name: EAS Update al canal preview
+    type: update
+    environment: preview
+    env:
+      # Las dos son públicas (las mismas de eas.json); sin ellas la app queda "no configurada".
+      EXPO_PUBLIC_SUPABASE_URL: https://mzzpqkwwnkpaykokwikq.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_uqLgeG-rOQMnE32S49smKQ_gBGeEPuw
+    params:
+      channel: preview
+      platform: android
+      message: Actualización desde la rama principal
