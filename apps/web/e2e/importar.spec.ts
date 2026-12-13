@@ -106,7 +106,7 @@ test.describe('Importar desde Excel', () => {
       'articulos.xlsx',
       await excel([
         ['Código *', 'Nombre *', 'Categoría', 'Unidad', 'Stock mínimo'],
-        ['fil-agua', 'Filtro de agua importado', 'Insumo', 'u', 4],
+        ['fil-agua', 'Filtro de agua importado', 'Insumo', 'u', 0], // mínimo 0: no suma alertas a stock.spec (datos compartidos)
         ['GUA-IMP', 'Guantes importados', 'EPP', 'par', ''],
       ]),
     );
