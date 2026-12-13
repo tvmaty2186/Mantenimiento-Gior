@@ -76,6 +76,8 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
+  **Otra forma (desde 2026-12-13):** el workflow `apps/mobile/.eas/workflows/actualizar-preview.yml` hace lo mismo
+  en los servidores de Expo; se corre desde expo.dev (*Workflows* → *Run*, rama `main`) o con el conector de Expo.
 - **Variables de EAS:** `GOOGLE_SERVICES_JSON` (archivo, secreto, preview y production) → la toma `app.config.ts`.
 - **Credenciales de EAS:** clave FCM V1 de la cuenta de servicio `firebase-adminsdk-fbsvc@gior-tecnicos.iam.gserviceaccount.com`.
 - Primer APK: build `c2be1d68-71cb-4861-8780-6ca5b9c6d8d5` (2026-12-07). Ver builds en *Builds* del proyecto.
@@ -461,3 +463,4 @@ demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo
 | 2026-12-13 | ADR 072 (unido a main el 13/12 con el sí del dueño): reposición de ropa y EPP. Migración `20261213000100_epp_reposicion.sql` (columna `articulos.reposicion_dias`, función `epp_tecnicos`). Panel: campo en el artículo e insignias en Qué tiene cada técnico. App: sección en A mi cargo. Para publicarla: unir la rama a main (la integración continua aplica la migración). |
 | 2026-12-13 | ADR 074 (unido a main el 13/12 con el sí del dueño): avisos diarios a las 8:33 de OT vencidas sin terminar y de ropa o EPP para reponer. Migración `20261213000200_avisos_atrasos.sql` (función `privado.avisar_atrasos`, tarea pg_cron `gior-atrasos`). |
 | 2026-12-13 | ADR 075 (unido a main el 13/12 con el sí del dueño): planes que cuentan la próxima fecha desde el día en que se hizo. Migración `20261213000300_planes_desde_realizada.sql` (columna `desde_realizada`, funciones `privado.proxima_realizada` y `privado.crear_ot_plan`, disparador `plan_desde_realizada`). |
+| 2026-12-13 | ADR 072, 074 y 075 unidos a main (commit `6d10037`). Las 3 migraciones se aplicaron en la base real con el conector de Supabase (`execute_sql`, cada una en una transacción y anotada en `supabase_migrations.schema_migrations`), porque el workflow *Publicar base de datos* no tiene los secretos `SUPABASE_*` y el proxy de Claude no llega a `api.supabase.com`. La app de técnicos se actualiza con el workflow de EAS `actualizar-preview.yml`. |
