@@ -1,6 +1,6 @@
 # ADR 075 – Planes preventivos: la próxima fecha desde el día en que se hizo
 
-**Fecha:** 2026-12-13 · **Estado:** propuesta (en la rama `epp-reposicion`, cambia la base; la aplica el dueño)
+**Fecha:** 2026-12-13 · **Estado:** aceptada (cambia la base; el dueño aprobó unirla a main el 2026-12-13)
 
 ## Contexto
 RF-PRV-04 pide elegir si la próxima fecha de un plan se cuenta desde la programada o desde la realizada. Hasta

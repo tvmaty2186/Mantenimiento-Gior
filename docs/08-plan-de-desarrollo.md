@@ -102,8 +102,8 @@ al asignar OTs y gestionar tickets. Falta la app Expo que manda las posiciones y
 margen; generación diaria (pg_cron) y a mano ("Generar OT ahora") sin duplicados; la OT sabe de qué plan salió.
 Falta: calendario anual, indicador de cumplimiento, alertas de atrasadas, cálculo desde la fecha realizada,
 no conformidades que generan OT correctiva. **Actualización 2026-12-13:** hechos el calendario anual (ADR 070), el
-indicador "Preventivas al día" del tablero y la OT correctiva desde las fallas (ADR 073); en la rama `epp-reposicion`
-(cambia la base): alertas de atrasadas (ADR 074) y cálculo desde la fecha realizada (ADR 075).
+indicador "Preventivas al día" del tablero y la OT correctiva desde las fallas (ADR 073); con cambios de base, unidos el 13/12:
+alertas de atrasadas (ADR 074) y cálculo desde la fecha realizada (ADR 075).
 
 **Entregables**
 - Planes con todas las frecuencias, anticipación, cálculo desde fecha programada o realizada.

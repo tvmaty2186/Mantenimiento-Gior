@@ -1,6 +1,6 @@
 # ADR 072 – Reposición de ropa y EPP por técnico
 
-**Fecha:** 2026-12-13 · **Estado:** propuesta (en la rama `epp-reposicion`, cambia la base; la aplica el dueño)
+**Fecha:** 2026-12-13 · **Estado:** aceptada (cambia la base; el dueño aprobó unirla a main el 2026-12-13)
 
 ## Contexto
 RF-STK-09 pide ver la ropa y el EPP de cada técnico con su próxima reposición y una alerta. Desde el ADR 036 la

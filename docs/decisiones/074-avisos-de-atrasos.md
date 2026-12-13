@@ -1,6 +1,6 @@
 # ADR 074 – Avisos diarios de OT vencidas y de ropa o EPP para reponer
 
-**Fecha:** 2026-12-13 · **Estado:** propuesta (en la rama `epp-reposicion`, cambia la base; la aplica el dueño)
+**Fecha:** 2026-12-13 · **Estado:** aceptada (cambia la base; el dueño aprobó unirla a main el 2026-12-13)
 
 ## Contexto
 El tablero muestra las OT vencidas y "Qué tiene cada técnico" la ropa y el EPP para reponer (ADR 072), pero hay que
