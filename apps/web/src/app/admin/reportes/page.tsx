@@ -34,11 +34,13 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
   if (!empresa || !puede(permisos, 'reportes.ver')) notFound();
   const periodo = leerPeriodo(await searchParams);
   const repo = await repositorio();
-  const [ordenes, tickets, prefLocales, prefTecnicos] = await Promise.all([
+  const veStock = puede(permisos, 'stock.ver');
+  const [ordenes, tickets, prefLocales, prefTecnicos, repuestos] = await Promise.all([
     puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { creadasDesde: periodo.desdeIso, creadasHasta: periodo.hastaIso }) : Promise.resolve([]),
     puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { creadosDesde: periodo.desdeIso, creadosHasta: periodo.hastaIso }) : Promise.resolve([]),
     repo.preferencia(CLAVE_LOCALES, empresa.id),
     repo.preferencia(CLAVE_TECNICOS, empresa.id),
+    veStock && !periodo.invertidas ? repo.repuestosUsados(empresa.id, periodo.desdeIso, periodo.hastaIso) : Promise.resolve([]),
   ]);
   const r = calcularReporte(ordenes, tickets, periodo.desdeIso, periodo.hastaIso, Date.now());
   const t = r.totales;
@@ -107,6 +109,39 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
         <h2 id="por-tecnico" className="text-xl font-semibold">{textos.titulos.reportePorTecnico}</h2>
         <TablaReporteTecnicos filas={r.tecnicos} preferencias={(prefTecnicos as PreferenciasTabla | null) ?? undefined} clave={CLAVE_TECNICOS} />
       </section>
+      {veStock ? (
+        <section aria-labelledby="repuestos" className="flex flex-col gap-3 break-inside-avoid-page">
+          <h2 id="repuestos" className="text-xl font-semibold">{textos.titulos.repuestosPorLocal}</h2>
+          {repuestos.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinRepuestosPeriodo}</p>
+          ) : (
+            <div className="hoja overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="border-b border-borde text-sm text-texto-2">
+                  <tr>
+                    <th scope="col" className="p-3 font-semibold">{textos.etiquetas.local}</th>
+                    <th scope="col" className="p-3 font-semibold">{textos.etiquetas.articulo}</th>
+                    <th scope="col" className="p-3 text-right font-semibold">{textos.etiquetas.cantidad}</th>
+                    <th scope="col" className="p-3 text-right font-semibold">{textos.etiquetas.usadoEnOrdenes}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borde">
+                  {repuestos.map((x) => (
+                    <tr key={`${x.localId}|${x.articuloId}`}>
+                      <td className="p-3 [overflow-wrap:anywhere]">{x.localNombre}</td>
+                      <td className="p-3 [overflow-wrap:anywhere]">{x.articuloNombre}</td>
+                      <td className="numeros p-3 text-right">
+                        {x.cantidad.toLocaleString('es-AR', { maximumFractionDigits: 2 })} {x.unidad}
+                      </td>
+                      <td className="numeros p-3 text-right">{x.ordenes.toLocaleString('es-AR')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }

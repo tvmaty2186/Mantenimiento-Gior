@@ -160,6 +160,7 @@ Falta: solicitudes, reservas, descontar stock al entregar, herramientas y prést
 tickets abiertos, cumplimiento preventivo de 90 días, OT abiertas por local y lista de vencidas.
 Exportar a Excel OT, tickets, documentos, planes y equipos: hecho (ADR 024).
 Falta: tiempos de respuesta, repuestos, herramientas/EPP, visitas y PDF.
+**Avance (2026-12-13):** repuestos por OT y por local (ADR 076), en cantidades (los artículos no tienen costo).
 
 ## Fase 8 – Agente de IA (a definir)
 

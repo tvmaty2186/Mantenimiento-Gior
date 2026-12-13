@@ -32,6 +32,7 @@ import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
 import { camposCambiados, tituloRegistro } from '../historial';
 import { ordenarACargo } from './herramientas';
+import { sumarRepuestos } from './repuestos';
 import type {
   AccionConUbicacion,
   Area,
@@ -270,7 +271,7 @@ interface EntregaDemo {
 type PlanDemo = DatosPlan & { id: string; empresaId: string; generadas: number; version: number };
 type ArticuloDemo = DatosArticulo & { id: string; empresaId: string; version: number };
 type DepositoDemo = DatosDeposito & { id: string; empresaId: string; version: number };
-type MovimientoDemo = Omit<MovimientoStock, 'articuloNombre' | 'unidad' | 'depositoNombre' | 'registradoPorNombre'> & {
+type MovimientoDemo = Omit<MovimientoStock, 'articuloNombre' | 'unidad' | 'depositoNombre' | 'registradoPorNombre' | 'otNumero'> & {
   empresaId: string;
   registradoPor: string;
 };
@@ -826,10 +827,10 @@ function crearStock() {
   depositos.set('dep-taller', { id: 'dep-taller', empresaId: 'emp-demo-1', nombre: 'Taller Barracas', tipo: 'secundario', tecnicoId: null, activo: true, version: 1 });
   depositos.set('dep-tomas', { id: 'dep-tomas', empresaId: 'emp-demo-1', nombre: 'Camioneta de Tomás', tipo: 'movil_tecnico', tecnicoId: 'usr-tec', activo: true, version: 1 });
   let n = 0;
-  const mov = (articuloId: string, depositoId: string, tipo: MovimientoDemo['tipo'], cantidad: number, motivo: string | null, grupoId = `g-${n + 1}`) => {
+  const mov = (articuloId: string, depositoId: string, tipo: MovimientoDemo['tipo'], cantidad: number, motivo: string | null, grupoId = `g-${n + 1}`, otId: string | null = null) => {
     n += 1;
     movimientos.push({
-      id: `mov-${n}`, grupoId, empresaId: 'emp-demo-1', articuloId, depositoId, tipo, cantidad, motivo,
+      id: `mov-${n}`, grupoId, empresaId: 'emp-demo-1', articuloId, depositoId, tipo, cantidad, motivo, otId,
       registradoPor: 'usr-admin', creadoEn: `2026-11-${String(10 + n).padStart(2, '0')}T13:00:00.000Z`,
     });
   };
@@ -840,6 +841,8 @@ function crearStock() {
   mov('art-filtro', 'dep-central', 'egreso', -4, 'Cambio de filtros en Palermo');
   mov('art-burlete', 'dep-central', 'transferencia_salida', -6, 'Para la camioneta', 'g-trf');
   mov('art-burlete', 'dep-tomas', 'transferencia_entrada', 6, 'Para la camioneta', 'g-trf');
+  // Repuesto usado en una OT (ADR 076): el burlete que cambió Tomás en la cámara de Palermo.
+  mov('art-burlete', 'dep-central', 'egreso', -2, 'Burlete de la puerta', 'g-ot3', 'ot-3');
   return { articulos, depositos, movimientos };
 }
 
@@ -3140,7 +3143,7 @@ export const repositorioDemo: Repositorio = {
     if (!(await puedeEn(empresaId, 'stock.ver'))) return [];
     const e = estado();
     return e.movimientos
-      .filter((m) => m.empresaId === empresaId && (!filtro.articuloId || m.articuloId === filtro.articuloId))
+      .filter((m) => m.empresaId === empresaId && (!filtro.articuloId || m.articuloId === filtro.articuloId) && (!filtro.otId || m.otId === filtro.otId))
       .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn) || b.id.localeCompare(a.id))
       .slice(0, 200)
       .map(({ empresaId: _e, registradoPor, ...m }) => ({
@@ -3149,7 +3152,23 @@ export const repositorioDemo: Repositorio = {
         unidad: e.articulos.get(m.articuloId)?.unidad ?? '',
         depositoNombre: e.depositos.get(m.depositoId)?.nombre ?? '',
         registradoPorNombre: e.usuarios.find((u) => u.usuarioId === registradoPor)?.nombre ?? '',
+        otNumero: m.otId ? e.ordenes.get(m.otId)?.numero ?? null : null,
       }));
+  },
+
+  async repuestosUsados(empresaId, desdeIso, hastaIso) {
+    if (!(await puedeEn(empresaId, 'stock.ver'))) return [];
+    const e = estado();
+    const egresos = e.movimientos.flatMap((m) => {
+      const o = m.otId ? e.ordenes.get(m.otId) : undefined;
+      if (m.empresaId !== empresaId || m.tipo !== 'egreso' || !o || m.creadoEn < desdeIso || m.creadoEn >= hastaIso) return [];
+      const art = e.articulos.get(m.articuloId);
+      return [{
+        localId: o.localId, localNombre: e.locales.get(o.localId)?.nombre ?? '', articuloId: m.articuloId,
+        articuloNombre: art?.nombre ?? '', unidad: art?.unidad ?? '', cantidad: -m.cantidad, otId: o.id,
+      }];
+    });
+    return sumarRepuestos(egresos);
   },
 
   async moverStock(empresaId, d) {
@@ -3172,6 +3191,8 @@ export const repositorioDemo: Repositorio = {
       }
     }
     if (d.tipo === 'ajuste' && !d.motivo) return error('Contá el motivo del ajuste.');
+    const otId = d.tipo === 'egreso' ? (d.otId ?? null) : null;
+    if (otId && e.ordenes.get(otId)?.empresaId !== empresaId) return error('Elegí una OT de la empresa.');
     const saldo = saldoDemo(art.id, dep.id);
     if ((d.tipo === 'egreso' || d.tipo === 'transferencia') && d.cantidad > saldo) {
       return error(`No hay stock suficiente en el depósito (hay ${saldo.toLocaleString('es-AR')}).`);
@@ -3180,7 +3201,7 @@ export const repositorioDemo: Repositorio = {
     const grupoId = `g-${crypto.randomUUID()}`;
     const base = { grupoId, empresaId, articuloId: art.id, motivo: d.motivo, registradoPor: u?.usuarioId ?? '', creadoEn: new Date().toISOString() };
     const nuevo = (depositoId: string, tipo: MovimientoDemo['tipo'], cantidad: number) =>
-      e.movimientos.push({ ...base, id: `mov-${crypto.randomUUID()}`, depositoId, tipo, cantidad });
+      e.movimientos.push({ ...base, id: `mov-${crypto.randomUUID()}`, depositoId, tipo, cantidad, otId: tipo === 'egreso' ? otId : null });
     if (d.tipo === 'ingreso') nuevo(dep.id, 'ingreso', d.cantidad);
     else if (d.tipo === 'egreso') nuevo(dep.id, 'egreso', -d.cantidad);
     else if (d.tipo === 'transferencia') {

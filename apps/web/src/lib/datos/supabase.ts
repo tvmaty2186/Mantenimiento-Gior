@@ -17,6 +17,7 @@ import { MARCA_INICIAL } from './marca';
 import { todas } from './paginas';
 import { resumenItems } from './solicitudes';
 import { ordenarACargo } from './herramientas';
+import { sumarRepuestos } from './repuestos';
 import { inicioDia, sumarDias } from '../fechas';
 import { camposCambiados, tituloRegistro, TABLAS_OCULTAS } from '../historial';
 import type {
@@ -1250,9 +1251,10 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     let q = sb
       .from('stock_movimientos')
-      .select('id, grupo_id, articulo_id, deposito_id, tipo, cantidad, motivo, creado_en, articulos (nombre, unidad), depositos (nombre), usuarios (nombre)')
+      .select('id, grupo_id, articulo_id, deposito_id, tipo, cantidad, motivo, creado_en, ot_id, articulos (nombre, unidad), depositos (nombre), usuarios (nombre), ordenes_trabajo (numero)')
       .eq('empresa_id', empresaId);
     if (filtro.articuloId) q = q.eq('articulo_id', filtro.articuloId);
+    if (filtro.otId) q = q.eq('ot_id', filtro.otId);
     const { data, error } = await q.order('creado_en', { ascending: false }).limit(200);
     if (error) throw error;
     return (data ?? []).map((f: any) => ({
@@ -1268,7 +1270,36 @@ export const repositorioSupabase: Repositorio = {
       motivo: f.motivo,
       registradoPorNombre: f.usuarios?.nombre ?? '',
       creadoEn: f.creado_en,
+      otId: f.ot_id ?? null,
+      otNumero: f.ordenes_trabajo?.numero ?? null,
     }));
+  },
+
+  async repuestosUsados(empresaId, desdeIso, hastaIso) {
+    const sb = await clienteServidor();
+    const filas = await todas((a, b) =>
+      sb
+        .from('stock_movimientos')
+        .select('id, articulo_id, cantidad, ot_id, articulos (nombre, unidad), ordenes_trabajo (local_id, locales (nombre))')
+        .eq('empresa_id', empresaId)
+        .eq('tipo', 'egreso')
+        .not('ot_id', 'is', null)
+        .gte('creado_en', desdeIso)
+        .lt('creado_en', hastaIso)
+        .order('id')
+        .range(a, b),
+    );
+    return sumarRepuestos(
+      filas.map((f: any) => ({
+        localId: f.ordenes_trabajo?.local_id ?? '',
+        localNombre: f.ordenes_trabajo?.locales?.nombre ?? '',
+        articuloId: f.articulo_id,
+        articuloNombre: f.articulos?.nombre ?? '',
+        unidad: f.articulos?.unidad ?? '',
+        cantidad: -Number(f.cantidad),
+        otId: f.ot_id,
+      })),
+    );
   },
 
   async moverStock(empresaId, d) {
@@ -1281,6 +1312,7 @@ export const repositorioSupabase: Repositorio = {
       p_cantidad: d.cantidad,
       p_destino: d.destinoId,
       p_motivo: d.motivo,
+      p_ot: d.tipo === 'egreso' ? (d.otId ?? null) : null,
     });
     if (error) return traducir(error);
     return { ok: true, datos: { grupoId: (data as string | null) ?? null } };

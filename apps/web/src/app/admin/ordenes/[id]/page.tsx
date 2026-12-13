@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft, FileText, Package } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, BarraEstados, Insignia, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden } from '@/lib/datos';
@@ -55,12 +55,12 @@ export default async function PaginaOrden({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string }>;
+  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; repuesto?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const { id } = await params;
-  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido } = await searchParams;
+  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, repuesto } = await searchParams;
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
@@ -69,7 +69,8 @@ export default async function PaginaOrden({
   const coordina = (p: Parameters<typeof puede>[1]) => puede(permisos, p, 'locales_asignados');
   const cerrada = CERRADAS.includes(orden.estado);
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
-  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades, archivos] = await Promise.all([
+  const veStock = puede(permisos, 'stock.ver');
+  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades, archivos, repuestos] = await Promise.all([
     repo.areas(empresa.id),
     puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
@@ -78,7 +79,10 @@ export default async function PaginaOrden({
     repo.otParaConformidad(empresa.id, id),
     repo.conformidades(empresa.id, id),
     repo.archivos(empresa.id, 'orden', id),
+    veStock ? repo.movimientosStock(empresa.id, { otId: id }) : Promise.resolve([]),
   ]);
+  // Repuestos usados (ADR 076): egresos de stock cargados a esta OT.
+  const usados = repuestos.filter((m) => m.tipo === 'egreso');
   const cercanos = puedeAsignar ? await tecnicosCercanos(repo, empresa.id, permisos, orden) : null;
   // Para sugerir técnicos (ADR 058): turnos alrededor del momento de la OT y OT abiertas de cada uno.
   const momento = orden.programadaPara ? new Date(orden.programadaPara) : new Date();
@@ -249,6 +253,38 @@ export default async function PaginaOrden({
           )}
         </Seccion>
       </div>
+
+      {veStock ? (
+        <Seccion id="repuestos" titulo={textos.titulos.repuestosUsados}>
+          {repuesto ? <Alerta tono="exito">{textos.mensajes.repuestoRegistrado}</Alerta> : null}
+          {usados.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinRepuestosOt}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-borde">
+              {usados.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
+                  <Link href={`/admin/stock/articulos/${m.articuloId}`} className="font-semibold text-marca underline underline-offset-4 [overflow-wrap:anywhere]">
+                    {m.articuloNombre}
+                  </Link>
+                  <span className="tabular-nums">
+                    {(-m.cantidad).toLocaleString('es-AR', { maximumFractionDigits: 2 })} {m.unidad}
+                  </span>
+                  <span className="text-sm text-texto-2">
+                    {m.depositoNombre} · {fechaHora(m.creadoEn)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {puede(permisos, 'stock.mover') && !cerrada ? (
+            <div className="mt-4">
+              <BotonEnlace href={`/admin/stock/movimiento?ot=${orden.id}`} variante="secundario" tamano="compacto" icono={<Package className="size-5" />}>
+                {textos.botones.registrarRepuesto}
+              </BotonEnlace>
+            </div>
+          ) : null}
+        </Seccion>
+      ) : null}
 
       {otConformidad && orden.estado !== 'cancelada' ? (
         <SeccionConformidad

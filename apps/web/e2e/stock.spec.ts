@@ -57,6 +57,25 @@ test.describe('Stock', () => {
     await expect(page.getByRole('region', { name: 'Últimos movimientos' }).getByText('Recuento de diciembre')).toBeVisible();
   });
 
+  test('el repuesto usado queda en la OT y en los reportes', async ({ page }) => {
+    await ingresar(page);
+    // ot-3 ya trae 2 m de burlete en los datos de demo; acá se carga 1 m más desde la ficha.
+    await page.goto('/admin/stock/movimiento?ot=ot-3');
+    await expect(page.getByLabel('Tipo de movimiento')).toHaveValue('egreso');
+    await elegirEnDesplegable(page, 'Artículo', 'Burlete de cámara (BUR-01)');
+    await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
+    await page.getByLabel(/^Cantidad/).fill('1');
+    await page.getByRole('button', { name: 'Registrar' }).click();
+    await expect(page).toHaveURL(/\/admin\/ordenes\/ot-3\?repuesto=1/);
+    await expect(page.getByText('Listo, el repuesto quedó cargado a la OT.')).toBeVisible();
+    const usados = page.getByRole('region', { name: 'Repuestos usados' });
+    await expect(usados.getByRole('listitem')).toHaveCount(2);
+
+    await page.goto('/admin/reportes');
+    const porLocal = page.getByRole('region', { name: 'Repuestos usados por local' });
+    await expect(porLocal.getByRole('row', { name: /Burlete de cámara/ })).toBeVisible();
+  });
+
   test('crear un artículo y un depósito móvil', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/stock/articulos/nuevo');

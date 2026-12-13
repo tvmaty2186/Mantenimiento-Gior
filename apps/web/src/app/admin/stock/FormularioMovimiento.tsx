@@ -22,18 +22,24 @@ export function FormularioMovimiento({
   depositos,
   articuloInicial,
   tipos,
+  ordenes = [],
+  otInicial,
 }: {
   articulos: Array<Opcion & { unidad: string }>;
   depositos: Opcion[];
   articuloInicial?: string;
   tipos: TipoAlta[];
+  /** OT abiertas a las que se puede cargar un egreso (ADR 076). */
+  ordenes?: Opcion[];
+  otInicial?: string;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoStock>(moverStock, {});
   const e = estado.errores ?? {};
-  const [tipo, setTipo] = useState<TipoAlta>(tipos[0] ?? 'ingreso');
+  const [tipo, setTipo] = useState<TipoAlta>(otInicial && tipos.includes('egreso') ? 'egreso' : (tipos[0] ?? 'ingreso'));
   const [articuloId, setArticuloId] = useState(articuloInicial ?? '');
   const [depositoId, setDepositoId] = useState(depositos.length === 1 ? depositos[0]!.id : '');
   const [destinoId, setDestinoId] = useState('');
+  const [otId, setOtId] = useState(otInicial ?? '');
   const unidad = articulos.find((a) => a.id === articuloId)?.unidad;
 
   return (
@@ -77,6 +83,11 @@ export function FormularioMovimiento({
               valor={destinoId ? [destinoId] : []}
               alCambiar={(ids) => setDestinoId(ids[0] ?? '')}
             />
+          </Campo>
+        ) : null}
+        {tipo === 'egreso' && ordenes.length > 0 ? (
+          <Campo etiqueta={textos.etiquetas.otDelEgreso} opcional ayuda={textos.ayudas.otDelEgreso} error={e.otId}>
+            <Desplegable name="otId" opciones={ordenes} valor={otId ? [otId] : []} alCambiar={(ids) => setOtId(ids[0] ?? '')} />
           </Campo>
         ) : null}
         <Campo

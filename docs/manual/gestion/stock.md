@@ -24,5 +24,14 @@
 4. Elegí el **Depósito** (ejemplo: `Pañol central`) y el **Depósito de destino** (ejemplo: `Camioneta de Tomás`).
 5. Completá la **Cantidad** y tocá **Registrar**.
 
+### Cargar un repuesto usado en una OT
+1. Abrí la OT y, en **Repuestos usados**, tocá **Registrar repuesto** (también podés elegir `Egreso` en **Registrar movimiento**).
+2. El **Tipo de movimiento** ya viene en `Egreso (sale del depósito)` y **Para la OT** con la OT elegida.
+3. Elegí el **Artículo** (ejemplo: `Burlete de cámara (BUR-01)`), el **Depósito** y la **Cantidad**.
+4. Tocá **Registrar**: volvés a la OT con el mensaje "Listo, el repuesto quedó cargado a la OT.".
+
+**Para la OT** es optativo y solo aparece en los egresos. Ayuda: "Si el repuesto se usó en un trabajo, elegí la OT. Así queda en la ficha y en los reportes."
+En la ficha del artículo, cada movimiento cargado a una OT muestra su número (ejemplo: `OT-000003`) con enlace.
+
 ## Datos demo
 - Depósitos: Pañol central, Camioneta de Tomás. Artículo: Térmica 16 A (TER-16).

@@ -19,6 +19,9 @@ Las otras partes de la ficha tienen su propia ficha: técnicos (`asignar-tecnico
 | Sin señal · hecho en el celular el (fecha y hora) | Insignia y texto | El técnico lo hizo sin señal: la hora del renglón es cuando llegó y esta es cuando lo hizo | Si se hizo sin señal |
 | Ver en el mapa | Enlace | Abre la posición en OpenStreetMap, en otra pestaña | Si el paso tiene ubicación |
 
+| Repuestos usados | Sección | Los egresos de stock cargados a la OT: artículo, cantidad, depósito y fecha. Si no hay: "Todavía no se cargó ningún repuesto a esta OT." | Sin permiso `stock.ver` |
+| Registrar repuesto | Botón | Abre **Registrar movimiento** con la OT ya elegida (ver la ficha de Stock) | Sin `stock.mover` o con la OT validada o cancelada |
+
 ## Acciones
 ### Ver dónde estaba el técnico al trabajar la OT
 1. Abrí la OT y bajá hasta **Historial**.

@@ -728,6 +728,20 @@ export interface MovimientoStock {
   motivo: string | null;
   registradoPorNombre: string;
   creadoEn: string;
+  /** OT en la que se usó (ADR 076). */
+  otId: string | null;
+  otNumero: number | null;
+}
+
+/** Repuestos usados en OTs, sumados por local y artículo (ADR 076). Cantidad en positivo. */
+export interface RepuestoUsado {
+  localId: string;
+  localNombre: string;
+  articuloId: string;
+  articuloNombre: string;
+  unidad: string;
+  cantidad: number;
+  ordenes: number;
 }
 
 /** Sitio de la gestión de mantenimiento: oficina, taller, depósito o pañol, con ubicación y radio (ADR 027). */
@@ -853,6 +867,8 @@ export interface DatosMovimiento {
   cantidad: number;
   destinoId: string | null;
   motivo: string | null;
+  /** Solo en egresos: la OT en la que se usa (ADR 076). */
+  otId?: string | null;
 }
 
 export type EstadoRespuesta = 'borrador' | 'enviada';
@@ -1193,7 +1209,9 @@ export interface Repositorio {
   guardarDeposito(empresaId: string, id: string | null, datos: DatosDeposito, version: number | null): Promise<Resultado<{ id: string }>>;
   saldosStock(empresaId: string): Promise<SaldoStock[]>;
   /** Los más nuevos primero (hasta 200). */
-  movimientosStock(empresaId: string, filtro?: { articuloId?: string }): Promise<MovimientoStock[]>;
+  movimientosStock(empresaId: string, filtro?: { articuloId?: string; otId?: string }): Promise<MovimientoStock[]>;
+  /** Egresos con OT entre dos fechas ISO, por local y artículo (ADR 076). */
+  repuestosUsados(empresaId: string, desdeIso: string, hastaIso: string): Promise<RepuestoUsado[]>;
   moverStock(empresaId: string, datos: DatosMovimiento): Promise<Resultado<{ grupoId: string | null }>>;
   /** Sitios de la gestión (ADR 027). */
   sitios(empresaId: string): Promise<Sitio[]>;

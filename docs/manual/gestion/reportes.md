@@ -17,6 +17,7 @@ menú › Reportes (`/admin/reportes`)
 | OTs creadas, Terminadas, Fuera de plazo, Respuesta (horas), Solución (horas), Tickets | Números | Totales del período | — |
 | Por local | Tabla | Una fila por local: OTs creadas, correctivas, preventivas, terminadas, siguen abiertas, fuera de plazo, respuesta, solución, preventivas al día (%) y tickets | Sin datos |
 | Por técnico | Tabla | Una fila por técnico: OTs asignadas, terminadas, siguen abiertas, fuera de plazo, horas de trabajo y locales atendidos | Sin datos |
+| Repuestos usados por local | Tabla | Por local y artículo: cantidad egresada para OT del período y en cuántas OT. Si no hay: "No hubo repuestos cargados a OT en el período." | Sin permiso `stock.ver` |
 | Restablecer vista | Botón de cada tabla | Vuelve las columnas y el orden como venían | — |
 
 ## Acciones

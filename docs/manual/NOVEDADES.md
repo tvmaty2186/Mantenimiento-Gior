@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-13 | gestion/ficha-ot.md, gestion/stock.md, gestion/reportes.md | En la OT, sección **Repuestos usados** y botón **Registrar repuesto**; en los egresos, campo **Para la OT**; en la ficha del artículo, el número de OT de cada movimiento; en Reportes, tabla **Repuestos usados por local**. |
 | 2026-12-13 | gestion/nueva-ot.md | En las respuestas de un formulario **Con fallas**, botón **Crear OT correctiva**: abre Nueva OT con el local, prioridad Alta, título y descripción con las fallas, y el aviso "Cargamos las fallas del formulario. Revisá y tocá Crear OT." |
 | 2026-12-13 | gestion/control-visitas.md (nueva), gestion/seguimiento.md | Botón **Control de visitas** en Seguimiento: por técnico, **Acciones en la app**, **Lejos del local**, **Local sin ubicación** y **Horas en el local**; tabla **Hechas lejos del local** con la OT. |
 | 2026-12-13 | encargados/portal.md | Reportar: el equipo y la urgencia se eligen como opciones (no botones) y después se toca **Siguiente**; el QR sigue pasando solo. **Para firmar** muestra solo lo que todavía no se firmó. |

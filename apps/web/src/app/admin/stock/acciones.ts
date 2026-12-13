@@ -83,6 +83,7 @@ const esquemaMovimiento = z
     depositoId: z.string().min(1, 'Elegí el depósito.'),
     cantidad: cantidad(0, 'Poné una cantidad mayor que cero (hasta 2 decimales).'),
     destinoId: z.string().transform((v) => v || null),
+    otId: z.string().transform((v) => v || null),
     motivo: textoOpcional(300, 'Motivo'),
   })
   .superRefine((d, ctx) => {
@@ -94,10 +95,10 @@ const esquemaMovimiento = z
     }
     if (d.tipo === 'ajuste' && !d.motivo) ctx.addIssue({ code: 'custom', path: ['motivo'], message: 'Contá el motivo del ajuste.' });
   })
-  .transform((d) => ({ ...d, destinoId: d.tipo === 'transferencia' ? d.destinoId : null }));
+  .transform((d) => ({ ...d, destinoId: d.tipo === 'transferencia' ? d.destinoId : null, otId: d.tipo === 'egreso' ? d.otId : null }));
 
 export async function moverStock(_previo: EstadoStock, formulario: FormData): Promise<EstadoStock> {
-  const r = esquemaMovimiento.safeParse(leer(formulario, ['tipo', 'articuloId', 'depositoId', 'cantidad', 'destinoId', 'motivo']));
+  const r = esquemaMovimiento.safeParse(leer(formulario, ['tipo', 'articuloId', 'depositoId', 'cantidad', 'destinoId', 'otId', 'motivo']));
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
@@ -105,5 +106,9 @@ export async function moverStock(_previo: EstadoStock, formulario: FormData): Pr
   const res = await repo.moverStock(empresa.id, r.data);
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/stock');
+  if (r.data.otId) {
+    revalidatePath(`/admin/ordenes/${r.data.otId}`);
+    redirect(`/admin/ordenes/${r.data.otId}?repuesto=1`);
+  }
   redirect(`/admin/stock/articulos/${r.data.articuloId}?${res.datos.grupoId ? 'movimiento' : 'sinCambios'}=1`);
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowLeftRight } from 'lucide-react';
 import { puede } from '@gior/shared';
@@ -7,7 +8,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { CATEGORIA_ARTICULO, TIPO_MOVIMIENTO, cantidadConUnidad, estadoStock } from '@/componentes/estados';
+import { CATEGORIA_ARTICULO, TIPO_MOVIMIENTO, cantidadConUnidad, codigoOrden, estadoStock } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { FormularioArticulo } from '../../FormularioArticulo';
 
@@ -103,6 +104,11 @@ export default async function PaginaArticulo({
                 </span>
                 <span className="font-semibold">{TIPO_MOVIMIENTO[m.tipo]}</span>
                 <span className="text-texto-2">{m.depositoNombre}</span>
+                {m.otId && m.otNumero !== null ? (
+                  <Link href={`/admin/ordenes/${m.otId}`} className="font-semibold text-marca underline underline-offset-4">
+                    {codigoOrden(m.otNumero)}
+                  </Link>
+                ) : null}
                 {m.motivo ? <span className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">{m.motivo}</span> : null}
                 <span className="numeros text-sm text-texto-2">
                   {fechaHora(m.creadoEn)} · {m.registradoPorNombre}
