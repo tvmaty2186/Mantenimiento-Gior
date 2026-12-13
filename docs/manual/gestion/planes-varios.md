@@ -15,7 +15,7 @@ cada 3 meses en todos los locales" o "limpieza de freidoras cada mes" para todas
 | Todos los locales | Casilla | Tilda o destilda todos | — |
 | Tipo de equipo | Lista | "Sin equipo (uno por local)" o un tipo (Freidora, Termotanque...) | — |
 | Ayuda: "Con un tipo, se crea un plan por cada equipo de ese tipo. Sin tipo, uno por local." | Texto | — | — |
-| Cada, Frecuencia, Primera fecha, Hora, Anticipación, Margen, Plan activo | Campos | Igual que en Nuevo plan | — |
+| Cada, Frecuencia, Primera fecha, Hora, Anticipación, Margen, Contar desde que se hizo, Plan activo | Campos | Igual que en Nuevo plan | — |
 | "Planes que se van a crear: N" / "Se va a crear 1 plan." | Texto | Cuenta cuántos planes salen con lo elegido | — |
 | Crear planes | Botón | Crea todos los planes juntos | — |
 
@@ -49,3 +49,6 @@ cada 3 meses en todos los locales" o "limpieza de freidoras cada mes" para todas
 - Se crean todos o ninguno.
 - Cada plan queda suelto: se edita, pausa o borra desde la lista de Planes.
 - Solo cuentan los locales y equipos activos.
+- **Contar desde que se hizo:** el plan tiene una sola OT a la vez. Cuando el técnico la finaliza, la próxima
+  se cuenta desde ese día (si se hizo tarde, la siguiente se corre). Si se cancela, se cuenta desde el día
+  programado. Sin tildar, las fechas siguen el calendario fijo desde la primera fecha.

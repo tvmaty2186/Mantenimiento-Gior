@@ -418,6 +418,8 @@ export interface DatosPlan {
   hora: string;
   anticipacionDias: number;
   toleranciaDias: number;
+  /** ADR 075: la próxima se calcula desde el día en que se hizo la anterior (una OT abierta a la vez). */
+  desdeRealizada: boolean;
   activo: boolean;
 }
 

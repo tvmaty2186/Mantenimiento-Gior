@@ -14,6 +14,8 @@ import {
   firmaValida,
   type Valores,
   fechaPlan,
+  proximaRealizada,
+  ESTADOS_OT_ABIERTA,
   CONFIG_DESPACHO_INICIAL,
   CONFIG_SEGUIMIENTO_INICIAL,
   mismoLugar,
@@ -787,7 +789,7 @@ function crearPlanes() {
   const plan = (id: string, datos: Partial<DatosPlan> & Pick<DatosPlan, 'titulo' | 'localId' | 'frecuencia' | 'fechaInicio'>) =>
     planes.set(id, {
       id, empresaId: 'emp-demo-1', descripcion: null, equipoId: null, areaId: null, formularioId: null, prioridad: 'media',
-      cada: 1, hora: '09:00', anticipacionDias: 7, toleranciaDias: 3, activo: true, generadas: 0, version: 1, ...datos,
+      cada: 1, hora: '09:00', anticipacionDias: 7, toleranciaDias: 3, desdeRealizada: false, activo: true, generadas: 0, version: 1, ...datos,
     });
   plan('plan-campana', {
     titulo: 'Limpieza de campana y filtros', localId: 'loc-palermo', areaId: 'area-3', frecuencia: 'mensual',
@@ -1049,8 +1051,21 @@ function aPlan(p: PlanDemo): Plan {
     equipoNombre: p.equipoId ? e.equipos.get(p.equipoId)?.nombre ?? null : null,
     areaNombre: p.areaId ? e.areas.get(p.areaId)?.nombre ?? null : null,
     formularioNombre: p.formularioId ? e.formularios.get(p.formularioId)?.nombre ?? null : null,
-    proximaFecha: fechaPlan(p.fechaInicio, p.frecuencia, p.cada, p.generadas),
+    proximaFecha: p.desdeRealizada
+      ? proximaRealizada(p, otsDePlan(p.id), diaDe(new Date()))
+      : fechaPlan(p.fechaInicio, p.frecuencia, p.cada, p.generadas),
   };
+}
+
+/** Las OT de un plan con sus días de Argentina (para planes "desde la realizada", ADR 075). */
+function otsDePlan(planId: string) {
+  return [...estado().ordenes.values()]
+    .filter((o) => o.planId === planId)
+    .map((o) => ({
+      estado: o.estado,
+      programada: o.programadaPara ? diaDe(new Date(o.programadaPara)) : null,
+      finalizada: o.finalizadaEn ? diaDe(new Date(o.finalizadaEn)) : null,
+    }));
 }
 
 /** Como privado.generar_ot_plan(): crea las OT dentro de la anticipación, sin repetir ni crear OT viejas. */
@@ -1059,17 +1074,39 @@ function generarPlan(p: PlanDemo): number {
   const hoy = diaDe(new Date());
   const tope = sumarDias(hoy, p.anticipacionDias);
   let n = p.generadas;
-  while (fechaPlan(p.fechaInicio, p.frecuencia, p.cada, n) < hoy && n < p.generadas + 5000) n += 1;
   let creadas = 0;
-  const ordenes = estado().ordenes;
+  if (p.desdeRealizada) {
+    // Una sola OT abierta a la vez (ADR 075).
+    const ots = otsDePlan(p.id);
+    if (ots.some((o) => (ESTADOS_OT_ABIERTA as readonly string[]).includes(o.estado))) return 0;
+    const fecha = proximaRealizada(p, ots, hoy);
+    if (fecha > tope) return 0;
+    if (crearOtPlan(p, fecha, n)) {
+      p.generadas = n + 1;
+      return 1;
+    }
+    return 0;
+  }
+  while (fechaPlan(p.fechaInicio, p.frecuencia, p.cada, n) < hoy && n < p.generadas + 5000) n += 1;
   for (;;) {
     const fecha = fechaPlan(p.fechaInicio, p.frecuencia, p.cada, n);
     if (fecha > tope || creadas >= 60) break;
+    if (crearOtPlan(p, fecha, n)) creadas += 1;
+    n += 1;
+  }
+  p.generadas = n;
+  return creadas;
+}
+
+/** Crea la OT del plan para un día, si no existe (como privado.crear_ot_plan()). */
+function crearOtPlan(p: PlanDemo, fecha: string, n: number): boolean {
+  const ordenes = estado().ordenes;
+  {
     const programadaPara = inicioDia(fecha, p.hora);
     if (![...ordenes.values()].some((o) => o.planId === p.id && o.programadaPara === programadaPara)) {
       const numero = Math.max(0, ...[...ordenes.values()].filter((o) => o.empresaId === p.empresaId).map((o) => o.numero)) + 1;
       const frm = p.formularioId ? estado().formularios.get(p.formularioId) : undefined;
-      const id = `ot-${p.id}-${n}`;
+      const id = ordenes.has(`ot-${p.id}-${n}`) ? `ot-${p.id}-${fecha}` : `ot-${p.id}-${n}`;
       const ahora = new Date().toISOString();
       ordenes.set(id, {
         id, empresaId: p.empresaId, localId: p.localId, numero, tipo: 'preventiva', titulo: p.titulo, descripcion: p.descripcion,
@@ -1082,12 +1119,10 @@ function generarPlan(p: PlanDemo): number {
         historial: [{ id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: null }],
         comentarios: [],
       });
-      creadas += 1;
+      return true;
     }
-    n += 1;
+    return false;
   }
-  p.generadas = n;
-  return creadas;
 }
 
 /** Respuesta ya enviada del formulario de la OT finalizada (ot-3). */
@@ -2523,6 +2558,9 @@ export const repositorioDemo: Repositorio = {
     o.estado = nuevo;
     o.version += 1;
     avisosOtEstadoDemo(o, nuevo, u?.usuarioId ?? null);
+    // Plan "desde la realizada": al terminar o cancelar sale la siguiente (como privado.ot_plan_terminada()).
+    const delPlan = o.planId ? estado().planes.get(o.planId) : undefined;
+    if (delPlan?.desdeRealizada && (nuevo === 'finalizada' || nuevo === 'cancelada')) generarPlan(delPlan);
     // El ticket sigue a su OT (como privado.ot_a_ticket()).
     const t = [...estado().tickets.values()].find((x) => x.otId === o.id && x.estado === 'convertido_en_ot');
     if (t && (nuevo === 'validada' || nuevo === 'cancelada')) {
@@ -2616,7 +2654,8 @@ export const repositorioDemo: Repositorio = {
     if (!p || p.empresaId !== empresaId) return SIN_PERMISO;
     if (p.version !== version) return CONFLICTO;
     // Como validar_plan(): si cambia la regla, se vuelve a contar desde el nuevo inicio.
-    const cambiaRegla = p.fechaInicio !== datos.fechaInicio || p.frecuencia !== datos.frecuencia || p.cada !== datos.cada;
+    const cambiaRegla = p.fechaInicio !== datos.fechaInicio || p.frecuencia !== datos.frecuencia || p.cada !== datos.cada
+      || p.desdeRealizada !== datos.desdeRealizada;
     Object.assign(p, datos, { generadas: cambiaRegla ? 0 : p.generadas, version: p.version + 1 });
     return { ok: true, datos: { id } };
   },

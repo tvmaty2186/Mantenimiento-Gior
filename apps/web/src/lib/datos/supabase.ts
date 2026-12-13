@@ -395,7 +395,7 @@ const filaDocumento = (d: DatosDocumento) => ({
 
 const COLUMNAS_PLAN =
   'id, titulo, descripcion, local_id, equipo_id, area_gestion_id, formulario_id, prioridad, frecuencia, cada, fecha_inicio, hora, ' +
-  'anticipacion_dias, tolerancia_dias, activo, generadas, proxima_fecha, version, locales (nombre), equipos (nombre), ' +
+  'anticipacion_dias, tolerancia_dias, desde_realizada, activo, generadas, proxima_fecha, version, locales (nombre), equipos (nombre), ' +
   'areas_gestion (nombre), formularios (nombre)';
 
 function aPlan(f: any): Plan {
@@ -418,6 +418,7 @@ function aPlan(f: any): Plan {
     hora: String(f.hora).slice(0, 5),
     anticipacionDias: f.anticipacion_dias,
     toleranciaDias: f.tolerancia_dias,
+    desdeRealizada: f.desde_realizada ?? false,
     activo: f.activo,
     generadas: f.generadas,
     proximaFecha: f.proxima_fecha,
@@ -439,6 +440,7 @@ const filaPlan = (d: DatosPlan) => ({
   hora: d.hora,
   anticipacion_dias: d.anticipacionDias,
   tolerancia_dias: d.toleranciaDias,
+  desde_realizada: d.desdeRealizada,
   activo: d.activo,
 });
 

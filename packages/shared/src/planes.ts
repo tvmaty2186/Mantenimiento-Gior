@@ -59,3 +59,36 @@ export function fechasDelAnio(plan: { fechaInicio: string; frecuencia: Frecuenci
   }
   return meses;
 }
+
+/** Estados en los que una OT del plan sigue abierta. */
+export const ESTADOS_OT_ABIERTA = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'] as const;
+
+/** Una OT del plan, con sus días (AAAA-MM-DD de Argentina). */
+export interface OtDePlan {
+  estado: string;
+  programada: string | null;
+  finalizada: string | null;
+}
+
+/**
+ * Próxima fecha de un plan "desde la realizada" (ADR 075), la misma cuenta que `privado.proxima_realizada()`:
+ * si hay una OT abierta, su día; si no, frecuencia × cada después del día en que se hizo la última
+ * (o del día programado, si se canceló); sin OT, la primera fecha. Nunca antes de hoy.
+ */
+export function proximaRealizada(
+  plan: { fechaInicio: string; frecuencia: FrecuenciaPlan; cada: number },
+  ordenes: OtDePlan[],
+  hoy: string,
+): string {
+  const abiertas = ordenes
+    .filter((o) => (ESTADOS_OT_ABIERTA as readonly string[]).includes(o.estado) && o.programada)
+    .map((o) => o.programada!)
+    .sort();
+  if (abiertas.length > 0) return abiertas[0]!;
+  const ultima = [...ordenes].sort((a, b) => (b.programada ?? '').localeCompare(a.programada ?? ''))[0];
+  if (!ultima) return plan.fechaInicio > hoy ? plan.fechaInicio : hoy;
+  const hecha = ultima.estado === 'finalizada' || ultima.estado === 'validada' ? ultima.finalizada : null;
+  const base = hecha ?? ultima.programada ?? hoy;
+  const proxima = fechaPlan(base, plan.frecuencia, plan.cada, 1);
+  return proxima > hoy ? proxima : hoy;
+}

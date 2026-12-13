@@ -57,7 +57,7 @@ export async function guardarPlan(_previo: EstadoPlan, formulario: FormData): Pr
   const id = String(formulario.get('id') ?? '') || null;
   const version = id ? Number(formulario.get('version')) : null;
   const repo = await repositorio();
-  const resultado = await repo.guardarPlan(empresa.id, id, { ...r.data, activo: formulario.get('activo') === 'si' }, version);
+  const resultado = await repo.guardarPlan(empresa.id, id, { ...r.data, desdeRealizada: formulario.get('desdeRealizada') === 'si', activo: formulario.get('activo') === 'si' }, version);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   revalidatePath('/admin/planes');
   redirect(`/admin/planes/${resultado.datos.id}?${id ? 'guardado' : 'creado'}=1`);
@@ -87,7 +87,7 @@ export async function crearPlanesVarios(_previo: EstadoPlan, formulario: FormDat
   const activo = formulario.get('activo') === 'si';
   const resultado = await repo.crearPlanes(
     empresa.id,
-    destinos.map((d) => ({ ...r.data, ...d, activo })),
+    destinos.map((d) => ({ ...r.data, ...d, desdeRealizada: formulario.get('desdeRealizada') === 'si', activo })),
   );
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   revalidatePath('/admin/planes');

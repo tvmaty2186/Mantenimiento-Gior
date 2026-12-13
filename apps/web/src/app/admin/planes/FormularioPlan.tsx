@@ -148,6 +148,7 @@ export function FormularioPlan({
   );
   const [cada, setCada] = useState(String(plan?.cada ?? 1));
   const [inicio, setInicio] = useState(plan?.fechaInicio ?? hoy);
+  const [desdeRealizada, setDesdeRealizada] = useState(plan?.desdeRealizada ?? false);
 
   const n = Number(cada);
   const valido =
@@ -482,9 +483,19 @@ export function FormularioPlan({
             <strong className="text-texto">
               {textoFrecuencia(frecuencia, n)}
             </strong>
-            . Primeras fechas: {proximas.join(", ")}.
+            {desdeRealizada
+              ? `. Primera fecha: ${proximas[0]}. ${textos.mensajes.proximaDesdeRealizada}`
+              : `. Primeras fechas: ${proximas.join(", ")}.`}
           </p>
         ) : null}
+        <Casilla
+          name="desdeRealizada"
+          value="si"
+          etiqueta={textos.etiquetas.desdeRealizada}
+          ayuda={textos.ayudas.desdeRealizada}
+          defaultChecked={campos ? campos.desdeRealizada === "si" : desdeRealizada}
+          onChange={(ev) => setDesdeRealizada(ev.target.checked)}
+        />
         {plan ? (
           <p className="text-sm text-texto-2">{textos.ayudas.cambioRegla}</p>
         ) : null}

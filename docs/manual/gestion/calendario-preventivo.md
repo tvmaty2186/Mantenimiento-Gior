@@ -30,4 +30,5 @@
 ## Reglas
 - Solo cuentan los planes activos.
 - "4×" quiere decir 4 veces en ese mes (planes diarios o semanales).
-- Las fechas son las mismas con las que se crean las OT.
+- Las fechas son las mismas con las que se crean las OT. En los planes que cuentan desde que se hizo, las
+  fechas son una estimación desde la próxima: se mueven cuando se termina cada OT.

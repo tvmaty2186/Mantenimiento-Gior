@@ -33,7 +33,8 @@ export default async function PaginaCalendarioPreventivo({ searchParams }: { sea
   const planes = await repo.planes(empresa.id);
   const filas = planes
     .filter((p) => p.activo)
-    .map((p) => ({ plan: p, meses: fechasDelAnio(p, anio) }))
+    // Un plan "desde la realizada" (ADR 075) se proyecta desde su próxima fecha: es una estimación.
+    .map((p) => ({ plan: p, meses: fechasDelAnio(p.desdeRealizada ? { ...p, fechaInicio: p.proximaFecha } : p, anio) }))
     .filter((f) => f.meses.some((m) => m.length > 0))
     .sort((a, b) => a.plan.localNombre.localeCompare(b.plan.localNombre, 'es') || a.plan.titulo.localeCompare(b.plan.titulo, 'es'));
   const totales = MESES.map((_, i) => filas.reduce((n, f) => n + f.meses[i]!.length, 0));
