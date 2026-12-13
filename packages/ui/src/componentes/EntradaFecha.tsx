@@ -145,7 +145,7 @@ export function EntradaFecha({
         min={min}
         max={max}
         onChange={(e) => cambiar(valorALatino(e.target.value, tipo))}
-        className="pointer-events-none absolute right-0 bottom-0 h-full w-11 opacity-0"
+        className="pointer-events-none absolute right-0 bottom-0 h-px w-px opacity-0"
       />
       {oculto}
     </div>

@@ -33,11 +33,11 @@ test.describe('Auditorías de herramientas', () => {
     await page.getByLabel('Todos los técnicos').check();
     await expect(page.getByLabel('Tamara Técnica')).toBeChecked();
     await expect(page.getByLabel('Tomás Técnico')).toBeChecked();
-    const enTresHoras = new Date(Date.now() + 3 * 3600_000 - 3 * 3600_000).toISOString().slice(0, 16);
+    const enTresHoras = new Date(Date.now() + 3 * 3600_000 - 3 * 3600_000).toISOString().slice(0, 16).replace(/^(\d{4})-(\d{2})-(\d{2})T/, '$3/$2/$1 ');
     await page.getByLabel('Tienen tiempo hasta').fill(enTresHoras);
     await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
     await expect(page.getByText('El plazo tiene que ser de 24 horas como mínimo.')).toBeVisible();
-    const enDosDias = new Date(Date.now() + 48 * 3600_000 - 3 * 3600_000).toISOString().slice(0, 16);
+    const enDosDias = new Date(Date.now() + 48 * 3600_000 - 3 * 3600_000).toISOString().slice(0, 16).replace(/^(\d{4})-(\d{2})-(\d{2})T/, '$3/$2/$1 ');
     await page.getByLabel('Tienen tiempo hasta').fill(enDosDias);
     await page.getByRole('button', { name: 'Enviar a los técnicos' }).click();
     await expect(page.getByText('Se envió la auditoría a los técnicos.')).toBeVisible();
