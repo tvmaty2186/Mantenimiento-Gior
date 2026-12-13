@@ -15,7 +15,8 @@ comment on column public.articulos.reposicion_dias is
  * reposición (día de la entrega en Argentina + reposicion_dias del artículo). Mismo criterio de acceso que
  * entrega_recepciones: quien registra entregas ve a todos; con entregas.ver, según su alcance (el técnico, lo suyo).
  */
-create or replace function public.epp_tecnicos(p_empresa uuid, p_tecnico uuid default null)
+-- Sin control de permisos: la usan la función pública de abajo y los avisos diarios (ADR 074).
+create or replace function privado.epp_vigente(p_empresa uuid, p_tecnico uuid default null)
 returns table (
   tecnico_id uuid,
   tecnico_nombre text,
@@ -48,10 +49,29 @@ as $$
   where r.empresa_id = p_empresa
     and (p_tecnico is null or r.tecnico_id = p_tecnico)
     and i.item ->> 'categoria' in ('epp', 'ropa')
-    and (privado.tiene_permiso('entregas.registrar', r.empresa_id)
-         or privado.tiene_permiso('entregas.ver', r.empresa_id, null, r.tecnico_id))
   order by r.tecnico_id, coalesce(i.item ->> 'articulo_id', lower(trim(i.item ->> 'descripcion'))), r.hora_servidor desc, r.id;
 $$;
 
+create or replace function public.epp_tecnicos(p_empresa uuid, p_tecnico uuid default null)
+returns table (
+  tecnico_id uuid,
+  tecnico_nombre text,
+  articulo_id uuid,
+  descripcion text,
+  categoria text,
+  cantidad numeric,
+  entregado_en timestamptz,
+  reposicion_dias integer,
+  reponer_el date
+)
+language sql stable security definer
+set search_path = ''
+as $$
+  select v.* from privado.epp_vigente(p_empresa, p_tecnico) v
+  where privado.tiene_permiso('entregas.registrar', p_empresa)
+     or privado.tiene_permiso('entregas.ver', p_empresa, null, v.tecnico_id);
+$$;
+
+revoke all on function privado.epp_vigente(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.epp_tecnicos(uuid, uuid) from public, anon;
 grant execute on function public.epp_tecnicos(uuid, uuid) to authenticated;

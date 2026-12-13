@@ -21,6 +21,6 @@ pantalla "Qué tiene cada técnico" ya lista lo recibido en entregas firmadas, p
 
 ## Consecuencias
 - (+) El pañol sabe a quién reponerle y cuándo, sin planillas aparte.
-- (−) No manda aviso push todavía: se ve al entrar. Un aviso diario necesita una tarea programada (pendiente).
+- Avisos: el día de reposición avisa al técnico y al pañol (ADR 074).
 - (−) El talle no se guarda por técnico; sigue en la descripción del pedido.
 - Pruebas: `src/lib/datos/herramientas.test.ts`, `apps/mobile/src/utils/materiales.test.ts`, `e2e/herramientas.spec.ts`.

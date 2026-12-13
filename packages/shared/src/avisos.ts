@@ -28,11 +28,13 @@ export const TIPOS_AVISO = {
   'ot.asignada_urgente': { grupo: 'mis_tareas', etiqueta: 'Me asignan una urgencia', permisos: ['ordenes.ejecutar'], destino: 'propio' },
   'ot.devuelta': { grupo: 'mis_tareas', etiqueta: 'Me devuelven una OT para corregir', permisos: ['ordenes.ejecutar'], destino: 'propio' },
   'ot.cancelada': { grupo: 'mis_tareas', etiqueta: 'Cancelan una OT mía', permisos: ['ordenes.ejecutar'], destino: 'propio' },
+  'ot.vencida': { grupo: 'mis_tareas', etiqueta: 'Una OT mía venció sin terminar', permisos: ['ordenes.ejecutar'], destino: 'propio' },
   // Técnicos: herramientas, ropa, EPP y repuestos.
   'entrega.asignada': { grupo: 'entregas', etiqueta: 'Tengo cosas para retirar', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cerca': { grupo: 'entregas', etiqueta: 'Estoy (o el técnico está) donde se retira', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cancelada': { grupo: 'entregas', etiqueta: 'Cancelan una entrega mía', permisos: ['entregas.ver'], destino: 'propio' },
   // Herramientas a cargo y préstamos (ADR 036).
+  'epp.reponer': { grupo: 'entregas', etiqueta: 'Me toca reponer ropa o EPP', permisos: ['entregas.ver'], destino: 'propio' },
   'herramienta.entregada': { grupo: 'entregas', etiqueta: 'Me asignan o prestan una herramienta', permisos: ['herramientas.ver'], destino: 'propio' },
   'herramienta.por_vencer': { grupo: 'entregas', etiqueta: 'Un préstamo mío está por vencer', permisos: ['herramientas.ver'], destino: 'propio' },
   'herramienta.vencida': { grupo: 'entregas', etiqueta: 'Un préstamo mío venció', permisos: ['herramientas.ver'], destino: 'propio' },
@@ -54,6 +56,7 @@ export const TIPOS_AVISO = {
   'ot.inmediata': { grupo: 'gestion', etiqueta: 'Hay una urgencia para asignar', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.sin_tecnico': { grupo: 'gestion', etiqueta: 'El sistema no encontró técnico', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.sin_atender': { grupo: 'gestion', etiqueta: 'Una urgencia no empezó a tiempo', permisos: ['ordenes.asignar'], destino: 'gestion' },
+  'ot.vencida_gestion': { grupo: 'gestion', etiqueta: 'Una OT venció sin terminar', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
   // Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035).
   'solicitud.estado': { grupo: 'solicitudes', etiqueta: 'Cambia el estado de mi solicitud', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
@@ -62,6 +65,7 @@ export const TIPOS_AVISO = {
   'solicitud.compras': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para comprar', permisos: ['solicitudes.gestionar_area'], destino: 'gestion' },
   // Pañol, administración y compras.
   'entrega.recibida': { grupo: 'panol', etiqueta: 'El técnico recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
+  'epp.reponer_panol': { grupo: 'panol', etiqueta: 'A un técnico le toca reponer ropa o EPP', permisos: ['entregas.registrar'], destino: 'gestion' },
   'herramienta.vencida_panol': { grupo: 'panol', etiqueta: 'Un técnico no devolvió un préstamo', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'auditoria.respondida': { grupo: 'panol', etiqueta: 'Un técnico respondió una auditoría', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'stock.bajo_minimo': { grupo: 'panol', etiqueta: 'Un artículo quedó bajo el mínimo', permisos: ['stock.mover', 'stock.ajustar'], destino: 'gestion' },

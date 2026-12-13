@@ -77,6 +77,7 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [070](070-calendario-preventivo-anual.md) | Calendario preventivo del año | Aceptada |
 | [071](071-control-de-visitas.md) | Control de visitas | Aceptada |
 | [072](072-reposicion-epp.md) | Reposición de ropa y EPP por técnico | Propuesta |
+| [074](074-avisos-de-atrasos.md) | Avisos diarios de OT vencidas y de ropa o EPP para reponer | Propuesta |
 | [073](073-correctiva-desde-fallas.md) | OT correctiva desde las fallas de un formulario | Aceptada |
 | [076](076-repuestos-por-ot.md) | Repuestos usados en cada OT | Aceptada |
 | [077](077-hoja-de-etiquetas-qr.md) | Hoja de etiquetas QR por local | Aceptada |

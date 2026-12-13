@@ -141,10 +141,10 @@ Si una medición está fuera de rango o un campo marcado como crítico responde 
 ## 9. Avisos (ADR 030)
 | Quién | Qué le avisamos |
 |-------|-----------------|
-| Técnico | Le asignan una OT (urgente si es inmediata), se la devuelven o la cancelan; entregas para retirar o canceladas. |
+| Técnico | Le asignan una OT (urgente si es inmediata), se la devuelven o la cancelan; una OT suya venció sin terminar; entregas para retirar o canceladas; ropa o EPP para reponer (ADR 074). |
 | Encargado | Urgencia u OT nueva en su local, qué técnico va, cuándo empieza / se pausa / termina; estado y respuestas de su ticket; documentos de su local por vencer. |
-| Gestión | Ticket nuevo, urgencia para asignar, sin técnico, urgencia sin empezar, OT terminada para validar. |
-| Pañol / administración | Entrega recibida, artículo bajo el mínimo, documentos por vencer. |
+| Gestión | Ticket nuevo, urgencia para asignar, sin técnico, urgencia sin empezar, OT terminada para validar, OT vencida sin terminar (ADR 074). |
+| Pañol / administración | Entrega recibida, artículo bajo el mínimo, documentos por vencer, ropa o EPP para reponer (ADR 074). |
 
 Cada persona elige en **Avisos → Mis avisos**. Nunca se avisa a quien hizo la acción.
 
