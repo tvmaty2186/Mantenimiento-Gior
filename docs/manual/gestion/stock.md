@@ -36,7 +36,7 @@ En la ficha del artículo, cada movimiento cargado a una OT muestra su número (
 ### Cargar muchos artículos desde Excel
 1. Entrá en Configuración › **Importar**.
 2. En **Qué querés importar** elegí **Artículos de stock**. Ayuda: "El código no se repite. Categorías: Repuesto, Insumo, Herramienta, EPP, Ropa de trabajo u Otro."
-3. Tocá **Descargar plantilla**, completala (Código y Nombre son obligatorios; Categoría, Unidad, Marca, Stock mínimo y Descripción son optativos) y subila.
+3. Tocá **Descargar plantilla**, completala (Código y Nombre son obligatorios; Categoría, Unidad, Marca, Stock mínimo, Descripción y Reposición cada (días), para ropa y EPP, son optativos) y subila.
 4. Tocá **Revisar archivo**: muestra cada fila con problemas (ejemplo: "El código "BUR-01" ya existe en el sistema."). Si todo está bien, tocá **Importar**: "Se importaron 2 artículos.".
 
 El código se guarda en mayúsculas. Sin categoría queda **Repuesto**; sin unidad, `u`; sin mínimo, 0. Se importa todo o nada.

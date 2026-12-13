@@ -57,6 +57,7 @@ export const COLUMNAS_IMPORTACION: Record<TipoImportacion, readonly ColumnaImpor
     { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Frío Sur' },
     { clave: 'stockMinimo', titulo: 'Stock mínimo', obligatoria: false, alias: ['minimo', 'stock min'], ejemplo: 10 },
     { clave: 'descripcion', titulo: 'Descripción', obligatoria: false, alias: ['detalle', 'notas'], ejemplo: 'Para cámaras de 2 puertas' },
+    { clave: 'reposicionDias', titulo: 'Reposición cada (días)', obligatoria: false, alias: ['reposicion', 'reponer cada'], ejemplo: '' },
   ],
 };
 
@@ -105,6 +106,8 @@ export interface ArticuloImportado {
   marca: string | null;
   descripcion: string | null;
   stockMinimo: number;
+  /** Solo ropa y EPP: cada cuántos días se le repone a cada técnico (ADR 072). */
+  reposicionDias: number | null;
   activo: true;
 }
 
@@ -406,6 +409,10 @@ export function analizarArticulos(
       if (minimo === 'invalido' || (typeof minimo === 'number' && (minimo < 0 || minimo > 9_999_999_999))) {
         errores.push('Stock mínimo: tiene que ser un número igual o mayor que 0.');
       }
+      const reposicion = numero(valor('reposicionDias'));
+      if (reposicion === 'invalido' || (typeof reposicion === 'number' && (!Number.isInteger(reposicion) || reposicion < 1 || reposicion > 3650))) {
+        errores.push('Reposición: tiene que ser un número entero de días entre 1 y 3650.');
+      }
       return {
         codigo,
         nombre,
@@ -414,6 +421,7 @@ export function analizarArticulos(
         marca: textoOpcional(valor('marca'), 60, 'Marca', errores),
         descripcion: textoOpcional(valor('descripcion'), 1000, 'Descripción', errores),
         stockMinimo: typeof minimo === 'number' ? Math.round(minimo * 100) / 100 : 0,
+        reposicionDias: typeof reposicion === 'number' ? reposicion : null,
         activo: true,
       };
     },

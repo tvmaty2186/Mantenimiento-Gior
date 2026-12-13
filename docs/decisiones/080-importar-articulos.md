@@ -8,7 +8,7 @@ Para arrancar con stock hay que cargar el catálogo del pañol: cientos de repue
 
 ## Decisión
 - `TipoImportacion` suma `articulos`, con columnas Código y Nombre (obligatorias), Categoría, Unidad, Marca,
-  Stock mínimo y Descripción (`packages/shared/src/importacion.ts`, `analizarArticulos`).
+  Stock mínimo, Descripción y Reposición cada (días) (ADR 072) (`packages/shared/src/importacion.ts`, `analizarArticulos`).
 - El código se pasa a mayúsculas y se valida como en la base (`^[A-Za-z0-9._-]{1,30}$`); se marcan los repetidos en la
   planilla y los que ya existen en la empresa. Categorías aceptadas sin importar tildes ni plural; vacía = Repuesto.
 - El permiso para importar cada tipo es el mismo que para el alta a mano (`PERMISO_IMPORTAR`): para artículos,

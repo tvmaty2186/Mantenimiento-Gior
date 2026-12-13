@@ -110,15 +110,15 @@ describe('importar artículos de stock', () => {
   it('lee códigos en mayúsculas, categorías sin tildes y valores por defecto', () => {
     const r = analizarArticulos(
       [
-        ['Código *', 'Nombre *', 'Categoria', 'Unidad', 'Stock mínimo'],
-        ['bur-cam', 'Burlete de cámara', 'repuestos', 'm', '10,5'],
-        ['GUA-NIT', 'Guantes de nitrilo', 'E.P.P.', '', ''],
+        ['Código *', 'Nombre *', 'Categoria', 'Unidad', 'Stock mínimo', 'Reposición cada (días)'],
+        ['bur-cam', 'Burlete de cámara', 'repuestos', 'm', '10,5', ''],
+        ['GUA-NIT', 'Guantes de nitrilo', 'E.P.P.', '', '', 30],
       ],
       sinCodigos,
     );
     expect(r.errorGeneral).toBeNull();
     expect(r.filas[0]).toMatchObject({ errores: [], datos: { codigo: 'BUR-CAM', categoria: 'repuesto', unidad: 'm', stockMinimo: 10.5 } });
-    expect(r.filas[1]).toMatchObject({ errores: [], datos: { codigo: 'GUA-NIT', categoria: 'epp', unidad: 'u', stockMinimo: 0 } });
+    expect(r.filas[1]).toMatchObject({ errores: [], datos: { codigo: 'GUA-NIT', categoria: 'epp', unidad: 'u', stockMinimo: 0, reposicionDias: 30 } });
   });
 
   it('marca códigos inválidos, repetidos o existentes, categorías desconocidas y mínimos negativos', () => {
