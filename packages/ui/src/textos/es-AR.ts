@@ -1383,6 +1383,7 @@ export const textos = {
     importar:
       'Descargá la plantilla, completala y subila. Primero se revisa todo; se guarda solo si no hay errores.',
     importarEquipos: 'En la columna Local escribí el nombre o el código del local tal como está en el sistema.',
+    importarArticulos: 'El código no se repite. Categorías: Repuesto, Insumo, Herramienta, EPP, Ropa de trabajo u Otro.',
     formularios: 'Checklists e informes. Se editan como borrador y se publican: cada publicación es una versión nueva.',
     condicion: 'Mostrá u obligá esta pregunta según la respuesta de una pregunta anterior.',
     vistaPrevia: 'Así lo ve el técnico. Las condiciones se aplican mientras respondés.',

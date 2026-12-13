@@ -9,9 +9,10 @@ import { importarPlanilla, revisarPlanilla, type Revision } from './acciones';
 
 type Problema = { numero: number; errores: string[] };
 
-const NOMBRE: Record<TipoImportacion, { plural: string; ruta: string }> = {
-  locales: { plural: 'locales', ruta: '/admin/locales' },
-  equipos: { plural: 'equipos', ruta: '/admin/equipos' },
+const NOMBRE: Record<TipoImportacion, { opcion: string; plural: string; ruta: string; ayuda?: string }> = {
+  locales: { opcion: 'Locales', plural: 'locales', ruta: '/admin/locales' },
+  equipos: { opcion: 'Equipos', plural: 'equipos', ruta: '/admin/equipos', ayuda: textos.ayudas.importarEquipos },
+  articulos: { opcion: 'Artículos de stock', plural: 'artículos', ruta: '/admin/stock', ayuda: textos.ayudas.importarArticulos },
 };
 
 /** Importación en dos pasos: revisar (no guarda nada) e importar (todo o nada). */
@@ -68,7 +69,7 @@ export function Importador({ tipos }: { tipos: TipoImportacion[] }) {
     <div className="flex flex-col gap-6">
       <form onSubmit={revisar} className="flex flex-col gap-5 hoja p-5" noValidate>
         <div className="grid gap-5 md:grid-cols-2">
-          <Campo etiqueta={textos.etiquetas.queImportar} ayuda={tipo === 'equipos' ? textos.ayudas.importarEquipos : undefined}>
+          <Campo etiqueta={textos.etiquetas.queImportar} ayuda={NOMBRE[tipo].ayuda}>
             <Selector
               value={tipo}
               onChange={(e) => {
@@ -78,7 +79,7 @@ export function Importador({ tipos }: { tipos: TipoImportacion[] }) {
             >
               {tipos.map((t) => (
                 <option key={t} value={t}>
-                  {t === 'locales' ? 'Locales' : 'Equipos'}
+                  {NOMBRE[t].opcion}
                 </option>
               ))}
             </Selector>

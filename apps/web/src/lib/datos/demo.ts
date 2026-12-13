@@ -2238,6 +2238,19 @@ export const repositorioDemo: Repositorio = {
     return { ok: true, datos: { cantidad: creados.length } };
   },
 
+  async importarArticulos(empresaId, filas) {
+    const creados: string[] = [];
+    for (const [i, datos] of filas.entries()) {
+      const r = await repositorioDemo.guardarArticulo(empresaId, null, datos, null);
+      if (!r.ok) {
+        for (const id of creados) estado().articulos.delete(id); // todo o nada
+        return { ok: false, codigo: r.codigo, mensaje: `Fila ${i + 1} de los datos: ${r.mensaje} No se importó nada.` };
+      }
+      creados.push(r.datos.id);
+    }
+    return { ok: true, datos: { cantidad: creados.length } };
+  },
+
   async asignarQrEquipo(empresaId, id, codigo, version) {
     const e = estado().equipos.get(id);
     if (!e || e.empresaId !== empresaId || !(await puedeEn(empresaId, 'equipos.editar', e.localId))) {

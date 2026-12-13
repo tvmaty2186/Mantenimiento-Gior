@@ -1112,6 +1112,8 @@ export interface Repositorio {
   /** Alta masiva desde una planilla: se guardan todas las filas o ninguna. */
   importarLocales(empresaId: string, filas: DatosLocal[]): Promise<Resultado<{ cantidad: number }>>;
   importarEquipos(empresaId: string, filas: DatosEquipo[]): Promise<Resultado<{ cantidad: number }>>;
+  /** Alta de varios artículos de stock juntos (ADR 080): todo o nada. */
+  importarArticulos(empresaId: string, filas: DatosArticulo[]): Promise<Resultado<{ cantidad: number }>>;
   /** Asigna una etiqueta ya impresa (código escaneado o escrito) o genera una nueva al azar (codigo = null). */
   asignarQrEquipo(empresaId: string, id: string, codigo: string | null, version: number): Promise<Resultado<{ version: number }>>;
   /** Busca un equipo por el código de su etiqueta QR (solo si el usuario puede verlo). */

@@ -13,6 +13,7 @@ export default async function PaginaImportar() {
   const tipos: TipoImportacion[] = [];
   if (puede(permisos, 'locales.crear', 'empresa')) tipos.push('locales');
   if (puede(permisos, 'equipos.crear')) tipos.push('equipos');
+  if (puede(permisos, 'articulos.administrar')) tipos.push('articulos');
   if (!empresa || tipos.length === 0) notFound();
   return (
     <div className="flex w-full flex-col gap-6">

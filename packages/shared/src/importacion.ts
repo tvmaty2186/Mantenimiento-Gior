@@ -1,10 +1,19 @@
 /**
- * Importación de locales y equipos desde planillas (Excel).
+ * Importación de locales, equipos y artículos de stock desde planillas (Excel).
  * Lógica pura: recibe las filas ya leídas del archivo y devuelve, por cada fila, los datos listos
  * para guardar o la lista de problemas en español. La base vuelve a validar todo al guardar.
  */
 
-export type TipoImportacion = 'locales' | 'equipos';
+import type { CodigoPermiso } from './permisos';
+
+export type TipoImportacion = 'locales' | 'equipos' | 'articulos';
+
+/** Permiso que hace falta para importar cada tipo: el mismo que para darlo de alta a mano. */
+export const PERMISO_IMPORTAR = {
+  locales: 'locales.crear',
+  equipos: 'equipos.crear',
+  articulos: 'articulos.administrar',
+} as const satisfies Record<TipoImportacion, CodigoPermiso>;
 
 export interface ColumnaImportacion {
   clave: string;
@@ -40,6 +49,15 @@ export const COLUMNAS_IMPORTACION: Record<TipoImportacion, readonly ColumnaImpor
     { clave: 'ubicacionInterna', titulo: 'Ubicación en el local', obligatoria: false, alias: ['ubicacion', 'ubicacion interna'], ejemplo: 'Depósito, fondo' },
     { clave: 'estado', titulo: 'Estado', obligatoria: false, ejemplo: 'Operativo' },
   ],
+  articulos: [
+    { clave: 'codigo', titulo: 'Código', obligatoria: true, alias: ['cod', 'codigo del articulo', 'sku'], ejemplo: 'BUR-CAM' },
+    { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['articulo', 'descripcion corta'], ejemplo: 'Burlete de cámara' },
+    { clave: 'categoria', titulo: 'Categoría', obligatoria: false, alias: ['rubro', 'tipo'], ejemplo: 'Repuesto' },
+    { clave: 'unidad', titulo: 'Unidad', obligatoria: false, alias: ['unidad de medida', 'um'], ejemplo: 'm' },
+    { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Frío Sur' },
+    { clave: 'stockMinimo', titulo: 'Stock mínimo', obligatoria: false, alias: ['minimo', 'stock min'], ejemplo: 10 },
+    { clave: 'descripcion', titulo: 'Descripción', obligatoria: false, alias: ['detalle', 'notas'], ejemplo: 'Para cámaras de 2 puertas' },
+  ],
 };
 
 export const MAX_FILAS_IMPORTACION = 2000;
@@ -74,6 +92,19 @@ export interface EquipoImportado {
   ubicacionInterna: string | null;
   estado: EstadoEquipoImportado;
   notas: null;
+  activo: true;
+}
+
+export type CategoriaArticuloImportado = 'repuesto' | 'insumo' | 'herramienta' | 'epp' | 'ropa' | 'otro';
+
+export interface ArticuloImportado {
+  codigo: string;
+  nombre: string;
+  categoria: CategoriaArticuloImportado;
+  unidad: string;
+  marca: string | null;
+  descripcion: string | null;
+  stockMinimo: number;
   activo: true;
 }
 
@@ -327,6 +358,66 @@ export function analizarEquipos(
       };
     },
     (d) => d.codigo,
+    'El código',
+    ref.codigosExistentes,
+  );
+}
+
+const CATEGORIAS: Record<string, CategoriaArticuloImportado> = {
+  repuesto: 'repuesto',
+  repuestos: 'repuesto',
+  insumo: 'insumo',
+  insumos: 'insumo',
+  herramienta: 'herramienta',
+  herramientas: 'herramienta',
+  epp: 'epp',
+  'elemento de proteccion personal': 'epp',
+  ropa: 'ropa',
+  'ropa de trabajo': 'ropa',
+  otro: 'otro',
+  otros: 'otro',
+};
+
+/** Artículos del catálogo de stock (ADR 080). El código es obligatorio y único por empresa; se guarda en mayúsculas. */
+export function analizarArticulos(
+  hoja: readonly (readonly ValorCeldaImportada[])[],
+  ref: Pick<ReferenciasImportacion, 'codigosExistentes'>,
+): ResultadoAnalisis<ArticuloImportado> {
+  return analizar<ArticuloImportado>(
+    'articulos',
+    hoja,
+    (valor, errores) => {
+      const codigo = texto(valor('codigo')).toUpperCase();
+      if (!codigo) errores.push('Falta el código del artículo.');
+      else if (!/^[A-Z0-9._-]{1,30}$/.test(codigo)) {
+        errores.push('Código: usá hasta 30 letras, números, punto, guion o guion bajo, sin espacios.');
+      }
+      const nombre = texto(valor('nombre'));
+      if (!nombre) errores.push('Falta el nombre del artículo.');
+      else if (nombre.length > 120) errores.push(`Nombre: tiene ${nombre.length} caracteres (máximo 120).`);
+      const textoCategoria = texto(valor('categoria'));
+      const categoria = textoCategoria ? CATEGORIAS[normalizarTexto(textoCategoria)] : 'repuesto';
+      if (!categoria) {
+        errores.push(`Categoría "${textoCategoria}" no válida. Usá: Repuesto, Insumo, Herramienta, EPP, Ropa de trabajo u Otro.`);
+      }
+      const unidad = texto(valor('unidad')) || 'u';
+      if (unidad.length > 12) errores.push(`Unidad: tiene ${unidad.length} caracteres (máximo 12).`);
+      const minimo = numero(valor('stockMinimo'));
+      if (minimo === 'invalido' || (typeof minimo === 'number' && (minimo < 0 || minimo > 9_999_999_999))) {
+        errores.push('Stock mínimo: tiene que ser un número igual o mayor que 0.');
+      }
+      return {
+        codigo,
+        nombre,
+        categoria: categoria ?? 'repuesto',
+        unidad,
+        marca: textoOpcional(valor('marca'), 60, 'Marca', errores),
+        descripcion: textoOpcional(valor('descripcion'), 1000, 'Descripción', errores),
+        stockMinimo: typeof minimo === 'number' ? Math.round(minimo * 100) / 100 : 0,
+        activo: true,
+      };
+    },
+    (d) => d.codigo || null,
     'El código',
     ref.codigosExistentes,
   );

@@ -1,13 +1,13 @@
 import writeExcelFile from 'write-excel-file/node';
-import { COLUMNAS_IMPORTACION, puede, type TipoImportacion } from '@gior/shared';
+import { COLUMNAS_IMPORTACION, PERMISO_IMPORTAR, puede, type TipoImportacion } from '@gior/shared';
 import { contexto } from '@/lib/contexto';
 
 /** Plantilla de Excel con los títulos correctos y una fila de ejemplo. */
 export async function GET(_pedido: Request, { params }: { params: Promise<{ tipo: string }> }) {
   const { tipo } = await params;
-  if (tipo !== 'locales' && tipo !== 'equipos') return new Response('No encontrado', { status: 404 });
+  if (!(tipo in PERMISO_IMPORTAR)) return new Response('No encontrado', { status: 404 });
   const { permisos } = await contexto();
-  if (!puede(permisos, tipo === 'locales' ? 'locales.crear' : 'equipos.crear')) {
+  if (!puede(permisos, PERMISO_IMPORTAR[tipo as TipoImportacion])) {
     return new Response('Sin permiso', { status: 403 });
   }
   const columnas = COLUMNAS_IMPORTACION[tipo as TipoImportacion];

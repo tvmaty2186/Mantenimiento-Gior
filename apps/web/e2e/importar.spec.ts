@@ -7,7 +7,7 @@ async function excel(filas: Array<Array<string | number>>) {
   return writeExcelFile(datos as never).toBuffer();
 }
 
-async function subir(page: Page, tipo: 'Locales' | 'Equipos', nombre: string, contenido: Buffer) {
+async function subir(page: Page, tipo: 'Locales' | 'Equipos' | 'Artículos de stock', nombre: string, contenido: Buffer) {
   await page.getByLabel('Qué querés importar').selectOption({ label: tipo });
   await page.getByLabel('Archivo de Excel (.xlsx)').setInputFiles({
     name: nombre,
@@ -83,6 +83,40 @@ test.describe('Importar desde Excel', () => {
     await page.goto('/admin/equipos');
     await expect(page.getByText('Heladera importada')).toBeVisible();
     await expect(page.getByText('Horno importado')).toBeVisible();
+  });
+
+  test('importa artículos de stock y avisa los códigos que ya existen', async ({ page }) => {
+    await subir(
+      page,
+      'Artículos de stock',
+      'articulos-con-errores.xlsx',
+      await excel([
+        ['Código *', 'Nombre *', 'Categoría', 'Unidad', 'Stock mínimo'],
+        ['bur-01', 'Burlete repetido', 'Repuesto', 'm', 2],
+        ['FIL-AGUA', 'Filtro de agua importado', 'Comida', 'u', 1],
+      ]),
+    );
+    await expect(page.getByText('El código "BUR-01" ya existe en el sistema.')).toBeVisible();
+    await expect(page.getByText(/Categoría "Comida" no válida/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importar', exact: true })).toHaveCount(0);
+
+    await subir(
+      page,
+      'Artículos de stock',
+      'articulos.xlsx',
+      await excel([
+        ['Código *', 'Nombre *', 'Categoría', 'Unidad', 'Stock mínimo'],
+        ['fil-agua', 'Filtro de agua importado', 'Insumo', 'u', 4],
+        ['GUA-IMP', 'Guantes importados', 'EPP', 'par', ''],
+      ]),
+    );
+    await expect(page.getByText('Las 2 filas están bien.')).toBeVisible();
+    await page.getByRole('button', { name: 'Importar', exact: true }).click();
+    await expect(page.getByText('Se importaron 2 artículos.')).toBeVisible();
+
+    await page.goto('/admin/stock');
+    await expect(page.getByText('Filtro de agua importado')).toBeVisible();
+    await expect(page.getByText('Guantes importados')).toBeVisible();
   });
 
   test('un archivo que no es Excel se rechaza con un mensaje claro', async ({ page }) => {

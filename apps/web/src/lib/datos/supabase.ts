@@ -930,6 +930,13 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { cantidad: filas.length } };
   },
 
+  async importarArticulos(empresaId, filas) {
+    const sb = await clienteServidor();
+    const { error } = await sb.from('articulos').insert(filas.map((d) => ({ empresa_id: empresaId, ...filaArticulo(d) })));
+    if (error) return traducir(error);
+    return { ok: true, datos: { cantidad: filas.length } };
+  },
+
   async asignarQrEquipo(_empresaId, id, codigo, version) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('asignar_qr_equipo', { p_equipo: id, p_codigo: codigo, p_version: version });

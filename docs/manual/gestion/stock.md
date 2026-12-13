@@ -33,5 +33,14 @@
 **Para la OT** es optativo y solo aparece en los egresos. Ayuda: "Si el repuesto se usó en un trabajo, elegí la OT. Así queda en la ficha y en los reportes."
 En la ficha del artículo, cada movimiento cargado a una OT muestra su número (ejemplo: `OT-000003`) con enlace.
 
+### Cargar muchos artículos desde Excel
+1. Entrá en Configuración › **Importar**.
+2. En **Qué querés importar** elegí **Artículos de stock**. Ayuda: "El código no se repite. Categorías: Repuesto, Insumo, Herramienta, EPP, Ropa de trabajo u Otro."
+3. Tocá **Descargar plantilla**, completala (Código y Nombre son obligatorios; Categoría, Unidad, Marca, Stock mínimo y Descripción son optativos) y subila.
+4. Tocá **Revisar archivo**: muestra cada fila con problemas (ejemplo: "El código "BUR-01" ya existe en el sistema."). Si todo está bien, tocá **Importar**: "Se importaron 2 artículos.".
+
+El código se guarda en mayúsculas. Sin categoría queda **Repuesto**; sin unidad, `u`; sin mínimo, 0. Se importa todo o nada.
+Hace falta el permiso **Administrar artículos**. Los saldos no se importan: se cargan con **Registrar movimiento** (ingreso).
+
 ## Datos demo
 - Depósitos: Pañol central, Camioneta de Tomás. Artículo: Térmica 16 A (TER-16).

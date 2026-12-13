@@ -3,9 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { readSheet } from 'read-excel-file/node';
 import {
+  analizarArticulos,
   analizarEquipos,
   analizarLocales,
   normalizarTexto,
+  PERMISO_IMPORTAR,
   puede,
   type ResultadoAnalisis,
   type TipoImportacion,
@@ -30,7 +32,7 @@ export interface Revision {
   importadas?: number;
 }
 
-const tipoValido = (t: unknown): t is TipoImportacion => t === 'locales' || t === 'equipos';
+const tipoValido = (t: unknown): t is TipoImportacion => t === 'locales' || t === 'equipos' || t === 'articulos';
 
 /** Lee el archivo y lo analiza con los datos actuales de la empresa (sin guardar nada). */
 async function analizarArchivo(formulario: FormData) {
@@ -43,8 +45,7 @@ async function analizarArchivo(formulario: FormData) {
 
   const { empresa, permisos } = await contexto();
   if (!empresa) return { tipo, error: 'Elegí una empresa.' } as const;
-  const permiso = tipo === 'locales' ? 'locales.crear' : 'equipos.crear';
-  if (!puede(permisos, permiso)) return { tipo, error: 'No tenés permiso para importar esto.' } as const;
+  if (!puede(permisos, PERMISO_IMPORTAR[tipo])) return { tipo, error: 'No tenés permiso para importar esto.' } as const;
 
   let hoja: ValorCeldaImportada[][];
   try {
@@ -58,6 +59,11 @@ async function analizarArchivo(formulario: FormData) {
     const locales = await repo.locales(empresa.id);
     const codigos = new Set(locales.flatMap((l) => (l.codigo ? [normalizarTexto(l.codigo)] : [])));
     return { tipo, empresaId: empresa.id, analisis: analizarLocales(hoja, { codigosExistentes: codigos }) } as const;
+  }
+  if (tipo === 'articulos') {
+    const articulos = await repo.articulos(empresa.id);
+    const codigos = new Set(articulos.map((a) => normalizarTexto(a.codigo)));
+    return { tipo, empresaId: empresa.id, analisis: analizarArticulos(hoja, { codigosExistentes: codigos }) } as const;
   }
   const [locales, areas, equipos] = await Promise.all([repo.locales(empresa.id), repo.areas(empresa.id), repo.equipos(empresa.id)]);
   const analisis = analizarEquipos(hoja, {
@@ -101,6 +107,19 @@ async function revisarYResumir(formulario: FormData): Promise<{ revision: Revisi
       },
     };
   }
+  if (r.tipo === 'articulos') {
+    const revision = resumir('articulos', r.analisis, (d: { codigo: string; unidad: string; marca: string | null }) =>
+      [d.codigo, d.unidad, d.marca].filter(Boolean).join(' · '),
+    );
+    const filas = r.analisis.filas.map((f) => f.datos).filter((d) => d !== null);
+    return {
+      revision,
+      listo: async () => {
+        const g = await repo.importarArticulos(r.empresaId, filas);
+        return g.ok ? { ...revision, importadas: g.datos.cantidad } : { ...revision, error: g.mensaje };
+      },
+    };
+  }
   const revision = resumir('equipos', r.analisis, (d: { codigo: string | null; marca: string | null; modelo: string | null }) =>
     [d.codigo, d.marca, d.modelo].filter(Boolean).join(' · '),
   );
@@ -131,6 +150,7 @@ export async function importarPlanilla(formulario: FormData): Promise<Revision> 
   if (resultado.importadas) {
     revalidatePath('/admin/locales');
     revalidatePath('/admin/equipos');
+    revalidatePath('/admin/stock');
   }
   return resultado;
 }

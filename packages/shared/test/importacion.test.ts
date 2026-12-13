@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analizarEquipos, analizarLocales, leerFecha, normalizarTexto } from '../src/importacion';
+import { analizarArticulos, analizarEquipos, analizarLocales, leerFecha, normalizarTexto } from '../src/importacion';
 
 const sinCodigos = { codigosExistentes: new Set<string>() };
 
@@ -103,6 +103,47 @@ describe('importar equipos', () => {
     expect(e).toMatch(/Estado "rota" no válido/);
     expect(e).toMatch(/ya existe en el sistema/);
     expect(e).toMatch(/Fecha de instalación/);
+  });
+});
+
+describe('importar artículos de stock', () => {
+  it('lee códigos en mayúsculas, categorías sin tildes y valores por defecto', () => {
+    const r = analizarArticulos(
+      [
+        ['Código *', 'Nombre *', 'Categoria', 'Unidad', 'Stock mínimo'],
+        ['bur-cam', 'Burlete de cámara', 'repuestos', 'm', '10,5'],
+        ['GUA-NIT', 'Guantes de nitrilo', 'E.P.P.', '', ''],
+      ],
+      sinCodigos,
+    );
+    expect(r.errorGeneral).toBeNull();
+    expect(r.filas[0]).toMatchObject({ errores: [], datos: { codigo: 'BUR-CAM', categoria: 'repuesto', unidad: 'm', stockMinimo: 10.5 } });
+    expect(r.filas[1]).toMatchObject({ errores: [], datos: { codigo: 'GUA-NIT', categoria: 'epp', unidad: 'u', stockMinimo: 0 } });
+  });
+
+  it('marca códigos inválidos, repetidos o existentes, categorías desconocidas y mínimos negativos', () => {
+    const r = analizarArticulos(
+      [
+        ['Código', 'Nombre', 'Categoría', 'Stock mínimo'],
+        ['CON ESPACIO', 'Uno', 'Repuesto', 1],
+        ['BUR-CAM', 'Dos', 'Comida', -1],
+        ['NUEVO', 'Tres', '', 0],
+        ['nuevo', '', '', 0],
+      ],
+      { codigosExistentes: new Set(['bur-cam']) },
+    );
+    const e = r.filas.flatMap((f) => f.errores).join(' | ');
+    expect(e).toMatch(/sin espacios/);
+    expect(e).toMatch(/ya existe en el sistema/);
+    expect(e).toMatch(/Categoría "Comida" no válida/);
+    expect(e).toMatch(/Stock mínimo/);
+    expect(e).toMatch(/repetido \(también en la fila 4\)/);
+    expect(e).toMatch(/Falta el nombre/);
+    expect(r.filas[2]?.datos).not.toBeNull();
+  });
+
+  it('pide las columnas obligatorias', () => {
+    expect(analizarArticulos([['Nombre'], ['Algo']], sinCodigos).errorGeneral).toMatch(/"Código"/);
   });
 });
 
