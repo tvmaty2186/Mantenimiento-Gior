@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { fechaHoraLatina } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { marcaActual } from '@/lib/marca';
@@ -14,11 +15,7 @@ export const dynamic = 'force-dynamic';
 export default async function VerificarCredencial({ params }: { params: Promise<{ codigo: string }> }) {
   const { codigo } = await params;
   const [marca, c] = await Promise.all([marcaActual(), (await repositorio()).verificarCredencial(codigo).catch(() => null)]);
-  const ahora = new Intl.DateTimeFormat('es-AR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-    timeZone: 'America/Argentina/Buenos_Aires',
-  }).format(new Date());
+  const ahora = fechaHoraLatina(new Date());
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
       <div className="flex flex-col gap-1">

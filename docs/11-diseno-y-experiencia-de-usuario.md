@@ -137,6 +137,7 @@ Esta sección responde a la necesidad de que **los textos entren bien, no se enc
 | Obligatorio / opcional | Se marcan los **opcionales** con "(opcional)" si son minoría; si no, se marca "obligatorio". Nunca solo un asterisco de color. |
 | Errores | Debajo del campo, en rojo + ícono + texto que explica **cómo corregir** ("Ingresá una temperatura entre −30 y 10 °C"). Se valida al salir del campo, no mientras se escribe. El error **empuja** el contenido hacia abajo, nunca lo tapa. |
 | Teclado correcto | Numérico para números, de email para emails, de teléfono para teléfonos. |
+| **Fechas y horas: dd/mm/aaaa y 24 h** (ADR 082) | Siempre, sin depender del idioma del navegador ni del celular. En web, `Entrada type="date|time|datetime-local"` (dibuja `EntradaFecha`: máscara y botón **Elegir fecha**); para mostrar, `fechaLatina` / `fechaHoraLatina` de `@gior/shared`. Nunca `toLocaleDateString` ni `dateStyle`. |
 | Unidad visible | Mediciones muestran la unidad pegada al campo ("°C", "bar", "A"). |
 | **Contraseñas: siempre con "ver contraseña"** | Todo campo de contraseña (ingreso, cambio, creación, PIN) lleva dentro del cuadro un botón con ícono de ojo para mostrarla u ocultarla (nombre accesible "Mostrar contraseña" / "Ocultar contraseña", 44 × 44 px en celular). Empieza oculta. Ayuda a escribirla bien, sobre todo a personas con dislexia. En web lo resuelve `Entrada type="password"` (no hay forma de hacerla sin el botón); en la app, el componente equivalente. |
 

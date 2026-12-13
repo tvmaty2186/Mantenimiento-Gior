@@ -1,5 +1,7 @@
+import { fechaHoraLatina, fechaLatina, horaLatina } from '@gior/shared';
+
 /**
- * Fechas y horas del panel. Por ahora todas las empresas operan en hora de Argentina (UTC−3, sin horario de verano).
+ * Fechas y horas del panel. Siempre dd/mm/aaaa y 24 h (ADR 082). Por ahora todas las empresas operan en hora de Argentina (UTC−3, sin horario de verano).
  * Cuando haya empresas en otras zonas, la zona pasa a ser un dato de la empresa.
  */
 export const ZONA_HORARIA = 'America/Argentina/Buenos_Aires';
@@ -7,8 +9,7 @@ const DESFASE = '-03:00';
 
 /** "05/12/2026 14:30" en hora de Argentina (igual en servidor y navegador). */
 export function fechaHora(iso: string | null): string {
-  if (!iso) return '';
-  return new Date(iso).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short', timeZone: ZONA_HORARIA });
+  return fechaHoraLatina(iso);
 }
 
 /** ISO → valor de un <input type="datetime-local"> en hora de Argentina. */
@@ -62,9 +63,9 @@ export function diaCorto(dia: string): string {
   });
 }
 
-/** "7/12/2026" */
+/** "07/12/2026" */
 export function diaConAnio(dia: string): string {
-  return new Date(`${dia}T12:00:00Z`).toLocaleDateString('es-AR', { timeZone: 'UTC' });
+  return fechaLatina(dia);
 }
 
 /** "lunes 7 de diciembre" */
@@ -76,5 +77,5 @@ export function diaLargo(dia: string): string {
 
 /** "08:00" en hora de Argentina. */
 export function horaDe(iso: string): string {
-  return new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ZONA_HORARIA });
+  return horaLatina(iso);
 }

@@ -1,4 +1,5 @@
 import { textos } from '@gior/ui/textos';
+import { fechaLatina } from '@gior/shared';
 import type { Tono } from '@/theme';
 
 export type EstadoOrden =
@@ -74,8 +75,7 @@ export function textoAccion(accion: AccionOrden, estado: EstadoOrden): string {
 }
 
 /** Fecha corta en formato argentino (dd/mm/aaaa). */
-export const fechaCorta = (iso: string | null) =>
-  iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('es-AR') : '';
+export const fechaCorta = (iso: string | null) => fechaLatina(iso);
 
 /** Convierte una fila de Supabase en una OrdenApp. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

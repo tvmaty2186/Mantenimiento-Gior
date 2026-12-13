@@ -109,7 +109,7 @@
 | "Podés guardar un borrador y seguir después. Al enviar, ya no se puede cambiar." | Ayuda | Explica la pantalla |
 | Preguntas de texto, número, medición, escala, opciones, Sí / No y checklist (Bien, Mal, No aplica) | Campos | Se responden tocando o escribiendo. Las que no dicen "(opcional)" son obligatorias |
 | Fuera de rango | Insignia | La medición está fuera de lo aceptable |
-| Elegir fecha · Elegir hora | Botones | Abren el calendario o el reloj del celular |
+| Elegir fecha · Elegir hora | Botones | Abren el calendario o el reloj del celular (24 h). La fecha queda escrita dd/mm/aaaa y la hora hh:mm |
 | Sacar foto · Elegir de la galería | Botones | Agregan una foto (se achica sola). Según la pregunta aparece uno o los dos |
 | Adjuntar archivo | Botón | Agrega un PDF, foto, Word o Excel (hasta 4 MB) |
 | Quitar | Botón | Saca esa foto o archivo de la respuesta |

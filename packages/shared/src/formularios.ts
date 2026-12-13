@@ -5,6 +5,7 @@
  *   El servidor siempre vuelve a validar la definición al guardar y las respuestas al enviar.
  */
 import { z } from 'zod';
+import { fechaHoraLatina, valorALatino } from './fechas';
 
 // ---------------------------------------------------------------------------------------------
 // Catálogo de tipos de campo
@@ -604,10 +605,10 @@ export function describirValor(campo: Campo, valor: unknown): string[] {
       return campo.config.items.filter((i) => v[i.id]).map((i) => `${i.texto}: ${TEXTO_ITEM_CHECKLIST[v[i.id]!]}`);
     }
     case 'fecha':
-      return typeof valor === 'string' ? [new Date(`${valor.slice(0, 10)}T12:00:00`).toLocaleDateString('es-AR')] : [];
+      return typeof valor === 'string' ? [valorALatino(valor, 'fecha')] : [];
     case 'fecha_hora':
       return typeof valor === 'string'
-        ? [new Date(valor).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Argentina/Buenos_Aires' })]
+        ? [/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(valor) ? valorALatino(valor, 'fecha_hora') : fechaHoraLatina(valor)]
         : [];
     case 'archivo':
     case 'imagen': {

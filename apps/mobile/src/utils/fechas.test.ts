@@ -22,9 +22,9 @@ describe('fechas del formulario', () => {
 });
 
 describe('fechaHora', () => {
-  it('muestra dd/mm/aaaa hh:mm en la hora local', () => {
-    const d = new Date(2026, 11, 7, 9, 5);
-    expect(fechaHora(d.toISOString())).toBe('07/12/2026 09:05');
+  it('muestra dd/mm/aaaa hh:mm (24 h) en la hora de Argentina, sea cual sea la zona del celular', () => {
+    expect(fechaHora('2026-12-07T12:05:00Z')).toBe('07/12/2026 09:05');
+    expect(fechaHora('2026-12-07T20:30:00Z')).toBe('07/12/2026 17:30');
   });
   it('vacío o inválido no muestra nada', () => {
     expect(fechaHora(null)).toBe('');

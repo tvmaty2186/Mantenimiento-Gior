@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { LocateFixed } from 'lucide-react';
+import { horaLatina } from '@gior/shared';
 import { Alerta, Boton, Insignia, textos } from '@gior/ui';
 import type { TecnicoCercano } from '@/lib/cercanos';
 
 const metros = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
 const hora = (iso: string) =>
-  new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' });
+  horaLatina(iso);
 
 /**
  * "Buscar técnico cerca": lista ordenada por especialidad y distancia al local de la tarea.

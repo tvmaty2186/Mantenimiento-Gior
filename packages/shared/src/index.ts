@@ -11,3 +11,4 @@ export * from './avisos';
 export * from './archivos';
 export * from './terminos';
 export * from './errores';
+export * from './fechas';

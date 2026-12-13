@@ -108,7 +108,7 @@ test.describe('Herramientas', () => {
     // Guantes entregados hace 35 días, con reposición cada 30: hay que reponerlos (RF-STK-09).
     const guantes = tamara.getByRole('listitem').filter({ hasText: 'Guantes de nitrilo' });
     await expect(guantes.getByText('Hay que reponer')).toBeVisible();
-    await expect(guantes.getByText(/^Reponer el \d{1,2}\/\d{1,2}\/\d{4}$/)).toBeVisible();
+    await expect(guantes.getByText(/^Reponer el \d{2}\/\d{2}\/\d{4}$/)).toBeVisible();
     await expect(tamara.getByRole('listitem').filter({ hasText: 'Botines de seguridad' }).getByText('Hay que reponer')).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'Tomás Técnico' }).getByText('Juego de manómetros')).toBeVisible();
   });

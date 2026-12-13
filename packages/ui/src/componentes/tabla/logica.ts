@@ -2,6 +2,7 @@
  * Lógica pura de la tabla (sin React): ordenar, filtrar y calcular anchos.
  * Separada para poder probarla con pruebas unitarias.
  */
+import { fechaLatina } from '@gior/shared';
 
 export type TipoColumna = 'texto' | 'numero' | 'fecha' | 'estado' | 'si_no';
 export type ValorCelda = string | number | boolean | Date | null | undefined;
@@ -40,7 +41,7 @@ export function textoDe<F>(col: ColumnaLogica<F>, fila: F): string {
   if (col.texto) return col.texto(fila);
   const v = col.valor(fila);
   if (v === null || v === undefined || v === '') return '';
-  if (v instanceof Date) return v.toLocaleDateString('es-AR');
+  if (v instanceof Date) return fechaLatina(v);
   if (typeof v === 'boolean') return v ? 'Sí' : 'No';
   if (typeof v === 'number') return v.toLocaleString('es-AR');
   return String(v);

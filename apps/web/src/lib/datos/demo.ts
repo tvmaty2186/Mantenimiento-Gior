@@ -29,6 +29,8 @@ import {
   claveHuellaError,
   LIMITES_ERROR,
   type ReporteError,
+  diaMesHoraLatina,
+  fechaHoraLatina,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
@@ -1647,8 +1649,7 @@ async function respuestaPropiaPendiente(empresaId: string, respuestaId: string):
   return r;
 }
 
-const fechaCorta = (iso: string) =>
-  new Date(iso).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const fechaCorta = (iso: string) => diaMesHoraLatina(iso);
 
 /** Historial de cambios de ejemplo (ADR 042): de personas, del sistema y de otra empresa (no se ve). */
 function crearHistorial(ahora: number) {
@@ -1809,7 +1810,7 @@ function avisarTecnicoDemo(o: OrdenDemo, usuarioId: string) {
   const local = estado().locales.get(o.localId)?.nombre ?? '';
   const urgente = o.atencion === 'inmediata';
   const cuando = !urgente && o.programadaPara
-    ? ` · ${new Date(o.programadaPara).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`
+    ? ` · ${diaMesHoraLatina(o.programadaPara)}`
     : '';
   notificarDemo(o.empresaId, usuarioId, urgente ? 'ot.asignada_urgente' : 'ot.asignada',
     urgente ? `Urgente: ${codigoOt(o.numero)} en ${local}` : `Te asignaron la ${codigoOt(o.numero)}`,
@@ -1935,8 +1936,7 @@ function movimientoHerrDemo(h: HerramientaDemo, tipo: MovimientoHerrDemo['tipo']
   });
 }
 
-const fechaHoraAr = (iso: string) =>
-  new Date(iso).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fechaHoraAr = (iso: string) => fechaHoraLatina(iso);
 
 /** Como privado.tiene_permiso() con propietario. */
 async function tienePermisoDemo(empresaId: string, permiso: CodigoPermiso, localId: string | null, propietario: string) {

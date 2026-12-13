@@ -1,5 +1,5 @@
 import type { TonoEstado } from '@gior/ui';
-import type { Atencion, CategoriaDocumento, EstadoDocumento, TipoSitio } from '@gior/shared';
+import { fechaLatina, type Atencion, type CategoriaDocumento, type EstadoDocumento, type TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, UsoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
@@ -56,8 +56,8 @@ export const ATENCION: Record<Atencion, { tono: TonoEstado; texto: string }> = {
 /** OT-000001 */
 export const codigoOrden = (numero: number) => `OT-${String(numero).padStart(6, '0')}`;
 
-export const fechaCorta = (iso: string | null) =>
-  iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('es-AR') : '';
+/** dd/mm/aaaa (día de Argentina), sin depender del idioma del navegador (ADR 082). */
+export const fechaCorta = (iso: string | null) => fechaLatina(iso);
 
 /** Tipo de turno: texto, tono de la insignia y clases del bloque en la grilla semanal (borde de color + fondo suave). */
 export const TIPO_TURNO: Record<TipoTurno, { tono: TonoEstado; texto: string; bloque: string }> = {

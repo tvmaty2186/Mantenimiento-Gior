@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { horaLatina } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
@@ -7,7 +8,7 @@ import { espacio } from '@/theme';
 import type { ItemCola } from '@/utils/cola';
 import { textoAccion } from '@/utils/ordenes';
 
-const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+const hora = (iso: string) => horaLatina(iso);
 
 function queEra(i: ItemCola) {
   return i.tipo === 'estado' ? `${i.codigo} · ${textoAccion(i.estado, i.estadoAnterior)}` : i.nombre;

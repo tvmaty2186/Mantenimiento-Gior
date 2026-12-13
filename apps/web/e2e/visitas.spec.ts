@@ -7,8 +7,8 @@ test.describe('Control de visitas (ADR 071)', () => {
     await page.goto('/admin/seguimiento');
     await page.getByRole('link', { name: 'Control de visitas' }).click();
     await expect(page.getByRole('heading', { name: 'Control de visitas', level: 1 })).toBeVisible();
-    await page.getByLabel('Desde').fill('2026-11-01');
-    await page.getByLabel('Hasta').fill('2026-12-31');
+    await page.getByLabel('Desde').fill('01/11/2026');
+    await page.getByLabel('Hasta').fill('31/12/2026');
     await page.getByRole('button', { name: 'Ver reporte' }).click();
     const porTecnico = page.getByRole('region', { name: 'Por técnico' });
     await expect(porTecnico.getByRole('rowheader', { name: 'Tomás Técnico' })).toBeVisible();

@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-13 | gestion/fechas-y-horas.md (nueva), tecnicos/app.md | Todos los campos de fecha y hora: siempre **dd/mm/aaaa** y **hh:mm** de 24 h, con las barras y los dos puntos puestos solos y botón **Elegir fecha** (calendario). Las fechas mostradas, con ceros y año de 4 cifras (`07/12/2026 14:30`). |
 | 2026-12-13 | gestion/herramientas.md | Botón **Imprimir etiquetas** en Herramientas y **Imprimir etiqueta QR** en cada ficha: pantalla **Etiquetas de herramientas** con QR, código y nombre para imprimir en A4. |
 | 2026-12-13 | gestion/stock.md | En **Importar**, opción **Artículos de stock** con su plantilla (Código, Nombre, Categoría, Unidad, Marca, Stock mínimo, Descripción, Reposición cada (días)). |
 | 2026-12-13 | gestion/agenda.md (nueva) | En la grilla de la **Agenda**, se arrastra una OT a otro día ("Listo, la OT cambió de día."); mantiene la hora y el técnico. |

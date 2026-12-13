@@ -4,9 +4,10 @@ import DateTimePicker, { type DateTimePickerEvent } from '@react-native-communit
 import { textos } from '@gior/ui/textos';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { FORMATO_FECHA, latinoAValor, mascaraFecha, valorALatino } from '@gior/shared';
 import { aValor, desdeValor, mostrarValor, type TipoFecha } from '@/utils/fechas';
 
-/** Fecha, hora o fecha y hora con el selector del celular. En la web se escribe (aaaa-mm-dd / hh:mm). */
+/** Fecha, hora o fecha y hora con el selector del celular (24 h). En la web se escribe dd/mm/aaaa y hh:mm (ADR 082). */
 export function EntradaFecha({
   tipo, valor, alCambiar, etiqueta, ayuda, error, opcional,
 }: {
@@ -20,6 +21,7 @@ export function EntradaFecha({
 }) {
   const [paso, setPaso] = useState<'date' | 'time' | null>(null);
   const [parcial, setParcial] = useState<Date | null>(null);
+  const [escrito, setEscrito] = useState(() => valorALatino(typeof valor === 'string' ? valor : '', tipo));
 
   if (Platform.OS === 'web') {
     return (
@@ -28,9 +30,15 @@ export function EntradaFecha({
         ayuda={ayuda}
         error={error}
         opcional={opcional}
-        value={typeof valor === 'string' ? valor : ''}
-        onChangeText={(t) => alCambiar(t || undefined)}
-        placeholder={tipo === 'fecha' ? 'aaaa-mm-dd' : tipo === 'hora' ? 'hh:mm' : 'aaaa-mm-ddThh:mm'}
+        value={escrito}
+        onChangeText={(t) => {
+          const m = mascaraFecha(t, tipo);
+          setEscrito(m);
+          const v = latinoAValor(m, tipo);
+          alCambiar(v === null ? undefined : (v ?? m));
+        }}
+        keyboardType="numeric"
+        placeholder={FORMATO_FECHA[tipo]}
       />
     );
   }

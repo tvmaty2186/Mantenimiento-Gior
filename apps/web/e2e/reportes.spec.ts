@@ -37,7 +37,7 @@ test.describe('Reportes', () => {
     await page.goto('/admin/reportes');
     await page.getByRole('navigation', { name: 'Períodos rápidos' }).getByRole('link', { name: 'Este mes' }).click();
     await expect(page).toHaveURL(/desde=\d{4}-\d{2}-01&hasta=\d{4}-\d{2}-\d{2}/);
-    await expect(page.getByLabel('Desde')).toHaveValue(/^\d{4}-\d{2}-01$/);
+    await expect(page.getByLabel('Desde')).toHaveValue(/^01\/\d{2}\/\d{4}$/);
   });
 
   test('sin permiso no se entra', async ({ page }) => {

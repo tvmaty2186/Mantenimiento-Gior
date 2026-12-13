@@ -49,7 +49,8 @@ Dónde está alojado cada cosa (Supabase, Vercel, cuentas): `docs/BITACORA.md` �
 4. **Evidencias inmutables** (auditoría, eventos, firmas, entregas, ubicaciones, movimientos): solo INSERT.
    Única excepción: las posiciones del GPS se borran solas a los 15 días (ADR 047).
 5. **Funciones `security definer`**: siempre con `set search_path = ''` y nombres calificados (`public.`, `privado.`).
-6. **Textos de interfaz** en español rioplatense (voseo), cortos y dentro de los límites del doc 11.
+6. **Textos de interfaz** en español rioplatense (voseo), cortos y dentro de los límites del doc 11. **Fechas siempre dd/mm/aaaa y hora de 24 h**
+   (`@gior/shared` `fechas.ts`, ADR 082), nunca `toLocaleDateString`/`dateStyle` ni un `<input type="date">` suelto.
 7. **Interfaz**: respetar el doc 11 (botones en una línea, nada encimado, tablas estilo Excel, preferencias guardadas,
    a pantalla completa usar todo el ancho, sin `max-w-*` en el contenedor de la página – ADR 026).
 8. Documentar decisiones nuevas como ADR y actualizar `docs/` en el mismo cambio.

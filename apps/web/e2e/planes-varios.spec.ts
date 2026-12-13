@@ -38,7 +38,7 @@ test.describe('Plan en varios locales', () => {
     await page.getByLabel('Frecuencia').selectOption({ label: 'Meses' });
     await page.getByLabel('Cada', { exact: true }).fill('3');
     // Lejos en el tiempo: así no genera OTs ahora (no cambia lo que ven las otras pruebas).
-    const enUnAnio = new Date(Date.now() + 400 * 86_400_000).toISOString().slice(0, 10);
+    const enUnAnio = new Date(Date.now() + 400 * 86_400_000).toISOString().slice(0, 10).split('-').reverse().join('/');
     await page.getByLabel('Primera fecha').fill(enUnAnio);
     await page.getByRole('button', { name: 'Crear planes' }).click();
     await expect(page).toHaveURL(/\/admin\/planes\?creados=2/);

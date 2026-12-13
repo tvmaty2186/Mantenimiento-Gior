@@ -35,14 +35,14 @@ test.describe('Documentos', () => {
     await elegirEnDesplegable(page, /^Local/, 'Caballito');
     await elegirEnDesplegable(page, /^Equipo/, 'Plancha bifera');
     await page.getByLabel(/^Enlace al archivo/).fill('http://inseguro.test/garantia.pdf');
-    await page.getByLabel(/^Fecha de emisión/).fill('2027-02-01');
-    await page.getByLabel(/^Vence/).fill('2027-01-01');
+    await page.getByLabel(/^Fecha de emisión/).fill('01/02/2027');
+    await page.getByLabel(/^Vence/).fill('01/01/2027');
     await page.getByRole('button', { name: 'Cargar documento' }).click();
     await expect(page.getByText('El enlace tiene que empezar con https://')).toBeVisible();
     await expect(page.getByText('Tiene que vencer después de la fecha de emisión.')).toBeVisible();
 
     await page.getByLabel(/^Enlace al archivo/).fill('https://example.com/garantia.pdf');
-    await page.getByLabel(/^Vence/).fill('2029-02-01');
+    await page.getByLabel(/^Vence/).fill('01/02/2029');
     await page.getByRole('button', { name: 'Cargar documento' }).click();
     await expect(page.getByText('Se cargó el documento.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Garantía de la plancha' })).toBeVisible();
@@ -58,7 +58,7 @@ test.describe('Documentos', () => {
     await expect(aRenovar.getByText('Vencido', { exact: true })).toBeVisible();
     await aRenovar.getByRole('link', { name: 'Certificado de fumigación' }).click();
     await expect(page.getByText(/^Venció hace 3 días/)).toBeVisible();
-    await page.getByLabel(/^Vence/).fill('2030-06-30');
+    await page.getByLabel(/^Vence/).fill('30/06/2030');
     await page.getByRole('button', { name: 'Guardar documento' }).click();
     await expect(page.getByText('Se guardaron los cambios del documento.')).toBeVisible();
     await expect(page.getByText('Vigente', { exact: true })).toBeVisible();

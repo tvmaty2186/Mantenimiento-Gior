@@ -2,6 +2,7 @@
  * Historial de cambios (ADR 042): cómo mostrar las filas de public.auditoria a una persona.
  * Lógica pura: la usan el repositorio real y el de demostración.
  */
+import { fechaHoraLatina } from '@gior/shared';
 
 export type AccionCambio = 'INSERT' | 'UPDATE' | 'DELETE';
 export type Fila = Record<string, unknown>;
@@ -133,7 +134,7 @@ export function valorLegible(v: unknown): string {
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) {
       const d = new Date(v);
       if (!Number.isNaN(d.getTime())) {
-        return d.toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+        return fechaHoraLatina(d);
       }
     }
     return v.length > 300 ? `${v.slice(0, 300)}…` : v;

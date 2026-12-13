@@ -14,6 +14,7 @@ import {
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { cx } from '../cx';
 import { textos } from '../textos/es-AR';
+import { EntradaFecha, type TipoNativoFecha } from './EntradaFecha';
 
 interface CampoProps {
   /** Etiqueta siempre visible, arriba del campo, en una línea (≤ 32 caracteres). */
@@ -73,9 +74,15 @@ const BASE_CONTROL =
 /**
  * Campo de texto. Si es `type="password"`, siempre se dibuja con el botón para ver la contraseña
  * (regla del doc 11 §6): no hay forma de hacer un campo de contraseña sin ese botón.
+ * Si es `date`, `time` o `datetime-local`, se dibuja como `EntradaFecha` (dd/mm/aaaa y 24 h, ADR 082).
  */
 export function Entrada({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   if (props.type === 'password') return <EntradaContrasena className={className} {...props} />;
+  // Fechas y horas siempre en dd/mm/aaaa y 24 h, sin depender del idioma del navegador (ADR 082).
+  if (props.type === 'date' || props.type === 'time' || props.type === 'datetime-local') {
+    const { type, ...resto } = props;
+    return <EntradaFecha tipoNativo={type as TipoNativoFecha} className={className} {...resto} />;
+  }
   return <input className={cx(BASE_CONTROL, 'h-11 sm:h-10', className)} {...props} />;
 }
 

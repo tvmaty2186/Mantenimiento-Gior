@@ -48,9 +48,9 @@ test.describe('Planes preventivos', () => {
     await elegirEnDesplegable(page, /^Equipo/, 'Tablero eléctrico principal');
     await page.getByLabel('Cada', { exact: true }).fill('2');
     await page.getByLabel('Frecuencia').selectOption({ label: 'Semanas' });
-    await page.getByLabel('Primera fecha').fill('2027-03-01');
+    await page.getByLabel('Primera fecha').fill('01/03/2027');
     await expect(page.getByText('Cada 2 semanas')).toBeVisible();
-    await expect(page.getByText('Primeras fechas: 1/3/2027, 15/3/2027, 29/3/2027.')).toBeVisible();
+    await expect(page.getByText('Primeras fechas: 01/03/2027, 15/03/2027, 29/03/2027.')).toBeVisible();
     await page.getByRole('button', { name: 'Crear plan' }).click();
 
     await expect(page.getByText('Plan creado.')).toBeVisible();

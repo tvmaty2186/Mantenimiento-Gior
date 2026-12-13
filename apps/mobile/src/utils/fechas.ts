@@ -1,5 +1,8 @@
+import { fechaHoraLatina } from '@gior/shared';
+
 /** Valores de fecha y hora con el mismo formato que el panel (ADR 013): aaaa-mm-dd, hh:mm, aaaa-mm-ddThh:mm. */
-export type TipoFecha = 'fecha' | 'hora' | 'fecha_hora';
+export type { TipoFecha } from '@gior/shared';
+import type { TipoFecha } from '@gior/shared';
 
 const dos = (n: number) => String(n).padStart(2, '0');
 
@@ -30,10 +33,7 @@ export function mostrarValor(v: unknown, tipo: TipoFecha): string {
   return tipo === 'fecha' ? fecha : `${fecha} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
 
-/** Fecha y hora de un instante (ISO) en formato dd/mm/aaaa hh:mm, sin depender del idioma del celular. */
+/** Fecha y hora de un instante (ISO) en dd/mm/aaaa hh:mm (24 h, hora de Argentina), sin depender del idioma del celular. */
 export function fechaHora(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
+  return fechaHoraLatina(iso);
 }

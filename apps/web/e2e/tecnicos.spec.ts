@@ -7,6 +7,8 @@ function lunesMas(semanas: number): string {
   const dow = (hoy.getUTCDay() + 6) % 7;
   return new Date(hoy.getTime() + (semanas * 7 - dow) * 86400_000).toISOString().slice(0, 10);
 }
+/** "dd/mm/aaaa hh:mm" como se escribe en el panel (ADR 082). */
+const latino = (dia: string, hora: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}/${dia.slice(0, 4)} ${hora}`;
 const sumar = (dia: string, n: number) => new Date(Date.parse(`${dia}T00:00:00Z`) + n * 86400_000).toISOString().slice(0, 10);
 
 test.describe('Técnicos: especialidades y locales', () => {
@@ -89,9 +91,9 @@ test.describe('Turnos y guardias', () => {
     await elegirEnDesplegable(page, 'Persona', 'Tamara Técnica');
     await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia pasiva' });
     await expect(page.getByText(/Puede caer en un franco/)).toBeVisible();
-    await page.getByLabel('Desde', { exact: true }).fill(`${lunes}T20:00`);
-    await page.getByLabel('Hasta', { exact: true }).fill(`${sumar(lunes, 1)}T08:00`);
-    await page.getByLabel(/Repetir todos los días hasta/).fill(sumar(lunes, 2));
+    await page.getByLabel('Desde', { exact: true }).fill(latino(lunes, '20:00'));
+    await page.getByLabel('Hasta', { exact: true }).fill(latino(sumar(lunes, 1), '08:00'));
+    await page.getByLabel(/Repetir todos los días hasta/).fill(sumar(lunes, 2).split('-').reverse().join('/'));
     await page.getByRole('button', { name: 'Cargar turno' }).click();
     await expect(page.getByText('Se cargaron los turnos.')).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`semana=${lunes}`));
@@ -119,13 +121,13 @@ test.describe('Turnos y guardias', () => {
     await page.goto('/admin/turnos/nuevo');
     await elegirEnDesplegable(page, 'Persona', 'Tomás Técnico');
     await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia activa' });
-    await page.getByLabel('Desde', { exact: true }).fill(`${lunes}T10:00`);
-    await page.getByLabel('Hasta', { exact: true }).fill(`${lunes}T12:00`);
+    await page.getByLabel('Desde', { exact: true }).fill(latino(lunes, '10:00'));
+    await page.getByLabel('Hasta', { exact: true }).fill(latino(lunes, '12:00'));
     await page.getByRole('button', { name: 'Cargar turno' }).click();
     await expect(page.getByText(/^Ese horario se pisa con [a-z ]+ \(.+\)\.$/)).toBeVisible();
-    await expect(page.getByLabel('Desde', { exact: true })).toHaveValue(`${lunes}T10:00`);
+    await expect(page.getByLabel('Desde', { exact: true })).toHaveValue(latino(lunes, '10:00'));
 
-    await page.getByLabel('Hasta', { exact: true }).fill(`${lunes}T09:00`);
+    await page.getByLabel('Hasta', { exact: true }).fill(latino(lunes, '09:00'));
     await page.getByRole('button', { name: 'Cargar turno' }).click();
     await expect(page.getByText('Tiene que terminar después de empezar.')).toBeVisible();
   });
