@@ -35,3 +35,27 @@ export function textoFrecuencia(frecuencia: FrecuenciaPlan, cada: number): strin
   if (frecuencia === 'semanal') return cada === 1 ? 'Cada semana' : `Cada ${cada} semanas`;
   return cada === 1 ? 'Todos los días' : `Cada ${cada} días`;
 }
+
+/**
+ * Fechas (AAAA-MM-DD) del plan dentro de un año, agrupadas por mes (0 = enero): para el calendario preventivo
+ * anual. Cuenta todas las ocurrencias desde el inicio, generadas o no, igual que `fechaPlan`.
+ */
+export function fechasDelAnio(plan: { fechaInicio: string; frecuencia: FrecuenciaPlan; cada: number }, anio: number): string[][] {
+  const meses: string[][] = Array.from({ length: 12 }, () => []);
+  const desde = `${anio}-01-01`;
+  const hasta = `${anio}-12-31`;
+  if (plan.fechaInicio > hasta || plan.cada < 1) return meses;
+  // Salta directo cerca del año pedido para no recorrer años de un plan diario.
+  const pasoDias = plan.frecuencia === 'diaria' ? plan.cada : plan.frecuencia === 'semanal' ? 7 * plan.cada : null;
+  let n = 0;
+  if (pasoDias && plan.fechaInicio < desde) {
+    const dias = (Date.parse(desde) - Date.parse(plan.fechaInicio)) / 86_400_000;
+    n = Math.max(0, Math.floor(dias / pasoDias) - 1);
+  }
+  for (let i = 0; i < 2000; i++, n++) {
+    const f = fechaPlan(plan.fechaInicio, plan.frecuencia, plan.cada, n);
+    if (f > hasta) break;
+    if (f >= desde) meses[Number(f.slice(5, 7)) - 1]!.push(f);
+  }
+  return meses;
+}

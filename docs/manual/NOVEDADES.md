@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-13 | gestion/calendario-preventivo.md (nueva) | Botón **Calendario del año** en Planes: pantalla **Calendario preventivo** con una fila por plan y una columna por mes (días, o cuántos si son muchos), **Total del mes**, **Año anterior** y **Año siguiente**. |
 | 2026-12-13 | tecnicos/app.md | App: en la OT, botones **Cómo llegar** (abre el GPS) y **Pedir materiales**; en el menú ☰, **Mis pedidos** (estado de cada pedido) y **A mi cargo** (herramientas asignadas o prestadas, con **Vencida**). |
 | 2026-12-13 | encargados/portal.md (nueva) | Portal del encargado **Mi local** para el celular: **Reportar un problema** (equipo, **Escanear el equipo** o **No sé cuál es**; **¿Qué pasa?**, **¿Qué tan urgente es?**, hasta 3 fotos, **Enviar pedido**), **Para firmar**, **Mis pedidos** y **Terminados**. El encargado entra directo ahí; el QR del equipo abre el pedido con el equipo elegido. |
 | 2026-12-07 | tecnicos/app.md | App: **Mi perfil** en el menú ☰, con la **credencial digital** (foto, nombre, rol, Vigente, QR) y tus datos; botones **Sacar foto** / **Cambiar foto** (solo cámara de adelante). Página web pública **Verificación de credencial** al escanear el QR. |

@@ -81,6 +81,7 @@ const PANTALLAS = [
   { ruta: '/admin/marca', nombre: 'Marca del sistema', conSesion: true },
   { ruta: '/admin/planes', nombre: 'Planes preventivos', conSesion: true },
   { ruta: '/admin/planes/nuevo', nombre: 'Nuevo plan', conSesion: true },
+  { ruta: '/admin/planes/calendario', nombre: 'Calendario preventivo', conSesion: true },
   { ruta: '/admin/planes/plan-camara', nombre: 'Ficha de plan', conSesion: true },
   { ruta: '/admin/tickets', nombre: 'Tickets', conSesion: true },
   { ruta: '/admin/tickets/nuevo', nombre: 'Nuevo ticket', conSesion: true },

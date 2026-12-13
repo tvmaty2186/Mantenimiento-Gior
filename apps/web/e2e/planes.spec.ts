@@ -27,6 +27,19 @@ test.describe('Planes preventivos', () => {
     await expect(page.getByRole('heading', { name: 'Limpieza de campana y filtros' })).toBeVisible();
   });
 
+  test('ver el calendario preventivo del año y pasar al siguiente', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/planes');
+    await page.getByRole('link', { name: 'Calendario del año' }).click();
+    await expect(page.getByRole('heading', { name: 'Calendario preventivo' })).toBeVisible();
+    const anio = new Date().getFullYear();
+    await expect(page.getByRole('heading', { name: String(anio), exact: true })).toBeVisible();
+    await expect(page.getByRole('table').getByRole('link', { name: 'Limpieza de campana y filtros' })).toBeVisible();
+    await page.getByRole('link', { name: 'Año siguiente' }).click();
+    await expect(page.getByRole('heading', { name: String(anio + 1), exact: true })).toBeVisible();
+    await expect(page.getByRole('table').getByRole('link', { name: 'Limpieza de campana y filtros' })).toBeVisible();
+  });
+
   test('crear un plan, ver sus fechas y pausarlo', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/planes/nuevo');

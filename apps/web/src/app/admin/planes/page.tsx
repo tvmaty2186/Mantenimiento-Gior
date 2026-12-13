@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CopyPlus, Plus } from 'lucide-react';
+import { CalendarDays, CopyPlus, Plus } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -44,6 +44,9 @@ export default async function PaginaPlanes({ searchParams }: { searchParams: Pro
                 <GenerarAhora />
               </>
             ) : null}
+            <BotonEnlace href="/admin/planes/calendario" variante="secundario" icono={<CalendarDays className="size-5" />}>
+              {textos.botones.calendarioAnual}
+            </BotonEnlace>
             <BotonExportar que="planes" permisos={permisos} />
           </>
         }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fechaPlan, textoFrecuencia } from '../src/planes';
+import { fechaPlan, fechasDelAnio, textoFrecuencia } from '../src/planes';
 
 describe('fechaPlan (igual que privado.fecha_plan)', () => {
   it('mensual desde el 31 no se corre', () => {
@@ -23,5 +23,27 @@ describe('textoFrecuencia', () => {
     expect(textoFrecuencia('mensual', 1)).toBe('Cada mes');
     expect(textoFrecuencia('trimestral', 1)).toBe('Cada 3 meses');
     expect(textoFrecuencia('anual', 1)).toBe('Cada año');
+  });
+});
+
+describe('fechasDelAnio (calendario preventivo)', () => {
+  it('mensual del 31 cae a fin de mes en los meses cortos', () => {
+    const m = fechasDelAnio({ fechaInicio: '2026-12-31', frecuencia: 'mensual', cada: 1 }, 2027);
+    expect(m.map((x) => x.length)).toEqual(Array(12).fill(1));
+    expect(m[1]).toEqual(['2027-02-28']);
+    expect(m[2]).toEqual(['2027-03-31']);
+  });
+  it('trimestral que empieza en el medio del año', () => {
+    const m = fechasDelAnio({ fechaInicio: '2027-05-10', frecuencia: 'trimestral', cada: 1 }, 2027);
+    expect(m.flat()).toEqual(['2027-05-10', '2027-08-10', '2027-11-10']);
+  });
+  it('diaria de hace años: no recorre todo y da 365', () => {
+    const m = fechasDelAnio({ fechaInicio: '2020-01-01', frecuencia: 'diaria', cada: 1 }, 2027);
+    expect(m.flat()).toHaveLength(365);
+    expect(m[0]![0]).toBe('2027-01-01');
+  });
+  it('semanal cada 2 y un plan que empieza después del año', () => {
+    expect(fechasDelAnio({ fechaInicio: '2026-12-28', frecuencia: 'semanal', cada: 2 }, 2027)[0]).toEqual(['2027-01-11', '2027-01-25']);
+    expect(fechasDelAnio({ fechaInicio: '2028-01-01', frecuencia: 'anual', cada: 1 }, 2027).flat()).toEqual([]);
   });
 });
