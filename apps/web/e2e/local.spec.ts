@@ -1,8 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { ingresar } from './ayudas';
 
 /** PNG de 1×1 para simular la foto del celular. */
 const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
+
+/** Las opciones son radios ocultos dentro de un label: se toca el label, como hace la persona. */
+async function elegir(page: Page, nombre: string) {
+  const radio = page.getByRole('radio', { name: nombre });
+  await radio.locator('xpath=ancestor::label[1]').click();
+  await expect(radio).toBeChecked();
+}
 
 test.describe('Portal del encargado (ADR 068)', () => {
   test.beforeEach(async ({ page }) => {
@@ -27,12 +34,12 @@ test.describe('Portal del encargado (ADR 068)', () => {
   test('reporta un problema con el equipo, la urgencia y una foto', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
-    await page.getByRole('radio', { name: 'Horno convector' }).check();
+    await elegir(page, 'Horno convector');
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('Contá en pocas palabras qué pasa.')).toBeVisible();
     await page.getByLabel('¿Qué pasa?').fill('El horno no calienta');
-    await page.getByRole('radio', { name: 'Urgente' }).check();
+    await elegir(page, 'Urgente');
     await expect(page.getByRole('radio', { name: 'Urgente' })).toBeChecked();
     await page.locator('input[type="file"]').setInputFiles({ name: 'horno.png', mimeType: 'image/png', buffer: FOTO });
     await expect(page.getByRole('button', { name: 'Quitar foto 1' })).toBeVisible();
@@ -49,7 +56,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
   test('si no sabe qué equipo es, igual lo puede reportar', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
-    await page.getByRole('radio', { name: 'No sé cuál es' }).check();
+    await elegir(page, 'No sé cuál es');
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByLabel('¿Qué pasa?').fill('Hay olor a gas en la cocina');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
