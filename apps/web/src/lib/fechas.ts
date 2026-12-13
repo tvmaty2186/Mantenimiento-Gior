@@ -62,6 +62,11 @@ export function diaCorto(dia: string): string {
   });
 }
 
+/** "7/12/2026" */
+export function diaConAnio(dia: string): string {
+  return new Date(`${dia}T12:00:00Z`).toLocaleDateString('es-AR', { timeZone: 'UTC' });
+}
+
 /** "lunes 7 de diciembre" */
 export function diaLargo(dia: string): string {
   return new Date(`${dia}T12:00:00Z`).toLocaleDateString('es-AR', {

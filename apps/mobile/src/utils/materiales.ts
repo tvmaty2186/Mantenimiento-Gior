@@ -57,3 +57,23 @@ export function urlComoLlegar(lugar: { lat: number | null; lng: number | null; d
   if (lugar.direccion?.trim()) return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lugar.direccion.trim())}`;
   return null;
 }
+
+/** Día de hoy (AAAA-MM-DD) en hora argentina. */
+export function hoyArgentina(ahora = new Date()): string {
+  return ahora.toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
+}
+
+/** Ropa o EPP: 'vencido' desde el día de reposición, 'pronto' en los 15 días previos (RF-STK-09). */
+export function estadoReposicion(reponerEl: string | null, hoy: string): 'vencido' | 'pronto' | null {
+  if (!reponerEl) return null;
+  if (reponerEl <= hoy) return 'vencido';
+  const limite = new Date(`${hoy}T12:00:00Z`);
+  limite.setUTCDate(limite.getUTCDate() + 15);
+  return reponerEl <= limite.toISOString().slice(0, 10) ? 'pronto' : null;
+}
+
+/** "7/12/2026" a partir de AAAA-MM-DD. */
+export function diaConAnio(dia: string): string {
+  const [a, m, d] = dia.split('-');
+  return `${Number(d)}/${Number(m)}/${a}`;
+}

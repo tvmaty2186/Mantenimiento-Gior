@@ -37,10 +37,15 @@ const esquemaArticulo = z.object({
   marca: textoOpcional(60, 'Marca'),
   descripcion: textoOpcional(1000, 'Descripción'),
   stockMinimo: cantidad(0, 'Poné un número de 0 en adelante (hasta 2 decimales).'),
+  reposicionDias: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || (/^\d{1,4}$/.test(v) && Number(v) >= 1 && Number(v) <= 3650), 'Poné un número de días entre 1 y 3650, o dejalo vacío.')
+    .transform((v) => (v === '' ? null : Number(v))),
 });
 
 export async function guardarArticulo(_previo: EstadoStock, formulario: FormData): Promise<EstadoStock> {
-  const r = esquemaArticulo.safeParse(leer(formulario, ['codigo', 'nombre', 'categoria', 'unidad', 'marca', 'descripcion', 'stockMinimo']));
+  const r = esquemaArticulo.safeParse(leer(formulario, ['codigo', 'nombre', 'categoria', 'unidad', 'marca', 'descripcion', 'stockMinimo', 'reposicionDias']));
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };

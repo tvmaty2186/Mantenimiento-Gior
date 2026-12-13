@@ -257,6 +257,8 @@ export const textos = {
   etiquetas: {
     otDelEgreso: 'Para la OT',
     usadoEnOrdenes: 'OT',
+    reposicionDias: 'Reposición cada (días)',
+    reponerEl: 'Reponer el',
     leidoEl: 'Leído el',
     enLaEmpresaDesde: 'En la empresa desde',
     escaneaParaVerificar: 'Escaneá para verificar',
@@ -666,6 +668,8 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    reponer: 'Hay que reponer',
+    reponerPronto: 'Reponer pronto',
     firmada: 'Firmada',
     audMixta: 'Mixta',
     otPreventiva: 'Preventiva',
@@ -1268,6 +1272,7 @@ export const textos = {
     etiquetasHerramientas: 'Imprimí en A4 y pegá cada etiqueta en su herramienta. Al escanearla, se abre su ficha.',
     otDelEgreso: 'Si el repuesto se usó en un trabajo, elegí la OT. Así queda en la ficha y en los reportes.',
     crearCorrectiva: 'Este formulario tiene fallas. Podés abrir una OT para corregirlas con los datos ya cargados.',
+    reposicionDias: 'Solo para ropa y EPP. Dejalo vacío si no se repone por tiempo.',
     tecnicosAlCrear: 'El primero que elijas queda como principal. Podés cambiarlo después en la OT.',
     configuracion: 'Lo que se arma una vez: la empresa, quién entra y con qué permisos, lugares y reglas del trabajo.',
     distanciaMinimaM: 'Si el técnico se movió menos que esto, no se guarda otra posición (sí una cada 30 minutos). Entre 10 y 500.',

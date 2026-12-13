@@ -50,7 +50,8 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 |---|---|---|---|
 | Un recuadro por técnico | Sección | Su nombre y "Préstamo vencido" si tiene alguno | Si tiene algo a cargo |
 | Herramientas a cargo | Lista | Código (abre la ficha), nombre, Asignación o Préstamo, fecha de devolución y estado | — |
-| Ropa y EPP recibidos | Lista | Cantidad, artículo, categoría y fecha de las entregas firmadas | — |
+| Ropa y EPP recibidos | Lista | Cantidad, artículo, categoría y fecha de las entregas firmadas; **Reponer el …** si el artículo tiene plazo | — |
+| Hay que reponer / Reponer pronto | Insignia | Ya pasó el día de reposición / faltan 15 días o menos (solo la última entrega de cada artículo) | — |
 
 ## Acciones
 ### Dar de alta una herramienta (pañol)

@@ -185,7 +185,8 @@ export interface ACargoTecnico {
   tecnicoId: string;
   tecnicoNombre: string;
   herramientas: HerramientaResumen[];
-  recibido: Array<{ nombre: string; categoria: CategoriaArticulo; cantidad: number; unidad: string; fecha: string; entregaId: string }>;
+  /** reponerEl: día (hora argentina) en que toca reponerlo; solo en la última entrega de cada artículo con plazo (RF-STK-09). */
+  recibido: Array<{ nombre: string; categoria: CategoriaArticulo; cantidad: number; unidad: string; fecha: string; entregaId: string; reponerEl: string | null }>;
 }
 
 /** Empresa vista por el superadministrador (ADR 034). */
@@ -682,6 +683,8 @@ export interface DatosArticulo {
   marca: string | null;
   descripcion: string | null;
   stockMinimo: number;
+  /** Cada cuántos días se repone la ropa o el EPP entregado (RF-STK-09); null si no vence. */
+  reposicionDias: number | null;
   activo: boolean;
 }
 

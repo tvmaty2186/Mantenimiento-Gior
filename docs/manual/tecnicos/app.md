@@ -150,7 +150,8 @@ Entregada, Rechazada o Cancelada.
 ### Ver lo que tengo a cargo
 1. Menú ☰ › **A mi cargo**.
 **Resultado:** las herramientas que tenés asignadas o prestadas, con la fecha para devolver. Las vencidas se marcan
-**Vencida** en rojo.
+**Vencida** en rojo. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
+y **Hay que reponer** o **Reponer pronto** cuando corresponde.
 
 ### Abrir un aviso
 1. Cuando te llega un aviso (por ejemplo "Te asignaron la OT-000123"), tocalo. También podés tocar la **campanita**

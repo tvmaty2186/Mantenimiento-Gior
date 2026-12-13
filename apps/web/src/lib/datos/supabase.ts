@@ -16,7 +16,7 @@ import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
 import { todas } from './paginas';
 import { resumenItems } from './solicitudes';
-import { ordenarACargo } from './herramientas';
+import { ordenarACargo, reponerEl } from './herramientas';
 import { sumarRepuestos } from './repuestos';
 import { inicioDia, sumarDias } from '../fechas';
 import { camposCambiados, tituloRegistro, TABLAS_OCULTAS } from '../historial';
@@ -198,7 +198,7 @@ const COLUMNAS_ORDEN =
   'id, numero, tipo, local_id, area_gestion_id, prioridad, atencion, titulo, descripcion, estado, programada_para, vence_en, ' +
   'iniciada_en, finalizada_en, validada_en, creado_en, version, plan_id, locales (nombre), areas_gestion (nombre), ' +
   'ot_tecnicos (usuario_id, principal)';
-const COLUMNAS_ARTICULO = 'id, codigo, nombre, categoria, unidad, marca, descripcion, stock_minimo, activo, version';
+const COLUMNAS_ARTICULO = 'id, codigo, nombre, categoria, unidad, marca, descripcion, stock_minimo, reposicion_dias, activo, version';
 
 function aArticulo(f: any, total: number): Articulo {
   return {
@@ -210,6 +210,7 @@ function aArticulo(f: any, total: number): Articulo {
     marca: f.marca,
     descripcion: f.descripcion,
     stockMinimo: Number(f.stock_minimo),
+    reposicionDias: f.reposicion_dias ?? null,
     activo: f.activo,
     stockTotal: total,
     version: f.version,
@@ -224,6 +225,7 @@ const filaArticulo = (d: DatosArticulo) => ({
   marca: d.marca,
   descripcion: d.descripcion,
   stock_minimo: d.stockMinimo,
+  reposicion_dias: d.reposicionDias,
   activo: d.activo,
 });
 
@@ -1758,7 +1760,7 @@ export const repositorioSupabase: Repositorio = {
         .limit(2000),
       sb
         .from('entregas_programadas_items')
-        .select('descripcion, categoria, cantidad, articulos (nombre, unidad), entregas_programadas!inner (id, tecnico_id, estado, entregada_en)')
+        .select('descripcion, categoria, cantidad, articulos (nombre, unidad, reposicion_dias), entregas_programadas!inner (id, tecnico_id, estado, entregada_en)')
         .eq('empresa_id', empresaId)
         .in('categoria', ['epp', 'ropa'])
         .eq('entregas_programadas.estado', 'entregada')
@@ -1782,6 +1784,7 @@ export const repositorioSupabase: Repositorio = {
       de(e.tecnico_id).recibido.push({
         nombre: i.articulos?.nombre ?? i.descripcion ?? '', categoria: i.categoria, cantidad: Number(i.cantidad),
         unidad: i.articulos?.unidad ?? 'u', fecha: e.entregada_en, entregaId: e.id,
+        reponerEl: reponerEl(e.entregada_en, i.articulos?.reposicion_dias ?? null),
       });
     }
     return ordenarACargo([...porTecnico.values()]);

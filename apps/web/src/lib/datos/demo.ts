@@ -31,7 +31,7 @@ import {
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
 import { camposCambiados, tituloRegistro } from '../historial';
-import { ordenarACargo } from './herramientas';
+import { ordenarACargo, reponerEl } from './herramientas';
 import { sumarRepuestos } from './repuestos';
 import type {
   AccionConUbicacion,
@@ -816,12 +816,13 @@ function crearStock() {
   const art = (id: string, codigo: string, nombre: string, datos: Partial<DatosArticulo> = {}) =>
     articulos.set(id, {
       id, empresaId: 'emp-demo-1', codigo, nombre, categoria: 'repuesto', unidad: 'u', marca: null, descripcion: null,
-      stockMinimo: 0, activo: true, version: 1, ...datos,
+      stockMinimo: 0, reposicionDias: null, activo: true, version: 1, ...datos,
     });
   art('art-burlete', 'BUR-01', 'Burlete de cámara', { unidad: 'm', stockMinimo: 5 });
   art('art-filtro', 'FIL-CAM', 'Filtro de campana', { stockMinimo: 4, marca: 'Franke' });
   art('art-termica', 'TER-16', 'Térmica 16 A', { stockMinimo: 2, marca: 'Schneider' });
-  art('art-guantes', 'GUA-NIT', 'Guantes de nitrilo', { categoria: 'epp', unidad: 'caja', stockMinimo: 3 });
+  art('art-guantes', 'GUA-NIT', 'Guantes de nitrilo', { categoria: 'epp', unidad: 'caja', stockMinimo: 3, reposicionDias: 30 });
+  art('art-botines', 'BOT-SEG', 'Botines de seguridad', { categoria: 'epp', unidad: 'par', stockMinimo: 2, reposicionDias: 180 });
   art('art-desengrasante', 'DES-5L', 'Desengrasante 5 L', { categoria: 'insumo', stockMinimo: 2 });
   depositos.set('dep-central', { id: 'dep-central', empresaId: 'emp-demo-1', nombre: 'Pañol central', tipo: 'central', tecnicoId: null, activo: true, version: 1 });
   depositos.set('dep-taller', { id: 'dep-taller', empresaId: 'emp-demo-1', nombre: 'Taller Barracas', tipo: 'secundario', tecnicoId: null, activo: true, version: 1 });
@@ -1356,6 +1357,18 @@ function crearSeguimiento() {
     avisadoCercaEn: creadoEn, entregadaEn: creadoEn, motivoCancelacion: null,
     recepcion: { nombreRecibe: 'Tamara Técnica', firma: null, firmaEscrita: true, horaServidor: creadoEn, entregadoPor: 'usr-admin', hash: 'a'.repeat(64) },
     creadoEn, creadoPor: 'usr-admin', version: 2,
+  });
+  // EPP entregado hace 35 días: los guantes (cada 30 días) ya hay que reponerlos (RF-STK-09).
+  const hace35 = new Date(ahora - 35 * 86400_000).toISOString();
+  entregas.set('ent-3', {
+    id: 'ent-3', empresaId: 'emp-demo-1', numero: 3, tecnicoId: 'usr-tec2', sitioId: 'sit-taller', nota: null, estado: 'entregada',
+    items: [
+      { articuloId: 'art-guantes', descripcion: null, categoria: 'epp', cantidad: 1 },
+      { articuloId: 'art-botines', descripcion: null, categoria: 'epp', cantidad: 1 },
+    ],
+    avisadoCercaEn: hace35, entregadaEn: hace35, motivoCancelacion: null,
+    recepcion: { nombreRecibe: 'Tamara Técnica', firma: null, firmaEscrita: true, horaServidor: hace35, entregadoPor: 'usr-admin', hash: 'b'.repeat(64) },
+    creadoEn: hace35, creadoPor: 'usr-admin', version: 2,
   });
   return {
     sitios,
@@ -3774,7 +3787,9 @@ export const repositorioDemo: Repositorio = {
       if (!todas && x.tecnicoId !== u.usuarioId) continue;
       for (const i of itemsVista(x.items)) {
         if (i.categoria !== 'epp' && i.categoria !== 'ropa') continue;
-        de(x.tecnicoId).recibido.push({ nombre: i.nombre, categoria: i.categoria, cantidad: i.cantidad, unidad: i.unidad, fecha: x.entregadaEn ?? x.creadoEn, entregaId: x.id });
+        de(x.tecnicoId).recibido.push({ nombre: i.nombre, categoria: i.categoria, cantidad: i.cantidad, unidad: i.unidad, fecha: x.entregadaEn ?? x.creadoEn, entregaId: x.id,
+          reponerEl: reponerEl(x.entregadaEn ?? x.creadoEn, i.articuloId ? e.articulos.get(i.articuloId)?.reposicionDias ?? null : null),
+        });
       }
     }
     return ordenarACargo([...porTecnico.values()]);

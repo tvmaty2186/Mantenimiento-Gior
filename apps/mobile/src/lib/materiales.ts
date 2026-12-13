@@ -106,3 +106,29 @@ export function aMiCargo(empresaId: string, usuarioId: string): Promise<ConCache
     }));
   });
 }
+
+export interface EppRecibido {
+  clave: string;
+  nombre: string;
+  categoria: string;
+  cantidad: number;
+  entregadoEn: string;
+  reponerEl: string | null;
+}
+
+/** La última ropa y EPP recibidos de cada artículo, con el día en que toca reponerlos (RF-STK-09, ADR 072). */
+export function miEpp(empresaId: string, usuarioId: string): Promise<ConCache<EppRecibido[]>> {
+  return conCache(`epp:${empresaId}:${usuarioId}`, async () => {
+    const { data, error } = await supabase.rpc('epp_tecnicos', { p_empresa: empresaId, p_tecnico: usuarioId });
+    if (error) fallo(error);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return ((data ?? []) as any[]).map((f, n) => ({
+      clave: `${f.articulo_id ?? f.descripcion ?? ''}-${n}`,
+      nombre: f.descripcion ?? '',
+      categoria: f.categoria,
+      cantidad: Number(f.cantidad),
+      entregadoEn: f.entregado_en,
+      reponerEl: f.reponer_el ?? null,
+    }));
+  });
+}

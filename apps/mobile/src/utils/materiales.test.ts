@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codigoSolicitud, prepararRenglones, urlComoLlegar } from './materiales';
+import { codigoSolicitud, diaConAnio, estadoReposicion, hoyArgentina, prepararRenglones, urlComoLlegar } from './materiales';
 
 describe('pedido de materiales', () => {
   it('arma los renglones: artículo del catálogo o texto libre', () => {
@@ -33,5 +33,18 @@ describe('cómo llegar', () => {
       'https://www.google.com/maps/dir/?api=1&destination=Honduras%204800%2C%20CABA',
     );
     expect(urlComoLlegar({ lat: null, lng: null, direccion: ' ' })).toBeNull();
+  });
+});
+
+describe('reposición de ropa y EPP', () => {
+  it('marca lo vencido y lo que vence en los próximos 15 días', () => {
+    expect(estadoReposicion(null, '2026-12-13')).toBeNull();
+    expect(estadoReposicion('2026-12-13', '2026-12-13')).toBe('vencido');
+    expect(estadoReposicion('2026-12-28', '2026-12-13')).toBe('pronto');
+    expect(estadoReposicion('2026-12-29', '2026-12-13')).toBeNull();
+  });
+  it('usa la fecha argentina y la muestra con año', () => {
+    expect(hoyArgentina(new Date('2026-12-14T01:00:00Z'))).toBe('2026-12-13');
+    expect(diaConAnio('2027-06-01')).toBe('1/6/2027');
   });
 });

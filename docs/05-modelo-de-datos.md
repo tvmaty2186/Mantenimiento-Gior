@@ -140,7 +140,7 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 | `solicitudes` | empresa_id, numero, tipo_id, solicitante_id, local_id, equipo_id, ot_id, tecnico_destino_id, urgencia, estado, area_actual_id, comentario |
 | `solicitud_items` | solicitud_id, articulo_id (o null), descripcion_libre, cantidad, cantidad_entregada, estado_item |
 | `solicitud_historial` (inmutable) | solicitud_id, estado, area_id, usuario_id, comentario |
-| `articulos` | empresa_id, codigo, nombre, categoria, unidad, marca, compatibilidad (equipos/modelos), stock_minimo, es_herramienta, es_epp, foto |
+| `articulos` | empresa_id, codigo, nombre, categoria, unidad, marca, compatibilidad (equipos/modelos), stock_minimo, reposicion_dias (ADR 072), es_herramienta, es_epp, foto |
 | `depositos` | empresa_id, nombre, tipo (`central`/`secundario`/`movil_tecnico`), responsable_area_id, tecnico_id |
 | `stock_movimientos` (inmutable) | empresa_id, articulo_id, deposito_id, tipo (`ingreso`/`egreso`/`transferencia_salida`/`transferencia_entrada`/`ajuste`/`reserva`/`liberacion`/`consumo_ot`), cantidad, referencia (solicitud/entrega/OT), motivo |
 | `stock_saldos` (vista, `security_invoker`) | empresa_id, articulo_id, deposito_id, cantidad (suma de movimientos). Reservado y disponible: pendiente (ADR 025). |

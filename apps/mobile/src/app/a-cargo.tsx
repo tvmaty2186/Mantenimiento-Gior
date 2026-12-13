@@ -5,16 +5,18 @@ import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
-import { aMiCargo, type HerramientaACargo } from '@/lib/materiales';
+import { aMiCargo, miEpp, type EppRecibido, type HerramientaACargo } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
 import { colores, espacio, letra } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { fechaHora } from '@/utils/fechas';
+import { diaConAnio, estadoReposicion, hoyArgentina } from '@/utils/materiales';
 
-/** Las herramientas que el técnico tiene ahora: asignadas o prestadas, con la fecha para devolver (ADR 069). */
+/** Las herramientas que el técnico tiene ahora (ADR 069) y la ropa y EPP recibidos con su fecha de reposición (ADR 072). */
 export default function AMiCargo() {
   const { empresa, sesion } = useSesion();
   const [lista, setLista] = useState<HerramientaACargo[] | null>(null);
+  const [epp, setEpp] = useState<EppRecibido[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
@@ -22,6 +24,8 @@ export default function AMiCargo() {
     try {
       setLista((await aMiCargo(empresa.id, sesion.user.id)).datos);
       setError(null);
+      // La ropa y el EPP son un extra: si falla (por ejemplo, base sin actualizar), no tapa las herramientas.
+      setEpp(await miEpp(empresa.id, sesion.user.id).then((r) => r.datos, () => []));
     } catch (e) {
       setError(esSinConexion(e) ? textos.mensajes.sinConexion : mensajeError(e));
     }
@@ -34,6 +38,7 @@ export default function AMiCargo() {
   );
 
   const ahora = Date.now();
+  const hoy = hoyArgentina();
   return (
     <Pantalla>
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
@@ -56,6 +61,25 @@ export default function AMiCargo() {
           </View>
         );
       })}
+      {epp.length > 0 ? <Text style={estilos.titulo}>{textos.etiquetas.eppRecibido}</Text> : null}
+      {epp.map((r) => {
+        const rep = estadoReposicion(r.reponerEl, hoy);
+        return (
+          <View key={r.clave} style={estilos.tarjeta}>
+            <Text style={estilos.nombre}>{r.nombre}</Text>
+            <View style={estilos.fila}>
+              <Text style={estilos.codigo}>{fechaHora(r.entregadoEn)}</Text>
+              {rep === 'vencido' ? <Insignia tono="peligro" texto={textos.estados.reponer} /> : null}
+              {rep === 'pronto' ? <Insignia tono="alerta" texto={textos.estados.reponerPronto} /> : null}
+            </View>
+            {r.reponerEl ? (
+              <Text style={[estilos.fecha, rep === 'vencido' && { color: colores.peligro }]}>
+                {textos.etiquetas.reponerEl}: {diaConAnio(r.reponerEl)}
+              </Text>
+            ) : null}
+          </View>
+        );
+      })}
     </Pantalla>
   );
 }
@@ -63,6 +87,7 @@ export default function AMiCargo() {
 const estilos = StyleSheet.create({
   tarjeta: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.l, gap: espacio.s },
   fila: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.m },
+  titulo: { fontSize: letra.base, fontWeight: '700', color: colores.texto, marginTop: espacio.m },
   nombre: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
   codigo: { fontSize: letra.chica, color: colores.texto2 },
   fecha: { fontSize: letra.chica, color: colores.texto2 },

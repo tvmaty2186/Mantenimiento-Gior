@@ -42,6 +42,9 @@ export function FormularioArticulo({ articulo }: { articulo?: Articulo }) {
         <Campo etiqueta={textos.etiquetas.stockMinimo} error={e.stockMinimo}>
           <Entrada name="stockMinimo" inputMode="decimal" defaultValue={String(articulo?.stockMinimo ?? 0).replace('.', ',')} />
         </Campo>
+        <Campo etiqueta={textos.etiquetas.reposicionDias} ayuda={textos.ayudas.reposicionDias} opcional error={e.reposicionDias}>
+          <Entrada name="reposicionDias" inputMode="numeric" maxLength={4} defaultValue={articulo?.reposicionDias ? String(articulo.reposicionDias) : ''} />
+        </Campo>
         <Campo etiqueta={textos.etiquetas.marca} opcional error={e.marca}>
           <Entrada name="marca" maxLength={60} defaultValue={articulo?.marca ?? ''} />
         </Campo>
