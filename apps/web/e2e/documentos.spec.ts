@@ -72,10 +72,14 @@ test.describe('Documentos', () => {
     await expect(archivos.getByText('habilitacion-2026.pdf')).toBeVisible();
     await expect(archivos.getByText('Actual')).toHaveCount(1);
     // El archivo se abre desde el panel.
-    const [ventana] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Abrir archivo' }).click()]);
-    const resp = await ventana.request.get(ventana.url());
+    // Se lee la dirección del enlace: la de la pestaña nueva puede ser todavía about:blank al abrirse.
+    const abrir = page.getByRole('link', { name: 'Abrir archivo' }).first();
+    await expect(abrir).toHaveAttribute('target', '_blank');
+    const href = await abrir.getAttribute('href');
+    expect(href).toMatch(/^\/admin\/archivos\//);
+    const resp = await page.request.get(href!);
+    expect(resp.status()).toBe(200);
     expect(resp.headers()['content-type']).toBe('application/pdf');
-    await ventana.close();
 
     await page.goto('/admin/documentos/doc-matafuegos-recoleta');
     await expect(archivos.getByText('Todavía no hay archivos subidos.')).toBeVisible();
