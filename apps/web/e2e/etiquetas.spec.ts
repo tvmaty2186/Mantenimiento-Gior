@@ -66,7 +66,8 @@ test.describe('Etiquetas QR compradas (ya impresas)', () => {
     await expect(page.getByRole('heading', { name: 'Etiquetas QR', level: 1 })).toBeVisible();
     const hoja = page.getByRole('list', { name: 'Etiquetas QR' });
     await expect(hoja.getByRole('listitem').first()).toContainText('Palermo');
-    expect(await hoja.getByRole('img').count()).toBe(await hoja.getByRole('listitem').count());
+    // Una imagen con nombre por etiqueta (el dibujo del QR que va adentro no cuenta).
+    expect(await hoja.getByRole('img', { name: /Código QR del equipo/ }).count()).toBe(await hoja.getByRole('listitem').count());
     await expect(page.getByRole('button', { name: 'Imprimir' })).toBeVisible();
   });
 });

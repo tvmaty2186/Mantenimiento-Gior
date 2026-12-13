@@ -36,7 +36,9 @@ test.describe('Agenda de órdenes', () => {
     await expect(page.getByText('Arrastrá una OT a otro día para cambiarla. Mantiene la hora y el técnico.')).toBeVisible();
     const fila = page.getByRole('table', { name: 'Agenda de órdenes' }).getByRole('row', { name: /Sin asignar/ });
     const ot = fila.locator('[data-ot]').filter({ hasText: 'Revisar pérdida del lavavajillas' });
-    const origen = await fila.locator('[data-dia]').filter({ has: ot }).getAttribute('data-dia');
+    // El locator de `has` se busca dentro de cada celda, por eso va sin la tabla ni la fila delante.
+    const conLaOt = page.locator('[data-ot]', { hasText: 'Revisar pérdida del lavavajillas' });
+    const origen = await fila.locator('[data-dia]').filter({ has: conLaOt }).getAttribute('data-dia');
     const dias = await fila.locator('[data-dia]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-dia')));
     const otro = dias.find((d) => d !== origen)!;
 
