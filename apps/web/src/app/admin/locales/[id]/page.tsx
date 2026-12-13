@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Plus, UserPlus } from 'lucide-react';
+import { ArrowLeft, Plus, QrCode, UserPlus } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -72,11 +72,18 @@ export default async function PaginaLocal({
         <section aria-labelledby="equipos-local" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="equipos-local" className="text-xl font-semibold">{textos.titulos.equiposDelLocal}</h2>
-            {puede(permisos, 'equipos.crear') ? (
-              <BotonEnlace href={`/admin/equipos/nuevo?local=${local.id}`} variante="secundario" icono={<Plus className="size-5" />}>
-                {textos.botones.agregarEquipo}
-              </BotonEnlace>
-            ) : null}
+            <div className="flex flex-wrap gap-3">
+              {equipos.length > 0 ? (
+                <BotonEnlace href={`/admin/equipos/etiquetas?local=${local.id}`} variante="secundario" icono={<QrCode className="size-5" />}>
+                  {textos.botones.imprimirEtiquetas}
+                </BotonEnlace>
+              ) : null}
+              {puede(permisos, 'equipos.crear') ? (
+                <BotonEnlace href={`/admin/equipos/nuevo?local=${local.id}`} variante="secundario" icono={<Plus className="size-5" />}>
+                  {textos.botones.agregarEquipo}
+                </BotonEnlace>
+              ) : null}
+            </div>
           </div>
           {equipos.length === 0 ? (
             <Alerta tono="info">{textos.mensajes.sinEquipos}</Alerta>

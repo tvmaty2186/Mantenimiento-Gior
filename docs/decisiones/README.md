@@ -78,3 +78,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [071](071-control-de-visitas.md) | Control de visitas | Aceptada |
 | [073](073-correctiva-desde-fallas.md) | OT correctiva desde las fallas de un formulario | Aceptada |
 | [076](076-repuestos-por-ot.md) | Repuestos usados en cada OT | Aceptada |
+| [077](077-hoja-de-etiquetas-qr.md) | Hoja de etiquetas QR por local | Aceptada |

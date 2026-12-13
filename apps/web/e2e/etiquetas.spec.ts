@@ -57,4 +57,16 @@ test.describe('Etiquetas QR compradas (ya impresas)', () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await esperarSinProblemas(page, 'Etiqueta en celular');
   });
+
+  test('la hoja de etiquetas del local trae un QR por equipo', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/locales/loc-palermo');
+    await page.getByRole('link', { name: 'Imprimir etiquetas' }).click();
+    await expect(page).toHaveURL(/\/admin\/equipos\/etiquetas\?local=loc-palermo/);
+    await expect(page.getByRole('heading', { name: 'Etiquetas QR', level: 1 })).toBeVisible();
+    const hoja = page.getByRole('list', { name: 'Etiquetas QR' });
+    await expect(hoja.getByRole('listitem').first()).toContainText('Palermo');
+    expect(await hoja.getByRole('img').count()).toBe(await hoja.getByRole('listitem').count());
+    await expect(page.getByRole('button', { name: 'Imprimir' })).toBeVisible();
+  });
 });

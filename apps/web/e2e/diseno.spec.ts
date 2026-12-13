@@ -21,6 +21,7 @@ const PANTALLAS = [
   { ruta: '/admin/turnos', nombre: 'Turnos y guardias', conSesion: true },
   { ruta: '/admin/agenda', nombre: 'Agenda', conSesion: true },
   { ruta: '/admin/tablero', nombre: 'Tablero', conSesion: true },
+  { ruta: '/admin/equipos/etiquetas?local=loc-palermo', nombre: 'Etiquetas QR de un local', conSesion: true },
   { ruta: '/admin/stock', nombre: 'Stock', conSesion: true },
   { ruta: '/admin/stock/articulos/art-burlete', nombre: 'Ficha de artículo', conSesion: true },
   { ruta: '/admin/stock/movimiento', nombre: 'Registrar movimiento', conSesion: true },

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Plus, QrCode } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -31,6 +31,11 @@ export default async function PaginaEquipos() {
             {puede(permisos, 'equipos.crear') ? (
               <BotonEnlace href="/admin/equipos/nuevo" icono={<Plus className="size-5" />}>
                 {textos.botones.nuevoEquipo}
+              </BotonEnlace>
+            ) : null}
+            {equipos.length > 0 ? (
+              <BotonEnlace href="/admin/equipos/etiquetas" variante="secundario" icono={<QrCode className="size-5" />}>
+                {textos.botones.imprimirEtiquetas}
               </BotonEnlace>
             ) : null}
             <BotonExportar que="equipos" permisos={permisos} />

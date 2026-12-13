@@ -1,22 +1,15 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import QRCode from 'qrcode';
 import { puede } from '@gior/shared';
 import { textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { qrEquipo } from '@/lib/etiquetas';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { BotonImprimir } from '@/componentes/BotonImprimir';
 
 export const metadata: Metadata = { title: 'Etiqueta QR' };
-
-/** Dirección que abre el QR: la app de técnicos la reconoce; en un navegador abre la ficha. */
-async function urlEquipo(codigoQr: string) {
-  const base = process.env.GIOR_URL_PUBLICA ?? `https://${(await headers()).get('host') ?? 'localhost'}`;
-  return `${base.replace(/\/$/, '')}/e/${codigoQr}`;
-}
 
 export default async function PaginaEtiqueta({ params }: { params: Promise<{ id: string }> }) {
   const { empresa, permisos } = await contexto();
@@ -25,11 +18,7 @@ export default async function PaginaEtiqueta({ params }: { params: Promise<{ id:
   const repo = await repositorio();
   const equipo = await repo.equipo(empresa.id, id);
   if (!equipo) notFound();
-  const svg = await QRCode.toString(await urlEquipo(equipo.codigoQr), {
-    type: 'svg',
-    errorCorrectionLevel: 'M',
-    margin: 2,
-  });
+  const svg = await qrEquipo(equipo.codigoQr);
 
   return (
     <div className="flex w-full flex-col gap-6">

@@ -24,8 +24,17 @@
 | Guardar local | Botón | Guarda los datos | Con permiso `locales.editar` |
 | Guardar y volver | Botón (en lugar de "Guardar local") | Cuando el local se crea desde "+ Nuevo local" de otra planilla (ej.: Nueva OT): lo guarda y vuelve a esa planilla con el local elegido (ADR 058) | Solo al crear desde otra planilla |
 | Equipos del local, Agregar equipo | Sección y botón | Equipos del local; agregar uno nuevo | Con permiso `equipos.ver` / `equipos.crear` |
+| Imprimir etiquetas | Botón (en Equipos del local) | Abre **Etiquetas QR**: una etiqueta por equipo activo del local, lista para imprimir en A4 | Si el local tiene equipos |
 
 ## Acciones
+### Imprimir las etiquetas QR de un local
+1. En la ficha del local, en **Equipos del local**, tocá **Imprimir etiquetas**.
+2. Se abre **Etiquetas QR** con una etiqueta por equipo (QR, código, nombre y local). Ayuda: "Imprimí en A4 y pegá cada etiqueta en su equipo. Al escanearla, se abre la ficha del equipo."
+3. Tocá **Imprimir** (al 100 %, sin ajustar a la página) y pegá cada etiqueta en su equipo.
+**Resultado:** al escanear la etiqueta, el encargado reporta sobre ese equipo y el técnico abre su ficha.
+Desde **Equipos** también está **Imprimir etiquetas**: trae las de toda la empresa, ordenadas por local.
+Si no hay equipos activos: "No hay equipos activos para imprimir."
+
 ### Sumar al encargado del local
 1. En la ficha del local, tocá **Sumar encargado**.
 2. Escribí el **Email** y el **Nombre** (el **Rol** "Encargado de local" y el local ya vienen elegidos).
