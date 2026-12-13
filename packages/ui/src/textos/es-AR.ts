@@ -243,6 +243,9 @@ export const textos = {
     irAlPanel: 'Ir al panel',
     cambiarEquipo: 'Cambiar',
     enviarPedido: 'Enviar pedido',
+    pedirMateriales: 'Pedir materiales',
+    comoLlegar: 'Cómo llegar',
+    agregarOtro: 'Agregar otro',
   },
   etiquetas: {
     leidoEl: 'Leído el',
@@ -606,6 +609,8 @@ export const textos = {
     contaQuePasa: '¿Qué pasa?',
     queTanUrgente: '¿Qué tan urgente es?',
     fotos: 'Fotos',
+    queNecesitas: '¿Qué necesitás?',
+    paraLaOt: 'Para la OT',
   },
   menu: {
     errores: 'Errores',
@@ -949,6 +954,9 @@ export const textos = {
     misPedidos: 'Mis pedidos',
     paraFirmar: 'Para firmar',
     terminados: 'Terminados',
+    aMiCargo: 'A mi cargo',
+    misPedidosMateriales: 'Mis pedidos',
+    pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
     sinOpciones: 'No hay opciones con ese nombre.',
@@ -1216,6 +1224,10 @@ export const textos = {
     equipoNoEncontrado: 'Ese código no es de un equipo de tus locales.',
     hastaTresFotos: 'Podés sumar hasta 3 fotos.',
     fotosNoSubidas: 'El pedido se envió, pero alguna foto no se pudo subir. Probá de nuevo abajo.',
+    nadaACargo: 'No tenés herramientas a tu cargo.',
+    sinPedidosMateriales: 'Todavía no pediste materiales.',
+    elegiArticulo: 'Elegí un artículo o escribí qué necesitás.',
+    sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
     tecnicosAlCrear: 'El primero que elijas queda como principal. Podés cambiarlo después en la OT.',

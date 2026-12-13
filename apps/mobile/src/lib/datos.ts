@@ -17,9 +17,11 @@ export interface EmpresaApp {
 
 export interface DetalleOrden extends OrdenApp {
   equipos: { id: string; codigo: string; nombre: string }[];
+  /** Dónde queda el local, para "Cómo llegar". Falta en lo guardado por versiones anteriores. */
+  lugar?: { lat: number | null; lng: number | null; direccion: string | null };
 }
 
-const COLUMNAS = 'id, numero, titulo, descripcion, estado, prioridad, tipo, programada_para, vence_en, version, locales (nombre)';
+const COLUMNAS = 'id, numero, titulo, descripcion, estado, prioridad, tipo, programada_para, vence_en, version, locales (nombre, direccion, lat, lng)';
 
 export function fallo(error: { message?: string } | null): never {
   throw new Error(error?.message ?? 'Error');
@@ -82,6 +84,7 @@ export async function detalleOrden(id: string): Promise<DetalleOrden | null> {
   const f = data as any;
   return {
     ...aOrden(f),
+    lugar: { lat: f.locales?.lat != null ? Number(f.locales.lat) : null, lng: f.locales?.lng != null ? Number(f.locales.lng) : null, direccion: f.locales?.direccion ?? null },
     equipos: (f.ot_equipos ?? []).map((e: { equipos: { id: string; codigo: string; nombre: string } }) => e.equipos).filter(Boolean),
   };
 }

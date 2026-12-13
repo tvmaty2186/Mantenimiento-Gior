@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { codigoSolicitud, prepararRenglones, urlComoLlegar } from './materiales';
+
+describe('pedido de materiales', () => {
+  it('arma los renglones: artículo del catálogo o texto libre', () => {
+    const r = prepararRenglones([
+      { articuloId: 'a1', descripcion: '', cantidad: '2' },
+      { articuloId: null, descripcion: ' Cinta aisladora ', cantidad: '1,5' },
+      { articuloId: null, descripcion: '', cantidad: '' },
+    ]);
+    expect(r).toEqual({
+      ok: true,
+      items: [
+        { articulo_id: 'a1', descripcion: null, cantidad: 2, talle: null },
+        { articulo_id: null, descripcion: 'Cinta aisladora', cantidad: 1.5, talle: null },
+      ],
+    });
+  });
+  it('pide algo y una cantidad válida', () => {
+    expect(prepararRenglones([{ articuloId: null, descripcion: '', cantidad: '' }]).ok).toBe(false);
+    expect(prepararRenglones([{ articuloId: null, descripcion: '', cantidad: '3' }]).ok).toBe(false);
+    expect(prepararRenglones([{ articuloId: 'a1', descripcion: '', cantidad: '0' }]).ok).toBe(false);
+  });
+  it('código como en el panel', () => {
+    expect(codigoSolicitud(42)).toBe('SOL-000042');
+  });
+});
+
+describe('cómo llegar', () => {
+  it('usa las coordenadas del local o su dirección', () => {
+    expect(urlComoLlegar({ lat: -34.58, lng: -58.43, direccion: 'x' })).toBe('https://www.google.com/maps/dir/?api=1&destination=-34.58,-58.43');
+    expect(urlComoLlegar({ lat: null, lng: null, direccion: 'Honduras 4800, CABA' })).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=Honduras%204800%2C%20CABA',
+    );
+    expect(urlComoLlegar({ lat: null, lng: null, direccion: ' ' })).toBeNull();
+  });
+});

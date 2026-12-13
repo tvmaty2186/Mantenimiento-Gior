@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
@@ -15,6 +15,7 @@ import { useSesion } from '@/lib/sesion';
 import { estadoConCola, pendientesDeOrden, respuestaConCola } from '@/utils/cola';
 import { colores, espacio, letra, type Tono } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
+import { urlComoLlegar } from '@/utils/materiales';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, accionesDisponibles, codigoOrden, fechaCorta, textoAccion, type AccionOrden } from '@/utils/ordenes';
 
 const ESTADO_RESPUESTA: Record<'sin' | 'borrador' | 'enviada', { tono: Tono; texto: string }> = {
@@ -160,6 +161,29 @@ export default function DetalleOt() {
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
 
       <Dato etiqueta={textos.etiquetas.local} valor={orden.local} />
+      {orden.lugar?.direccion ? <Dato etiqueta={textos.etiquetas.direccion} valor={orden.lugar.direccion} /> : null}
+      <View style={estilos.fila}>
+        <View style={{ flex: 1 }}>
+          <Boton
+            variante="secundario"
+            onPress={() => {
+              const url = orden.lugar ? urlComoLlegar(orden.lugar) : null;
+              if (url) void Linking.openURL(url);
+              else setError(textos.mensajes.sinUbicacionLocal);
+            }}
+          >
+            {textos.botones.comoLlegar}
+          </Boton>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Boton
+            variante="secundario"
+            onPress={() => router.push({ pathname: '/pedir', params: { ot: orden.id, otCodigo: codigoOrden(orden.numero) } })}
+          >
+            {textos.botones.pedirMateriales}
+          </Boton>
+        </View>
+      </View>
       {orden.programadaPara ? <Dato etiqueta={textos.etiquetas.programadaPara} valor={fechaCorta(orden.programadaPara)} /> : null}
       {orden.descripcion ? <Dato etiqueta={textos.etiquetas.descripcion} valor={orden.descripcion} /> : null}
       {orden.equipos.length ? (

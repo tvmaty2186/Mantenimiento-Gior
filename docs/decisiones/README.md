@@ -73,3 +73,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [066](066-confirmacion-de-lectura-de-avisos.md) | Campanita de avisos y confirmación de lectura con constancia | Aceptada |
 | [067](067-mi-perfil-y-credencial-digital.md) | Mi perfil y credencial digital en la app | Aceptada |
 | [068](068-portal-de-encargados.md) | Portal de encargados (Mi local) para el celular | Aceptada |
+| [069](069-app-tecnicos-materiales-y-a-cargo.md) | App de técnicos: pedir materiales, A mi cargo y Cómo llegar | Aceptada |

@@ -1,0 +1,59 @@
+import { textos } from '@gior/ui/textos';
+import type { Tono } from '@/theme';
+
+/** Lo que el técnico puede pedir desde la app (mismas categorías que el panel, ADR 035). */
+export const CATEGORIAS = [
+  { id: 'repuesto', texto: 'Repuesto' },
+  { id: 'insumo', texto: 'Insumo' },
+  { id: 'herramienta', texto: 'Herramienta' },
+  { id: 'epp', texto: 'EPP' },
+  { id: 'ropa', texto: 'Ropa de trabajo' },
+] as const;
+export type CategoriaPedido = (typeof CATEGORIAS)[number]['id'];
+
+export type EstadoSolicitud = 'nueva' | 'en_compras' | 'en_panol' | 'para_retirar' | 'entregada' | 'rechazada' | 'cancelada';
+
+export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { tono: Tono; texto: string }> = {
+  nueva: { tono: 'info', texto: textos.estados.nueva },
+  en_panol: { tono: 'alerta', texto: textos.estados.enPanol },
+  en_compras: { tono: 'alerta', texto: textos.estados.enCompras },
+  para_retirar: { tono: 'info', texto: textos.estados.paraRetirar },
+  entregada: { tono: 'exito', texto: textos.estados.entregada },
+  rechazada: { tono: 'peligro', texto: textos.estados.solRechazada },
+  cancelada: { tono: 'neutro', texto: textos.estados.cancelada },
+};
+
+/** SOL-000001, igual que el panel. */
+export function codigoSolicitud(numero: number): string {
+  return `SOL-${String(numero).padStart(6, '0')}`;
+}
+
+export interface RenglonPedido {
+  articuloId: string | null;
+  descripcion: string;
+  cantidad: string;
+}
+
+/** Valida los renglones y los deja listos para la base; devuelve el error a mostrar si hay. */
+export function prepararRenglones(
+  renglones: RenglonPedido[],
+): { ok: true; items: Array<{ articulo_id: string | null; descripcion: string | null; cantidad: number; talle: null }> } | { ok: false; mensaje: string } {
+  const usados = renglones.filter((r) => r.articuloId || r.descripcion.trim() || r.cantidad.trim());
+  if (usados.length === 0) return { ok: false, mensaje: textos.mensajes.elegiArticulo };
+  const items = [];
+  for (const r of usados) {
+    if (!r.articuloId && !r.descripcion.trim()) return { ok: false, mensaje: textos.mensajes.elegiArticulo };
+    const cantidad = Number(r.cantidad.replace(',', '.'));
+    if (!Number.isFinite(cantidad) || cantidad <= 0) return { ok: false, mensaje: 'La cantidad tiene que ser mayor que cero.' };
+    items.push({ articulo_id: r.articuloId, descripcion: r.articuloId ? null : r.descripcion.trim().slice(0, 120), cantidad, talle: null });
+  }
+  if (items.length > 30) return { ok: false, mensaje: 'Cargá entre 1 y 30 renglones.' };
+  return { ok: true, items };
+}
+
+/** Enlace para abrir el GPS (Google Maps) con el local como destino: por coordenadas o, si no, por dirección. */
+export function urlComoLlegar(lugar: { lat: number | null; lng: number | null; direccion: string | null }): string | null {
+  if (lugar.lat !== null && lugar.lng !== null) return `https://www.google.com/maps/dir/?api=1&destination=${lugar.lat},${lugar.lng}`;
+  if (lugar.direccion?.trim()) return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lugar.direccion.trim())}`;
+  return null;
+}

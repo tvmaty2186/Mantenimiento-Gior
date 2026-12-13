@@ -1,0 +1,108 @@
+import { supabase } from './supabase';
+import { conCache, type ConCache } from './almacen';
+import { fallo } from './datos';
+import type { CategoriaPedido, EstadoSolicitud } from '@/utils/materiales';
+
+export interface ArticuloApp {
+  id: string;
+  codigo: string | null;
+  nombre: string;
+  categoria: string;
+  unidad: string;
+}
+
+export interface SolicitudApp {
+  id: string;
+  numero: number;
+  categoria: string;
+  estado: EstadoSolicitud;
+  urgente: boolean;
+  creadoEn: string;
+  items: string[];
+}
+
+export interface HerramientaACargo {
+  id: string;
+  codigo: string;
+  nombre: string;
+  modalidad: 'asignacion' | 'prestamo';
+  entregadaEn: string;
+  devolverAntes: string | null;
+}
+
+/** Artículos que se pueden pedir (los mismos que ofrece el panel). */
+export function catalogo(empresaId: string): Promise<ConCache<ArticuloApp[]>> {
+  return conCache(`catalogo:${empresaId}`, async () => {
+    const { data, error } = await supabase.rpc('catalogo_solicitudes', { p_empresa: empresaId });
+    if (error) fallo(error);
+    return ((data ?? []) as ArticuloApp[]).map((a) => ({ id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad }));
+  });
+}
+
+/** Lo que pidió el técnico, lo más nuevo primero. */
+export function misSolicitudes(empresaId: string, usuarioId: string): Promise<ConCache<SolicitudApp[]>> {
+  return conCache(`solicitudes:${empresaId}:${usuarioId}`, async () => {
+    const { data, error } = await supabase
+      .from('solicitudes')
+      .select('id, numero, categoria, estado, urgente, creado_en, solicitud_items (descripcion, cantidad, unidad, orden)')
+      .eq('empresa_id', empresaId)
+      .eq('solicitante_id', usuarioId)
+      .order('numero', { ascending: false })
+      .limit(100);
+    if (error) fallo(error);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return ((data ?? []) as any[]).map((f) => ({
+      id: f.id,
+      numero: f.numero,
+      categoria: f.categoria,
+      estado: f.estado,
+      urgente: f.urgente,
+      creadoEn: f.creado_en,
+      items: [...(f.solicitud_items ?? [])]
+        .sort((a: { orden: number }, b: { orden: number }) => a.orden - b.orden)
+        .map((i: { descripcion: string; cantidad: number; unidad: string }) => `${Number(i.cantidad)} ${i.unidad} · ${i.descripcion}`),
+    }));
+  });
+}
+
+/** Pide materiales (la base valida permiso, renglones y que la OT sea de la empresa). */
+export async function pedirMateriales(
+  empresaId: string,
+  d: { categoria: CategoriaPedido; otId: string | null; urgente: boolean; motivo: string | null; items: unknown[] },
+): Promise<string> {
+  const { data, error } = await supabase.rpc('crear_solicitud', {
+    p_empresa: empresaId,
+    p_categoria: d.categoria,
+    p_para: null,
+    p_local: null,
+    p_ot: d.otId,
+    p_urgente: d.urgente,
+    p_motivo: d.motivo,
+    p_items: d.items,
+  });
+  if (error) fallo(error);
+  return data as string;
+}
+
+/** Herramientas que el técnico tiene ahora (asignadas o prestadas, sin devolver). */
+export function aMiCargo(empresaId: string, usuarioId: string): Promise<ConCache<HerramientaACargo[]>> {
+  return conCache(`acargo:${empresaId}:${usuarioId}`, async () => {
+    const { data, error } = await supabase
+      .from('asignaciones_herramienta')
+      .select('id, modalidad, entregada_en, devolucion_prevista_en, herramientas (codigo, nombre)')
+      .eq('empresa_id', empresaId)
+      .eq('tecnico_id', usuarioId)
+      .is('devuelta_en', null)
+      .order('entregada_en', { ascending: false });
+    if (error) fallo(error);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return ((data ?? []) as any[]).map((f) => ({
+      id: f.id,
+      codigo: f.herramientas?.codigo ?? '',
+      nombre: f.herramientas?.nombre ?? '',
+      modalidad: f.modalidad,
+      entregadaEn: f.entregada_en,
+      devolverAntes: f.devolucion_prevista_en,
+    }));
+  });
+}

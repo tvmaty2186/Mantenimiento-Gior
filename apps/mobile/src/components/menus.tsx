@@ -98,7 +98,7 @@ export function MenuPrincipal() {
   const [abierto, setAbierto] = useState(false);
   const ruta = usePathname();
   const { empresa } = useSesion();
-  const ir = (destino: '/' | '/avisos' | '/auditorias' | '/perfil') => {
+  const ir = (destino: '/' | '/avisos' | '/auditorias' | '/perfil' | '/materiales' | '/a-cargo') => {
     setAbierto(false);
     if (ruta !== destino) router.navigate(destino);
   };
@@ -112,6 +112,8 @@ export function MenuPrincipal() {
         </View>
         <Opcion texto={textos.titulos.misOrdenes} activa={ruta === '/'} onPress={() => ir('/')} />
         <Opcion texto={textos.titulos.avisos} activa={ruta === '/avisos'} onPress={() => ir('/avisos')} />
+        <Opcion texto={textos.titulos.misPedidosMateriales} activa={ruta === '/materiales'} onPress={() => ir('/materiales')} />
+        <Opcion texto={textos.titulos.aMiCargo} activa={ruta === '/a-cargo'} onPress={() => ir('/a-cargo')} />
         <Opcion texto={textos.botones.auditorias} activa={ruta === '/auditorias'} onPress={() => ir('/auditorias')} />
         <Opcion texto={textos.titulos.miPerfil} activa={ruta === '/perfil'} onPress={() => ir('/perfil')} />
       </Hoja>

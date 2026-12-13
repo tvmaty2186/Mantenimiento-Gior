@@ -131,6 +131,27 @@
 **Resultado:** ves **Mis OTs**. La aceptación queda registrada; no se vuelve a pedir hasta que cambien los términos.
 **Captura:** `tecnicos/app/ingresar`, `tecnicos/app/terminos`, `tecnicos/app/permiso-avisos`
 
+### Ir al local
+1. En la OT, tocá **Cómo llegar**.
+**Resultado:** se abre el GPS del celular (Google Maps) con el local como destino. Si el local no tiene dirección
+cargada, avisa "El local no tiene dirección cargada.".
+
+### Pedir materiales
+1. Desde la OT tocá **Pedir materiales** (el pedido queda unido a esa OT), o desde el menú ☰ › **Mis pedidos** ›
+   **Pedir materiales**.
+2. Elegí la categoría: Repuesto, Insumo, Herramienta, EPP o Ropa de trabajo.
+3. En **¿Qué necesitás?** escribí el nombre: si está en el pañol aparece abajo y lo tocás; si no, queda lo que escribiste.
+4. Poné la **Cantidad**. Para pedir otra cosa, tocá **Agregar otro**.
+5. Si hace falta ya, tocá **Es urgente**. Podés escribir el **Motivo**.
+6. Tocá **Enviar pedido**.
+**Resultado:** en **Mis pedidos** ves cada pedido con su estado: Nueva, En el pañol, En compras, Para retirar,
+Entregada, Rechazada o Cancelada.
+
+### Ver lo que tengo a cargo
+1. Menú ☰ › **A mi cargo**.
+**Resultado:** las herramientas que tenés asignadas o prestadas, con la fecha para devolver. Las vencidas se marcan
+**Vencida** en rojo.
+
 ### Abrir un aviso
 1. Cuando te llega un aviso (por ejemplo "Te asignaron la OT-000123"), tocalo. También podés tocar la **campanita**
    (arriba a la derecha) y después el aviso.

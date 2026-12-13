@@ -81,6 +81,9 @@ function Navegacion() {
         <Stack.Screen name="aviso/[id]" options={{ title: textos.titulos.avisos }} />
         <Stack.Screen name="perfil" options={{ title: textos.titulos.miPerfil, headerRight: () => <BarraDerecha /> }} />
         <Stack.Screen name="auditoria/[id]" options={{ title: '' }} />
+        <Stack.Screen name="materiales" options={{ title: textos.titulos.misPedidosMateriales, headerRight: () => <BarraDerecha /> }} />
+        <Stack.Screen name="pedir" options={{ title: textos.titulos.pedirMateriales }} />
+        <Stack.Screen name="a-cargo" options={{ title: textos.titulos.aMiCargo, headerRight: () => <BarraDerecha /> }} />
       </Stack.Protected>
     </Stack>
   );
