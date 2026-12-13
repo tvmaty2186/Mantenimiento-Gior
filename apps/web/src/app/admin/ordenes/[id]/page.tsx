@@ -262,8 +262,8 @@ export default async function PaginaOrden({
           ) : (
             <ul className="flex flex-col divide-y divide-borde">
               {usados.map((m) => (
-                <li key={m.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
-                  <Link href={`/admin/stock/articulos/${m.articuloId}`} className="font-semibold text-marca underline underline-offset-4 [overflow-wrap:anywhere]">
+                <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1 first:pt-0 last:pb-0">
+                  <Link href={`/admin/stock/articulos/${m.articuloId}`} className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 [overflow-wrap:anywhere]">
                     {m.articuloNombre}
                   </Link>
                   <span className="tabular-nums">

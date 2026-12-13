@@ -105,7 +105,7 @@ export default async function PaginaArticulo({
                 <span className="font-semibold">{TIPO_MOVIMIENTO[m.tipo]}</span>
                 <span className="text-texto-2">{m.depositoNombre}</span>
                 {m.otId && m.otNumero !== null ? (
-                  <Link href={`/admin/ordenes/${m.otId}`} className="font-semibold text-marca underline underline-offset-4">
+                  <Link href={`/admin/ordenes/${m.otId}`} className="numeros inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4">
                     {codigoOrden(m.otNumero)}
                   </Link>
                 ) : null}

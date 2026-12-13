@@ -71,7 +71,7 @@ export default async function PaginaUsuario({
       {herramientas > 0 ? (
         <Alerta tono="alerta">
           {(u.activo ? textos.mensajes.tieneHerramientas : textos.mensajes.desactivadoConHerramientas).replace('{n}', String(herramientas))}{' '}
-          <Link href="/admin/herramientas/a-cargo" className="font-semibold underline underline-offset-4">
+          <Link href="/admin/herramientas/a-cargo" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
             {textos.botones.verACargo}
           </Link>
         </Alerta>
