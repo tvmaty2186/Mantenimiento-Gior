@@ -23,8 +23,8 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
         </div>
       ) : null}
       <header className="z-40 bg-marca text-sobre-marca shadow-sm">
-        <div className="mx-auto flex min-h-14 w-full max-w-2xl items-center gap-2 px-4 py-2">
-          <Link href="/local" className="inline-flex h-11 min-w-0 items-center gap-2 rounded px-2 text-lg font-bold hover:bg-marca-hover">
+        <div className="mx-auto flex min-h-14 w-full max-w-2xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2">
+          <Link href="/local" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold hover:bg-marca-hover">
             <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
           </Link>
           <div className="ml-auto flex items-center gap-2">

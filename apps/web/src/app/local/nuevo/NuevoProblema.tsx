@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useState, useTransition } from 'react';
-import { ArrowLeft, Camera, Check, HelpCircle, Send, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check, HelpCircle, Send, X } from 'lucide-react';
 import { TAMANO_MAXIMO_ARCHIVO } from '@gior/shared';
 import { Alerta, AreaTexto, Boton, Campo, Entrada, cx, textos } from '@gior/ui';
 import { EscanerQr } from '@/componentes/EscanerQr';
@@ -18,21 +18,33 @@ interface Opcion {
 const URGENCIAS = ['baja', 'media', 'alta', 'urgente'] as const;
 const SIN_EQUIPO = '-';
 
-/** Botón grande que se elige (local, equipo, urgencia). */
-function Eleccion({ elegida, onClick, children }: { elegida: boolean; onClick: () => void; children: React.ReactNode }) {
+/**
+ * Opción grande que se elige (local, equipo, urgencia): un radio con su etiqueta, para que los nombres largos
+ * puedan ocupar dos líneas y se elija también con el teclado (flechas).
+ */
+function Eleccion({
+  grupo,
+  elegida,
+  onElegir,
+  children,
+}: {
+  grupo: string;
+  elegida: boolean;
+  onElegir: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <button
-      type="button"
-      aria-pressed={elegida}
-      onClick={onClick}
+    <label
       className={cx(
-        'flex min-h-14 w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-lg [overflow-wrap:anywhere]',
+        'flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-lg [overflow-wrap:anywhere]',
+        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-foco',
         elegida ? 'border-marca bg-marca-suave font-semibold' : 'border-borde bg-superficie hover:bg-superficie-2',
       )}
     >
+      <input type="radio" name={grupo} checked={elegida} onChange={onElegir} className="sr-only" />
       {elegida ? <Check aria-hidden="true" className="size-5 shrink-0 text-marca" /> : null}
       <span className="min-w-0">{children}</span>
-    </button>
+    </label>
   );
 }
 
@@ -65,10 +77,10 @@ export function NuevoProblema({
   const equipo = equipos.find((e) => e.id === equipoId);
   const error = aviso ?? estado.mensaje;
 
-  const elegirEquipo = (id: string) => {
+  const elegirEquipo = (id: string, seguir = false) => {
     setEquipoId(id);
     setAviso(null);
-    setPaso(2);
+    if (seguir) setPaso(2);
   };
 
   if (paso === 1) {
@@ -79,7 +91,7 @@ export function NuevoProblema({
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-3 text-lg font-semibold">{textos.etiquetas.enQueLocal}</legend>
             {locales.map((l) => (
-              <Eleccion key={l.id} elegida={l.id === localId} onClick={() => { setLocalId(l.id); setEquipoId(''); }}>
+              <Eleccion key={l.id} grupo="local" elegida={l.id === localId} onElegir={() => { setLocalId(l.id); setEquipoId(''); }}>
                 {l.nombre}
               </Eleccion>
             ))}
@@ -97,21 +109,26 @@ export function NuevoProblema({
                   return;
                 }
                 setLocalId(hallado.localId);
-                elegirEquipo(hallado.id);
+                elegirEquipo(hallado.id, true);
               }}
             />
             {delLocal.map((e) => (
-              <Eleccion key={e.id} elegida={e.id === equipoId} onClick={() => elegirEquipo(e.id)}>
+              <Eleccion key={e.id} grupo="equipo" elegida={e.id === equipoId} onElegir={() => elegirEquipo(e.id)}>
                 {e.nombre}
               </Eleccion>
             ))}
-            <Eleccion elegida={equipoId === SIN_EQUIPO} onClick={() => elegirEquipo(SIN_EQUIPO)}>
+            <Eleccion grupo="equipo" elegida={equipoId === SIN_EQUIPO} onElegir={() => elegirEquipo(SIN_EQUIPO)}>
               <span className="inline-flex items-center gap-2">
                 <HelpCircle aria-hidden="true" className="size-5" />
                 {textos.botones.noSeCualEs}
               </span>
             </Eleccion>
           </fieldset>
+        ) : null}
+        {localId && equipoId ? (
+          <Boton type="button" tamano="grande" className="w-full" icono={<ArrowRight className="size-5" />} onClick={() => setPaso(2)}>
+            {textos.botones.siguiente}
+          </Boton>
         ) : null}
       </div>
     );
@@ -152,7 +169,7 @@ export function NuevoProblema({
         <legend className="mb-3 text-lg font-semibold">{textos.etiquetas.queTanUrgente}</legend>
         <div className="grid grid-cols-2 gap-3">
           {URGENCIAS.map((u) => (
-            <Eleccion key={u} elegida={u === urgencia} onClick={() => setUrgencia(u)}>
+            <Eleccion key={u} grupo="urgencia" elegida={u === urgencia} onElegir={() => setUrgencia(u)}>
               {PRIORIDAD_ORDEN[u].texto}
             </Eleccion>
           ))}

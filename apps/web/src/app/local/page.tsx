@@ -19,10 +19,13 @@ export default async function PaginaLocal() {
   const repo = await repositorio();
   const [tickets, locales] = await Promise.all([repo.tickets(empresa.id), repo.locales(empresa.id)]);
   const variosLocales = locales.filter((l) => l.activo).length > 1;
-  // Tickets con OT terminada que esperan la firma del local.
+  // Tickets con OT terminada que esperan la firma del local (una vez firmada, se puede volver a firmar desde el pedido).
   const conOt = tickets.filter((t) => t.otId && t.estado === 'convertido_en_ot');
-  const ots = await Promise.all(conOt.map((t) => repo.otParaConformidad(empresa.id, t.otId!)));
-  const paraFirmar = conOt.filter((_, i) => ots[i]?.puedeFirmar);
+  const [ots, firmas] = await Promise.all([
+    Promise.all(conOt.map((t) => repo.otParaConformidad(empresa.id, t.otId!))),
+    Promise.all(conOt.map((t) => repo.conformidades(empresa.id, t.otId!))),
+  ]);
+  const paraFirmar = conOt.filter((_, i) => ots[i]?.puedeFirmar && firmas[i]!.length === 0);
   const firmar = new Set(paraFirmar.map((t) => t.id));
   const activos = tickets.filter((t) => !firmar.has(t.id) && !TERMINADOS.includes(t.estado));
   const terminados = tickets.filter((t) => TERMINADOS.includes(t.estado));
