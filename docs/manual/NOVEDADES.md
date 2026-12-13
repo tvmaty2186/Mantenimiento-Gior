@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-13 | gestion/herramientas.md | Botón **Imprimir etiquetas** en Herramientas y **Imprimir etiqueta QR** en cada ficha: pantalla **Etiquetas de herramientas** con QR, código y nombre para imprimir en A4. |
 | 2026-12-13 | gestion/stock.md | En **Importar**, opción **Artículos de stock** con su plantilla (Código, Nombre, Categoría, Unidad, Marca, Stock mínimo, Descripción). |
 | 2026-12-13 | gestion/agenda.md (nueva) | En la grilla de la **Agenda**, se arrastra una OT a otro día ("Listo, la OT cambió de día."); mantiene la hora y el técnico. |
 | 2026-12-13 | gestion/usuarios.md | En la ficha de una persona, aviso si tiene herramientas a cargo (antes o después de desactivarla), con enlace a **Qué tiene cada uno**. |

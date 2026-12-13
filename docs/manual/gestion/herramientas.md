@@ -93,6 +93,12 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 **Resultado:** "Listo. Se cambió el lugar." Queda en el historial como "Cambio de lugar".
 **Captura:** `gestion/herramientas/lugar`
 
+### Imprimir etiquetas (pañol)
+1. En **Herramientas** tocá **Imprimir etiquetas** (todas menos las dadas de baja), o en la ficha de una herramienta
+   tocá **Imprimir etiqueta QR** (solo esa).
+2. En **Etiquetas de herramientas** tocá **Imprimir** y pegá cada etiqueta en su herramienta.
+Ayuda: "Imprimí en A4 y pegá cada etiqueta en su herramienta. Al escanearla, se abre su ficha."
+
 ### Reparar, dar de baja o marcar extraviada (pañol)
 1. Abrí una herramienta que nadie tenga.
 2. En **Cambiar estado**, elegí el **Nuevo estado** y escribí el **Motivo** (no hace falta para volver a Disponible).

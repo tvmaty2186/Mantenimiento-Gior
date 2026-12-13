@@ -807,6 +807,7 @@ export const textos = {
   },
   titulos: {
     etiquetasQr: 'Etiquetas QR',
+    etiquetasHerramientas: 'Etiquetas de herramientas',
     repuestosUsados: 'Repuestos usados',
     repuestosPorLocal: 'Repuestos usados por local',
     errores: 'Errores del sistema',
@@ -984,6 +985,7 @@ export const textos = {
     tieneHerramientas: 'Tiene {n} herramienta(s) a cargo. Pedí que las devuelva antes de desactivarlo.',
     desactivadoConHerramientas: 'Está desactivado y sigue con {n} herramienta(s) a cargo.',
     sinEquiposEtiquetas: 'No hay equipos activos para imprimir.',
+    sinHerramientasEtiquetas: 'No hay herramientas para imprimir.',
     sinRepuestosOt: 'Todavía no se cargó ningún repuesto a esta OT.',
     sinRepuestosPeriodo: 'No hubo repuestos cargados a OT en el período.',
     repuestoRegistrado: 'Listo, el repuesto quedó cargado a la OT.',
@@ -1263,6 +1265,7 @@ export const textos = {
   ayudas: {
     agendaArrastrar: 'Arrastrá una OT a otro día para cambiarla. Mantiene la hora y el técnico.',
     etiquetasQr: 'Imprimí en A4 y pegá cada etiqueta en su equipo. Al escanearla, se abre la ficha del equipo.',
+    etiquetasHerramientas: 'Imprimí en A4 y pegá cada etiqueta en su herramienta. Al escanearla, se abre su ficha.',
     otDelEgreso: 'Si el repuesto se usó en un trabajo, elegí la OT. Así queda en la ficha y en los reportes.',
     crearCorrectiva: 'Este formulario tiene fallas. Podés abrir una OT para corregirlas con los datos ya cargados.',
     tecnicosAlCrear: 'El primero que elijas queda como principal. Podés cambiarlo después en la OT.',

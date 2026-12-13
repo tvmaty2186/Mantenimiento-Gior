@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Hammer, Users, Camera } from 'lucide-react';
+import { Hammer, Users, Camera, QrCode } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -33,6 +33,9 @@ export default async function PaginaHerramientas({ searchParams }: { searchParam
             </BotonEnlace>
             <BotonEnlace href="/admin/herramientas/a-cargo" variante="secundario" icono={<Users className="size-5" />}>
               {textos.botones.verACargo}
+            </BotonEnlace>
+            <BotonEnlace href="/admin/herramientas/etiquetas" variante="secundario" icono={<QrCode className="size-5" />}>
+              {textos.botones.imprimirEtiquetas}
             </BotonEnlace>
             {administra ? (
               <BotonEnlace href="/admin/herramientas/nueva" icono={<Hammer className="size-5" />}>

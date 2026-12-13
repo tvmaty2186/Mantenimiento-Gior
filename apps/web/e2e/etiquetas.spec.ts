@@ -70,4 +70,19 @@ test.describe('Etiquetas QR compradas (ya impresas)', () => {
     expect(await hoja.getByRole('img', { name: /Código QR del equipo/ }).count()).toBe(await hoja.getByRole('listitem').count());
     await expect(page.getByRole('button', { name: 'Imprimir' })).toBeVisible();
   });
+
+  test('las herramientas tienen su hoja de etiquetas, y cada ficha la suya', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/herramientas');
+    await page.getByRole('link', { name: 'Imprimir etiquetas' }).click();
+    await expect(page.getByRole('heading', { name: 'Etiquetas de herramientas', level: 1 })).toBeVisible();
+    const hoja = page.getByRole('list', { name: 'Etiquetas de herramientas' });
+    await expect(hoja.getByText('TAL-01')).toBeVisible();
+    expect(await hoja.getByRole('img', { name: /Código QR de la herramienta/ }).count()).toBe(await hoja.getByRole('listitem').count());
+
+    await page.goto('/admin/herramientas/her-taladro');
+    await page.getByRole('link', { name: 'Imprimir etiqueta QR' }).click();
+    await expect(page).toHaveURL(/\/admin\/herramientas\/etiquetas\?id=her-taladro/);
+    await expect(page.getByRole('list', { name: 'Etiquetas de herramientas' }).getByRole('listitem')).toHaveCount(1);
+  });
 });

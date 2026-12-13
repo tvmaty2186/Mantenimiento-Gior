@@ -82,3 +82,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [078](078-aviso-herramientas-al-desactivar.md) | Aviso de herramientas a cargo al desactivar a una persona | Aceptada |
 | [079](079-agenda-arrastrar.md) | Pasar una OT a otro día arrastrándola en la agenda | Aceptada |
 | [080](080-importar-articulos.md) | Importar artículos de stock desde Excel | Aceptada |
+| [081](081-etiquetas-herramientas.md) | Etiquetas QR de herramientas | Aceptada |

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft, FileText, QrCode } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, VerFirma, textos } from '@gior/ui';
 import { repositorio, type MovimientoHerramienta } from '@/lib/datos';
@@ -73,9 +73,12 @@ export default async function PaginaHerramienta({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
+      <div className="flex flex-wrap gap-3">
         <BotonEnlace href="/admin/herramientas" variante="terciario" icono={<ArrowLeft className="size-5" />}>
           {textos.botones.volver}
+        </BotonEnlace>
+        <BotonEnlace href={`/admin/herramientas/etiquetas?id=${h.id}`} variante="secundario" icono={<QrCode className="size-5" />}>
+          {textos.botones.imprimirEtiqueta}
         </BotonEnlace>
       </div>
       <Encabezado
