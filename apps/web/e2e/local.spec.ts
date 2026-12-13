@@ -50,7 +50,8 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('region', { name: 'Fotos y archivos' }).getByRole('img')).toHaveCount(1);
     // Queda en su lista.
     await page.getByRole('link', { name: 'Mi local' }).first().click();
-    await expect(page.getByText('El horno no calienta')).toBeVisible();
+    await expect(page).toHaveURL(/\/local$/);
+    await expect(page.getByRole('main').getByText('El horno no calienta')).toBeVisible();
   });
 
   test('si no sabe qué equipo es, igual lo puede reportar', async ({ page }) => {

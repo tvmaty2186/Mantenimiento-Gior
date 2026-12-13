@@ -55,6 +55,20 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByRole('button', { name: 'Guardar OT' })).toHaveCount(0);
   });
 
+  // Va antes de "devolver": necesita ot-3 finalizada con el formulario enviado (los datos de demo se comparten).
+  test('desde las fallas del formulario se abre la OT correctiva con todo cargado', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/ordenes/ot-3');
+    await page.getByRole('region', { name: 'Formularios a completar' }).getByRole('link', { name: 'Ver respuestas' }).click();
+    await page.getByRole('link', { name: 'Crear OT correctiva' }).click();
+    await expect(page).toHaveURL(/\/admin\/ordenes\/nueva\?desde=ot-3/);
+    await expect(page.getByText('Cargamos las fallas del formulario. Revisá y tocá Crear OT.')).toBeVisible();
+    await expect(page.getByLabel('Título')).toHaveValue('Corregir: Temperatura interior y 1 más');
+    await expect(page.getByLabel('Descripción')).toHaveValue(/Burletes de la puerta: Mal/);
+    await expect(page.getByLabel('Descripción')).not.toHaveValue(/Condensador limpio/);
+    await expect(page.getByLabel('Prioridad')).toHaveValue('alta');
+  });
+
   test('devolver exige motivo y queda en el historial', async ({ page }) => {
     await ingresar(page, 'coordinador@demo.gior');
     await page.goto('/admin/ordenes/ot-3');
