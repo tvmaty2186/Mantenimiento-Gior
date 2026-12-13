@@ -10,7 +10,7 @@ test.describe('Stock', () => {
     await ingresar(page);
     await irAlMenu(page, 'Materiales', 'Stock');
     await expect(page.getByRole('heading', { name: 'Stock', level: 1 })).toBeVisible();
-    await expect(page.getByText('Hay 1 artículo sin stock.')).toBeVisible();
+    await expect(page.getByText('Hay 2 artículos sin stock.')).toBeVisible();
     await expect(page.getByText('Hay 1 artículo bajo el mínimo.')).toBeVisible();
     const tabla = page.getByRole('table');
     await expect(tabla.getByRole('row', { name: /Filtro de campana/ }).getByText('Bajo el mínimo')).toBeVisible();
