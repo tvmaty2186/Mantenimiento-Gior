@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { firmaValida } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
 import { CATEGORIAS_ARTICULO, repositorio, type CategoriaArticulo } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
@@ -36,6 +37,13 @@ const esquema = z.object({
   nota: textoOpcional(500, 'Nota'),
 });
 
+// En mano (ADR 083): sin sitio; el depósito solo si la empresa lleva el stock (lo valida la base).
+const esquemaEnMano = z.object({
+  tecnicoId: z.string().min(1, 'Elegí el técnico.'),
+  depositoId: z.string().transform((v) => v || null),
+  nota: textoOpcional(500, 'Nota'),
+});
+
 /** Lee los renglones del formulario (articuloId-0, descripcion-0, ...). Los vacíos se ignoran. */
 function leerRenglones(formulario: FormData) {
   const errores: Record<string, string> = {};
@@ -64,6 +72,7 @@ function leerRenglones(formulario: FormData) {
 }
 
 export async function guardarEntrega(_previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
+  if (formulario.get('modo') === 'en_mano' && !formulario.get('id')) return entregarEnMano(formulario);
   const r = esquema.safeParse(leer(formulario, ['tecnicoId', 'sitioId', 'nota']));
   const { items, errores } = leerRenglones(formulario);
   if (!r.success || Object.keys(errores).length > 0) {
@@ -79,6 +88,54 @@ export async function guardarEntrega(_previo: EstadoEntrega, formulario: FormDat
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/entregas');
   redirect(`/admin/entregas/${res.datos.id}?${id ? 'guardado' : 'creado'}=1`);
+}
+
+async function entregarEnMano(formulario: FormData): Promise<EstadoEntrega> {
+  const r = esquemaEnMano.safeParse(leer(formulario, ['tecnicoId', 'depositoId', 'nota']));
+  const { items, errores } = leerRenglones(formulario);
+  if (!r.success || Object.keys(errores).length > 0) {
+    return { errores: { ...(r.success ? {} : erroresPorCampo(r.error)), ...errores }, mensaje: 'Revisá los campos marcados.' };
+  }
+  if (items.length === 0) return { mensaje: 'Cargá al menos una cosa para entregar.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const res = await (await repositorio()).registrarEntregaEnMano(empresa.id, { ...r.data, items });
+  if (!res.ok) {
+    return res.mensaje.includes('depósito') && !r.data.depositoId
+      ? { errores: { depositoId: res.mensaje }, mensaje: 'Revisá los campos marcados.' }
+      : { mensaje: res.mensaje };
+  }
+  revalidatePath('/admin/entregas');
+  redirect(`/admin/entregas/${res.datos.id}?enMano=1`);
+}
+
+/** El técnico confirma que recibió la entrega en mano y firma (ADR 083). */
+export async function confirmarEntrega(id: string, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
+  let trazos: unknown = null;
+  try {
+    trazos = JSON.parse(String(formulario.get('firma') ?? '')) as unknown;
+  } catch {
+    trazos = null;
+  }
+  if (!firmaValida(trazos)) return { errores: { firma: 'Dibujá tu firma en el recuadro.' }, mensaje: 'Falta tu firma.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const res = await (await repositorio()).confirmarEntrega(empresa.id, id, trazos as never);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/entregas');
+  redirect(`/admin/entregas/${id}?confirmada=1`);
+}
+
+/** El técnico avisa que no recibió la entrega: se cancela y vuelve el stock. */
+export async function rechazarEntrega(id: string, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
+  const motivo = String(formulario.get('motivo') ?? '').trim();
+  if (motivo.length < 3) return { errores: { motivo: textos.mensajes.contaQuePaso } };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const res = await (await repositorio()).rechazarEntrega(empresa.id, id, motivo.slice(0, 250));
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/entregas');
+  redirect(`/admin/entregas/${id}?rechazada=1`);
 }
 
 const esquemaRecepcion = z

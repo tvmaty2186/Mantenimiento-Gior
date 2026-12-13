@@ -16,6 +16,10 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    entregarAhora: 'Entregar ahora',
+    confirmarYFirmar: 'Confirmar y firmar',
+    noLoRecibi: 'No lo recibí',
+    avisarNoRecibi: 'Avisar que no llegó',
     imprimirEtiquetas: 'Imprimir etiquetas',
     registrarRepuesto: 'Registrar repuesto',
     crearCorrectiva: 'Crear OT correctiva',
@@ -255,6 +259,13 @@ export const textos = {
     agregarOtro: 'Agregar otro',
   },
   etiquetas: {
+    comoSeEntrega: 'Cómo se entrega',
+    enMano: 'En mano',
+    enManoConfirma: 'En mano: confirma con su firma',
+    retiraEnPanol: 'Lo retira en un pañol',
+    saleDelDeposito: 'Sale del depósito',
+    usoControlStock: 'Llevo el control de stock',
+    quePaso: 'Qué pasó',
     otDelEgreso: 'Para la OT',
     usadoEnOrdenes: 'OT',
     reposicionDias: 'Reposición cada (días)',
@@ -631,6 +642,7 @@ export const textos = {
     paraLaOt: 'Para la OT',
   },
   menu: {
+    articulos: 'Artículos',
     errores: 'Errores',
     reportes: 'Reportes',
     miEmpresa: 'Mi empresa',
@@ -669,6 +681,7 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    porConfirmar: 'Por confirmar',
     reponer: 'Hay que reponer',
     reponerPronto: 'Reponer pronto',
     firmada: 'Firmada',
@@ -811,6 +824,10 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    articulos: 'Artículos',
+    controlStock: 'Control de stock',
+    confirmarEntrega: 'Confirmá que lo recibiste',
+    entregasPorConfirmar: 'Entregas por confirmar',
     etiquetasQr: 'Etiquetas QR',
     etiquetasHerramientas: 'Etiquetas de herramientas',
     repuestosUsados: 'Repuestos usados',
@@ -986,6 +1003,13 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    entregaEnMano: 'Listo. Le avisamos al técnico para que confirme y firme.',
+    esperandoConfirmacion: 'Esperando que el técnico confirme y firme.',
+    entregaConfirmada: 'Listo. Quedó firmado que lo recibiste.',
+    entregaRechazada: 'Listo. Le avisamos al pañol que no lo recibiste.',
+    entregaYaCerrada: 'Esta entrega ya no está para confirmar.',
+    contaQuePaso: 'Contá qué pasó.',
+    controlStockGuardado: 'Listo. Guardamos el control de stock.',
     otMovidaDeDia: 'Listo, la OT cambió de día.',
     tieneHerramientas: 'Tiene {n} herramienta(s) a cargo. Pedí que las devuelva antes de desactivarlo.',
     desactivadoConHerramientas: 'Está desactivado y sigue con {n} herramienta(s) a cargo.',
@@ -1269,6 +1293,9 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
+    articulosSinStock: 'Lo que se entrega a los técnicos. Las cantidades no se controlan: se activa en Mi empresa › Control de stock.',
+    controlStock: 'Sin control, se entrega igual y queda el registro firmado. Al activarlo, cargá el inventario con Importar.',
+    confirmarEntrega: 'Revisá lo que te dieron, firmá y tocá Confirmar y firmar.',
     agendaArrastrar: 'Arrastrá una OT a otro día para cambiarla. Mantiene la hora y el técnico.',
     etiquetasQr: 'Imprimí en A4 y pegá cada etiqueta en su equipo. Al escanearla, se abre la ficha del equipo.',
     etiquetasHerramientas: 'Imprimí en A4 y pegá cada etiqueta en su herramienta. Al escanearla, se abre su ficha.',

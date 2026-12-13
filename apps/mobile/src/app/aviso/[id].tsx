@@ -8,6 +8,7 @@ import { Pantalla } from '@/components/pantalla';
 import { aviso as leerAviso, confirmarLectura, type AvisoApp } from '@/lib/notificaciones';
 import { colores, espacio, letra } from '@/theme';
 import { rutaDeAviso } from '@/utils/avisos';
+import { entregaDeAviso } from '@/utils/entregas';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { fechaHora } from '@/utils/fechas';
 
@@ -50,6 +51,7 @@ export default function DetalleAviso() {
   }
 
   const ot = a ? rutaDeAviso(a) : '/';
+  const entrega = a ? entregaDeAviso(a) : null;
   return (
     <Pantalla>
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
@@ -63,8 +65,11 @@ export default function DetalleAviso() {
         </View>
       ) : null}
       {listo ? <Aviso tono="exito">{textos.mensajes.lecturaRegistrada}</Aviso> : null}
+      {entrega ? (
+        <Boton onPress={() => router.push(`/entrega/${entrega}`)}>{textos.botones.confirmar}</Boton>
+      ) : null}
       {a && a.leida_en ? <Text style={estilos.leido}>{`${textos.etiquetas.leidoEl} ${fechaHora(a.leida_en)}`}</Text> : null}
-      {a && !a.leida_en ? (
+      {a && !a.leida_en && !entrega ? (
         <Boton onPress={confirmar} cargando={confirmando}>
           {textos.botones.confirmoLectura}
         </Boton>

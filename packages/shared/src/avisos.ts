@@ -33,6 +33,7 @@ export const TIPOS_AVISO = {
   'entrega.asignada': { grupo: 'entregas', etiqueta: 'Tengo cosas para retirar', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cerca': { grupo: 'entregas', etiqueta: 'Estoy (o el técnico está) donde se retira', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cancelada': { grupo: 'entregas', etiqueta: 'Cancelan una entrega mía', permisos: ['entregas.ver'], destino: 'propio' },
+  'entrega.para_confirmar': { grupo: 'entregas', etiqueta: 'Me entregaron algo y tengo que confirmarlo', permisos: ['entregas.ver'], destino: 'propio' },
   // Herramientas a cargo y préstamos (ADR 036).
   'epp.reponer': { grupo: 'entregas', etiqueta: 'Me toca reponer ropa o EPP', permisos: ['entregas.ver'], destino: 'propio' },
   'herramienta.entregada': { grupo: 'entregas', etiqueta: 'Me asignan o prestan una herramienta', permisos: ['herramientas.ver'], destino: 'propio' },
@@ -65,6 +66,7 @@ export const TIPOS_AVISO = {
   'solicitud.compras': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para comprar', permisos: ['solicitudes.gestionar_area'], destino: 'gestion' },
   // Pañol, administración y compras.
   'entrega.recibida': { grupo: 'panol', etiqueta: 'El técnico recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
+  'entrega.rechazada': { grupo: 'panol', etiqueta: 'El técnico dice que no recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
   'epp.reponer_panol': { grupo: 'panol', etiqueta: 'A un técnico le toca reponer ropa o EPP', permisos: ['entregas.registrar'], destino: 'gestion' },
   'herramienta.vencida_panol': { grupo: 'panol', etiqueta: 'Un técnico no devolvió un préstamo', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'auditoria.respondida': { grupo: 'panol', etiqueta: 'Un técnico respondió una auditoría', permisos: ['herramientas.administrar'], destino: 'gestion' },

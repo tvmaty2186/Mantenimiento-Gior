@@ -28,6 +28,8 @@ export interface EmpresaResumen {
   nombre: string;
   /** Logo propio de la empresa (ADR 040). */
   logoUrl: string | null;
+  /** Lleva el control de stock (ADR 083). Sin él, se entregan artículos sin controlar cantidades. */
+  usaStock: boolean;
 }
 
 /** Solicitudes de ropa, EPP, herramientas, repuestos, insumos y compras (ADR 035). */
@@ -816,12 +818,24 @@ export interface DatosEntrega {
   items: ItemEntrega[];
 }
 
+/** 'retiro': el técnico retira en un sitio y firma en el pañol. 'en_mano': se la dieron y él confirma con su firma (ADR 083). */
+export type ModoEntrega = 'retiro' | 'en_mano';
+
+/** Entrega en mano: sin sitio; con control de stock, sale del depósito elegido. */
+export interface DatosEntregaEnMano {
+  tecnicoId: string;
+  depositoId: string | null;
+  nota: string | null;
+  items: ItemEntrega[];
+}
+
 export interface EntregaResumen {
   id: string;
   numero: number;
   tecnicoId: string;
   tecnicoNombre: string;
-  sitioId: string;
+  modo: ModoEntrega;
+  sitioId: string | null;
   sitioNombre: string;
   estado: EstadoEntrega;
   cantidadItems: number;
@@ -1096,6 +1110,8 @@ export interface Repositorio {
   salir(): Promise<void>;
   sesion(): Promise<Sesion | null>;
   empresas(): Promise<EmpresaResumen[]>;
+  /** Activa o no el control de stock de la empresa (Mi empresa, ADR 083). */
+  guardarUsoStock(empresaId: string, usaStock: boolean): Promise<Resultado>;
   misPermisos(empresaId: string): Promise<PermisoAsignado[]>;
   roles(empresaId: string): Promise<RolConPermisos[]>;
   guardarPermisosRol(rolId: string, permisos: PermisoAsignado[], version: number): Promise<Resultado<{ version: number }>>;
@@ -1247,6 +1263,12 @@ export interface Repositorio {
   guardarEntrega(empresaId: string, id: string | null, datos: DatosEntrega, version: number | null): Promise<Resultado<{ id: string }>>;
   entregar(empresaId: string, id: string, datos: DatosRecepcion): Promise<Resultado>;
   cancelarEntrega(empresaId: string, id: string, motivo: string, version: number): Promise<Resultado>;
+  /** Entrega en mano: avisa al técnico para que confirme y firme (ADR 083). */
+  registrarEntregaEnMano(empresaId: string, datos: DatosEntregaEnMano): Promise<Resultado<{ id: string }>>;
+  /** El técnico de la entrega confirma con su firma. */
+  confirmarEntrega(empresaId: string, id: string, firma: Trazos): Promise<Resultado>;
+  /** El técnico dice que no la recibió: se cancela y vuelve el stock. */
+  rechazarEntrega(empresaId: string, id: string, motivo: string): Promise<Resultado>;
   /** Avisos del usuario actual, los más nuevos primero (hasta 100). */
   notificaciones(empresaId: string): Promise<Notificacion[]>;
   /** Marca como leídas las indicadas (o todas si `ids` es null). */

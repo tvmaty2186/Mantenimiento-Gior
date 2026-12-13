@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Send, Trash2 } from 'lucide-react';
+import { HandHelping, Plus, Send, Trash2 } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
-import { CATEGORIAS_ARTICULO, type Entrega, type ItemEntrega } from '@/lib/datos/tipos';
+import { CATEGORIAS_ARTICULO, type Entrega, type ItemEntrega, type ModoEntrega } from '@/lib/datos/tipos';
 import { CATEGORIA_ARTICULO } from '@/componentes/estados';
 import { BotonIcono } from '@/componentes/BotonIcono';
 import { useEnvio } from '@/componentes/useEnvio';
@@ -18,6 +18,8 @@ export function FormularioEntrega({
   sitios,
   puedeCrearSitio = false,
   articulos,
+  usaStock = false,
+  depositos = [],
 }: {
   entrega?: Entrega;
   tecnicos: Array<{ id: string; nombre: string }>;
@@ -30,6 +32,9 @@ export function FormularioEntrega({
     codigo: string;
     unidad: string;
   }>;
+  /** Con control de stock, la entrega en mano descuenta del depósito elegido (ADR 083). */
+  usaStock?: boolean;
+  depositos?: Array<{ id: string; nombre: string }>;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoEntrega>(guardarEntrega, {});
   const e = estado.errores ?? {};
@@ -47,6 +52,10 @@ export function FormularioEntrega({
   const [creandoSitio, setCreandoSitio] = useState(false);
   const [nombreSitio, setNombreSitio] = useState('');
   const [sitioId, setSitioId] = useState(entrega?.sitioId ?? (sitios.length === 1 ? sitios[0]!.id : ''));
+  // Alta: por defecto se entrega en mano y el técnico confirma con su firma (ADR 083). Al editar, sigue como está.
+  const [modo, setModo] = useState<ModoEntrega>(entrega?.modo ?? 'en_mano');
+  const enMano = modo === 'en_mano';
+  const pideDeposito = enMano && usaStock && renglones.some((r) => r.articuloId);
   const opcionesArticulos = articulos.map((a) => ({
     id: a.id,
     nombre: `${a.codigo} · ${a.nombre}`,
@@ -63,10 +72,38 @@ export function FormularioEntrega({
             <input type="hidden" name="version" value={entrega.version} />
           </>
         ) : null}
+        <input type="hidden" name="modo" value={modo} />
+        {entrega ? null : (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-base font-semibold">{textos.etiquetas.comoSeEntrega}</legend>
+            <div className="flex flex-wrap gap-x-6 gap-y-1">
+              {(['en_mano', 'retiro'] as const).map((m) => (
+                <label key={m} className="flex min-h-11 cursor-pointer items-center gap-3 sm:min-h-10">
+                  <input type="radio" name="modoElegido" value={m} checked={modo === m} onChange={() => setModo(m)} className="size-5 shrink-0 accent-marca" />
+                  <span className="font-semibold">{m === 'en_mano' ? textos.etiquetas.enManoConfirma : textos.etiquetas.retiraEnPanol}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <div className="grid gap-5 md:grid-cols-2">
           <Campo etiqueta={textos.etiquetas.tecnico} error={e.tecnicoId}>
             <Desplegable name="tecnicoId" opciones={tecnicos} valor={tecnicoId ? [tecnicoId] : []} alCambiar={(ids) => setTecnicoId(ids[0] ?? '')} />
           </Campo>
+          {enMano ? (
+            pideDeposito ? (
+              <Campo etiqueta={textos.etiquetas.saleDelDeposito} error={e.depositoId}>
+                <Selector name="depositoId" defaultValue={depositos.length === 1 ? depositos[0]!.id : ''}>
+                  <option value="">—</option>
+                  {depositos.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.nombre}
+                    </option>
+                  ))}
+                </Selector>
+              </Campo>
+            ) : null
+          ) : (
           <Campo etiqueta={textos.etiquetas.retiraEn} error={e.sitioId}>
             <Desplegable
               name="sitioId"
@@ -86,6 +123,7 @@ export function FormularioEntrega({
               }
             />
           </Campo>
+          )}
         </div>
 
         <fieldset className="flex flex-col gap-3">
@@ -178,8 +216,8 @@ export function FormularioEntrega({
           <AreaTexto name="nota" maxLength={500} defaultValue={entrega?.nota ?? ''} />
         </Campo>
         <div>
-          <Boton type="submit" icono={<Send className="size-5" />} cargando={enviando}>
-            {entrega ? textos.botones.guardar : textos.botones.nuevaEntrega}
+          <Boton type="submit" icono={enMano && !entrega ? <HandHelping className="size-5" /> : <Send className="size-5" />} cargando={enviando}>
+            {entrega ? textos.botones.guardar : enMano ? textos.botones.entregarAhora : textos.botones.nuevaEntrega}
           </Boton>
         </div>
       </form>

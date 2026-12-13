@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-13 | gestion/entregas.md, gestion/mi-empresa.md, gestion/stock.md, gestion/mis-avisos.md, tecnicos/app.md | **Entregas en mano:** en Nueva entrega, **Cómo se entrega** (En mano / Lo retira en un pañol), **Sale del depósito** y **Entregar ahora**; estado **Por confirmar**. Al técnico le llega "… te entregó: …" y en la app **Confirmar** › firma › **Confirmar y firmar**, o **No lo recibí** › **Avisar que no llegó**. En **A mi cargo**, **Entregas por confirmar**. **Mi empresa › Control de stock** ("Llevo el control de stock"): sin control, el menú dice **Artículos**. |
 | 2026-12-13 | gestion/fechas-y-horas.md (nueva), tecnicos/app.md | Todos los campos de fecha y hora: siempre **dd/mm/aaaa** y **hh:mm** de 24 h, con las barras y los dos puntos puestos solos y botón **Elegir fecha** (calendario). Las fechas mostradas, con ceros y año de 4 cifras (`07/12/2026 14:30`). |
 | 2026-12-13 | gestion/herramientas.md | Botón **Imprimir etiquetas** en Herramientas y **Imprimir etiqueta QR** en cada ficha: pantalla **Etiquetas de herramientas** con QR, código y nombre para imprimir en A4. |
 | 2026-12-13 | gestion/stock.md | En **Importar**, opción **Artículos de stock** con su plantilla (Código, Nombre, Categoría, Unidad, Marca, Stock mínimo, Descripción, Reposición cada (días)). |

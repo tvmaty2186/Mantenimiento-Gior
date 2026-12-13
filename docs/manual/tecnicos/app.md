@@ -66,6 +66,24 @@
 | Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
 | Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
 | Ver OT | Botón | Abre la OT del aviso | Si el aviso es de una OT y ya lo confirmaste |
+| Confirmar | Botón | Abre **Entregas por confirmar** para firmar lo que te dieron | Si el aviso es "… te entregó: …" |
+
+### Entregas por confirmar
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| Confirmá que lo recibiste | Título | — | Si la entrega sigue por confirmar |
+| Entregó: (nombre) · dd/mm/aaaa hh:mm | Texto | Quién te lo dio y cuándo | Siempre |
+| • 1 par Botines de seguridad | Lista | Qué te dieron | Siempre |
+| Ayuda: "Revisá lo que te dieron, firmá y tocá Confirmar y firmar." | Texto | — | — |
+| Recuadro de firma | Lienzo | Firmá con el dedo | — |
+| Borrar firma | Botón | Limpia el recuadro | Deshabilitado si no firmaste |
+| Confirmar y firmar | Botón | Guarda la constancia firmada | — |
+| No lo recibí | Botón | Muestra **Qué pasó** y **Avisar que no llegó** | — |
+| Qué pasó | Texto | Contá por qué no lo recibiste | Después de No lo recibí |
+| Avisar que no llegó | Botón rojo | Cancela la entrega y le avisa al pañol | Después de No lo recibí |
+| Volver | Botón | Vuelve a la firma | Después de No lo recibí |
+| A mi cargo | Botón | Va a A mi cargo | Después de confirmar o avisar |
+| Esta entrega ya no está para confirmar. | Mensaje | Ya la confirmaste o la cancelaron | Si ya está cerrada |
 
 ### Mi perfil
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -150,8 +168,18 @@ Entregada, Rechazada o Cancelada.
 ### Ver lo que tengo a cargo
 1. Menú ☰ › **A mi cargo**.
 **Resultado:** las herramientas que tenés asignadas o prestadas, con la fecha para devolver. Las vencidas se marcan
-**Vencida** en rojo. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
+**Vencida** en rojo. Arriba, **Entregas por confirmar** (con **Por confirmar** y el botón **Confirmar**) si te dieron algo
+en mano que todavía no firmaste. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
 y **Hay que reponer** o **Reponer pronto** cuando corresponde.
+
+### Confirmar algo que te entregaron
+1. Te llega el aviso "Juan Pérez te entregó: 1 par Botines de seguridad". Tocalo y tocá **Confirmar**.
+   También está en menú ☰ › **A mi cargo** › **Entregas por confirmar** › **Confirmar**.
+2. Revisá lo que dice, firmá con el dedo en el recuadro y tocá **Confirmar y firmar**.
+**Resultado:** aparece "Listo. Quedó firmado que lo recibiste." y al pañol le llega el aviso.
+Si no te llegó: tocá **No lo recibí**, escribí **Qué pasó** y tocá **Avisar que no llegó**
+("Listo. Le avisamos al pañol que no lo recibiste.").
+**Captura:** `tecnicos/app/entrega-confirmar`, `tecnicos/app/entrega-confirmada`
 
 ### Abrir un aviso
 1. Cuando te llega un aviso (por ejemplo "Te asignaron la OT-000123"), tocalo. También podés tocar la **campanita**
@@ -264,6 +292,8 @@ que la abrís. Para hacerlo a mano:
 | Sacale una foto a la herramienta. | Falta la foto (salvo si está perdida) | Tocá **Sacar foto** |
 | Elegí cómo está la herramienta. / Elegí si la tenés, la perdiste o la prestaste. / Elegí a qué técnico se la prestaste. | Falta elegir | Elegí la opción |
 | Te faltan herramientas por completar. | Al enviar, hay herramientas sin guardar | Completalas y tocá **Guardar herramienta** |
+| Firmá con el dedo dentro del recuadro. | Tocaste Confirmar y firmar sin firmar (o con una firma muy corta) | Firmá |
+| Contá qué pasó. | Tocaste Avisar que no llegó sin escribir | Escribí qué pasó |
 | Algo salió mal. Ya avisamos para que lo arreglen. | Una pantalla falló (el error se manda solo para arreglarlo) | Tocá **Probar de nuevo** |
 | Buscando actualizaciones… / Descargando la actualización… | Tocaste Buscar actualizaciones | Esperá |
 | Ya tenés la última versión. | No hay versión nueva | Nada |

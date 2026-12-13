@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: 'Configuración' };
 
 /** Lo que se arma una vez, agrupado (ADR 059). Cada grupo muestra solo lo que el usuario puede ver. */
 export default async function PaginaConfiguracion() {
-  const { sesion, permisos } = await contexto();
-  const visibles = menuVisible(permisos, sesion.esSuperadmin);
+  const { sesion, empresa, permisos } = await contexto();
+  const visibles = menuVisible(permisos, sesion.esSuperadmin, { usaStock: empresa?.usaStock ?? true });
   const grupos = GRUPOS_CONFIGURACION.map((g) => ({
     titulo: g.titulo,
     apps: g.hrefs.map((h) => visibles.find((i) => i.href === h)).filter((i) => i !== undefined),

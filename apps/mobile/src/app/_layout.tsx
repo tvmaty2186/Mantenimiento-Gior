@@ -79,6 +79,7 @@ function Navegacion() {
         <Stack.Screen name="auditorias" options={{ title: textos.titulos.auditorias, headerRight: () => <BarraDerecha /> }} />
         <Stack.Screen name="avisos" options={{ title: textos.titulos.avisos, headerRight: () => <MenuOpciones /> }} />
         <Stack.Screen name="aviso/[id]" options={{ title: textos.titulos.avisos }} />
+        <Stack.Screen name="entrega/[id]" options={{ title: textos.titulos.entregasPorConfirmar }} />
         <Stack.Screen name="perfil" options={{ title: textos.titulos.miPerfil, headerRight: () => <BarraDerecha /> }} />
         <Stack.Screen name="auditoria/[id]" options={{ title: '' }} />
         <Stack.Screen name="materiales" options={{ title: textos.titulos.misPedidosMateriales, headerRight: () => <BarraDerecha /> }} />

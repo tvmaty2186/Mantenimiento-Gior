@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Inicio' };
 /** Inicio: lo de todos los días y, al final, Configuración (ADR 059). */
 export default async function PaginaInicio() {
   const { sesion, empresa, permisos } = await contexto();
-  const apps = appsInicio(menuVisible(permisos, sesion.esSuperadmin));
+  const apps = appsInicio(menuVisible(permisos, sesion.esSuperadmin, { usaStock: empresa?.usaStock ?? true }));
   return (
     <div className="flex w-full flex-col gap-8">
       <Encabezado

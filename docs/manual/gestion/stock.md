@@ -42,5 +42,10 @@ En la ficha del artículo, cada movimiento cargado a una OT muestra su número (
 El código se guarda en mayúsculas. Sin categoría queda **Repuesto**; sin unidad, `u`; sin mínimo, 0. Se importa todo o nada.
 Hace falta el permiso **Administrar artículos**. Los saldos no se importan: se cargan con **Registrar movimiento** (ingreso).
 
+## Sin control de stock (ADR 083)
+Si en **Mi empresa** no está tildado **Llevo el control de stock**, el menú dice **Artículos** y la pantalla muestra
+solo la lista (código, nombre, categoría, unidad) con la ayuda "Lo que se entrega a los técnicos. Las cantidades no se
+controlan: se activa en Mi empresa › Control de stock.". No hay alertas, movimientos ni depósitos.
+
 ## Datos demo
 - Depósitos: Pañol central, Camioneta de Tomás. Artículo: Térmica 16 A (TER-16).

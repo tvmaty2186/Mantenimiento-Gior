@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { EntregaResumen } from '@/lib/datos/tipos';
-import { ESTADO_ENTREGA, codigoEntrega, fechaCorta } from '@/componentes/estados';
+import { codigoEntrega, estadoDeEntrega, fechaCorta } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
@@ -35,12 +35,12 @@ export function TablaEntregas({
         id: 'estado',
         titulo: textos.etiquetas.estado,
         tipo: 'estado',
-        valor: (x) => ESTADO_ENTREGA[x.estado].texto,
-        celda: (x) => <Insignia tono={ESTADO_ENTREGA[x.estado].tono}>{ESTADO_ENTREGA[x.estado].texto}</Insignia>,
+        valor: (x) => estadoDeEntrega(x).texto,
+        celda: (x) => <Insignia tono={estadoDeEntrega(x).tono}>{estadoDeEntrega(x).texto}</Insignia>,
         anchoContenido: 120,
       },
       { id: 'tecnico', titulo: textos.etiquetas.tecnico, valor: (x) => x.tecnicoNombre, anchoMin: 160 },
-      { id: 'sitio', titulo: textos.etiquetas.retiraEn, valor: (x) => x.sitioNombre, anchoMin: 160 },
+      { id: 'sitio', titulo: textos.etiquetas.retiraEn, valor: (x) => (x.modo === 'en_mano' ? textos.etiquetas.enMano : x.sitioNombre), anchoMin: 160 },
       { id: 'cosas', titulo: textos.etiquetas.cosas, tipo: 'numero', valor: (x) => x.cantidadItems },
       {
         id: 'aviso',

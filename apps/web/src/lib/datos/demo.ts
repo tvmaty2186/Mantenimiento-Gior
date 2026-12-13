@@ -67,6 +67,7 @@ import type {
   MovimientoStock,
   DatosSitio,
   EntregaResumen,
+  ModoEntrega,
   ItemEntrega,
   Notificacion,
   PosicionTecnico,
@@ -259,7 +260,10 @@ interface EntregaDemo {
   empresaId: string;
   numero: number;
   tecnicoId: string;
-  sitioId: string;
+  modo: ModoEntrega;
+  sitioId: string | null;
+  /** Entrega en mano con control de stock: de dónde salió (ADR 083). */
+  depositoId: string | null;
   nota: string | null;
   estado: EntregaResumen['estado'];
   items: ItemEntrega[];
@@ -384,10 +388,10 @@ function copiarPlantillas(roles: Map<string, RolConPermisos & { empresaId: strin
 
 function crearEstado(): EstadoDemo {
   const empresas: EmpresaDemo[] = [
-    { id: 'emp-demo-1', nombre: 'Gastronomía Demo S.A.', cuit: '30-71234567-8', activo: true, creadoEn: '2026-11-02T12:00:00.000Z', version: 1 },
-    { id: 'emp-demo-2', nombre: 'Cadena de Cafeterías Ejemplo', cuit: null, activo: true, creadoEn: '2026-11-20T12:00:00.000Z', version: 1 },
+    { id: 'emp-demo-1', nombre: 'Gastronomía Demo S.A.', cuit: '30-71234567-8', usaStock: true, activo: true, creadoEn: '2026-11-02T12:00:00.000Z', version: 1 },
+    { id: 'emp-demo-2', nombre: 'Cadena de Cafeterías Ejemplo', cuit: null, usaStock: false, activo: true, creadoEn: '2026-11-20T12:00:00.000Z', version: 1 },
     // Empresa dada de baja: se ve solo en la lista del superadministrador (ADR 034).
-    { id: 'emp-demo-3', nombre: 'Bodegón Cerrado S.R.L.', cuit: '30-70000000-1', activo: false, creadoEn: '2026-10-01T12:00:00.000Z', version: 1 },
+    { id: 'emp-demo-3', nombre: 'Bodegón Cerrado S.R.L.', cuit: '30-70000000-1', usaStock: false, activo: false, creadoEn: '2026-10-01T12:00:00.000Z', version: 1 },
   ];
   const roles = new Map<string, RolConPermisos & { empresaId: string }>();
   for (const e of empresas) copiarPlantillas(roles, e.id);
@@ -1380,7 +1384,7 @@ function crearSeguimiento() {
   const creadoEn = new Date(ahora - 3 * 3600_000).toISOString();
   const entregas = new Map<string, EntregaDemo>();
   entregas.set('ent-1', {
-    id: 'ent-1', empresaId: 'emp-demo-1', numero: 1, tecnicoId: 'usr-tec', sitioId: 'sit-taller', nota: 'Para el cambio de burletes de Palermo',
+    id: 'ent-1', empresaId: 'emp-demo-1', numero: 1, tecnicoId: 'usr-tec', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: 'Para el cambio de burletes de Palermo',
     estado: 'pendiente',
     items: [
       { articuloId: 'art-guantes', descripcion: null, categoria: 'epp', cantidad: 2 },
@@ -1389,7 +1393,7 @@ function crearSeguimiento() {
     avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn, creadoPor: 'usr-admin', version: 1,
   });
   entregas.set('ent-2', {
-    id: 'ent-2', empresaId: 'emp-demo-1', numero: 2, tecnicoId: 'usr-tec2', sitioId: 'sit-taller', nota: null, estado: 'entregada',
+    id: 'ent-2', empresaId: 'emp-demo-1', numero: 2, tecnicoId: 'usr-tec2', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: null, estado: 'entregada',
     items: [{ articuloId: null, descripcion: 'Ropa de trabajo talle M', categoria: 'ropa', cantidad: 2 }],
     avisadoCercaEn: creadoEn, entregadaEn: creadoEn, motivoCancelacion: null,
     recepcion: { nombreRecibe: 'Tamara Técnica', firma: null, firmaEscrita: true, horaServidor: creadoEn, entregadoPor: 'usr-admin', hash: 'a'.repeat(64) },
@@ -1398,7 +1402,7 @@ function crearSeguimiento() {
   // EPP entregado hace 35 días: los guantes (cada 30 días) ya hay que reponerlos (RF-STK-09).
   const hace35 = new Date(ahora - 35 * 86400_000).toISOString();
   entregas.set('ent-3', {
-    id: 'ent-3', empresaId: 'emp-demo-1', numero: 3, tecnicoId: 'usr-tec2', sitioId: 'sit-taller', nota: null, estado: 'entregada',
+    id: 'ent-3', empresaId: 'emp-demo-1', numero: 3, tecnicoId: 'usr-tec2', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: null, estado: 'entregada',
     items: [
       { articuloId: 'art-guantes', descripcion: null, categoria: 'epp', cantidad: 1 },
       { articuloId: 'art-botines', descripcion: null, categoria: 'epp', cantidad: 1 },
@@ -1406,6 +1410,12 @@ function crearSeguimiento() {
     avisadoCercaEn: hace35, entregadaEn: hace35, motivoCancelacion: null,
     recepcion: { nombreRecibe: 'Tamara Técnica', firma: null, firmaEscrita: true, horaServidor: hace35, entregadoPor: 'usr-admin', hash: 'b'.repeat(64) },
     creadoEn: hace35, creadoPor: 'usr-admin', version: 2,
+  });
+  // Entrega en mano esperando que el técnico confirme y firme (ADR 083).
+  entregas.set('ent-4', {
+    id: 'ent-4', empresaId: 'emp-demo-1', numero: 4, tecnicoId: 'usr-tec', modo: 'en_mano', sitioId: null, depositoId: null, nota: null,
+    estado: 'pendiente', items: [{ articuloId: null, descripcion: 'Linterna recargable', categoria: 'herramienta', cantidad: 1 }],
+    avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn, creadoPor: 'usr-admin', version: 1,
   });
   return {
     sitios,
@@ -1719,10 +1729,18 @@ function notificarDemo(empresaId: string, usuarioId: string | null, tipo: string
   });
 }
 
+/** Lo que salió del depósito con una entrega en mano vuelve (al cancelarla o si el técnico no la recibió). */
+function devolverStockEntregaDemo(x: EntregaDemo, motivo: string) {
+  const e = estado();
+  for (const m of e.movimientos.filter((mv) => mv.grupoId === x.id && mv.tipo === 'egreso')) {
+    e.movimientos.push({ ...m, id: `mov-${crypto.randomUUID()}`, tipo: 'ingreso', cantidad: -m.cantidad, motivo, creadoEn: new Date().toISOString() });
+  }
+}
+
 function aEntregaResumen(e: EntregaDemo): EntregaResumen {
   return {
-    id: e.id, numero: e.numero, tecnicoId: e.tecnicoId, tecnicoNombre: nombreDe(e.tecnicoId), sitioId: e.sitioId,
-    sitioNombre: estado().sitios.get(e.sitioId)?.nombre ?? '', estado: e.estado, cantidadItems: e.items.length,
+    id: e.id, numero: e.numero, tecnicoId: e.tecnicoId, tecnicoNombre: nombreDe(e.tecnicoId), modo: e.modo, sitioId: e.sitioId,
+    sitioNombre: e.sitioId ? (estado().sitios.get(e.sitioId)?.nombre ?? '') : '', estado: e.estado, cantidadItems: e.items.length,
     avisadoCercaEn: e.avisadoCercaEn, creadoEn: e.creadoEn, creadoPorNombre: nombreDe(e.creadoPor),
   };
 }
@@ -2017,7 +2035,17 @@ export const repositorioDemo: Repositorio = {
     if (!u) return [];
     return estado()
       .empresas.filter((e) => e.activo && (u.esSuperadmin || (e.id in u.membresias && !u.inactivo?.[e.id])))
-      .map((e) => ({ id: e.id, nombre: e.nombre, logoUrl: urlImagenDemo(`empresa:${e.id}`) }));
+      .map((e) => ({ id: e.id, nombre: e.nombre, logoUrl: urlImagenDemo(`empresa:${e.id}`), usaStock: e.usaStock }));
+  },
+
+  async guardarUsoStock(empresaId, usaStock) {
+    const u = await usuarioActual();
+    if (!u?.esSuperadmin && !(await puedeEn(empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+    const emp = estado().empresas.find((e) => e.id === empresaId);
+    if (!emp) return SIN_PERMISO;
+    emp.usaStock = usaStock;
+    emp.version += 1;
+    return { ok: true, datos: undefined };
   },
 
   async misPermisos(empresaId) {
@@ -3396,7 +3424,7 @@ export const repositorioDemo: Repositorio = {
     if (d.simulada || d.precisionM === null || d.precisionM > PRECISION_MAXIMA_AVISO) return { ok: true, datos: { guardada: true, avisos } };
     const limite = new Date(ahora.getTime() - HORAS_ENTRE_AVISOS * 3600_000).toISOString();
     for (const ent of e.entregas.values()) {
-      const sitio = e.sitios.get(ent.sitioId);
+      const sitio = ent.sitioId ? e.sitios.get(ent.sitioId) : undefined;
       if (ent.empresaId !== empresaId || ent.tecnicoId !== usuarioId || ent.estado !== 'pendiente' || !sitio?.activo) continue;
       if (ent.avisadoCercaEn && ent.avisadoCercaEn >= limite) continue;
       if (distanciaMetros(d.lat, d.lng, sitio.lat, sitio.lng) > sitio.radioM) continue;
@@ -3455,7 +3483,7 @@ export const repositorioDemo: Repositorio = {
       const numero = Math.max(0, ...[...e.entregas.values()].filter((x) => x.empresaId === empresaId).map((x) => x.numero)) + 1;
       const nuevo = `ent-${crypto.randomUUID()}`;
       e.entregas.set(nuevo, {
-        id: nuevo, empresaId, numero, tecnicoId: d.tecnicoId, sitioId: d.sitioId, nota: d.nota, estado: 'pendiente', items,
+        id: nuevo, empresaId, numero, tecnicoId: d.tecnicoId, modo: 'retiro', sitioId: d.sitioId, depositoId: null, nota: d.nota, estado: 'pendiente', items,
         avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn: new Date().toISOString(),
         creadoPor: u?.usuarioId ?? '', version: 1,
       });
@@ -3466,6 +3494,7 @@ export const repositorioDemo: Repositorio = {
     const x = e.entregas.get(id);
     if (!x || x.empresaId !== empresaId) return error('La entrega no existe.');
     if (x.estado !== 'pendiente') return error('La entrega ya está cerrada.');
+    if (x.modo === 'en_mano') return error('Una entrega en mano no se modifica: cancelala y cargala de nuevo.');
     if (x.version !== version) return CONFLICTO;
     Object.assign(x, { tecnicoId: d.tecnicoId, sitioId: d.sitioId, nota: d.nota, items, version: x.version + 1 });
     return { ok: true, datos: { id } };
@@ -3498,8 +3527,86 @@ export const repositorioDemo: Repositorio = {
     if (!motivo.trim()) return { ok: false, codigo: 'validacion', mensaje: 'Contá el motivo.' };
     if (x.version !== version) return CONFLICTO;
     Object.assign(x, { estado: 'cancelada', motivoCancelacion: motivo.trim().slice(0, 300), version: x.version + 1 });
+    devolverStockEntregaDemo(x, `Entrega ${x.numero} cancelada`);
     solicitudSigueEntregaDemo(x, (await usuarioActual())?.usuarioId ?? null);
     notificarDemo(empresaId, x.tecnicoId, 'entrega.cancelada', 'Se canceló una entrega', `Entrega ${x.numero}: ${motivo.trim().slice(0, 200)}`, `/admin/entregas/${x.id}`);
+    return { ok: true, datos: undefined };
+  },
+
+  async registrarEntregaEnMano(empresaId, d) {
+    // Como public.registrar_entrega_en_mano() (ADR 083).
+    if (!(await puedeEn(empresaId, 'entregas.registrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
+    const e = estado();
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    if (d.items.length < 1 || d.items.length > 50) return error('Cargá entre 1 y 50 cosas para entregar.');
+    if (!esTecnico(d.tecnicoId, empresaId)) return error('Elegí un técnico de la empresa.');
+    for (const i of d.items) {
+      const a = i.articuloId ? e.articulos.get(i.articuloId) : undefined;
+      if (i.articuloId && (!a || a.empresaId !== empresaId || !a.activo)) return error('Elegí artículos activos de la empresa.');
+      if (!i.articuloId && !i.descripcion?.trim()) return error('Cada renglón lleva un artículo o una descripción.');
+      if (!(i.cantidad > 0)) return error('La cantidad tiene que ser mayor que cero.');
+    }
+    const items = d.items.map((i) => ({ ...i, descripcion: i.articuloId ? null : i.descripcion!.trim(), cantidad: Math.round(i.cantidad * 100) / 100 }));
+    const usaStock = e.empresas.find((x) => x.id === empresaId)?.usaStock ?? false;
+    const depositoId = usaStock ? d.depositoId : null;
+    const conArticulos = items.filter((i) => i.articuloId);
+    const u = await usuarioActual();
+    const numero = Math.max(0, ...[...e.entregas.values()].filter((x) => x.empresaId === empresaId).map((x) => x.numero)) + 1;
+    const nuevo = `ent-${crypto.randomUUID()}`;
+    if (usaStock && conArticulos.length > 0) {
+      const dep = depositoId ? e.depositos.get(depositoId) : undefined;
+      if (!dep || dep.empresaId !== empresaId) return error('Elegí de qué depósito sale.');
+      const porArticulo = new Map<string, number>();
+      for (const i of conArticulos) porArticulo.set(i.articuloId!, (porArticulo.get(i.articuloId!) ?? 0) + i.cantidad);
+      for (const [articuloId, cantidad] of porArticulo) {
+        const saldo = saldoDemo(articuloId, dep.id);
+        if (cantidad > saldo) return error(`No hay stock suficiente de ${e.articulos.get(articuloId)?.nombre ?? ''} en el depósito (hay ${saldo.toLocaleString('es-AR')}).`);
+      }
+      for (const [articuloId, cantidad] of porArticulo) {
+        e.movimientos.push({
+          id: `mov-${crypto.randomUUID()}`, grupoId: nuevo, empresaId, articuloId, depositoId: dep.id, tipo: 'egreso', cantidad: -cantidad,
+          motivo: `Entrega ${numero} a ${nombreDe(d.tecnicoId)}`, otId: null, registradoPor: u?.usuarioId ?? '', creadoEn: new Date().toISOString(),
+        });
+      }
+    }
+    e.entregas.set(nuevo, {
+      id: nuevo, empresaId, numero, tecnicoId: d.tecnicoId, modo: 'en_mano', sitioId: null, depositoId, nota: d.nota, estado: 'pendiente', items,
+      avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn: new Date().toISOString(),
+      creadoPor: u?.usuarioId ?? '', version: 1,
+    });
+    notificarDemo(empresaId, d.tecnicoId, 'entrega.para_confirmar', `${nombreDe(u?.usuarioId ?? '') || 'El pañol'} te entregó: ${resumenItems(items)}`,
+      'Confirmá que lo recibiste y firmá.', `/admin/entregas/${nuevo}`);
+    return { ok: true, datos: { id: nuevo } };
+  },
+
+  async confirmarEntrega(empresaId, id, firma) {
+    // Como public.confirmar_entrega(): solo el técnico de la entrega, con su firma.
+    const u = await usuarioActual();
+    const x = estado().entregas.get(id);
+    if (!u || !x || x.empresaId !== empresaId || x.tecnicoId !== u.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta entrega no es para vos.' };
+    if (x.modo !== 'en_mano') return { ok: false, codigo: 'validacion', mensaje: 'Esta entrega se firma en el pañol al retirarla.' };
+    if (x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'La entrega ya está cerrada.' };
+    if (!firmaValida(firma)) return { ok: false, codigo: 'validacion', mensaje: 'Falta tu firma.' };
+    const ahora = new Date().toISOString();
+    const nombre = nombreDe(u.usuarioId) || 'Técnico';
+    const hash = createHash('sha256').update(JSON.stringify([id, x.tecnicoId, nombre, firma, false, x.items])).digest('hex');
+    x.recepcion = { nombreRecibe: nombre, firma, firmaEscrita: false, horaServidor: ahora, entregadoPor: x.creadoPor, hash };
+    Object.assign(x, { estado: 'entregada', entregadaEn: ahora, version: x.version + 1 });
+    notificarDemo(empresaId, x.creadoPor, 'entrega.recibida', `${nombre} recibió la entrega ${x.numero}`, '', `/admin/entregas/${x.id}`);
+    return { ok: true, datos: undefined };
+  },
+
+  async rechazarEntrega(empresaId, id, motivo) {
+    // Como public.rechazar_entrega(): se cancela, vuelve el stock y se avisa a quien la registró.
+    const u = await usuarioActual();
+    const x = estado().entregas.get(id);
+    if (!u || !x || x.empresaId !== empresaId || x.tecnicoId !== u.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta entrega no es para vos.' };
+    if (x.modo !== 'en_mano' || x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'La entrega ya está cerrada.' };
+    const m = motivo.trim().slice(0, 250);
+    if (!m) return { ok: false, codigo: 'validacion', mensaje: 'Contá qué pasó.' };
+    Object.assign(x, { estado: 'cancelada', motivoCancelacion: `El técnico no la recibió: ${m}`, version: x.version + 1 });
+    devolverStockEntregaDemo(x, `Entrega ${x.numero} no recibida`);
+    notificarDemo(empresaId, x.creadoPor, 'entrega.rechazada', `${nombreDe(x.tecnicoId) || 'El técnico'} no recibió la entrega ${x.numero}`, m, `/admin/entregas/${x.id}`);
     return { ok: true, datos: undefined };
   },
 
@@ -3862,7 +3969,7 @@ export const repositorioDemo: Repositorio = {
       return { ok: false, codigo: 'validacion', mensaje: 'Ya hay una empresa con ese nombre.' };
     }
     const id = `emp-${crypto.randomUUID()}`;
-    estado().empresas.push({ id, nombre, cuit: d.cuit, activo: true, creadoEn: new Date().toISOString(), version: 1 });
+    estado().empresas.push({ id, nombre, cuit: d.cuit, usaStock: false, activo: true, creadoEn: new Date().toISOString(), version: 1 });
     copiarPlantillas(estado().roles, id);
     if (!administrador) return { ok: true, datos: { id, invitacion: 'sin_invitar' } };
     const rolId = (await repositorioDemo.rolAdministrador(id))!;

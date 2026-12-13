@@ -76,6 +76,7 @@ const PANTALLAS = [
   { ruta: '/admin/entregas/nueva', nombre: 'Nueva entrega', conSesion: true },
   { ruta: '/admin/entregas/ent-1', nombre: 'Entrega pendiente', conSesion: true },
   { ruta: '/admin/entregas/ent-2', nombre: 'Entrega firmada', conSesion: true },
+  { ruta: '/admin/entregas/ent-4', nombre: 'Entrega en mano por confirmar', conSesion: true },
   { ruta: '/admin/avisos', nombre: 'Avisos', conSesion: true },
   { ruta: '/admin/documentos', nombre: 'Documentos', conSesion: true },
   { ruta: '/admin/documentos/nuevo', nombre: 'Nuevo documento', conSesion: true },

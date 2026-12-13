@@ -7,10 +7,10 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { CATEGORIA_ARTICULO, ESTADO_ENTREGA, cantidadConUnidad, codigoEntrega } from '@/componentes/estados';
+import { CATEGORIA_ARTICULO, cantidadConUnidad, codigoEntrega, estadoDeEntrega } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { FormularioEntrega } from '../FormularioEntrega';
-import { CancelarEntrega, RecibirEntrega } from '../RecibirEntrega';
+import { CancelarEntrega, ConfirmarEntrega, RecibirEntrega, RechazarEntrega } from '../RecibirEntrega';
 
 export const metadata: Metadata = { title: 'Entrega' };
 
@@ -28,19 +28,23 @@ export default async function PaginaEntrega({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; guardado?: string; entregada?: string }>;
+  searchParams: Promise<{ creado?: string; guardado?: string; entregada?: string; enMano?: string; confirmada?: string; rechazada?: string }>;
 }) {
-  const { empresa, permisos } = await contexto();
+  const { empresa, permisos, sesion } = await contexto();
   if (!empresa) notFound();
   const { id } = await params;
-  const { creado, guardado, entregada } = await searchParams;
+  const { creado, guardado, entregada, enMano, confirmada, rechazada } = await searchParams;
   const repo = await repositorio();
   const entrega = await repo.entrega(empresa.id, id);
   if (!entrega) notFound();
   const registra = puede(permisos, 'entregas.registrar');
   const pendiente = entrega.estado === 'pendiente';
+  const enManoPendiente = pendiente && entrega.modo === 'en_mano';
+  // En mano: solo el técnico de la entrega la confirma con su firma (ADR 083).
+  const esMia = entrega.tecnicoId === sesion.usuarioId;
+  const estadoVista = estadoDeEntrega(entrega);
   const [tecnicos, sitios, articulos] =
-    registra && pendiente
+    registra && pendiente && entrega.modo === 'retiro'
       ? await Promise.all([repo.tecnicosDetalle(empresa.id), repo.sitios(empresa.id), repo.articulos(empresa.id)])
       : [[], [], []];
 
@@ -55,7 +59,7 @@ export default async function PaginaEntrega({
         titulo={`${codigoEntrega(entrega.numero)} · ${entrega.tecnicoNombre}`}
         acciones={
           <>
-            <Insignia tono={ESTADO_ENTREGA[entrega.estado].tono}>{ESTADO_ENTREGA[entrega.estado].texto}</Insignia>
+            <Insignia tono={estadoVista.tono}>{estadoVista.texto}</Insignia>
             {entrega.recepcion ? (
               <BotonEnlace href={`/admin/entregas/${entrega.id}/comprobante`} variante="secundario" icono={<FileText className="size-5" />}>
                 {textos.botones.comprobantePdf}
@@ -67,19 +71,29 @@ export default async function PaginaEntrega({
       {creado ? <Alerta tono="exito">{textos.mensajes.entregaGuardada}</Alerta> : null}
       {guardado ? <Alerta tono="exito">{textos.mensajes.entregaActualizada}</Alerta> : null}
       {entregada ? <Alerta tono="exito">{textos.mensajes.entregaRegistrada}</Alerta> : null}
+      {enMano ? <Alerta tono="exito">{textos.mensajes.entregaEnMano}</Alerta> : null}
+      {confirmada ? <Alerta tono="exito">{textos.mensajes.entregaConfirmada}</Alerta> : null}
+      {rechazada ? <Alerta tono="exito">{textos.mensajes.entregaRechazada}</Alerta> : null}
+      {enManoPendiente && !esMia && !enMano ? <Alerta tono="info">{textos.mensajes.esperandoConfirmacion}</Alerta> : null}
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section aria-labelledby="datos-entrega" className="hoja flex flex-col gap-4 p-5">
           <h2 id="datos-entrega" className="text-xl font-semibold">{textos.titulos.queSeEntrega}</h2>
           <dl className="grid gap-4 sm:grid-cols-2">
             <Dato etiqueta={textos.etiquetas.tecnico}>{entrega.tecnicoNombre}</Dato>
-            <Dato etiqueta={textos.etiquetas.retiraEn}>{entrega.sitioNombre}</Dato>
+            {entrega.modo === 'en_mano' ? (
+              <Dato etiqueta={textos.etiquetas.comoSeEntrega}>{textos.etiquetas.enMano}</Dato>
+            ) : (
+              <Dato etiqueta={textos.etiquetas.retiraEn}>{entrega.sitioNombre}</Dato>
+            )}
             <Dato etiqueta={textos.etiquetas.creada}>
               {fechaHora(entrega.creadoEn)} · {entrega.creadoPorNombre}
             </Dato>
-            <Dato etiqueta={textos.etiquetas.avisoLlegada}>
-              {entrega.avisadoCercaEn ? fechaHora(entrega.avisadoCercaEn) : textos.estados.noAvisado}
-            </Dato>
+            {entrega.modo === 'retiro' ? (
+              <Dato etiqueta={textos.etiquetas.avisoLlegada}>
+                {entrega.avisadoCercaEn ? fechaHora(entrega.avisadoCercaEn) : textos.estados.noAvisado}
+              </Dato>
+            ) : null}
             {entrega.nota ? <Dato etiqueta={textos.etiquetas.nota}>{entrega.nota}</Dato> : null}
             {entrega.motivoCancelacion ? <Dato etiqueta={textos.etiquetas.motivo}>{entrega.motivoCancelacion}</Dato> : null}
           </dl>
@@ -112,7 +126,12 @@ export default async function PaginaEntrega({
             )}
             <p className="numeros break-all text-sm text-texto-2">SHA-256: {entrega.recepcion.hash}</p>
           </section>
-        ) : registra && pendiente ? (
+        ) : enManoPendiente && esMia ? (
+          <section aria-labelledby="confirmar" className="hoja flex flex-col gap-4 p-5">
+            <h2 id="confirmar" className="text-xl font-semibold">{textos.titulos.confirmarEntrega}</h2>
+            <ConfirmarEntrega id={entrega.id} />
+          </section>
+        ) : registra && pendiente && entrega.modo === 'retiro' ? (
           <section aria-labelledby="recibir" className="hoja flex flex-col gap-4 p-5">
             <h2 id="recibir" className="text-xl font-semibold">{textos.botones.registrarEntrega}</h2>
             <RecibirEntrega id={entrega.id} nombreTecnico={entrega.tecnicoNombre} />
@@ -120,8 +139,18 @@ export default async function PaginaEntrega({
         ) : null}
       </div>
 
+      {enManoPendiente && esMia ? (
+        <details className="hoja p-5">
+          <summary className="cursor-pointer text-xl font-semibold">{textos.botones.noLoRecibi}</summary>
+          <div className="mt-4">
+            <RechazarEntrega id={entrega.id} />
+          </div>
+        </details>
+      ) : null}
+
       {registra && pendiente ? (
         <>
+          {entrega.modo === 'retiro' ? (
           <details className="hoja p-5">
             <summary className="cursor-pointer text-xl font-semibold">{textos.botones.editar}</summary>
             <div className="mt-4">
@@ -134,6 +163,7 @@ export default async function PaginaEntrega({
               />
             </div>
           </details>
+          ) : null}
           <details className="hoja p-5">
             <summary className="cursor-pointer text-xl font-semibold">{textos.botones.cancelarEntrega}</summary>
             <div className="mt-4">

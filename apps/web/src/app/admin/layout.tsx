@@ -25,7 +25,7 @@ function iniciales(nombre: string) {
 
 export default async function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const { sesion, empresas, empresa, permisos, modo } = await contexto();
-  const items = menuVisible(permisos, sesion.esSuperadmin);
+  const items = menuVisible(permisos, sesion.esSuperadmin, { usaStock: empresa?.usaStock ?? true });
   const marca = await marcaActual();
   const sinLeer = empresa ? (await (await repositorio()).notificaciones(empresa.id)).filter((n) => !n.leida).length : 0;
 

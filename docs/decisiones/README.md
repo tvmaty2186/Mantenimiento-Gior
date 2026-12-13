@@ -87,3 +87,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [080](080-importar-articulos.md) | Importar artículos de stock desde Excel | Aceptada |
 | [081](081-etiquetas-herramientas.md) | Etiquetas QR de herramientas | Aceptada |
 | [082](082-fechas-dd-mm-aaaa.md) | Fechas siempre dd/mm/aaaa y hora de 24 h | Aceptada |
+| [083](083-entregas-en-mano.md) | Entregas en mano con confirmación del técnico y control de stock opcional | Aceptada |

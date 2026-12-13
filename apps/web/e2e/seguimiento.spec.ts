@@ -12,6 +12,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(page.getByRole('heading', { name: 'Entregas a técnicos', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Nueva entrega' }).click();
     await expect(page.getByRole('heading', { name: 'Nueva entrega', level: 1 })).toBeVisible();
+    await page.getByLabel('Lo retira en un pañol').check();
     await elegirEnDesplegable(page, 'Técnico', 'Tamara Técnica');
     await elegirEnDesplegable(page, 'Dónde retira', 'Taller y pañol Barracas');
     await elegirEnDesplegable(page, /^Artículo 1/, 'GUA-NIT · Guantes de nitrilo');

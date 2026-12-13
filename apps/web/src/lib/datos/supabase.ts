@@ -297,7 +297,7 @@ function aSolicitudResumen(f: any, n: Map<string, string>) {
 }
 
 const COLUMNAS_ENTREGA =
-  'id, numero, tecnico_id, sitio_id, nota, estado, avisado_cerca_en, entregada_en, motivo_cancelacion, creado_en, creado_por, version, ' +
+  'id, numero, tecnico_id, modo, sitio_id, nota, estado, avisado_cerca_en, entregada_en, motivo_cancelacion, creado_en, creado_por, version, ' +
   'sitios (nombre), entregas_programadas_items (orden, articulo_id, descripcion, categoria, cantidad, articulos (nombre, codigo, unidad, categoria))';
 function aEntrega(f: any, n: Map<string, string>): Entrega & EntregaResumen {
   const items = [...(f.entregas_programadas_items ?? [])]
@@ -316,6 +316,7 @@ function aEntrega(f: any, n: Map<string, string>): Entrega & EntregaResumen {
     numero: Number(f.numero),
     tecnicoId: f.tecnico_id,
     tecnicoNombre: n.get(f.tecnico_id) ?? '',
+    modo: f.modo ?? 'retiro',
     sitioId: f.sitio_id,
     sitioNombre: f.sitios?.nombre ?? '',
     estado: f.estado,
@@ -705,9 +706,19 @@ export const repositorioSupabase: Repositorio = {
 
   async empresas() {
     const sb = await clienteServidor();
-    const { data, error } = await sb.from('empresas').select('id, nombre, logo_ruta').eq('activo', true).order('nombre');
+    const { data, error } = await sb.from('empresas').select('id, nombre, logo_ruta, usa_stock').eq('activo', true).order('nombre');
     if (error) throw error;
-    return (data ?? []).map((e) => ({ id: e.id as string, nombre: e.nombre as string, logoUrl: urlMarca(e.logo_ruta as string | null) }));
+    return (data ?? []).map((e) => ({
+      id: e.id as string, nombre: e.nombre as string, logoUrl: urlMarca(e.logo_ruta as string | null), usaStock: e.usa_stock === true,
+    }));
+  },
+
+  async guardarUsoStock(empresaId, usaStock) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('empresas').update({ usa_stock: usaStock }).eq('id', empresaId).select('id');
+    if (error) return traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar esto.' };
+    return { ok: true, datos: undefined };
   },
 
   async misPermisos(empresaId) {
@@ -1554,6 +1565,33 @@ export const repositorioSupabase: Repositorio = {
   async cancelarEntrega(_empresaId, id, motivo, version) {
     const sb = await clienteServidor();
     const { error } = await sb.rpc('cancelar_entrega_programada', { p_entrega: id, p_motivo: motivo, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async registrarEntregaEnMano(empresaId, d) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('registrar_entrega_en_mano', {
+      p_empresa: empresaId,
+      p_tecnico: d.tecnicoId,
+      p_deposito: d.depositoId,
+      p_nota: d.nota,
+      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, categoria: i.categoria, cantidad: i.cantidad })),
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data as string } };
+  },
+
+  async confirmarEntrega(_empresaId, id, firma) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('confirmar_entrega', { p_entrega: id, p_firma: firma });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
+  async rechazarEntrega(_empresaId, id, motivo) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('rechazar_entrega', { p_entrega: id, p_motivo: motivo });
     if (error) return traducir(error);
     return { ok: true, datos: undefined };
   },

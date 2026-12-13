@@ -1,14 +1,17 @@
 # Entregas a técnicos › Nueva entrega
 
-**Para qué sirve:** programar lo que un técnico tiene que retirar del pañol (artículos del stock o cosas sueltas,
-como una herramienta). Al llegar al pañol, el GPS avisa y el técnico firma la recepción.
+**Para qué sirve:** registrar lo que se le da a un técnico (artículos, EPP, ropa, insumos, repuestos o cosas sueltas,
+como una herramienta). **En mano:** se lo diste ahora; al técnico le llega "Juan Pérez te entregó: …", confirma y firma
+en la app. **Lo retira en un pañol:** al llegar, el GPS avisa y firma la recepción ahí.
 **Quién la ve:** permiso `entregas.registrar` · **Cómo se llega:** Materiales › Entregas › **Nueva entrega** (`/admin/entregas/nueva`)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Técnico | Lista desplegable con Buscar | Quién retira | — |
-| Dónde retira | Lista desplegable con Buscar | Pañol, depósito o taller donde lo retira. Si hay uno solo, ya viene elegido. Si no está, **+ Nuevo sitio** (abajo de la lista) abre la ventana "Nuevo sitio" con lo que escribiste como nombre; completá latitud, longitud y tipo y tocá **Crear**: queda elegido sin salir de la entrega | **+ Nuevo sitio** solo con permiso `configuracion.administrar` |
+| Cómo se entrega | Opciones | **En mano: confirma con su firma** (viene elegida) o **Lo retira en un pañol** | Solo al crear |
+| Técnico | Lista desplegable con Buscar | A quién se le entrega | — |
+| Sale del depósito | Lista desplegable | De qué depósito se descuenta | Solo en mano, con control de stock y al menos un artículo |
+| Dónde retira | Lista desplegable con Buscar | Solo con **Lo retira en un pañol**. Pañol, depósito o taller donde lo retira. Si hay uno solo, ya viene elegido. Si no está, **+ Nuevo sitio** (abajo de la lista) abre la ventana "Nuevo sitio" con lo que escribiste como nombre; completá latitud, longitud y tipo y tocá **Crear**: queda elegido sin salir de la entrega | **+ Nuevo sitio** solo con permiso `configuracion.administrar` |
 | Qué se entrega | Sección | Un renglón por cosa | — |
 | Artículo N | Lista desplegable con Buscar (opcional) | Artículo del stock ("código · nombre"; se puede buscar por código). Tocar el elegido lo quita | — |
 | Descripción | Texto | Qué es, si no es un artículo del stock | Deshabilitada con artículo elegido |
@@ -17,11 +20,34 @@ como una herramienta). Al llegar al pañol, el GPS avisa y el técnico firma la 
 | Quitar N | Botón (tacho) | Saca el renglón | Deshabilitado si hay un solo renglón |
 | Agregar renglón | Botón | Suma otro renglón (hasta 50) | — |
 | Nota | Texto (opcional) | Aclaraciones | — |
-| Nueva entrega / Guardar | Botón | Guarda y le avisa al técnico | — |
+| Entregar ahora | Botón | Registra la entrega en mano y le avisa al técnico para que confirme y firme | Solo en mano |
+| Nueva entrega / Guardar | Botón | Guarda y le avisa al técnico | Solo con Lo retira en un pañol |
 
 ## Acciones
-### Programar una entrega
-1. Tocá **Nueva entrega**.
+### Entregar algo en mano
+1. Tocá **Nueva entrega**. **Cómo se entrega** ya viene en **En mano: confirma con su firma**.
+2. Elegí el **Técnico** (ejemplo: `Tomás Técnico`).
+3. En **Artículo 1** elegí el artículo (ejemplo: `Guantes de nitrilo`) o escribí la **Descripción** (ejemplo: `Zapatos de seguridad`). Completá la **Cantidad**.
+4. Si la empresa lleva el control de stock, elegí **Sale del depósito**.
+5. Tocá **Entregar ahora**.
+**Resultado:** aparece "Listo. Le avisamos al técnico para que confirme y firme." y la entrega queda **Por confirmar**.
+Con control de stock, ya se descontó del depósito. Cuando el técnico firma, pasa a **Entregada** y te llega el aviso.
+**Captura:** `gestion/entregas/en-mano`
+
+### Ver si el técnico confirmó
+1. Abrí la entrega desde **Entregas**.
+**Resultado:** mientras no firma dice "Esperando que el técnico confirme y firme."; después, **Recepción firmada** con
+la firma. Si el técnico avisó que no le llegó, queda **Cancelada** con lo que contó y el stock vuelve.
+**Captura:** `gestion/entregas/por-confirmar`
+
+### Confirmar desde el panel (técnico)
+1. Si sos el técnico y entrás al panel, abrí el aviso o la entrega: aparece **Confirmá que lo recibiste**.
+2. Firmá en el recuadro y tocá **Confirmar y firmar**. Aparece "Listo. Quedó firmado que lo recibiste.".
+3. Si no te llegó, abrí **No lo recibí**, escribí **Qué pasó** y tocá **Avisar que no llegó**. Aparece
+   "Listo. Le avisamos al pañol que no lo recibiste.".
+
+### Programar una entrega para retirar
+1. Tocá **Nueva entrega** y elegí **Lo retira en un pañol**.
 2. Tocá **Técnico**, escribí parte del nombre y elegilo (ejemplo: `Tamara Técnica`).
 3. Elegí **Dónde retira** (ejemplo: `Taller y pañol Barracas`).
 4. En **Artículo 1** escribí el código o el nombre (ejemplo: `gua`) y elegí `GUA-NIT · Guantes de nitrilo`. Completá la **Cantidad**.
@@ -31,7 +57,18 @@ como una herramienta). Al llegar al pañol, el GPS avisa y el técnico firma la 
 ## Mensajes
 | Mensaje (texto exacto) | Cuándo | Qué hacer |
 |---|---|---|
-| Listo. Le avisamos al técnico. | Se guardó | — |
+| Listo. Le avisamos al técnico. | Se guardó una entrega para retirar | — |
+| Listo. Le avisamos al técnico para que confirme y firme. | Se registró una entrega en mano | Esperá la firma |
+| Esperando que el técnico confirme y firme. | La entrega en mano todavía no se firmó | — |
+| Elegí de qué depósito sale. | Con control de stock, falta el depósito | Elegilo |
+| Contá qué pasó. | El técnico tocó Avisar que no llegó sin escribir | Escribí qué pasó |
+| Una entrega en mano no se modifica: cancelala y cargala de nuevo. | Se quiso editar una entrega en mano | Cancelala y cargala de nuevo |
+
+## Reglas
+- Una entrega en mano no se edita: se cancela (vuelve el stock) y se carga de nuevo.
+- Solo el técnico al que se le entregó puede confirmarla. La firma queda guardada y no se puede borrar.
+- Con control de stock, se descuenta al tocar **Entregar ahora**; si el técnico dice que no le llegó o se cancela, vuelve.
 
 ## Datos demo
 - Pañoles: Taller y pañol Barracas, Pañol central. Artículo: GUA-NIT · Guantes de nitrilo.
+- Entrega 4: **Linterna recargable** en mano para Tomás Técnico, **Por confirmar** (entrá como `tecnico@demo.gior` para firmarla).

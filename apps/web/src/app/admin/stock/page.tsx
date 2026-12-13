@@ -18,7 +18,8 @@ export default async function PaginaStock() {
   const { empresa, permisos } = await contexto();
   const administra = puede(permisos, 'articulos.administrar');
   if (!empresa || !(administra || puede(permisos, 'stock.ver'))) notFound();
-  const mueve = puede(permisos, 'stock.mover') || puede(permisos, 'stock.ajustar');
+  const usaStock = empresa.usaStock;
+  const mueve = usaStock && (puede(permisos, 'stock.mover') || puede(permisos, 'stock.ajustar'));
   const repo = await repositorio();
   const [articulos, depositos, saldos, preferencias] = await Promise.all([
     repo.articulos(empresa.id),
@@ -31,14 +32,15 @@ export default async function PaginaStock() {
     porDeposito: Object.fromEntries(saldos.filter((s) => s.articuloId === a.id).map((s) => [s.depositoId, s.cantidad])),
   }));
   const activos = articulos.filter((a) => a.activo && a.stockMinimo > 0);
-  const sinStock = activos.filter((a) => a.stockTotal <= 0).length;
-  const bajoMinimo = activos.filter((a) => a.stockTotal > 0 && a.stockTotal < a.stockMinimo).length;
+  // Sin control de stock no hay cantidades que mirar: solo la lista de artículos (ADR 083).
+  const sinStock = usaStock ? activos.filter((a) => a.stockTotal <= 0).length : 0;
+  const bajoMinimo = usaStock ? activos.filter((a) => a.stockTotal > 0 && a.stockTotal < a.stockMinimo).length : 0;
 
   return (
     <div className="flex flex-col gap-6">
       <Encabezado
-        titulo={textos.titulos.stock}
-        ayuda={textos.ayudas.stock}
+        titulo={usaStock ? textos.titulos.stock : textos.titulos.articulos}
+        ayuda={usaStock ? textos.ayudas.stock : textos.ayudas.articulosSinStock}
         acciones={
           <>
             {mueve && depositos.length > 0 && articulos.length > 0 ? (
@@ -51,9 +53,11 @@ export default async function PaginaStock() {
                 {textos.botones.nuevoArticulo}
               </BotonEnlace>
             ) : null}
-            <BotonEnlace href="/admin/stock/depositos" variante="secundario" icono={<Warehouse className="size-5" />}>
-              {textos.botones.depositos}
-            </BotonEnlace>
+            {usaStock ? (
+              <BotonEnlace href="/admin/stock/depositos" variante="secundario" icono={<Warehouse className="size-5" />}>
+                {textos.botones.depositos}
+              </BotonEnlace>
+            ) : null}
             <BotonExportar que="stock" permisos={permisos} />
           </>
         }
@@ -66,13 +70,14 @@ export default async function PaginaStock() {
           {bajoMinimo === 1 ? 'Hay 1 artículo bajo el mínimo.' : `Hay ${bajoMinimo} artículos bajo el mínimo.`}
         </Alerta>
       ) : null}
-      {depositos.length === 0 ? <Alerta tono="info">{textos.mensajes.sinDepositos}</Alerta> : null}
+      {usaStock && depositos.length === 0 ? <Alerta tono="info">{textos.mensajes.sinDepositos}</Alerta> : null}
       {articulos.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinArticulos}</Alerta>
       ) : (
         <TablaStock
           filas={filas}
-          depositos={depositos.filter((d) => d.activo).map((d) => ({ id: d.id, nombre: d.nombre }))}
+          depositos={usaStock ? depositos.filter((d) => d.activo).map((d) => ({ id: d.id, nombre: d.nombre })) : []}
+          usaStock={usaStock}
           preferencias={(preferencias as PreferenciasTabla | null) ?? undefined}
           clavePreferencias={CLAVE_PREFERENCIAS}
         />

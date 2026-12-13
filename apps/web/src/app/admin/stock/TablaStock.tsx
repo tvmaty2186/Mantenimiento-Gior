@@ -17,9 +17,12 @@ export function TablaStock({
   depositos,
   preferencias,
   clavePreferencias,
+  usaStock = true,
 }: {
   filas: Fila[];
   depositos: Array<{ id: string; nombre: string }>;
+  /** Sin control de stock: sin estado ni cantidades (ADR 083). */
+  usaStock?: boolean;
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
@@ -37,31 +40,35 @@ export function TablaStock({
         ),
         anchoMin: 200,
       },
-      {
-        id: 'estado',
-        titulo: textos.etiquetas.estado,
-        tipo: 'estado',
-        valor: (a) => (a.activo ? estadoStock(a.stockTotal, a.stockMinimo).texto : textos.estados.inactivo),
-        celda: (a) => {
-          const e = a.activo ? estadoStock(a.stockTotal, a.stockMinimo) : { tono: 'neutro' as const, texto: textos.estados.inactivo };
-          return <Insignia tono={e.tono}>{e.texto}</Insignia>;
-        },
-        anchoContenido: 140,
-      },
-      {
-        id: 'total',
-        titulo: textos.etiquetas.stockTotal,
-        tipo: 'numero',
-        valor: (a) => a.stockTotal,
-        celda: (a) => <span className="numeros">{numero(a.stockTotal)}</span>,
-      },
-      {
-        id: 'minimo',
-        titulo: textos.etiquetas.stockMinimo,
-        tipo: 'numero',
-        valor: (a) => a.stockMinimo,
-        celda: (a) => <span className="numeros">{numero(a.stockMinimo)}</span>,
-      },
+      ...(usaStock
+        ? ([
+          {
+            id: 'estado',
+            titulo: textos.etiquetas.estado,
+            tipo: 'estado',
+            valor: (a) => (a.activo ? estadoStock(a.stockTotal, a.stockMinimo).texto : textos.estados.inactivo),
+            celda: (a) => {
+              const e = a.activo ? estadoStock(a.stockTotal, a.stockMinimo) : { tono: 'neutro' as const, texto: textos.estados.inactivo };
+              return <Insignia tono={e.tono}>{e.texto}</Insignia>;
+            },
+            anchoContenido: 140,
+          },
+          {
+            id: 'total',
+            titulo: textos.etiquetas.stockTotal,
+            tipo: 'numero',
+            valor: (a) => a.stockTotal,
+            celda: (a) => <span className="numeros">{numero(a.stockTotal)}</span>,
+          },
+          {
+            id: 'minimo',
+            titulo: textos.etiquetas.stockMinimo,
+            tipo: 'numero',
+            valor: (a) => a.stockMinimo,
+            celda: (a) => <span className="numeros">{numero(a.stockMinimo)}</span>,
+          },
+          ] as Columna<Fila>[])
+        : []),
       { id: 'unidad', titulo: textos.etiquetas.unidad, valor: (a) => a.unidad, anchoContenido: 80 },
       { id: 'categoria', titulo: textos.etiquetas.categoria, valor: (a) => CATEGORIA_ARTICULO[a.categoria] },
       ...depositos.map(
@@ -75,7 +82,7 @@ export function TablaStock({
       ),
       { id: 'marca', titulo: textos.etiquetas.marca, valor: (a) => a.marca },
     ],
-    [depositos],
+    [depositos, usaStock],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

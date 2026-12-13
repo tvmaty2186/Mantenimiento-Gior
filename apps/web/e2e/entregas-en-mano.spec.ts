@@ -1,0 +1,111 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { elegirEnDesplegable, ingresar } from './ayudas';
+
+/** Dibuja una firma en zigzag dentro del recuadro. */
+async function firmar(page: Page, recuadro: Locator) {
+  const caja = (await recuadro.boundingBox())!;
+  await page.mouse.move(caja.x + caja.width * 0.1, caja.y + caja.height * 0.6);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i += 1) {
+    await page.mouse.move(caja.x + caja.width * (0.1 + i * 0.06), caja.y + caja.height * (i % 2 ? 0.3 : 0.7), { steps: 2 });
+  }
+  await page.mouse.up();
+}
+
+/** El pañol registra una entrega en mano a Tomás y devuelve su dirección. */
+async function entregarEnMano(page: Page, que: string) {
+  await ingresar(page);
+  await page.goto('/admin/entregas/nueva');
+  await expect(page.getByLabel('En mano: confirma con su firma')).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Dónde retira', exact: true })).toHaveCount(0);
+  await elegirEnDesplegable(page, 'Técnico', 'Tomás Técnico');
+  await page.getByLabel(/^Descripción/).fill(que);
+  await page.getByLabel('Categoría').selectOption({ label: 'EPP' });
+  await page.getByRole('button', { name: 'Entregar ahora' }).click();
+  await expect(page.getByText('Listo. Le avisamos al técnico para que confirme y firme.')).toBeVisible();
+  await expect(page.getByText('Por confirmar')).toBeVisible();
+  await expect(page.getByText('En mano', { exact: true })).toBeVisible();
+  return page.url().replace(/\?.*$/, '');
+}
+
+test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('el pañol entrega, al técnico le llega el aviso y confirma con su firma', async ({ page }) => {
+    const url = await entregarEnMano(page, 'Zapatos de seguridad');
+
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    await page.getByRole('link', { name: /Ana Administradora te entregó: 1 u Zapatos de seguridad/ }).first().click();
+    await expect(page).toHaveURL(url);
+    const confirmar = page.getByRole('region', { name: 'Confirmá que lo recibiste' });
+    await confirmar.getByRole('button', { name: 'Confirmar y firmar' }).click();
+    await expect(page.getByText('Falta tu firma.')).toBeVisible();
+    await firmar(page, confirmar.getByRole('img', { name: 'Firma' }));
+    await confirmar.getByRole('button', { name: 'Confirmar y firmar' }).click();
+    await expect(page.getByText('Listo. Quedó firmado que lo recibiste.')).toBeVisible();
+    await expect(page.getByText('Entregada', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Recepción firmada' }).getByText('Ana Administradora')).toBeVisible();
+
+    // A quien entregó le llega que el técnico confirmó.
+    await ingresar(page);
+    await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    await expect(page.getByRole('link', { name: /Tomás Técnico recibió la entrega/ }).first()).toBeVisible();
+  });
+
+  test('si no lo recibió, lo dice y la entrega se cancela', async ({ page }) => {
+    const url = await entregarEnMano(page, 'Guantes de cuero');
+    // Quien entrega no puede firmar por el técnico: espera su confirmación.
+    await expect(page.getByText('Esperando que el técnico confirme y firme.')).toHaveCount(0);
+    await page.goto(url);
+    await expect(page.getByText('Esperando que el técnico confirme y firme.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Confirmar y firmar' })).toHaveCount(0);
+
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.goto(url);
+    await page.getByText('No lo recibí').click();
+    await page.getByRole('button', { name: 'Avisar que no llegó' }).click();
+    await expect(page.getByText('Contá qué pasó.')).toBeVisible();
+    await page.getByLabel('Qué pasó').fill('No me dieron nada');
+    await page.getByRole('button', { name: 'Avisar que no llegó' }).click();
+    await expect(page.getByText('Listo. Le avisamos al pañol que no lo recibiste.')).toBeVisible();
+    await expect(page.getByText('El técnico no la recibió: No me dieron nada')).toBeVisible();
+  });
+
+  test('con control de stock, el artículo sale del depósito elegido', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/entregas/nueva');
+    await elegirEnDesplegable(page, 'Técnico', 'Tamara Técnica');
+    await expect(page.getByLabel('Sale del depósito')).toHaveCount(0);
+    await elegirEnDesplegable(page, /^Artículo 1/, 'BUR-01 · Burlete de cámara');
+    await page.getByLabel('Sale del depósito').selectOption({ index: 0 });
+    await page.getByRole('button', { name: 'Entregar ahora' }).click();
+    await expect(page.getByText('Elegí de qué depósito sale.')).toBeVisible();
+  });
+
+  test('sin control de stock la pantalla es la lista de artículos', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/mi-empresa');
+    const control = page.getByRole('region', { name: 'Control de stock' });
+    await expect(control.getByLabel('Llevo el control de stock')).toBeChecked();
+    await control.getByLabel('Llevo el control de stock').uncheck();
+    await control.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Listo. Guardamos el control de stock.')).toBeVisible();
+
+    await page.goto('/admin/stock');
+    await expect(page.getByRole('heading', { name: 'Artículos', level: 1 })).toBeVisible();
+    await expect(page.getByText(/artículos? sin stock/)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Registrar movimiento' })).toHaveCount(0);
+    await expect(page.getByRole('columnheader', { name: 'Stock total' })).toHaveCount(0);
+
+    // Se vuelve a activar (las demás pruebas usan el stock).
+    await page.goto('/admin/mi-empresa');
+    await control.getByLabel('Llevo el control de stock').check();
+    await control.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Listo. Guardamos el control de stock.')).toBeVisible();
+    await page.goto('/admin/stock');
+    await expect(page.getByRole('heading', { name: 'Stock', level: 1 })).toBeVisible();
+  });
+});

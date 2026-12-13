@@ -1,14 +1,17 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
+import { Boton } from '@/components/boton';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
+import { entregasPorConfirmar, type EntregaPorConfirmar } from '@/lib/entregas';
 import { aMiCargo, miEpp, type EppRecibido, type HerramientaACargo } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
 import { colores, espacio, letra } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
+import { textoItem } from '@/utils/entregas';
 import { fechaHora } from '@/utils/fechas';
 import { diaConAnio, estadoReposicion, hoyArgentina } from '@/utils/materiales';
 
@@ -17,6 +20,7 @@ export default function AMiCargo() {
   const { empresa, sesion } = useSesion();
   const [lista, setLista] = useState<HerramientaACargo[] | null>(null);
   const [epp, setEpp] = useState<EppRecibido[]>([]);
+  const [porConfirmar, setPorConfirmar] = useState<EntregaPorConfirmar[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
@@ -26,6 +30,7 @@ export default function AMiCargo() {
       setError(null);
       // La ropa y el EPP son un extra: si falla (por ejemplo, base sin actualizar), no tapa las herramientas.
       setEpp(await miEpp(empresa.id, sesion.user.id).then((r) => r.datos, () => []));
+      setPorConfirmar(await entregasPorConfirmar(empresa.id).catch(() => []));
     } catch (e) {
       setError(esSinConexion(e) ? textos.mensajes.sinConexion : mensajeError(e));
     }
@@ -42,7 +47,18 @@ export default function AMiCargo() {
   return (
     <Pantalla>
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
-      {lista && lista.length === 0 ? <Aviso tono="info">{textos.mensajes.nadaACargo}</Aviso> : null}
+      {porConfirmar.length > 0 ? <Text style={estilos.titulo}>{textos.titulos.entregasPorConfirmar}</Text> : null}
+      {porConfirmar.map((e) => (
+        <View key={e.id} style={estilos.tarjeta}>
+          <Text style={estilos.nombre}>{e.items.map(textoItem).join(', ')}</Text>
+          <View style={estilos.fila}>
+            <Text style={estilos.codigo}>{`${textos.etiquetas.entregadaPor}: ${e.entrega} · ${fechaHora(e.creadoEn)}`}</Text>
+            <Insignia tono="info" texto={textos.estados.porConfirmar} />
+          </View>
+          <Boton onPress={() => router.push(`/entrega/${e.id}`)}>{textos.botones.confirmar}</Boton>
+        </View>
+      ))}
+      {lista && lista.length === 0 && porConfirmar.length === 0 ? <Aviso tono="info">{textos.mensajes.nadaACargo}</Aviso> : null}
       {(lista ?? []).map((h) => {
         const vencida = h.devolverAntes ? new Date(h.devolverAntes).getTime() < ahora : false;
         return (

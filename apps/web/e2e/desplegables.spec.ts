@@ -170,6 +170,7 @@ test.describe('Desplegables', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await ingresar(page);
     await page.goto('/admin/entregas/nueva');
+    await page.getByLabel('Lo retira en un pañol').check();
     await page.getByRole('button', { name: 'Dónde retira', exact: true }).click();
     await page.getByRole('combobox', { name: 'Buscar en Dónde retira' }).fill('Pañol Norte');
     await page.getByRole('button', { name: 'Nuevo sitio' }).click();

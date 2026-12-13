@@ -72,13 +72,20 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
 ];
 
 /** Ítems del menú que el usuario puede ver según sus permisos. */
-export function menuVisible(permisos: PermisosEfectivos, esSuperadmin = false): ItemMenu[] {
+export function menuVisible(permisos: PermisosEfectivos, esSuperadmin = false, opciones: { usaStock?: boolean } = {}): ItemMenu[] {
   return MENU.filter(
     (i) =>
       (!i.soloSuperadmin || esSuperadmin) &&
       (!i.permiso || puede(permisos, i.permiso)) &&
       (!i.algunPermiso || i.algunPermiso.some((p) => puede(permisos, p))),
-  ).map(({ href, texto, icono, grupo, inicio }) => ({ href, texto, icono, ...(grupo ? { grupo } : {}), ...(inicio ? { inicio } : {}) }));
+  ).map(({ href, texto, icono, grupo, inicio }) => ({
+    href,
+    // Sin control de stock, la pantalla es la lista de artículos que se entregan (ADR 083).
+    texto: href === '/admin/stock' && opciones.usaStock === false ? textos.menu.articulos : texto,
+    icono,
+    ...(grupo ? { grupo } : {}),
+    ...(inicio ? { inicio } : {}),
+  }));
 }
 
 /**
