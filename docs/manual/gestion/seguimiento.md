@@ -9,6 +9,7 @@ Personal › Seguimiento GPS (`/admin/seguimiento`)
 |---|---|---|---|
 | Seguimiento GPS | Título | — | — |
 | "Dónde está cada técnico y su recorrido de hoy. Solo se sigue en los días y horas de trabajo configurados." | Ayuda | — | — |
+| Control de visitas | Botón | Abre "Control de visitas" (ver `control-visitas.md`) | — |
 | Configurar | Botón | Abre "Configurar seguimiento" (ver `seguimiento-configuracion.md`) | Sin permiso `configuracion.administrar` |
 | Mapa / Recorrido de hoy: (técnico) | Título del mapa | Dice si se ven todos o el recorrido de uno | — |
 | Mostrar en el mapa | Leyenda, **arriba del mapa** | Cada tipo con su color y su letra: L Locales, O Oficinas, T Talleres, D Depósitos, P Pañoles, S Otros sitios, y Técnicos (círculo). Cada casilla prende o apaga ese tipo. Un lugar con dos tipos lleva las dos letras (ej.: TP = taller y pañol) | Sin lugares ni técnicos |

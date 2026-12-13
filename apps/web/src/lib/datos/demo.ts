@@ -33,6 +33,7 @@ import { resumenItems as resumenItemsSolicitud } from './solicitudes';
 import { camposCambiados, tituloRegistro } from '../historial';
 import { ordenarACargo } from './herramientas';
 import type {
+  AccionConUbicacion,
   Area,
   DatosEquipo,
   DatosTurno,
@@ -3262,6 +3263,23 @@ export const repositorioDemo: Repositorio = {
       .filter((x) => x.registradaEn >= desde && x.registradaEn < hasta)
       .sort((a, b) => a.registradaEn.localeCompare(b.registradaEn))
       .map(({ empresaId: _e, ...x }) => ({ ...x, usuarioNombre: nombreDe(x.usuarioId) }));
+  },
+
+  async accionesConUbicacion(empresaId, desde, hasta) {
+    if (!(await puedeEn(empresaId, 'tecnicos.consultar_ubicacion'))) return [];
+    const e = estado();
+    const lista: AccionConUbicacion[] = [];
+    for (const o of e.ordenes.values()) {
+      if (o.empresaId !== empresaId) continue;
+      for (const h of o.historial) {
+        if (!h.ubicacion || h.fecha < desde || h.fecha >= hasta) continue;
+        lista.push({
+          id: h.id, fecha: h.fecha, otId: o.id, otNumero: o.numero, otTitulo: o.titulo,
+          localNombre: e.locales.get(o.localId)?.nombre ?? '', estado: h.a, por: h.por, distanciaLocalM: h.ubicacion.distanciaLocalM,
+        });
+      }
+    }
+    return lista.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
   },
 
   async registrarPosicion(empresaId, d, simularComo) {

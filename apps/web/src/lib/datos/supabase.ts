@@ -20,6 +20,7 @@ import { ordenarACargo } from './herramientas';
 import { inicioDia, sumarDias } from '../fechas';
 import { camposCambiados, tituloRegistro, TABLAS_OCULTAS } from '../historial';
 import type {
+  AccionConUbicacion,
   AuditoriaResumen,
   CambioResumen,
   RespuestaAuditoriaResumen,
@@ -1391,6 +1392,36 @@ export const repositorioSupabase: Repositorio = {
       simulada: f.simulada,
       sinConexion: f.sin_conexion,
       registradaEn: f.registrada_en,
+    }));
+  },
+
+  async accionesConUbicacion(empresaId, desde, hasta) {
+    const sb = await clienteServidor();
+    const data = await todas(
+      (a, b) =>
+        sb
+          .from('ot_historial')
+          .select('id, creado_en, estado_nuevo, creado_por, distancia_local_m, ot_id, ordenes_trabajo (numero, titulo, locales (nombre))')
+          .eq('empresa_id', empresaId)
+          .not('lat', 'is', null)
+          .gte('creado_en', desde)
+          .lt('creado_en', hasta)
+          .order('creado_en')
+          .order('id')
+          .range(a, b),
+      5000,
+    );
+    const mapa = await nombres(empresaId, data.map((h: any) => h.creado_por as string | null));
+    return data.map((h: any) => ({
+      id: h.id,
+      fecha: h.creado_en,
+      otId: h.ot_id,
+      otNumero: Number(h.ordenes_trabajo?.numero ?? 0),
+      otTitulo: h.ordenes_trabajo?.titulo ?? '',
+      localNombre: h.ordenes_trabajo?.locales?.nombre ?? '',
+      estado: h.estado_nuevo as EstadoOrden,
+      por: mapa.get(h.creado_por) ?? null,
+      distanciaLocalM: h.distancia_local_m === null ? null : Number(h.distancia_local_m),
     }));
   },
 

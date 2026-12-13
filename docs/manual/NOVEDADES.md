@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-13 | gestion/control-visitas.md (nueva), gestion/seguimiento.md | Botón **Control de visitas** en Seguimiento: por técnico, **Acciones en la app**, **Lejos del local**, **Local sin ubicación** y **Horas en el local**; tabla **Hechas lejos del local** con la OT. |
 | 2026-12-13 | encargados/portal.md | Reportar: el equipo y la urgencia se eligen como opciones (no botones) y después se toca **Siguiente**; el QR sigue pasando solo. **Para firmar** muestra solo lo que todavía no se firmó. |
 | 2026-12-13 | gestion/calendario-preventivo.md (nueva) | Botón **Calendario del año** en Planes: pantalla **Calendario preventivo** con una fila por plan y una columna por mes (días, o cuántos si son muchos), **Total del mes**, **Año anterior** y **Año siguiente**. |
 | 2026-12-13 | tecnicos/app.md | App: en la OT, botones **Cómo llegar** (abre el GPS) y **Pedir materiales**; en el menú ☰, **Mis pedidos** (estado de cada pedido) y **A mi cargo** (herramientas asignadas o prestadas, con **Vencida**). |

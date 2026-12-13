@@ -903,6 +903,19 @@ export interface PasoHistorialOrden {
 /** Más lejos que esto del local, el historial lo marca (ADR 060). */
 export const LEJOS_DEL_LOCAL_M = 200;
 
+/** Acción de la OT hecha en la app con sello de ubicación (ADR 060), para el control de visitas (ADR 071). */
+export interface AccionConUbicacion {
+  id: string;
+  fecha: string;
+  otId: string;
+  otNumero: number;
+  otTitulo: string;
+  localNombre: string;
+  estado: EstadoOrden;
+  por: string | null;
+  distanciaLocalM: number | null;
+}
+
 export interface ComentarioOrden {
   id: string;
   fecha: string;
@@ -1192,6 +1205,8 @@ export interface Repositorio {
   guardarConfigDespacho(empresaId: string, datos: ConfigDespacho, version: number | null): Promise<Resultado>;
   guardarConfigSeguimiento(empresaId: string, datos: ConfigSeguimiento, version: number | null): Promise<Resultado>;
   posiciones(empresaId: string, desde: string, hasta: string, usuarioId?: string): Promise<PosicionTecnico[]>;
+  /** Acciones de OT con sello de ubicación entre `desde` y `hasta` (ISO), para el control de visitas (ADR 071). */
+  accionesConUbicacion(empresaId: string, desde: string, hasta: string): Promise<AccionConUbicacion[]>;
   /**
    * Guarda una posición del usuario actual (lo hace la app). `simularComo` solo existe en el modo demo,
    * para probar los avisos de cercanía sin celular.

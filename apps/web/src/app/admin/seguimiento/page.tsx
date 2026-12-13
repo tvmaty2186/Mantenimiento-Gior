@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Settings } from 'lucide-react';
+import { MapPinCheck, Settings } from 'lucide-react';
 import { puede, puntoMasCercano, type PuntoConRadio } from '@gior/shared';
 import { puntosDeInteres } from '@/lib/puntos';
 import { Alerta, Insignia, textos } from '@gior/ui';
@@ -70,11 +70,16 @@ export default async function PaginaSeguimiento({
         titulo={textos.titulos.seguimiento}
         ayuda={textos.ayudas.seguimiento}
         acciones={
-          puede(permisos, 'configuracion.administrar') ? (
-            <BotonEnlace href="/admin/seguimiento/configuracion" variante="secundario" icono={<Settings className="size-5" />}>
-              {textos.botones.configurar}
+          <>
+            <BotonEnlace href="/admin/seguimiento/visitas" variante="secundario" icono={<MapPinCheck className="size-5" />}>
+              {textos.botones.controlVisitas}
             </BotonEnlace>
-          ) : null
+            {puede(permisos, 'configuracion.administrar') ? (
+              <BotonEnlace href="/admin/seguimiento/configuracion" variante="secundario" icono={<Settings className="size-5" />}>
+                {textos.botones.configurar}
+              </BotonEnlace>
+            ) : null}
+          </>
         }
       />
       {configurado ? <Alerta tono="exito">{textos.mensajes.configGuardada}</Alerta> : null}

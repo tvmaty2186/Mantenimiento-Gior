@@ -75,3 +75,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [068](068-portal-de-encargados.md) | Portal de encargados (Mi local) para el celular | Aceptada |
 | [069](069-app-tecnicos-materiales-y-a-cargo.md) | App de técnicos: pedir materiales, A mi cargo y Cómo llegar | Aceptada |
 | [070](070-calendario-preventivo-anual.md) | Calendario preventivo del año | Aceptada |
+| [071](071-control-de-visitas.md) | Control de visitas | Aceptada |
