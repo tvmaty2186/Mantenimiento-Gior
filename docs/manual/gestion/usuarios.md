@@ -29,6 +29,7 @@
 2. Cambiá **Rol** o **Locales a cargo** (listas desplegables con Buscar; cada local elegido se quita con su ✕), o desmarcá **Puede entrar**. Si sos vos, la lista **Rol** está deshabilitada.
 3. Tocá **Guardar**.
 **Resultado:** "Listo. Se guardaron los cambios."
+Si la persona tiene herramientas a cargo, arriba aparece "Tiene N herramienta(s) a cargo. Pedí que las devuelva antes de desactivarlo." (o "Está desactivado y sigue con N herramienta(s) a cargo.") con el enlace **Qué tiene cada uno**. Solo avisa: igual se puede desactivar.
 **Captura:** `gestion/usuarios/editar`
 
 ### Reenviar el mail

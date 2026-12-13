@@ -980,6 +980,8 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    tieneHerramientas: 'Tiene {n} herramienta(s) a cargo. Pedí que las devuelva antes de desactivarlo.',
+    desactivadoConHerramientas: 'Está desactivado y sigue con {n} herramienta(s) a cargo.',
     sinEquiposEtiquetas: 'No hay equipos activos para imprimir.',
     sinRepuestosOt: 'Todavía no se cargó ningún repuesto a esta OT.',
     sinRepuestosPeriodo: 'No hubo repuestos cargados a OT en el período.',

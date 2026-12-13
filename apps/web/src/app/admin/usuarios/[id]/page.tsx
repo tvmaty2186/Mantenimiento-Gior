@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { ArrowLeft, Send } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Boton, textos } from '@gior/ui';
@@ -31,6 +32,11 @@ export default async function PaginaUsuario({
   ]);
   const u = usuarios.find((x) => x.membresiaId === id);
   if (!u) notFound();
+  // Herramientas a cargo (ADR 078): avisar antes (o después) de desactivar a alguien que todavía tiene cosas.
+  const veHerramientas = puede(permisos, 'herramientas.ver') || puede(permisos, 'herramientas.administrar');
+  const herramientas = veHerramientas
+    ? ((await repo.aCargo(empresa.id)).find((t) => t.tecnicoId === u.usuarioId)?.herramientas.length ?? 0)
+    : 0;
   const esVos = u.usuarioId === sesion.usuarioId;
   // El rol actual siempre aparece en la lista, aunque quien edita no lo pueda dar.
   const roles = rolesAsignables.some((r) => r.id === u.rolId)
@@ -62,6 +68,14 @@ export default async function PaginaUsuario({
       {q.reenviado ? <Alerta tono="exito">{textos.mensajes.invitacionReenviada}</Alerta> : null}
       {q.error ? <Alerta tono="peligro">{q.error.slice(0, 200)}</Alerta> : null}
       {esVos ? <Alerta tono="info">{textos.mensajes.esVos}</Alerta> : null}
+      {herramientas > 0 ? (
+        <Alerta tono="alerta">
+          {(u.activo ? textos.mensajes.tieneHerramientas : textos.mensajes.desactivadoConHerramientas).replace('{n}', String(herramientas))}{' '}
+          <Link href="/admin/herramientas/a-cargo" className="font-semibold underline underline-offset-4">
+            {textos.botones.verACargo}
+          </Link>
+        </Alerta>
+      ) : null}
       <section className="hoja p-5">
         <FormularioUsuario
           modo="editar"

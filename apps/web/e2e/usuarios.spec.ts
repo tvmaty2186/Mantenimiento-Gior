@@ -50,6 +50,14 @@ test.describe('Usuarios', () => {
     await expect(page.getByRole('row', { name: /Nadia Nueva/ })).toContainText('Inactivo');
   });
 
+  test('avisa que el técnico tiene herramientas a cargo antes de desactivarlo', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/usuarios/m-usr-tec');
+    await expect(page.getByText(/Tiene \d+ herramienta\(s\) a cargo\. Pedí que las devuelva antes de desactivarlo\./)).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name: 'Qué tiene cada uno' }).click();
+    await expect(page).toHaveURL(/\/admin\/herramientas\/a-cargo$/);
+  });
+
   test('nadie se cambia su propio rol ni se desactiva', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/usuarios');

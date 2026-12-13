@@ -79,3 +79,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [073](073-correctiva-desde-fallas.md) | OT correctiva desde las fallas de un formulario | Aceptada |
 | [076](076-repuestos-por-ot.md) | Repuestos usados en cada OT | Aceptada |
 | [077](077-hoja-de-etiquetas-qr.md) | Hoja de etiquetas QR por local | Aceptada |
+| [078](078-aviso-herramientas-al-desactivar.md) | Aviso de herramientas a cargo al desactivar a una persona | Aceptada |

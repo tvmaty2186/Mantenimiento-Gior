@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-13 | gestion/usuarios.md | En la ficha de una persona, aviso si tiene herramientas a cargo (antes o después de desactivarla), con enlace a **Qué tiene cada uno**. |
 | 2026-12-13 | gestion/locales.md | Botón **Imprimir etiquetas** en la ficha del local (y en Equipos): pantalla **Etiquetas QR** con una etiqueta por equipo para imprimir en A4. |
 | 2026-12-13 | gestion/ficha-ot.md, gestion/stock.md, gestion/reportes.md | En la OT, sección **Repuestos usados** y botón **Registrar repuesto**; en los egresos, campo **Para la OT**; en la ficha del artículo, el número de OT de cada movimiento; en Reportes, tabla **Repuestos usados por local**. |
 | 2026-12-13 | gestion/nueva-ot.md | En las respuestas de un formulario **Con fallas**, botón **Crear OT correctiva**: abre Nueva OT con el local, prioridad Alta, título y descripción con las fallas, y el aviso "Cargamos las fallas del formulario. Revisá y tocá Crear OT." |
