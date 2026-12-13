@@ -60,7 +60,7 @@ Agenda de órdenes (`/admin/agenda`): semana por técnico con su turno, fila "Si
 programada" y "Mi agenda" para el técnico (permiso `agenda.ver`; se programa con la fecha de la OT).
 Respuestas de formularios en la OT (ADR 019): el técnico asignado guarda borradores y envía con la OT en curso;
 no se finaliza la OT sin enviar; si se devuelve, vuelven a borrador. Estilo visual tipo Odoo (ADR 018).
-Falta: PDF, arrastrar y soltar en la agenda.
+Falta: PDF. Arrastrar y soltar en la agenda: hecho (ADR 079).
 
 **Entregables**
 - Constructor de formularios: secciones, todos los tipos de campo, configuración por campo, condicionales,

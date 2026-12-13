@@ -12,6 +12,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
 import { diaCorto, diaDe, diaLargo, esDia, horaDe, inicioDia, lunesDe, sumarDias } from '@/lib/fechas';
 import { resumenTurno, tocaDia } from '@/lib/turnos';
+import { Arrastrable, DiaDestino, ZonaArrastre } from './Arrastre';
 
 export const metadata: Metadata = { title: 'Agenda' };
 
@@ -65,6 +66,8 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   const deFila = (id: string) =>
     semana.filter((o) => (id === SIN_ASIGNAR ? o.tecnicoIds.length === 0 : general ? o.tecnicoIds.includes(id) : true));
   const turnosDe = (id: string, dia: string) => turnos.filter((t) => t.usuarioId === id && tocaDia(t, dia));
+  // Arrastrar para cambiar de día (ADR 079): solo en la grilla de coordinación y con permiso de editar OT.
+  const mueve = general && puede(permisos, 'ordenes.crear');
 
   return (
     <div className="flex flex-col gap-6">
@@ -92,6 +95,8 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
         {semana.length === 0 ? <Alerta tono="info">{textos.mensajes.sinOrdenesSemana}</Alerta> : null}
 
         {general ? (
+          <ZonaArrastre activo={mueve}>
+          {mueve ? <p className="hidden text-sm text-texto-2 md:block">{textos.ayudas.agendaArrastrar}</p> : null}
           <div className="hidden overflow-x-auto rounded-md border border-borde bg-fondo md:block">
             <table className="w-full min-w-[60rem] table-fixed border-collapse">
               <caption className="sr-only">{textos.titulos.agenda}</caption>
@@ -113,16 +118,18 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
                     </th>
                     {dias.map((d) => (
                       <td key={d} className="border-b border-l border-borde p-1.5">
-                        <div className="flex flex-col gap-1">
+                        <DiaDestino dia={d}>
                           {turnosDe(p.id, d).map((t) => (
                             <span key={t.id} className="text-xs text-texto-2 [overflow-wrap:anywhere]">
                               {resumenTurno(t)}
                             </span>
                           ))}
                           {delDia(deFila(p.id), d).map((o) => (
-                            <BloqueOrden key={o.id} o={o} />
+                            <Arrastrable key={o.id} id={o.id}>
+                              <BloqueOrden o={o} />
+                            </Arrastrable>
                           ))}
-                        </div>
+                        </DiaDestino>
                       </td>
                     ))}
                   </tr>
@@ -130,6 +137,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
               </tbody>
             </table>
           </div>
+          </ZonaArrastre>
         ) : null}
 
         <ol className={cx('flex flex-col gap-4', general && 'md:hidden')}>

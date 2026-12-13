@@ -28,4 +28,24 @@ test.describe('Agenda de órdenes', () => {
     await expect(page.getByText('Freidora no calienta')).toBeVisible();
     await expect(page.getByText('Revisar pérdida del lavavajillas')).toHaveCount(0);
   });
+
+  test('el coordinador arrastra una OT a otro día y la vuelve a su lugar', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/agenda');
+    await expect(page.getByText('Arrastrá una OT a otro día para cambiarla. Mantiene la hora y el técnico.')).toBeVisible();
+    const fila = page.getByRole('table', { name: 'Agenda de órdenes' }).getByRole('row', { name: /Sin asignar/ });
+    const ot = fila.locator('[data-ot]').filter({ hasText: 'Revisar pérdida del lavavajillas' });
+    const origen = await fila.locator('[data-dia]').filter({ has: ot }).getAttribute('data-dia');
+    const dias = await fila.locator('[data-dia]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-dia')));
+    const otro = dias.find((d) => d !== origen)!;
+
+    await ot.dragTo(fila.locator(`[data-dia="${otro}"]`));
+    await expect(page.getByText('Listo, la OT cambió de día.')).toBeVisible();
+    await expect(fila.locator(`[data-dia="${otro}"]`)).toContainText('Revisar pérdida del lavavajillas');
+
+    // La deja como estaba para el resto de las pruebas (los datos de demo se comparten).
+    await fila.locator('[data-ot]').filter({ hasText: 'Revisar pérdida del lavavajillas' }).dragTo(fila.locator(`[data-dia="${origen}"]`));
+    await expect(fila.locator(`[data-dia="${origen}"]`)).toContainText('Revisar pérdida del lavavajillas');
+  });
 });

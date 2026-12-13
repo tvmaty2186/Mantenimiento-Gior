@@ -980,6 +980,7 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    otMovidaDeDia: 'Listo, la OT cambió de día.',
     tieneHerramientas: 'Tiene {n} herramienta(s) a cargo. Pedí que las devuelva antes de desactivarlo.',
     desactivadoConHerramientas: 'Está desactivado y sigue con {n} herramienta(s) a cargo.',
     sinEquiposEtiquetas: 'No hay equipos activos para imprimir.',
@@ -1260,6 +1261,7 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
+    agendaArrastrar: 'Arrastrá una OT a otro día para cambiarla. Mantiene la hora y el técnico.',
     etiquetasQr: 'Imprimí en A4 y pegá cada etiqueta en su equipo. Al escanearla, se abre la ficha del equipo.',
     otDelEgreso: 'Si el repuesto se usó en un trabajo, elegí la OT. Así queda en la ficha y en los reportes.',
     crearCorrectiva: 'Este formulario tiene fallas. Podés abrir una OT para corregirlas con los datos ya cargados.',
@@ -1375,7 +1377,7 @@ export const textos = {
     nuevoTicket: 'Contá qué pasa y elegí la especialidad: así llega a quien corresponde.',
     especialidadTicket: 'Si no sabés cuál es, dejalo vacío y lo elige administración.',
     equipoTicket: 'Opcional: el equipo que falla, si es uno.',
-    agenda: 'Órdenes programadas por técnico y día, con su turno. Para programar, editá la fecha en la OT.',
+    agenda: 'Órdenes programadas por técnico y día, con su turno.',
     miAgenda: 'Tus órdenes programadas en la semana.',
     etiquetaQr: 'Pegala en el equipo. Al escanearla, la app abre la ficha de este equipo.',
     importar:

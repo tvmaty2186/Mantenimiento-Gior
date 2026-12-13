@@ -80,3 +80,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [076](076-repuestos-por-ot.md) | Repuestos usados en cada OT | Aceptada |
 | [077](077-hoja-de-etiquetas-qr.md) | Hoja de etiquetas QR por local | Aceptada |
 | [078](078-aviso-herramientas-al-desactivar.md) | Aviso de herramientas a cargo al desactivar a una persona | Aceptada |
+| [079](079-agenda-arrastrar.md) | Pasar una OT a otro día arrastrándola en la agenda | Aceptada |
