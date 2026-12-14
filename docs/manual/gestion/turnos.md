@@ -3,12 +3,14 @@
 **Para qué sirve:** cargar el horario, la guardia, las vacaciones, la licencia o el franco de una persona. Lo usa la
 asignación de técnicos de la OT para saber quién está de turno (ADR 058).
 **Quién la ve:** permiso `turnos.editar` (sin él, la ficha del turno se ve solo como texto) ·
-**Cómo se llega:** Personal › Turnos y guardias › **Cargar turno** (`/admin/turnos/nuevo`), o tocando un turno de la grilla.
+**Cómo se llega:** Personal › Turnos y guardias › **Cargar turno** (`/admin/turnos/nuevo`), o en la vista **Semanal**
+(`/admin/turnos/semana`) tocando un turno de la grilla. La planilla del mes con fichas de color está en
+[Planilla del mes](planilla-turnos.md).
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Turnos y guardias | Enlace | Vuelve a la grilla de la semana | — |
+| Turnos y guardias | Enlace | Vuelve a la planilla del mes (o a la semana, si se entró desde la vista Semanal) | — |
 | Persona | Lista desplegable con Buscar | Quién tiene el turno. Al tocarla se abre la lista con **Buscar** arriba (no hace falta poner tildes). Los técnicos aparecen primero, en **Sugeridos**; el resto del personal, en **Otros** | — |
 | Tipo de turno | Lista | Trabajo, Guardia activa, Guardia pasiva, Vacaciones, Licencia o Franco | — |
 | Guardia pasiva: atiende llamados fuera de horario. Puede caer en un franco. | Ayuda | Explica la guardia pasiva | Solo con "Guardia pasiva" |

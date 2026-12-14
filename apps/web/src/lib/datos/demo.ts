@@ -42,6 +42,7 @@ import type {
   Area,
   DatosEquipo,
   DatosTurno,
+  FichaTurno,
   EstadoTicket,
   MensajeTicket,
   Ticket,
@@ -178,6 +179,7 @@ interface EstadoDemo {
   /** empresaId|usuarioId → especialidades (áreas) y locales del técnico. */
   perfiles: Map<string, { especialidades: string[]; locales: string[] }>;
   turnos: Map<string, TurnoDemo>;
+  fichasTurno: Map<string, FichaTurno & { empresaId: string }>;
   tickets: Map<string, TicketDemo>;
   /** Respuestas de formularios de OT. Clave: id del vínculo OT–formulario (`ot-id|frm-id`). */
   respuestas: Map<string, RespuestaFormulario & { enviadaPorId: string | null }>;
@@ -303,7 +305,7 @@ type ArchivoDemo = {
   datos: Uint8Array; sha256: string; subidoPor: string; creadoEn: string;
 };
 
-type TurnoDemo = DatosTurno & { id: string; empresaId: string; version: number };
+type TurnoDemo = DatosTurno & { id: string; empresaId: string; version: number; fichaId?: string | null; fecha?: string | null };
 
 interface MensajeDemo {
   id: string;
@@ -432,6 +434,7 @@ function crearEstado(): EstadoDemo {
       ['emp-demo-1|usr-tec2', { especialidades: ['area-1', 'area-3', 'area-4'], locales: ['loc-belgrano', 'loc-caballito', 'loc-recoleta'] }],
     ]),
     turnos: crearTurnos(),
+    fichasTurno: crearFichasTurno(),
     tickets: crearTickets(),
     respuestas: crearRespuestas(),
     planes: crearPlanes(),
@@ -510,6 +513,55 @@ function crearTickets(): Map<string, TicketDemo> {
   return tickets;
 }
 
+/** Fichas de la planilla de turnos (ADR 092): las mismas con las que arranca una empresa en la base. */
+const FICHAS_INICIALES: Array<[string, string, string, TipoTurno, string | null, string | null]> = [
+  ['Mañana 08 a 17', 'M', '#1d4ed8', 'trabajo', '08:00', '17:00'],
+  ['Noche 17 a 01', 'N', '#6d28d9', 'trabajo', '17:00', '01:00'],
+  ['Franco', 'F', '#15803d', 'franco', null, null],
+  ['Cumpleaños', 'C', '#be185d', 'licencia', null, null],
+  ['Enfermedad', 'E', '#b91c1c', 'licencia', null, null],
+  ['Falta con aviso', 'FA', '#b45309', 'licencia', null, null],
+  ['Falta sin aviso', 'FS', '#7f1d1d', 'licencia', null, null],
+  ['Vacaciones', 'V', '#0e7490', 'vacaciones', null, null],
+];
+
+function crearFichasTurno(): Map<string, FichaTurno & { empresaId: string }> {
+  const fichas = new Map<string, FichaTurno & { empresaId: string }>();
+  for (const empresaId of ['emp-demo-1', 'emp-demo-2']) {
+    FICHAS_INICIALES.forEach(([nombre, sigla, color, tipo, horaDesde, horaHasta], i) => {
+      const id = `ficha-${empresaId === 'emp-demo-1' ? '' : '2-'}${sigla.toLowerCase()}`;
+      fichas.set(id, { id, empresaId, nombre, sigla, color, tipo, horaDesde, horaHasta, activo: true, orden: i + 1, version: 1 });
+    });
+  }
+  return fichas;
+}
+
+/** Inicio y fin de una celda de la planilla (hora de Argentina; si "hasta" ≤ "desde", termina al día siguiente). */
+export function horarioFicha(fecha: string, f: Pick<FichaTurno, 'horaDesde' | 'horaHasta'>) {
+  if (!f.horaDesde || !f.horaHasta) return { inicio: inicioDia(fecha), fin: inicioDia(sumarDias(fecha, 1)) };
+  return { inicio: inicioDia(fecha, f.horaDesde), fin: inicioDia(f.horaHasta <= f.horaDesde ? sumarDias(fecha, 1) : fecha, f.horaHasta) };
+}
+
+/** Celdas de ejemplo del mes (fuera de la semana actual y la siguiente, que tienen turnos cargados a mano). */
+function celdasDemo(turnos: Map<string, TurnoDemo>, lunes: string) {
+  const hoy = diaDe(new Date());
+  const primero = `${hoy.slice(0, 8)}01`;
+  const fichas = crearFichasTurno();
+  for (let d = primero; d.slice(0, 7) === hoy.slice(0, 7); d = sumarDias(d, 1)) {
+    if (d >= lunes && d < sumarDias(lunes, 14)) continue;
+    const dow = new Date(`${d}T12:00:00Z`).getUTCDay();
+    const finde = dow === 0 || dow === 6;
+    for (const [usuarioId, ficha] of [['usr-tec', finde ? 'f' : 'm'], ['usr-tec2', finde ? 'f' : 'n']] as const) {
+      const f = fichas.get(`ficha-${ficha}`)!;
+      const id = `celda-${usuarioId}-${d}`;
+      turnos.set(id, {
+        id, empresaId: 'emp-demo-1', usuarioId, tipo: f.tipo, areaId: null, nota: null, version: 1,
+        ...horarioFicha(d, f), fichaId: f.id, fecha: d,
+      });
+    }
+  }
+}
+
 /** Turnos de ejemplo en la semana actual y la siguiente (hora de Argentina). */
 function crearTurnos(): Map<string, TurnoDemo> {
   const turnos = new Map<string, TurnoDemo>();
@@ -537,6 +589,7 @@ function crearTurnos(): Map<string, TurnoDemo> {
     nota: 'Coordinación de urgencias', version: 1,
     inicio: new Date(hora - 2 * 3600_000).toISOString(), fin: new Date(hora + 6 * 3600_000).toISOString(),
   });
+  celdasDemo(turnos, lunes);
   return turnos;
 }
 
@@ -4002,6 +4055,11 @@ export const repositorioDemo: Repositorio = {
     }
     const id = `emp-${crypto.randomUUID()}`;
     estado().empresas.push({ id, nombre, cuit: d.cuit, usaStock: false, activo: true, creadoEn: new Date().toISOString(), version: 1 });
+    // Fichas de turno con las que arranca (como el trigger de la base, ADR 092).
+    FICHAS_INICIALES.forEach(([nombreFicha, sigla, color, tipo, horaDesde, horaHasta], i) => {
+      const idFicha = `ficha-${crypto.randomUUID()}`;
+      estado().fichasTurno.set(idFicha, { id: idFicha, empresaId: id, nombre: nombreFicha, sigla, color, tipo, horaDesde, horaHasta, activo: true, orden: i + 1, version: 1 });
+    });
     copiarPlantillas(estado().roles, id);
     if (!administrador) return { ok: true, datos: { id, invitacion: 'sin_invitar' } };
     const rolId = (await repositorioDemo.rolAdministrador(id))!;
@@ -4338,6 +4396,55 @@ export const repositorioDemo: Repositorio = {
     const t = estado().turnos.get(id);
     if (!t || t.empresaId !== empresaId) return SIN_PERMISO;
     estado().turnos.delete(id);
+    return { ok: true };
+  },
+
+  async fichasTurno(empresaId) {
+    if (!(await permisosDe(empresaId))['turnos.ver']) return [];
+    return [...estado().fichasTurno.values()]
+      .filter((f) => f.empresaId === empresaId)
+      .sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'))
+      .map(({ empresaId: _e, ...f }) => f);
+  },
+
+  async guardarFichaTurno(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'turnos.editar'))) return SIN_PERMISO;
+    const e = estado();
+    const previo = id ? e.fichasTurno.get(id) : undefined;
+    if (id && (!previo || previo.empresaId !== empresaId)) return SIN_PERMISO;
+    if (previo && previo.version !== version) return CONFLICTO;
+    const repetida = [...e.fichasTurno.values()].some((f) => f.empresaId === empresaId && f.id !== id && f.nombre.toLowerCase() === datos.nombre.toLowerCase());
+    if (repetida) return { ok: false, codigo: 'validacion', mensaje: 'Ya hay una ficha con ese nombre.' };
+    const nuevoId = id ?? `ficha-${crypto.randomUUID()}`;
+    const orden = previo?.orden ?? Math.max(0, ...[...e.fichasTurno.values()].filter((f) => f.empresaId === empresaId).map((f) => f.orden)) + 1;
+    e.fichasTurno.set(nuevoId, { ...datos, id: nuevoId, empresaId, orden, version: (previo?.version ?? 0) + 1 });
+    return { ok: true, datos: { id: nuevoId } };
+  },
+
+  async asignarFichaTurno(empresaId, usuarioId, fecha, fichaId) {
+    if (!(await puedeEn(empresaId, 'turnos.editar'))) return SIN_PERMISO;
+    const e = estado();
+    const validacion = (mensaje: string) => ({ ok: false, codigo: 'validacion', mensaje }) as const;
+    const ficha = fichaId ? e.fichasTurno.get(fichaId) : null;
+    if (fichaId && (!ficha || ficha.empresaId !== empresaId || !ficha.activo)) return validacion('Esa ficha no existe o está dada de baja.');
+    if (!e.usuarios.find((x) => x.usuarioId === usuarioId)?.membresias[empresaId]) return validacion('La persona no es de la empresa.');
+    const anterior = [...e.turnos.values()].find((t) => t.empresaId === empresaId && t.usuarioId === usuarioId && t.fecha === fecha);
+    if (!ficha) {
+      if (anterior) e.turnos.delete(anterior.id);
+      return { ok: true };
+    }
+    const { inicio, fin } = horarioFicha(fecha, ficha);
+    const pisa = [...e.turnos.values()].some(
+      (t) =>
+        t.empresaId === empresaId && t.usuarioId === usuarioId && t.id !== anterior?.id &&
+        !(t.fecha && t.fecha !== fecha) &&
+        Date.parse(t.inicio) < Date.parse(fin) && Date.parse(t.fin) > Date.parse(inicio) &&
+        !((t.tipo === 'franco' && ficha.tipo === 'guardia_pasiva') || (t.tipo === 'guardia_pasiva' && ficha.tipo === 'franco')),
+    );
+    if (pisa) return validacion('Ese horario se pisa con otro turno de la misma persona.');
+    if (anterior) e.turnos.delete(anterior.id);
+    const id = `celda-${crypto.randomUUID()}`;
+    e.turnos.set(id, { id, empresaId, usuarioId, tipo: ficha.tipo, areaId: null, nota: null, version: 1, inicio, fin, fichaId: ficha.id, fecha });
     return { ok: true };
   },
 

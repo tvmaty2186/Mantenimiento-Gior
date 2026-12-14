@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test';
+import { ingresar } from './ayudas';
+
+/** Mes "AAAA-MM" dentro de `n` meses (en hora de Argentina), y el día 3 en dd/mm/aaaa. */
+function mesMas(n: number) {
+  const hoy = new Date(Date.now() - 3 * 3600_000);
+  const d = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth() + n, 3));
+  const mes = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  return { mes, dia3: `03/${mes.slice(5)}/${mes.slice(0, 4)}` };
+}
+
+test.describe('Planilla mensual de turnos (ADR 092)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  test('la vista mensual es la de siempre y se cargan fichas tocando los días', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/turnos');
+    await expect(page.getByRole('link', { name: 'Mensual' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('rowheader', { name: 'Tomás Técnico' })).toBeVisible();
+
+    const { mes, dia3 } = mesMas(2);
+    await page.goto(`/admin/turnos?mes=${mes}`);
+    const paleta = page.getByRole('group', { name: 'Fichas de turno' });
+    await paleta.getByRole('button', { name: /Noche/ }).click();
+    await expect(paleta.getByRole('button', { name: /Noche/ })).toHaveAttribute('aria-pressed', 'true');
+
+    const celda = (estado: string | RegExp) => page.getByRole('button', { name: `Tamara Técnica, ${dia3}: ${estado}` });
+    await celda('vacío').click();
+    await expect(celda('Noche (17:00 a 01:00)')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await page.reload();
+    await expect(celda('Noche (17:00 a 01:00)')).toBeVisible();
+
+    // Otra ficha pisa la anterior; la misma ficha de nuevo deja el día vacío.
+    await paleta.getByRole('button', { name: /Franco/ }).click();
+    await celda('Noche (17:00 a 01:00)').click();
+    await expect(celda('Franco (Todo el día)')).toBeVisible();
+    await celda('Franco (Todo el día)').click();
+    await expect(celda('vacío')).toBeVisible();
+
+    // "Borrar" vacía cualquier día.
+    await paleta.getByRole('button', { name: /Vacaciones/ }).click();
+    await celda('vacío').click();
+    await expect(celda('Vacaciones (Todo el día)')).toBeVisible();
+    await paleta.getByRole('button', { name: 'Borrar' }).click();
+    await celda('Vacaciones (Todo el día)').click();
+    await expect(celda('vacío')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await page.reload();
+    await expect(celda('vacío')).toBeVisible();
+  });
+
+  test('crear una ficha nueva y usarla en la planilla', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/turnos');
+    await page.getByRole('link', { name: 'Fichas' }).click();
+    await expect(page.getByRole('heading', { name: 'Fichas de turno' })).toBeVisible();
+    await expect(page.getByRole('row', { name: /Falta sin aviso/ })).toBeVisible();
+    await page.getByRole('link', { name: 'Nueva ficha' }).click();
+    const nombre = `Tarde ${Date.now() % 10000}`;
+    await page.getByLabel('Nombre', { exact: true }).fill(nombre);
+    await page.getByLabel(/^Sigla/).fill('t');
+    await page.getByLabel('Desde').fill('13:00');
+    await page.getByLabel('Hasta').fill('21:00');
+    await page.getByRole('button', { name: 'Guardar ficha' }).click();
+    await expect(page.getByText('La ficha se guardó.')).toBeVisible();
+    await expect(page.getByRole('row', { name: new RegExp(nombre) })).toContainText('13:00 a 21:00');
+
+    await page.getByRole('link', { name: 'Turnos y guardias' }).first().click();
+    await expect(page.getByRole('group', { name: 'Fichas de turno' }).getByRole('button', { name: new RegExp(nombre) })).toBeVisible();
+  });
+});

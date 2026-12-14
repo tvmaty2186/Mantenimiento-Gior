@@ -1039,6 +1039,29 @@ export interface Turno extends DatosTurno {
   usuarioNombre: string;
   areaNombre: string | null;
   version: number;
+  /** Cargado desde la planilla del mes (ADR 092): la ficha y el día de la celda. */
+  fichaId?: string | null;
+  fecha?: string | null;
+}
+
+/** Ficha de color de la planilla de turnos (ADR 092): un turno ("M 08 a 17") o una ausencia (Franco, Vacaciones...). */
+export interface DatosFichaTurno {
+  nombre: string;
+  /** 1 a 5 letras: lo que se ve en la celda. */
+  sigla: string;
+  /** #rrggbb */
+  color: string;
+  tipo: TipoTurno;
+  /** HH:MM; las dos nulas = todo el día. Si "hasta" ≤ "desde", termina al día siguiente. */
+  horaDesde: string | null;
+  horaHasta: string | null;
+  activo: boolean;
+}
+
+export interface FichaTurno extends DatosFichaTurno {
+  id: string;
+  orden: number;
+  version: number;
 }
 
 export type CodigoError = 'credenciales' | 'sin_permiso' | 'conflicto' | 'ultimo_admin' | 'validacion' | 'error';
@@ -1378,6 +1401,11 @@ export interface Repositorio {
   /** Crea (id = null) o modifica un turno. */
   guardarTurno(empresaId: string, id: string | null, datos: DatosTurno, version: number | null): Promise<Resultado<{ id: string }>>;
   borrarTurno(empresaId: string, id: string): Promise<Resultado>;
+  /** Fichas de la planilla de turnos (ADR 092), activas e inactivas. */
+  fichasTurno(empresaId: string): Promise<FichaTurno[]>;
+  guardarFichaTurno(empresaId: string, id: string | null, datos: DatosFichaTurno, version: number | null): Promise<Resultado<{ id: string }>>;
+  /** Pone, cambia o (con fichaId nulo) borra la ficha de un técnico en un día (AAAA-MM-DD). */
+  asignarFichaTurno(empresaId: string, usuarioId: string, fecha: string, fichaId: string | null): Promise<Resultado>;
   /** Con fechas (ISO), solo los creados en [desde, hasta). */
   tickets(empresaId: string, filtro?: { creadosDesde?: string; creadosHasta?: string }): Promise<TicketResumen[]>;
   ticket(empresaId: string, id: string): Promise<Ticket | null>;

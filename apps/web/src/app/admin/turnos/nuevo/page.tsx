@@ -25,7 +25,7 @@ export default async function PaginaNuevoTurno({
   const hoy = diaDe(new Date());
   const semana = q.semana && esDia(q.semana) ? lunesDe(q.semana) : null;
   const dia = semana && semana > hoy ? semana : hoy;
-  const volver = `/admin/turnos${semana ? `?semana=${semana}` : ''}`;
+  const volver = semana ? `/admin/turnos/semana?semana=${semana}` : '/admin/turnos';
   return (
     <div className="flex w-full flex-col gap-6">
       <p>

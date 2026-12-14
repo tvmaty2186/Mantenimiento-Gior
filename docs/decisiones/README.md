@@ -96,3 +96,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [089](089-mapa-tecnicos-y-locales-con-pedidos.md) | Mapa de seguimiento: técnicos arriba, filtros y locales con pedidos | Aceptada |
 | [090](090-ubicacion-con-app-cerrada.md) | Ubicación del técnico con la app cerrada | Aceptada |
 | [091](091-editar-y-eliminar-desde-las-listas.md) | Editar y eliminar desde las listas y tablas | Aceptada |
+| [092](092-planilla-mensual-de-turnos.md) | Planilla mensual de turnos con fichas de color | Aceptada |

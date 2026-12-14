@@ -23,3 +23,52 @@ export function tocaDia(t: Pick<Turno, 'inicio' | 'fin'>, dia: string): boolean 
 }
 
 export const esGuardia = (t: Pick<Turno, 'tipo'>) => t.tipo === 'guardia_activa' || t.tipo === 'guardia_pasiva';
+
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const INICIAL_DIA = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+
+export const esMes = (v: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+
+/** "Diciembre 2026" a partir de "2026-12". */
+export function nombreMes(mes: string): string {
+  const a = Number(mes.slice(0, 4));
+  const m = Number(mes.slice(5, 7));
+  return `${MESES[m - 1] ?? ''} ${a}`;
+}
+
+/** Días ("AAAA-MM-DD") del mes "AAAA-MM". */
+export function diasDelMes(mes: string): string[] {
+  const a = Number(mes.slice(0, 4));
+  const m = Number(mes.slice(5, 7));
+  const cantidad = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  return Array.from({ length: cantidad }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
+}
+
+/** Mes anterior o siguiente: sumarMes("2026-12", 1) = "2027-01". */
+export function sumarMes(mes: string, n: number): string {
+  const a = Number(mes.slice(0, 4));
+  const m = Number(mes.slice(5, 7));
+  const d = new Date(Date.UTC(a, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/** Inicial del día de la semana ("L", "M"...) y si es sábado o domingo. */
+export function inicialDia(dia: string): { inicial: string; finDeSemana: boolean } {
+  const dow = new Date(`${dia}T00:00:00Z`).getUTCDay();
+  return { inicial: INICIAL_DIA[dow] ?? '', finDeSemana: dow === 0 || dow === 6 };
+}
+
+/** Horario de una ficha: "08:00 a 17:00" o "Todo el día". */
+export function textoHorarioFicha(f: { horaDesde: string | null; horaHasta: string | null }): string {
+  return f.horaDesde && f.horaHasta ? `${f.horaDesde.slice(0, 5)} a ${f.horaHasta.slice(0, 5)}` : 'Todo el día';
+}
+
+/** Color de letra (blanco o negro) que mejor se lee sobre el color de la ficha. */
+export function letraSobre(color: string): '#ffffff' | '#000000' {
+  const canal = (i: number) => {
+    const c = parseInt(color.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * canal(1) + 0.7152 * canal(3) + 0.0722 * canal(5);
+  return (1.05) / (l + 0.05) >= (l + 0.05) / 0.05 ? '#ffffff' : '#000000';
+}

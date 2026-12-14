@@ -625,7 +625,7 @@ const filaEquipo = (d: DatosEquipo) => ({
   activo: d.activo,
 });
 
-const COLUMNAS_TURNO = 'id, usuario_id, tipo, inicio, fin, area_gestion_id, nota, version, areas_gestion(nombre)';
+const COLUMNAS_TURNO = 'id, usuario_id, tipo, inicio, fin, area_gestion_id, nota, version, ficha_id, fecha, areas_gestion(nombre)';
 
 type ClienteSb = Awaited<ReturnType<typeof clienteServidor>>;
 
@@ -646,6 +646,8 @@ async function conNombres(sb: ClienteSb, empresaId: string, filas: Array<Record<
     areaNombre: ((f.areas_gestion as { nombre: string } | null) ?? null)?.nombre ?? null,
     nota: (f.nota as string | null) ?? null,
     version: f.version as number,
+    fichaId: (f.ficha_id as string | null) ?? null,
+    fecha: (f.fecha as string | null) ?? null,
   }));
 }
 
@@ -2658,6 +2660,56 @@ export const repositorioSupabase: Repositorio = {
     const { data, error } = await sb.from('turnos').delete().eq('id', id).eq('empresa_id', empresaId).select('id');
     if (error) return traducir(error);
     if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    return { ok: true };
+  },
+
+  async fichasTurno(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('fichas_turno')
+      .select('id, nombre, sigla, color, tipo, hora_desde, hora_hasta, orden, activo, version')
+      .eq('empresa_id', empresaId)
+      .order('orden')
+      .order('nombre');
+    if (error) throw error;
+    const hora = (h: unknown) => (h ? String(h).slice(0, 5) : null);
+    return (data ?? []).map((f) => ({
+      id: f.id as string,
+      nombre: f.nombre as string,
+      sigla: f.sigla as string,
+      color: f.color as string,
+      tipo: f.tipo as TipoTurno,
+      horaDesde: hora(f.hora_desde),
+      horaHasta: hora(f.hora_hasta),
+      orden: f.orden as number,
+      activo: f.activo as boolean,
+      version: f.version as number,
+    }));
+  },
+
+  async guardarFichaTurno(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    const fila = {
+      nombre: datos.nombre, sigla: datos.sigla, color: datos.color, tipo: datos.tipo,
+      hora_desde: datos.horaDesde, hora_hasta: datos.horaHasta, activo: datos.activo,
+    };
+    if (id === null) {
+      const { data: ultima } = await sb.from('fichas_turno').select('orden').eq('empresa_id', empresaId).order('orden', { ascending: false }).limit(1);
+      const orden = ((ultima?.[0]?.orden as number | undefined) ?? 0) + 1;
+      const { data, error } = await sb.from('fichas_turno').insert({ ...fila, orden, empresa_id: empresaId }).select('id').single();
+      if (error) return traducir(error);
+      return { ok: true, datos: { id: data.id as string } };
+    }
+    const { data, error } = await sb.from('fichas_turno').update({ ...fila, version }).eq('id', id).eq('empresa_id', empresaId).eq('version', version).select('id');
+    if (error) return traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'conflicto', mensaje: 'Alguien la cambió recién: recargá la página.' };
+    return { ok: true, datos: { id } };
+  },
+
+  async asignarFichaTurno(empresaId, usuarioId, fecha, fichaId) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('asignar_ficha_turno', { p_empresa: empresaId, p_usuario: usuarioId, p_fecha: fecha, p_ficha: fichaId });
+    if (error) return traducir(error);
     return { ok: true };
   },
 

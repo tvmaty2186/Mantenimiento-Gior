@@ -73,6 +73,8 @@ test.describe('Turnos y guardias', () => {
   test('ver la semana y quién está de guardia ahora', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/turnos');
+    await page.getByRole('link', { name: 'Semanal' }).click();
+    await expect(page).toHaveURL(/\/admin\/turnos\/semana$/);
     const guardia = page.getByRole('region', { name: 'De guardia ahora' });
     await expect(guardia).toContainText('Carlos Coordinador');
     await expect(guardia).toContainText('Guardia activa');
@@ -86,7 +88,7 @@ test.describe('Turnos y guardias', () => {
   test('cargar un turno repetido, editarlo y borrarlo', async ({ page }) => {
     await ingresar(page);
     const lunes = lunesMas(3);
-    await page.goto('/admin/turnos');
+    await page.goto('/admin/turnos/semana');
     await page.getByRole('link', { name: 'Cargar turno' }).click();
     await elegirEnDesplegable(page, 'Persona', 'Tamara Técnica');
     await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia pasiva' });
@@ -136,6 +138,11 @@ test.describe('Turnos y guardias', () => {
     await ingresar(page, 'tecnico@demo.gior');
     await irAlMenu(page, 'Personal', 'Turnos y guardias');
     await expect(page.getByRole('heading', { name: 'Mis turnos' })).toBeVisible();
+    // Planilla del mes: solo su fila, sin paleta ni celdas para tocar.
+    await expect(page.getByRole('rowheader', { name: 'Tomás Técnico' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Fichas de turno' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Fichas' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Semanal' }).click();
     await expect(page.getByText('Trabajo').first()).toBeVisible();
     await expect(page.getByText('Tamara Técnica')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Cargar turno' })).toHaveCount(0);

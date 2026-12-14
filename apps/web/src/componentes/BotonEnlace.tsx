@@ -12,6 +12,7 @@ export function BotonEnlace({
   externo = false,
   descarga = false,
   etiquetaAccesible,
+  actual = false,
   children,
 }: {
   href: string;
@@ -25,6 +26,8 @@ export function BotonEnlace({
   descarga?: boolean;
   /** Nombre completo para lectores de pantalla cuando el texto visible es corto ("Ver"). */
   etiquetaAccesible?: string;
+  /** Es la página en la que se está (aria-current). */
+  actual?: boolean;
   children: string;
 }) {
   const contenido = (
@@ -46,7 +49,7 @@ export function BotonEnlace({
       {contenido}
     </a>
   ) : (
-    <Link href={href} className={clases}>
+    <Link href={href} className={clases} aria-current={actual ? 'page' : undefined}>
       {contenido}
     </Link>
   );

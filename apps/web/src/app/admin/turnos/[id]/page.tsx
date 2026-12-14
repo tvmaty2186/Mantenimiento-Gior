@@ -26,7 +26,7 @@ export default async function PaginaTurno({ params }: { params: Promise<{ id: st
   return (
     <div className="flex w-full flex-col gap-6">
       <p>
-        <Link href={`/admin/turnos?semana=${semana}`} className="text-marca underline underline-offset-4">
+        <Link href={`/admin/turnos/semana?semana=${semana}`} className="text-marca underline underline-offset-4">
           {textos.titulos.turnos}
         </Link>
       </p>
