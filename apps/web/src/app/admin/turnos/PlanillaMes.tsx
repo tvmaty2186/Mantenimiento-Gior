@@ -118,7 +118,7 @@ export function PlanillaMes({
       ) : null}
       {error ? <Alerta tono="peligro">{error}</Alerta> : null}
 
-      <div className="w-full overflow-x-auto rounded-md border border-borde bg-fondo">
+      <div className="relative w-full overflow-x-auto rounded-md border border-borde bg-fondo">
         <table className="border-collapse text-sm">
           <caption className="sr-only">{textos.titulos.turnos}</caption>
           <thead>

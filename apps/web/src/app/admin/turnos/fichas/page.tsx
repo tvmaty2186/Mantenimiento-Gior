@@ -54,7 +54,7 @@ export default async function PaginaFichas({
       {fichas.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinFichas}</Alerta>
       ) : (
-        <div className="w-full overflow-x-auto rounded-md border border-borde bg-fondo">
+        <div className="relative w-full overflow-x-auto rounded-md border border-borde bg-fondo">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">{textos.titulos.fichasTurno}</caption>
             <thead>
