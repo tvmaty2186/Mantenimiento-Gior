@@ -10,8 +10,12 @@ jobs:
       # Las dos son públicas (las mismas de eas.json); sin ellas la app queda "no configurada".
       EXPO_PUBLIC_SUPABASE_URL: https://mzzpqkwwnkpaykokwikq.supabase.co
       EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_uqLgeG-rOQMnE32S49smKQ_gBGeEPuw
+    # Imagen nueva: la de siempre trae Node 18 y pnpm 8, y el repo pide Node 22 y pnpm 10.
+    image: latest
     steps:
       - uses: eas/checkout
+      - name: Usar pnpm 10
+        run: npm install -g pnpm@10.28.0
       - uses: eas/install_node_modules
       - name: Publicar actualización
         run: |
