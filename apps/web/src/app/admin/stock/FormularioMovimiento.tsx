@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Alerta, Boton, Campo, Desplegable, Entrada, Selector, textos } from '@gior/ui';
 import { useEnvio } from '@/componentes/useEnvio';
+import { useCrear } from '@/componentes/crear/useCrear';
 import { moverStock, type EstadoStock } from './acciones';
 
 type Opcion = { id: string; nombre: string };
@@ -40,6 +41,12 @@ export function FormularioMovimiento({
   const [depositoId, setDepositoId] = useState(depositos.length === 1 ? depositos[0]!.id : '');
   const [destinoId, setDestinoId] = useState('');
   const [otId, setOtId] = useState(otInicial ?? '');
+  // "+ Nuevo artículo" y "+ Nuevo depósito" al final de las listas (ADR 086).
+  const art = useCrear('articulo', articulos, (a) => setArticuloId(a.id));
+  const paraDestino = useRef(false);
+  const dep = useCrear('deposito', depositos, (d) => (paraDestino.current ? setDestinoId(d.id) : setDepositoId(d.id)));
+  const crearDeposito = (destino: boolean) =>
+    dep.crear && { ...dep.crear, alTocar: (b: string) => ((paraDestino.current = destino), dep.crear!.alTocar(b)) };
   const unidad = articulos.find((a) => a.id === articuloId)?.unidad;
 
   return (
@@ -58,7 +65,8 @@ export function FormularioMovimiento({
         <Campo etiqueta={textos.etiquetas.articulo} error={e.articuloId}>
           <Desplegable
             name="articuloId"
-            opciones={articulos}
+            opciones={art.opciones}
+            crear={art.crear}
             valor={articuloId ? [articuloId] : []}
             alCambiar={(ids) => setArticuloId(ids[0] ?? '')}
           />
@@ -66,7 +74,8 @@ export function FormularioMovimiento({
         <Campo etiqueta={textos.etiquetas.deposito} error={e.depositoId}>
           <Desplegable
             name="depositoId"
-            opciones={depositos}
+            opciones={dep.opciones}
+            crear={crearDeposito(false)}
             valor={depositoId ? [depositoId] : []}
             alCambiar={(ids) => {
               const nuevo = ids[0] ?? '';
@@ -79,7 +88,8 @@ export function FormularioMovimiento({
           <Campo etiqueta={textos.etiquetas.depositoDestino} error={e.destinoId}>
             <Desplegable
               name="destinoId"
-              opciones={depositos.filter((d) => d.id !== depositoId)}
+              opciones={dep.opciones.filter((d) => d.id !== depositoId)}
+              crear={crearDeposito(true)}
               valor={destinoId ? [destinoId] : []}
               alCambiar={(ids) => setDestinoId(ids[0] ?? '')}
             />
@@ -101,6 +111,8 @@ export function FormularioMovimiento({
           <Entrada name="motivo" maxLength={300} />
         </Campo>
       </div>
+      {art.ventana}
+      {dep.ventana}
       <div>
         <Boton type="submit" icono={<Check className="size-5" />} cargando={enviando}>
           {textos.botones.registrar}

@@ -53,3 +53,7 @@ Si la persona tiene herramientas a cargo, arriba aparece "Tiene N herramienta(s)
 | No podés dar este rol: … | El rol tiene permisos que no tenés | Pedile a un administrador |
 | Guardamos la invitación pero no pudimos mandar el mail. Probá de nuevo en un rato. | Límite de mails o falla del correo | Esperá y volvé a invitar |
 | Esa persona ya entró al sistema. | Reenviar a quien ya eligió contraseña | No hace falta reenviar |
+
+## + Nuevo … en las listas
+
+En "Rol" y "Locales", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

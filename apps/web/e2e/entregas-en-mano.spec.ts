@@ -80,7 +80,6 @@ test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () =>
     await elegirEnDesplegable(page, 'Técnico', 'Tamara Técnica');
     await expect(page.getByLabel('Sale del depósito')).toHaveCount(0);
     await elegirEnDesplegable(page, /^Artículo 1/, 'BUR-01 · Burlete de cámara');
-    await page.getByLabel('Sale del depósito').selectOption({ index: 0 });
     await page.getByRole('button', { name: 'Entregar ahora' }).click();
     await expect(page.getByText('Elegí de qué depósito sale.')).toBeVisible();
   });

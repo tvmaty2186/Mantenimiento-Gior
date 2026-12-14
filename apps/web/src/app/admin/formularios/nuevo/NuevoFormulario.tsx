@@ -2,7 +2,8 @@
 
 import { useActionState, useTransition, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Entrada, textos } from '@gior/ui';
+import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { crearFormulario, type EstadoNuevoFormulario } from '../acciones';
 
 export function NuevoFormulario({ areas }: { areas: Array<{ id: string; nombre: string }> }) {
@@ -26,14 +27,7 @@ export function NuevoFormulario({ areas }: { areas: Array<{ id: string; nombre: 
         <AreaTexto name="descripcion" maxLength={500} />
       </Campo>
       <Campo etiqueta={textos.etiquetas.area} error={e.areaId} opcional>
-        <Selector name="areaId" defaultValue="">
-          <option value="">—</option>
-          {areas.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.nombre}
-            </option>
-          ))}
-        </Selector>
+        <ElegirConAlta alta="especialidad" name="areaId" opcional opciones={areas} />
       </Campo>
       <div>
         <Boton type="submit" icono={<Plus className="size-5" />} cargando={enviando}>

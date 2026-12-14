@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Save, Send } from 'lucide-react';
-import { Alerta, Boton, Campo, Casilla, Desplegable, Entrada, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Casilla, Entrada, textos } from '@gior/ui';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { RolAsignable } from '@/lib/datos/tipos';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarUsuario, invitar, type EstadoUsuario } from './acciones';
@@ -47,7 +48,7 @@ export function FormularioUsuario({ modo, roles, locales, valores, inicial, esVo
       ) : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.rol} ayuda={textos.ayudas.rolInvitacion} error={e.rolId}>
-          <Desplegable
+          <DesplegableConAlta alta="rol"
             name="rolId"
             opciones={roles}
             valor={rolId ? [rolId] : []}
@@ -57,7 +58,7 @@ export function FormularioUsuario({ modo, roles, locales, valores, inicial, esVo
         </Campo>
         {locales.length > 0 ? (
           <Campo etiqueta={textos.etiquetas.localesACargo} ayuda={textos.ayudas.localesACargo} error={e.locales}>
-            <Desplegable name="locales" multiple opciones={locales} valor={localesElegidos} alCambiar={setLocalesElegidos} disabled={!puedeEditar} />
+            <DesplegableConAlta alta="local" name="locales" multiple opciones={locales} valor={localesElegidos} alCambiar={setLocalesElegidos} disabled={!puedeEditar} />
           </Campo>
         ) : null}
       </div>

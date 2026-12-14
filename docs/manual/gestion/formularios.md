@@ -85,3 +85,7 @@ menú › Formularios (`/admin/formularios`)
 - La sugerencia no tilda nada sola: solo ordena. Podés elegir cualquier formulario publicado.
 - El tipo se compara sin importar mayúsculas: "freidora" y "Freidora" son lo mismo.
 - Cambiar "Para qué se usa" no pide volver a publicar.
+
+## + Nuevo … en las listas
+
+En "Área" de Nuevo formulario, al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

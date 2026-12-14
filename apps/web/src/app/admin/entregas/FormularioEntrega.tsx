@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { HandHelping, Plus, Send, Trash2 } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
+import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { CATEGORIAS_ARTICULO, type Entrega, type ItemEntrega, type ModoEntrega } from '@/lib/datos/tipos';
 import { CATEGORIA_ARTICULO } from '@/componentes/estados';
 import { BotonIcono } from '@/componentes/BotonIcono';
@@ -88,19 +90,12 @@ export function FormularioEntrega({
         )}
         <div className="grid gap-5 md:grid-cols-2">
           <Campo etiqueta={textos.etiquetas.tecnico} error={e.tecnicoId}>
-            <Desplegable name="tecnicoId" opciones={tecnicos} valor={tecnicoId ? [tecnicoId] : []} alCambiar={(ids) => setTecnicoId(ids[0] ?? '')} />
+            <DesplegableConAlta alta="persona" name="tecnicoId" opciones={tecnicos} valor={tecnicoId ? [tecnicoId] : []} alCambiar={(ids) => setTecnicoId(ids[0] ?? '')} />
           </Campo>
           {enMano ? (
             pideDeposito ? (
               <Campo etiqueta={textos.etiquetas.saleDelDeposito} error={e.depositoId}>
-                <Selector name="depositoId" defaultValue={depositos.length === 1 ? depositos[0]!.id : ''}>
-                  <option value="">—</option>
-                  {depositos.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.nombre}
-                    </option>
-                  ))}
-                </Selector>
+                <ElegirConAlta alta="deposito" name="depositoId" opciones={depositos} inicial={depositos.length === 1 ? depositos[0]!.id : ''} />
               </Campo>
             ) : null
           ) : (
@@ -137,7 +132,7 @@ export function FormularioEntrega({
               >
                 <input type="hidden" name="renglon" value={r.clave} />
                 <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={e[`articuloId-${r.clave}`]}>
-                  <Desplegable
+                  <DesplegableConAlta alta="articulo"
                     name={`articuloId-${r.clave}`}
                     opcional
                     opciones={opcionesArticulos}

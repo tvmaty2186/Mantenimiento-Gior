@@ -43,3 +43,7 @@ asignación de técnicos de la OT para saber quién está de turno (ADR 058).
 
 ## Datos demo
 - Semana actual: turnos de trabajo de Tomás Técnico y Tamara Técnica; la semana siguiente, vacaciones de Tomás.
+
+## + Nuevo … en las listas
+
+En "Técnico", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

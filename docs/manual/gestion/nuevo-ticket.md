@@ -28,3 +28,7 @@ En la ficha del ticket, al clasificarlo, **Especialidad** es la misma lista desp
 
 ## Datos demo
 `encargado@demo.gior` (solo Palermo Soho): el local ya viene elegido; no ve "+ Nuevo equipo".
+
+## + Nuevo … en las listas
+
+En "Local", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

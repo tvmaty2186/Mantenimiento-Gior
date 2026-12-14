@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save, Send } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { PRIORIDADES_ORDEN, type Ticket } from '@/lib/datos/tipos';
 import { TIPOS_ATENCION } from '@gior/shared';
 import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
@@ -105,7 +106,7 @@ export function FormularioTicket({
         {nuevo ? (
           <>
             <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
-              <Desplegable
+              <DesplegableConAlta alta="local"
                 name="localId"
                 opciones={locales}
                 valor={localId ? [localId] : []}

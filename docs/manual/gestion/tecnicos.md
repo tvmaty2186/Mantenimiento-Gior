@@ -62,3 +62,7 @@ queda como etiqueta. Falta tocar **Guardar técnico** para guardarla en el técn
 
 ## Datos demo
 `admin@demo.gior` ve "+ Nueva especialidad"; `coordinador@demo.gior` puede elegir especialidades pero no crearlas.
+
+## + Nuevo … en las listas
+
+En "Locales" del perfil, al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

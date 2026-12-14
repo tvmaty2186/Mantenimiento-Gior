@@ -141,3 +141,7 @@ Ayuda: "Imprimí en A4 y pegá cada etiqueta en su herramienta. Al escanearla, s
 - DET-01 Detector de fugas de gas: disponible (con un préstamo ya devuelto en el historial).
 - SOL-01 Soldadora inverter: en reparación · ESC-01 Escalera telescópica: extraviada · AMO-01 Amoladora: de baja.
 - `admin@demo.gior` hace de pañol; `tecnico@demo.gior` ve TAL-01 y MAN-01; `tecnico2@demo.gior` ve PIN-01 y DET-01.
+
+## + Nuevo … en las listas
+
+En "Dónde se guarda" (Nueva herramienta y Mover) y "Técnico" (Entregar), al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

@@ -2,7 +2,8 @@
 
 import { useActionState, useTransition, type FormEvent } from 'react';
 import { ArrowRightLeft } from 'lucide-react';
-import { Alerta, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Entrada, textos } from '@gior/ui';
+import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { trasladarEquipo, type EstadoFormulario } from './acciones';
 
 export function Traslado({
@@ -32,16 +33,7 @@ export function Traslado({
         {estado.ok ? <Alerta tono="exito">{textos.mensajes.equipoTrasladado}</Alerta> : null}
         <div className="grid gap-5 md:grid-cols-2">
           <Campo etiqueta={textos.etiquetas.localDestino} error={e.localDestino}>
-            <Selector name="localDestino" defaultValue="">
-              <option value="">Elegí un local</option>
-              {locales
-                .filter((l) => l.id !== equipo.localId)
-                .map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.nombre}
-                  </option>
-                ))}
-            </Selector>
+            <ElegirConAlta alta="local" name="localDestino" opciones={locales.filter((l) => l.id !== equipo.localId)} />
           </Campo>
           <Campo etiqueta={textos.etiquetas.motivo} error={e.motivo}>
             <Entrada name="motivo" maxLength={250} placeholder="Por ejemplo: remodelación del local" />

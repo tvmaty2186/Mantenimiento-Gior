@@ -72,3 +72,7 @@ la firma. Si el técnico avisó que no le llegó, queda **Cancelada** con lo que
 ## Datos demo
 - Pañoles: Taller y pañol Barracas, Pañol central. Artículo: GUA-NIT · Guantes de nitrilo.
 - Entrega 4: **Linterna recargable** en mano para Tomás Técnico, **Por confirmar** (entrá como `tecnico@demo.gior` para firmarla).
+
+## + Nuevo … en las listas
+
+En "Técnico", "Sale del depósito" y "Artículo", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

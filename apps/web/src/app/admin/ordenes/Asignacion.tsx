@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Save } from 'lucide-react';
-import { Alerta, Boton, Campo, Desplegable, Selector, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Selector, textos } from '@gior/ui';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { Persona } from '@/lib/datos/tipos';
 import type { TecnicoSugerido } from './sugerencias';
 import type { TecnicoCercano } from '@/lib/cercanos';
@@ -40,7 +41,7 @@ export function Asignacion({
       ) : null}
       {/* Filtro sugerido (ADR 058): primero los que cumplen todo; los demás en "Otros" con el motivo. */}
       <Campo etiqueta={textos.etiquetas.tecnicos} className="max-w-xl">
-        <Desplegable
+        <DesplegableConAlta alta="persona"
           name="tecnicos"
           multiple
           opciones={tecnicos.map((t) => ({ id: t.id, nombre: t.nombre, sugerida: t.sugerida, motivos: t.motivos }))}

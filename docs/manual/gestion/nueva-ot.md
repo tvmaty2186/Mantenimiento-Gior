@@ -56,3 +56,7 @@ Si cambiás el **Local**, se sacan los equipos elegidos (son del local anterior)
 
 ## Datos demo
 `admin@demo.gior`: Belgrano tiene "Cámara de congelados"; Palermo Soho tiene "Horno convector" y "Freidora doble".
+
+## + Nuevo … en las listas
+
+En "Técnicos", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

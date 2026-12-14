@@ -92,7 +92,7 @@ test.describe('Stock', () => {
     await page.getByLabel('Tipo de depósito').selectOption({ label: 'Móvil del técnico' });
     await page.getByRole('button', { name: 'Crear depósito' }).click();
     await expect(page.getByText('Elegí el técnico a cargo.')).toBeVisible();
-    await page.getByLabel('Técnico a cargo').selectOption({ label: 'Tamara Técnica' });
+    await elegirEnDesplegable(page, 'Técnico a cargo', 'Tamara Técnica');
     await page.getByRole('button', { name: 'Crear depósito' }).click();
     await expect(page.getByText('Se guardó el depósito.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Caja de Tamara' })).toBeVisible();

@@ -6,6 +6,8 @@ import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, PanelFi
 import { ESTADOS_DEVOLUCION, type EstadoDevolucion, type EstadoHerramienta, type Herramienta, type TipoEntregaHerramienta } from '@/lib/datos/tipos';
 import { ESTADO_DEVOLUCION, ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
+import type { TipoCrear } from '@/componentes/crear/useCrear';
 import {
   cambiarEstadoHerramienta,
   devolverHerramienta,
@@ -23,11 +25,17 @@ function ElegirUno({
   name,
   opciones,
   inicial = '',
+  alta,
   ...resto
-}: { name: string; opciones: Lugar[]; inicial?: string } & Pick<ComponentProps<typeof Desplegable>, 'id' | 'aria-describedby' | 'aria-invalid'>) {
+}: { name: string; opciones: Lugar[]; inicial?: string; alta: TipoCrear } & Pick<
+  ComponentProps<typeof Desplegable>,
+  'id' | 'aria-describedby' | 'aria-invalid'
+>) {
   // `resto`: id y aria que pone Campo, para que la etiqueta nombre a la lista.
   const [id, setId] = useState(inicial);
-  return <Desplegable {...resto} name={name} opciones={opciones} valor={id ? [id] : []} alCambiar={(ids) => setId(ids[0] ?? '')} />;
+  return (
+    <DesplegableConAlta {...resto} alta={alta} name={name} opciones={opciones} valor={id ? [id] : []} alCambiar={(ids) => setId(ids[0] ?? '')} />
+  );
 }
 
 /** Alta o edición de los datos de una herramienta. Al crearla se elige dónde se guarda; entregarla es otra cosa. */
@@ -58,7 +66,7 @@ export function FormularioHerramienta({ herramienta, lugares }: { herramienta?: 
         </Campo>
         {herramienta ? null : (
           <Campo etiqueta={textos.etiquetas.lugarHerramienta} ayuda={textos.ayudas.lugarHerramienta} error={e.depositoId}>
-            <ElegirUno name="depositoId" opciones={lugares} inicial={lugares.length === 1 ? lugares[0]!.id : ''} />
+            <ElegirUno name="depositoId" alta="deposito" opciones={lugares} inicial={lugares.length === 1 ? lugares[0]!.id : ''} />
           </Campo>
         )}
       </div>
@@ -83,7 +91,7 @@ export function MoverHerramienta({ id, version, lugares }: { id: string; version
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.nuevoLugar} error={e.depositoId}>
-          <ElegirUno name="depositoId" opciones={lugares} />
+          <ElegirUno name="depositoId" alta="deposito" opciones={lugares} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.motivo} opcional error={e.comentario}>
           <Entrada name="comentario" maxLength={300} autoComplete="off" />
@@ -149,7 +157,7 @@ export function EntregarHerramienta({
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.tecnico} error={e.tecnicoId}>
-          <Desplegable name="tecnicoId" opciones={tecnicos} valor={tecnico ? [tecnico] : []} alCambiar={(ids) => setTecnico(ids[0] ?? '')} />
+          <DesplegableConAlta alta="persona" name="tecnicoId" opciones={tecnicos} valor={tecnico ? [tecnico] : []} alCambiar={(ids) => setTecnico(ids[0] ?? '')} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.tipoEntregaHerr} ayuda={textos.ayudas.modalidadHerramienta} error={e.modalidad}>
           <Selector name="modalidad" value={tipo} onChange={(ev) => setTipo(ev.target.value as TipoEntregaHerramienta)}>

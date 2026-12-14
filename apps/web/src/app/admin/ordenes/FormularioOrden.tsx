@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { PRIORIDADES_ORDEN, type Orden, type PrioridadOrden, type UsoFormulario } from '@/lib/datos/tipos';
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { sugerirTecnicos, type ContextoSugerencia } from './sugerencias';
@@ -293,7 +294,7 @@ export function FormularioOrden({
                   opcional
                   ayuda={!localId ? textos.mensajes.eligeLocalTecnicos : textos.ayudas.tecnicosAlCrear}
                 >
-                  <Desplegable
+                  <DesplegableConAlta alta="persona"
                     name="tecnicos"
                     multiple
                     disabled={!localId}

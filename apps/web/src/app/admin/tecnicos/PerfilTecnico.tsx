@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Save } from 'lucide-react';
 import { Alerta, Boton, Campo, Desplegable, Ventana, textos } from '@gior/ui';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { NuevaEspecialidad } from '@/componentes/NuevaEspecialidad';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarPerfil, type EstadoTecnico } from './acciones';
@@ -58,7 +59,7 @@ export function PerfilTecnico({
             />
           </Campo>
           <Campo etiqueta={textos.etiquetas.localesTrabajo}>
-            <Desplegable name="locales" multiple opciones={locales} valor={localesElegidos} alCambiar={setLocalesElegidos} />
+            <DesplegableConAlta alta="local" name="locales" multiple opciones={locales} valor={localesElegidos} alCambiar={setLocalesElegidos} />
           </Campo>
         </div>
         <div>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { elegirEnDesplegable, ingresar } from './ayudas';
 
 test.describe('Locales y equipos', () => {
   test.beforeEach(async ({ page }) => {
@@ -62,9 +62,9 @@ test.describe('Locales y equipos', () => {
     await ingresar(page);
     await page.goto('/admin/locales/loc-caballito');
     await page.getByRole('link', { name: 'Agregar equipo' }).click();
-    await expect(page.getByLabel('Local', { exact: true })).toHaveValue('loc-caballito');
+    await expect(page.locator('input[name="localId"]')).toHaveValue('loc-caballito');
     await page.getByLabel('Nombre', { exact: true }).fill('Campana extractora');
-    await page.getByLabel(/Área/).selectOption({ label: 'Cocción' });
+    await elegirEnDesplegable(page, /Área/, 'Cocción');
     await page.getByRole('button', { name: 'Guardar equipo' }).click();
 
     await expect(page).toHaveURL(/\/admin\/equipos\/eq-.+\?creado=1/);
@@ -74,7 +74,7 @@ test.describe('Locales y equipos', () => {
   test('trasladar un equipo deja el historial', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/equipos/eq-emp-demo-1-4');
-    await page.getByLabel('Local de destino').selectOption({ label: 'Recoleta Shopping Gastronómico Patio Norte' });
+    await elegirEnDesplegable(page, 'Local de destino', 'Recoleta Shopping Gastronómico Patio Norte');
     await page.getByLabel('Motivo').fill('Se necesita en el patio de comidas');
     await page.getByRole('button', { name: 'Trasladar' }).click();
     await expect(page.getByText('El equipo se trasladó.')).toBeVisible();

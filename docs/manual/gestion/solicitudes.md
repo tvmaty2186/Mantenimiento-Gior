@@ -101,3 +101,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 - `tecnico@demo.gior`: SOL-000001 (Nueva), SOL-000004 (Para retirar), SOL-000006 (Rechazada), SOL-000007 (Cancelada).
 - `tecnico2@demo.gior`: SOL-000002 (En el pañol), SOL-000003 (En compras, urgente), SOL-000005 (Entregada).
 - `coordinador@demo.gior` aprueba; `admin@demo.gior` hace de pañol y compras.
+
+## + Nuevo … en las listas
+
+En "Para quién", "Local" y "Artículo", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

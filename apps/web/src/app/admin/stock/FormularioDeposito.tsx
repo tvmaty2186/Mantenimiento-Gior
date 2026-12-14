@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Save, Warehouse } from 'lucide-react';
 import { Alerta, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
+import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { TIPOS_DEPOSITO, type Deposito, type TipoDeposito } from '@/lib/datos/tipos';
 import { TIPO_DEPOSITO } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
@@ -36,14 +37,7 @@ export function FormularioDeposito({ deposito, tecnicos }: { deposito?: Deposito
         </Campo>
         {tipo === 'movil_tecnico' ? (
           <Campo etiqueta={textos.etiquetas.tecnicoDeposito} ayuda={textos.ayudas.depositoMovil} error={e.tecnicoId}>
-            <Selector name="tecnicoId" defaultValue={deposito?.tecnicoId ?? ''}>
-              <option value="">—</option>
-              {tecnicos.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.nombre}
-                </option>
-              ))}
-            </Selector>
+            <ElegirConAlta alta="persona" name="tecnicoId" opcional opciones={tecnicos} inicial={deposito?.tecnicoId ?? ''} />
           </Campo>
         ) : null}
       </div>

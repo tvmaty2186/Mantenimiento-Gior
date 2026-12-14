@@ -4,6 +4,7 @@ import { useActionState, useCallback, useState, useTransition, type FormEvent } 
 import { normalizarCodigoQr } from '@gior/shared';
 import { Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
+import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { ESTADOS_EQUIPO, type Area, type Equipo } from '@/lib/datos/tipos';
 import { ESTADO_EQUIPO } from '@/componentes/estados';
 import { EscanerQr } from '@/componentes/EscanerQr';
@@ -58,25 +59,17 @@ export function FormularioEquipo({
               </Campo>
             ) : (
               <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
-                <Selector name="localId" defaultValue={localInicial ?? ''} required>
-                  <option value="">Elegí un local</option>
-                  {locales.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.nombre}
-                    </option>
-                  ))}
-                </Selector>
+                <ElegirConAlta alta="local" name="localId" opciones={locales} inicial={localInicial ?? ''} />
               </Campo>
             )}
             <Campo etiqueta={textos.etiquetas.area} opcional error={e.areaId}>
-              <Selector name="areaId" defaultValue={equipo?.areaId ?? ''}>
-                <option value="">Sin área</option>
-                {areas.filter((a) => a.activo || a.id === equipo?.areaId).map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.nombre}
-                  </option>
-                ))}
-              </Selector>
+              <ElegirConAlta
+                alta="especialidad"
+                name="areaId"
+                opcional
+                opciones={areas.filter((a) => a.activo || a.id === equipo?.areaId)}
+                inicial={equipo?.areaId ?? ''}
+              />
             </Campo>
             <Campo etiqueta={textos.etiquetas.codigo} opcional={!equipo} error={e.codigo} ayuda={equipo ? undefined : textos.ayudas.codigoEquipo}>
               <Entrada name="codigo" defaultValue={equipo?.codigo ?? ''} maxLength={30} className="max-w-56" />

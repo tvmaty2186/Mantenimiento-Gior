@@ -58,6 +58,26 @@ aparece directo en Inicio en lugar del botón Configuración.
 
 El panel busca actualizaciones solo cada 5 minutos y al volver a la pestaña.
 
+## Crear lo que falta desde una lista (+ Nuevo …)
+
+En las listas desplegables de cosas que se pueden crear, al final aparece **+ Nuevo …** (solo si tenés permiso):
+
+| Lista | Botón | Qué pide la ventana |
+|---|---|---|
+| Depósito ("Dónde se guarda", "Sale del depósito", "Destino") | **Nuevo depósito** | Nombre y Tipo |
+| Artículo | **Nuevo artículo** | Código, Nombre, Categoría y Unidad |
+| Local | **Nuevo local** | Nombre, Marca (opcional) y Dirección (opcional) |
+| Especialidad o Área | **Nueva especialidad** | Nombre |
+| Rol | **Nuevo rol** | Nombre y Descripción (opcional) |
+| Técnico o persona | **Invitar a una persona** | Email, Nombre (opcional) y Rol |
+
+Pasos:
+1. Abrí la lista y escribí lo que buscás. Si no está, tocá **+ Nuevo …** (lo escrito pasa al nombre).
+2. Completá la ventana y tocá **Crear** (o **Invitar**). **Cancelar** cierra sin crear.
+3. Lo nuevo queda elegido en la lista y lo que ya habías cargado sigue ahí.
+
+Al invitar a una persona se ve "Le mandamos la invitación. Va a aparecer en la lista cuando entre."
+
 ## Acciones
 ### Buscar actualizaciones
 1. Bajá hasta el pie de cualquier pantalla.

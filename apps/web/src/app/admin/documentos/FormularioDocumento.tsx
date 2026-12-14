@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { FilePlus, Save } from 'lucide-react';
 import { CATEGORIAS_DOCUMENTO } from '@gior/shared';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, Selector, textos } from '@gior/ui';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { Documento } from '@/lib/datos/tipos';
 import { CATEGORIA_DOCUMENTO } from '@/componentes/estados';
 import { useBorrador } from '@/componentes/borrador';
@@ -74,7 +75,7 @@ export function FormularioDocumento({
             </Selector>
           </Campo>
           <Campo etiqueta={textos.etiquetas.local} opcional ayuda={textos.ayudas.deQueEs} error={e.localId}>
-            <Desplegable
+            <DesplegableConAlta alta="local"
               name="localId"
               opcional
               textoVacio={textos.etiquetas.todaLaEmpresa}

@@ -16,6 +16,9 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    nuevoDeposito: 'Nuevo depósito',
+    nuevoRol: 'Nuevo rol',
+    invitarPersona: 'Invitar a una persona',
     entregarAhora: 'Entregar ahora',
     confirmarYFirmar: 'Confirmar y firmar',
     noLoRecibi: 'No lo recibí',
@@ -1005,6 +1008,7 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    invitacionEnLista: 'Le mandamos la invitación. Va a aparecer en la lista cuando entre.',
     entregaEnMano: 'Listo. Le avisamos al técnico para que confirme y firme.',
     esperandoConfirmacion: 'Esperando que el técnico confirme y firme.',
     entregaConfirmada: 'Listo. Quedó firmado que lo recibiste.',

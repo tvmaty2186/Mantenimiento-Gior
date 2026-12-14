@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Plus, Send, Trash2 } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
+import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { CATEGORIAS_SOLICITUD, type ArticuloCatalogo } from '@/lib/datos/tipos';
 import { CATEGORIA_SOLICITUD } from '@/componentes/estados';
 import { BotonIcono } from '@/componentes/BotonIcono';
@@ -69,11 +70,11 @@ export function FormularioSolicitud({
         </Campo>
         {personas.length > 0 ? (
           <Campo etiqueta={textos.etiquetas.paraQuien} error={e.paraId}>
-            <Desplegable name="paraId" opciones={personas} valor={paraId ? [paraId] : []} alCambiar={(ids) => setParaId(ids[0] ?? paraId)} />
+            <DesplegableConAlta alta="persona" name="paraId" opciones={personas} valor={paraId ? [paraId] : []} alCambiar={(ids) => setParaId(ids[0] ?? paraId)} />
           </Campo>
         ) : null}
         <Campo etiqueta={textos.etiquetas.local} opcional error={e.localId}>
-          <Desplegable name="localId" opcional opciones={locales} valor={localId ? [localId] : []} alCambiar={(ids) => setLocalId(ids[0] ?? '')} />
+          <DesplegableConAlta alta="local" name="localId" opcional opciones={locales} valor={localId ? [localId] : []} alCambiar={(ids) => setLocalId(ids[0] ?? '')} />
         </Campo>
       </div>
 
@@ -88,7 +89,7 @@ export function FormularioSolicitud({
             >
               <input type="hidden" name="renglon" value={r.clave} />
               <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={e[`articuloId-${r.clave}`]}>
-                <Desplegable
+                <DesplegableConAlta alta="articulo"
                   name={`articuloId-${r.clave}`}
                   opcional
                   opciones={opcionesArticulos}

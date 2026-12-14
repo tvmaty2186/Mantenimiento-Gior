@@ -85,3 +85,7 @@ Si no hay equipos activos: "No hay equipos activos para imprimir."
 - **Palermo Soho** y **Belgrano**: marca Parrilla Sur, razón social Sur Gastronómica SA (CUIT 30-71234567-1). **Caballito**: Café del Barrio, Barrio Norte SRL.
 - **Palermo** tiene imagen; **Belgrano**, **Caballito** y **Recoleta** no.
 - `admin@demo.gior` cambia imágenes; `encargado@demo.gior` ve Palermo y su imagen, pero no la cambia.
+
+## + Nuevo … en las listas
+
+En "Local" y "Área" de Nuevo equipo y "Local de destino" del traslado, al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

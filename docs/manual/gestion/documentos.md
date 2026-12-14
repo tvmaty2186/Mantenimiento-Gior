@@ -87,3 +87,7 @@ de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento
 - **Certificado de fumigación** (Belgrano, vencido), **Carga de matafuegos** (Recoleta, vigente): sin archivos.
 - **Manual del termotanque** (equipo, no vence): sin archivo, con enlace.
 - Usuarios: `admin@demo.gior` (carga y sube), `encargado@demo.gior` (ve solo Palermo), `tecnico@demo.gior` (no ve documentos).
+
+## + Nuevo … en las listas
+
+En "Local", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.

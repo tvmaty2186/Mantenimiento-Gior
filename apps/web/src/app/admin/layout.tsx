@@ -13,6 +13,7 @@ import { marcaActual } from '@/lib/marca';
 import { LogoMarca } from '@/componentes/LogoMarca';
 import { Actualizaciones } from '@/componentes/Actualizaciones';
 import { BotonVolver } from '@/componentes/BotonVolver';
+import { PermisosCliente } from '@/componentes/crear/PermisosCliente';
 
 /** Iniciales para el avatar de la barra (como en Odoo). */
 function iniciales(nombre: string) {
@@ -102,7 +103,9 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
 
       <main id="contenido" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <BotonVolver />
-        {empresa ? children : <Alerta tono="alerta">{textos.mensajes.sinEmpresa}</Alerta>}
+        <PermisosCliente permisos={[...permisos.entries()]}>
+          {empresa ? children : <Alerta tono="alerta">{textos.mensajes.sinEmpresa}</Alerta>}
+        </PermisosCliente>
       </main>
       <Actualizaciones />
     </div>
