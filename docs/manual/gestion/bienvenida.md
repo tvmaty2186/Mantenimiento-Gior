@@ -15,7 +15,7 @@
 1. Abrí el enlace del mail.
 2. Escribí **Nueva contraseña** y repetila en **Repetir contraseña** (usá el ojo para verla).
 3. Tocá **Guardar y entrar**.
-**Resultado:** entra al panel con su rol.
+**Resultado:** entra al panel en **Mi legajo** con el aviso "Bienvenido. Completá tu legajo y tocá Guardar legajo." (ver [Mi legajo](mi-legajo.md)). Si la invitación llegó por WhatsApp, el enlace es el mismo: sirve una sola vez.
 **Captura:** `gestion/bienvenida/elegir-contrasena`
 
 ## Errores y mensajes

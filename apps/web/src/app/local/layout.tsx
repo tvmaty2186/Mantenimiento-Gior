@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Bell, LayoutGrid, LogOut } from 'lucide-react';
+import { Bell, LayoutGrid, LogOut, UserRound } from 'lucide-react';
 import { Boton, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
 import { repositorio } from '@/lib/datos';
@@ -44,6 +44,14 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
                 ) : null}
               </Link>
             ) : null}
+            <Link
+              href="/admin/mi-legajo"
+              aria-label={textos.titulos.miLegajo}
+              title={textos.titulos.miLegajo}
+              className="inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover"
+            >
+              <UserRound aria-hidden="true" className="size-5" />
+            </Link>
             <form action={salir}>
               <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />}>
                 {textos.botones.salir}

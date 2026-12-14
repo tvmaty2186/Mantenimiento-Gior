@@ -34,7 +34,7 @@ docs/manual/
   NOVEDADES.md              registro de cambios del manual (para rehacer videos)
   gestion/                  panel web: administrador, coordinador, supervisor
     00-ingreso-y-navegacion.md
-    tickets.md, ordenes.md, agenda.md, planes.md, seguimiento.md, entregas.md, turnos.md, planilla-turnos.md,
+    tickets.md, ordenes.md, agenda.md, planes.md, seguimiento.md, entregas.md, turnos.md, planilla-turnos.md, mi-legajo.md,
     tecnicos.md, locales.md, equipos.md, stock.md, documentos.md, formularios.md,
     areas.md, sitios.md, importar.md, roles.md, tablero.md
   encargados/               portal de encargados de local

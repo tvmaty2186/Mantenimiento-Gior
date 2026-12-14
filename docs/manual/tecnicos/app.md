@@ -8,7 +8,7 @@
 ### Ingresar al sistema
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Email | Campo | Tu email de usuario | – |
+| Email o usuario | Campo | Tu email, o tu nombre de usuario (ej.: `lperez`) si te invitaron por WhatsApp | – |
 | Contraseña | Campo | Tu contraseña | – |
 | Mostrar contraseña / Ocultar contraseña | Botón (ojo) | Muestra u oculta lo que escribiste en Contraseña | – |
 | Ingresar | Botón | Entra a la app | Deshabilitado si la app no está configurada |
@@ -152,7 +152,7 @@
 ## Acciones
 ### Entrar por primera vez
 1. Abrí **Gior Técnicos**.
-2. Escribí **Email** y **Contraseña** (con el ojo podés ver lo que escribiste).
+2. Escribí **Email o usuario** y **Contraseña** (con el ojo podés ver lo que escribiste).
 3. Tocá **Ingresar**.
 4. Si tenés más de una empresa, tocá la tuya.
 5. Leé los términos y tocá **Acepto**.

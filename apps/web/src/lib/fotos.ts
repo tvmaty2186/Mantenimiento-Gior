@@ -27,3 +27,20 @@ export function reemplazarArchivo(campo: HTMLInputElement, archivo: File) {
     // Se sube el original; el servidor revisa el tamaño.
   }
 }
+
+/** Solo en el navegador: convierte la foto a JPG cuadrado-chico (lado mayor 600 px) para la foto del legajo (ADR 093). */
+export async function fotoCarnet(archivo: File, ladoMaximo = 600): Promise<File | null> {
+  if (!archivo.type.startsWith('image/')) return null;
+  try {
+    const imagen = await createImageBitmap(archivo);
+    const escala = Math.min(1, ladoMaximo / Math.max(imagen.width, imagen.height));
+    const lienzo = document.createElement('canvas');
+    lienzo.width = Math.round(imagen.width * escala);
+    lienzo.height = Math.round(imagen.height * escala);
+    lienzo.getContext('2d')?.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+    const blob = await new Promise<Blob | null>((ok) => lienzo.toBlob(ok, 'image/jpeg', 0.85));
+    return blob ? new File([blob], 'foto.jpg', { type: 'image/jpeg' }) : null;
+  } catch {
+    return null;
+  }
+}

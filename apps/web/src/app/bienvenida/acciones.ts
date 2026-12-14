@@ -16,5 +16,5 @@ export async function definirContrasena(_previo: EstadoBienvenida, datos: FormDa
   if (contrasena !== repetir) return { errores: { repetir: textos.mensajes.contrasenasDistintas } };
   const res = await (await repositorio()).definirContrasena(String(datos.get('access') ?? ''), String(datos.get('refresh') ?? ''), contrasena);
   if (!res.ok) return { mensaje: res.mensaje };
-  redirect('/admin');
+  redirect('/admin/mi-legajo?bienvenida=1');
 }

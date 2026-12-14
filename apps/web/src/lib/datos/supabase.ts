@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import {
   CONFIG_DESPACHO_INICIAL,
   CONFIG_SEGUIMIENTO_INICIAL,
@@ -14,6 +15,7 @@ import {
 } from '@gior/shared';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
+import { SIN_MAIL } from './tipos';
 import { todas } from './paginas';
 import { resumenItems } from './solicitudes';
 import { ordenarACargo, reponerEl } from './herramientas';
@@ -711,7 +713,13 @@ export const repositorioSupabase: Repositorio = {
 
   async ingresar(email, contrasena): Promise<Resultado> {
     const sb = await clienteServidor();
-    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: contrasena });
+    // Sin "@": es el nombre de usuario (ADR 093); se busca el mail con el que entra.
+    let mail = email.trim();
+    if (!mail.includes('@')) {
+      const { data } = await sb.rpc('email_para_ingresar', { p_usuario: mail });
+      mail = typeof data === 'string' ? data : `${mail}@usuario-inexistente.invalid`;
+    }
+    const { error } = await sb.auth.signInWithPassword({ email: mail, password: contrasena });
     if (error) return { ok: false, codigo: 'credenciales', mensaje: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.' };
     return { ok: true };
   },
@@ -1915,7 +1923,7 @@ export const repositorioSupabase: Repositorio = {
     return (data ?? []).map((f: any) => ({
       membresiaId: f.membresia_id, usuarioId: f.usuario_id, nombre: f.nombre, apellido: f.apellido, email: f.email ?? '',
       rolId: f.rol_id, rolNombre: f.rol_nombre, locales: f.locales ?? [], activo: f.activo, ultimoIngreso: f.ultimo_ingreso,
-      version: f.version,
+      version: f.version, nombreUsuario: f.nombre_usuario ?? null, telefono: f.telefono ?? null,
     }));
   },
 
@@ -1946,19 +1954,96 @@ export const repositorioSupabase: Repositorio = {
   async invitarUsuario(empresaId, d, urlBienvenida) {
     const sb = await clienteServidor();
     const { data, error } = await sb.functions.invoke('invitar', {
-      body: { empresa: empresaId, email: d.email, nombre: d.nombre, rol: d.rolId, locales: d.locales, redirigirA: urlBienvenida },
+      body: {
+        empresa: empresaId, email: d.email, nombre: d.nombre, apellido: d.apellido, telefono: d.telefono,
+        nombreUsuario: d.nombreUsuario, canal: d.canal, rol: d.rolId, locales: d.locales, redirigirA: urlBienvenida,
+      },
     });
     if (error) return errorDeFuncion(error);
-    return { ok: true, datos: { resultado: data?.resultado === 'agregado' ? 'agregado' : 'invitado' } };
+    return {
+      ok: true,
+      datos: {
+        resultado: data?.resultado === 'agregado' ? 'agregado' : 'invitado',
+        usuarioId: typeof data?.usuarioId === 'string' ? data.usuarioId : null,
+        ...(typeof data?.enlace === 'string' ? { enlace: data.enlace } : {}),
+      },
+    };
   },
 
-  async reenviarInvitacion(empresaId, usuarioId, urlBienvenida) {
+  async reenviarInvitacion(empresaId, usuarioId, urlBienvenida, canal = 'mail') {
     const sb = await clienteServidor();
-    const { error } = await sb.functions.invoke('invitar', {
-      body: { accion: 'reenviar', empresa: empresaId, usuario: usuarioId, redirigirA: urlBienvenida },
+    const { data, error } = await sb.functions.invoke('invitar', {
+      body: { accion: 'reenviar', canal, empresa: empresaId, usuario: usuarioId, redirigirA: urlBienvenida },
     });
     if (error) return errorDeFuncion(error);
+    return { ok: true, datos: typeof data?.enlace === 'string' ? { enlace: data.enlace } : {} };
+  },
+
+  async legajo(empresaId, usuarioId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('legajo', { p_empresa: empresaId, p_usuario: usuarioId });
+    if (error) {
+      if (error.code === '42501') return null;
+      throw error;
+    }
+    if (!data) return null;
+    const f = data as Record<string, any>;
+    const t = (v: unknown) => (typeof v === 'string' ? v : '');
+    let fotoUrl: string | null = null;
+    if (f.foto) {
+      const { data: firmada } = await sb.storage.from('fotos-perfil').createSignedUrl(f.foto, 3600);
+      fotoUrl = firmada?.signedUrl ?? null;
+    }
+    const email = t(f.email);
+    return {
+      usuarioId: f.usuario_id, nombre: t(f.nombre), apellido: t(f.apellido), telefono: t(f.telefono),
+      email: email.endsWith(SIN_MAIL) ? '' : email, nombreUsuario: t(f.nombre_usuario), rol: t(f.rol), activo: !!f.activo,
+      ultimoIngreso: f.ultimo_ingreso ?? null, dni: t(f.dni), cuil: t(f.cuil), fechaNacimiento: t(f.fecha_nacimiento),
+      domicilio: t(f.domicilio), contactoEmergencia: t(f.contacto_emergencia), telefonoEmergencia: t(f.telefono_emergencia),
+      sector: t(f.sector), fechaIngreso: t(f.fecha_ingreso), vehiculo: t(f.vehiculo), registroVence: t(f.registro_vence),
+      talleRemera: t(f.talle_remera), tallePantalon: t(f.talle_pantalon), talleCalzado: t(f.talle_calzado),
+      talleCampera: t(f.talle_campera), especialidades: f.especialidades ?? [], fotoUrl, version: Number(f.version ?? 0),
+    };
+  },
+
+  async guardarLegajo(empresaId, usuarioId, d, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('guardar_legajo', {
+      p_empresa: empresaId, p_usuario: usuarioId, p_version: version,
+      p_datos: {
+        nombre: d.nombre, apellido: d.apellido, telefono: d.telefono, nombre_usuario: d.nombreUsuario, dni: d.dni, cuil: d.cuil,
+        fecha_nacimiento: d.fechaNacimiento, domicilio: d.domicilio, contacto_emergencia: d.contactoEmergencia,
+        telefono_emergencia: d.telefonoEmergencia, sector: d.sector, fecha_ingreso: d.fechaIngreso, vehiculo: d.vehiculo,
+        registro_vence: d.registroVence, talle_remera: d.talleRemera, talle_pantalon: d.tallePantalon,
+        talle_calzado: d.talleCalzado, talle_campera: d.talleCampera,
+      },
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { version: Number(data) } };
+  },
+
+  async guardarFotoLegajo(empresaId, usuarioId, foto) {
+    const sb = await clienteServidor();
+    const bytes = new Uint8Array(await foto.arrayBuffer());
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const ruta = `${empresaId}/${usuarioId}/${crypto.randomUUID()}.jpg`;
+    const { error: e1 } = await sb.storage.from('fotos-perfil').upload(ruta, bytes, { contentType: 'image/jpeg' });
+    if (e1) return { ok: false, codigo: 'error', mensaje: 'No se pudo subir la foto. Probá con otra (JPG de menos de 1 MB).' };
+    const { error } = await sb.rpc('guardar_foto_legajo', { p_empresa: empresaId, p_usuario: usuarioId, p_ruta: ruta, p_sha256: sha256 });
+    if (error) return traducir(error);
     return { ok: true };
+  },
+
+  async proponerNombreUsuario(nombre, apellido) {
+    const sb = await clienteServidor();
+    const { data } = await sb.rpc('proponer_nombre_usuario', { p_nombre: nombre, p_apellido: apellido });
+    return typeof data === 'string' ? data : '';
+  },
+
+  async sectoresLegajo(empresaId) {
+    const sb = await clienteServidor();
+    const { data } = await sb.rpc('sectores_legajo', { p_empresa: empresaId });
+    return ((data ?? []) as unknown[]).map(String);
   },
 
   async cancelarInvitacion(_empresaId, id, version) {

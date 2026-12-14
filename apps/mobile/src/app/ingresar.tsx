@@ -23,7 +23,13 @@ export default function Ingresar() {
     }
     setEnviando(true);
     setError(null);
-    const { error: e } = await supabase.auth.signInWithPassword({ email: email.trim(), password: contrasena });
+    // Sin "@": es el nombre de usuario (ADR 093); se busca el mail con el que entra.
+    let mail = email.trim();
+    if (!mail.includes('@')) {
+      const { data } = await supabase.rpc('email_para_ingresar', { p_usuario: mail });
+      mail = typeof data === 'string' ? data : `${mail}@usuario-inexistente.invalid`;
+    }
+    const { error: e } = await supabase.auth.signInWithPassword({ email: mail, password: contrasena });
     setEnviando(false);
     if (e) setError(mensajeError(e));
   }
@@ -34,7 +40,7 @@ export default function Ingresar() {
       {!configurada ? <Aviso tono="peligro">{textos.mensajes.appSinConfigurar}</Aviso> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       <Campo
-        etiqueta={textos.etiquetas.email}
+        etiqueta={textos.etiquetas.emailOUsuario}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"

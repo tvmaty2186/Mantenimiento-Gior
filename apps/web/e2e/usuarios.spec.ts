@@ -28,6 +28,7 @@ test.describe('Usuarios', () => {
     await page.getByRole('link', { name: 'Invitar' }).click();
     await expect(page.getByRole('heading', { name: 'Invitar a una persona', level: 1 })).toBeVisible();
     await page.getByLabel('Email', { exact: true }).fill('nueva.encargada@demo.gior');
+    await page.getByLabel('Nombre', { exact: true }).fill('Nadia');
     await elegirEnDesplegable(page, 'Rol', 'Técnico');
     await page.getByRole('button', { name: 'Invitar' }).click();
     await expect(page.getByText('Esa persona ya es parte de la empresa.')).toBeVisible();
@@ -45,7 +46,7 @@ test.describe('Usuarios', () => {
     await expect(page.getByRole('row', { name: /Nadia Nueva/ })).toContainText('Activo');
     await page.getByRole('link', { name: 'Nadia Nueva', exact: true }).click();
     await page.getByLabel('Puede entrar').uncheck();
-    await page.getByRole('button', { name: 'Guardar' }).click();
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(page.getByText('Listo. Se guardaron los cambios.')).toBeVisible();
     await expect(page.getByRole('row', { name: /Nadia Nueva/ })).toContainText('Inactivo');
   });

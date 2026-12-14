@@ -38,6 +38,8 @@ const PANTALLAS = [
   { ruta: '/admin/usuarios', nombre: 'Usuarios', conSesion: true },
   { ruta: '/admin/personal', nombre: 'Personal', conSesion: true },
   { ruta: '/admin/usuarios/invitar', nombre: 'Invitar', conSesion: true },
+  { ruta: '/admin/mi-legajo', nombre: 'Mi legajo', conSesion: true },
+  { ruta: '/admin/usuarios/m-usr-tec', nombre: 'Ficha de usuario con legajo', conSesion: true },
   { ruta: '/admin/empresas', nombre: 'Empresas', conSesion: true },
   { ruta: '/admin/herramientas', nombre: 'Herramientas', conSesion: true },
   { ruta: '/admin/herramientas/nueva', nombre: 'Nueva herramienta', conSesion: true },

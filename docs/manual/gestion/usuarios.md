@@ -15,14 +15,19 @@
 | Estado "Inactivo" | Insignia gris | No puede entrar a esta empresa | — |
 
 ## Acciones
-### Invitar a una persona
+### Invitar a una persona (con su legajo)
 1. Tocá **Invitar**.
-2. Completá **Email** (ejemplo: `nadia@empresa.com`) y **Nombre** (ejemplo: `Nadia Pérez`).
-3. Tocá **Rol** y elegilo (solo aparecen los roles que podés dar). Podés escribir parte del nombre en **Buscar**.
-4. Si es encargada, tocá **Locales a cargo** y elegí uno o varios locales (ayuda: "Para encargados: elegí los locales que tiene a cargo."). Quedan a la vista como etiquetas con ✕ para quitarlos.
-5. Tocá **Invitar**.
-**Resultado:** "Listo. Le mandamos el mail de invitación." y aparece en la tabla como "Todavía no entró". Si ya tenía cuenta (de otra empresa): "Ya tenía cuenta: la sumamos a la empresa."
-**Captura:** `gestion/usuarios/invitar`
+2. En **Cómo le mandamos la invitación** elegí **Por mail** o **Por WhatsApp** (ayuda: "Por WhatsApp no hace falta que tenga mail: entra con su nombre de usuario.").
+3. Completá el legajo, en este orden (todo es opcional menos el **Nombre**; ver [Mi legajo](mi-legajo.md)):
+   - **Datos personales:** **Foto**, **Nombre** (ejemplo: `Lucas`), **Apellido** (`Pérez`), **DNI**, **Cuil**, **Fecha de nacimiento**, **Domicilio**.
+   - **Contacto:** **Teléfono (WhatsApp)** (`11 5555-0000`), **Email** (obligatorio solo **Por mail**), **Contacto de emergencia**, **Teléfono de emergencia**.
+   - **Trabajo:** **Rol**, **Locales a cargo** (para encargados), **Sector**, **Fecha de ingreso**, **Vehículo a cargo**, **Vence el registro de conducir**.
+   - **Ropa de trabajo:** **Talle de remera**, **Talle de pantalón**, **Talle de zapatos**, **Talle de campera**.
+   - **Acceso al sistema:** **Nombre de usuario** se arma solo con la inicial del nombre y el apellido (`lperez`); se puede cambiar. **Contraseña**: "La elige la persona con el enlace de la invitación. Nadie más la ve."
+4. Tocá **Invitar**.
+**Resultado por mail:** "Listo. Le mandamos el mail de invitación." y aparece en la tabla como "Todavía no entró". Si ya tenía cuenta (de otra empresa): "Ya tenía cuenta: la sumamos a la empresa."
+**Resultado por WhatsApp:** aparece **Invitación lista** con "Mandale este enlace por WhatsApp. Sirve una sola vez.", el enlace y los botones **Mandar por WhatsApp** (abre WhatsApp con el mensaje listo, al número cargado) y **Copiar enlace** (cambia a "Enlace copiado").
+**Captura:** `gestion/usuarios/invitar`, `gestion/usuarios/invitacion-whatsapp`
 
 ### Cambiar rol, locales o desactivar
 1. Tocá el **nombre** de la persona.
@@ -32,10 +37,16 @@
 Si la persona tiene herramientas a cargo, arriba aparece "Tiene N herramienta(s) a cargo. Pedí que las devuelva antes de desactivarlo." (o "Está desactivado y sigue con N herramienta(s) a cargo.") con el enlace **Qué tiene cada uno**. Solo avisa: igual se puede desactivar.
 **Captura:** `gestion/usuarios/editar`
 
-### Reenviar el mail
+### Reenviar el mail o mandar un enlace nuevo por WhatsApp
 1. Tocá el **nombre** de alguien que "Todavía no entró".
-2. Tocá **Reenviar mail**.
-**Resultado:** "Le volvimos a mandar el mail."
+2. Tocá **Reenviar mail** (no aparece si no tiene mail) o **Enlace por WhatsApp**.
+**Resultado:** "Le volvimos a mandar el mail.", o **Invitación lista** con **Mandar por WhatsApp** y **Copiar enlace**.
+
+### Ver y cambiar el legajo de una persona
+1. Tocá el **nombre** de la persona.
+2. Abajo está **Legajo** con todos sus datos. Las **Especialidades** de los técnicos se ven pero se cambian en la ficha del técnico.
+3. Cambiá lo que haga falta y tocá **Guardar legajo**.
+**Resultado:** "Listo. Se guardó el legajo."
 **Captura:** `gestion/usuarios/reenviar`
 
 ## Estados y reglas

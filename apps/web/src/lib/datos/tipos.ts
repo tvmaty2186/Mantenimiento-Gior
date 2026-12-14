@@ -1079,6 +1079,47 @@ export interface UsuarioEmpresa {
   activo: boolean;
   ultimoIngreso: string | null;
   version: number;
+  /** Para entrar sin mail (ADR 093). */
+  nombreUsuario?: string | null;
+  telefono?: string | null;
+}
+
+/** Mail interno de quien no tiene mail (ADR 093): no se muestra. */
+export const SIN_MAIL = '@sin-mail.invalid';
+
+/** Datos del legajo que se cargan y guardan (ADR 093). Fechas "AAAA-MM-DD"; vacío = sin dato. */
+export interface DatosLegajo {
+  nombre: string;
+  apellido: string;
+  telefono: string;
+  nombreUsuario: string;
+  dni: string;
+  cuil: string;
+  fechaNacimiento: string;
+  domicilio: string;
+  contactoEmergencia: string;
+  telefonoEmergencia: string;
+  sector: string;
+  fechaIngreso: string;
+  vehiculo: string;
+  registroVence: string;
+  talleRemera: string;
+  tallePantalon: string;
+  talleCalzado: string;
+  talleCampera: string;
+}
+
+export interface Legajo extends DatosLegajo {
+  usuarioId: string;
+  /** Vacío si no tiene mail. */
+  email: string;
+  rol: string;
+  activo: boolean;
+  ultimoIngreso: string | null;
+  especialidades: Array<{ id: string; nombre: string }>;
+  fotoUrl: string | null;
+  /** 0 = todavía no tenía legajo. */
+  version: number;
 }
 
 export interface RolAsignable {
@@ -1097,8 +1138,14 @@ export interface InvitacionPendiente {
 }
 
 export interface DatosInvitacion {
+  /** Vacío: sin mail (solo por WhatsApp). */
   email: string;
   nombre: string;
+  apellido?: string;
+  telefono?: string;
+  nombreUsuario?: string;
+  /** Por defecto, mail. */
+  canal?: 'mail' | 'whatsapp';
   rolId: string;
   locales: string[];
 }
@@ -1339,8 +1386,17 @@ export interface Repositorio {
   rolesAsignables(empresaId: string): Promise<RolAsignable[]>;
   invitacionesPendientes(empresaId: string): Promise<InvitacionPendiente[]>;
   /** Invita por mail (o suma a la empresa si ya tiene cuenta). `urlBienvenida`: adonde lleva el mail. */
-  invitarUsuario(empresaId: string, datos: DatosInvitacion, urlBienvenida: string): Promise<Resultado<{ resultado: 'agregado' | 'invitado' }>>;
-  reenviarInvitacion(empresaId: string, usuarioId: string, urlBienvenida: string): Promise<Resultado>;
+  invitarUsuario(
+    empresaId: string, datos: DatosInvitacion, urlBienvenida: string,
+  ): Promise<Resultado<{ resultado: 'agregado' | 'invitado'; usuarioId: string | null; enlace?: string }>>;
+  reenviarInvitacion(empresaId: string, usuarioId: string, urlBienvenida: string, canal?: 'mail' | 'whatsapp'): Promise<Resultado<{ enlace?: string }>>;
+  /** Legajo de una persona de la empresa (ADR 093): ella misma o quien ve usuarios. */
+  legajo(empresaId: string, usuarioId: string): Promise<Legajo | null>;
+  guardarLegajo(empresaId: string, usuarioId: string, datos: DatosLegajo, version: number): Promise<Resultado<{ version: number }>>;
+  /** Foto JPG del legajo (la misma de "Mi perfil"). */
+  guardarFotoLegajo(empresaId: string, usuarioId: string, foto: File): Promise<Resultado>;
+  proponerNombreUsuario(nombre: string, apellido: string): Promise<string>;
+  sectoresLegajo(empresaId: string): Promise<string[]>;
   cancelarInvitacion(empresaId: string, id: string, version: number): Promise<Resultado>;
   guardarMembresia(
     empresaId: string, membresiaId: string, datos: { rolId: string; locales: string[]; activo: boolean }, version: number,

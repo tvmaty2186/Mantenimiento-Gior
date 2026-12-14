@@ -9,8 +9,8 @@ export function FormularioIngreso() {
   return (
     <form action={accion} className="flex flex-col gap-5" noValidate>
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
-      <Campo etiqueta={textos.etiquetas.email} error={estado.errores?.email}>
-        <Entrada name="email" type="email" autoComplete="username" inputMode="email" defaultValue={estado.email} required />
+      <Campo etiqueta={textos.etiquetas.emailOUsuario} error={estado.errores?.email}>
+        <Entrada name="email" type="text" autoComplete="username" autoCapitalize="none" inputMode="email" defaultValue={estado.email} required />
       </Campo>
       <Campo etiqueta={textos.etiquetas.contrasena} error={estado.errores?.contrasena}>
         <Entrada name="contrasena" type="password" autoComplete="current-password" required />

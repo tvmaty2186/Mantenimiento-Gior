@@ -65,15 +65,20 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
             {empresa && empresas.length === 1 ? (
               <p className="hidden truncate text-base sm:block">{empresa.nombre}</p>
             ) : null}
-            <p className="hidden max-w-[220px] items-center gap-2 sm:flex" title={sesion.email}>
+            <Link
+              href="/admin/mi-legajo"
+              aria-label={`${textos.titulos.miLegajo}: ${sesion.nombre}`}
+              className="flex min-h-11 max-w-[220px] items-center gap-2 rounded px-1 hover:bg-marca-hover sm:min-h-10"
+              title={textos.titulos.miLegajo}
+            >
               <span
                 aria-hidden="true"
                 className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-acento text-sm font-bold text-sobre-marca"
               >
                 {iniciales(sesion.nombre)}
               </span>
-              <span className="truncate">{sesion.nombre}</span>
-            </p>
+              <span className="hidden truncate sm:inline">{sesion.nombre}</span>
+            </Link>
             {empresa ? (
               <Link
                 href="/admin/avisos"

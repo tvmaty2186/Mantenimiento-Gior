@@ -36,6 +36,8 @@ import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
 import { camposCambiados, tituloRegistro } from '../historial';
 import { ordenarACargo, reponerEl } from './herramientas';
+import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
+import { SIN_MAIL } from './tipos';
 import { sumarRepuestos } from './repuestos';
 import type {
   AccionConUbicacion,
@@ -43,6 +45,8 @@ import type {
   DatosEquipo,
   DatosTurno,
   FichaTurno,
+  DatosLegajo,
+  Legajo,
   EstadoTicket,
   MensajeTicket,
   Ticket,
@@ -143,7 +147,17 @@ interface UsuarioDemo extends Sesion {
   invitado?: boolean;
   ultimoIngreso?: string;
   esSuperadmin?: boolean;
+  /** Legajo (ADR 093). */
+  apellido?: string;
+  telefono?: string;
+  nombreUsuario?: string;
 }
+
+type CamposLegajo = Omit<DatosLegajo, 'nombre' | 'apellido' | 'telefono' | 'nombreUsuario'>;
+const LEGAJO_VACIO: CamposLegajo = {
+  dni: '', cuil: '', fechaNacimiento: '', domicilio: '', contactoEmergencia: '', telefonoEmergencia: '', sector: '',
+  fechaIngreso: '', vehiculo: '', registroVence: '', talleRemera: '', tallePantalon: '', talleCalzado: '', talleCampera: '',
+};
 
 type EmpresaDemo = Omit<EmpresaResumen, 'logoUrl'> & { cuit: string | null; activo: boolean; creadoEn: string; version: number };
 
@@ -180,6 +194,9 @@ interface EstadoDemo {
   perfiles: Map<string, { especialidades: string[]; locales: string[] }>;
   turnos: Map<string, TurnoDemo>;
   fichasTurno: Map<string, FichaTurno & { empresaId: string }>;
+  /** "empresa|usuario" → legajo y su versión; fotos como data URL (ADR 093). */
+  legajos: Map<string, { datos: CamposLegajo; version: number }>;
+  fotosLegajo: Map<string, string>;
   tickets: Map<string, TicketDemo>;
   /** Respuestas de formularios de OT. Clave: id del vínculo OT–formulario (`ot-id|frm-id`). */
   respuestas: Map<string, RespuestaFormulario & { enviadaPorId: string | null }>;
@@ -435,6 +452,17 @@ function crearEstado(): EstadoDemo {
     ]),
     turnos: crearTurnos(),
     fichasTurno: crearFichasTurno(),
+    legajos: new Map([
+      ['emp-demo-1|usr-tec', {
+        version: 1,
+        datos: {
+          ...LEGAJO_VACIO, dni: '30123456', cuil: '20-30123456-9', fechaNacimiento: '1988-03-15', domicilio: 'Av. Córdoba 1234, CABA',
+          contactoEmergencia: 'Laura (esposa)', telefonoEmergencia: '11 5555-1111', sector: 'Mantenimiento', fechaIngreso: '2022-02-01',
+          vehiculo: 'AB123CD Renault Kangoo', registroVence: '2027-06-30', talleRemera: 'L', tallePantalon: '44', talleCalzado: '42', talleCampera: 'L',
+        },
+      }],
+    ]),
+    fotosLegajo: new Map(),
     tickets: crearTickets(),
     respuestas: crearRespuestas(),
     planes: crearPlanes(),
@@ -1274,6 +1302,14 @@ async function usuarioActual(): Promise<UsuarioDemo | null> {
   return estado().usuarios.find((u) => u.usuarioId === id) ?? null;
 }
 
+/** Nombre de usuario de la demo (ADR 093): se arma la primera vez que hace falta. */
+function nombreUsuarioDe(u: UsuarioDemo): string {
+  if (!u.nombreUsuario) {
+    u.nombreUsuario = generarNombreUsuario(u.nombre, u.apellido ?? '', (x) => estado().usuarios.some((o) => o !== u && o.nombreUsuario === x));
+  }
+  return u.nombreUsuario;
+}
+
 async function permisosDe(empresaId: string): Promise<Partial<Record<CodigoPermiso, Alcance>>> {
   const u = await usuarioActual();
   // Como en la base: el superadministrador tiene todo en las empresas donde no tiene un rol.
@@ -2097,7 +2133,8 @@ export const repositorioDemo: Repositorio = {
   modo: 'demo',
 
   async ingresar(email, contrasena) {
-    const u = estado().usuarios.find((x) => x.email === email.trim().toLowerCase());
+    const buscado = email.trim().toLowerCase();
+    const u = estado().usuarios.find((x) => x.email === buscado || (!buscado.includes('@') && nombreUsuarioDe(x) === buscado));
     if (!u || contrasena !== CONTRASENA_DEMO) {
       return { ok: false, codigo: 'credenciales', mensaje: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.' };
     }
@@ -4096,6 +4133,7 @@ export const repositorioDemo: Repositorio = {
         rolId: u.membresias[empresaId]!, rolNombre: estado().roles.get(u.membresias[empresaId]!)?.nombre ?? '',
         locales: [...(u.locales?.[empresaId] ?? [])], activo: !u.inactivo?.[empresaId],
         ultimoIngreso: u.ultimoIngreso ?? (u.invitado ? null : '2026-12-01T12:00:00.000Z'), version: u.versiones?.[empresaId] ?? 1,
+        nombreUsuario: nombreUsuarioDe(u), telefono: u.telefono ?? null,
       }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   },
@@ -4120,7 +4158,12 @@ export const repositorioDemo: Repositorio = {
 
   async invitarUsuario(empresaId, d) {
     if (!(await puedeEn(empresaId, 'usuarios.invitar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para invitar usuarios.' };
-    const email = d.email.trim().toLowerCase();
+    const canal = d.canal ?? 'mail';
+    let email = d.email.trim().toLowerCase();
+    if (!email && canal === 'whatsapp') {
+      if (!NOMBRE_USUARIO_VALIDO.test(d.nombreUsuario ?? '')) return { ok: false, codigo: 'validacion', mensaje: 'Revisá el nombre de usuario.' };
+      email = `${d.nombreUsuario}${SIN_MAIL}`;
+    }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, codigo: 'validacion', mensaje: 'Escribí un email válido.' };
     if (!(await this.rolesAsignables(empresaId)).some((r) => r.id === d.rolId)) {
       return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés dar este rol: tiene permisos que no tenés.' };
@@ -4130,18 +4173,91 @@ export const repositorioDemo: Repositorio = {
     }
     const existente = estado().usuarios.find((u) => u.email === email);
     if (existente?.membresias[empresaId]) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona ya es parte de la empresa.' };
-    const u: UsuarioDemo = existente ?? { usuarioId: `usr-${crypto.randomUUID()}`, email, nombre: d.nombre.trim() || email.split('@')[0]!, membresias: {}, invitado: true };
-    if (!existente) estado().usuarios.push(u);
+    const u: UsuarioDemo = existente ?? {
+      usuarioId: `usr-${crypto.randomUUID()}`, email, nombre: d.nombre.trim() || email.split('@')[0]!, membresias: {}, invitado: true,
+      apellido: d.apellido?.trim() ?? '', telefono: d.telefono?.trim() || undefined,
+    };
+    if (!existente) {
+      const pedido = (d.nombreUsuario ?? '').toLowerCase();
+      if (NOMBRE_USUARIO_VALIDO.test(pedido) && !estado().usuarios.some((o) => nombreUsuarioDe(o) === pedido)) u.nombreUsuario = pedido;
+      estado().usuarios.push(u);
+    }
     u.membresias[empresaId] = d.rolId;
     u.locales = { ...(u.locales ?? {}), [empresaId]: [...new Set(d.locales)] };
-    return { ok: true, datos: { resultado: existente ? 'agregado' : 'invitado' } };
+    // En la demo el enlace lleva a la bienvenida (no hay mails ni enlaces de verdad).
+    const enlace = !existente && canal === 'whatsapp' ? `/bienvenida?demo=${u.usuarioId}` : undefined;
+    return { ok: true, datos: { resultado: existente ? 'agregado' : 'invitado', usuarioId: u.usuarioId, ...(enlace ? { enlace } : {}) } };
   },
 
-  async reenviarInvitacion(empresaId, usuarioId) {
+  async reenviarInvitacion(empresaId, usuarioId, _url, canal = 'mail') {
     if (!(await puedeEn(empresaId, 'usuarios.invitar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para invitar usuarios.' };
     const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
     if (!u || u.ultimoIngreso || !u.invitado) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona ya entró al sistema.' };
+    return { ok: true, datos: canal === 'whatsapp' || u.email.endsWith(SIN_MAIL) ? { enlace: `/bienvenida?demo=${u.usuarioId}` } : {} };
+  },
+
+  async legajo(empresaId, usuarioId) {
+    const yo = await usuarioActual();
+    if (usuarioId !== yo?.usuarioId && !(await puedeEn(empresaId, 'usuarios.ver'))) return null;
+    const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
+    if (!u) return null;
+    const clave = `${empresaId}|${usuarioId}`;
+    const l = estado().legajos.get(clave);
+    const perfil = estado().perfiles.get(clave);
+    return {
+      usuarioId, nombre: u.nombre, apellido: u.apellido ?? '', telefono: u.telefono ?? '', nombreUsuario: nombreUsuarioDe(u),
+      email: u.email.endsWith(SIN_MAIL) ? '' : u.email, rol: estado().roles.get(u.membresias[empresaId]!)?.nombre ?? '',
+      activo: !u.inactivo?.[empresaId], ultimoIngreso: u.ultimoIngreso ?? (u.invitado ? null : '2026-12-01T12:00:00.000Z'),
+      ...(l?.datos ?? LEGAJO_VACIO),
+      especialidades: (perfil?.especialidades ?? []).map((id) => ({ id, nombre: estado().areas.get(id)?.nombre ?? '' }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+      fotoUrl: estado().fotosLegajo.get(clave) ?? null,
+      version: l?.version ?? 0,
+    } satisfies Legajo;
+  },
+
+  async guardarLegajo(empresaId, usuarioId, d, version) {
+    const yo = await usuarioActual();
+    const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
+    if (!u) return SIN_PERMISO;
+    const propio = usuarioId === yo?.usuarioId;
+    if (!propio && !(await puedeEn(empresaId, 'usuarios.editar')) && !(await puedeEn(empresaId, 'usuarios.invitar'))) return SIN_PERMISO;
+    if (!d.nombre.trim()) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre.' };
+    const usuario = d.nombreUsuario.trim().toLowerCase();
+    if (!NOMBRE_USUARIO_VALIDO.test(usuario)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El nombre de usuario lleva de 3 a 30 letras o números, sin espacios.' };
+    }
+    if (estado().usuarios.some((o) => o !== u && nombreUsuarioDe(o) === usuario)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ese nombre de usuario ya lo usa otra persona.' };
+    }
+    const clave = `${empresaId}|${usuarioId}`;
+    const actual = estado().legajos.get(clave);
+    if ((actual?.version ?? 0) !== version) return CONFLICTO;
+    Object.assign(u, { nombre: d.nombre.trim(), apellido: d.apellido.trim(), telefono: d.telefono.trim() || undefined, nombreUsuario: usuario });
+    const { nombre: _n, apellido: _a, telefono: _t, nombreUsuario: _u, ...campos } = d;
+    const nueva = version + 1;
+    estado().legajos.set(clave, { datos: { ...campos, dni: campos.dni.replace(/\D/g, '') }, version: nueva });
+    return { ok: true, datos: { version: nueva } };
+  },
+
+  async guardarFotoLegajo(empresaId, usuarioId, foto) {
+    const yo = await usuarioActual();
+    if (usuarioId !== yo?.usuarioId && !(await puedeEn(empresaId, 'usuarios.editar')) && !(await puedeEn(empresaId, 'usuarios.invitar'))) {
+      return SIN_PERMISO;
+    }
+    if (foto.size > 1024 * 1024) return { ok: false, codigo: 'validacion', mensaje: 'No se pudo subir la foto. Probá con otra (JPG de menos de 1 MB).' };
+    const datos = Buffer.from(await foto.arrayBuffer()).toString('base64');
+    estado().fotosLegajo.set(`${empresaId}|${usuarioId}`, `data:${foto.type || 'image/jpeg'};base64,${datos}`);
     return { ok: true };
+  },
+
+  async proponerNombreUsuario(nombre, apellido) {
+    return generarNombreUsuario(nombre, apellido, (x) => estado().usuarios.some((o) => nombreUsuarioDe(o) === x));
+  },
+
+  async sectoresLegajo(empresaId) {
+    const sectores = [...estado().legajos].filter(([k]) => k.startsWith(`${empresaId}|`)).map(([, l]) => l.datos.sector).filter(Boolean);
+    return [...new Set(sectores)].sort((a, b) => a.localeCompare(b, 'es'));
   },
 
   async cancelarInvitacion() {

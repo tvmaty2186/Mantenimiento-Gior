@@ -5,7 +5,12 @@ import { z } from 'zod';
 import { repositorio } from '@/lib/datos';
 
 const esquema = z.object({
-  email: z.string().trim().min(1, 'Ingresá tu email.').email('Revisá el email: tiene que ser como nombre@empresa.com.'),
+  // Email o nombre de usuario (ADR 093).
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Ingresá tu email o tu usuario.')
+    .refine((v) => (v.includes('@') ? z.string().email().safeParse(v).success : /^[a-zA-Z0-9._-]{3,30}$/.test(v)), 'Revisá el email: tiene que ser como nombre@empresa.com.'),
   contrasena: z.string().min(1, 'Ingresá tu contraseña.'),
 });
 

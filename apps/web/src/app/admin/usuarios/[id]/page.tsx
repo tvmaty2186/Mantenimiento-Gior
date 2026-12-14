@@ -8,6 +8,9 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioUsuario } from '../FormularioUsuario';
+import { EnlaceWhatsapp } from '../EnlaceWhatsapp';
+import { FormularioLegajo } from '@/componentes/legajo/FormularioLegajo';
+import { SIN_MAIL } from '@/lib/datos/tipos';
 import { reenviar } from '../acciones';
 
 export const metadata: Metadata = { title: 'Usuario' };
@@ -17,7 +20,7 @@ export default async function PaginaUsuario({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ reenviado?: string; error?: string }>;
+  searchParams: Promise<{ reenviado?: string; error?: string; guardado?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'usuarios.ver')) notFound();
@@ -37,18 +40,22 @@ export default async function PaginaUsuario({
     ? ((await repo.aCargo(empresa.id)).find((t) => t.tecnicoId === u.usuarioId)?.herramientas.length ?? 0)
     : 0;
   const esVos = u.usuarioId === sesion.usuarioId;
+  const [legajo, sectores] = await Promise.all([repo.legajo(empresa.id, u.usuarioId), repo.sectoresLegajo(empresa.id)]);
+  const editaLegajo = esVos || puede(permisos, 'usuarios.editar') || puede(permisos, 'usuarios.invitar');
+  const sinMail = u.email.endsWith(SIN_MAIL);
+  const pendiente = !u.ultimoIngreso && u.activo && puede(permisos, 'usuarios.invitar');
   // El rol actual siempre aparece en la lista, aunque quien edita no lo pueda dar.
   const roles = rolesAsignables.some((r) => r.id === u.rolId)
     ? rolesAsignables
     : [{ id: u.rolId, nombre: u.rolNombre, usaLocales: false }, ...rolesAsignables];
-  const nombre = `${u.nombre} ${u.apellido}`.trim() || u.email;
+  const nombre = `${u.nombre} ${u.apellido}`.trim() || u.nombreUsuario || u.email;
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
         titulo={nombre}
-        ayuda={u.email}
+        ayuda={[sinMail ? '' : u.email, u.nombreUsuario ? `${textos.etiquetas.nombreUsuario}: ${u.nombreUsuario}` : ''].filter(Boolean).join(' · ')}
         acciones={
-          !u.ultimoIngreso && u.activo && puede(permisos, 'usuarios.invitar') ? (
+          pendiente && !sinMail ? (
             <form action={reenviar}>
               <input type="hidden" name="membresiaId" value={u.membresiaId} />
               <input type="hidden" name="usuarioId" value={u.usuarioId} />
@@ -61,7 +68,9 @@ export default async function PaginaUsuario({
       />
       {q.reenviado ? <Alerta tono="exito">{textos.mensajes.invitacionReenviada}</Alerta> : null}
       {q.error ? <Alerta tono="peligro">{q.error.slice(0, 200)}</Alerta> : null}
+      {q.guardado ? <Alerta tono="exito">{textos.mensajes.legajoGuardado}</Alerta> : null}
       {esVos ? <Alerta tono="info">{textos.mensajes.esVos}</Alerta> : null}
+      {pendiente ? <EnlaceWhatsapp usuarioId={u.usuarioId} /> : null}
       {herramientas > 0 ? (
         <Alerta tono="alerta">
           {(u.activo ? textos.mensajes.tieneHerramientas : textos.mensajes.desactivadoConHerramientas).replace('{n}', String(herramientas))}{' '}
@@ -81,6 +90,18 @@ export default async function PaginaUsuario({
           puedeDesactivar={puede(permisos, 'usuarios.desactivar')}
         />
       </section>
+      {legajo ? (
+        <section aria-labelledby="legajo" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="legajo" className="text-xl font-semibold">{textos.titulos.legajo}</h2>
+          <FormularioLegajo
+            legajo={legajo}
+            modo={esVos ? 'propio' : 'editar'}
+            volver={`/admin/usuarios/${encodeURIComponent(u.membresiaId)}`}
+            sectores={sectores}
+            editable={editaLegajo}
+          />
+        </section>
+      ) : null}
     </div>
   );
 }

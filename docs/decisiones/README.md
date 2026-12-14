@@ -97,3 +97,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [090](090-ubicacion-con-app-cerrada.md) | Ubicación del técnico con la app cerrada | Aceptada |
 | [091](091-editar-y-eliminar-desde-las-listas.md) | Editar y eliminar desde las listas y tablas | Aceptada |
 | [092](092-planilla-mensual-de-turnos.md) | Planilla mensual de turnos con fichas de color | Aceptada |
+| [093](093-legajo-e-invitacion-por-whatsapp.md) | Legajo de cada persona, invitación por WhatsApp e ingreso con usuario | Aceptada |
