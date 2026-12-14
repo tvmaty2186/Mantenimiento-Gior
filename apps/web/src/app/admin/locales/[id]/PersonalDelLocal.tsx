@@ -70,7 +70,7 @@ export function PersonalDelLocal({
       )}
       {editable && candidatos.length > 0 ? (
         <div className="flex flex-wrap items-end gap-3">
-          <Campo etiqueta={textos.etiquetas.persona} className="min-w-64 flex-1">
+          <Campo etiqueta={textos.etiquetas.persona} className="w-full flex-1 sm:w-auto sm:min-w-64">
             <Desplegable
               name="persona"
               opciones={candidatos.map((c) => ({ id: c.membresiaId, nombre: `${c.nombre} · ${c.rolNombre}` }))}

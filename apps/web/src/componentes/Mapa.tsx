@@ -20,6 +20,10 @@ export interface ZonaMapa {
   radioM: number;
   /** El primero define el color y la letra; con cualquiera encendido en la leyenda, se muestra. */
   clases: ClasePunto[];
+  /** Pedidos de asistencia abiertos en el lugar (tickets y OT inmediatas, ADR 089). */
+  asistencia?: number;
+  /** Tareas programadas sin terminar en el lugar (ADR 089). */
+  programadas?: number;
 }
 
 /** Persona en el mapa (última posición de un técnico). */
@@ -50,6 +54,14 @@ const TESELAS = process.env.NEXT_PUBLIC_MAPA_TESELAS || 'https://tile.openstreet
 
 const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** Avisos de un lugar en texto (para la etiqueta y el título del punto). */
+function textoAvisos(z: Pick<ZonaMapa, 'asistencia' | 'programadas'>) {
+  const partes: string[] = [];
+  if (z.asistencia) partes.push(`${textos.etiquetas.pideAsistencia}: ${z.asistencia}`);
+  if (z.programadas) partes.push(`${textos.etiquetas.tareasProgramadas}: ${z.programadas}`);
+  return partes.join(' · ');
+}
+
 /**
  * Mapa (Leaflet + OpenStreetMap, ADR 027). Muestra los puntos de interés (locales, oficinas, talleres, depósitos,
  * pañoles) con su radio, los técnicos y un recorrido. La leyenda permite prender y apagar cada tipo y los nombres.
@@ -77,6 +89,8 @@ export function Mapa({
   }, [zonas, marcadores]);
   const [ocultas, setOcultas] = useState<Array<ClasePunto | 'tecnico'>>([]);
   const [nombres, setNombres] = useState(false);
+  const conAsistencia = zonas.some((z) => z.asistencia);
+  const conProgramadas = zonas.some((z) => z.programadas);
   const datos = JSON.stringify({ zonas, marcadores, recorrido, ocultas, nombres });
   const primeraVez = useRef(true);
 
@@ -97,32 +111,41 @@ export function Mapa({
       const mp = L.map(contenedor.current, { zoomControl: false, attributionControl: false, scrollWheelZoom: false });
       mapa.current = mp;
       L.tileLayer(TESELAS, { maxZoom: 19 }).addTo(mp);
+      // Los técnicos van en su propia capa, encima de los locales y sitios (ADR 089).
+      mp.createPane('tecnicos').style.zIndex = '640';
       const puntos: Array<[number, number]> = [];
       const etiquetaFija = { permanent: d.nombres, direction: 'top' as const, offset: [0, -12] as [number, number] };
       for (const zona of d.zonas) {
         if (zona.clases.every((c) => d.ocultas.includes(c))) continue;
         const estilo = ESTILO[zona.clases[0] ?? 'otro'];
         L.circle([zona.lat, zona.lng], { radius: zona.radioM, color: estilo.color, weight: 2, fillOpacity: 0.1, interactive: false }).addTo(mp);
-        const html = `<span class="gior-poi" style="background:${estilo.color}">${zona.clases.map((c) => ESTILO[c].letra).join('')}</span>`;
+        // Avisos (ADR 089): círculo rojo con "!" = pide asistencia; cuadrado azul = tareas programadas.
+        const avisos =
+          (zona.asistencia ? `<span class="gior-aviso gior-aviso-asistencia">!${zona.asistencia}</span>` : '') +
+          (zona.programadas ? `<span class="gior-aviso gior-aviso-programada">${zona.programadas}</span>` : '');
+        const html = `<span class="gior-pin"><span class="gior-poi" style="background:${estilo.color}">${zona.clases.map((c) => ESTILO[c].letra).join('')}</span>${avisos}</span>`;
+        const detalle = textoAvisos(zona);
         L.marker([zona.lat, zona.lng], {
           icon: L.divIcon({ html, className: '', iconSize: [0, 0] }),
           keyboard: false,
           // Al pasar el mouse dice qué es cada letra (prueba con usuario inexperto: L / O / TP / D no se entendían).
-          title: `${zona.nombre} (${zona.clases.map((c) => ESTILO[c].uno).join(', ')})`,
+          title: `${zona.nombre} (${zona.clases.map((c) => ESTILO[c].uno).join(', ')})${detalle ? ` – ${detalle}` : ''}`,
           alt: zona.nombre,
+          // Los lugares con avisos quedan encima de los demás lugares (pero debajo de los técnicos).
+          zIndexOffset: zona.asistencia ? 200 : zona.programadas ? 100 : 0,
         })
-          .bindTooltip(escapar(zona.nombre), etiquetaFija)
+          .bindTooltip(escapar(detalle ? `${zona.nombre} – ${detalle}` : zona.nombre), etiquetaFija)
           .addTo(mp);
         puntos.push([zona.lat, zona.lng]);
       }
       if (d.recorrido.length > 1 && !d.ocultas.includes('tecnico')) {
-        L.polyline(d.recorrido, { color: ESTILO.tecnico.color, weight: 3, opacity: 0.8, interactive: false }).addTo(mp);
-        L.circleMarker(d.recorrido[0]!, { radius: 6, color: ESTILO.tecnico.color, weight: 2, fillColor: '#ffffff', fillOpacity: 1 }).addTo(mp);
+        L.polyline(d.recorrido, { pane: 'tecnicos', color: ESTILO.tecnico.color, weight: 3, opacity: 0.8, interactive: false }).addTo(mp);
+        L.circleMarker(d.recorrido[0]!, { pane: 'tecnicos', radius: 6, color: ESTILO.tecnico.color, weight: 2, fillColor: '#ffffff', fillOpacity: 1 }).addTo(mp);
         puntos.push(...d.recorrido);
       }
       if (!d.ocultas.includes('tecnico')) {
         for (const p of d.marcadores) {
-          L.circleMarker([p.lat, p.lng], { radius: 9, color: '#ffffff', weight: 2, fillColor: ESTILO.tecnico.color, fillOpacity: p.atenuado ? 0.45 : 1 })
+          L.circleMarker([p.lat, p.lng], { pane: 'tecnicos', radius: 9, color: '#ffffff', weight: 2, fillColor: ESTILO.tecnico.color, fillOpacity: p.atenuado ? 0.45 : 1 })
             .bindTooltip(escapar(p.nombre), { permanent: true, direction: 'right', offset: [10, 0] })
             .addTo(mp);
           puntos.push([p.lat, p.lng]);
@@ -172,6 +195,22 @@ export function Mapa({
             ))}
             <Casilla etiqueta={textos.etiquetas.verNombres} checked={nombres} onChange={(e) => setNombres(e.target.checked)} />
           </div>
+          {conAsistencia || conProgramadas ? (
+            <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              {conAsistencia ? (
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="gior-aviso gior-aviso-asistencia">!</span>
+                  {textos.etiquetas.pideAsistencia}
+                </span>
+              ) : null}
+              {conProgramadas ? (
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="gior-aviso gior-aviso-programada">1</span>
+                  {textos.etiquetas.tareasProgramadas}
+                </span>
+              ) : null}
+            </p>
+          ) : null}
         </fieldset>
       ) : null}
       <div className="relative">

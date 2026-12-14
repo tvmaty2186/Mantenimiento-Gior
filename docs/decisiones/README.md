@@ -93,3 +93,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [086](086-crear-desde-todas-las-listas.md) | "+ Nuevo …" en todas las listas de cosas que se pueden crear | Aceptada |
 | [087](087-ubicar-locales-por-direccion.md) | Ubicar los locales por su dirección | Aceptada |
 | [088](088-personal-y-responsables-de-local.md) | Todo el personal con sus roles y el personal de cada local | Aceptada |
+| [089](089-mapa-tecnicos-y-locales-con-pedidos.md) | Mapa de seguimiento: técnicos arriba, filtros y locales con pedidos | Aceptada |

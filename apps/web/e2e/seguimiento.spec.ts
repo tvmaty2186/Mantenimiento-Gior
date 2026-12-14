@@ -27,7 +27,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
 
     // Simulamos que el celular de Tamara llega al pañol: avisa a los dos.
     await irAlMenu(page, 'Personal', 'Seguimiento GPS');
-    await page.getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tamara Técnica' });
+    await page.getByRole('region', { name: 'Simular (solo demo)' }).getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tamara Técnica' });
     await page.getByLabel('Lugar').selectOption({ label: 'Taller y pañol Barracas' });
     await page.getByRole('button', { name: 'Simular llegada' }).click();
     await expect(page.getByText(/Se avisó de \d+ entregas?\./)).toBeVisible();
@@ -60,7 +60,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(lista.getByText('Tomás Técnico')).toBeVisible();
     await lista.getByRole('listitem').filter({ hasText: 'Tomás Técnico' }).getByRole('link', { name: 'Ver recorrido' }).click();
     await expect(page.getByRole('heading', { name: 'Recorrido de hoy: Tomás Técnico', level: 2 }).last()).toBeVisible();
-    await expect(page.getByRole('table').getByText('Palermo Soho')).toBeVisible();
+    await expect(page.getByRole('table').last().getByText('Palermo Soho')).toBeVisible();
 
     await page.getByRole('link', { name: 'Configurar' }).click();
     await page.getByLabel('Sábado').check();
@@ -129,5 +129,32 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(mapa.locator('.gior-poi', { hasText: 'TP' })).toBeVisible();
     await leyenda.getByLabel('Ver nombres').check();
     await expect(mapa.getByText('Oficina Palermo')).toBeVisible();
+  });
+
+  test('filtrar el mapa y ver los locales que piden asistencia o tienen tareas (ADR 089)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/seguimiento');
+    const mapa = page.getByRole('region', { name: 'Seguimiento GPS' });
+    // Los técnicos van en su propia capa, encima de los locales.
+    await expect(mapa.locator('.leaflet-tecnicos-pane path').first()).toBeAttached();
+    const zTecnicos = await mapa.locator('.leaflet-tecnicos-pane').evaluate((e) => Number(getComputedStyle(e).zIndex));
+    const zLocales = await mapa.locator('.leaflet-marker-pane').evaluate((e) => Number(getComputedStyle(e).zIndex));
+    expect(zTecnicos).toBeGreaterThan(zLocales);
+    // Avisos en el mapa y en la lista.
+    await expect(mapa.locator('.gior-aviso-asistencia').first()).toBeVisible();
+    const lista = page.getByRole('region', { name: 'Locales que piden atención' });
+    await expect(lista.getByRole('row').nth(1)).toBeVisible();
+
+    await page.getByLabel('Qué locales').selectOption({ label: 'Solo los que piden asistencia' });
+    await page.getByRole('button', { name: 'Filtrar el mapa' }).click();
+    await expect(page).toHaveURL(/ver=asistencia/);
+    await expect(mapa.locator('.gior-pin').first()).toBeVisible();
+    const pines = await mapa.locator('.gior-pin').count();
+    expect(pines).toBe(await mapa.locator('.gior-aviso-asistencia').count());
+    // Sin pedidos de asistencia no se dibujan oficinas ni pañoles.
+    await expect(mapa.locator('.gior-poi', { hasText: 'TP' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Quitar filtros' }).click();
+    await expect(page).toHaveURL(/\/admin\/seguimiento$/);
+    await expect(mapa.locator('.gior-poi', { hasText: 'TP' })).toBeVisible();
   });
 });

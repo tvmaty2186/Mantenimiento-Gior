@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { MapPinCheck, Settings } from 'lucide-react';
+import { Filter, MapPinCheck, Settings, X } from 'lucide-react';
 import { puede, puntoMasCercano, type PuntoConRadio } from '@gior/shared';
 import { puntosDeInteres } from '@/lib/puntos';
-import { Alerta, Insignia, textos } from '@gior/ui';
-import { modoDemo, repositorio, type PosicionTecnico } from '@/lib/datos';
+import { Alerta, Boton, Campo, Insignia, Selector, textos } from '@gior/ui';
+import { modoDemo, repositorio, type Local, type PosicionTecnico } from '@/lib/datos';
+import { avisosPorLocal } from '@/lib/avisos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -19,6 +20,12 @@ export const metadata: Metadata = { title: 'Seguimiento GPS' };
 const EN_LINEA_MS = 10 * 60_000;
 
 const metros = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
+
+/** Qué locales mostrar (ADR 089). */
+const VISTAS = ['asistencia', 'programadas', 'avisos'] as const;
+type Vista = (typeof VISTAS)[number];
+const distintos = (valores: Array<string | null>) =>
+  [...new Set(valores.filter((v): v is string => !!v?.trim()).map((v) => v.trim()))].sort((a, b) => a.localeCompare(b, 'es'));
 
 /** Tramos del recorrido: posiciones seguidas en el mismo lugar se juntan en una sola fila. */
 function tramos(posiciones: PosicionTecnico[], lugares: PuntoConRadio[]) {
@@ -38,20 +45,53 @@ function tramos(posiciones: PosicionTecnico[], lugares: PuntoConRadio[]) {
 export default async function PaginaSeguimiento({
   searchParams,
 }: {
-  searchParams: Promise<{ tecnico?: string; configurado?: string }>;
+  searchParams: Promise<{ tecnico?: string; configurado?: string; ver?: string; marca?: string; localidad?: string; especialidad?: string }>;
 }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'tecnicos.consultar_ubicacion')) notFound();
-  const { tecnico: elegido, configurado } = await searchParams;
+  const { tecnico: elegidoParam, configurado, ver: verParam, marca, localidad, especialidad } = await searchParams;
+  const elegido = elegidoParam || undefined;
+  const ver: Vista | null = VISTAS.includes(verParam as Vista) ? (verParam as Vista) : null;
   const repo = await repositorio();
   const hoy = diaDe(new Date());
-  const [config, sitios, locales, posiciones] = await Promise.all([
+  const [config, sitios, locales, posiciones, tickets, ordenes, areas] = await Promise.all([
     repo.configSeguimiento(empresa.id),
     repo.sitios(empresa.id),
     repo.locales(empresa.id),
     repo.posiciones(empresa.id, inicioDia(hoy), inicioDia(sumarDias(hoy, 1))),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
+    repo.areas(empresa.id),
   ]);
   const lugares = puntosDeInteres(sitios, locales);
+
+  // Filtros del mapa (ADR 089): marca, localidad, especialidad y qué locales mostrar.
+  const avisos = avisosPorLocal(tickets, ordenes, especialidad || undefined);
+  const porId = new Map(locales.map((l) => [l.id, l]));
+  const filtrando = !!(ver || marca || localidad || especialidad);
+  const pasaFiltro = (l: Local) => {
+    if (marca && l.marca?.trim() !== marca) return false;
+    if (localidad && l.localidad?.trim() !== localidad) return false;
+    const a = avisos.get(l.id);
+    if (ver === 'asistencia') return !!a?.asistencia;
+    if (ver === 'programadas') return !!a?.programadas;
+    if (ver === 'avisos' || especialidad) return !!(a?.asistencia || a?.programadas);
+    return true;
+  };
+  const zonas = lugares
+    .filter((z) => {
+      const local = porId.get(z.id);
+      // Con un filtro de locales, los demás sitios (oficinas, pañoles...) siguen a la vista solo si no se filtra por avisos.
+      return local ? pasaFiltro(local) : !(ver || especialidad);
+    })
+    .map((z) => ({ ...z, ...(avisos.get(z.id) ?? {}) }));
+  const conAvisos = locales
+    .filter((l) => l.activo && pasaFiltro(l))
+    .map((l) => ({ l, a: avisos.get(l.id) }))
+    .filter((x): x is { l: Local; a: { asistencia: number; programadas: number } } => !!(x.a && (x.a.asistencia || x.a.programadas)))
+    .sort((x, y) => y.a.asistencia - x.a.asistencia || y.a.programadas - x.a.programadas || x.l.nombre.localeCompare(y.l.nombre, 'es'));
+  const marcas = distintos(locales.map((l) => l.marca));
+  const localidades = distintos(locales.map((l) => l.localidad));
 
   // Última posición de cada técnico (las posiciones vienen de la más vieja a la más nueva).
   const ultimas = new Map<string, PosicionTecnico>();
@@ -63,6 +103,14 @@ export default async function PaginaSeguimiento({
   const recorrido = elegido ? posiciones.filter((p) => p.usuarioId === elegido) : [];
   const nombreElegido = recorrido[0]?.usuarioNombre;
   const tecnicos = modoDemo() ? await repo.tecnicos(empresa.id) : [];
+  // Los enlaces de la lista conservan los filtros elegidos.
+  const conFiltros = (tecnico?: string) => {
+    const q = new URLSearchParams();
+    if (tecnico) q.set('tecnico', tecnico);
+    for (const [k, v] of Object.entries({ ver, marca, localidad, especialidad })) if (v) q.set(k, v);
+    const t = q.toString();
+    return t ? `/admin/seguimiento?${t}` : '/admin/seguimiento';
+  };
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -85,6 +133,71 @@ export default async function PaginaSeguimiento({
       {configurado ? <Alerta tono="exito">{textos.mensajes.configGuardada}</Alerta> : null}
       {config.activo ? null : <Alerta tono="info">{textos.mensajes.seguimientoApagado}</Alerta>}
 
+      <form method="get" className="hoja flex flex-wrap items-end gap-4 p-5" aria-label={textos.botones.filtrarMapa}>
+        <Campo etiqueta={textos.etiquetas.queLocales} className="w-full sm:w-64">
+          <Selector name="ver" defaultValue={ver ?? ''}>
+            <option value="">{textos.etiquetas.todosLosLocales}</option>
+            <option value="asistencia">{textos.etiquetas.soloAsistencia}</option>
+            <option value="programadas">{textos.etiquetas.soloProgramadas}</option>
+            <option value="avisos">{textos.etiquetas.soloConAvisos}</option>
+          </Selector>
+        </Campo>
+        {marcas.length > 0 ? (
+          <Campo etiqueta={textos.etiquetas.marca} className="w-full sm:w-52">
+            <Selector name="marca" defaultValue={marca ?? ''}>
+              <option value="">{textos.etiquetas.todasLasMarcas}</option>
+              {marcas.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </Selector>
+          </Campo>
+        ) : null}
+        {localidades.length > 0 ? (
+          <Campo etiqueta={textos.etiquetas.localidad} className="w-full sm:w-52">
+            <Selector name="localidad" defaultValue={localidad ?? ''}>
+              <option value="">{textos.etiquetas.todasLasLocalidades}</option>
+              {localidades.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </Selector>
+          </Campo>
+        ) : null}
+        <Campo etiqueta={textos.etiquetas.especialidad} className="w-full sm:w-52">
+          <Selector name="especialidad" defaultValue={especialidad ?? ''}>
+            <option value="">{textos.etiquetas.todasLasEspecialidades}</option>
+            {areas
+              .filter((a) => a.activo)
+              .map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.nombre}
+                </option>
+              ))}
+          </Selector>
+        </Campo>
+        <Campo etiqueta={textos.etiquetas.tecnico} className="w-full sm:w-52">
+          <Selector name="tecnico" aria-label={textos.etiquetas.tecnico} defaultValue={elegido ?? ''}>
+            <option value="">{textos.etiquetas.todosLosTecnicos}</option>
+            {filas.map(({ p }) => (
+              <option key={p.usuarioId} value={p.usuarioId}>
+                {p.usuarioNombre}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+        <Boton type="submit" variante="secundario" icono={<Filter className="size-5" />}>
+          {textos.botones.filtrarMapa}
+        </Boton>
+        {filtrando || elegido ? (
+          <BotonEnlace href="/admin/seguimiento" variante="terciario" icono={<X className="size-5" />}>
+            {textos.botones.quitarFiltros}
+          </BotonEnlace>
+        ) : null}
+      </form>
+
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="mapa-tecnicos" className="hoja flex flex-col gap-4 p-5">
           <h2 id="mapa-tecnicos" className="text-xl font-semibold">
@@ -92,7 +205,7 @@ export default async function PaginaSeguimiento({
           </h2>
           <Mapa
             etiqueta={textos.titulos.seguimiento}
-            zonas={lugares}
+            zonas={zonas}
             marcadores={(elegido ? filas.filter((f) => f.p.usuarioId === elegido) : filas).map((f) => ({
               id: f.p.usuarioId,
               nombre: f.p.usuarioNombre,
@@ -122,7 +235,7 @@ export default async function PaginaSeguimiento({
                   </p>
                   <div>
                     <Link
-                      href={elegido === p.usuarioId ? '/admin/seguimiento' : `/admin/seguimiento?tecnico=${encodeURIComponent(p.usuarioId)}`}
+                      href={elegido === p.usuarioId ? conFiltros() : conFiltros(p.usuarioId)}
                       className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0"
                       aria-current={elegido === p.usuarioId ? 'true' : undefined}
                     >
@@ -135,6 +248,49 @@ export default async function PaginaSeguimiento({
           )}
         </section>
       </div>
+
+      {puede(permisos, 'tickets.ver') || puede(permisos, 'ordenes.ver') ? (
+        <section aria-labelledby="locales-avisos" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="locales-avisos" className="text-xl font-semibold">
+            {textos.titulos.localesConAvisos}
+          </h2>
+          {conAvisos.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinLocalesConAvisos}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[40rem] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-borde">
+                    <th scope="col" className="py-2 pr-4">{textos.etiquetas.local}</th>
+                    <th scope="col" className="py-2 pr-4">{textos.etiquetas.marca}</th>
+                    <th scope="col" className="py-2 pr-4">{textos.etiquetas.localidad}</th>
+                    <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.pideAsistencia}</th>
+                    <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.tareasProgramadas}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {conAvisos.map(({ l, a }) => (
+                    <tr key={l.id} className="border-b border-borde last:border-0">
+                      <td className="py-2 pr-4">
+                        <Link href={`/admin/locales/${l.id}`} className="font-semibold text-marca underline underline-offset-4">
+                          {l.nombre}
+                        </Link>
+                        {l.lat === null || l.lng === null ? <span className="ml-2 text-sm text-texto-2">({textos.estados.sinUbicacion})</span> : null}
+                      </td>
+                      <td className="py-2 pr-4">{l.marca ?? ''}</td>
+                      <td className="py-2 pr-4">{l.localidad ?? ''}</td>
+                      <td className="numeros py-2 pr-4 text-right">
+                        {a.asistencia ? <Insignia tono="peligro">{String(a.asistencia)}</Insignia> : '0'}
+                      </td>
+                      <td className="numeros py-2 pr-4 text-right">{a.programadas}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
 
       {nombreElegido ? (
         <section aria-labelledby="recorrido" className="hoja flex flex-col gap-4 p-5">

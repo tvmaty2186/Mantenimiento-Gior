@@ -20,6 +20,43 @@
   line-height: 1;
   white-space: nowrap;
 }
-.leaflet-marker-icon .gior-poi {
+.leaflet-marker-icon .gior-pin {
+  display: inline-flex;
   transform: translate(-50%, -50%);
+}
+/* Avisos del lugar (ADR 089): círculo rojo "!n" = pide asistencia; cuadrado azul "n" = tareas programadas. */
+.gior-aviso {
+  display: inline-flex;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 0.2rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.gior-aviso-asistencia {
+  border-radius: 9999px;
+  background: #b42318;
+}
+.gior-aviso-programada {
+  border-radius: 0.25rem;
+  background: #1e40af;
+}
+/* En el mapa, pegados al punto: arriba el de asistencia, abajo el de tareas (sin salirse de la marca). */
+.gior-pin .gior-aviso {
+  margin-left: -0.3rem;
+}
+.gior-pin .gior-aviso-asistencia {
+  align-self: flex-start;
+  margin-top: -0.55rem;
+}
+.gior-pin .gior-aviso-programada {
+  align-self: flex-end;
+  margin-bottom: -0.55rem;
 }
