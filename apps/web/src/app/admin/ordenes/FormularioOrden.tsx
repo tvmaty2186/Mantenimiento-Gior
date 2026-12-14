@@ -55,6 +55,8 @@ export function FormularioOrden({
   puedeCrearLocal = false,
   puedeCrearEquipo = false,
   puedeCrearEspecialidad = false,
+  puedeCrearFormulario = false,
+  formularioNuevo = '',
   asignacion,
 }: {
   orden?: Orden;
@@ -74,6 +76,9 @@ export function FormularioOrden({
   puedeCrearLocal?: boolean;
   puedeCrearEquipo?: boolean;
   puedeCrearEspecialidad?: boolean;
+  /** Crear un formulario desde la lista (ADR 086) y volver con él elegido. */
+  puedeCrearFormulario?: boolean;
+  formularioNuevo?: string;
   /** Si el usuario puede asignar: técnicos con Sugeridos / Otros ya al crear la OT. */
   asignacion?: { tecnicos: Tecnico[]; turnos: ContextoSugerencia['turnos']; ordenes: ContextoSugerencia['ordenes'] };
 }) {
@@ -103,7 +108,7 @@ export function FormularioOrden({
     setLocalId(local);
     setAreaId(b.areaId);
     setEquiposElegidos(local === b.localId ? [...new Set([...b.equipos, ...(equipoInicial ? [equipoInicial] : [])])] : []);
-    setFormulariosElegidos(b.formularios);
+    setFormulariosElegidos([...new Set([...b.formularios, ...(formularioNuevo ? [formularioNuevo] : [])])]);
     setTecnicosElegidos(b.tecnicos ?? []);
     const p = b.campos.programadaPara;
     if (typeof p === 'string') setProgramada(p);
@@ -282,10 +287,15 @@ export function FormularioOrden({
                 <Desplegable
                   name="formularios"
                   multiple
-                  disabled={formularios.length === 0}
+                  disabled={formularios.length === 0 && !puedeCrearFormulario}
                   opciones={opcionesFormularios}
                   valor={formulariosElegidos}
                   alCambiar={setFormulariosElegidos}
+                  crear={
+                    puedeCrearFormulario
+                      ? { texto: textos.botones.nuevoFormulario, alTocar: (buscado) => irACrear('/admin/formularios/nuevo', buscado ? { nombre: buscado } : {}) }
+                      : undefined
+                  }
                 />
               </Campo>
               {asignacion ? (

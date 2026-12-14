@@ -82,3 +82,19 @@ export async function validarUbicacion(id: string, version: number): Promise<Res
   if (r.ok) revalidatePath(`/admin/locales/${id}`);
   return r;
 }
+
+/** Suma o quita este local de los que una persona tiene a cargo (encargado, supervisor regional…; ADR 088). */
+export async function cambiarPersonalLocal(localId: string, membresiaId: string, asignar: boolean): Promise<Resultado> {
+  const { empresa } = await contexto();
+  if (!empresa) return { ok: false, codigo: 'error', mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const persona = (await repo.usuariosEmpresa(empresa.id)).find((u) => u.membresiaId === membresiaId);
+  if (!persona) return { ok: false, codigo: 'error', mensaje: 'No encontramos a esa persona.' };
+  const locales = asignar ? [...new Set([...persona.locales, localId])] : persona.locales.filter((l) => l !== localId);
+  const r = await repo.guardarMembresia(empresa.id, membresiaId, { rolId: persona.rolId, locales, activo: persona.activo }, persona.version);
+  if (r.ok) {
+    revalidatePath(`/admin/locales/${localId}`);
+    revalidatePath('/admin/personal');
+  }
+  return r.ok ? { ok: true } : r;
+}

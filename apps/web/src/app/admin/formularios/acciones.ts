@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { conParametros, volverSeguro } from '@/lib/volver';
 import { z } from 'zod';
 import { definicionInicial, validarDefinicion, type ProblemaDefinicion } from '@gior/shared';
 import { repositorio, type DatosFormulario } from '@/lib/datos';
@@ -38,7 +39,8 @@ export async function crearFormulario(_previo: EstadoNuevoFormulario, formulario
   const resultado = await repo.crearFormulario(empresa.id, r.data, definicionInicial());
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   revalidatePath('/admin/formularios');
-  redirect(`/admin/formularios/${resultado.datos.id}`);
+  const volver = volverSeguro(formulario.get('volver'));
+  redirect(volver ? conParametros(`/admin/formularios/${resultado.datos.id}`, { volver }) : `/admin/formularios/${resultado.datos.id}`);
 }
 
 export type ResultadoAccion =

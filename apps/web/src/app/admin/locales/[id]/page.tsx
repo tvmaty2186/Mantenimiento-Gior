@@ -8,6 +8,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioLocal } from '../FormularioLocal';
+import { PersonalDelLocal } from './PersonalDelLocal';
 import { sugerenciasLocal } from '@/lib/locales';
 import { TablaEquipos } from '../../equipos/TablaEquipos';
 import { SeccionImagen } from '@/componentes/SeccionImagen';
@@ -32,11 +33,19 @@ export default async function PaginaLocal({
   const local = await repo.local(empresa.id, id);
   if (!local) notFound();
   const verEquipos = puede(permisos, 'equipos.ver');
-  const [equipos, preferencias, todos] = await Promise.all([
+  const verPersonal = puede(permisos, 'usuarios.ver');
+  const [equipos, preferencias, todos, personas] = await Promise.all([
     verEquipos ? repo.equipos(empresa.id, id) : Promise.resolve([]),
     repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
     repo.locales(empresa.id),
+    verPersonal ? repo.usuariosEmpresa(empresa.id) : Promise.resolve([]),
   ]);
+  // Personal del local (ADR 088): quienes lo tienen entre sus locales a cargo.
+  const activas = personas
+    .filter((u) => u.activo)
+    .map((u) => ({ ...u, nombre: [u.nombre, u.apellido].filter(Boolean).join(' ') || u.email }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const resumen = (u: (typeof activas)[number]) => ({ membresiaId: u.membresiaId, usuarioId: u.usuarioId, nombre: u.nombre, rolNombre: u.rolNombre });
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -66,6 +75,14 @@ export default async function PaginaLocal({
         puedeValidar={puede(permisos, 'locales.validar_ubicacion')}
         sugerencias={sugerenciasLocal(todos)}
       />
+      {verPersonal ? (
+        <PersonalDelLocal
+          localId={local.id}
+          aCargo={activas.filter((u) => u.locales.includes(local.id)).map(resumen)}
+          candidatos={activas.filter((u) => !u.locales.includes(local.id)).map(resumen)}
+          editable={puede(permisos, 'usuarios.editar')}
+        />
+      ) : null}
       {verEquipos ? (
         <section aria-labelledby="equipos-local" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

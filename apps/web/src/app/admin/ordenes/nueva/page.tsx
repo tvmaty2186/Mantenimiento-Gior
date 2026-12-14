@@ -13,11 +13,11 @@ export const metadata: Metadata = { title: 'Nueva orden de trabajo' };
 export default async function PaginaNuevaOrden({
   searchParams,
 }: {
-  searchParams: Promise<{ local?: string; equipo?: string; equipoNuevo?: string; borrador?: string; desde?: string; formulario?: string }>;
+  searchParams: Promise<{ local?: string; equipo?: string; equipoNuevo?: string; borrador?: string; desde?: string; formulario?: string; formularioNuevo?: string }>;
 }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.crear', 'locales_asignados')) notFound();
-  const { local: localPedido = '', equipo: equipoPedido = '', equipoNuevo = '', borrador, desde, formulario: fid } = await searchParams;
+  const { local: localPedido = '', equipo: equipoPedido = '', equipoNuevo = '', borrador, desde, formulario: fid, formularioNuevo = '' } = await searchParams;
   const repo = await repositorio();
   // OT correctiva desde las fallas de un formulario (ADR 073): mismo local y equipo, título y descripción armados.
   const origen = desde && fid ? await repo.orden(empresa.id, desde) : null;
@@ -48,6 +48,7 @@ export default async function PaginaNuevaOrden({
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.nuevaOrden} />
       {equipoNuevo ? <Alerta tono="exito">{textos.mensajes.equipoElegido}</Alerta> : null}
+      {formularioNuevo ? <Alerta tono="exito">{textos.mensajes.formularioElegido}</Alerta> : null}
       {fallas && !borrador ? <Alerta tono="info">{textos.mensajes.correctivaDesdeFallas}</Alerta> : null}
       <section className="hoja p-5">
         <FormularioOrden
@@ -66,6 +67,8 @@ export default async function PaginaNuevaOrden({
           puedeCrearLocal={puede(permisos, 'locales.crear', 'empresa')}
           puedeCrearEquipo={puede(permisos, 'equipos.crear')}
           puedeCrearEspecialidad={puede(permisos, 'configuracion.administrar')}
+          puedeCrearFormulario={puede(permisos, 'formularios.editar') && puede(permisos, 'formularios.publicar')}
+          formularioNuevo={formularioNuevo}
           asignacion={
             asigna
               ? {

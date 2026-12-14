@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    asignarAlLocal: 'Asignar al local',
     nuevoDeposito: 'Nuevo depósito',
     nuevoRol: 'Nuevo rol',
     invitarPersona: 'Invitar a una persona',
@@ -27,6 +28,7 @@ export const textos = {
     registrarRepuesto: 'Registrar repuesto',
     crearCorrectiva: 'Crear OT correctiva',
     guardarYVolver: 'Guardar y volver',
+    volverALaPlanilla: 'Volver a la planilla',
     nuevaEspecialidad: 'Nueva especialidad',
     especialidades: 'Especialidades',
     reportes: 'Reportes',
@@ -262,6 +264,7 @@ export const textos = {
     agregarOtro: 'Agregar otro',
   },
   etiquetas: {
+    todos: 'Todos',
     localidad: 'Localidad',
     razonSocial: 'Razón social',
     comoSeEntrega: 'Cómo se entrega',
@@ -647,6 +650,7 @@ export const textos = {
     paraLaOt: 'Para la OT',
   },
   menu: {
+    todoElPersonal: 'Todo el personal',
     articulos: 'Artículos',
     errores: 'Errores',
     reportes: 'Reportes',
@@ -829,6 +833,8 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    personal: 'Personal',
+    personalDelLocal: 'Personal del local',
     articulos: 'Artículos',
     controlStock: 'Control de stock',
     confirmarEntrega: 'Confirmá que lo recibiste',
@@ -1008,6 +1014,8 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    sinPersonalLocal: 'Todavía nadie tiene este local a cargo.',
+    personaAsignada: 'Listo. Ya tiene este local a cargo.',
     invitacionEnLista: 'Le mandamos la invitación. Va a aparecer en la lista cuando entre.',
     entregaEnMano: 'Listo. Le avisamos al técnico para que confirme y firme.',
     esperandoConfirmacion: 'Esperando que el técnico confirme y firme.',
@@ -1199,6 +1207,8 @@ export const textos = {
     localGuardado: 'El local se guardó.',
     equipoGuardado: 'El equipo se guardó.',
     equipoElegido: 'Guardaste el equipo y ya quedó elegido.',
+    formularioElegido: 'Publicaste el formulario y ya quedó elegido.',
+    publicaParaVolver: 'Armá las preguntas y publicalo. Después volvé a la planilla: queda elegido.',
     equipoTrasladado: 'El equipo se trasladó.',
     ubicacionValidada: 'La ubicación quedó validada.',
     areaCreada: 'El área se creó.',
@@ -1299,6 +1309,8 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
+    personal: 'Todas las personas por rol: técnicos, coordinadores, suministros, administrativos, encargados y supervisores.',
+    personalDelLocal: 'Encargado de sucursal, supervisor regional y quien más tenga este local a cargo.',
     razonSocial: 'La sociedad del grupo que explota este local. Al elegir una conocida, se completa el Cuit.',
     articulosSinStock: 'Lo que se entrega a los técnicos. Las cantidades no se controlan: se activa en Mi empresa › Control de stock.',
     controlStock: 'Sin control, se entrega igual y queda el registro firmado. Al activarlo, cargá el inventario con Importar.',

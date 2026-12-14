@@ -347,7 +347,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
   },
   {
     nombre: 'Encargado de local',
-    descripcion: 'Crea tickets y firma conformidades de sus locales',
+    descripcion: 'Encargado de sucursal: crea pedidos y firma conformidades de su local',
     permisos: {
       'locales.ver': 'locales_asignados', 'equipos.ver': 'locales_asignados', 'tickets.ver': 'locales_asignados',
       'tickets.crear': 'locales_asignados', 'tickets.firmar_conformidad': 'locales_asignados',
@@ -356,7 +356,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
   },
   {
     nombre: 'Pañol / Suministro',
-    descripcion: 'Stock, herramientas, préstamos y entregas',
+    descripcion: 'Encargado de suministros: stock, herramientas, préstamos y entregas',
     permisos: {
       'usuarios.ver': 'empresa', 'tecnicos.ver': 'empresa', 'solicitudes.ver': 'empresa',
       'solicitudes.gestionar_area': 'empresa', 'stock.ver': 'empresa', 'stock.mover': 'empresa',
@@ -375,6 +375,27 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
     permisos: Object.fromEntries(
       CODIGOS_PERMISO.filter((c) => c.endsWith('.ver') && PERMISOS[c].alcances.some((a) => a === 'empresa')).map((c) => [c, 'empresa']),
     ),
+  },
+  // ADR 088: supervisor de varios locales y personal administrativo.
+  {
+    nombre: 'Supervisor regional',
+    descripcion: 'Sigue los pedidos, órdenes y reportes de varios locales a su cargo',
+    permisos: {
+      'locales.ver': 'locales_asignados', 'equipos.ver': 'locales_asignados', 'tickets.ver': 'locales_asignados',
+      'tickets.crear': 'locales_asignados', 'tickets.firmar_conformidad': 'locales_asignados',
+      'documentos.ver': 'locales_asignados', 'ordenes.ver': 'locales_asignados', 'planes.ver': 'locales_asignados',
+      'reportes.ver': 'locales_asignados',
+    },
+  },
+  {
+    nombre: 'Administrativo',
+    descripcion: 'Consulta toda la información, carga pedidos y exporta reportes',
+    permisos: {
+      ...Object.fromEntries(
+        CODIGOS_PERMISO.filter((c) => c.endsWith('.ver') && PERMISOS[c].alcances.some((a) => a === 'empresa')).map((c) => [c, 'empresa']),
+      ),
+      'tickets.crear': 'empresa', 'solicitudes.crear': 'propio', 'reportes.exportar': 'empresa',
+    },
   },
 ];
 
@@ -442,6 +463,11 @@ function crearEstado(): EstadoDemo {
         usuarioId: 'usr-enc', nombre: 'Elena Encargada', email: 'encargado@demo.gior',
         membresias: { 'emp-demo-1': rol('emp-demo-1', 'Encargado de local') },
         locales: { 'emp-demo-1': ['loc-palermo'] },
+      },
+      {
+        usuarioId: 'usr-sup', nombre: 'Sergio Supervisor', email: 'supervisor@demo.gior',
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Supervisor regional') },
+        locales: { 'emp-demo-1': ['loc-palermo', 'loc-belgrano'] },
       },
     ],
   };

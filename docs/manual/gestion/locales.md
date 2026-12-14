@@ -89,3 +89,19 @@ Si no hay equipos activos: "No hay equipos activos para imprimir."
 ## + Nuevo … en las listas
 
 En "Local" y "Área" de Nuevo equipo y "Local de destino" del traslado, al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.
+
+## Personal del local
+
+Sección de la ficha del local (permiso `usuarios.ver`). Muestra quién tiene el local a cargo y su rol
+(ej.: "Elena Encargada · Encargado de local", "Sergio Supervisor · Supervisor regional").
+Ayuda: "Encargado de sucursal, supervisor regional y quien más tenga este local a cargo."
+
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Nombre de la persona | Enlace | Abre su ficha | — |
+| Quitar | Botón (en cada persona) | Le saca este local de los que tiene a cargo | Sin permiso `usuarios.editar` |
+| Persona | Lista | Personas activas que todavía no tienen el local ("Nombre · Rol") | Sin `usuarios.editar` o si ya lo tienen todos |
+| Asignar al local | Botón | Suma el local a la persona elegida: "Listo. Ya tiene este local a cargo." | Sin persona elegida |
+
+Sin nadie: "Todavía nadie tiene este local a cargo."
+

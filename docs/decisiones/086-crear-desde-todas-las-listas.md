@@ -22,6 +22,9 @@ locales, roles, personas) había que salir de la planilla, crear el dato en su p
 | Rol (usuarios) | Nuevo rol | Nombre, descripción | `roles.administrar` |
 | Persona (técnico de entregas, herramientas, OT, turnos, solicitudes, depósito móvil) | Invitar a una persona | Email, nombre, rol | `usuarios.invitar` |
 
+- **Formulario** (plan preventivo nuevo y OT nueva): **+ Nuevo formulario** abre la planilla completa del
+  formulario (necesita preguntas); al publicarlo, **Volver a la planilla** vuelve con lo cargado y el formulario elegido
+  (parámetro `formularioNuevo`).
 - La persona invitada no queda elegida: aparece en las listas cuando entra por primera vez (se avisa en la ventana).
 - Las listas de valores fijos (estado, tipo, prioridad, categoría) no llevan "+ Nuevo".
 - **Código:** `componentes/crear/` – acciones en `app/admin/crear-rapido/acciones.ts`, permisos del usuario en el

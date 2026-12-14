@@ -48,6 +48,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/usuarios', texto: textos.menu.usuarios, icono: 'usuarios', grupo: 'configuracion', permiso: 'usuarios.ver', inicio: 'configuracion' },
   { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver', inicio: 'configuracion' },
   { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
+  { href: '/admin/personal', texto: textos.menu.todoElPersonal, icono: 'usuarios', grupo: 'personal', permiso: 'usuarios.ver' },
   { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', grupo: 'personal', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
   // Materiales y herramientas
@@ -102,6 +103,7 @@ export const ORDEN_INICIO = [
   '/admin/locales',
   '/admin/equipos',
   '/admin/documentos',
+  '/admin/personal',
   '/admin/tecnicos',
   '/admin/turnos',
   '/admin/seguimiento',

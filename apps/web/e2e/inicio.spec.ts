@@ -10,7 +10,7 @@ test('Inicio: botones de uso diario y Configuración al final', async ({ page })
   expect(nombres.map((n) => n.trim())).toEqual([
     'Tablero', 'Tickets', 'Órdenes de trabajo', 'Agenda', 'Preventivos',
     'Locales', 'Equipos', 'Documentos',
-    'Técnicos', 'Seguimiento GPS',
+    'Todo el personal', 'Técnicos', 'Seguimiento GPS',
     'Stock', 'Herramientas', 'Entregas', 'Solicitudes',
     'Configuración',
   ]);

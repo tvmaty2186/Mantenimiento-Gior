@@ -79,6 +79,8 @@ export function FormularioPlan({
   varios = false,
   localInicial = "",
   equipoInicial = "",
+  formularioNuevo = "",
+  puedeCrearFormulario = false,
   restaurar = false,
   puedeCrearLocal = false,
   puedeCrearEquipo = false,
@@ -94,6 +96,8 @@ export function FormularioPlan({
   varios?: boolean;
   localInicial?: string;
   equipoInicial?: string;
+  formularioNuevo?: string;
+  puedeCrearFormulario?: boolean;
   /** Vuelve de crear un local o un equipo: recupera lo que se había cargado. */
   restaurar?: boolean;
   puedeCrearLocal?: boolean;
@@ -165,7 +169,7 @@ export function FormularioPlan({
     setLocalId(local);
     setEquipoId(equipoInicial || (local === b.localId ? b.equipoId : ""));
     setAreaId(b.areaId);
-    setFormularioId(b.formularioId);
+    setFormularioId(formularioNuevo || b.formularioId);
     setFrecuencia(b.frecuencia);
     setCada(b.cada);
     setInicio(b.inicio);
@@ -392,6 +396,15 @@ export function FormularioPlan({
               opciones={opcionesFormularios}
               valor={formularioId ? [formularioId] : []}
               alCambiar={(ids) => setFormularioId(ids[0] ?? "")}
+              crear={
+                conCrear && puedeCrearFormulario
+                  ? {
+                      texto: textos.botones.nuevoFormulario,
+                      alTocar: (buscado) =>
+                        irACrear("/admin/formularios/nuevo", buscado ? { nombre: buscado } : {}),
+                    }
+                  : undefined
+              }
             />
           </Campo>
           <Campo etiqueta={textos.etiquetas.prioridad} error={e.prioridad}>

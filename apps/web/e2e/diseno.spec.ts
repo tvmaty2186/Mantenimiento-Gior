@@ -34,6 +34,7 @@ const PANTALLAS = [
   { ruta: '/admin/despacho', nombre: 'Despacho', conSesion: true },
   { ruta: '/admin/avisos/configurar', nombre: 'Mis avisos', conSesion: true },
   { ruta: '/admin/usuarios', nombre: 'Usuarios', conSesion: true },
+  { ruta: '/admin/personal', nombre: 'Personal', conSesion: true },
   { ruta: '/admin/usuarios/invitar', nombre: 'Invitar', conSesion: true },
   { ruta: '/admin/empresas', nombre: 'Empresas', conSesion: true },
   { ruta: '/admin/herramientas', nombre: 'Herramientas', conSesion: true },

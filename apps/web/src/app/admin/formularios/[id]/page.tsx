@@ -7,11 +7,21 @@ import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
 import Link from 'next/link';
+import { Undo2 } from 'lucide-react';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { conParametros, volverSeguro } from '@/lib/volver';
 import { Constructor } from './Constructor';
 
 export const metadata: Metadata = { title: 'Formulario' };
 
-export default async function PaginaFormulario({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaFormulario({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ volver?: string }>;
+}) {
+  const volver = volverSeguro((await searchParams).volver);
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'formularios.ver')) notFound();
   const { id } = await params;
@@ -31,6 +41,17 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={formulario.nombre} {...(formulario.descripcion ? { ayuda: formulario.descripcion } : {})} />
       {!puedeEditar ? <Alerta tono="info">{textos.mensajes.sinPermisoEditarDatos}</Alerta> : null}
+      {volver ? (
+        formulario.estado === 'publicado' ? (
+          <div>
+            <BotonEnlace href={conParametros(volver, { formularioNuevo: formulario.id })} icono={<Undo2 className="size-5" />}>
+              {textos.botones.volverALaPlanilla}
+            </BotonEnlace>
+          </div>
+        ) : (
+          <Alerta tono="info">{textos.mensajes.publicaParaVolver}</Alerta>
+        )
+      ) : null}
       <Constructor
         key={formulario.id}
         formulario={formulario}

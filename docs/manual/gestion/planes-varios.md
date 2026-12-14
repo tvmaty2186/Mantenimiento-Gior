@@ -52,3 +52,13 @@ cada 3 meses en todos los locales" o "limpieza de freidoras cada mes" para todas
 - **Contar desde que se hizo:** el plan tiene una sola OT a la vez. Cuando el técnico la finaliza, la próxima
   se cuenta desde ese día (si se hizo tarde, la siguiente se corre). Si se cancela, se cuenta desde el día
   programado. Sin tildar, las fechas siguen el calendario fijo desde la primera fecha.
+
+## + Nuevo formulario
+
+En la lista **Formulario** de un plan nuevo (y en **Formularios** de una OT nueva) está **+ Nuevo formulario**:
+1. Abre **Nuevo formulario** con lo que escribiste como nombre. Tocá **Crear formulario**.
+2. Arriba aparece "Armá las preguntas y publicalo. Después volvé a la planilla: queda elegido."
+3. Agregá las preguntas, **Guardar borrador** y **Publicar**.
+4. Tocá **Volver a la planilla**: vuelve al plan (o la OT) con lo que habías cargado y el formulario elegido
+   ("Publicaste el formulario y ya quedó elegido.").
+
