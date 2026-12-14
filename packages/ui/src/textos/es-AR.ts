@@ -1406,7 +1406,7 @@ export const textos = {
       'Empresa: todos los datos. Locales: solo los locales asignados. Propio: solo lo suyo.',
     matrizMovil: 'Elegí un rol para ver y editar sus permisos.',
     ubicacionLocal:
-      'Cargá las coordenadas o usá tu ubicación si estás en el local. Se usan para controlar visitas y firmas.',
+      'Si las dejás vacías, las buscamos por la dirección. Sirven para controlar visitas y firmas.',
     ubicacionProvisoria:
       'Un técnico cargó esta ubicación desde el local. Revisala en el mapa y validala si es correcta.',
     radio: 'Distancia máxima al local para considerar que el técnico está ahí. Entre 20 y 2000 m.',

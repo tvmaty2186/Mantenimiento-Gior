@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { completarUbicaciones } from '@/lib/ubicar';
 import { readSheet } from 'read-excel-file/node';
 import {
   analizarArticulos,
@@ -14,7 +15,7 @@ import {
   type ValorCeldaImportada,
 } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import { repositorio } from '@/lib/datos';
+import { repositorio, modoDemo } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 
 const TAMANO_MAXIMO = 5 * 1024 * 1024;
@@ -102,7 +103,8 @@ async function revisarYResumir(formulario: FormData): Promise<{ revision: Revisi
     return {
       revision,
       listo: async () => {
-        const g = await repo.importarLocales(r.empresaId, filas);
+        // Los que traen dirección y no coordenadas se ubican solos (ADR 087).
+        const g = await repo.importarLocales(r.empresaId, modoDemo() ? filas : await completarUbicaciones(filas));
         return g.ok ? { ...revision, importadas: g.datos.cantidad } : { ...revision, error: g.mensaje };
       },
     };

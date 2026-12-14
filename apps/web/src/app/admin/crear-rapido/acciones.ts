@@ -3,7 +3,8 @@
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { CATEGORIAS_ARTICULO, TIPOS_DEPOSITO, repositorio, type CategoriaArticulo, type TipoDeposito } from '@/lib/datos';
+import { CATEGORIAS_ARTICULO, TIPOS_DEPOSITO, modoDemo, repositorio, type CategoriaArticulo, type TipoDeposito } from '@/lib/datos';
+import { ubicarDireccion } from '@/lib/ubicar';
 import { contexto } from '@/lib/contexto';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 
@@ -80,11 +81,13 @@ export async function crearLocalRapido(_p: EstadoCrearRapido, f: FormData): Prom
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: REVISAR };
   const empresa = await empresaActual();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  // Con dirección, la ubicación se busca sola y queda provisoria (ADR 087).
+  const punto = r.data.direccion && !modoDemo() ? await ubicarDireccion(r.data.direccion, null) : null;
   const res = await (await repositorio()).guardarLocal(
     empresa.id,
     null,
     {
-      ...r.data, codigo: null, telefono: null, horario: null, lat: null, lng: null, radioM: 150, activo: true,
+      ...r.data, codigo: null, telefono: null, horario: null, lat: punto?.lat ?? null, lng: punto?.lng ?? null, radioM: 150, activo: true,
       localidad: null, razonSocial: null, cuit: null,
     },
     null,

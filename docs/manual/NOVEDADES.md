@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-14 | gestion/locales.md, gestion/stock.md | Locales: si se guardan o importan con Dirección y sin Latitud ni Longitud, la ubicación se busca sola por la dirección y queda **provisoria**. Nueva ayuda de Ubicación: "Si las dejás vacías, las buscamos por la dirección. Sirven para controlar visitas y firmas.". |
 | 2026-12-14 | gestion/errores.md | Si una pantalla falla, el aviso "Algo salió mal. Ya avisamos para que lo arreglen." con **Probar de nuevo** aparece dentro del panel: quedan la barra de arriba y **Volver**. Arreglado el error del **Tablero** y de **Tickets** en producción. |
 | 2026-12-14 | gestion/inicio.md y fichas con listas (herramientas, stock, entregas, solicitudes, locales, usuarios, técnicos, turnos, asignar-tecnicos, nueva-ot, documentos, formularios, nuevo-ticket) | **+ Nuevo …** al final de las listas de depósitos, artículos, locales, especialidades, roles y personas: ventana encima (**Crear** / **Invitar**, **Cancelar**) y lo nuevo queda elegido. "Local", "Área", "Local de destino", "Sale del depósito" y "Técnico a cargo" ahora son listas con buscador. |
 | 2026-12-14 | gestion/locales.md, gestion/stock.md | Locales: campos **Marca**, **Localidad**, **Razón social** y **Cuit** (con sugerencias y CUIT que se completa solo) y esas columnas en la tabla. **Importar › Locales** acepta Marca, Localidad, Razón social (o Sociedad) y CUIT, y controla que cada razón social tenga un solo CUIT. |

@@ -91,3 +91,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [084](084-boton-volver.md) | Botón Volver y barra de arriba en todas las pantallas | Aceptada |
 | [085](085-locales-marca-razon-social.md) | Marca, localidad, razón social y CUIT de cada local | Aceptada |
 | [086](086-crear-desde-todas-las-listas.md) | "+ Nuevo …" en todas las listas de cosas que se pueden crear | Aceptada |
+| [087](087-ubicar-locales-por-direccion.md) | Ubicar los locales por su dirección | Aceptada |

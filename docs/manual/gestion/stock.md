@@ -59,3 +59,5 @@ controlan: se activa en Mi empresa › Control de stock.". No hay alertas, movim
 ## + Nuevo … en las listas
 
 En "Artículo", "Depósito" y "Destino" (Registrar movimiento) y "Técnico a cargo" (depósito móvil), al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.
+
+**Importar › Locales:** los locales que traen Dirección (y Localidad) pero no Latitud ni Longitud se ubican solos en el mapa; quedan con ubicación provisoria hasta validarla en el local.

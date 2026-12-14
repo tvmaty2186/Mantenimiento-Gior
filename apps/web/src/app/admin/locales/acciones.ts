@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation';
 import { conParametros, volverSeguro } from '@/lib/volver';
 import { z } from 'zod';
 import { cuitValido, limpiarCuit } from '@gior/shared';
-import { repositorio, type Resultado } from '@/lib/datos';
+import { modoDemo, repositorio, type Resultado } from '@/lib/datos';
+import { ubicarDireccion } from '@/lib/ubicar';
 import { contexto } from '@/lib/contexto';
 import { decimalOpcional, erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 
@@ -55,8 +56,14 @@ export async function guardarLocal(_previo: EstadoFormularioLocal, formulario: F
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id') ?? '') || null;
   const version = id ? Number(formulario.get('version')) : null;
+  const datos = { ...r.data };
+  // Sin coordenadas y con dirección: se buscan por la dirección y quedan provisorias (ADR 087).
+  if (datos.lat === null && datos.direccion && !modoDemo()) {
+    const p = await ubicarDireccion(datos.direccion, datos.localidad);
+    if (p) Object.assign(datos, p);
+  }
   const repo = await repositorio();
-  const resultado = await repo.guardarLocal(empresa.id, id, r.data, version);
+  const resultado = await repo.guardarLocal(empresa.id, id, datos, version);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   revalidatePath('/admin/locales');
   // Creado desde la lista de otra planilla (ADR 058): vuelve ahí con el local ya elegido.
