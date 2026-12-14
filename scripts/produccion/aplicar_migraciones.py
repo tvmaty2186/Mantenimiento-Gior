@@ -33,3 +33,8 @@ for f in sorted(glob.glob('supabase/migrations/*.sql')):
     print('OK' if ok else 'ERROR', base, '' if ok else res[:1500])
     if not ok:
         sys.exit(1)
+
+# La API (PostgREST) guarda el esquema en memoria: sin esto, por unos minutos no ve las relaciones nuevas o
+# recreadas y las pantallas fallan con PGRST200 (issues #2 y #3 del 14/12/2026).
+ok, res = q("notify pgrst, 'reload schema';")
+print('Esquema de la API recargado' if ok else f'No se pudo recargar el esquema de la API: {res}')
