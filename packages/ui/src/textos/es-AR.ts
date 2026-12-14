@@ -1295,7 +1295,7 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
-    razonSocial: 'La sociedad del grupo que explota este local. Al elegir una conocida, se completa el CUIT.',
+    razonSocial: 'La sociedad del grupo que explota este local. Al elegir una conocida, se completa el Cuit.',
     articulosSinStock: 'Lo que se entrega a los técnicos. Las cantidades no se controlan: se activa en Mi empresa › Control de stock.',
     controlStock: 'Sin control, se entrega igual y queda el registro firmado. Al activarlo, cargá el inventario con Importar.',
     confirmarEntrega: 'Revisá lo que te dieron, firmá y tocá Confirmar y firmar.',
