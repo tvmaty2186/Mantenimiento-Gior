@@ -38,7 +38,7 @@ para arreglarlos. Se suben solos a GitHub (repositorio del sistema) como issues 
 | Guardamos el estado del error. | Se guardó | Nada |
 | Escribí solo el número del issue. | Escribiste letras en Issue | Dejá solo el número |
 | Otra persona modificó este registro. Recargá la página y volvé a intentar. | Lo cambiaron mientras lo tenías abierto | Recargá |
-| Algo salió mal. Ya avisamos para que lo arreglen. + **Probar de nuevo** | Cualquier pantalla, del panel o de la app, cuando algo falla | Tocá **Probar de nuevo**; el error ya quedó reportado |
+| Algo salió mal. Ya avisamos para que lo arreglen. + **Probar de nuevo** | Cualquier pantalla, del panel o de la app, cuando algo falla | Tocá **Probar de nuevo**; el error ya quedó reportado. La barra de arriba y **Volver** siguen a la vista |
 
 ## Reglas
 - Los errores iguales se juntan (mismo origen, mismo mensaje sin números ni códigos, mismo lugar del código).
