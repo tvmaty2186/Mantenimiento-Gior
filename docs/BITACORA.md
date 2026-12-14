@@ -74,6 +74,9 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   paquete nativo, subir `version` en `app.json` y armar APK nuevo.
   Comando que usa Claude (desde `apps/mobile`, con la llave de Expo del entorno):
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
+  Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
+  (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
+  Última: 14/12/2026, grupo `426d05f1` (runtime 1.1.0, ingreso con nombre de usuario).
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
   **Otra forma (desde 2026-12-13):** el workflow `apps/mobile/.eas/workflows/actualizar-preview.yml` hace lo mismo
