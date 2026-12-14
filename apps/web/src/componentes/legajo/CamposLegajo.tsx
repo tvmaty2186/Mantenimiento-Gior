@@ -19,10 +19,11 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
 }
 
 /** Talle con lista (XS a XXXL) que conserva un valor viejo que no esté en la lista. */
-function Talle({ name, valor }: { name: string; valor: string }) {
+function Talle({ name, valor, ...resto }: { name: string; valor: string } & Record<string, unknown>) {
   const opciones = valor && !TALLES_LETRA.includes(valor) ? [valor, ...TALLES_LETRA] : TALLES_LETRA;
+  // `resto`: id y aria-* que pone Campo, para que la lista quede unida a su etiqueta.
   return (
-    <Selector name={name} defaultValue={valor}>
+    <Selector {...resto} name={name} defaultValue={valor}>
       <option value="">{textos.etiquetas.sinDato}</option>
       {opciones.map((t) => (
         <option key={t} value={t}>
