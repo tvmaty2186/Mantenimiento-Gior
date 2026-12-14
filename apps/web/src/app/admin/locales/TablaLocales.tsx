@@ -1,5 +1,7 @@
 'use client';
 
+import { columnaAcciones } from '@/componentes/crear/AccionesFila';
+import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
@@ -17,6 +19,7 @@ export function TablaLocales({
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
+  const puedeEditar = usePuede('locales.editar');
   const columnas = useMemo<Columna<Local>[]>(
     () => [
       {
@@ -61,8 +64,9 @@ export function TablaLocales({
         ),
         anchoContenido: 110,
       },
+      ...(puedeEditar ? [columnaAcciones<Local>('local', (l) => ({ id: l.id, nombre: l.nombre, editar: `/admin/locales/${l.id}`, activo: l.activo }))] : []),
     ],
-    [],
+    [puedeEditar],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

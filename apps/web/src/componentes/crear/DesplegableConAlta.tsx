@@ -8,13 +8,17 @@ import { useCrear, type TipoCrear } from './useCrear';
  * La misma lista desplegable, con "+ Nuevo …" al final para crear lo que falta sin salir (ADR 058 y 086).
  * Lo nuevo queda elegido (en una lista múltiple, se suma a lo elegido). Si el usuario no puede crear, no aparece.
  */
-export function DesplegableConAlta({ alta, ...props }: Omit<DesplegableProps, 'crear'> & { alta: TipoCrear }) {
-  const { opciones, crear, ventana } = useCrear(alta, props.opciones as { id: string; nombre: string }[], (c) =>
-    props.alCambiar(props.multiple ? [...props.valor, c.id] : [c.id]),
+export function DesplegableConAlta({ alta, ...props }: Omit<DesplegableProps, 'crear' | 'gestionar'> & { alta: TipoCrear }) {
+  const { opciones, crear, gestionar, ventana } = useCrear(
+    alta,
+    props.opciones as { id: string; nombre: string }[],
+    (c) => props.alCambiar(props.multiple ? [...props.valor, c.id] : [c.id]),
+    // Lo eliminado deja de estar elegido.
+    (id) => props.valor.includes(id) && props.alCambiar(props.valor.filter((v) => v !== id)),
   );
   return (
     <>
-      <Desplegable {...props} opciones={opciones} crear={crear} />
+      <Desplegable {...props} opciones={opciones} crear={crear} gestionar={gestionar} />
       {ventana}
     </>
   );
@@ -24,7 +28,7 @@ export function DesplegableConAlta({ alta, ...props }: Omit<DesplegableProps, 'c
 export function ElegirConAlta({
   inicial = '',
   ...props
-}: Omit<DesplegableProps, 'crear' | 'valor' | 'alCambiar' | 'multiple'> & { alta: TipoCrear; inicial?: string }) {
+}: Omit<DesplegableProps, 'crear' | 'gestionar' | 'valor' | 'alCambiar' | 'multiple'> & { alta: TipoCrear; inicial?: string }) {
   const [id, setId] = useState(inicial);
   return <DesplegableConAlta {...props} valor={id ? [id] : []} alCambiar={(ids) => setId(ids[0] ?? '')} />;
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { columnaAcciones } from '@/componentes/crear/AccionesFila';
+import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
@@ -24,6 +26,7 @@ export function TablaUsuarios({
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
+  const puedeEditar = usePuede('usuarios.desactivar');
   const columnas = useMemo<Columna<Fila>[]>(
     () => [
       {
@@ -59,8 +62,9 @@ export function TablaUsuarios({
         valor: (u) => u.ultimoIngreso,
         celda: (u) => <span className="numeros">{u.ultimoIngreso ? fechaHora(u.ultimoIngreso) : ''}</span>,
       },
+      ...(puedeEditar ? [columnaAcciones<Fila>('persona', (u) => ({ id: u.usuarioId, nombre: `${u.nombre} ${u.apellido}`.trim(), editar: `/admin/usuarios/${encodeURIComponent(u.membresiaId)}`, activo: u.activo }))] : []),
     ],
-    [],
+    [puedeEditar],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

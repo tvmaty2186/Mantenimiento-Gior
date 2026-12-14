@@ -78,6 +78,39 @@ Pasos:
 
 Al invitar a una persona se ve "Le mandamos la invitación. Va a aparecer en la lista cuando entre."
 
+## Editar o eliminar desde una lista (lápiz y tacho)
+
+En las mismas listas desplegables (depósitos, artículos, locales, especialidades y personas), cada opción tiene a
+la derecha un **lápiz** (Editar) y un **tacho** (Eliminar), si tenés permiso. Los roles se cambian en su pantalla.
+
+| Elemento (texto exacto) | Tipo | Qué hace |
+|---|---|---|
+| ✏ (al pasar el mouse: "Editar (nombre)") | Ícono en la opción | Abre la ventana **Editar (nombre)** |
+| 🗑 (al pasar el mouse: "Eliminar (nombre)") | Ícono en la opción | Abre la ventana **Eliminar (nombre)** |
+| Nombre | Campo (ventana Editar) | Nombre nuevo. Las personas no lo tienen: su nombre lo cambia cada uno en su perfil |
+| Guardar | Botón | Guarda el nombre nuevo; la lista lo muestra al toque |
+| Abrir la ficha | Botón | Abre la ficha completa en otra pestaña, para cambiar el resto sin perder lo que estás cargando |
+| "Deja de aparecer en las listas. Lo ya hecho queda en el historial." | Aviso (ventana Eliminar) | Explica qué pasa al eliminar. Para personas: "Se quita de la empresa y no puede entrar más. Lo que hizo queda en el historial." |
+| Sí, eliminar | Botón rojo | Lo elimina de las listas (queda inactivo) y, si estaba elegido, lo saca |
+| Cancelar | Botón | Cierra sin cambiar nada |
+
+Con el teclado: con la opción marcada, **F2** edita y **Mayúscula + Supr** elimina.
+
+### Tablas con lápiz y tacho
+Las tablas de **Locales**, **Técnicos**, **Herramientas**, **Equipos**, **Stock / Artículos**, **Usuarios**,
+**Todo el personal** y **Empresas** tienen al final la columna **Acciones**: el lápiz ("Editar (nombre)") abre la
+ficha y el tacho ("Eliminar (nombre)") pide confirmar con **Sí, eliminar**. Lo eliminado queda como **Inactivo** (o
+**De baja**, en herramientas) y ya no muestra el tacho. Una herramienta que tiene un técnico no se puede eliminar:
+"La tiene un técnico: primero registrá la devolución."
+
+| Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
+|---|---|---|
+| No tenés permiso para cambiar esto. | Tu rol no puede editar o eliminar eso | Pedírselo a un administrador |
+| Ya no está en la lista: recargá la página. | Otra persona lo eliminó recién | Recargar |
+| No podés quitarte a vos. | Intentaste eliminar tu propio usuario | — |
+| Es la empresa en la que estás: elegí otra primero. | Intentaste eliminar la empresa activa | Cambiar de empresa arriba |
+**Captura:** `gestion/inicio/editar-desde-lista`, `gestion/inicio/eliminar-desde-tabla`
+
 ## Acciones
 ### Buscar actualizaciones
 1. Bajá hasta el pie de cualquier pantalla.

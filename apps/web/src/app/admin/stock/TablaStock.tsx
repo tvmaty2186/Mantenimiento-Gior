@@ -1,5 +1,7 @@
 'use client';
 
+import { columnaAcciones } from '@/componentes/crear/AccionesFila';
+import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
@@ -26,6 +28,7 @@ export function TablaStock({
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
+  const puedeEditar = usePuede('articulos.administrar');
   const columnas = useMemo<Columna<Fila>[]>(
     () => [
       { id: 'codigo', titulo: textos.etiquetas.codigo, fija: true, valor: (a) => a.codigo, anchoContenido: 110 },
@@ -81,8 +84,9 @@ export function TablaStock({
         }),
       ),
       { id: 'marca', titulo: textos.etiquetas.marca, valor: (a) => a.marca },
+      ...(puedeEditar ? [columnaAcciones<Fila>('articulo', (a) => ({ id: a.id, nombre: a.nombre, editar: `/admin/stock/articulos/${a.id}`, activo: a.activo }))] : []),
     ],
-    [depositos, usaStock],
+    [depositos, usaStock, puedeEditar],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

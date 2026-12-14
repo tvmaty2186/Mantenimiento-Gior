@@ -1,5 +1,7 @@
 'use client';
 
+import { columnaAcciones } from '@/componentes/crear/AccionesFila';
+import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
@@ -18,6 +20,7 @@ export function TablaEquipos({
   clavePreferencias: string;
   mostrarLocal?: boolean;
 }) {
+  const puedeEditar = usePuede('equipos.editar');
   const columnas = useMemo<Columna<Equipo>[]>(() => {
     const lista: Array<Columna<Equipo> | false> = [
       {
@@ -46,9 +49,10 @@ export function TablaEquipos({
         celda: (e) => <Insignia tono={ESTADO_EQUIPO[e.estado].tono}>{ESTADO_EQUIPO[e.estado].texto}</Insignia>,
         anchoContenido: 140,
       },
+      puedeEditar && columnaAcciones<Equipo>('equipo', (e) => ({ id: e.id, nombre: `${e.codigo} ${e.nombre}`, editar: `/admin/equipos/${e.id}`, activo: e.activo })),
     ];
     return lista.filter((c): c is Columna<Equipo> => c !== false);
-  }, [mostrarLocal]);
+  }, [mostrarLocal, puedeEditar]);
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (
     <TablaDatos

@@ -1,5 +1,7 @@
 'use client';
 
+import { columnaAcciones } from '@/componentes/crear/AccionesFila';
+import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
@@ -22,6 +24,7 @@ export function TablaHerramientas({
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
+  const puedeEditar = usePuede('herramientas.administrar');
   const columnas = useMemo<Columna<HerramientaResumen>[]>(
     () => [
       {
@@ -66,8 +69,9 @@ export function TablaHerramientas({
       { id: 'marca', titulo: textos.etiquetas.marca, valor: (h) => h.marca ?? '' },
       { id: 'serie', titulo: textos.etiquetas.nroSerie, valor: (h) => h.nroSerie ?? '', celda: (h) => <span className="numeros">{h.nroSerie ?? ''}</span> },
       { id: 'lugar', titulo: textos.etiquetas.lugarHerramienta, valor: (h) => h.depositoNombre ?? '' },
+      ...(puedeEditar ? [columnaAcciones<HerramientaResumen>('herramienta', (h) => ({ id: h.id, nombre: `${h.codigo} ${h.nombre}`, editar: `/admin/herramientas/${encodeURIComponent(h.id)}`, activo: h.estado !== 'baja' }))] : []),
     ],
-    [ahora],
+    [ahora, puedeEditar],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

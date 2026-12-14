@@ -1,5 +1,7 @@
 'use client';
 
+import { columnaAcciones } from '@/componentes/crear/AccionesFila';
+import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
@@ -62,6 +64,8 @@ export function TablaEmpresas({
         valor: (e) => e.creadoEn,
         celda: (e) => <span className="numeros">{fechaHora(e.creadoEn)}</span>,
       },
+      // Solo el superadministrador llega a esta pantalla.
+      columnaAcciones<EmpresaGior>('empresa', (e) => ({ id: e.id, nombre: e.nombre, editar: `/admin/empresas/${encodeURIComponent(e.id)}`, activo: e.activo })),
     ],
     [],
   );

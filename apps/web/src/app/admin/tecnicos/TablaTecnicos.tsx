@@ -1,5 +1,7 @@
 'use client';
 
+import { columnaAcciones } from '@/componentes/crear/AccionesFila';
+import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
@@ -22,6 +24,7 @@ export function TablaTecnicos({
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
+  const puedeEditar = usePuede('usuarios.desactivar');
   const columnas = useMemo<Columna<FilaTecnico>[]>(
     () => [
       {
@@ -38,8 +41,9 @@ export function TablaTecnicos({
       { id: 'especialidades', titulo: textos.etiquetas.especialidades, valor: (t) => t.especialidades },
       { id: 'locales', titulo: textos.etiquetas.localesTrabajo, valor: (t) => t.locales },
       { id: 'hoy', titulo: textos.botones.hoy, valor: (t) => t.turnoHoy },
+      ...(puedeEditar ? [columnaAcciones<FilaTecnico>('persona', (t) => ({ id: t.id, nombre: t.nombre, editar: `/admin/tecnicos/${t.id}` }))] : []),
     ],
-    [],
+    [puedeEditar],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

@@ -42,9 +42,17 @@ export function FormularioMovimiento({
   const [destinoId, setDestinoId] = useState('');
   const [otId, setOtId] = useState(otInicial ?? '');
   // "+ Nuevo artículo" y "+ Nuevo depósito" al final de las listas (ADR 086).
-  const art = useCrear('articulo', articulos, (a) => setArticuloId(a.id));
+  const art = useCrear('articulo', articulos, (a) => setArticuloId(a.id), (id) => id === articuloId && setArticuloId(''));
   const paraDestino = useRef(false);
-  const dep = useCrear('deposito', depositos, (d) => (paraDestino.current ? setDestinoId(d.id) : setDepositoId(d.id)));
+  const dep = useCrear(
+    'deposito',
+    depositos,
+    (d) => (paraDestino.current ? setDestinoId(d.id) : setDepositoId(d.id)),
+    (id) => {
+      if (id === depositoId) setDepositoId('');
+      if (id === destinoId) setDestinoId('');
+    },
+  );
   const crearDeposito = (destino: boolean) =>
     dep.crear && { ...dep.crear, alTocar: (b: string) => ((paraDestino.current = destino), dep.crear!.alTocar(b)) };
   const unidad = articulos.find((a) => a.id === articuloId)?.unidad;
@@ -67,6 +75,7 @@ export function FormularioMovimiento({
             name="articuloId"
             opciones={art.opciones}
             crear={art.crear}
+            gestionar={art.gestionar}
             valor={articuloId ? [articuloId] : []}
             alCambiar={(ids) => setArticuloId(ids[0] ?? '')}
           />
@@ -76,6 +85,7 @@ export function FormularioMovimiento({
             name="depositoId"
             opciones={dep.opciones}
             crear={crearDeposito(false)}
+            gestionar={dep.gestionar}
             valor={depositoId ? [depositoId] : []}
             alCambiar={(ids) => {
               const nuevo = ids[0] ?? '';
@@ -90,6 +100,7 @@ export function FormularioMovimiento({
               name="destinoId"
               opciones={dep.opciones.filter((d) => d.id !== depositoId)}
               crear={crearDeposito(true)}
+              gestionar={dep.gestionar}
               valor={destinoId ? [destinoId] : []}
               alCambiar={(ids) => setDestinoId(ids[0] ?? '')}
             />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, ChevronDown, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { cx } from '../../cx';
 import { textos } from '../../textos/es-AR';
 import { agrupar, alternar, buscar, type OpcionDesplegable } from './logica';
@@ -22,6 +22,11 @@ export interface DesplegableProps {
   /** Última opción de la lista: "+ Crear …". Solo se pasa si el usuario tiene permiso para crear. */
   /** `alTocar` recibe lo escrito en Buscar, para usarlo como nombre de lo nuevo. */
   crear?: { texto: string; alTocar: (buscado: string) => void };
+  /**
+   * Lápiz y tacho en cada opción (ADR 091): editar o eliminar sin salir. Solo se pasa si el usuario puede.
+   * Con el teclado: F2 edita y Mayúscula + Supr elimina la opción marcada.
+   */
+  gestionar?: { editar: (opcion: OpcionDesplegable) => void; eliminar: (opcion: OpcionDesplegable) => void };
   disabled?: boolean;
   /** Los pone `Campo` (etiqueta, ayuda y error). */
   id?: string;
@@ -44,6 +49,7 @@ export function Desplegable({
   opcional = false,
   textoVacio,
   crear,
+  gestionar,
   disabled,
   id,
   'aria-describedby': describe,
@@ -141,6 +147,12 @@ export function Desplegable({
       e.preventDefault();
       if (activa < visibles.length) elegir(visibles[activa]!);
       else if (crear) tocarCrear();
+    } else if (gestionar && activa < visibles.length && (e.key === 'F2' || (e.key === 'Delete' && e.shiftKey))) {
+      e.preventDefault();
+      const o = visibles[activa]!;
+      cerrar(false);
+      if (e.key === 'F2') gestionar.editar(o);
+      else gestionar.eliminar(o);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       cerrar();
@@ -310,6 +322,34 @@ export function Desplegable({
                               <span className="font-semibold [overflow-wrap:anywhere]">{o.nombre}</span>
                               {o.motivos?.length ? <span className="text-sm text-texto-2">{o.motivos.join(' · ')}</span> : null}
                             </span>
+                            {gestionar ? (
+                              // Fuera del árbol accesible (una opción no puede tener botones adentro): el teclado usa F2 y Mayúscula + Supr.
+                              <span aria-hidden="true" className="-my-2 -mr-2 flex shrink-0">
+                                {(
+                                  [
+                                    ['editar', Pencil, textos.botones.editar],
+                                    ['eliminar', Trash2, textos.botones.eliminar],
+                                  ] as const
+                                ).map(([accion, Icono, texto]) => (
+                                  <span
+                                    key={accion}
+                                    data-gestion={accion}
+                                    title={`${texto} ${o.nombre}`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      cerrar(false);
+                                      gestionar[accion](o);
+                                    }}
+                                    className={cx(
+                                      'flex size-11 items-center justify-center rounded text-texto-2 hover:bg-superficie-2 sm:size-10',
+                                      accion === 'eliminar' ? 'hover:text-peligro' : 'hover:text-marca',
+                                    )}
+                                  >
+                                    <Icono className="size-4" />
+                                  </span>
+                                ))}
+                              </span>
+                            ) : null}
                           </li>
                         );
                       })}
