@@ -126,8 +126,8 @@ set search_path = ''
 as $$
   insert into public.fichas_turno (empresa_id, nombre, sigla, color, tipo, hora_desde, hora_hasta, orden)
   values
-    (p_empresa, 'Mañana 08 a 17',  'M',  '#1d4ed8', 'trabajo',    '08:00', '17:00', 1),
-    (p_empresa, 'Noche 17 a 01',   'N',  '#6d28d9', 'trabajo',    '17:00', '01:00', 2),
+    (p_empresa, 'Mañana',          'M',  '#1d4ed8', 'trabajo',    '08:00', '17:00', 1),
+    (p_empresa, 'Noche',           'N',  '#6d28d9', 'trabajo',    '17:00', '01:00', 2),
     (p_empresa, 'Franco',          'F',  '#15803d', 'franco',     null,    null,    3),
     (p_empresa, 'Cumpleaños',      'C',  '#be185d', 'licencia',   null,    null,    4),
     (p_empresa, 'Enfermedad',      'E',  '#b91c1c', 'licencia',   null,    null,    5),

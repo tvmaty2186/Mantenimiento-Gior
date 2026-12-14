@@ -20,7 +20,7 @@ test.describe('Locales y equipos', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Local de prueba Núñez' })).toBeVisible();
     await expect(page.getByText('Validada').first()).toBeVisible();
     await page.goto('/admin/locales');
-    await expect(page.getByRole('link', { name: 'Local de prueba Núñez' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Local de prueba Núñez', exact: true })).toBeVisible();
   });
 
   test('latitud sin longitud muestra el error en el campo y no borra lo escrito', async ({ page }) => {

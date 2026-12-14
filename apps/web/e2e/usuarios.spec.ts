@@ -43,7 +43,7 @@ test.describe('Usuarios', () => {
     await ingresar(page);
     await page.goto('/admin/usuarios');
     await expect(page.getByRole('row', { name: /Nadia Nueva/ })).toContainText('Activo');
-    await page.getByRole('link', { name: 'Nadia Nueva' }).click();
+    await page.getByRole('link', { name: 'Nadia Nueva', exact: true }).click();
     await page.getByLabel('Puede entrar').uncheck();
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Listo. Se guardaron los cambios.')).toBeVisible();
@@ -61,7 +61,7 @@ test.describe('Usuarios', () => {
   test('nadie se cambia su propio rol ni se desactiva', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/usuarios');
-    await page.getByRole('link', { name: 'Ana Administradora' }).click();
+    await page.getByRole('link', { name: 'Ana Administradora', exact: true }).click();
     await expect(page.getByText('Sos vos: no podés cambiar tu rol ni desactivarte.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Rol', exact: true })).toBeDisabled();
     await expect(page.getByLabel('Puede entrar')).toBeDisabled();

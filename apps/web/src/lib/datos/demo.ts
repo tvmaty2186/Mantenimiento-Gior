@@ -515,8 +515,8 @@ function crearTickets(): Map<string, TicketDemo> {
 
 /** Fichas de la planilla de turnos (ADR 092): las mismas con las que arranca una empresa en la base. */
 const FICHAS_INICIALES: Array<[string, string, string, TipoTurno, string | null, string | null]> = [
-  ['Mañana 08 a 17', 'M', '#1d4ed8', 'trabajo', '08:00', '17:00'],
-  ['Noche 17 a 01', 'N', '#6d28d9', 'trabajo', '17:00', '01:00'],
+  ['Mañana', 'M', '#1d4ed8', 'trabajo', '08:00', '17:00'],
+  ['Noche', 'N', '#6d28d9', 'trabajo', '17:00', '01:00'],
   ['Franco', 'F', '#15803d', 'franco', null, null],
   ['Cumpleaños', 'C', '#be185d', 'licencia', null, null],
   ['Enfermedad', 'E', '#b91c1c', 'licencia', null, null],

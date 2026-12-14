@@ -97,10 +97,8 @@ export function PlanillaMes({
                 )}
               >
                 <Ficha f={f} />
-                <span>
-                  <span className="block font-semibold">{f.nombre}</span>
-                  <span className="numeros block text-texto-2">{textoHorarioFicha(f)}</span>
-                </span>
+                <span className="whitespace-nowrap font-semibold">{f.nombre}</span>
+                <span className="numeros whitespace-nowrap text-texto-2">{textoHorarioFicha(f)}</span>
               </button>
             ))}
             <button

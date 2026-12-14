@@ -41,7 +41,7 @@ test.describe('Empresas', () => {
 
     // Pasa a trabajar en la empresa nueva.
     await page.goto('/admin/empresas');
-    await page.getByRole('link', { name: nombre }).click();
+    await page.getByRole('link', { name: nombre, exact: true }).click();
     await page.getByRole('button', { name: 'Trabajar en esta' }).click();
     await expect(page.getByText(`Estás trabajando en ${nombre}`)).toBeVisible();
 
@@ -54,13 +54,13 @@ test.describe('Empresas', () => {
   test('el superadministrador desactiva y reactiva una empresa', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/empresas');
-    await page.getByRole('link', { name: 'Bodegón Cerrado S.R.L.' }).click();
+    await page.getByRole('link', { name: 'Bodegón Cerrado S.R.L.', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Trabajar en esta' })).toHaveCount(0);
     await page.getByLabel('Activa (se puede entrar)').check();
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Guardamos los cambios de la empresa.')).toBeVisible();
     await expect(page.getByRole('row', { name: /Bodegón Cerrado/ })).toContainText('Sin responsable');
-    await page.getByRole('link', { name: 'Bodegón Cerrado S.R.L.' }).click();
+    await page.getByRole('link', { name: 'Bodegón Cerrado S.R.L.', exact: true }).click();
     await expect(page.getByText('Esta empresa no tiene administrador: invitá a uno.')).toBeVisible();
     await page.getByLabel('Activa (se puede entrar)').uncheck();
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
