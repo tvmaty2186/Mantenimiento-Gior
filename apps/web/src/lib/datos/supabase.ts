@@ -652,10 +652,10 @@ async function conNombres(sb: ClienteSb, empresaId: string, filas: Array<Record<
 const COLUMNAS_TICKET =
   'id, numero, local_id, equipo_id, area_gestion_id, titulo, descripcion, urgencia, atencion, estado, ot_id, unido_a_id, motivo, ' +
   'resuelto_en, version, creado_en, creado_por, locales (nombre), equipos (nombre), areas_gestion (nombre), ' +
-  'ot:ordenes_trabajo!tickets_ot_id_fkey (numero), unido:tickets!tickets_unido_a_id_fkey (numero)';
+  'ot:ordenes_trabajo!tickets_ot_id_fkey (numero)';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
-function aTicket(f: any, nombresPorId: Map<string, string>): Ticket {
+function aTicket(f: any, nombresPorId: Map<string, string>, numeros: Map<string, number>): Ticket {
   return {
     id: f.id,
     numero: Number(f.numero),
@@ -677,12 +677,32 @@ function aTicket(f: any, nombresPorId: Map<string, string>): Ticket {
     otNumero: f.ot?.numero != null ? Number(f.ot.numero) : null,
     motivo: f.motivo,
     unidoAId: f.unido_a_id,
-    unidoANumero: f.unido?.numero != null ? Number(f.unido.numero) : null,
+    unidoANumero: f.unido_a_id ? (numeros.get(f.unido_a_id) ?? null) : null,
     resueltoEn: f.resuelto_en,
     version: f.version,
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/**
+ * Número de los tickets a los que se unieron otros. Va en una consulta aparte: la API de la base no arma
+ * relaciones de una tabla consigo misma (tickets → tickets) y la consulta entera fallaba (PGRST200).
+ */
+async function numerosDeTickets(
+  sb: Awaited<ReturnType<typeof clienteServidor>>,
+  empresaId: string,
+  filas: Array<Record<string, unknown>>,
+): Promise<Map<string, number>> {
+  const numeros = new Map<string, number>();
+  for (const f of filas) numeros.set(f.id as string, Number(f.numero));
+  const faltan = [...new Set(filas.map((f) => f.unido_a_id as string | null).filter((x): x is string => !!x && !numeros.has(x)))];
+  for (let i = 0; i < faltan.length; i += 200) {
+    const { data, error } = await sb.from('tickets').select('id, numero').eq('empresa_id', empresaId).in('id', faltan.slice(i, i + 200));
+    if (error) throw error;
+    for (const t of data ?? []) numeros.set(t.id as string, Number(t.numero));
+  }
+  return numeros;
+}
 
 export const repositorioSupabase: Repositorio = {
   modo: 'supabase',
@@ -2651,7 +2671,8 @@ export const repositorioSupabase: Repositorio = {
     });
     const filas = data as unknown as Array<Record<string, unknown>>;
     const n = await nombres(empresaId, filas.map((f) => f.creado_por as string | null));
-    return filas.map((f) => aTicket(f, n));
+    const numeros = await numerosDeTickets(sb, empresaId, filas);
+    return filas.map((f) => aTicket(f, n, numeros));
   },
 
   async ticket(empresaId, id) {
@@ -2660,7 +2681,7 @@ export const repositorioSupabase: Repositorio = {
     if (error) throw error;
     if (!data) return null;
     const fila = data as unknown as Record<string, unknown>;
-    return aTicket(fila, await nombres(empresaId, [fila.creado_por as string | null]));
+    return aTicket(fila, await nombres(empresaId, [fila.creado_por as string | null]), await numerosDeTickets(sb, empresaId, [fila]));
   },
 
   async crearTicket(empresaId, datos) {

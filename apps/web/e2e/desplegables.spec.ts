@@ -47,7 +47,7 @@ test.describe('Desplegables', () => {
 
     // La planilla del equipo viene con el local de la OT.
     await expect(page).toHaveURL(/\/admin\/equipos\/nuevo\?/);
-    await expect(page.getByLabel('Local', { exact: true })).toHaveValue('loc-belgrano');
+    await expect(page.locator('input[name="localId"]')).toHaveValue('loc-belgrano');
     await page.getByLabel('Nombre', { exact: true }).fill('Heladera exhibidora');
     await page.getByRole('button', { name: 'Guardar y volver' }).click();
 
