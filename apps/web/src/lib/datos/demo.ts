@@ -520,17 +520,23 @@ function crearEstructura() {
   const local = (empresaId: string, id: string, nombre: string, extra: Partial<LocalDemo> = {}) =>
     locales.set(id, {
       id, empresaId, nombre, codigo: null, direccion: null, telefono: null, horario: null, lat: null, lng: null,
-      radioM: 150, activo: true, ubicacionEstado: 'sin_ubicacion', ubicacionOrigen: null, version: 1, ...extra,
+      radioM: 150, activo: true, ubicacionEstado: 'sin_ubicacion', ubicacionOrigen: null, version: 1,
+      marca: null, localidad: null, razonSocial: null, cuit: null, ...extra,
     });
   local('emp-demo-1', 'loc-palermo', 'Palermo Soho', {
     codigo: 'PAL', direccion: 'Honduras 4800, CABA', telefono: '11 4831-0000', horario: 'Lun a dom 8 a 24',
+    marca: 'Parrilla Sur', localidad: 'CABA', razonSocial: 'Sur Gastronómica SA', cuit: '30712345671',
     lat: -34.5885, lng: -58.4305, ubicacionEstado: 'validada', ubicacionOrigen: 'panel',
   });
   local('emp-demo-1', 'loc-belgrano', 'Belgrano', {
     codigo: 'BEL', direccion: 'Av. Cabildo 2200, CABA', lat: -34.5627, lng: -58.4565,
+    marca: 'Parrilla Sur', localidad: 'CABA', razonSocial: 'Sur Gastronómica SA', cuit: '30712345671',
     ubicacionEstado: 'provisoria', ubicacionOrigen: 'tecnico',
   });
-  local('emp-demo-1', 'loc-caballito', 'Caballito', { codigo: 'CAB', direccion: 'Av. Rivadavia 5100, CABA' });
+  local('emp-demo-1', 'loc-caballito', 'Caballito', {
+    codigo: 'CAB', direccion: 'Av. Rivadavia 5100, CABA', marca: 'Café del Barrio', localidad: 'CABA',
+    razonSocial: 'Barrio Norte SRL', cuit: '30709988774',
+  });
   local('emp-demo-1', 'loc-recoleta', 'Recoleta Shopping Gastronómico Patio Norte', {
     codigo: 'REC', direccion: 'Vicente López 2050, CABA', lat: -34.5875, lng: -58.3935, radioM: 80,
     ubicacionEstado: 'validada', ubicacionOrigen: 'panel',

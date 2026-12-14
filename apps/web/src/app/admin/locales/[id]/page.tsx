@@ -8,6 +8,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioLocal } from '../FormularioLocal';
+import { sugerenciasLocal } from '@/lib/locales';
 import { TablaEquipos } from '../../equipos/TablaEquipos';
 import { SeccionImagen } from '@/componentes/SeccionImagen';
 import { guardarImagenLocal } from '../../marca/accionesImagen';
@@ -31,16 +32,17 @@ export default async function PaginaLocal({
   const local = await repo.local(empresa.id, id);
   if (!local) notFound();
   const verEquipos = puede(permisos, 'equipos.ver');
-  const [equipos, preferencias] = await Promise.all([
+  const [equipos, preferencias, todos] = await Promise.all([
     verEquipos ? repo.equipos(empresa.id, id) : Promise.resolve([]),
     repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
+    repo.locales(empresa.id),
   ]);
 
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
         titulo={local.nombre}
-        ayuda={local.direccion ?? undefined}
+        ayuda={[local.direccion, local.localidad, local.razonSocial].filter(Boolean).join(' · ') || undefined}
         acciones={
           puede(permisos, 'usuarios.invitar') ? (
             <BotonEnlace href={`/admin/usuarios/invitar?local=${encodeURIComponent(local.id)}`} variante="secundario" icono={<UserPlus className="size-5" />}>
@@ -62,6 +64,7 @@ export default async function PaginaLocal({
         local={local}
         editable={puede(permisos, 'locales.editar')}
         puedeValidar={puede(permisos, 'locales.validar_ubicacion')}
+        sugerencias={sugerenciasLocal(todos)}
       />
       {verEquipos ? (
         <section aria-labelledby="equipos-local" className="flex flex-col gap-4">

@@ -4,6 +4,29 @@ import { analizarArticulos, analizarEquipos, analizarLocales, leerFecha, normali
 const sinCodigos = { codigosExistentes: new Set<string>() };
 
 describe('importar locales', () => {
+  it('lee la planilla del grupo: marca, local, localidad, sociedad y CUIT (ADR 085)', () => {
+    const r = analizarLocales(
+      [
+        ['Marca', 'Local', 'Localidad', 'Dirección', 'SOCIEDAD', 'CUIT'],
+        ['Kentucky', 'Caseros', 'TRES DE FEBRERO', 'Justo José de Urquiza 4797', 'Piandisetta SA', 30714303178.0],
+        ['Dandy ', 'dandy Santa Fe', 'CABA', 'Av. Santa Fe 801', 'Fermate sa', 30711589461],
+        ['Kentucky', 'Luján', 'LUJÁN', 'San Martin\n201', 'Piandisetta  SA', '30-71430317-8'],
+        ['Kentucky', 'Mal', 'CABA', '', 'Otra SA', 30714303179],
+        ['Mantenimiento', 'Bruselas', 'CABA', '', 'Colmena SA', 30714303178],
+      ],
+      sinCodigos,
+    );
+    expect(r.errorGeneral).toBeNull();
+    expect(r.filas[0]?.datos).toMatchObject({
+      nombre: 'Kentucky Caseros', marca: 'Kentucky', localidad: 'TRES DE FEBRERO', razonSocial: 'Piandisetta SA', cuit: '30714303178',
+    });
+    expect(r.filas[1]?.datos?.nombre).toBe('dandy Santa Fe');
+    expect(r.filas[2]?.datos).toMatchObject({ direccion: 'San Martin 201', razonSocial: 'Piandisetta SA' });
+    expect(r.filas[3]?.errores.join(' ')).toMatch(/CUIT: no es válido/);
+    expect(r.filas[4]?.datos).toBeNull();
+    expect(r.filas[4]?.errores.join(' ')).toMatch(/mismo CUIT figura en la fila 2/);
+  });
+
   it('lee una planilla con títulos en otro orden, con tildes y mayúsculas distintas', () => {
     const r = analizarLocales(
       [

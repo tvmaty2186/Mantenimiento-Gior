@@ -239,6 +239,12 @@ export interface DatosLocal {
   lng: number | null;
   radioM: number;
   activo: boolean;
+  /** Grupo con varias marcas y sociedades (ADR 085). */
+  marca: string | null;
+  localidad: string | null;
+  razonSocial: string | null;
+  /** Solo números (11). */
+  cuit: string | null;
 }
 
 export interface Local extends DatosLocal {

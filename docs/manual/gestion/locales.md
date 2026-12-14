@@ -1,14 +1,15 @@
 # Locales
 
-**Para qué sirve:** cargar los locales de la empresa con su dirección, horario, ubicación en el mapa e imagen
-(foto del frente o logo), y ver sus equipos.
+**Para qué sirve:** cargar los locales de la empresa con su marca, dirección, localidad, razón social y CUIT,
+horario, ubicación en el mapa e imagen (foto del frente o logo), y ver sus equipos. La empresa del sistema es el
+grupo (ejemplo: Grupo GIOR); cada local puede ser de otra sociedad del grupo (ADR 085).
 **Quién la ve:** permiso `locales.ver` (el encargado ve solo sus locales) · **Cómo se llega:** Activos › Locales (`/admin/locales`)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
 | Nuevo local | Botón | Abre el alta de un local | Sin permiso `locales.crear` |
-| Tabla de locales | Tabla | Un local por fila. El nombre abre la ficha | — |
+| Tabla de locales | Tabla | Un local por fila: Nombre, Código, Marca, Dirección, Localidad, Razón social, Cuit (30-71430317-8), Ubicación, Equipos, Estado. El nombre abre la ficha. Se puede filtrar y ordenar por cualquier columna (ejemplo: todos los de una razón social) | — |
 
 ### Ficha del local
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -18,7 +19,7 @@
 | Imagen nueva | Selector de archivo | Elegí una imagen PNG, JPG o Webp de hasta 1 MB. En el celular podés sacar una foto | Con permiso `locales.editar` |
 | Quitar la imagen | Casilla | Al guardar, deja el local sin imagen | Con permiso `locales.editar` y si hay imagen |
 | Guardar imagen | Botón | Guarda la imagen nueva o la quita | Con permiso `locales.editar` |
-| Datos del local: Nombre, Código, Dirección, Teléfono, Horario de atención, Activo (en uso) | Campos | Datos del local | Siempre (sin `locales.editar`: "Podés ver estos datos, pero no modificarlos.") |
+| Datos del local: Nombre, Código, Dirección, Teléfono, Horario de atención, Marca, Localidad, Razón social, Cuit, Activo (en uso) | Campos | Datos del local. Marca, Localidad y Razón social sugieren lo ya cargado en otros locales; al elegir una razón social conocida se completa el **Cuit** (ayuda: "La sociedad del grupo que explota este local. Al elegir una conocida, se completa el CUIT.") | Siempre (sin `locales.editar`: "Podés ver estos datos, pero no modificarlos.") |
 | Ubicación: Latitud, Longitud, Radio de tolerancia (m) | Campos | Dónde está el local y a qué distancia se considera que el técnico está ahí | Siempre |
 | Usar mi ubicación, Ver en el mapa, Validar ubicación, Quitar ubicación | Botones | Toman, muestran, validan o borran la ubicación | Según permisos y si hay ubicación |
 | Guardar local | Botón | Guarda los datos | Con permiso `locales.editar` |
@@ -54,6 +55,14 @@ Si no hay equipos activos: "No hay equipos activos para imprimir."
 2. Tocá **Guardar imagen**.
 **Resultado:** "Se guardó la imagen." y aparece "Sin imagen".
 
+### Cargar la razón social y el CUIT de un local
+1. En la ficha, escribí la **Marca** (ejemplo: `Kentucky`) y la **Localidad** (ejemplo: `CABA`).
+2. En **Razón social** empezá a escribir y elegí una de la lista (ejemplo: `Piandisetta SA`): el **Cuit** se completa solo.
+   Si es nueva, escribí el **Cuit** con o sin guiones (ejemplo: `30-71430317-8`).
+3. Tocá **Guardar local**.
+**Resultado:** "El local se guardó." Debajo del nombre se ve la dirección, la localidad y la razón social.
+**Captura:** `gestion/locales/razon-social`
+
 ### Cambiar los datos del local
 1. En la ficha, cambiá los datos (ejemplo: **Horario de atención** `Lunes a sábado de 8 a 23`).
 2. Tocá **Guardar local**.
@@ -65,6 +74,7 @@ Si no hay equipos activos: "No hay equipos activos para imprimir."
 | Elegí una imagen o tildá Quitar la imagen. | Tocaste Guardar imagen sin elegir una | Elegí la imagen |
 | La imagen pesa más de 1 MB. Achicala y probá de nuevo. | La imagen es muy grande | Achicala o sacá otra foto |
 | Tiene que ser una imagen PNG, JPG o Webp. | El archivo no es una de esas imágenes | Guardalo como JPG o PNG |
+| El CUIT no es válido: son 11 números y el último es el verificador. | El CUIT está mal escrito | Revisalo en la constancia de AFIP |
 | No tenés permiso para cambiar esta imagen. | No tenés `locales.editar` en ese local | Pedile el permiso a administración |
 
 ## Reglas y permisos
@@ -72,5 +82,6 @@ Si no hay equipos activos: "No hay equipos activos para imprimir."
 - La imagen queda en un lugar público (como un logo). No subas fotos con datos privados.
 
 ## Datos demo para practicar
+- **Palermo Soho** y **Belgrano**: marca Parrilla Sur, razón social Sur Gastronómica SA (CUIT 30-71234567-1). **Caballito**: Café del Barrio, Barrio Norte SRL.
 - **Palermo** tiene imagen; **Belgrano**, **Caballito** y **Recoleta** no.
 - `admin@demo.gior` cambia imágenes; `encargado@demo.gior` ve Palermo y su imagen, pero no la cambia.

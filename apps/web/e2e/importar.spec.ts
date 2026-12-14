@@ -51,6 +51,36 @@ test.describe('Importar desde Excel', () => {
     await esperarSinProblemas(page, 'Importar con errores (celular)');
   });
 
+  test('importa la planilla del grupo con marca, sociedad y CUIT (ADR 085)', async ({ page }) => {
+    await subir(
+      page,
+      'Locales',
+      'listado-locales.xlsx',
+      await excel([
+        ['Marca', 'Local', 'Localidad', 'Dirección', 'SOCIEDAD', 'CUIT'],
+        ['Parrilla Sur', 'Núñez', 'CABA', 'Cabildo 4000', 'Sur Gastronómica SA', 30712345671],
+        ['Parrilla Sur', 'Olivos', 'Vicente López', 'Maipú 2000', 'Sur Gastronómica SA', 30712345672],
+      ]),
+    );
+    await expect(page.getByText('1 de 2 filas tienen problemas.')).toBeVisible();
+    await expect(page.getByText('CUIT: no es válido (son 11 números y el último es el verificador).')).toBeVisible();
+    await subir(
+      page,
+      'Locales',
+      'listado-locales.xlsx',
+      await excel([
+        ['Marca', 'Local', 'Localidad', 'Dirección', 'SOCIEDAD', 'CUIT'],
+        ['Parrilla Sur', 'Núñez', 'CABA', 'Cabildo 4000', 'Sur Gastronómica SA', 30712345671],
+      ]),
+    );
+    await page.getByRole('button', { name: 'Importar', exact: true }).click();
+    await expect(page.getByText('Se importaron 1 locales.').or(page.getByText('Se importó 1 local.'))).toBeVisible();
+    await page.goto('/admin/locales');
+    const fila = page.getByRole('row').filter({ hasText: 'Parrilla Sur Núñez' });
+    await expect(fila).toContainText('Sur Gastronómica SA');
+    await expect(fila).toContainText('30-71234567-1');
+  });
+
   test('importa locales y después equipos que los usan', async ({ page }) => {
     await subir(
       page,

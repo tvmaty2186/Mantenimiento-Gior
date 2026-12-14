@@ -13,7 +13,9 @@ import {
   clasesBoton,
   textos,
 } from '@gior/ui';
+import { formatoCuit } from '@gior/shared';
 import type { Local } from '@/lib/datos/tipos';
+import { cuitDeSociedad, type SugerenciasLocal } from '@/lib/locales';
 import { ESTADO_UBICACION } from '@/componentes/estados';
 import { guardarLocal, validarUbicacion, type EstadoFormularioLocal } from './acciones';
 
@@ -23,8 +25,11 @@ export function FormularioLocal({
   editable,
   puedeValidar,
   volver,
+  sugerencias,
 }: {
   local: Local | null;
+  /** Marcas, localidades y sociedades ya cargadas en otros locales (ADR 085). */
+  sugerencias: SugerenciasLocal;
   editable: boolean;
   puedeValidar: boolean;
   /** Creado desde la lista de otra planilla: al guardar vuelve ahí (ADR 058). */
@@ -34,6 +39,7 @@ export function FormularioLocal({
   const [, iniciar] = useTransition();
   const [lat, setLat] = useState(local?.lat?.toString() ?? '');
   const [lng, setLng] = useState(local?.lng?.toString() ?? '');
+  const [cuit, setCuit] = useState(local?.cuit ? formatoCuit(local.cuit) : '');
   const [aviso, setAviso] = useState<{ tono: 'exito' | 'peligro'; texto: string } | null>(null);
   const [buscando, setBuscando] = useState(false);
   const [validando, setValidando] = useState(false);
@@ -109,6 +115,30 @@ export function FormularioLocal({
             <Campo etiqueta={textos.etiquetas.horario} opcional error={e.horario}>
               <Entrada name="horario" defaultValue={local?.horario ?? ''} maxLength={120} />
             </Campo>
+            <Campo etiqueta={textos.etiquetas.marca} opcional error={e.marca}>
+              <Entrada name="marca" list="sugerencias-marca" defaultValue={local?.marca ?? ''} maxLength={60} />
+            </Campo>
+            <Campo etiqueta={textos.etiquetas.localidad} opcional error={e.localidad}>
+              <Entrada name="localidad" list="sugerencias-localidad" defaultValue={local?.localidad ?? ''} maxLength={80} />
+            </Campo>
+            <Campo etiqueta={textos.etiquetas.razonSocial} opcional error={e.razonSocial} ayuda={textos.ayudas.razonSocial}>
+              <Entrada
+                name="razonSocial"
+                list="sugerencias-sociedad"
+                defaultValue={local?.razonSocial ?? ''}
+                maxLength={120}
+                onChange={(ev) => {
+                  const conocido = cuitDeSociedad(sugerencias, ev.target.value);
+                  if (conocido && cuit.trim() === '') setCuit(formatoCuit(conocido));
+                }}
+              />
+            </Campo>
+            <Campo etiqueta={textos.etiquetas.cuit} opcional error={e.cuit} ayuda={textos.ayudas.cuit}>
+              <Entrada name="cuit" inputMode="numeric" autoComplete="off" maxLength={13} value={cuit} onChange={(ev) => setCuit(ev.target.value)} className="max-w-48" />
+            </Campo>
+            <datalist id="sugerencias-marca">{sugerencias.marcas.map((m) => <option key={m} value={m} />)}</datalist>
+            <datalist id="sugerencias-localidad">{sugerencias.localidades.map((m) => <option key={m} value={m} />)}</datalist>
+            <datalist id="sugerencias-sociedad">{sugerencias.sociedades.map((m) => <option key={m.razonSocial} value={m.razonSocial} />)}</datalist>
             <Casilla name="activo" etiqueta={textos.etiquetas.activo} defaultChecked={local?.activo ?? true} />
           </div>
         </section>

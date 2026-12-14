@@ -39,6 +39,12 @@ En la ficha del artículo, cada movimiento cargado a una OT muestra su número (
 3. Tocá **Descargar plantilla**, completala (Código y Nombre son obligatorios; Categoría, Unidad, Marca, Stock mínimo, Descripción y Reposición cada (días), para ropa y EPP, son optativos) y subila.
 4. Tocá **Revisar archivo**: muestra cada fila con problemas (ejemplo: "El código "BUR-01" ya existe en el sistema."). Si todo está bien, tocá **Importar**: "Se importaron 2 artículos.".
 
+**Locales:** la plantilla trae **Nombre**, Código, Dirección, Teléfono, Horario, Latitud, Longitud, Radio (m), **Marca**,
+**Localidad**, **Razón social** y **CUIT**. También se acepta una planilla con las columnas *Marca, Local, Localidad,
+Dirección, Sociedad, CUIT*: si trae Marca, el local se llama "Marca Local" (ejemplo: `Kentucky Caseros`), salvo que el
+nombre ya empiece con la marca. Mensajes: "CUIT: no es válido (son 11 números y el último es el verificador).",
+"CUIT: el mismo CUIT figura en la fila N con otra razón social." y "CUIT: "…" tiene otro CUIT en la fila N.".
+
 El código se guarda en mayúsculas. Sin categoría queda **Repuesto**; sin unidad, `u`; sin mínimo, 0. Se importa todo o nada.
 Hace falta el permiso **Administrar artículos**. Los saldos no se importan: se cargan con **Registrar movimiento** (ingreso).
 

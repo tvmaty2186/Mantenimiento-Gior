@@ -5,6 +5,7 @@
  */
 
 import type { CodigoPermiso } from './permisos';
+import { cuitValido, limpiarCuit } from './cuit';
 
 export type TipoImportacion = 'locales' | 'equipos' | 'articulos';
 
@@ -34,6 +35,10 @@ export const COLUMNAS_IMPORTACION: Record<TipoImportacion, readonly ColumnaImpor
     { clave: 'lat', titulo: 'Latitud', obligatoria: false, alias: ['lat'], ejemplo: -34.5885 },
     { clave: 'lng', titulo: 'Longitud', obligatoria: false, alias: ['lng', 'lon', 'long'], ejemplo: -58.4305 },
     { clave: 'radioM', titulo: 'Radio (m)', obligatoria: false, alias: ['radio', 'radio de tolerancia'], ejemplo: 150 },
+    { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Kentucky' },
+    { clave: 'localidad', titulo: 'Localidad', obligatoria: false, alias: ['partido', 'ciudad'], ejemplo: 'CABA' },
+    { clave: 'razonSocial', titulo: 'Razón social', obligatoria: false, alias: ['sociedad', 'empresa'], ejemplo: 'Piandisetta SA' },
+    { clave: 'cuit', titulo: 'CUIT', obligatoria: false, ejemplo: '30-71430317-8' },
   ],
   equipos: [
     { clave: 'local', titulo: 'Local', obligatoria: true, alias: ['codigo del local', 'local (nombre o codigo)'], ejemplo: 'Palermo Soho' },
@@ -74,6 +79,11 @@ export interface LocalImportado {
   lat: number | null;
   lng: number | null;
   radioM: number;
+  marca: string | null;
+  localidad: string | null;
+  razonSocial: string | null;
+  /** Solo números (11). */
+  cuit: string | null;
   activo: true;
 }
 
@@ -151,6 +161,16 @@ function textoOpcional(v: ValorCeldaImportada, max: number, nombre: string, erro
   const t = texto(v);
   if (t.length > max) errores.push(`${nombre}: tiene ${t.length} caracteres (máximo ${max}).`);
   return t === '' ? null : t;
+}
+
+function leerCuit(v: ValorCeldaImportada, errores: string[]): string | null {
+  if (v === null || v === undefined || v === '') return null;
+  const c = limpiarCuit(v instanceof Date ? '' : v);
+  if (!cuitValido(c)) {
+    errores.push('CUIT: no es válido (son 11 números y el último es el verificador).');
+    return null;
+  }
+  return c;
 }
 
 function numero(v: ValorCeldaImportada): number | null | 'invalido' {
@@ -274,11 +294,15 @@ export function analizarLocales(
   hoja: readonly (readonly ValorCeldaImportada[])[],
   ref: Pick<ReferenciasImportacion, 'codigosExistentes'>,
 ): ResultadoAnalisis<LocalImportado> {
-  return analizar<LocalImportado>(
+  const resultado = analizar<LocalImportado>(
     'locales',
     hoja,
     (valor, errores) => {
-      const nombre = texto(valor('nombre'));
+      const espacios = (t: string | null) => (t === null ? null : t.replace(/\s+/g, ' ').trim());
+      const marca = espacios(textoOpcional(valor('marca'), 60, 'Marca', errores));
+      // Grupo con varias marcas (ADR 085): el local se llama "Marca Local" (Kentucky Urquiza), salvo que ya la nombre.
+      let nombre = espacios(texto(valor('nombre'))) ?? '';
+      if (nombre && marca && !normalizarTexto(nombre).startsWith(normalizarTexto(marca))) nombre = `${marca} ${nombre}`;
       if (!nombre) errores.push('Falta el nombre del local.');
       else if (nombre.length > 120) errores.push(`Nombre: tiene ${nombre.length} caracteres (máximo 120).`);
       const lat = numero(valor('lat'));
@@ -293,12 +317,16 @@ export function analizarLocales(
       return {
         nombre,
         codigo: textoOpcional(valor('codigo'), 30, 'Código', errores),
-        direccion: textoOpcional(valor('direccion'), 250, 'Dirección', errores),
+        direccion: espacios(textoOpcional(valor('direccion'), 250, 'Dirección', errores)),
         telefono: textoOpcional(valor('telefono'), 40, 'Teléfono', errores),
         horario: textoOpcional(valor('horario'), 120, 'Horario', errores),
         lat: typeof lat === 'number' ? Math.round(lat * 1e6) / 1e6 : null,
         lng: typeof lng === 'number' ? Math.round(lng * 1e6) / 1e6 : null,
         radioM: typeof radio === 'number' ? radio : 150,
+        marca,
+        localidad: espacios(textoOpcional(valor('localidad'), 80, 'Localidad', errores)),
+        razonSocial: espacios(textoOpcional(valor('razonSocial'), 120, 'Razón social', errores)),
+        cuit: leerCuit(valor('cuit'), errores),
         activo: true,
       };
     },
@@ -306,6 +334,26 @@ export function analizarLocales(
     'El código',
     ref.codigosExistentes,
   );
+  return { ...resultado, filas: controlarSociedades(resultado.filas) };
+}
+
+/** Una razón social tiene un solo CUIT y un CUIT es de una sola razón social (ADR 085). */
+function controlarSociedades(filas: FilaAnalizada<LocalImportado>[]): FilaAnalizada<LocalImportado>[] {
+  const porCuit = new Map<string, { razon: string; fila: number }>();
+  const porRazon = new Map<string, { cuit: string; fila: number }>();
+  return filas.map((f) => {
+    const d = f.datos;
+    if (!d || !d.cuit || !d.razonSocial) return f;
+    const razon = normalizarTexto(d.razonSocial).replace(/[.\s]/g, '');
+    const errores: string[] = [];
+    const c = porCuit.get(d.cuit);
+    if (c && c.razon !== razon) errores.push(`CUIT: el mismo CUIT figura en la fila ${c.fila} con otra razón social.`);
+    const r = porRazon.get(razon);
+    if (r && r.cuit !== d.cuit) errores.push(`CUIT: "${d.razonSocial}" tiene otro CUIT en la fila ${r.fila}.`);
+    if (!c) porCuit.set(d.cuit, { razon, fila: f.numero });
+    if (!r) porRazon.set(razon, { cuit: d.cuit, fila: f.numero });
+    return errores.length ? { ...f, datos: null, errores: [...f.errores, ...errores] } : f;
+  });
 }
 
 export function analizarEquipos(

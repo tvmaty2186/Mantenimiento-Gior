@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
+import { formatoCuit } from '@gior/shared';
 import type { Local } from '@/lib/datos/tipos';
 import { ESTADO_UBICACION } from '@/componentes/estados';
 import { guardarPreferencia } from '../acciones';
@@ -30,7 +31,17 @@ export function TablaLocales({
         ),
       },
       { id: 'codigo', titulo: textos.etiquetas.codigo, valor: (l) => l.codigo, anchoMin: 100 },
+      { id: 'marca', titulo: textos.etiquetas.marca, valor: (l) => l.marca },
       { id: 'direccion', titulo: textos.etiquetas.direccion, valor: (l) => l.direccion },
+      { id: 'localidad', titulo: textos.etiquetas.localidad, valor: (l) => l.localidad },
+      { id: 'razonSocial', titulo: textos.etiquetas.razonSocial, valor: (l) => l.razonSocial },
+      {
+        id: 'cuit',
+        titulo: textos.etiquetas.cuit,
+        valor: (l) => (l.cuit ? formatoCuit(l.cuit) : null),
+        celda: (l) => <span className="numeros">{l.cuit ? formatoCuit(l.cuit) : ''}</span>,
+        anchoMin: 130,
+      },
       {
         id: 'ubicacion',
         titulo: textos.etiquetas.ubicacion,

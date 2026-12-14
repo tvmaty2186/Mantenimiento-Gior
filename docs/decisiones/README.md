@@ -89,3 +89,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [082](082-fechas-dd-mm-aaaa.md) | Fechas siempre dd/mm/aaaa y hora de 24 h | Aceptada |
 | [083](083-entregas-en-mano.md) | Entregas en mano con confirmación del técnico y control de stock opcional | Aceptada |
 | [084](084-boton-volver.md) | Botón Volver y barra de arriba en todas las pantallas | Aceptada |
+| [085](085-locales-marca-razon-social.md) | Marca, localidad, razón social y CUIT de cada local | Aceptada |

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { conParametros, volverSeguro } from '@/lib/volver';
 import { z } from 'zod';
+import { cuitValido, limpiarCuit } from '@gior/shared';
 import { repositorio, type Resultado } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { decimalOpcional, erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
@@ -23,6 +24,13 @@ const esquema = z
       .min(20, 'El radio mínimo es 20 m.')
       .max(2000, 'El radio máximo es 2000 m.'),
     activo: z.boolean(),
+    marca: textoOpcional(60, 'Marca'),
+    localidad: textoOpcional(80, 'Localidad'),
+    razonSocial: textoOpcional(120, 'Razón social'),
+    cuit: z
+      .string()
+      .transform((t) => limpiarCuit(t) || null)
+      .refine((c) => c === null || cuitValido(c), 'El CUIT no es válido: son 11 números y el último es el verificador.'),
   })
   .superRefine((d, ctx) => {
     if ((d.lat === null) !== (d.lng === null)) {
@@ -38,7 +46,7 @@ export interface EstadoFormularioLocal {
 
 export async function guardarLocal(_previo: EstadoFormularioLocal, formulario: FormData): Promise<EstadoFormularioLocal> {
   const r = esquema.safeParse({
-    ...leer(formulario, ['nombre', 'codigo', 'direccion', 'telefono', 'horario', 'lat', 'lng', 'radioM']),
+    ...leer(formulario, ['nombre', 'codigo', 'direccion', 'telefono', 'horario', 'lat', 'lng', 'radioM', 'marca', 'localidad', 'razonSocial', 'cuit']),
     activo: formulario.get('activo') === 'on',
   });
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };

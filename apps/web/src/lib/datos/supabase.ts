@@ -124,7 +124,7 @@ async function errorDeFuncion(error: unknown): Promise<{ ok: false; codigo: Codi
 }
 
 const COLUMNAS_LOCAL =
-  'id, nombre, codigo, direccion, telefono, horario, lat, lng, radio_m, activo, ubicacion_estado, ubicacion_origen, version, imagen_ruta';
+  'id, nombre, codigo, direccion, telefono, horario, lat, lng, radio_m, activo, ubicacion_estado, ubicacion_origen, version, imagen_ruta, marca, localidad, razon_social, cuit';
 const COLUMNAS_EQUIPO =
   'id, local_id, area_gestion_id, codigo, codigo_qr, nombre, tipo, marca, modelo, nro_serie, fecha_instalacion, ' +
   'garantia_hasta, ubicacion_interna, estado, notas, activo, version, locales (nombre), areas_gestion (nombre)';
@@ -149,6 +149,10 @@ const aLocal = (f: any, cantidadEquipos = 0): Local => ({
   lng: f.lng === null ? null : Number(f.lng),
   radioM: f.radio_m,
   activo: f.activo,
+  marca: f.marca ?? null,
+  localidad: f.localidad ?? null,
+  razonSocial: f.razon_social ?? null,
+  cuit: f.cuit ?? null,
   ubicacionEstado: f.ubicacion_estado as EstadoUbicacion,
   ubicacionOrigen: f.ubicacion_origen,
   version: f.version,
@@ -599,6 +603,10 @@ const filaLocal = (d: DatosLocal) => ({
   lng: d.lng,
   radio_m: d.radioM,
   activo: d.activo,
+  marca: d.marca,
+  localidad: d.localidad,
+  razon_social: d.razonSocial,
+  cuit: d.cuit,
 });
 
 const filaEquipo = (d: DatosEquipo) => ({

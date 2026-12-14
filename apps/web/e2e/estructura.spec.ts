@@ -33,6 +33,24 @@ test.describe('Locales y equipos', () => {
     await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Local incompleto');
   });
 
+  test('marca, localidad, razón social y CUIT del local (ADR 085)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/locales/nuevo');
+    await page.getByLabel('Nombre', { exact: true }).fill('Parrilla Sur Olivos');
+    await page.getByLabel(/^Marca/).fill('Parrilla Sur');
+    await page.getByLabel(/^Localidad/).fill('Vicente López');
+    // Una razón social ya cargada en otro local completa sola el CUIT.
+    await page.getByLabel(/^Razón social/).fill('Sur Gastronómica SA');
+    await expect(page.getByLabel(/^Cuit/)).toHaveValue('30-71234567-1');
+    await page.getByLabel(/^Cuit/).fill('30-71234567-2');
+    await page.getByRole('button', { name: 'Guardar local' }).click();
+    await expect(page.getByText('El CUIT no es válido: son 11 números y el último es el verificador.')).toBeVisible();
+    await page.getByLabel(/^Cuit/).fill('30712345671');
+    await page.getByRole('button', { name: 'Guardar local' }).click();
+    await expect(page).toHaveURL(/\/admin\/locales\/loc-.+\?creado=1/);
+    await expect(page.getByText('Vicente López · Sur Gastronómica SA')).toBeVisible();
+  });
+
   test('validar una ubicación provisoria', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/locales/loc-belgrano');
