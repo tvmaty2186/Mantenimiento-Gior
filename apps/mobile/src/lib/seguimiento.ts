@@ -1,13 +1,22 @@
-import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
+import { textos } from '@gior/ui/textos';
 import type { ConfigSeguimiento } from '@gior/shared';
 import { configSeguimiento, enviarPosicion } from './datos';
-import { conCache } from './almacen';
+import { conCache, leer } from './almacen';
 import type { Posicion } from './ubicacion';
 import { esSinConexion } from '@/utils/errores';
 import { aPosicion } from './ubicacion';
 import { debeEnviar, intervaloMs, type UltimaEnviada } from '@/utils/seguimiento';
+
+/** Tarea de Android/iOS que recibe la ubicación con la app cerrada (ADR 090). Se define en `tarea-ubicacion.ts`. */
+export const TAREA_UBICACION = 'gior-ubicacion';
+/** Empresa que se sigue: la tarea de fondo la lee de acá (corre sin pantallas ni sesión en memoria). */
+export const CLAVE_EMPRESA = 'gior.seguimiento.empresa';
+const CLAVE_INTERVALO = 'gior.seguimiento.intervalo';
+const claveUltima = (empresaId: string) => `gior.seguimiento.ultima.${empresaId}`;
+const claveLeida = (empresaId: string) => `gior.seguimiento.leida.${empresaId}`;
 
 const RELEER_CONFIG_MS = 30 * 60_000;
 /** Posiciones tomadas sin señal (ADR 062): se mandan después con su hora; como mucho las últimas 300. */
@@ -15,14 +24,16 @@ const MAX_GUARDADAS = 300;
 type Guardada = { p: Posicion; en: string };
 const claveGuardadas = (empresaId: string) => `gior.posiciones.${empresaId}`;
 
-function leerGuardadas(empresaId: string): Guardada[] {
+function leerJson<T>(clave: string, siNo: T): T {
   try {
-    return JSON.parse(localStorage.getItem(claveGuardadas(empresaId)) ?? '[]') as Guardada[];
+    const v = localStorage.getItem(clave);
+    return v ? (JSON.parse(v) as T) : siNo;
   } catch {
-    return [];
+    return siNo;
   }
 }
 
+const leerGuardadas = (empresaId: string) => leerJson<Guardada[]>(claveGuardadas(empresaId), []);
 const escribirGuardadas = (empresaId: string, lista: Guardada[]) =>
   localStorage.setItem(claveGuardadas(empresaId), JSON.stringify(lista.slice(-MAX_GUARDADAS)));
 
@@ -41,46 +52,115 @@ async function mandarGuardadas(empresaId: string) {
   }
 }
 
+/** Configuración de la empresa: se relee cada 30 minutos; sin señal, la última guardada. */
+async function leerConfig(empresaId: string): Promise<ConfigSeguimiento | null> {
+  const leida = Number(localStorage.getItem(claveLeida(empresaId))) || 0;
+  const guardada = leer<ConfigSeguimiento | null>(`seguimiento.${empresaId}`);
+  if (guardada && Date.now() - leida < RELEER_CONFIG_MS) return guardada.datos;
+  const r = await conCache(`seguimiento.${empresaId}`, () => configSeguimiento(empresaId));
+  if (!r.guardadoEn) localStorage.setItem(claveLeida(empresaId), String(Date.now()));
+  return r.datos;
+}
+
 /**
- * Manda la posición del técnico cada 2 minutos (o lo que diga la empresa) mientras la app está abierta y en el
- * horario de seguimiento (ADR 047, 056 y 060). No pide permiso por su cuenta: usa el que se dio al iniciar una OT o
- * al tomar una ubicación. Los errores se ignoran: el próximo turno vuelve a probar.
+ * Manda una posición si corresponde (horario y "no es el mismo lugar", ADR 056 y 060). Sin señal la guarda para
+ * después (ADR 062). La usan la tarea de fondo y el turno con la app abierta.
+ */
+export async function procesarPosicion(empresaId: string, p: Posicion, ahora: Date) {
+  const config = await leerConfig(empresaId);
+  if (!config?.activo) return;
+  const ultima = leerJson<UltimaEnviada | null>(claveUltima(empresaId), null);
+  if (!debeEnviar(config, ultima, p, ahora)) return;
+  const nueva: UltimaEnviada = { lat: p.lat, lng: p.lng, registradaEn: ahora.toISOString() };
+  try {
+    await mandarGuardadas(empresaId);
+    const r = await enviarPosicion(empresaId, p, ahora);
+    if (r.guardada) localStorage.setItem(claveUltima(empresaId), JSON.stringify(nueva));
+  } catch (e) {
+    if (!esSinConexion(e)) throw e;
+    escribirGuardadas(empresaId, [...leerGuardadas(empresaId), { p, en: ahora.toISOString() }]);
+    localStorage.setItem(claveUltima(empresaId), JSON.stringify(nueva));
+  }
+}
+
+const conFondo = Platform.OS === 'android' || Platform.OS === 'ios';
+
+async function fondoIniciado() {
+  return conFondo ? Location.hasStartedLocationUpdatesAsync(TAREA_UBICACION).catch(() => false) : false;
+}
+
+/** Corta el envío con la app cerrada (al salir, o si la empresa apagó el seguimiento). */
+export async function detenerFondo() {
+  if (await fondoIniciado()) await Location.stopLocationUpdatesAsync(TAREA_UBICACION).catch(() => undefined);
+  localStorage.removeItem(CLAVE_INTERVALO);
+}
+
+/**
+ * Prende el envío con la app cerrada (ADR 090): el sistema despierta la tarea cada 2 minutos (o lo que diga la
+ * empresa) con un aviso fijo en la barra, como piden Android e iOS. Necesita el permiso "Todo el tiempo".
+ * Devuelve si quedó andando.
+ */
+async function iniciarFondo(config: ConfigSeguimiento): Promise<boolean> {
+  if (!conFondo) return false;
+  const [primerPlano, fondo] = await Promise.all([Location.getForegroundPermissionsAsync(), Location.getBackgroundPermissionsAsync()]);
+  if (!primerPlano.granted || !fondo.granted) return false;
+  const intervalo = intervaloMs(config);
+  if ((await fondoIniciado()) && localStorage.getItem(CLAVE_INTERVALO) === String(intervalo)) return true;
+  await Location.startLocationUpdatesAsync(TAREA_UBICACION, {
+    accuracy: Location.Accuracy.Balanced,
+    timeInterval: intervalo,
+    distanceInterval: 0,
+    deferredUpdatesInterval: intervalo,
+    pausesUpdatesAutomatically: false,
+    activityType: Location.ActivityType.AutomotiveNavigation,
+    showsBackgroundLocationIndicator: false,
+    foregroundService: {
+      notificationTitle: textos.mensajes.ubicacionEnFondoTitulo,
+      notificationBody: textos.mensajes.ubicacionEnFondo,
+      notificationColor: '#714b67',
+      killServiceOnDestroy: false,
+    },
+  });
+  localStorage.setItem(CLAVE_INTERVALO, String(intervalo));
+  return true;
+}
+
+/**
+ * Manda la posición del técnico cada 2 minutos (o lo que diga la empresa) en el horario de seguimiento
+ * (ADR 047, 056, 060 y 090). Con el permiso "Todo el tiempo" lo hace la tarea de fondo, aunque la app esté cerrada;
+ * sin ese permiso, solo mientras la app está abierta. Los errores se ignoran: el próximo turno vuelve a probar.
  */
 export function useSeguimiento(empresaId: string | null) {
   useEffect(() => {
-    if (!empresaId) return;
-    let config: ConfigSeguimiento | null = null;
-    let leidaEn = 0;
-    let ultima: UltimaEnviada | null = null;
+    if (!empresaId) {
+      // Sin sesión (tocó Salir): no se manda nada más.
+      localStorage.removeItem(CLAVE_EMPRESA);
+      void detenerFondo();
+      return;
+    }
+    localStorage.setItem(CLAVE_EMPRESA, empresaId);
     let temporizador: ReturnType<typeof setTimeout> | null = null;
     let vivo = true;
+    let espera = 120_000;
 
     async function turno() {
       try {
-        if (AppState.currentState !== 'active') return;
-        if (!config || Date.now() - leidaEn > RELEER_CONFIG_MS) {
-          config = (await conCache(`seguimiento.${empresaId}`, () => configSeguimiento(empresaId!))).datos;
-          leidaEn = Date.now();
+        const config = await leerConfig(empresaId!);
+        if (!config?.activo) {
+          await detenerFondo();
+          return;
         }
-        if (!config?.activo) return;
+        espera = intervaloMs(config);
+        if (await iniciarFondo(config)) return; // La tarea de fondo se encarga.
+        if (AppState.currentState !== 'active') return;
         const permiso = await Location.getForegroundPermissionsAsync();
         if (!permiso.granted) return;
         const p = aPosicion(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
-        const ahora = new Date();
-        if (!debeEnviar(config, ultima, p, ahora)) return;
-        try {
-          await mandarGuardadas(empresaId!);
-          const r = await enviarPosicion(empresaId!, p, ahora);
-          if (r.guardada) ultima = { lat: p.lat, lng: p.lng, registradaEn: ahora.toISOString() };
-        } catch (e) {
-          if (!esSinConexion(e)) throw e;
-          escribirGuardadas(empresaId!, [...leerGuardadas(empresaId!), { p, en: ahora.toISOString() }]);
-          ultima = { lat: p.lat, lng: p.lng, registradaEn: ahora.toISOString() };
-        }
+        await procesarPosicion(empresaId!, p, new Date());
       } catch {
         // Sin señal o sin GPS: se prueba en el próximo turno.
       } finally {
-        if (vivo) temporizador = setTimeout(turno, config ? intervaloMs(config) : 120_000);
+        if (vivo) temporizador = setTimeout(turno, espera);
       }
     }
 
@@ -90,4 +170,49 @@ export function useSeguimiento(empresaId: string | null) {
       if (temporizador) clearTimeout(temporizador);
     };
   }, [empresaId]);
+}
+
+/**
+ * ¿Falta el permiso "Todo el tiempo"? (ADR 090). Solo si la empresa sigue a los técnicos. `pedir` muestra los
+ * carteles del sistema (o abre los ajustes de la app si ya los rechazó) y, si lo da, prende el envío de fondo.
+ */
+export function usePermisoUbicacionSiempre(empresaId: string | null) {
+  const [falta, setFalta] = useState(false);
+
+  const revisar = useCallback(async () => {
+    if (!empresaId || !conFondo) return setFalta(false);
+    try {
+      const config = await leerConfig(empresaId);
+      const fondo = await Location.getBackgroundPermissionsAsync();
+      setFalta(!!config?.activo && !fondo.granted);
+    } catch {
+      setFalta(false);
+    }
+  }, [empresaId]);
+
+  useEffect(() => {
+    void revisar();
+    // Al volver de los ajustes del celular se revisa de nuevo.
+    const s = AppState.addEventListener('change', (e) => e === 'active' && void revisar());
+    return () => s.remove();
+  }, [revisar]);
+
+  const pedir = useCallback(async () => {
+    if (!empresaId) return;
+    const primerPlano = await Location.requestForegroundPermissionsAsync();
+    if (!primerPlano.granted) {
+      if (!primerPlano.canAskAgain) await Linking.openSettings();
+      return;
+    }
+    const fondo = await Location.requestBackgroundPermissionsAsync();
+    if (!fondo.granted) {
+      if (!fondo.canAskAgain) await Linking.openSettings();
+      return;
+    }
+    const config = await leerConfig(empresaId).catch(() => null);
+    if (config?.activo) await iniciarFondo(config).catch(() => false);
+    await revisar();
+  }, [empresaId, revisar]);
+
+  return { falta, pedir };
 }

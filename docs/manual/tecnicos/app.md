@@ -35,6 +35,9 @@
 | Tarjeta de OT | Botón | Muestra código (OT-000123), título, local, estado, prioridad y fecha. Al tocarla abre el detalle | Una por OT asignada a vos en Asignada, En curso, Pausada o Devuelta |
 | Tirar hacia abajo | Gesto | Actualiza la lista | Siempre |
 | Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
+| "Elegí "Permitir todo el tiempo" así tu ubicación se manda con la app cerrada." | Aviso amarillo | Falta el permiso de ubicación "Todo el tiempo": sin él, la ubicación solo se manda con la app abierta | La empresa sigue a los técnicos y el permiso no está dado |
+| Permitir ubicación | Botón | Muestra los carteles del celular para la ubicación; si ya los rechazaste, abre los ajustes de la app (Permisos › Ubicación › **Permitir todo el tiempo**) | Junto con el aviso anterior |
+| "Gior Técnicos – Compartís tu ubicación en el horario de trabajo." | Aviso fijo del celular (barra de notificaciones) | Dice que la app está mandando tu ubicación aunque esté cerrada. No se puede quitar mientras la app siga activa | Con el permiso "Todo el tiempo" dado y la sesión abierta |
 | ☰ (arriba a la izquierda) | Botón "Menú" | Abre el menú con las pantallas: **Mis OTs**, **Avisos**, **Auditorías** y **Mi perfil** (la que estás viendo queda marcada) | En Mis OTs |
 | 🔔 Campanita (arriba a la derecha, al lado de ⋮) | Botón "Avisos" | Abre **Avisos**. Un globito rojo con número dice cuántos avisos te faltan leer (99+ si son más). Sin avisos por leer, la campana se ve vacía y sin número | En Mis OTs y Auditorías |
 | ⋮ (arriba a la derecha) | Botón "Más opciones" | Abre: **Buscar actualizaciones** (o **Actualizar ahora**), **Cambiar empresa**, **Salir** y "Versión del sistema: (versión)". Tiene un punto naranja si ya bajó una versión nueva | En Mis OTs y Auditorías |
@@ -156,6 +159,15 @@
 6. El celular pregunta si la app puede mandarte notificaciones: tocá **Permitir** (así te enterás de las OTs nuevas).
 **Resultado:** ves **Mis OTs**. La aceptación queda registrada; no se vuelve a pedir hasta que cambien los términos.
 **Captura:** `tecnicos/app/ingresar`, `tecnicos/app/terminos`, `tecnicos/app/permiso-avisos`
+
+### Dejar que la ubicación se mande con la app cerrada
+1. En **Mis OTs**, tocá **Permitir ubicación** (aparece con el aviso amarillo).
+2. El celular pregunta por la ubicación: tocá **Mientras se usa la app**.
+3. Se abre la pantalla de permisos: elegí **Permitir todo el tiempo** y volvé con ←.
+**Resultado:** el aviso amarillo desaparece y en la barra del celular queda "Compartís tu ubicación en el horario de
+trabajo.". Desde ahí la ubicación se manda cada 2 minutos (o lo que diga la empresa) en el horario de trabajo,
+aunque cierres la app. Al tocar **Salir** se deja de mandar.
+**Captura:** `tecnicos/app/permiso-ubicacion-siempre`
 
 ### Ir al local
 1. En la OT, tocá **Cómo llegar**.

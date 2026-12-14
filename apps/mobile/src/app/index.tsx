@@ -10,6 +10,7 @@ import { useCola } from '@/lib/cola';
 import { misAuditorias } from '@/lib/auditorias';
 import { misOrdenesGuardadas } from '@/lib/datos';
 import { useSesion } from '@/lib/sesion';
+import { usePermisoUbicacionSiempre } from '@/lib/seguimiento';
 import { colores, espacio } from '@/theme';
 import { mensajeError } from '@/utils/errores';
 import { estadoConCola } from '@/utils/cola';
@@ -24,6 +25,8 @@ export default function MisOrdenes() {
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
   const [auditoriasPendientes, setAuditoriasPendientes] = useState(0);
   const { cola, pendientes } = useCola(sesion?.user.id ?? null);
+  // Sin el permiso "Todo el tiempo" la ubicación solo se manda con la app abierta (ADR 090).
+  const ubicacion = usePermisoUbicacionSiempre(empresa?.id ?? null);
 
   const cargar = useCallback(async () => {
     if (!empresa || !sesion) return;
@@ -80,6 +83,12 @@ export default function MisOrdenes() {
         <View style={estilos.cabecera}>
           {sesion ? <EstadoCola usuarioId={sesion.user.id} guardadoEn={guardadoEn} /> : null}
           {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+          {ubicacion.falta ? (
+            <>
+              <Aviso tono="alerta">{textos.mensajes.ubicacionSiempre}</Aviso>
+              <Boton onPress={() => void ubicacion.pedir()}>{textos.botones.permitirUbicacion}</Boton>
+            </>
+          ) : null}
           {auditoriasPendientes ? (
             <>
               <Aviso tono="alerta">{`${textos.mensajes.audTenesPendientes} ${auditoriasPendientes}`}</Aviso>
