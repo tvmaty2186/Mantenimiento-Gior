@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { qrEquipo } from '@/lib/etiquetas';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { BotonImprimir } from '@/componentes/BotonImprimir';
 
 export const metadata: Metadata = { title: 'Etiqueta QR' };
@@ -23,9 +21,6 @@ export default async function PaginaEtiqueta({ params }: { params: Promise<{ id:
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap gap-3 print:hidden">
-        <BotonEnlace href={`/admin/equipos/${id}`} variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
         <BotonImprimir />
       </div>
       <div className="print:hidden">

@@ -18,7 +18,7 @@ function BotonBarra({
   marca,
   cantidad,
 }: {
-  icono: 'menu' | 'more-vert' | 'notifications' | 'notifications-none';
+  icono: 'menu' | 'more-vert' | 'notifications' | 'notifications-none' | 'arrow-back';
   etiqueta: string;
   onPress: () => void;
   marca?: boolean;
@@ -48,6 +48,20 @@ export function CampanaAvisos() {
       cantidad={n}
       onPress={() => {
         if (ruta !== '/avisos') router.navigate('/avisos');
+      }}
+    />
+  );
+}
+
+/** Volver a la pantalla anterior; si se abrió directo (por ejemplo desde un aviso push), a Mis OTs (ADR 084). */
+export function BotonVolver() {
+  return (
+    <BotonBarra
+      icono="arrow-back"
+      etiqueta={textos.botones.volver}
+      onPress={() => {
+        if (router.canGoBack()) router.back();
+        else router.replace('/');
       }}
     />
   );

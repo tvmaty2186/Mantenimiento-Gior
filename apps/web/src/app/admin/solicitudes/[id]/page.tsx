@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, HandHelping } from 'lucide-react';
+import { HandHelping } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio, type AccionSolicitud, type Solicitud } from '@/lib/datos';
@@ -71,11 +71,6 @@ export default async function PaginaSolicitud({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/solicitudes" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado
         titulo={`${codigoSolicitud(s.numero)} · ${CATEGORIA_SOLICITUD[s.categoria]}`}
         acciones={

@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { VerFirma, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { BotonImprimir } from '@/componentes/BotonImprimir';
 import { CATEGORIA_ARTICULO, cantidadConUnidad, codigoEntrega } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
@@ -36,9 +34,6 @@ export default async function PaginaComprobanteEntrega({ params }: { params: Pro
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <BotonEnlace href={`/admin/entregas/${entrega.id}`} variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
         <BotonImprimir />
         <p className="text-sm text-texto-2">{textos.ayudas.comprobanteEntrega}</p>
       </div>

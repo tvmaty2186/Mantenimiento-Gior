@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { fechaHora } from '@/lib/fechas';
 import { FormularioPrograma } from '../Formularios';
@@ -24,11 +22,6 @@ export default async function PaginaProgramadas({ searchParams }: { searchParams
   const nombre = new Map(tecnicos.map((t) => [t.id, t.nombre]));
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/auditorias" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado titulo={textos.titulos.auditoriasProgramadas} ayuda={textos.ayudas.programadas} />
       {q.guardado ? <Alerta tono="exito">{textos.mensajes.programaGuardado}</Alerta> : null}
       {programas.length === 0 ? <p className="hoja p-5 text-texto-2">{textos.mensajes.sinProgramas}</p> : null}

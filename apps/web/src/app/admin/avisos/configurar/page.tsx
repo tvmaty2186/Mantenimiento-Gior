@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { GRUPOS_AVISO, TIPOS_AVISO, avisoActivo, avisosDisponibles, type GrupoAviso } from '@gior/shared';
-import { ArrowLeft } from 'lucide-react';
 import { Alerta, textos } from '@gior/ui';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -39,11 +37,6 @@ export default async function PaginaMisAvisos({ searchParams }: { searchParams: 
   })).filter((g) => g.avisos.length > 0);
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/avisos" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado titulo={textos.titulos.misAvisos} ayuda={textos.ayudas.misAvisos} />
       {guardado ? <Alerta tono="exito">{textos.mensajes.avisosGuardados}</Alerta> : null}
       <section aria-label={textos.titulos.misAvisos} className="hoja p-5">

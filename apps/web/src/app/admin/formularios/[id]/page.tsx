@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
 import Link from 'next/link';
@@ -31,11 +29,6 @@ export default async function PaginaFormulario({ params }: { params: Promise<{ i
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/formularios" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado titulo={formulario.nombre} {...(formulario.descripcion ? { ayuda: formulario.descripcion } : {})} />
       {!puedeEditar ? <Alerta tono="info">{textos.mensajes.sinPermisoEditarDatos}</Alerta> : null}
       <Constructor

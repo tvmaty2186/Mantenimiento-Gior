@@ -22,3 +22,11 @@ export function conParametros(ruta: string, parametros: Record<string, string>):
 export function rutaCrear(destino: string, volver: string, parametros: Record<string, string> = {}): string {
   return conParametros(destino, { ...parametros, volver });
 }
+
+/** Adónde vuelve si no hay pantalla anterior (se abrió desde un aviso o un enlace): la lista de esa sección. */
+export function destinoVolver(ruta: string): string | null {
+  const partes = ruta.split(/[?#]/)[0]!.split('/').filter(Boolean);
+  if (partes.length <= 1) return null; // /admin o /local: es el inicio, no hay a dónde volver
+  if (partes[0] === 'local') return '/local';
+  return partes.length === 2 ? `/${partes[0]}` : `/${partes[0]}/${partes[1]}`;
+}

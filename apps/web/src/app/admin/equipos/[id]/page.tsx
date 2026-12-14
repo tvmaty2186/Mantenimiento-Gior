@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ClipboardCheck, QrCode, Ticket as TicketIcono } from 'lucide-react';
+import { ClipboardCheck, QrCode, Ticket as TicketIcono } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -38,11 +38,6 @@ export default async function PaginaEquipo({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/equipos" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado
         titulo={`${equipo.codigo} · ${equipo.nombre}`}
         ayuda={

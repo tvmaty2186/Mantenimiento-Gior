@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conParametros, rutaCrear, volverSeguro } from './volver';
+import { conParametros, destinoVolver, rutaCrear, volverSeguro } from './volver';
 
 describe('volver (ADR 058)', () => {
   it('acepta solo rutas internas del panel', () => {
@@ -19,5 +19,18 @@ describe('volver (ADR 058)', () => {
     expect(rutaCrear('/admin/equipos/nuevo', '/admin/ordenes/nueva', { local: 'loc-1' })).toBe(
       '/admin/equipos/nuevo?local=loc-1&volver=%2Fadmin%2Fordenes%2Fnueva',
     );
+  });
+});
+
+describe('destinoVolver (ADR 084)', () => {
+  it('en el inicio no hay botón', () => {
+    expect(destinoVolver('/admin')).toBeNull();
+    expect(destinoVolver('/local')).toBeNull();
+  });
+  it('va a la lista de la sección', () => {
+    expect(destinoVolver('/admin/ordenes')).toBe('/admin');
+    expect(destinoVolver('/admin/ordenes/ot-3/informe')).toBe('/admin/ordenes');
+    expect(destinoVolver('/admin/entregas/ent-4?confirmada=1')).toBe('/admin/entregas');
+    expect(destinoVolver('/local/tickets/tk-5')).toBe('/local');
   });
 });

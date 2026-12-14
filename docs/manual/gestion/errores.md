@@ -13,7 +13,7 @@ para arreglarlos. Se suben solos a GitHub (repositorio del sistema) como issues 
 ### Detalle del error
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
-| Volver | Botón | Vuelve a la tabla |
+| Volver | Botón | Vuelve a la pantalla anterior (la tabla) |
 | Título (el mensaje del error) e insignia del estado | Encabezado | "Nuevo", "Revisando", "Resuelto" o "Ignorado" |
 | Ver en GitHub | Botón | Abre el issue en otra pestaña. Solo si ya tiene issue |
 | Origen, Veces, Primera vez, Última vez, Versión del sistema | Datos | Dónde pasó, cuántas veces y desde cuándo |

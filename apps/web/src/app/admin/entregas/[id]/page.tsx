@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, VerFirma, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -50,11 +50,6 @@ export default async function PaginaEntrega({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/entregas" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado
         titulo={`${codigoEntrega(entrega.numero)} · ${entrega.tecnicoNombre}`}
         acciones={

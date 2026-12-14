@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Insignia, textos, type TonoEstado } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { fechaHora } from '@/lib/fechas';
 import { nombreCampo, nombreTabla, valorLegible } from '@/lib/historial';
@@ -28,11 +26,6 @@ export default async function PaginaCambio({ params }: { params: Promise<{ id: s
   const a = ACCION[c.accion];
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/historial" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado titulo={`${nombreTabla(c.tabla)} · ${c.titulo}`} acciones={<Insignia tono={a.tono}>{a.texto}</Insignia>} />
       <dl className="hoja grid gap-4 p-5 sm:grid-cols-3">
         <div className="flex flex-col gap-0.5">

@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioEntrega } from '../FormularioEntrega';
 
@@ -24,11 +22,6 @@ export default async function PaginaNuevaEntrega() {
   const activos = sitios.filter((s) => s.activo);
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/entregas" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado titulo={textos.titulos.nuevaEntrega} ayuda={textos.ayudas.entregas} />
       <section className="hoja p-5">
         <FormularioEntrega

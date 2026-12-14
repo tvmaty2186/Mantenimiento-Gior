@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_RESPUESTA_AUDITORIA, TIPO_AUDITORIA } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
@@ -28,11 +26,6 @@ export default async function PaginaAuditoria({ params, searchParams }: { params
   const vencida = Date.now() >= new Date(a.venceEn).getTime();
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/auditorias" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado
         titulo={`${textos.titulos.respuestaAuditoria} · ${TIPO_AUDITORIA[a.tipo]}`}
         ayuda={a.mensaje ?? undefined}

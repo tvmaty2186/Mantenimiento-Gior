@@ -7,7 +7,7 @@ las respuestas de los formularios, las fotos y la conformidad firmada.
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Volver | Botón | Vuelve a la ficha de la OT | No sale impreso |
+| Volver | Botón | Vuelve a la pantalla anterior (la ficha de la OT) | No sale impreso |
 | Imprimir | Botón | Abre la ventana de impresión. Ahí elegí "Guardar como PDF" | No sale impreso |
 | Logo y nombre de la empresa · Informe de trabajo · Emitido el | Encabezado | Quién emite y cuándo | Sin logo: solo el nombre |
 | Código y título, estado y prioridad | Datos | — | — |

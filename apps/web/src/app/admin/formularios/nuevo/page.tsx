@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { NuevoFormulario } from './NuevoFormulario';
 
@@ -17,11 +15,6 @@ export default async function PaginaNuevoFormulario() {
   const areas = await (await repositorio()).areas(empresa.id);
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/formularios" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado titulo={textos.titulos.nuevoFormulario} ayuda={textos.ayudas.nuevoFormulario} />
       <NuevoFormulario areas={areas.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre }))} />
     </div>

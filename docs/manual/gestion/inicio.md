@@ -38,6 +38,17 @@ El menú de la barra de arriba (Operación, Activos, Personal, Materiales, Confi
 ve **Turnos y guardias** porque no entra a Técnicos). Si de Configuración podés ver una sola cosa (ej.: Formularios),
 aparece directo en Inicio en lugar del botón Configuración.
 
+## Arriba de todas las pantallas
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Barra de arriba | Barra | Inicio, menús, empresa, tu nombre, campanita de avisos y **Salir** | En Ingresar, Bienvenida y la página pública de la credencial |
+| Volver | Botón (flecha a la izquierda) | Vuelve a la pantalla anterior, como la flecha del navegador. Si entraste directo (desde un aviso o un enlace), va a la lista de esa sección (ejemplo: de una OT, a Órdenes de trabajo). En el portal del encargado, a **Mi local** | En Inicio (y en Mi local), porque no hay a dónde volver. No sale impreso |
+
+### Volver a la pantalla anterior
+1. Tocá **Volver**, arriba a la izquierda, debajo de la barra.
+**Resultado:** se abre la pantalla en la que estabas antes, con los filtros como los dejaste.
+**Captura:** `gestion/inicio/volver`
+
 ## Al pie de todas las pantallas
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|

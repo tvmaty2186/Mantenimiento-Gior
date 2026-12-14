@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioUsuario } from '../FormularioUsuario';
 
@@ -20,14 +18,8 @@ export default async function PaginaInvitar({ searchParams }: { searchParams: Pr
   const { local } = await searchParams;
   const delLocal = local ? locales.find((l) => l.id === local && l.activo) : undefined;
   const rolEncargado = delLocal ? roles.find((r) => r.usaLocales && /encargad/i.test(r.nombre)) : undefined;
-  const volver = delLocal ? `/admin/locales/${encodeURIComponent(delLocal.id)}` : '/admin/usuarios';
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href={volver} variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado titulo={textos.titulos.invitarPersona} ayuda={textos.ayudas.usuarios} />
       <section className="hoja p-5">
         <FormularioUsuario

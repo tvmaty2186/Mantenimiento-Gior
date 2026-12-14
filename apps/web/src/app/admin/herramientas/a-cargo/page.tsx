@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { CATEGORIA_ARTICULO, ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA, cantidadConUnidad } from '@/componentes/estados';
 import { diaConAnio, diaDe, fechaHora } from '@/lib/fechas';
@@ -23,11 +21,6 @@ export default async function PaginaACargo() {
   const hoy = diaDe(new Date(ahora));
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/herramientas" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado titulo={textos.titulos.aCargo} ayuda={textos.ayudas.aCargo} />
       {lista.length === 0 ? <p className="hoja p-5 text-texto-2">{textos.mensajes.sinACargo}</p> : null}
       <div className="grid gap-6 xl:grid-cols-2">

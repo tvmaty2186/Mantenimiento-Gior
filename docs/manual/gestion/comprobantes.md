@@ -10,7 +10,7 @@ herramienta; y cada ticket con sus fotos y la conversación.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Comprobante en PDF | Botón (ficha de la entrega) | Abre el comprobante | Si la entrega todavía no se recibió |
-| Volver | Botón | Vuelve a la ficha | No sale en el papel |
+| Volver | Botón | Vuelve a la pantalla anterior (la ficha) | No sale en el papel |
 | Imprimir | Botón | Abre la impresión; elegí "Guardar como PDF" | No sale en el papel |
 | Ayuda: "Imprimilo o guardalo como PDF. La huella SHA-256 sirve para probar que no se cambió." | Texto | — | No sale en el papel |
 | Comprobante de entrega | Título | Con el logo y el nombre de la empresa, y "Emitido el" | — |

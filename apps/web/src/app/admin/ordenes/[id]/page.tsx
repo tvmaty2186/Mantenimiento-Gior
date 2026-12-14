@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, FileText, Package } from 'lucide-react';
+import { FileText, Package } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, BarraEstados, Insignia, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden } from '@/lib/datos';
@@ -106,9 +106,6 @@ export default async function PaginaOrden({
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <BotonEnlace href="/admin/ordenes" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
         <BotonEnlace href={`/admin/ordenes/${orden.id}/informe`} variante="secundario" icono={<FileText className="size-5" />}>
           {textos.botones.informePdf}
         </BotonEnlace>

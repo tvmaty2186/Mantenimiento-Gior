@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { qrHerramienta } from '@/lib/etiquetas';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { BotonImprimir } from '@/componentes/BotonImprimir';
 
 export const metadata: Metadata = { title: 'Etiquetas de herramientas' };
@@ -28,9 +26,6 @@ export default async function PaginaEtiquetasHerramientas({ searchParams }: { se
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap gap-3 print:hidden">
-        <BotonEnlace href={id ? `/admin/herramientas/${id}` : '/admin/herramientas'} variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
         {etiquetas.length > 0 ? <BotonImprimir /> : null}
       </div>
       <div className="print:hidden">

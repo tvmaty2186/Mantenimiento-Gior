@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { BotonImprimir } from '@/componentes/BotonImprimir';
 import { FichaConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
@@ -54,9 +52,6 @@ export default async function PaginaTicketPdf({ params }: { params: Promise<{ id
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <BotonEnlace href={`/admin/tickets/${ticket.id}`} variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
         <BotonImprimir />
         <p className="text-sm text-texto-2">{textos.ayudas.ticketPdf}</p>
       </div>

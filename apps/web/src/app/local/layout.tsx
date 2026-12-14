@@ -7,6 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { marcaActual } from '@/lib/marca';
 import { LogoMarca } from '@/componentes/LogoMarca';
 import { salir } from '../admin/acciones';
+import { BotonVolver } from '@/componentes/BotonVolver';
 
 export const metadata: Metadata = { title: { template: '%s · Mi local', default: 'Mi local' }, manifest: '/manifest.webmanifest' };
 
@@ -52,6 +53,7 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
         </div>
       </header>
       <main id="contenido" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-6">
+        <BotonVolver />
         {children}
       </main>
     </div>

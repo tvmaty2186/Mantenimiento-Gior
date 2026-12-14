@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio, type ItemAuditoria } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import {
   CONFIRMACION_PRESTAMO,
@@ -74,15 +72,6 @@ export default async function PaginaRespuesta({ params, searchParams }: { params
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace
-          href={gestiona && !esMia ? `/admin/auditorias/${encodeURIComponent(r.auditoriaId)}` : '/admin/auditorias'}
-          variante="terciario"
-          icono={<ArrowLeft className="size-5" />}
-        >
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado
         titulo={`${textos.titulos.respuestaAuditoria} · ${TIPO_AUDITORIA[r.tipo]}`}
         ayuda={editable ? textos.ayudas.responderAuditoria : revisa ? textos.ayudas.revisarAuditoria : undefined}

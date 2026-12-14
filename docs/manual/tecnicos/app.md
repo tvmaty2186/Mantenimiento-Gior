@@ -48,6 +48,14 @@
 | Salir | Cierra la sesión | Siempre |
 | Versión del sistema: (versión) | Qué versión de la app tenés | Siempre, abajo |
 
+### Barra de arriba (todas las pantallas)
+| Elemento | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| ☰ (Abrir menú) | Botón | Abre el menú de pantallas | Solo en Mis OTs |
+| ← (Volver) | Botón | Vuelve a la pantalla anterior; si la abriste desde un aviso, va a Mis OTs | En todas las pantallas menos Mis OTs |
+| Campanita (Avisos) | Botón | Abre los avisos, con la cantidad sin leer | En todas las pantallas |
+| ⋮ (Más opciones) | Botón | Buscar actualizaciones, Cambiar empresa, Salir | En todas las pantallas |
+
 ### Avisos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|

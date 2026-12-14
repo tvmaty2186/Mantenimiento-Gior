@@ -10,7 +10,7 @@ import { useEnvioCola } from '@/lib/cola';
 import { empresaParaErrores, instalarReporteErrores, reportarError } from '@/lib/errores';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { BarraDerecha, MenuOpciones, MenuPrincipal } from '@/components/menus';
+import { BarraDerecha, BotonVolver, MenuPrincipal } from '@/components/menus';
 import { useAvisosSinLeer } from '@/lib/notificaciones';
 import { colores, espacio } from '@/theme';
 
@@ -51,6 +51,8 @@ function Navegacion() {
     );
   }
   const conSesion = !!sesion;
+  // Toda pantalla adentro de la app: Volver a la izquierda y la barra (campanita y ⋮) a la derecha (ADR 084).
+  const barra = { headerLeft: () => <BotonVolver />, headerBackVisible: false, headerRight: () => <BarraDerecha /> };
   return (
     <Stack
       screenOptions={{
@@ -74,17 +76,17 @@ function Navegacion() {
           name="index"
           options={{ title: textos.titulos.misOrdenes, headerLeft: () => <MenuPrincipal />, headerRight: () => <BarraDerecha /> }}
         />
-        <Stack.Screen name="ot/[id]" options={{ title: '' }} />
-        <Stack.Screen name="formulario" options={{ title: '' }} />
-        <Stack.Screen name="auditorias" options={{ title: textos.titulos.auditorias, headerRight: () => <BarraDerecha /> }} />
-        <Stack.Screen name="avisos" options={{ title: textos.titulos.avisos, headerRight: () => <MenuOpciones /> }} />
-        <Stack.Screen name="aviso/[id]" options={{ title: textos.titulos.avisos }} />
-        <Stack.Screen name="entrega/[id]" options={{ title: textos.titulos.entregasPorConfirmar }} />
-        <Stack.Screen name="perfil" options={{ title: textos.titulos.miPerfil, headerRight: () => <BarraDerecha /> }} />
-        <Stack.Screen name="auditoria/[id]" options={{ title: '' }} />
-        <Stack.Screen name="materiales" options={{ title: textos.titulos.misPedidosMateriales, headerRight: () => <BarraDerecha /> }} />
-        <Stack.Screen name="pedir" options={{ title: textos.titulos.pedirMateriales }} />
-        <Stack.Screen name="a-cargo" options={{ title: textos.titulos.aMiCargo, headerRight: () => <BarraDerecha /> }} />
+        <Stack.Screen name="ot/[id]" options={{ ...barra, title: '' }} />
+        <Stack.Screen name="formulario" options={{ ...barra, title: '' }} />
+        <Stack.Screen name="auditorias" options={{ ...barra, title: textos.titulos.auditorias }} />
+        <Stack.Screen name="avisos" options={{ ...barra, title: textos.titulos.avisos }} />
+        <Stack.Screen name="aviso/[id]" options={{ ...barra, title: textos.titulos.avisos }} />
+        <Stack.Screen name="entrega/[id]" options={{ ...barra, title: textos.titulos.entregasPorConfirmar }} />
+        <Stack.Screen name="perfil" options={{ ...barra, title: textos.titulos.miPerfil }} />
+        <Stack.Screen name="auditoria/[id]" options={{ ...barra, title: '' }} />
+        <Stack.Screen name="materiales" options={{ ...barra, title: textos.titulos.misPedidosMateriales }} />
+        <Stack.Screen name="pedir" options={{ ...barra, title: textos.titulos.pedirMateriales }} />
+        <Stack.Screen name="a-cargo" options={{ ...barra, title: textos.titulos.aMiCargo }} />
       </Stack.Protected>
     </Stack>
   );

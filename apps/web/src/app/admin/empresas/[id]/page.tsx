@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, LogIn } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { Alerta, Boton, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioEmpresa, FormularioInvitarAdmin } from '../FormularioEmpresa';
 import { trabajarEn } from './trabajar';
@@ -43,11 +42,6 @@ export default async function PaginaEmpresa({
   const logoUrl = empresas.find((x) => x.id === id)?.logoUrl ?? null;
   return (
     <div className="flex w-full flex-col gap-6">
-      <div>
-        <BotonEnlace href="/admin/empresas" variante="terciario" icono={<ArrowLeft className="size-5" />}>
-          {textos.botones.volver}
-        </BotonEnlace>
-      </div>
       <Encabezado
         titulo={e.nombre}
         ayuda={e.cuit ? `${textos.etiquetas.cuit} ${e.cuit}` : undefined}
