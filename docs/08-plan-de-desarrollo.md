@@ -170,6 +170,10 @@ Falta: tiempos de respuesta, repuestos, herramientas/EPP, visitas y PDF.
   resumen del historial de un equipo — todo como **propuesta** que aprueba un coordinador.
 - Registro y auditoría de cada decisión del agente.
 
+**Avance (2026-12-15):** hecho para tickets (ADR 099): clasificación, urgencia, técnico sugerido y borrador de
+respuesta, como propuesta que se aplica o se descarta, con auditoría `agente_ia`. Falta: resumen del historial de un
+equipo. El usuario de servicio no hace falta mientras una persona apruebe todo.
+
 ---
 
 ## Requisitos externos (a cargo del cliente)

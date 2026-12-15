@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { firmaValida, type Trazos } from '@gior/shared';
 import {
   ESTADOS_DEVOLUCION,
   ESTADOS_HERRAMIENTA,
@@ -15,6 +14,7 @@ import {
 import { contexto } from '@/lib/contexto';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
+import { leerFirma } from './firma';
 
 export interface EstadoHerramientaForm {
   mensaje?: string;
@@ -51,24 +51,6 @@ export async function guardarHerramienta(_previo: EstadoHerramientaForm, formula
   redirect(`/admin/herramientas/${encodeURIComponent(res.datos.id)}?guardada=1`);
 }
 
-/** Firma: nombre y trazos, o la casilla "firmo escribiendo mi nombre". */
-function leerFirma(formulario: FormData, errores: Record<string, string>): DatosRecepcion | null {
-  const nombre = String(formulario.get('nombre') ?? '').trim();
-  const firmaEscrita = formulario.get('firmaEscrita') === 'si';
-  if (nombre.length < 2) errores.nombre = 'Escribí el nombre de quien firma.';
-  if (nombre.length > 120) errores.nombre = 'Usá hasta 120 caracteres.';
-  let trazos: unknown = null;
-  if (!firmaEscrita) {
-    try {
-      const crudo = String(formulario.get('firma') ?? '');
-      trazos = crudo ? JSON.parse(crudo) : null;
-    } catch {
-      trazos = null;
-    }
-    if (!firmaValida(trazos)) errores.firma = 'Dibujá la firma en el recuadro.';
-  }
-  return { nombre, firmaEscrita, firma: firmaEscrita ? null : (trazos as Trazos) };
-}
 
 export async function entregarHerramienta(id: string, _previo: EstadoHerramientaForm, formulario: FormData): Promise<EstadoHerramientaForm> {
   const errores: Record<string, string> = {};

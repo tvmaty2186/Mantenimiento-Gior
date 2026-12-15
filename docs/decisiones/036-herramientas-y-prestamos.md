@@ -29,5 +29,5 @@ anotar como texto en una entrega programada (ADR 027), sin saber quién las tien
   entregas firmadas (RF-STK-08e/f).
 
 ## Pendiente
-Etiqueta QR imprimible y escaneo desde la app, comprobante PDF, entrega de herramientas desde una solicitud,
+Etiqueta QR imprimible y escaneo desde la app, comprobante PDF, ~~entrega de herramientas desde una solicitud~~ (hecho, ADR 097),
 vencimiento y reposición de EPP, y aviso al desactivar a un técnico con cosas a cargo.

@@ -18,7 +18,7 @@ export function NuevoMensaje({ id }: { id: string }) {
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <input type="hidden" name="id" value={id} />
       <Campo etiqueta={textos.etiquetas.mensaje} error={estado.errores?.texto}>
-        <AreaTexto name="texto" maxLength={2000} />
+        <AreaTexto name="texto" maxLength={2000} data-respuesta-ticket="" />
       </Campo>
       <div>
         <Boton type="submit" variante="secundario" icono={<Send className="size-5" />} cargando={enviando}>

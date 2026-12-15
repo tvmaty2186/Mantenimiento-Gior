@@ -16,6 +16,10 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    pedirSugerencia: 'Pedir sugerencia',
+    aplicarSugerencia: 'Aplicar sugerencia',
+    descartarSugerencia: 'Descartar',
+    usarComoRespuesta: 'Usar como respuesta',
     pasarAOtraArea: 'Pasar a otra área',
     tiposYAreas: 'Tipos y áreas',
     nuevoTipoPedido: 'Nuevo tipo de pedido',
@@ -292,6 +296,9 @@ export const textos = {
     agregarOtro: 'Agregar otro',
   },
   etiquetas: {
+    tecnicoSugerido: 'Técnico sugerido',
+    borradorRespuesta: 'Borrador de respuesta',
+    porQueLaIa: 'Por qué',
     paraRetirar: 'Para retirar',
     saleDe: 'Sale del depósito',
     areaDestino: 'Área',
@@ -921,6 +928,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    sugerenciaIa: 'Sugerencia de la IA',
     tiposYAreas: 'Tipos de pedido y áreas',
     tiposPedido: 'Tipos de pedido',
     areasPedido: 'Áreas',
@@ -980,6 +988,7 @@ export const textos = {
     herramientas: 'Herramientas',
     nuevaHerramienta: 'Nueva herramienta',
     entregarHerramienta: 'Prestar o asignar',
+    herramientasEntregadas: 'Herramientas entregadas',
     devolucionHerramienta: 'Devolución',
     extenderPrestamo: 'Extender préstamo',
     estadoHerramienta: 'Cambiar estado',
@@ -1119,6 +1128,8 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    sugerenciaIaLista: 'La IA dejó una sugerencia. Revisala antes de aplicarla.',
+    iaSinConfigurar: 'La IA todavía no está configurada.',
     tipoPedidoGuardado: 'Tipo de pedido guardado.',
     areaPedidoGuardada: 'Área guardada.',
     ubicacionPedida: 'Le pedimos la ubicación. Aparece acá y en el mapa cuando el celular responda.',
@@ -1222,6 +1233,7 @@ export const textos = {
     sinHerramientas: 'Todavía no hay herramientas.',
     herramientaGuardada: 'Listo. Se guardó la herramienta.',
     herramientaEntregada: 'Listo. La herramienta quedó a cargo del técnico.',
+    sinHerramientasDisponibles: 'No hay herramientas disponibles para entregar.',
     herramientaDevuelta: 'Listo. Se registró la devolución.',
     prestamoExtendido: 'Listo. Se extendió el préstamo.',
     estadoHerrCambiado: 'Listo. Se cambió el estado.',
@@ -1369,6 +1381,7 @@ export const textos = {
     envioConErrores: 'Faltan datos o hay errores. Revisá lo marcado.',
     noConforme: 'Hay mediciones fuera de rango o ítems con falla.',
     soloEnApp: 'Se completa desde la app del técnico.',
+    firmaCargada: 'Firma cargada.',
     sinVersiones: 'Todavía no se publicó ninguna versión.',
     archivadoAviso: 'Este formulario está archivado: no se puede usar en tareas nuevas.',
     sinOpcionesExtra: 'Este tipo de pregunta no tiene opciones extra.',
@@ -1439,6 +1452,8 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
+    sugerenciaIa: 'Propone especialidad, urgencia, técnico y una respuesta. No cambia nada hasta que la apliques.',
+    tecnicoSugeridoIa: 'El técnico es solo una sugerencia: asignalo al crear la OT.',
     entregaEnMano: 'Se la das ahí. Sale del depósito al registrarla y el técnico confirma en la app.',
     entregaParaRetirar: 'La retira en el sitio y firma. Sale del depósito cuando firma.',
     stockReservado: 'Lo reservado queda apartado para esta solicitud hasta que se entregue.',
@@ -1497,6 +1512,7 @@ export const textos = {
     lugarHerramienta: 'Pañol, depósito o taller donde queda cuando nadie la tiene. Darla a un técnico se hace después.',
     codigoHerramienta: 'Va en la etiqueta QR. Letras, números, punto o guion.',
     devolverAntes: 'Viene con 7 días. Cambiala si hace falta.',
+    herramientaDesdeSolicitud: 'Elegí una herramienta disponible. Se la das a quien es la solicitud y firma. Con todas, queda entregada.',
     comoVolvio: 'Dañada o incompleta va a reparación. Si no la devolvió, queda extraviada y no firma.',
     aCargo: 'Lo que tiene cada técnico ahora y la ropa y EPP que recibió. Revisalo antes de dar de baja a alguien.',
     estadoHerramienta: 'Para mandarla a reparar, darla de baja o marcarla extraviada. Contá el motivo.',

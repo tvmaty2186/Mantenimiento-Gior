@@ -7,6 +7,8 @@ import { TIPOS_ATENCION } from '@gior/shared';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoTicket, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
+import { tecnicosCercanos } from '@/lib/cercanos';
+import { iaDisponible, proponerParaTicket } from '@/lib/ia/agente';
 
 const esquemaTexto = {
   titulo: z.string().trim().min(1, 'Contá en pocas palabras qué pasa.').max(120, 'Usá hasta 120 caracteres.'),
@@ -109,4 +111,66 @@ export async function enviarMensaje(_previo: EstadoTicketForm, formulario: FormD
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   rutas(id);
   return { ok: true };
+}
+
+/** Pide una sugerencia al agente de IA (ADR 099). Solo guarda la propuesta: no cambia el ticket. */
+export async function pedirPropuestaIa(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {
+  const { empresa, permisos } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  if (!iaDisponible()) return { mensaje: 'La IA no está configurada.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  const ticket = await repo.ticket(empresa.id, id);
+  if (!ticket) return { mensaje: 'No tenés permiso para hacer esto.' };
+  const [areas, cercanos] = await Promise.all([repo.areas(empresa.id), tecnicosCercanos(repo, empresa.id, permisos, ticket)]);
+  const r = await proponerParaTicket({
+    ticket,
+    areas: areas.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre })),
+    tecnicos: cercanos.lista,
+  });
+  if (!r.ok) return { mensaje: r.mensaje };
+  const guardado = await repo.registrarPropuestaIa(empresa.id, id, r.datos);
+  if (!guardado.ok) return { mensaje: guardado.mensaje };
+  rutas(id);
+  redirect(`/admin/tickets/${id}?ia=1#sugerencia-ia`);
+}
+
+/** Aplica la especialidad, la urgencia y la atención sugeridas. El técnico queda como sugerencia. */
+export async function aplicarPropuestaIa(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const propuestaId = String(formulario.get('propuesta'));
+  const repo = await repositorio();
+  const [ticket, propuestas] = await Promise.all([repo.ticket(empresa.id, id), repo.propuestasIa(empresa.id, id)]);
+  const p = propuestas.find((x) => x.id === propuestaId && x.estado === 'pendiente');
+  if (!ticket || !p) return { mensaje: 'Esta sugerencia ya se resolvió.' };
+  const r = await repo.clasificarTicket(
+    empresa.id,
+    id,
+    {
+      titulo: ticket.titulo,
+      descripcion: ticket.descripcion,
+      areaId: p.areaId ?? ticket.areaId,
+      urgencia: p.urgencia ?? ticket.urgencia,
+      atencion: p.atencion ?? ticket.atencion ?? 'programada',
+    },
+    Number(formulario.get('version')),
+  );
+  if (!r.ok) return { mensaje: r.mensaje };
+  const resuelto = await repo.resolverPropuestaIa(empresa.id, propuestaId, true);
+  if (!resuelto.ok) return { mensaje: resuelto.mensaje };
+  rutas(id);
+  redirect(`/admin/tickets/${id}?clasificado=1`);
+}
+
+export async function descartarPropuestaIa(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  const r = await repo.resolverPropuestaIa(empresa.id, String(formulario.get('propuesta')), false);
+  if (!r.ok) return { mensaje: r.mensaje };
+  rutas(id);
+  redirect(`/admin/tickets/${id}#sugerencia-ia`);
 }

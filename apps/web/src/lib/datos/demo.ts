@@ -51,6 +51,7 @@ import type {
   Legajo,
   EstadoTicket,
   MensajeTicket,
+  PropuestaIa,
   Ticket,
   TicketResumen,
   TipoTurno,
@@ -242,6 +243,8 @@ interface EstadoDemo {
   /** Historial de cambios (como public.auditoria). El más nuevo al final. */
   historial: Array<Cambio & { empresaId: string }>;
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
+  /** Sugerencias del agente de IA para tickets (ADR 099). */
+  propuestasIa: Array<Omit<PropuestaIa, 'areaNombre' | 'tecnicoNombre' | 'creadoPorNombre'> & { empresaId: string; creadoPorId: string | null; resueltoPorId: string | null }>;
 }
 
 interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre'> {
@@ -260,6 +263,8 @@ interface AsignacionHerrDemo {
   estadoDevolucion: EstadoDevolucion | null;
   nota: string | null;
   version: number;
+  /** De qué solicitud salió (ADR 097). */
+  solicitudId?: string;
 }
 type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuarioNombre' | 'depositoNombre'> & {
   depositoId: string | null;
@@ -479,6 +484,7 @@ function crearEstado(): EstadoDemo {
     ]),
     fotosLegajo: new Map(),
     tickets: crearTickets(),
+    propuestasIa: [],
     respuestas: crearRespuestas(),
     planes: crearPlanes(),
     documentos: crearDocumentos(),
@@ -3954,6 +3960,13 @@ export const repositorioDemo: Repositorio = {
         ...i, reservada: estado().reservas.filter((r) => r.solicitudId === x.id && r.item === n && !r.liberada).reduce((t, r) => t + r.cantidad, 0),
       })),
       historial: x.historial.map((h) => ({ estado: h.estado, comentario: h.comentario, usuarioNombre: h.usuarioId ? nombreDe(h.usuarioId) : '', creadoEn: h.creadoEn })),
+      herramientas: estado().asignacionesHerr.filter((a) => a.solicitudId === x.id).map((a) => {
+        const h = estado().herramientas.get(a.herramientaId);
+        return {
+          asignacionId: a.id, herramientaId: a.herramientaId, codigo: h?.codigo ?? '', nombre: h?.nombre ?? '',
+          modalidad: a.modalidad, vence: a.vence, devuelta: !!a.devueltaEn,
+        };
+      }),
       version: x.version,
     };
   },
@@ -4176,6 +4189,42 @@ export const repositorioDemo: Repositorio = {
     const nuevo: EstadoSolicitud = area.funcion === 'compras' ? 'en_compras' : 'en_panol';
     moverSolicitudDemo(x, nuevo, area.id, `Pasó a ${area.nombre}${c ? `: ${c}` : '.'}`, u.usuarioId);
     return { ok: true, datos: { estado: nuevo } };
+  },
+
+  async entregarHerramientaSolicitud(empresaId, id, d) {
+    // Como public.entregar_herramienta_solicitud() (ADR 097).
+    const u = await usuarioActual();
+    const x = estado().solicitudes.get(id);
+    if (!u || !x || x.empresaId !== empresaId
+      || !(await puedeEn(empresaId, 'entregas.registrar')) || !(await puedeEn(empresaId, 'herramientas.administrar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para entregar herramientas.' };
+    }
+    if (x.version !== d.version) return CONFLICTO;
+    if (x.estado !== 'en_panol') return { ok: false, codigo: 'validacion', mensaje: 'La solicitud no está en el pañol.' };
+    const h = estado().herramientas.get(d.herramientaId);
+    if (!h || h.empresaId !== empresaId) return { ok: false, codigo: 'validacion', mensaje: 'Elegí una herramienta de la empresa.' };
+    const r = await repositorioDemo.entregarHerramienta(empresaId, h.id, {
+      tecnicoId: x.paraId, modalidad: d.modalidad, vence: d.vence, motivo: codigoSolicitud(x.numero), firma: d.firma,
+    });
+    if (!r.ok) return r;
+    const e = estado();
+    const ultima = e.asignacionesHerr[e.asignacionesHerr.length - 1];
+    if (ultima) ultima.solicitudId = x.id;
+    const hechas = e.asignacionesHerr.filter((a) => a.solicitudId === x.id).length;
+    const faltan = Math.max(Math.ceil(x.items.reduce((t, i) => t + i.cantidad, 0)), 1) - hechas;
+    const texto = `Herramienta entregada: ${h.nombre} (${h.codigo}).`;
+    if (faltan <= 0) {
+      liberarReservasDemo(x);
+      Object.assign(x, { estado: 'entregada', version: x.version + 1 });
+      x.historial.push({ estado: 'entregada', comentario: texto, usuarioId: u.usuarioId, creadoEn: new Date().toISOString() });
+      avisosSolicitudDemo(x, null, u.usuarioId);
+    } else {
+      x.version += 1;
+      x.historial.push({
+        estado: x.estado, comentario: `${texto} ${faltan === 1 ? 'Falta 1.' : `Faltan ${faltan}.`}`, usuarioId: u.usuarioId, creadoEn: new Date().toISOString(),
+      });
+    }
+    return { ok: true, datos: { estado: x.estado } };
   },
 
   async herramientas(empresaId) {
@@ -5028,6 +5077,66 @@ export const repositorioDemo: Repositorio = {
       avisarConPermisoDemo('tickets.gestionar', empresaId, t.localId,
         { tipo: 'ticket.mensaje', titulo: `Mensaje nuevo en ${cod}`, cuerpo: texto.slice(0, 300), enlace: `/admin/tickets/${t.id}` }, t.creadoPor);
     }
+    return { ok: true };
+  },
+
+  async propuestasIa(empresaId, ticketId) {
+    const t = estado().tickets.get(ticketId);
+    if (!t || t.empresaId !== empresaId || !(await puedeEn(empresaId, 'tickets.gestionar', t.localId))) return [];
+    return estado().propuestasIa
+      .filter((p) => p.ticketId === ticketId && p.empresaId === empresaId)
+      .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+      .slice(0, 10)
+      .map(({ empresaId: _e, creadoPorId, resueltoPorId: _r, ...p }) => ({
+        ...p,
+        areaNombre: p.areaId ? estado().areas.get(p.areaId)?.nombre ?? null : null,
+        tecnicoNombre: p.tecnicoId ? nombreDe(p.tecnicoId) || null : null,
+        creadoPorNombre: creadoPorId ? nombreDe(creadoPorId) : '',
+      }));
+  },
+
+  async registrarPropuestaIa(empresaId, ticketId, d) {
+    const t = estado().tickets.get(ticketId);
+    if (!t || t.empresaId !== empresaId || !(await puedeEn(empresaId, 'tickets.gestionar', t.localId))) return SIN_PERMISO;
+    if (!['abierto', 'en_revision'].includes(t.estado)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Solo se puede pedir una sugerencia para un ticket abierto.' };
+    }
+    const justificacion = d.justificacion.trim().slice(0, 1000);
+    if (!justificacion) return { ok: false, codigo: 'validacion', mensaje: 'La sugerencia vino vacía.' };
+    const u = await usuarioActual();
+    const ahora = new Date().toISOString();
+    for (const p of estado().propuestasIa) {
+      if (p.ticketId === ticketId && p.estado === 'pendiente') {
+        p.estado = 'descartada';
+        p.resueltoEn = ahora;
+        p.resueltoPorId = u?.usuarioId ?? null;
+      }
+    }
+    const areaId = d.areaId && estado().areas.get(d.areaId)?.empresaId === empresaId ? d.areaId : null;
+    const tecnicoId = d.tecnicoId && estado().usuarios.some((x) => x.usuarioId === d.tecnicoId && x.membresias[empresaId]) ? d.tecnicoId : null;
+    const id = `pia-${crypto.randomUUID()}`;
+    const fila = {
+      id, empresaId, ticketId, estado: 'pendiente' as const, areaId, urgencia: d.urgencia, atencion: d.atencion, tecnicoId,
+      borrador: d.borrador?.trim().slice(0, 2000) || null, justificacion, modelo: d.modelo.slice(0, 80),
+      creadoEn: ahora, creadoPorId: u?.usuarioId ?? null, resueltoEn: null, resueltoPorId: null,
+    };
+    estado().propuestasIa.push(fila);
+    // Como privado.auditar() con app.actor_tipo = 'agente_ia'.
+    registrarCambioDemo(empresaId, u?.usuarioId ?? null, 'INSERT', 'propuestas_ia', id, null, { ticketId, areaId, urgencia: d.urgencia, atencion: d.atencion });
+    const ultimo = estado().historial[estado().historial.length - 1];
+    if (ultimo) ultimo.actorTipo = 'agente_ia';
+    return { ok: true, datos: { id } };
+  },
+
+  async resolverPropuestaIa(empresaId, id, aplicada) {
+    const p = estado().propuestasIa.find((x) => x.id === id && x.empresaId === empresaId);
+    const t = p ? estado().tickets.get(p.ticketId) : undefined;
+    if (!p || !t || !(await puedeEn(empresaId, 'tickets.gestionar', t.localId))) return SIN_PERMISO;
+    if (p.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'Esta sugerencia ya se resolvió.' };
+    const u = await usuarioActual();
+    p.estado = aplicada ? 'aplicada' : 'descartada';
+    p.resueltoEn = new Date().toISOString();
+    p.resueltoPorId = u?.usuarioId ?? null;
     return { ok: true };
   },
 

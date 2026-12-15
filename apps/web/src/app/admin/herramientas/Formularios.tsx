@@ -107,7 +107,7 @@ export function MoverHerramienta({ id, version, lugares }: { id: string; version
 }
 
 /** Nombre y firma (trazo o "firmo escribiendo mi nombre"). */
-function Firma({ errores, etiquetaNombre, nombre }: { errores: Record<string, string>; etiquetaNombre: string; nombre: string }) {
+export function Firma({ errores, etiquetaNombre, nombre }: { errores: Record<string, string>; etiquetaNombre: string; nombre: string }) {
   const [escrita, setEscrita] = useState(false);
   return (
     <>
