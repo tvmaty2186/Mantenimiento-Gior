@@ -357,7 +357,10 @@ desarrollador de Apple (solo para publicar en iPhone).
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
 `20261215000100_legajo_sin_datos_personales.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 14/12 (ingreso con
-usuario). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos.
+usuario). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
+(revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
+bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
+estado `nuevo`) y los issues con `gh api`.
 
 **Lo último (14 y 15/12):** planilla mensual de turnos con fichas de color (ADR 092); legajo de cada persona con
 invitación por mail o WhatsApp e ingreso con nombre de usuario (ADR 093). **El legajo lleva solo lo que pidió el
@@ -494,3 +497,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-14 | ADR 091 y 092: editar y eliminar desde las listas; planilla mensual de turnos con fichas de color. Migración `20261214000300_fichas_turno.sql`. |
 | 2026-12-14 | ADR 093: legajo, invitación por mail o WhatsApp e ingreso con nombre de usuario. Migración `20261214000400_legajos.sql`, Edge Function `invitar` v2, actualización EAS de la app (grupo `426d05f1`). Issues #2 y #3 (Tablero con PGRST200 tras una migración) cerrados: `aplicar_migraciones.py` ahora recarga el esquema de la API. |
 | 2026-12-15 | Legajo sin datos personales sensibles (pedido del dueño). Migración `20261215000100_legajo_sin_datos_personales.sql`. |
+| 2026-12-15 | Revisión de errores automáticos: ninguno nuevo ni abierto (5 grupos, todos resueltos o ignorados; issues #1 a #3 cerrados). El script no llega a `api.supabase.com` desde la nube: se revisó con el conector de Supabase. Sin cambios de código. |
