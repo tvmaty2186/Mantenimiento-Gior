@@ -1087,22 +1087,14 @@ export interface UsuarioEmpresa {
 /** Mail interno de quien no tiene mail (ADR 093): no se muestra. */
 export const SIN_MAIL = '@sin-mail.invalid';
 
-/** Datos del legajo que se cargan y guardan (ADR 093). Fechas "AAAA-MM-DD"; vacío = sin dato. */
+/** Datos del legajo que se cargan y guardan (ADR 093). Vacío = sin dato. Sin datos personales sensibles. */
 export interface DatosLegajo {
   nombre: string;
   apellido: string;
   telefono: string;
   nombreUsuario: string;
-  dni: string;
-  cuil: string;
-  fechaNacimiento: string;
-  domicilio: string;
-  contactoEmergencia: string;
-  telefonoEmergencia: string;
   sector: string;
-  fechaIngreso: string;
   vehiculo: string;
-  registroVence: string;
   talleRemera: string;
   tallePantalon: string;
   talleCalzado: string;

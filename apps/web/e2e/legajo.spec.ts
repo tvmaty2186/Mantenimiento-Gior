@@ -30,11 +30,14 @@ test.describe('Legajo', () => {
     await expect(page.getByRole('heading', { name: 'Mi legajo', level: 1 })).toBeVisible();
     await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Lucas');
     await expect(page.getByLabel(/^Talle de remera/)).toHaveValue('M');
-    await page.getByLabel(/^DNI/).fill('30.111.222');
     await page.getByLabel(/^Talle de zapatos/).fill('42');
     await page.getByRole('button', { name: 'Guardar legajo' }).click();
     await expect(page.getByText('Listo. Se guardó el legajo.')).toBeVisible();
-    await expect(page.getByLabel(/^DNI/)).toHaveValue('30111222');
+    await expect(page.getByLabel(/^Talle de zapatos/)).toHaveValue('42');
+    // Sin datos personales sensibles (pedido del dueño).
+    for (const campo of [/^DNI/, /^Cuil/, /^Domicilio/, /^Fecha de nacimiento/, /^Contacto de emergencia/]) {
+      await expect(page.getByLabel(campo)).toHaveCount(0);
+    }
   });
 
   test('el administrador ve y cambia el legajo de un técnico', async ({ page }) => {
@@ -49,14 +52,14 @@ test.describe('Legajo', () => {
     await expect(page.getByRole('region', { name: 'Legajo' }).getByLabel(/^Sector/)).toHaveValue('Mantenimiento edilicio');
   });
 
-  test('el DNI mal escrito se marca y no se pierde lo cargado', async ({ page }) => {
+  test('el teléfono mal escrito se marca y no se pierde lo cargado', async ({ page }) => {
     await ingresar(page, 'tecnico2@demo.gior');
     await page.locator('#contenido').getByRole('heading').first().waitFor();
     await page.getByRole('link', { name: /^Mi legajo/ }).click();
-    await page.getByLabel(/^Domicilio/).fill('Calle Falsa 123');
-    await page.getByLabel(/^DNI/).fill('12');
+    await page.getByLabel(/^Vehículo a cargo/).fill('AC456FG Fiat Fiorino');
+    await page.getByLabel(/^Teléfono \(WhatsApp\)/).fill('abc');
     await page.getByRole('button', { name: 'Guardar legajo' }).click();
-    await expect(page.getByText('El DNI tiene 7 u 8 números.')).toBeVisible();
-    await expect(page.getByLabel(/^Domicilio/)).toHaveValue('Calle Falsa 123');
+    await expect(page.getByText('Escribí solo números.')).toBeVisible();
+    await expect(page.getByLabel(/^Vehículo a cargo/)).toHaveValue('AC456FG Fiat Fiorino');
   });
 });

@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { repositorio } from '@/lib/datos';
 import type { DatosLegajo } from '@/lib/datos/tipos';
 import { contexto } from '@/lib/contexto';
-import { formatearCuil, NOMBRE_USUARIO_VALIDO } from '@/lib/legajo';
+import { NOMBRE_USUARIO_VALIDO } from '@/lib/legajo';
 import { erroresPorCampo, leer } from '@/lib/validacion';
 
 export interface EstadoLegajo {
@@ -18,29 +18,19 @@ export interface EstadoLegajo {
 }
 
 const CAMPOS = [
-  'nombre', 'apellido', 'telefono', 'nombreUsuario', 'dni', 'cuil', 'fechaNacimiento', 'domicilio', 'contactoEmergencia',
-  'telefonoEmergencia', 'sector', 'fechaIngreso', 'vehiculo', 'registroVence', 'talleRemera', 'tallePantalon', 'talleCalzado',
+  'nombre', 'apellido', 'telefono', 'nombreUsuario', 'sector', 'vehiculo', 'talleRemera', 'tallePantalon', 'talleCalzado',
   'talleCampera',
 ] as const;
 
 const texto = (max: number) => z.string().trim().max(max, `Usá hasta ${max} caracteres.`);
-const fecha = z.string().trim().refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Ingresá una fecha válida.');
 
 const esquemaLegajo = z.object({
   nombre: z.string().trim().min(1, 'Escribí el nombre.').max(80, 'Usá hasta 80 caracteres.'),
   apellido: texto(80),
   telefono: z.string().trim().max(30, 'Usá hasta 30 caracteres.').refine((v) => v === '' || /^[0-9+()\s-]{6,}$/.test(v), 'Escribí solo números.'),
   nombreUsuario: z.string().trim().toLowerCase().refine((v) => NOMBRE_USUARIO_VALIDO.test(v), 'De 3 a 30 letras o números, sin espacios.'),
-  dni: z.string().transform((v) => v.replace(/\D/g, '')).refine((v) => v === '' || /^\d{7,8}$/.test(v), 'El DNI tiene 7 u 8 números.'),
-  cuil: z.string().transform(formatearCuil).refine((v) => v === '' || /^\d{2}-\d{8}-\d$/.test(v), 'El Cuil tiene 11 números.'),
-  fechaNacimiento: fecha.refine((v) => v === '' || v <= new Date().toISOString().slice(0, 10), 'Revisá la fecha.'),
-  domicilio: texto(200),
-  contactoEmergencia: texto(80),
-  telefonoEmergencia: texto(30),
   sector: texto(60),
-  fechaIngreso: fecha,
   vehiculo: texto(80),
-  registroVence: fecha,
   talleRemera: texto(10),
   tallePantalon: texto(10),
   talleCalzado: texto(10),

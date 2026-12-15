@@ -107,18 +107,6 @@ export function CamposLegajo({
         <Campo etiqueta={textos.etiquetas.apellido} opcional error={e.apellido}>
           <Entrada name="apellido" autoComplete="off" maxLength={80} value={apellido} onChange={(ev) => setApellido(ev.target.value)} />
         </Campo>
-        <Campo etiqueta={textos.etiquetas.dni} opcional error={e.dni}>
-          <Entrada name="dni" inputMode="numeric" maxLength={12} defaultValue={v.dni ?? ''} />
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.cuil} opcional ayuda={textos.ayudas.cuil} error={e.cuil}>
-          <Entrada name="cuil" inputMode="numeric" maxLength={13} defaultValue={v.cuil ?? ''} />
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.fechaNacimiento} opcional error={e.fechaNacimiento}>
-          <Entrada name="fechaNacimiento" type="date" defaultValue={v.fechaNacimiento ?? ''} />
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.domicilio} opcional error={e.domicilio}>
-          <Entrada name="domicilio" maxLength={200} defaultValue={v.domicilio ?? ''} />
-        </Campo>
       </Seccion>
 
       <Seccion titulo={textos.titulos.contacto}>
@@ -134,12 +122,6 @@ export function CamposLegajo({
             <Entrada value={v.email || '—'} readOnly disabled />
           </Campo>
         )}
-        <Campo etiqueta={textos.etiquetas.contactoEmergencia} opcional error={e.contactoEmergencia}>
-          <Entrada name="contactoEmergencia" maxLength={80} defaultValue={v.contactoEmergencia ?? ''} />
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.telefonoEmergencia} opcional error={e.telefonoEmergencia}>
-          <Entrada name="telefonoEmergencia" type="tel" inputMode="tel" maxLength={30} defaultValue={v.telefonoEmergencia ?? ''} />
-        </Campo>
       </Seccion>
 
       <Seccion titulo={textos.titulos.trabajo}>
@@ -162,14 +144,8 @@ export function CamposLegajo({
             <Entrada value={v.especialidades!.map((x) => x.nombre).join(', ')} readOnly disabled />
           </Campo>
         ) : null}
-        <Campo etiqueta={textos.etiquetas.fechaIngreso} opcional error={e.fechaIngreso}>
-          <Entrada name="fechaIngreso" type="date" defaultValue={v.fechaIngreso ?? ''} />
-        </Campo>
         <Campo etiqueta={textos.etiquetas.vehiculoACargo} opcional ayuda={textos.ayudas.vehiculo} error={e.vehiculo}>
           <Entrada name="vehiculo" maxLength={80} defaultValue={v.vehiculo ?? ''} />
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.registroVence} opcional error={e.registroVence}>
-          <Entrada name="registroVence" type="date" defaultValue={v.registroVence ?? ''} />
         </Campo>
       </Seccion>
 

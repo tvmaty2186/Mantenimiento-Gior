@@ -25,12 +25,6 @@ export function generarNombreUsuario(nombre: string, apellido: string, usado: (u
   return prueba;
 }
 
-/** CUIL con guiones a partir de lo que se escriba ("20301234569" → "20-30123456-9"); si no tiene 11 números, lo deja. */
-export function formatearCuil(v: string): string {
-  const d = v.replace(/\D/g, '');
-  return d.length === 11 ? `${d.slice(0, 2)}-${d.slice(2, 10)}-${d.slice(10)}` : v.trim();
-}
-
 /** Teléfono para wa.me: solo números, con 54 adelante si es un número argentino sin código de país. */
 export function telefonoWhatsapp(tel: string): string {
   let d = tel.replace(/\D/g, '');

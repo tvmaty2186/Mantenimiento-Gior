@@ -7,14 +7,15 @@ nombre de usuario (primera letra del nombre seguido del apellido). La invitació
 por WhatsApp. Ordenalo bien y fijate si me olvidé de algo").
 
 ## Decisión
-- **Orden del legajo** (de lo personal a lo del sistema): **Datos personales** (foto, nombre, apellido, DNI, Cuil,
-  fecha de nacimiento, domicilio) · **Contacto** (teléfono/WhatsApp, mail, contacto y teléfono de emergencia) ·
-  **Trabajo** (rol, locales, sector, especialidades, fecha de ingreso, vehículo a cargo, vencimiento del registro) ·
+- **Orden del legajo** (de lo personal a lo del sistema): **Datos personales** (foto, nombre, apellido) ·
+  **Contacto** (teléfono/WhatsApp, mail) · **Trabajo** (rol, locales, sector, especialidades, vehículo a cargo) ·
   **Ropa de trabajo** (talles de remera, pantalón, zapatos y campera) · **Acceso al sistema** (nombre de usuario y
   contraseña).
-- **Lo que se agregó a lo pedido:** DNI y Cuil (altas y ART), fecha de nacimiento (sirve para la ficha "Cumpleaños" de
-  la planilla de turnos, ADR 092), domicilio, contacto y teléfono de emergencia, fecha de ingreso y vencimiento del
-  registro de conducir (si tiene vehículo a cargo). Todo opcional menos el nombre.
+- **Solo lo pedido, sin datos personales sensibles.** El 14/12 se agregaron DNI, Cuil, fecha de nacimiento,
+  domicilio, contacto y teléfono de emergencia, fecha de ingreso y vencimiento del registro; el 15/12 el dueño dijo
+  que no van ("son datos demasiado personales") y se borraron de la base
+  (`20261215000100_legajo_sin_datos_personales.sql`; no había ninguno cargado). No volver a agregarlos sin que lo
+  pida. Todo opcional menos el nombre.
 - **Base:** `public.legajos` (uno por persona y empresa, RLS: lo ve la persona y quien tiene `usuarios.ver`; se
   guarda solo con `public.guardar_legajo`, que permite a la persona, a `usuarios.editar` y a `usuarios.invitar`).
   Nombre, apellido y teléfono siguen en `public.usuarios`. **Foto:** la misma de "Mi perfil" de la app

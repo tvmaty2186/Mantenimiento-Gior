@@ -1998,9 +1998,7 @@ export const repositorioSupabase: Repositorio = {
     return {
       usuarioId: f.usuario_id, nombre: t(f.nombre), apellido: t(f.apellido), telefono: t(f.telefono),
       email: email.endsWith(SIN_MAIL) ? '' : email, nombreUsuario: t(f.nombre_usuario), rol: t(f.rol), activo: !!f.activo,
-      ultimoIngreso: f.ultimo_ingreso ?? null, dni: t(f.dni), cuil: t(f.cuil), fechaNacimiento: t(f.fecha_nacimiento),
-      domicilio: t(f.domicilio), contactoEmergencia: t(f.contacto_emergencia), telefonoEmergencia: t(f.telefono_emergencia),
-      sector: t(f.sector), fechaIngreso: t(f.fecha_ingreso), vehiculo: t(f.vehiculo), registroVence: t(f.registro_vence),
+      ultimoIngreso: f.ultimo_ingreso ?? null, sector: t(f.sector), vehiculo: t(f.vehiculo),
       talleRemera: t(f.talle_remera), tallePantalon: t(f.talle_pantalon), talleCalzado: t(f.talle_calzado),
       talleCampera: t(f.talle_campera), especialidades: f.especialidades ?? [], fotoUrl, version: Number(f.version ?? 0),
     };
@@ -2011,10 +2009,8 @@ export const repositorioSupabase: Repositorio = {
     const { data, error } = await sb.rpc('guardar_legajo', {
       p_empresa: empresaId, p_usuario: usuarioId, p_version: version,
       p_datos: {
-        nombre: d.nombre, apellido: d.apellido, telefono: d.telefono, nombre_usuario: d.nombreUsuario, dni: d.dni, cuil: d.cuil,
-        fecha_nacimiento: d.fechaNacimiento, domicilio: d.domicilio, contacto_emergencia: d.contactoEmergencia,
-        telefono_emergencia: d.telefonoEmergencia, sector: d.sector, fecha_ingreso: d.fechaIngreso, vehiculo: d.vehiculo,
-        registro_vence: d.registroVence, talle_remera: d.talleRemera, talle_pantalon: d.tallePantalon,
+        nombre: d.nombre, apellido: d.apellido, telefono: d.telefono, nombre_usuario: d.nombreUsuario,
+        sector: d.sector, vehiculo: d.vehiculo, talle_remera: d.talleRemera, talle_pantalon: d.tallePantalon,
         talle_calzado: d.talleCalzado, talle_campera: d.talleCampera,
       },
     });

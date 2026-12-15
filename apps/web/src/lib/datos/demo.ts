@@ -155,8 +155,7 @@ interface UsuarioDemo extends Sesion {
 
 type CamposLegajo = Omit<DatosLegajo, 'nombre' | 'apellido' | 'telefono' | 'nombreUsuario'>;
 const LEGAJO_VACIO: CamposLegajo = {
-  dni: '', cuil: '', fechaNacimiento: '', domicilio: '', contactoEmergencia: '', telefonoEmergencia: '', sector: '',
-  fechaIngreso: '', vehiculo: '', registroVence: '', talleRemera: '', tallePantalon: '', talleCalzado: '', talleCampera: '',
+  sector: '', vehiculo: '', talleRemera: '', tallePantalon: '', talleCalzado: '', talleCampera: '',
 };
 
 type EmpresaDemo = Omit<EmpresaResumen, 'logoUrl'> & { cuit: string | null; activo: boolean; creadoEn: string; version: number };
@@ -456,9 +455,8 @@ function crearEstado(): EstadoDemo {
       ['emp-demo-1|usr-tec', {
         version: 1,
         datos: {
-          ...LEGAJO_VACIO, dni: '30123456', cuil: '20-30123456-9', fechaNacimiento: '1988-03-15', domicilio: 'Av. Córdoba 1234, CABA',
-          contactoEmergencia: 'Laura (esposa)', telefonoEmergencia: '11 5555-1111', sector: 'Mantenimiento', fechaIngreso: '2022-02-01',
-          vehiculo: 'AB123CD Renault Kangoo', registroVence: '2027-06-30', talleRemera: 'L', tallePantalon: '44', talleCalzado: '42', talleCampera: 'L',
+          ...LEGAJO_VACIO, sector: 'Mantenimiento', vehiculo: 'AB123CD Renault Kangoo',
+          talleRemera: 'L', tallePantalon: '44', talleCalzado: '42', talleCampera: 'L',
         },
       }],
     ]),
@@ -4236,7 +4234,7 @@ export const repositorioDemo: Repositorio = {
     Object.assign(u, { nombre: d.nombre.trim(), apellido: d.apellido.trim(), telefono: d.telefono.trim() || undefined, nombreUsuario: usuario });
     const { nombre: _n, apellido: _a, telefono: _t, nombreUsuario: _u, ...campos } = d;
     const nueva = version + 1;
-    estado().legajos.set(clave, { datos: { ...campos, dni: campos.dni.replace(/\D/g, '') }, version: nueva });
+    estado().legajos.set(clave, { datos: campos, version: nueva });
     return { ok: true, datos: { version: nueva } };
   },
 

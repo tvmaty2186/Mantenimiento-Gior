@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(17);
+select plan(18);
 
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
 select pruebas.crear_usuario('admin.a@a.test') as admin_a \gset
@@ -31,9 +31,10 @@ select pruebas.como(:'tecnico');
 set local role authenticated;
 select is(public.guardar_legajo(:'emp_a', :'tecnico',
   '{"nombre": "María", "apellido": "Gómez", "telefono": "1155550000", "nombre_usuario": "mgomez",
-    "dni": "30.123.456", "talle_remera": "M", "talle_calzado": "38", "fecha_nacimiento": "1990-05-04"}', 0), 2,
+    "dni": "30.123.456", "talle_remera": "M", "talle_calzado": "38", "sector": "Mantenimiento"}', 0), 2,
   'La persona completa su legajo');
-select is((public.legajo(:'emp_a', :'tecnico') ->> 'dni'), '30123456', 'El DNI queda sin puntos');
+select is((public.legajo(:'emp_a', :'tecnico') ->> 'talle_remera'), 'M', 'Guarda los talles');
+select ok(not (public.legajo(:'emp_a', :'tecnico') ? 'dni'), 'No guarda datos personales que no se piden (DNI)');
 select throws_ok(format($$ select public.guardar_legajo(%L, %L, '{"nombre": "María", "nombre_usuario": "mgomez2"}', 2) $$, :'emp_a', :'tecnico'),
   '22023', 'Ese nombre de usuario ya lo usa otra persona.', 'No toma un nombre de usuario ajeno');
 select throws_ok(format($$ select public.guardar_legajo(%L, %L, '{"nombre": "María", "nombre_usuario": "mgomez"}', 0) $$, :'emp_a', :'tecnico'),
