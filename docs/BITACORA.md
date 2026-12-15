@@ -362,6 +362,12 @@ desarrollador de Apple (solo para publicar en iPhone).
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
 estado `nuevo`) y los issues con `gh api`.
 
+**Panel lento al tocar (16/12, ADR 100):** el dueño dijo que los botones de Inicio "no activan o muy lento".
+Arreglo: barra de carga arriba apenas se toca (`componentes/IndicadorNavegacion.tsx`), `getClaims` en vez de
+`getUser` (proxy y sesión) y consultas del encabezado en paralelo (la campanita solo cuenta). **No usar
+`loading.tsx`:** hace que las pantallas sin permiso respondan 200 en vez de 404. Si vuelve a quejarse de lentitud,
+medir con un usuario de prueba en producción.
+
 **Trabajando (15/12):** la lista "Dale hace todo" de §9, una parte por vez y publicando cada una. Hechas la 1
 (llegué / me fui, ADR 094), la 2 (ubicación en vivo, ADR 095), la 3 (solicitudes v2, ADR 096), la 4 (herramientas
 desde una solicitud, ADR 097), la 5 (fotos de formularios en Storage, ADR 098) y la 6 (agente de IA para tickets, ADR 099;
@@ -510,3 +516,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-15 | ADR 097: entregar herramientas con código desde una solicitud. En la ficha de una solicitud de herramienta "En el pañol", **Prestar o asignar** (herramienta disponible, asignación o préstamo, devolver antes de, firma). La asignación queda unida a la solicitud (`asignaciones_herramienta.solicitud_id`); con todas entregadas pasa a Entregada. Migración `20261215000500_herramientas_desde_solicitud.sql`. Sin cambios en la app. |
 | 2026-12-15 | ADR 096: solicitudes v2. Tipos de pedido y áreas configurables (Solicitudes › Tipos y áreas), aprobación opcional y local obligatorio por tipo, integrantes del área reciben los avisos, reserva de stock al llegar al pañol (`stock_reservas`, el disponible la descuenta), descuento al entregar (para retirar al firmar, en mano al registrar), Pasar a otra área y fotos en la solicitud. Migración `20261215000400_solicitudes_v2.sql`. Sin cambios en la app (sigue pidiendo por categoría). |
 | 2026-12-16 | Invitar: **Por WhatsApp** primero y elegido de entrada (ADR 093). Se quitó de la bitácora el pedido del mail de la empresa (era de otra conversación). Sin migraciones. |
+| 2026-12-16 | ADR 100: el panel responde al tocar (barra de carga, `getClaims`, consultas en paralelo). Sin migraciones. |
