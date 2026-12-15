@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { Insignia, cx, textos } from '@gior/ui';
 import type { Turno } from '@/lib/datos/tipos';
 import { TIPO_TURNO } from '@/componentes/estados';

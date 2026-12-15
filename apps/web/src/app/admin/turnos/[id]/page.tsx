@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
 import { puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';

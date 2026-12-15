@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { Bell, LayoutGrid, LogOut, UserRound } from 'lucide-react';
 import { Boton, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';

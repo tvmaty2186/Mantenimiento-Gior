@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { FileText, QrCode } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, VerFirma, textos } from '@gior/ui';

@@ -2,7 +2,7 @@
 
 import { columnaAcciones } from '@/componentes/crear/AccionesFila';
 import { usePuede } from '@/componentes/crear/PermisosCliente';
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { useCallback, useMemo } from 'react';
 import { TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import { guardarPreferencia } from '../acciones';

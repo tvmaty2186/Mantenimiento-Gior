@@ -367,6 +367,9 @@ Arreglo: barra de carga arriba apenas se toca (`componentes/IndicadorNavegacion.
 `getUser` (proxy y sesión) y consultas del encabezado en paralelo (la campanita solo cuenta). **No usar
 `loading.tsx`:** hace que las pantallas sin permiso respondan 200 en vez de 404. Si vuelve a quejarse de lentitud,
 medir con un usuario de prueba en producción.
+**Locales casi no abría (16/12, ADR 101):** la precarga de `next/link` pedía al servidor todas las pantallas
+enlazadas (Inicio ~40; Locales 2 por fila, 130+). Ahora los enlaces usan `@/componentes/Enlace` (sin precarga). No
+volver a importar `next/link` directo en el panel.
 
 **Trabajando (15/12):** la lista "Dale hace todo" de §9, una parte por vez y publicando cada una. Hechas la 1
 (llegué / me fui, ADR 094), la 2 (ubicación en vivo, ADR 095), la 3 (solicitudes v2, ADR 096), la 4 (herramientas
@@ -518,3 +521,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | Invitar: **Por WhatsApp** primero y elegido de entrada (ADR 093). Se quitó de la bitácora el pedido del mail de la empresa (era de otra conversación). Sin migraciones. |
 | 2026-12-16 | ADR 100: el panel responde al tocar (barra de carga, `getClaims`, consultas en paralelo). Sin migraciones. |
 | 2026-12-16 | Arreglo del ADR 100: sin sesión, `/` y `/admin` daban error 500 (empresas se pedía en paralelo y el rol anónimo no puede leerla). Ahora manda a ingresar; la demo falla igual que Supabase y la prueba lo controla. |
+| 2026-12-16 | ADR 101: sin precarga automática de pantallas (Locales casi no abría: 130+ pedidos al abrirla). Sin migraciones. |

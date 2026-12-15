@@ -6,7 +6,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { Undo2 } from 'lucide-react';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { conParametros, volverSeguro } from '@/lib/volver';

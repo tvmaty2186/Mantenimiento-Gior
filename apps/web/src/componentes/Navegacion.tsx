@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { usePathname } from 'next/navigation';
 import { BarChart3, Bug, Building, Building2, Camera, History, CalendarClock, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, FileText, FileUp, Gauge, Hammer, PackageOpen, HandHelping, HardHat, Home, Layers, MapPinned, Navigation, Palette, Package, Repeat, ShieldCheck, Store, Ticket, Settings, Users, Workflow, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { Bell, LayoutGrid, LogOut } from 'lucide-react';
 import { Alerta, Boton, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import type { ReactNode } from 'react';
 import { clasesBoton, cx, type TamanoBoton, type VarianteBoton } from '@gior/ui';
 

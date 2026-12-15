@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
 import { UserPlus } from 'lucide-react';
 import { puede } from '@gior/shared';

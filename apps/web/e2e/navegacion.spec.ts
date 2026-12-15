@@ -16,3 +16,19 @@ test('al tocar un botón de Inicio aparece la barra de carga y se va al llegar',
   await expect(page).toHaveURL(/\/admin\/tickets/);
   await expect(carga).toHaveCount(0);
 });
+
+/** Sin precarga de pantallas (ADR 101): Inicio pedía ~40 y Locales una por fila, y el panel se trababa. */
+test('abrir Inicio o Locales no le pide otras pantallas al servidor', async ({ page }) => {
+  await ingresar(page);
+  for (const ruta of ['/admin', '/admin/locales']) {
+    const precargas: string[] = [];
+    const anotar = (r: { headers(): Record<string, string>; url(): string }) => {
+      if (r.headers()['next-router-prefetch']) precargas.push(r.url());
+    };
+    page.on('request', anotar);
+    await page.goto(ruta);
+    await page.waitForLoadState('networkidle');
+    page.off('request', anotar);
+    expect(precargas, ruta).toEqual([]);
+  }
+});

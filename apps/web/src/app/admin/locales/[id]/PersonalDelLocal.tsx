@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { UserCheck, X } from 'lucide-react';

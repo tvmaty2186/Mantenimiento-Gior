@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { Send } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Boton, textos } from '@gior/ui';

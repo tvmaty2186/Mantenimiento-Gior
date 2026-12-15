@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { useMemo, useState, useTransition, type FormEvent } from 'react';
 import { Download, FileSearch, Upload } from 'lucide-react';
 import { Alerta, Boton, Campo, Entrada, GrupoBotones, Selector, TablaDatos, clasesBoton, textos, type Columna } from '@gior/ui';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { ChevronRight } from 'lucide-react';
 import { Insignia } from '@gior/ui';
 import type { TicketResumen } from '@/lib/datos';

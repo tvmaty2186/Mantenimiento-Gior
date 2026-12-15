@@ -70,6 +70,7 @@ una línea en §11 (historial), en el mismo commit que se une a `main`.
 14. **Todo sistema y toda APK** (ADR 064): actualizaciones automáticas, botón **Buscar actualizaciones** y reporte de
     errores a `public.reportar_error` (de ahí a issues de GitHub con `scripts/produccion/errores_a_github.py`).
     Al empezar a trabajar, correr ese script y arreglar los issues `error-automatico` abiertos.
+15. **Enlaces del panel:** `import Link from '@/componentes/Enlace'`, nunca `next/link` directo (sin precarga – ADR 101).
 
 ## Método de trabajo
 

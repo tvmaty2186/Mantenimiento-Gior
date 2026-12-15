@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/componentes/Enlace';
 import { useCallback, useMemo } from 'react';
 import { estadoDocumento } from '@gior/shared';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
