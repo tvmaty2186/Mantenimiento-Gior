@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    pedirUbicacion: 'Pedir ubicación',
     asignarAlLocal: 'Asignar al local',
     nuevoDeposito: 'Nuevo depósito',
     nuevoRol: 'Nuevo rol',
@@ -287,6 +288,9 @@ export const textos = {
     agregarOtro: 'Agregar otro',
   },
   etiquetas: {
+    pedidoA: 'Pedido',
+    respuestaPedido: 'Respuesta',
+    tecnicoAPedir: 'Técnico',
     todos: 'Todos',
     localidad: 'Localidad',
     razonSocial: 'Razón social',
@@ -748,6 +752,9 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    esperandoUbicacion: 'Esperando',
+    sinRespuestaUbicacion: 'Sin respuesta',
+    sinCelular: 'Sin celular',
     sigueEnElLocal: 'En el local',
     lejos: 'Lejos',
     porConfirmar: 'Por confirmar',
@@ -893,6 +900,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    ubicacionEnVivo: 'Ubicación en vivo',
     personal: 'Personal',
     personalDelLocal: 'Personal del local',
     articulos: 'Artículos',
@@ -1087,6 +1095,10 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    ubicacionPedida: 'Le pedimos la ubicación. Aparece acá y en el mapa cuando el celular responda.',
+    ubicacionSinCelular: 'No tiene la app con avisos en ningún celular: puede que no responda.',
+    sinPedidosUbicacion: 'Hoy no se pidió ninguna ubicación.',
+    elegiTecnicoUbicacion: 'Elegí el técnico.',
     sinPersonalLocal: 'Todavía nadie tiene este local a cargo.',
     personaAsignada: 'Listo. Ya tiene este local a cargo.',
     invitacionEnLista: 'Le mandamos la invitación. Va a aparecer en la lista cuando entre.',
@@ -1401,6 +1413,7 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
+    ubicacionEnVivo: 'Le pide la ubicación al celular del técnico en este momento. Solo en el horario de seguimiento.',
     personal: 'Todas las personas por rol: técnicos, coordinadores, suministros, administrativos, encargados y supervisores.',
     personalDelLocal: 'Encargado de sucursal, supervisor regional y quien más tenga este local a cargo.',
     razonSocial: 'La sociedad del grupo que explota este local. Al elegir una conocida, se completa el Cuit.',

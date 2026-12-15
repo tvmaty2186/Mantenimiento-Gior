@@ -1545,6 +1545,41 @@ export const repositorioSupabase: Repositorio = {
     }));
   },
 
+  async pedidosUbicacion(empresaId, desde) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('pedidos_ubicacion')
+      .select('id, usuario_id, pedido_por, pedido_en, push_estado, respondido_en, lat, lng, precision_m')
+      .eq('empresa_id', empresaId)
+      .gte('pedido_en', desde)
+      .order('pedido_en', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    const filas = (data ?? []) as any[];
+    const n = await nombres(empresaId, filas.flatMap((f) => [f.usuario_id, f.pedido_por]));
+    const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+    return filas.map((f) => ({
+      id: f.id,
+      usuarioId: f.usuario_id,
+      tecnico: n.get(f.usuario_id) ?? '',
+      pedidoPor: n.get(f.pedido_por) ?? '',
+      pedidoEn: f.pedido_en,
+      pushEstado: f.push_estado,
+      respondidoEn: f.respondido_en,
+      lat: num(f.lat),
+      lng: num(f.lng),
+      precisionM: num(f.precision_m),
+    }));
+  },
+
+  async pedirUbicacion(empresaId, usuarioId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('pedir_ubicacion', { p_empresa: empresaId, p_usuario: usuarioId });
+    if (error) return traducir(error);
+    const r = data as { id: string; push_estado: string; repetido: boolean };
+    return { ok: true, datos: { id: r.id, sinCelular: r.push_estado === 'sin_celular', repetido: r.repetido } };
+  },
+
   async registrarPosicion(empresaId, d, simularComo) {
     // Con la base real solo se registra la posición propia (la manda la app del técnico).
     if (simularComo) return { ok: false, codigo: 'sin_permiso', mensaje: 'Solo se puede simular en el modo demo.' };

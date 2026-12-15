@@ -42,6 +42,7 @@ import { sumarRepuestos } from './repuestos';
 import type {
   AccionConUbicacion,
   MarcaVisita,
+  PedidoUbicacion,
   Area,
   DatosEquipo,
   DatosTurno,
@@ -218,6 +219,8 @@ interface EstadoDemo {
   posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
   /** Llegadas y salidas marcadas en la app (ADR 094). */
   marcasVisita: Array<Omit<MarcaVisita, 'localNombre' | 'tecnico'> & { empresaId: string }>;
+  /** Pedidos de ubicación en vivo (ADR 095). */
+  pedidosUbicacion: Array<Omit<PedidoUbicacion, 'tecnico' | 'pedidoPor'> & { empresaId: string; pedidoPorId: string }>;
   entregas: Map<string, EntregaDemo>;
   solicitudes: Map<string, SolicitudDemo>;
   herramientas: Map<string, HerramientaDemo>;
@@ -1563,6 +1566,7 @@ function crearSeguimiento() {
     avisos: new Map(),
     posiciones,
     marcasVisita,
+    pedidosUbicacion: [],
     entregas,
     notificaciones: [
       {
@@ -3543,6 +3547,49 @@ export const repositorioDemo: Repositorio = {
       .filter((x) => x.fecha >= desde && x.fecha < hasta)
       .sort((a, b) => a.fecha.localeCompare(b.fecha))
       .map(({ empresaId: _e, ...x }) => ({ ...x, localNombre: e.locales.get(x.localId)?.nombre ?? '', tecnico: nombreDe(x.usuarioId) }));
+  },
+
+  async pedidosUbicacion(empresaId, desde) {
+    const u = await usuarioActual();
+    if (!u) return [];
+    const todas = await puedeEn(empresaId, 'tecnicos.consultar_ubicacion');
+    return estado()
+      .pedidosUbicacion.filter((p) => p.empresaId === empresaId && p.pedidoEn >= desde && (todas || p.usuarioId === u.usuarioId))
+      .sort((a, b) => b.pedidoEn.localeCompare(a.pedidoEn))
+      .map(({ empresaId: _e, pedidoPorId, ...p }) => ({ ...p, tecnico: nombreDe(p.usuarioId), pedidoPor: nombreDe(pedidoPorId) }));
+  },
+
+  async pedirUbicacion(empresaId, usuarioId) {
+    // Como public.pedir_ubicacion(). En la demo no se mira el horario y el "celular" responde al instante con su
+    // última posición de hoy (si no tiene, queda esperando).
+    const u = await usuarioActual();
+    if (!u || !(await puedeEn(empresaId, 'tecnicos.consultar_ubicacion'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés pedir ubicaciones.' };
+    const e = estado();
+    if (!e.usuarios.find((x) => x.usuarioId === usuarioId)?.membresias[empresaId]) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no está activa en la empresa.' };
+    }
+    const ahora = new Date();
+    const previo = e.pedidosUbicacion.find(
+      (p) => p.empresaId === empresaId && p.usuarioId === usuarioId && !p.respondidoEn && ahora.getTime() - new Date(p.pedidoEn).getTime() < 120_000,
+    );
+    if (previo) return { ok: true, datos: { id: previo.id, sinCelular: previo.pushEstado === 'sin_celular', repetido: true } };
+    const hoy = inicioDia(diaDe(ahora));
+    const ultima = e.posiciones
+      .filter((p) => p.empresaId === empresaId && p.usuarioId === usuarioId && p.registradaEn >= hoy)
+      .reduce<(typeof e.posiciones)[number] | null>((a, p) => (!a || p.registradaEn > a.registradaEn ? p : a), null);
+    const id = `ped-${crypto.randomUUID()}`;
+    const momento = ahora.toISOString();
+    e.pedidosUbicacion.push({
+      id, empresaId, usuarioId, pedidoPorId: u.usuarioId, pedidoEn: momento, pushEstado: ultima ? 'enviado' : 'sin_celular',
+      respondidoEn: ultima ? momento : null, lat: ultima?.lat ?? null, lng: ultima?.lng ?? null, precisionM: ultima ? 10 : null,
+    });
+    if (ultima) {
+      e.posiciones.push({
+        id: `pos-${crypto.randomUUID()}`, empresaId, usuarioId, lat: ultima.lat, lng: ultima.lng, precisionM: 10, origen: 'consulta',
+        simulada: false, sinConexion: false, registradaEn: momento,
+      });
+    }
+    return { ok: true, datos: { id, sinCelular: !ultima, repetido: false } };
   },
 
   async registrarPosicion(empresaId, d, simularComo) {

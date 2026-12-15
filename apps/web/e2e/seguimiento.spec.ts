@@ -73,6 +73,20 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(page.getByText('Listo. Se guardó la configuración.')).toBeVisible();
   });
 
+  test('pedir la ubicación en vivo al celular de un técnico (ADR 095)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/seguimiento');
+    const enVivo = page.getByRole('region', { name: 'Ubicación en vivo' });
+    await enVivo.getByRole('button', { name: 'Pedir ubicación' }).click();
+    await expect(enVivo.getByText('Elegí el técnico.')).toBeVisible();
+    await enVivo.getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tomás Técnico' });
+    await enVivo.getByRole('button', { name: 'Pedir ubicación' }).click();
+    await expect(enVivo.getByText('Le pedimos la ubicación. Aparece acá y en el mapa cuando el celular responda.')).toBeVisible();
+    // En la demo el celular responde al instante con su última posición.
+    const fila = enVivo.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Tomás Técnico' }) });
+    await expect(fila.getByRole('link', { name: 'Ver recorrido' })).toBeVisible();
+  });
+
   test('cargar un sitio que es depósito y pañol a la vez', async ({ page }) => {
     await ingresar(page);
     await irAlMenu(page, 'Configuración', 'Sitios');

@@ -325,6 +325,8 @@ que la abrís. Para hacerlo a mano:
   borra lo guardado (lo que falta mandar queda y sale cuando vuelvas a entrar).
 - **Llegué / me fui** (ADR 094) va aparte de las OT: no hace falta tener una OT en ese local. No se puede marcar
   otra llegada sin marcar **Me fui** antes, y la salida tiene que ser del mismo local. Toma tu ubicación.
+- **Ubicación en vivo** (ADR 095): en el horario de trabajo, la empresa puede pedirle tu ubicación al celular en ese
+  momento. La app contesta sola, sin mostrar ningún aviso. Fuera de horario no se puede pedir.
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
 
 ## Errores y mensajes

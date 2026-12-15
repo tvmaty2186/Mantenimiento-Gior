@@ -972,6 +972,21 @@ export interface MarcaVisita {
   sinConexion: boolean;
 }
 
+/** Pedido de ubicación en vivo hecho desde el panel al celular del técnico (ADR 095). */
+export interface PedidoUbicacion {
+  id: string;
+  usuarioId: string;
+  tecnico: string;
+  pedidoPor: string;
+  pedidoEn: string;
+  /** enviado: salió el aviso al celular; sin_celular: no tiene la app con avisos en ningún celular. */
+  pushEstado: 'enviado' | 'sin_celular';
+  respondidoEn: string | null;
+  lat: number | null;
+  lng: number | null;
+  precisionM: number | null;
+}
+
 export interface ComentarioOrden {
   id: string;
   fecha: string;
@@ -1333,6 +1348,10 @@ export interface Repositorio {
   accionesConUbicacion(empresaId: string, desde: string, hasta: string): Promise<AccionConUbicacion[]>;
   /** Llegadas y salidas marcadas en la app entre `desde` y `hasta` (ISO), de más vieja a más nueva (ADR 094). */
   marcasVisita(empresaId: string, desde: string, hasta: string): Promise<MarcaVisita[]>;
+  /** Pedidos de ubicación en vivo hechos desde `desde` (ISO), del más nuevo al más viejo (ADR 095). */
+  pedidosUbicacion(empresaId: string, desde: string): Promise<PedidoUbicacion[]>;
+  /** Le pide la ubicación al celular de una persona (solo en el horario de seguimiento). */
+  pedirUbicacion(empresaId: string, usuarioId: string): Promise<Resultado<{ id: string; sinCelular: boolean; repetido: boolean }>>;
   /**
    * Guarda una posición del usuario actual (lo hace la app). `simularComo` solo existe en el modo demo,
    * para probar los avisos de cercanía sin celular.

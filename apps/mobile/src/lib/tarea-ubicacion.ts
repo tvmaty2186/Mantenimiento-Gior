@@ -3,6 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 import type { LocationObject } from 'expo-location';
 import { CLAVE_EMPRESA, TAREA_UBICACION, procesarPosicion } from './seguimiento';
 import { aPosicion } from './ubicacion';
+import { TAREA_PEDIDO_UBICACION, responderPedidosUbicacion } from './pedidos-ubicacion';
 
 /**
  * Tarea de fondo del seguimiento (ADR 090). Tiene que definirse al arrancar el JavaScript (ver `index.ts`):
@@ -19,5 +20,13 @@ if (Platform.OS === 'android' || Platform.OS === 'ios') {
     } catch {
       // Se prueba con la próxima ubicación.
     }
+    // Ubicación en vivo (ADR 095): si el aviso del panel no llegó, se contesta con esta misma posición.
+    await responderPedidosUbicacion(empresaId, aPosicion(ultima), new Date(ultima.timestamp));
+  });
+
+  // Push de datos con la app cerrada (ADR 095): si el panel pidió la ubicación, se manda la de ahora.
+  TaskManager.defineTask(TAREA_PEDIDO_UBICACION, async () => {
+    const empresaId = localStorage.getItem(CLAVE_EMPRESA);
+    if (empresaId) await responderPedidosUbicacion(empresaId);
   });
 }

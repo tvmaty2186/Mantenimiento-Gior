@@ -6,10 +6,12 @@ import { z } from 'zod';
 import { repositorio, modoDemo } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { erroresPorCampo, leer } from '@/lib/validacion';
+import { textos } from '@gior/ui';
 
 export interface EstadoSeguimiento {
   mensaje?: string;
   exito?: string;
+  aviso?: string;
   errores?: Record<string, string>;
 }
 
@@ -61,4 +63,17 @@ export async function simularLlegada(_previo: EstadoSeguimiento, formulario: For
   return {
     exito: avisos > 0 ? `Listo. Se avisó de ${avisos} ${avisos === 1 ? 'entrega' : 'entregas'}.` : 'Listo. Se registró la posición.',
   };
+}
+
+/** Le pide la ubicación al celular del técnico (ADR 095). */
+export async function pedirUbicacion(_previo: EstadoSeguimiento, formulario: FormData): Promise<EstadoSeguimiento> {
+  const tecnicoId = String(formulario.get('tecnicoId') ?? '');
+  if (!tecnicoId) return { errores: { tecnicoId: textos.mensajes.elegiTecnicoUbicacion } };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const res = await repo.pedirUbicacion(empresa.id, tecnicoId);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/seguimiento');
+  return res.datos.sinCelular ? { aviso: textos.mensajes.ubicacionSinCelular } : { exito: textos.mensajes.ubicacionPedida };
 }

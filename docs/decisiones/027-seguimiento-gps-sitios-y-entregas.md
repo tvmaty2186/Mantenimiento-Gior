@@ -50,5 +50,5 @@ Antes el plan (doc 07, ADR de geolocalización) solo tomaba la ubicación en acc
   y mostrar las notificaciones. iPhone limita el envío en segundo plano: allí el seguimiento puede tener huecos.
 - Privacidad (Ley 25.326): el técnico acepta los términos en la app; no hay seguimiento fuera del horario configurado.
 - Si el volumen de posiciones crece mucho, se particiona `ubicaciones_tecnico` por mes y se depuran las viejas.
-- Pendiente: consulta de ubicación a pedido (push silencioso), descontar del stock al entregar, devoluciones de herramientas,
+- Pendiente: ~~consulta de ubicación a pedido (push silencioso)~~ (hecho, ADR 095), descontar del stock al entregar, devoluciones de herramientas,
   comprobante PDF.

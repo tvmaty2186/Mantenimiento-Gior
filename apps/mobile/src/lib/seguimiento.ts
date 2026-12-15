@@ -8,6 +8,7 @@ import { conCache, leer } from './almacen';
 import type { Posicion } from './ubicacion';
 import { esSinConexion } from '@/utils/errores';
 import { aPosicion } from './ubicacion';
+import { responderPedidosUbicacion } from './pedidos-ubicacion';
 import { debeEnviar, intervaloMs, type UltimaEnviada } from '@/utils/seguimiento';
 
 /** Tarea de Android/iOS que recibe la ubicación con la app cerrada (ADR 090). Se define en `tarea-ubicacion.ts`. */
@@ -151,6 +152,7 @@ export function useSeguimiento(empresaId: string | null) {
           return;
         }
         espera = intervaloMs(config);
+        if (AppState.currentState === 'active') await responderPedidosUbicacion(empresaId!);
         if (await iniciarFondo(config)) return; // La tarea de fondo se encarga.
         if (AppState.currentState !== 'active') return;
         const permiso = await Location.getForegroundPermissionsAsync();

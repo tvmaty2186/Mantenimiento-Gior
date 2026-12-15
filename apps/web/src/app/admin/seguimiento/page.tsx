@@ -13,6 +13,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { Mapa } from '@/componentes/Mapa';
 import { diaDe, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
 import { FormularioSimular } from './FormularioSimular';
+import { PedirUbicacion } from './PedirUbicacion';
 
 export const metadata: Metadata = { title: 'Seguimiento GPS' };
 
@@ -20,6 +21,9 @@ export const metadata: Metadata = { title: 'Seguimiento GPS' };
 const EN_LINEA_MS = 10 * 60_000;
 
 const metros = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
+
+/** Un pedido de ubicación sin respuesta en 10 minutos se da por perdido (ADR 095). */
+const ESPERA_PEDIDO_MS = 10 * 60_000;
 
 /** Qué locales mostrar (ADR 089). */
 const VISTAS = ['asistencia', 'programadas', 'avisos'] as const;
@@ -54,7 +58,7 @@ export default async function PaginaSeguimiento({
   const ver: Vista | null = VISTAS.includes(verParam as Vista) ? (verParam as Vista) : null;
   const repo = await repositorio();
   const hoy = diaDe(new Date());
-  const [config, sitios, locales, posiciones, tickets, ordenes, areas] = await Promise.all([
+  const [config, sitios, locales, posiciones, tickets, ordenes, areas, tecnicos, pedidos] = await Promise.all([
     repo.configSeguimiento(empresa.id),
     repo.sitios(empresa.id),
     repo.locales(empresa.id),
@@ -62,6 +66,8 @@ export default async function PaginaSeguimiento({
     puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
     puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
     repo.areas(empresa.id),
+    repo.tecnicos(empresa.id),
+    repo.pedidosUbicacion(empresa.id, inicioDia(hoy)),
   ]);
   const lugares = puntosDeInteres(sitios, locales);
 
@@ -102,7 +108,8 @@ export default async function PaginaSeguimiento({
     .sort((a, b) => a.p.usuarioNombre.localeCompare(b.p.usuarioNombre, 'es'));
   const recorrido = elegido ? posiciones.filter((p) => p.usuarioId === elegido) : [];
   const nombreElegido = recorrido[0]?.usuarioNombre;
-  const tecnicos = modoDemo() ? await repo.tecnicos(empresa.id) : [];
+  const esperandoPedido = (respondidoEn: string | null, pedidoEn: string) => !respondidoEn && ahora - new Date(pedidoEn).getTime() < ESPERA_PEDIDO_MS;
+  const hayEsperando = pedidos.some((p) => esperandoPedido(p.respondidoEn, p.pedidoEn));
   // Los enlaces de la lista conservan los filtros elegidos.
   const conFiltros = (tecnico?: string) => {
     const q = new URLSearchParams();
@@ -248,6 +255,67 @@ export default async function PaginaSeguimiento({
           )}
         </section>
       </div>
+
+
+      <section aria-labelledby="ubicacion-en-vivo" className="hoja flex flex-col gap-4 p-5">
+        <h2 id="ubicacion-en-vivo" className="text-xl font-semibold">{textos.titulos.ubicacionEnVivo}</h2>
+        <p className="text-texto-2">{textos.ayudas.ubicacionEnVivo}</p>
+        <PedirUbicacion tecnicos={tecnicos} esperando={hayEsperando} />
+        {pedidos.length === 0 ? (
+          <p className="text-texto-2">{textos.mensajes.sinPedidosUbicacion}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[40rem] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-borde">
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.tecnico}</th>
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.pedidoA}</th>
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.pedidoPor}</th>
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.respuestaPedido}</th>
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.dondeEsta}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pedidos.map((p) => {
+                  const cerca = p.lat !== null && p.lng !== null ? puntoMasCercano(p.lat, p.lng, lugares) : null;
+                  return (
+                    <tr key={p.id} className="border-b border-borde last:border-0">
+                      <th scope="row" className="py-2 pr-4 font-semibold">{p.tecnico}</th>
+                      <td className="numeros py-2 pr-4">{horaDe(p.pedidoEn)}</td>
+                      <td className="py-2 pr-4">{p.pedidoPor}</td>
+                      <td className="py-2 pr-4">
+                        {p.respondidoEn ? (
+                          <span className="numeros">{horaDe(p.respondidoEn)}</span>
+                        ) : esperandoPedido(p.respondidoEn, p.pedidoEn) ? (
+                          <Insignia tono="info">{p.pushEstado === 'sin_celular' ? textos.estados.sinCelular : textos.estados.esperandoUbicacion}</Insignia>
+                        ) : (
+                          <Insignia tono="alerta">{p.pushEstado === 'sin_celular' ? textos.estados.sinCelular : textos.estados.sinRespuestaUbicacion}</Insignia>
+                        )}
+                      </td>
+                      <td className="py-2 pr-4">
+                        {p.respondidoEn && cerca
+                          ? `${cerca.dentro ? textos.etiquetas.lugar : textos.etiquetas.cercaDe}: ${cerca.punto.nombre} (${metros(cerca.distanciaM)})`
+                          : ''}
+                        {p.respondidoEn ? (
+                          <>
+                            {' '}
+                            <Link
+                              href={conFiltros(p.usuarioId)}
+                              className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0"
+                            >
+                              {textos.botones.verRecorrido}
+                            </Link>
+                          </>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {puede(permisos, 'tickets.ver') || puede(permisos, 'ordenes.ver') ? (
         <section aria-labelledby="locales-avisos" className="hoja flex flex-col gap-4 p-5">
