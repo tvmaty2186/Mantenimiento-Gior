@@ -260,6 +260,8 @@ interface AsignacionHerrDemo {
   estadoDevolucion: EstadoDevolucion | null;
   nota: string | null;
   version: number;
+  /** De qué solicitud salió (ADR 097). */
+  solicitudId?: string;
 }
 type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuarioNombre' | 'depositoNombre'> & {
   depositoId: string | null;
@@ -3950,6 +3952,13 @@ export const repositorioDemo: Repositorio = {
         ...i, reservada: estado().reservas.filter((r) => r.solicitudId === x.id && r.item === n && !r.liberada).reduce((t, r) => t + r.cantidad, 0),
       })),
       historial: x.historial.map((h) => ({ estado: h.estado, comentario: h.comentario, usuarioNombre: h.usuarioId ? nombreDe(h.usuarioId) : '', creadoEn: h.creadoEn })),
+      herramientas: estado().asignacionesHerr.filter((a) => a.solicitudId === x.id).map((a) => {
+        const h = estado().herramientas.get(a.herramientaId);
+        return {
+          asignacionId: a.id, herramientaId: a.herramientaId, codigo: h?.codigo ?? '', nombre: h?.nombre ?? '',
+          modalidad: a.modalidad, vence: a.vence, devuelta: !!a.devueltaEn,
+        };
+      }),
       version: x.version,
     };
   },
@@ -4172,6 +4181,42 @@ export const repositorioDemo: Repositorio = {
     const nuevo: EstadoSolicitud = area.funcion === 'compras' ? 'en_compras' : 'en_panol';
     moverSolicitudDemo(x, nuevo, area.id, `Pasó a ${area.nombre}${c ? `: ${c}` : '.'}`, u.usuarioId);
     return { ok: true, datos: { estado: nuevo } };
+  },
+
+  async entregarHerramientaSolicitud(empresaId, id, d) {
+    // Como public.entregar_herramienta_solicitud() (ADR 097).
+    const u = await usuarioActual();
+    const x = estado().solicitudes.get(id);
+    if (!u || !x || x.empresaId !== empresaId
+      || !(await puedeEn(empresaId, 'entregas.registrar')) || !(await puedeEn(empresaId, 'herramientas.administrar'))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para entregar herramientas.' };
+    }
+    if (x.version !== d.version) return CONFLICTO;
+    if (x.estado !== 'en_panol') return { ok: false, codigo: 'validacion', mensaje: 'La solicitud no está en el pañol.' };
+    const h = estado().herramientas.get(d.herramientaId);
+    if (!h || h.empresaId !== empresaId) return { ok: false, codigo: 'validacion', mensaje: 'Elegí una herramienta de la empresa.' };
+    const r = await repositorioDemo.entregarHerramienta(empresaId, h.id, {
+      tecnicoId: x.paraId, modalidad: d.modalidad, vence: d.vence, motivo: codigoSolicitud(x.numero), firma: d.firma,
+    });
+    if (!r.ok) return r;
+    const e = estado();
+    const ultima = e.asignacionesHerr[e.asignacionesHerr.length - 1];
+    if (ultima) ultima.solicitudId = x.id;
+    const hechas = e.asignacionesHerr.filter((a) => a.solicitudId === x.id).length;
+    const faltan = Math.max(Math.ceil(x.items.reduce((t, i) => t + i.cantidad, 0)), 1) - hechas;
+    const texto = `Herramienta entregada: ${h.nombre} (${h.codigo}).`;
+    if (faltan <= 0) {
+      liberarReservasDemo(x);
+      Object.assign(x, { estado: 'entregada', version: x.version + 1 });
+      x.historial.push({ estado: 'entregada', comentario: texto, usuarioId: u.usuarioId, creadoEn: new Date().toISOString() });
+      avisosSolicitudDemo(x, null, u.usuarioId);
+    } else {
+      x.version += 1;
+      x.historial.push({
+        estado: x.estado, comentario: `${texto} ${faltan === 1 ? 'Falta 1.' : `Faltan ${faltan}.`}`, usuarioId: u.usuarioId, creadoEn: new Date().toISOString(),
+      });
+    }
+    return { ok: true, datos: { estado: x.estado } };
   },
 
   async herramientas(empresaId) {

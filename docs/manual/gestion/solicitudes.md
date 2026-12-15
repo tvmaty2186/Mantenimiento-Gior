@@ -92,6 +92,17 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 **Resultado:** "Listo. Armamos la entrega y le avisamos para que la retire." Queda "Para retirar". Para retirar: sale
 del depósito cuando el técnico firma. En mano: sale al registrarla y el técnico confirma en la app. Después queda "Entregada".
 
+### Entregar una herramienta con código (pañol)
+Para solicitudes de tipo herramienta "En el pañol". Hace falta poder administrar herramientas.
+1. Abrí la solicitud y bajá a **Prestar o asignar**.
+2. Elegí la **Herramienta** (solo aparecen las disponibles, ejemplo: `DET-01 · Detector de fugas de gas`).
+3. Elegí **Préstamo** (con **Devolver antes de**) o **Asignación**.
+4. Quien recibe firma en el recuadro, o marcá **Firmo escribiendo mi nombre**.
+5. Tocá **Entregar y firmar**.
+**Resultado:** "Listo. La herramienta quedó a cargo del técnico." Aparece en **Herramientas entregadas** y en **A mi
+cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entregada"; si falta alguna, el historial dice
+"Falta 1." y sigue en el pañol.
+
 ### Pasar a otra área
 1. Abrí la solicitud "En el pañol" o "En compras".
 2. En **Pasar a otra área**, elegí el **Área** (ejemplo: `Compras`) y, si querés, un **Comentario**.
@@ -130,6 +141,9 @@ del depósito cuando el técnico firma. En mano: sale al registrarla y el técni
 | Escribí un comentario. | Rechazar, pasar a compras o comentar sin texto | Escribí el motivo |
 | Elegí dónde retira. | Preparar entrega sin sitio | Elegí el sitio |
 | Elegí de qué depósito sale. | Con control de stock, sin depósito | Elegí el depósito |
+| Elegí la herramienta. | Entregar herramienta sin elegirla | Elegila |
+| Dibujá la firma en el recuadro. | Falta la firma | Que firme o marcá Firmo escribiendo mi nombre |
+| No hay herramientas disponibles para entregar. | Todas están prestadas, asignadas o en reparación | Esperá una devolución o usá Preparar entrega |
 | Este tipo de pedido lleva el local. | El tipo pide local | Elegí el local |
 | La solicitud ya está en esa área. | Pasar a la misma área | Elegí otra |
 | Ya hay un área con ese nombre. / Ya hay un tipo de pedido con ese nombre. | Nombre repetido | Cambialo |

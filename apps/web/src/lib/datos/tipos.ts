@@ -120,11 +120,32 @@ export interface MovimientoSolicitud {
   creadoEn: string;
 }
 
+/** Herramienta entregada desde la solicitud (ADR 097). */
+export interface HerramientaDeSolicitud {
+  asignacionId: string;
+  herramientaId: string;
+  codigo: string;
+  nombre: string;
+  modalidad: TipoEntregaHerramienta;
+  vence: string | null;
+  devuelta: boolean;
+}
+
+export interface DatosHerramientaSolicitud {
+  herramientaId: string;
+  modalidad: TipoEntregaHerramienta;
+  /** ISO; null = el plazo de la herramienta (solo préstamos). */
+  vence: string | null;
+  firma: DatosRecepcion;
+  version: number;
+}
+
 export interface Solicitud extends SolicitudResumen {
   motivo: string | null;
   otId: string | null;
   entregaId: string | null;
   items: ItemSolicitud[];
+  herramientas: HerramientaDeSolicitud[];
   historial: MovimientoSolicitud[];
   version: number;
 }
@@ -1456,6 +1477,10 @@ export interface Repositorio {
   /** Pasa la solicitud a otra área; el estado sigue a la función del área. */
   derivarSolicitud(
     empresaId: string, id: string, areaId: string, comentario: string | null, version: number,
+  ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
+  /** El pañol entrega una herramienta disponible a quien es la solicitud (ADR 097). Con todas, queda entregada. */
+  entregarHerramientaSolicitud(
+    empresaId: string, id: string, datos: DatosHerramientaSolicitud,
   ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
   /** Herramientas (ADR 036): el pañol ve todas; el técnico, las que tiene o tuvo. */
   herramientas(empresaId: string): Promise<HerramientaResumen[]>;

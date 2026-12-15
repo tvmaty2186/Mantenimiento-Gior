@@ -1757,12 +1757,21 @@ export const repositorioSupabase: Repositorio = {
     const { data: res } = await sb.from('stock_reservas').select('item_id, cantidad').eq('solicitud_id', id).is('liberada_en', null);
     const reservas = new Map<string, number>();
     for (const r of (res ?? []) as any[]) reservas.set(r.item_id, (reservas.get(r.item_id) ?? 0) + Number(r.cantidad));
+    const { data: herr } = await sb
+      .from('asignaciones_herramienta')
+      .select('id, herramienta_id, modalidad, devolucion_prevista_en, devuelta_en, entregada_en, herramientas (codigo, nombre)')
+      .eq('solicitud_id', id)
+      .order('entregada_en');
     return {
       ...aSolicitudResumen(f, n),
       motivo: f.motivo,
       otId: f.ot_id,
       entregaId: f.entrega_id,
       items: itemsSolicitud(f, reservas),
+      herramientas: ((herr ?? []) as any[]).map((a) => ({
+        asignacionId: a.id, herramientaId: a.herramienta_id, codigo: a.herramientas?.codigo ?? '', nombre: a.herramientas?.nombre ?? '',
+        modalidad: a.modalidad, vence: a.devolucion_prevista_en, devuelta: !!a.devuelta_en,
+      })),
       historial: hist.map((h: any) => ({ estado: h.estado, comentario: h.comentario, usuarioNombre: n.get(h.usuario_id) ?? '', creadoEn: h.creado_en })),
       version: f.version,
     };
@@ -1857,6 +1866,17 @@ export const repositorioSupabase: Repositorio = {
     const { data, error } = await sb.rpc('derivar_solicitud', { p_solicitud: id, p_area: areaId, p_comentario: comentario, p_version: version });
     if (error) return traducir(error);
     return { ok: true, datos: { estado: data as EstadoSolicitud } };
+  },
+
+  async entregarHerramientaSolicitud(_empresaId, id, d) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('entregar_herramienta_solicitud', {
+      p_solicitud: id, p_herramienta: d.herramientaId, p_modalidad: d.modalidad, p_vence: d.vence,
+      p_nombre: d.firma.nombre, p_firma: d.firma.firma, p_firma_escrita: d.firma.firmaEscrita, p_version: d.version,
+    });
+    if (error) return traducir(error);
+    const { data } = await sb.from('solicitudes').select('estado').eq('id', id).maybeSingle();
+    return { ok: true, datos: { estado: ((data as any)?.estado ?? 'en_panol') as EstadoSolicitud } };
   },
 
   async herramientas(empresaId) {

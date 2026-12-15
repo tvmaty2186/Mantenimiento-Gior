@@ -159,4 +159,32 @@ test.describe('Solicitudes', () => {
     // Fotos y archivos en la solicitud.
     await expect(page.getByRole('heading', { name: 'Fotos y archivos' })).toBeVisible();
   });
+
+  test('el pañol entrega una herramienta desde la solicitud y queda entregada (ADR 097)', async ({ page }) => {
+    await ingresar(page, 'tecnico2@demo.gior');
+    await page.goto('/admin/solicitudes/nueva');
+    await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'Herramienta' });
+    await page.getByLabel('Descripción').fill('Detector de fugas');
+    await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+    await expect(page.getByText('Listo. Enviamos la solicitud.')).toBeVisible();
+    const url = page.url();
+
+    await ingresar(page);
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Aprobar' }).click();
+    const llego = page.getByRole('button', { name: 'Llegó: al pañol' });
+    if (await llego.isVisible()) await llego.click();
+    await expect(page.getByRole('main').getByText('En el pañol', { exact: true }).first()).toBeVisible();
+    const entregar = page.getByRole('region', { name: 'Prestar o asignar' });
+    await expect(entregar.getByLabel('Nombre de quien recibe')).toHaveValue('Tamara Técnica');
+    await entregar.getByRole('button', { name: 'Entregar y firmar' }).click();
+    await expect(page.getByText('Elegí la herramienta.')).toBeVisible();
+    await entregar.getByLabel('Herramienta', { exact: true }).selectOption({ index: 1 });
+    await entregar.getByLabel('Firmo escribiendo mi nombre').check();
+    await entregar.getByRole('button', { name: 'Entregar y firmar' }).click();
+    await expect(page.getByText('Listo. La herramienta quedó a cargo del técnico.')).toBeVisible();
+    await expect(page.getByRole('main').getByText('Entregada', { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Herramientas entregadas' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Prestar o asignar' })).toHaveCount(0);
+  });
 });

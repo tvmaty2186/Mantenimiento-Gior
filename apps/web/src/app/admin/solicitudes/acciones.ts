@@ -5,7 +5,9 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { CATEGORIAS_SOLICITUD, repositorio, type AccionSolicitud, type CategoriaSolicitud, type FuncionAreaSolicitud } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, textoOpcional } from '@/lib/validacion';
+import { leerFirma } from '../herramientas/firma';
 
 export interface EstadoSolicitudForm {
   mensaje?: string;
@@ -161,4 +163,27 @@ export async function guardarTipoSolicitud(id: string | null, _previo: EstadoSol
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/solicitudes/configuracion');
   return { guardado: true };
+}
+
+/** El pañol entrega una herramienta disponible a quien es la solicitud (ADR 097). */
+export async function entregarHerramientaSolicitud(id: string, _previo: EstadoSolicitudForm, formulario: FormData): Promise<EstadoSolicitudForm> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const errores: Record<string, string> = {};
+  const herramientaId = String(formulario.get('herramientaId') ?? '');
+  const modalidad = String(formulario.get('modalidad') ?? '');
+  if (!herramientaId) errores.herramientaId = 'Elegí la herramienta.';
+  if (modalidad !== 'prestamo' && modalidad !== 'asignacion') errores.modalidad = 'Elegí asignación o préstamo.';
+  const vence = modalidad === 'prestamo' ? desdeEntradaFechaHora(String(formulario.get('vence') ?? '')) : null;
+  if (vence === undefined) errores.vence = 'Ingresá una fecha y hora válidas.';
+  else if (vence && new Date(vence).getTime() <= Date.now()) errores.vence = 'Tiene que ser una fecha futura.';
+  const firma = leerFirma(formulario, errores);
+  if (Object.keys(errores).length > 0 || !firma) return { errores, mensaje: 'Revisá los campos marcados.' };
+  const res = await (await repositorio()).entregarHerramientaSolicitud(empresa.id, id, {
+    herramientaId, modalidad: modalidad as 'prestamo' | 'asignacion', vence: vence ?? null, firma, version: Number(formulario.get('version')),
+  });
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/solicitudes');
+  revalidatePath('/admin/herramientas');
+  redirect(`/admin/solicitudes/${encodeURIComponent(id)}?herramienta=1`);
 }
