@@ -67,6 +67,7 @@ import type {
   Turno,
   EstadoTicket,
   MensajeTicket,
+  PropuestaIa,
   Ticket,
   CasoError,
   CredencialVerificada,
@@ -3037,6 +3038,54 @@ export const repositorioSupabase: Repositorio = {
   async enviarMensajeTicket(empresaId, id, texto) {
     const sb = await clienteServidor();
     const { error } = await sb.from('ticket_mensajes').insert({ empresa_id: empresaId, ticket_id: id, texto });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async propuestasIa(empresaId, ticketId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('propuestas_ia')
+      .select('id, ticket_id, estado, area_gestion_id, urgencia, atencion, tecnico_id, borrador, justificacion, modelo, creado_en, creado_por, resuelto_en, areas_gestion(nombre)')
+      .eq('empresa_id', empresaId)
+      .eq('ticket_id', ticketId)
+      .order('creado_en', { ascending: false })
+      .limit(10);
+    if (error) throw error;
+    const filas = data ?? [];
+    const n = await nombres(empresaId, filas.flatMap((f) => [f.creado_por as string | null, f.tecnico_id as string | null]));
+    return filas.map((f) => ({
+      id: f.id as string,
+      ticketId: f.ticket_id as string,
+      estado: f.estado as PropuestaIa['estado'],
+      areaId: (f.area_gestion_id as string | null) ?? null,
+      areaNombre: (f.areas_gestion as unknown as { nombre: string } | null)?.nombre ?? null,
+      urgencia: (f.urgencia as PropuestaIa['urgencia']) ?? null,
+      atencion: (f.atencion as PropuestaIa['atencion']) ?? null,
+      tecnicoId: (f.tecnico_id as string | null) ?? null,
+      tecnicoNombre: f.tecnico_id ? (n.get(f.tecnico_id as string) ?? null) : null,
+      borrador: (f.borrador as string | null) ?? null,
+      justificacion: f.justificacion as string,
+      modelo: f.modelo as string,
+      creadoEn: f.creado_en as string,
+      creadoPorNombre: n.get(f.creado_por as string) ?? '',
+      resueltoEn: (f.resuelto_en as string | null) ?? null,
+    }));
+  },
+
+  async registrarPropuestaIa(_empresaId, ticketId, d) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('registrar_propuesta_ia', {
+      p_ticket: ticketId, p_area: d.areaId, p_urgencia: d.urgencia, p_atencion: d.atencion, p_tecnico: d.tecnicoId,
+      p_borrador: d.borrador, p_justificacion: d.justificacion, p_modelo: d.modelo,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data as string } };
+  },
+
+  async resolverPropuestaIa(_empresaId, id, aplicada) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('resolver_propuesta_ia', { p_propuesta: id, p_aplicada: aplicada });
     if (error) return traducir(error);
     return { ok: true };
   },

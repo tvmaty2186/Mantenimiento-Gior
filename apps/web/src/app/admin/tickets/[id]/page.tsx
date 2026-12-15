@@ -17,6 +17,8 @@ import { NuevoMensaje } from '../Conversacion';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { FormularioTicket } from '../FormularioTicket';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
+import { iaDisponible } from '@/lib/ia/agente';
+import { SugerenciaIa } from '../PropuestaIa';
 
 export const metadata: Metadata = { title: 'Ticket' };
 
@@ -37,7 +39,7 @@ export default async function PaginaTicket({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string; conformidad?: string; subido?: string }>;
+  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string; conformidad?: string; subido?: string; ia?: string }>;
 }) {
   const { id } = await params;
   const q = await searchParams;
@@ -56,7 +58,10 @@ export default async function PaginaTicket({
     repo.archivos(empresa.id, 'ticket', id),
   ]);
   const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
-  const cercanos = gestiona && abierto ? await tecnicosCercanos(repo, empresa.id, permisos, ticket) : null;
+  const [cercanos, propuestas] = gestiona && abierto
+    ? await Promise.all([tecnicosCercanos(repo, empresa.id, permisos, ticket), repo.propuestasIa(empresa.id, id)])
+    : [null, []];
+  const propuestaPendiente = propuestas.find((p) => p.estado === 'pendiente') ?? null;
   const otros = todos
     .filter((t) => t.id !== ticket.id && !['rechazado', 'unido', 'cerrado'].includes(t.estado))
     .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
@@ -164,6 +169,21 @@ export default async function PaginaTicket({
           </div>
         ) : null}
       </section>
+
+      {gestiona && abierto ? (
+        <section id="sugerencia-ia" aria-labelledby="titulo-sugerencia-ia" className="hoja p-5">
+          <h2 id="titulo-sugerencia-ia" className="mb-4 flex items-center gap-2 text-xl font-semibold">
+            <Bot aria-hidden="true" className="size-5" />
+            {textos.titulos.sugerenciaIa}
+          </h2>
+          <SugerenciaIa
+            ticket={{ id: ticket.id, version: ticket.version }}
+            disponible={iaDisponible()}
+            propuesta={propuestaPendiente}
+            recienPedida={!!q.ia}
+          />
+        </section>
+      ) : null}
 
       <section aria-labelledby="conversacion" className="hoja p-5">
         <h2 id="conversacion" className="mb-4 text-xl font-semibold">{textos.titulos.conversacion}</h2>

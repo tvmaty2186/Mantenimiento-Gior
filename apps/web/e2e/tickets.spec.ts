@@ -65,6 +65,24 @@ test.describe('Tickets de los locales', () => {
     await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Se creó la OT-');
   });
 
+  test('la IA sugiere cómo clasificar y una persona la aplica', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/tickets/tk-3');
+    const seccion = page.getByRole('region', { name: 'Sugerencia de la IA' });
+    await expect(seccion).toBeVisible();
+    await seccion.getByRole('button', { name: 'Pedir sugerencia' }).click();
+    await expect(page.getByText('La IA dejó una sugerencia.', { exact: false })).toBeVisible();
+    const tarjeta = page.getByTestId('sugerencia-ia');
+    await expect(tarjeta).toContainText('Electricidad');
+    await expect(tarjeta).toContainText('Técnico sugerido');
+    // El borrador va al cuadro de la conversación: lo manda una persona.
+    await tarjeta.getByRole('button', { name: 'Usar como respuesta' }).click();
+    await expect(page.getByLabel('Mensaje')).toHaveValue(/recibimos el pedido/);
+    await tarjeta.getByRole('button', { name: 'Aplicar sugerencia' }).click();
+    await expect(page.getByText('El ticket se actualizó.')).toBeVisible();
+    await expect(page.getByTestId('sugerencia-ia')).toHaveCount(0);
+  });
+
   test('unir un ticket a otro y rechazar pide motivo', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/tickets/tk-3');

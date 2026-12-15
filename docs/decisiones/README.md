@@ -103,3 +103,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [096](096-solicitudes-tipos-areas-reservas.md) | Solicitudes v2: tipos y áreas, reserva y descuento de stock, fotos | Aceptada |
 | [097](097-herramientas-desde-solicitud.md) | Entregar herramientas con código desde una solicitud | Aceptada |
 | [098](098-fotos-de-formularios-en-storage.md) | Fotos, archivos y firma de formularios en Storage, también desde el panel | Aceptada |
+| [099](099-agente-ia-tickets.md) | Agente de IA para tickets: sugerencias que aprueba una persona | Aceptada |

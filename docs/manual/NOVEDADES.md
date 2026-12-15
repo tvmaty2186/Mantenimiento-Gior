@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-15 | gestion/sugerencia-ia.md | Ficha del ticket: sección **Sugerencia de la IA** con **Pedir sugerencia**, la propuesta (Especialidad, Urgencia, Cuándo se atiende, Técnico sugerido, Por qué, Borrador de respuesta), **Usar como respuesta**, **Aplicar sugerencia** y **Descartar**. |
 | 2026-12-15 | gestion/formularios.md | **Completar formulario** en el panel: preguntas de foto con **Agregar foto**, de archivo con **Subir archivo** y **Quitar**; firma con recuadro y **Usar esta firma** ("Firma cargada."). En **Ver respuestas**, fotos y firma en miniatura y archivos como enlace. |
 | 2026-12-16 | gestion/usuarios.md | En **Invitar**, **Por WhatsApp** aparece primero y viene elegido de entrada (antes era **Por mail**). |
 | 2026-12-15 | gestion/solicitudes.md | En la ficha de una solicitud de herramienta "En el pañol", sección **Prestar o asignar** (Herramienta, Préstamo o Asignación, Devolver antes de, firma, **Entregar y firmar**) y lista **Herramientas entregadas**. |

@@ -1124,6 +1124,28 @@ export interface MensajeTicket {
   creadoEn: string;
 }
 
+/** Lo que propone la IA para un ticket (ADR 099). Una persona lo aplica o lo descarta. */
+export interface DatosPropuestaIa {
+  areaId: string | null;
+  urgencia: PrioridadOrden | null;
+  atencion: Atencion | null;
+  tecnicoId: string | null;
+  borrador: string | null;
+  justificacion: string;
+  modelo: string;
+}
+
+export interface PropuestaIa extends DatosPropuestaIa {
+  id: string;
+  ticketId: string;
+  estado: 'pendiente' | 'aplicada' | 'descartada';
+  areaNombre: string | null;
+  tecnicoNombre: string | null;
+  creadoEn: string;
+  creadoPorNombre: string;
+  resueltoEn: string | null;
+}
+
 /** Persona de la empresa con sus especialidades (áreas) y locales de trabajo (ADR 016). */
 export interface Tecnico extends Persona {
   especialidades: string[];
@@ -1604,6 +1626,10 @@ export interface Repositorio {
   convertirTicketEnOt(empresaId: string, id: string, version: number): Promise<Resultado<{ otId: string }>>;
   mensajesTicket(empresaId: string, id: string): Promise<MensajeTicket[]>;
   enviarMensajeTicket(empresaId: string, id: string, texto: string): Promise<Resultado>;
+  /** Sugerencias de la IA para un ticket, la más nueva primero (solo quien gestiona tickets). */
+  propuestasIa(empresaId: string, ticketId: string): Promise<PropuestaIa[]>;
+  registrarPropuestaIa(empresaId: string, ticketId: string, datos: DatosPropuestaIa): Promise<Resultado<{ id: string }>>;
+  resolverPropuestaIa(empresaId: string, id: string, aplicada: boolean): Promise<Resultado>;
   preferencia(clave: string, empresaId: string | null): Promise<unknown>;
   guardarPreferencia(clave: string, valor: unknown, empresaId: string | null): Promise<void>;
 }

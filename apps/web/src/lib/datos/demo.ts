@@ -51,6 +51,7 @@ import type {
   Legajo,
   EstadoTicket,
   MensajeTicket,
+  PropuestaIa,
   Ticket,
   TicketResumen,
   TipoTurno,
@@ -242,6 +243,8 @@ interface EstadoDemo {
   /** Historial de cambios (como public.auditoria). El más nuevo al final. */
   historial: Array<Cambio & { empresaId: string }>;
   notificaciones: Array<Notificacion & { empresaId: string; usuarioId: string }>;
+  /** Sugerencias del agente de IA para tickets (ADR 099). */
+  propuestasIa: Array<Omit<PropuestaIa, 'areaNombre' | 'tecnicoNombre' | 'creadoPorNombre'> & { empresaId: string; creadoPorId: string | null; resueltoPorId: string | null }>;
 }
 
 interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre'> {
@@ -481,6 +484,7 @@ function crearEstado(): EstadoDemo {
     ]),
     fotosLegajo: new Map(),
     tickets: crearTickets(),
+    propuestasIa: [],
     respuestas: crearRespuestas(),
     planes: crearPlanes(),
     documentos: crearDocumentos(),
@@ -5069,6 +5073,66 @@ export const repositorioDemo: Repositorio = {
       avisarConPermisoDemo('tickets.gestionar', empresaId, t.localId,
         { tipo: 'ticket.mensaje', titulo: `Mensaje nuevo en ${cod}`, cuerpo: texto.slice(0, 300), enlace: `/admin/tickets/${t.id}` }, t.creadoPor);
     }
+    return { ok: true };
+  },
+
+  async propuestasIa(empresaId, ticketId) {
+    const t = estado().tickets.get(ticketId);
+    if (!t || t.empresaId !== empresaId || !(await puedeEn(empresaId, 'tickets.gestionar', t.localId))) return [];
+    return estado().propuestasIa
+      .filter((p) => p.ticketId === ticketId && p.empresaId === empresaId)
+      .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+      .slice(0, 10)
+      .map(({ empresaId: _e, creadoPorId, resueltoPorId: _r, ...p }) => ({
+        ...p,
+        areaNombre: p.areaId ? estado().areas.get(p.areaId)?.nombre ?? null : null,
+        tecnicoNombre: p.tecnicoId ? nombreDe(p.tecnicoId) || null : null,
+        creadoPorNombre: creadoPorId ? nombreDe(creadoPorId) : '',
+      }));
+  },
+
+  async registrarPropuestaIa(empresaId, ticketId, d) {
+    const t = estado().tickets.get(ticketId);
+    if (!t || t.empresaId !== empresaId || !(await puedeEn(empresaId, 'tickets.gestionar', t.localId))) return SIN_PERMISO;
+    if (!['abierto', 'en_revision'].includes(t.estado)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Solo se puede pedir una sugerencia para un ticket abierto.' };
+    }
+    const justificacion = d.justificacion.trim().slice(0, 1000);
+    if (!justificacion) return { ok: false, codigo: 'validacion', mensaje: 'La sugerencia vino vacía.' };
+    const u = await usuarioActual();
+    const ahora = new Date().toISOString();
+    for (const p of estado().propuestasIa) {
+      if (p.ticketId === ticketId && p.estado === 'pendiente') {
+        p.estado = 'descartada';
+        p.resueltoEn = ahora;
+        p.resueltoPorId = u?.usuarioId ?? null;
+      }
+    }
+    const areaId = d.areaId && estado().areas.get(d.areaId)?.empresaId === empresaId ? d.areaId : null;
+    const tecnicoId = d.tecnicoId && estado().usuarios.some((x) => x.usuarioId === d.tecnicoId && x.membresias[empresaId]) ? d.tecnicoId : null;
+    const id = `pia-${crypto.randomUUID()}`;
+    const fila = {
+      id, empresaId, ticketId, estado: 'pendiente' as const, areaId, urgencia: d.urgencia, atencion: d.atencion, tecnicoId,
+      borrador: d.borrador?.trim().slice(0, 2000) || null, justificacion, modelo: d.modelo.slice(0, 80),
+      creadoEn: ahora, creadoPorId: u?.usuarioId ?? null, resueltoEn: null, resueltoPorId: null,
+    };
+    estado().propuestasIa.push(fila);
+    // Como privado.auditar() con app.actor_tipo = 'agente_ia'.
+    registrarCambioDemo(empresaId, u?.usuarioId ?? null, 'INSERT', 'propuestas_ia', id, null, { ticketId, areaId, urgencia: d.urgencia, atencion: d.atencion });
+    const ultimo = estado().historial[estado().historial.length - 1];
+    if (ultimo) ultimo.actorTipo = 'agente_ia';
+    return { ok: true, datos: { id } };
+  },
+
+  async resolverPropuestaIa(empresaId, id, aplicada) {
+    const p = estado().propuestasIa.find((x) => x.id === id && x.empresaId === empresaId);
+    const t = p ? estado().tickets.get(p.ticketId) : undefined;
+    if (!p || !t || !(await puedeEn(empresaId, 'tickets.gestionar', t.localId))) return SIN_PERMISO;
+    if (p.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'Esta sugerencia ya se resolvió.' };
+    const u = await usuarioActual();
+    p.estado = aplicada ? 'aplicada' : 'descartada';
+    p.resueltoEn = new Date().toISOString();
+    p.resueltoPorId = u?.usuarioId ?? null;
     return { ok: true };
   },
 
