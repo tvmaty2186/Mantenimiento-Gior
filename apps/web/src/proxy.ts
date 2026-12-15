@@ -21,7 +21,8 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await sb.auth.getUser();
+  // Renueva el token si venció; getClaims lo verifica sin un viaje a Auth en cada pedido (ADR 100).
+  await sb.auth.getClaims();
   return respuesta;
 }
 

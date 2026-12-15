@@ -737,13 +737,17 @@ export const repositorioSupabase: Repositorio = {
 
   async sesion() {
     const sb = await clienteServidor();
-    const { data } = await sb.auth.getUser();
-    if (!data.user) return null;
-    const { data: perfil } = await sb.from('usuarios').select('nombre, apellido, activo, es_superadmin').eq('id', data.user.id).single();
+    // getClaims verifica la firma del token en el servidor (claves asimétricas, JWKS en memoria) sin ir a Auth
+    // en cada pantalla: antes getUser sumaba un viaje por navegación (lentitud al tocar botones, 16/12/2026).
+    const { data } = await sb.auth.getClaims();
+    const id = data?.claims?.sub;
+    if (!id) return null;
+    const email = typeof data.claims.email === 'string' ? data.claims.email : '';
+    const { data: perfil } = await sb.from('usuarios').select('nombre, apellido, activo, es_superadmin').eq('id', id).single();
     if (perfil && !perfil.activo) return null;
     const nombre = perfil ? `${perfil.nombre} ${perfil.apellido}`.trim() : '';
     return {
-      usuarioId: data.user.id, email: data.user.email ?? '', nombre: nombre || (data.user.email ?? ''),
+      usuarioId: id, email, nombre: nombre || email,
       esSuperadmin: perfil?.es_superadmin === true,
     };
   },
@@ -1701,6 +1705,18 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.rpc('rechazar_entrega', { p_entrega: id, p_motivo: motivo });
     if (error) return traducir(error);
     return { ok: true, datos: undefined };
+  },
+
+  async avisosSinLeer(empresaId) {
+    const sb = await clienteServidor();
+    // Solo cuenta (sin traer filas): RLS ya limita a los avisos del usuario.
+    const { count, error } = await sb
+      .from('notificaciones')
+      .select('id', { count: 'exact', head: true })
+      .eq('empresa_id', empresaId)
+      .is('leida_en', null);
+    if (error) throw error;
+    return count ?? 0;
   },
 
   async notificaciones(empresaId) {

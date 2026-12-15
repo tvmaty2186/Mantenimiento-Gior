@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-16 | (todas las pantallas del panel y Mi local) | Al tocar un botón o enlace aparece al instante la pantalla **Cargando…** (bloques grises) mientras llega la nueva. Las pantallas cargan más rápido. |
 | 2026-12-16 | gestion/usuarios.md | En **Invitar**, **Por WhatsApp** aparece primero y viene elegido de entrada (antes era **Por mail**). |
 | 2026-12-15 | gestion/solicitudes.md | Solicitudes: botón **Tipos y áreas** (pantalla **Tipos de pedido y áreas**: Nuevo tipo de pedido, Lo atiende, Necesita aprobación, Lleva el local; Nueva área, Qué hace, Integrantes). Columna **Área**. En la ficha: **Reservado**, **Cómo se entrega** (Para retirar / En mano), **Sale del depósito**, **Pasar a otra área** y **Fotos y archivos**. |
 | 2026-12-15 | gestion/seguimiento.md, tecnicos/app.md | Panel: en **Seguimiento GPS**, sección **Ubicación en vivo** (Técnico, **Pedir ubicación** y la tabla de pedidos de hoy con Respuesta y Dónde está: **Esperando**, **Sin celular** o **Sin respuesta**). App: contesta sola cuando la empresa pide la ubicación, sin aviso visible. |

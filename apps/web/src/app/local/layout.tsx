@@ -14,8 +14,10 @@ export const metadata: Metadata = { title: { template: '%s · Mi local', default
 /** Portal del encargado (ADR 068): pensado para el celular, con lo justo para reportar y seguir sus pedidos. */
 export default async function LayoutLocal({ children }: { children: React.ReactNode }) {
   const { empresa, modo } = await contexto();
-  const marca = await marcaActual();
-  const sinLeer = empresa ? (await (await repositorio()).notificaciones(empresa.id)).filter((n) => !n.leida).length : 0;
+  const [marca, sinLeer] = await Promise.all([
+    marcaActual(),
+    empresa ? repositorio().then((r) => r.avisosSinLeer(empresa.id)) : Promise.resolve(0),
+  ]);
   return (
     <div className="flex min-h-dvh flex-col">
       {modo === 'demo' ? (

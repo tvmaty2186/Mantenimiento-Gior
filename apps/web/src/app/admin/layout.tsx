@@ -28,8 +28,10 @@ function iniciales(nombre: string) {
 export default async function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const { sesion, empresas, empresa, permisos, modo } = await contexto();
   const items = menuVisible(permisos, sesion.esSuperadmin, { usaStock: empresa?.usaStock ?? true });
-  const marca = await marcaActual();
-  const sinLeer = empresa ? (await (await repositorio()).notificaciones(empresa.id)).filter((n) => !n.leida).length : 0;
+  const [marca, sinLeer] = await Promise.all([
+    marcaActual(),
+    empresa ? repositorio().then((r) => r.avisosSinLeer(empresa.id)) : Promise.resolve(0),
+  ]);
 
   return (
     <div className="flex min-h-dvh flex-col">

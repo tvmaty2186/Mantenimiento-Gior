@@ -1433,6 +1433,8 @@ export interface Repositorio {
   rechazarEntrega(empresaId: string, id: string, motivo: string): Promise<Resultado>;
   /** Avisos del usuario actual, los más nuevos primero (hasta 100). */
   notificaciones(empresaId: string): Promise<Notificacion[]>;
+  /** Cuántos avisos sin leer tiene el usuario actual (la campanita de la barra; consulta liviana). */
+  avisosSinLeer(empresaId: string): Promise<number>;
   /** Marca como leídas las indicadas (o todas si `ids` es null). */
   leerNotificaciones(empresaId: string, ids: string[] | null): Promise<void>;
   /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */

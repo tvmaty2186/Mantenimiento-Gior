@@ -101,3 +101,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [094](094-llegue-me-fui.md) | Llegué / me fui: entrada y salida del local en la app | Aceptada |
 | [095](095-ubicacion-en-vivo.md) | Ubicación en vivo: pedirle la ubicación al celular del técnico | Aceptada |
 | [096](096-solicitudes-tipos-areas-reservas.md) | Solicitudes v2: tipos y áreas, reserva y descuento de stock, fotos | Aceptada |
+| [100](100-panel-rapido-al-tocar.md) | El panel responde al instante al tocar un botón | Aceptada |

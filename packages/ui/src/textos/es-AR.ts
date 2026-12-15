@@ -767,6 +767,7 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    cargando: 'Cargando…',
     reservado: 'Reservado',
     sinAprobacion: 'Sin aprobación',
     conLocal: 'Con local',

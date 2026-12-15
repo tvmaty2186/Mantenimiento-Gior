@@ -3913,6 +3913,10 @@ export const repositorioDemo: Repositorio = {
     return { ok: true, datos: undefined };
   },
 
+  async avisosSinLeer(empresaId) {
+    return (await this.notificaciones(empresaId)).filter((n) => !n.leida).length;
+  },
+
   async notificaciones(empresaId) {
     const u = await usuarioActual();
     if (!u?.membresias[empresaId]) return [];
