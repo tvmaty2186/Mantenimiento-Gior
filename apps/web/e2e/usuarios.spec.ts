@@ -13,6 +13,7 @@ test.describe('Usuarios', () => {
     await expect(page.getByRole('heading', { name: 'Usuarios', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Invitar' }).click();
     await expect(page.getByRole('heading', { name: 'Invitar a una persona', level: 1 })).toBeVisible();
+    await page.getByLabel('Por mail').check();
     await page.getByLabel('Email', { exact: true }).fill('Nueva.Encargada@demo.gior');
     await page.getByLabel('Nombre', { exact: true }).fill('Nadia Nueva');
     await elegirEnDesplegable(page, 'Rol', 'Encargado de local');
@@ -27,6 +28,7 @@ test.describe('Usuarios', () => {
     // No se invita dos veces.
     await page.getByRole('link', { name: 'Invitar' }).click();
     await expect(page.getByRole('heading', { name: 'Invitar a una persona', level: 1 })).toBeVisible();
+    await page.getByLabel('Por mail').check();
     await page.getByLabel('Email', { exact: true }).fill('nueva.encargada@demo.gior');
     await page.getByLabel('Nombre', { exact: true }).fill('Nadia');
     await elegirEnDesplegable(page, 'Rol', 'Técnico');

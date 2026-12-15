@@ -41,3 +41,7 @@ por WhatsApp. Ordenalo bien y fijate si me olvidé de algo").
   versión y aislamiento entre empresas). Hay que publicar la Edge Function `invitar` (BITACORA §6).
 - Los mails de invitación salen del remitente de Supabase (pocos por hora) hasta que se cargue el mail de la empresa
   como SMTP en Supabase (Authentication › Emails › SMTP Settings).
+
+## Cambio del 16/12/2026
+**Por WhatsApp** viene elegido de entrada y aparece primero: el dueño va a invitar casi siempre así. **Por mail**
+sigue disponible.

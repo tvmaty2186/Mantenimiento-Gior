@@ -11,7 +11,8 @@ test.describe('Legajo', () => {
     const sufijo = String(Date.now() % 100000);
     await ingresar(page);
     await page.goto('/admin/usuarios/invitar');
-    await page.getByLabel('Por WhatsApp').check();
+    // WhatsApp viene elegido de entrada: es como se invita casi siempre.
+    await expect(page.getByLabel('Por WhatsApp')).toBeChecked();
     await page.getByLabel('Nombre', { exact: true }).fill('Lucas');
     await page.getByLabel(/^Apellido/).fill(`Pérez${sufijo}`);
     await expect(page.getByLabel(/^Nombre de usuario/)).toHaveValue(`lperez${sufijo}`);

@@ -348,13 +348,13 @@ herramientas desde una solicitud; 5. revisar que todas las fotos de formularios 
 herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), entregar herramientas desde una solicitud, vencimiento y reposición de EPP,
 ~~aviso al desactivar un técnico que tiene cosas a cargo~~ (hecho, ADR 078).
 
-**El dueño decidió (2026-12-07):** por ahora no~~, correo propio (SMTP)~~ (el 14/12 pidió conectar el mail de la empresa: ver §10) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
+**El dueño decidió (2026-12-07):** por ahora no correo propio (SMTP; las invitaciones van por WhatsApp) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
 
 **Solo lo puede hacer el dueño:** correo propio (SMTP, ej. Resend) para que los mails no caigan en spam y no haya
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-15)
+## 10. Para seguir desde otro chat (al 2026-12-16)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
 `20261215000400_solicitudes_v2.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui y ubicación en vivo). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
@@ -372,10 +372,9 @@ dueño** (foto, nombre, apellido, teléfono, mail, sector, especialidad, vehícu
 contraseña): DNI, Cuil, nacimiento, domicilio, emergencias, ingreso y registro se sacaron por ser demasiado
 personales. No agregar datos personales que no pida.
 
-**Mail de la empresa – descartado por ahora (el dueño lo frenó el 15/12; no es pendiente activo). Si lo retoma:** cargar el SMTP en Supabase (Authentication › Emails ›
-SMTP Settings; Gmail `smtp.gmail.com:465` con contraseña de aplicación, u Outlook `smtp.office365.com:587`;
-remitente "Mantenimiento Gior"), sin pasar la contraseña por el chat. Cuando avise: subir `rate_limit_email_sent`
-(hoy 2 por hora, API de gestión `PATCH /v1/projects/<ref>/config/auth`) y probar una invitación por mail.
+**Invitaciones por WhatsApp (16/12):** el dueño va a invitar casi siempre por WhatsApp: **Por WhatsApp** viene
+elegido de entrada en Invitar y deja el enlace para mandar o copiar. **Conectar el mail de la empresa no es un pedido
+de este proyecto** (lo dijo acá por error, era de otra conversación): no retomarlo.
 
 **Historia anterior (al 2026-12-06):**
 
@@ -505,3 +504,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-15 | ADR 094: llegué / me fui en la app (lista de locales por cercanía, Me fui, sin señal va a la cola) y sección Llegadas y salidas en Control de visitas. Migración `20261215000200_visitas_local.sql` (tabla `visitas_local` solo INSERT y `marcar_visita`). Actualización EAS de la app. |
 | 2026-12-15 | ADR 095: ubicación en vivo. En Seguimiento GPS, **Pedir ubicación** manda un push silencioso y la app contesta sola (también con cada envío del seguimiento). Migración `20261215000300_pedidos_ubicacion.sql` (tabla `pedidos_ubicacion`, `pedir_ubicacion` y `responder_pedidos_ubicacion`). Actualización EAS de la app. |
 | 2026-12-15 | ADR 096: solicitudes v2. Tipos de pedido y áreas configurables (Solicitudes › Tipos y áreas), aprobación opcional y local obligatorio por tipo, integrantes del área reciben los avisos, reserva de stock al llegar al pañol (`stock_reservas`, el disponible la descuenta), descuento al entregar (para retirar al firmar, en mano al registrar), Pasar a otra área y fotos en la solicitud. Migración `20261215000400_solicitudes_v2.sql`. Sin cambios en la app (sigue pidiendo por categoría). |
+| 2026-12-16 | Invitar: **Por WhatsApp** primero y elegido de entrada (ADR 093). Se quitó de la bitácora el pedido del mail de la empresa (era de otra conversación). Sin migraciones. |

@@ -23,7 +23,7 @@ export function FormularioInvitar({
   sectores: string[];
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoLegajo>(invitarConLegajo, {});
-  const [canal, setCanal] = useState<'mail' | 'whatsapp'>('mail');
+  const [canal, setCanal] = useState<'mail' | 'whatsapp'>('whatsapp');
   const [rolId, setRolId] = useState(inicial?.rolId ?? '');
   const [localesElegidos, setLocalesElegidos] = useState(inicial?.locales ?? []);
   const e = estado.errores ?? {};
@@ -45,8 +45,8 @@ export function FormularioInvitar({
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-lg font-semibold">{textos.etiquetas.comoLlega}</legend>
         <div className="flex flex-wrap gap-3">
-          {opcion('mail', textos.etiquetas.porMail, <Mail className="size-5" />)}
           {opcion('whatsapp', textos.etiquetas.porWhatsapp, <MessageCircle className="size-5" />)}
+          {opcion('mail', textos.etiquetas.porMail, <Mail className="size-5" />)}
         </div>
         <p className="text-sm text-texto-2">{textos.ayudas.comoLlega}</p>
       </fieldset>

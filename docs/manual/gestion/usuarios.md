@@ -1,6 +1,6 @@
 # Usuarios
 
-**Para qué sirve:** ver quién usa el sistema en la empresa, invitar personas por mail y cambiarles el rol, los locales o si pueden entrar.
+**Para qué sirve:** ver quién usa el sistema en la empresa, invitar personas por WhatsApp (o por mail) y cambiarles el rol, los locales o si pueden entrar.
 **Quién la ve:** administración · permiso `usuarios.ver` (invitar: `usuarios.invitar`; cambiar rol y locales: `usuarios.editar`; activar/desactivar: `usuarios.desactivar`) · **Cómo se llega:** Configuración › Usuarios (`/admin/usuarios`)
 
 ## Qué hay en la pantalla
@@ -17,7 +17,7 @@
 ## Acciones
 ### Invitar a una persona (con su legajo)
 1. Tocá **Invitar**.
-2. En **Cómo le mandamos la invitación** elegí **Por mail** o **Por WhatsApp** (ayuda: "Por WhatsApp no hace falta que tenga mail: entra con su nombre de usuario.").
+2. En **Cómo le mandamos la invitación** dejá **Por WhatsApp** (viene elegido de entrada) o elegí **Por mail** (ayuda: "Por WhatsApp no hace falta que tenga mail: entra con su nombre de usuario.").
 3. Completá el legajo, en este orden (todo es opcional menos el **Nombre**; ver [Mi legajo](mi-legajo.md)):
    - **Datos personales:** **Foto**, **Nombre** (ejemplo: `Lucas`), **Apellido** (`Pérez`).
    - **Contacto:** **Teléfono (WhatsApp)** (`11 5555-0000`), **Email** (obligatorio solo **Por mail**).
