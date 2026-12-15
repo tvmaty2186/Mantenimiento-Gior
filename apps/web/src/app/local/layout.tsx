@@ -8,6 +8,7 @@ import { marcaActual } from '@/lib/marca';
 import { LogoMarca } from '@/componentes/LogoMarca';
 import { salir } from '../admin/acciones';
 import { BotonVolver } from '@/componentes/BotonVolver';
+import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
 
 export const metadata: Metadata = { title: { template: '%s · Mi local', default: 'Mi local' }, manifest: '/manifest.webmanifest' };
 
@@ -20,6 +21,7 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
   ]);
   return (
     <div className="flex min-h-dvh flex-col">
+      <IndicadorNavegacion />
       {modo === 'demo' ? (
         <div className="border-b border-info bg-info-suave px-4 py-2 text-sm text-texto" role="status">
           <strong>{textos.titulos.modoDemo}.</strong> {textos.ayudas.modoDemo}

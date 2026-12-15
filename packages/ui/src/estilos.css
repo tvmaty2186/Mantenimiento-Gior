@@ -189,3 +189,9 @@
     }
   }
 }
+
+/* Barra de progreso al tocar un enlace del panel (ADR 100). */
+@keyframes gior-carga {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}

@@ -14,6 +14,7 @@ import { LogoMarca } from '@/componentes/LogoMarca';
 import { Actualizaciones } from '@/componentes/Actualizaciones';
 import { BotonVolver } from '@/componentes/BotonVolver';
 import { PermisosCliente } from '@/componentes/crear/PermisosCliente';
+import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
 
 /** Iniciales para el avatar de la barra (como en Odoo). */
 function iniciales(nombre: string) {
@@ -35,6 +36,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <IndicadorNavegacion />
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-marca focus:px-4 focus:py-3 focus:text-sobre-marca"
