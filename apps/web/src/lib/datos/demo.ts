@@ -2286,7 +2286,8 @@ export const repositorioDemo: Repositorio = {
 
   async empresas() {
     const u = await usuarioActual();
-    if (!u) return [];
+    // Igual que Supabase: sin sesión no se puede leer la tabla (el rol anónimo no tiene permiso).
+    if (!u) throw new Error('permission denied for table empresas');
     return estado()
       .empresas.filter((e) => e.activo && (u.esSuperadmin || (e.id in u.membresias && !u.inactivo?.[e.id])))
       .map((e) => ({ id: e.id, nombre: e.nombre, logoUrl: urlImagenDemo(`empresa:${e.id}`), usaStock: e.usaStock }));

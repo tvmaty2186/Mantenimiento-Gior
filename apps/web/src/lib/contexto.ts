@@ -18,9 +18,11 @@ export interface Contexto {
 /** Sesión, empresa activa y permisos del usuario. Redirige al ingreso si no hay sesión. */
 export const contexto = cache(async (): Promise<Contexto> => {
   const repo = await repositorio();
-  // En paralelo: sin sesión, la lista de empresas vuelve vacía por RLS y se descarta.
-  const [sesion, empresas, almacen] = await Promise.all([repo.sesion(), repo.empresas(), cookies()]);
+  // En paralelo (ADR 100). Sin sesión la consulta de empresas falla (anon no puede leerla): se descarta y se va al
+  // ingreso; con sesión, si falló, se vuelve a pedir para que el error real salga.
+  const [sesion, previas, almacen] = await Promise.all([repo.sesion(), repo.empresas().catch(() => null), cookies()]);
   if (!sesion) redirect('/ingresar');
+  const empresas = previas ?? (await repo.empresas());
   const elegida = almacen.get(COOKIE_EMPRESA)?.value;
   const empresa = empresas.find((e) => e.id === elegida) ?? empresas[0] ?? null;
   const permisos = crearPermisosEfectivos(empresa ? await repo.misPermisos(empresa.id) : []);

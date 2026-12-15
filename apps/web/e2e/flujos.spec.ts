@@ -26,6 +26,12 @@ test('el botón del ojo muestra y oculta la contraseña', async ({ page }) => {
 test('sin sesión, el panel manda a ingresar', async ({ page }) => {
   await page.goto('/admin/roles');
   await expect(page).toHaveURL(/\/ingresar/);
+  // También la raíz y el portal del local (el 16/12 la raíz daba error 500 sin sesión).
+  for (const ruta of ['/', '/admin', '/local']) {
+    const r = await page.goto(ruta);
+    expect(r?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/ingresar/);
+  }
 });
 
 test('el técnico no ve Roles y permisos', async ({ page }) => {
