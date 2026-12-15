@@ -106,3 +106,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [099](099-agente-ia-tickets.md) | Agente de IA para tickets: sugerencias que aprueba una persona | Aceptada |
 | [100](100-panel-rapido-al-tocar.md) | El panel responde al instante al tocar un botón | Aceptada |
 | [101](101-sin-precarga-de-pantallas.md) | Sin precarga automática de pantallas en el panel | Aceptada |
+| [102](102-ingreso-con-usuario-seguro.md) | Ingreso con nombre de usuario sin mostrar el mail, con límite de intentos | Aceptada |

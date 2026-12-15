@@ -23,8 +23,9 @@ insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'tecnico
 select is((select nombre_usuario from public.usuarios where id = :'tecnico'), 'mgomez', 'Usuario: primera letra del nombre y el apellido, sin tildes');
 select is((select nombre_usuario from public.usuarios where id = :'tecnico2'), 'mgomez2', 'Si ya existe, le agrega un número');
 select is((select telefono from public.usuarios where id = :'tecnico'), '1155550000', 'El teléfono de la invitación queda en la cuenta');
-select is(public.email_para_ingresar('MGomez'), 'maria@a.test', 'Se entra con el nombre de usuario (sin importar mayúsculas)');
-select is(public.email_para_ingresar('nadie'), null, 'Un usuario que no existe no devuelve nada');
+update auth.users set encrypted_password = extensions.crypt('clave-maria', extensions.gen_salt('bf')) where id = :'tecnico';
+select is(public.ingresar_con_usuario('MGomez', 'clave-maria'), 'maria@a.test', 'Se entra con el nombre de usuario (sin importar mayúsculas)');
+select is(public.ingresar_con_usuario('nadie', 'clave-maria'), null, 'Un usuario que no existe no devuelve nada');
 
 -- La persona completa su legajo.
 select pruebas.como(:'tecnico');
@@ -51,7 +52,7 @@ set local role authenticated;
 select is(public.guardar_legajo(:'emp_a', :'tecnico',
   '{"nombre": "María", "apellido": "Gómez", "nombre_usuario": "mariag", "sector": "Mantenimiento", "vehiculo": "AB123CD Kangoo"}', 2), 3,
   'El administrador cambia el legajo y el nombre de usuario');
-select is(public.email_para_ingresar('mariag'), 'maria@a.test', 'Entra con el nombre de usuario nuevo');
+select is(public.ingresar_con_usuario('mariag', 'clave-maria'), 'maria@a.test', 'Entra con el nombre de usuario nuevo');
 select is((select array_agg(s) from public.sectores_legajo(:'emp_a') s), array['Mantenimiento'], 'Los sectores usados se sugieren');
 reset role;
 

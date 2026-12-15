@@ -720,10 +720,12 @@ export const repositorioSupabase: Repositorio = {
 
   async ingresar(email, contrasena): Promise<Resultado> {
     const sb = await clienteServidor();
-    // Sin "@": es el nombre de usuario (ADR 093); se busca el mail con el que entra.
+    // Sin "@": es el nombre de usuario (ADR 093). La base devuelve el mail solo si la
+    // contraseña es correcta y corta después de varios intentos (ADR 102).
     let mail = email.trim();
     if (!mail.includes('@')) {
-      const { data } = await sb.rpc('email_para_ingresar', { p_usuario: mail });
+      const { data, error: eu } = await sb.rpc('ingresar_con_usuario', { p_usuario: mail, p_contrasena: contrasena });
+      if (eu?.code === '53400') return { ok: false, codigo: 'credenciales', mensaje: eu.message };
       mail = typeof data === 'string' ? data : `${mail}@usuario-inexistente.invalid`;
     }
     const { error } = await sb.auth.signInWithPassword({ email: mail, password: contrasena });

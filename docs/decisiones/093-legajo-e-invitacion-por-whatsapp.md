@@ -23,7 +23,7 @@ por WhatsApp. Ordenalo bien y fijate si me olvidé de algo").
   **Especialidades:** se muestran; se cambian en la ficha del técnico (ADR 058) para no tener dos lugares.
 - **Nombre de usuario** (`usuarios.nombre_usuario`, único): inicial del nombre + apellido sin tildes ni espacios
   (`mgomez`); si existe, `mgomez2`... Se arma solo al crear la cuenta (también para las cuentas que ya había) y se
-  puede cambiar. **Ingreso con usuario** en el panel y en la app: si lo escrito no tiene "@", `public.email_para_ingresar`
+  puede cambiar. **Ingreso con usuario** en el panel y en la app: si lo escrito no tiene "@", `public.email_para_ingresar` (reemplazada el 15/12 por `public.ingresar_con_usuario`, que pide la contraseña: ADR 102)
   (sin sesión) devuelve el mail de esa cuenta y se entra con él. Contrapartida aceptada: quien conozca un usuario puede
   saber su mail; no da acceso sin la contraseña.
 - **Contraseña:** la elige siempre la persona con el enlace de la invitación; nadie más la ve ni la escribe.

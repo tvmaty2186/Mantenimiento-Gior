@@ -23,10 +23,16 @@ export default function Ingresar() {
     }
     setEnviando(true);
     setError(null);
-    // Sin "@": es el nombre de usuario (ADR 093); se busca el mail con el que entra.
+    // Sin "@": es el nombre de usuario (ADR 093). La base devuelve el mail solo si la
+    // contraseña es correcta y corta después de varios intentos (ADR 102).
     let mail = email.trim();
     if (!mail.includes('@')) {
-      const { data } = await supabase.rpc('email_para_ingresar', { p_usuario: mail });
+      const { data, error: eu } = await supabase.rpc('ingresar_con_usuario', { p_usuario: mail, p_contrasena: contrasena });
+      if (eu) {
+        setEnviando(false);
+        setError(mensajeError(new Error(eu.message)));
+        return;
+      }
       mail = typeof data === 'string' ? data : `${mail}@usuario-inexistente.invalid`;
     }
     const { error: e } = await supabase.auth.signInWithPassword({ email: mail, password: contrasena });
