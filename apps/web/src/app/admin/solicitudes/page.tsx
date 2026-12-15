@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PackagePlus } from 'lucide-react';
+import { PackagePlus, Settings2 } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -25,11 +25,18 @@ export default async function PaginaSolicitudes() {
         titulo={textos.titulos.solicitudes}
         ayuda={textos.ayudas.solicitudes}
         acciones={
-          puede(permisos, 'solicitudes.crear') ? (
-            <BotonEnlace href="/admin/solicitudes/nueva" icono={<PackagePlus className="size-5" />}>
-              {textos.botones.nuevaSolicitud}
-            </BotonEnlace>
-          ) : null
+          <div className="flex flex-wrap gap-3">
+            {puede(permisos, 'configuracion.administrar') ? (
+              <BotonEnlace href="/admin/solicitudes/configuracion" variante="secundario" icono={<Settings2 className="size-5" />}>
+                {textos.botones.tiposYAreas}
+              </BotonEnlace>
+            ) : null}
+            {puede(permisos, 'solicitudes.crear') ? (
+              <BotonEnlace href="/admin/solicitudes/nueva" icono={<PackagePlus className="size-5" />}>
+                {textos.botones.nuevaSolicitud}
+              </BotonEnlace>
+            ) : null}
+          </div>
         }
       />
       {solicitudes.length === 0 ? (

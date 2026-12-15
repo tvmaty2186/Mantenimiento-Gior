@@ -15,7 +15,7 @@ export function SeccionArchivos({
   subido,
   portal = false,
 }: {
-  entidad: 'ticket' | 'orden';
+  entidad: 'ticket' | 'orden' | 'solicitud';
   entidadId: string;
   archivos: Archivo[];
   puedeSubir: boolean;

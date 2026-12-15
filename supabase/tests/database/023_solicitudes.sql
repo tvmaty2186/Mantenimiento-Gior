@@ -28,10 +28,13 @@ insert into public.articulos (empresa_id, codigo, nombre, categoria, unidad) val
 insert into public.articulos (empresa_id, codigo, nombre, categoria, unidad) values (:'emp_a', 'CAM-01', 'Camisa', 'ropa', 'u') returning id as camisa \gset
 insert into public.depositos (empresa_id, nombre) values (:'emp_a', 'Pañol central') returning id as central \gset
 select public.mover_stock(:'emp_a', 'ingreso', :'guantes', :'central', 10, null, 'Compra');
+select public.mover_stock(:'emp_a', 'ingreso', :'camisa', :'central', 5, null, 'Compra');
 insert into public.sitios (empresa_id, nombre, tipos, lat, lng) values (:'emp_a', 'Pañol', '{panol}', -34.6, -58.4) returning id as sitio \gset
 reset role;
+-- La empresa lleva el control de stock (ADR 083).
+update public.empresas set usa_stock = true where id = :'emp_a';
 
--- El técnico pide guantes (hay stock) y camisas (no hay).
+-- El técnico pide guantes (hay stock) y camisas con una gorra (la gorra no está en el catálogo).
 select pruebas.como(:'tecnico');
 set local role authenticated;
 select public.crear_solicitud(:'emp_a', 'epp', null, null, null, false, 'Se rompieron',
@@ -84,14 +87,14 @@ reset role;
 -- Pañol prepara la entrega; el técnico firma.
 select pruebas.como(:'panol');
 set local role authenticated;
-select public.preparar_entrega_solicitud(:'s1', :'sitio', null, 2) as ent \gset
+select public.preparar_entrega_solicitud(:'s1', :'sitio', null, 2, 'retiro', :'central') as ent \gset
 select is((select estado::text from public.solicitudes where id = :'s1'), 'para_retirar', 'Queda para retirar');
 select is((select count(*)::int from public.entregas_programadas_items where entrega_id = :'ent'), 1, 'La entrega lleva los renglones');
 select throws_ok(format($$ select public.cambiar_estado_solicitud(%L, 'cancelar', null, 3) $$, :'s1'), '42501', null, 'El pañol no cancela lo ajeno');
 select public.entregar_programada(:'ent', 'Técnico Uno', null, true);
 select is((select estado::text from public.solicitudes where id = :'s1'), 'entregada', 'Al firmar queda entregada');
 -- Cancelar la entrega devuelve la solicitud al pañol.
-select public.preparar_entrega_solicitud(:'s2', :'sitio', 'Retirar mañana', 3) as ent2 \gset
+select public.preparar_entrega_solicitud(:'s2', :'sitio', 'Retirar mañana', 3, 'retiro', :'central') as ent2 \gset
 select public.cancelar_entrega_programada(:'ent2', 'Se mojó la caja', 1);
 select is((select estado::text from public.solicitudes where id = :'s2'), 'en_panol', 'Entrega cancelada: vuelve al pañol');
 reset role;

@@ -16,6 +16,10 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    pasarAOtraArea: 'Pasar a otra área',
+    tiposYAreas: 'Tipos y áreas',
+    nuevoTipoPedido: 'Nuevo tipo de pedido',
+    nuevaAreaPedido: 'Nueva área',
     pedirUbicacion: 'Pedir ubicación',
     asignarAlLocal: 'Asignar al local',
     nuevoDeposito: 'Nuevo depósito',
@@ -288,6 +292,17 @@ export const textos = {
     agregarOtro: 'Agregar otro',
   },
   etiquetas: {
+    paraRetirar: 'Para retirar',
+    saleDe: 'Sale del depósito',
+    areaDestino: 'Área',
+    loAtiende: 'Lo atiende',
+    necesitaAprobacion: 'Necesita aprobación',
+    llevaLocal: 'Lleva el local',
+    avisaPorPermiso: 'Avisa a quien tenga el permiso',
+    queHaceArea: 'Qué hace',
+    entregaDelDeposito: 'Entrega del depósito',
+    loCompra: 'Lo compra',
+    integrantes: 'Integrantes (reciben los avisos)',
     pedidoA: 'Pedido',
     respuestaPedido: 'Respuesta',
     tecnicoAPedir: 'Técnico',
@@ -752,6 +767,11 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    reservado: 'Reservado',
+    sinAprobacion: 'Sin aprobación',
+    conLocal: 'Con local',
+    compra: 'Compra',
+    entrega: 'Entrega',
     esperandoUbicacion: 'Esperando',
     sinRespuestaUbicacion: 'Sin respuesta',
     sinCelular: 'Sin celular',
@@ -900,6 +920,9 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    tiposYAreas: 'Tipos de pedido y áreas',
+    tiposPedido: 'Tipos de pedido',
+    areasPedido: 'Áreas',
     ubicacionEnVivo: 'Ubicación en vivo',
     personal: 'Personal',
     personalDelLocal: 'Personal del local',
@@ -1095,6 +1118,8 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    tipoPedidoGuardado: 'Tipo de pedido guardado.',
+    areaPedidoGuardada: 'Área guardada.',
     ubicacionPedida: 'Le pedimos la ubicación. Aparece acá y en el mapa cuando el celular responda.',
     ubicacionSinCelular: 'No tiene la app con avisos en ningún celular: puede que no responda.',
     sinPedidosUbicacion: 'Hoy no se pidió ninguna ubicación.',
@@ -1413,6 +1438,11 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
+    entregaEnMano: 'Se la das ahí. Sale del depósito al registrarla y el técnico confirma en la app.',
+    entregaParaRetirar: 'La retira en el sitio y firma. Sale del depósito cuando firma.',
+    stockReservado: 'Lo reservado queda apartado para esta solicitud hasta que se entregue.',
+    tiposYAreas: 'Qué se puede pedir, si necesita aprobación y qué área lo atiende.',
+    integrantesArea: 'Las personas del área reciben los avisos. Sin integrantes, avisa a quien tenga el permiso.',
     ubicacionEnVivo: 'Le pide la ubicación al celular del técnico en este momento. Solo en el horario de seguimiento.',
     personal: 'Todas las personas por rol: técnicos, coordinadores, suministros, administrativos, encargados y supervisores.',
     personalDelLocal: 'Encargado de sucursal, supervisor regional y quien más tenga este local a cargo.',

@@ -38,6 +38,49 @@ export type CategoriaSolicitud = (typeof CATEGORIAS_SOLICITUD)[number];
 export const ESTADOS_SOLICITUD = ['nueva', 'en_compras', 'en_panol', 'para_retirar', 'entregada', 'rechazada', 'cancelada'] as const;
 export type EstadoSolicitud = (typeof ESTADOS_SOLICITUD)[number];
 export type AccionSolicitud = 'aprobar' | 'rechazar' | 'cancelar' | 'a_compras' | 'a_panol' | 'comentar';
+/** Qué hace un área de solicitudes (ADR 096): entrega del depósito o compra. */
+export type FuncionAreaSolicitud = 'entrega' | 'compras';
+
+export interface AreaSolicitud {
+  id: string;
+  nombre: string;
+  funcion: FuncionAreaSolicitud;
+  activo: boolean;
+  /** Integrantes: reciben los avisos de lo que llega al área. */
+  miembros: string[];
+  version: number;
+}
+
+export interface TipoSolicitud {
+  id: string;
+  nombre: string;
+  categoria: CategoriaSolicitud;
+  requiereAprobacion: boolean;
+  requiereLocal: boolean;
+  areaId: string;
+  activo: boolean;
+  version: number;
+}
+
+export interface DatosAreaSolicitud {
+  id: string | null;
+  nombre: string;
+  funcion: FuncionAreaSolicitud;
+  activo: boolean;
+  miembros: string[];
+  version: number | null;
+}
+
+export interface DatosTipoSolicitud {
+  id: string | null;
+  nombre: string;
+  categoria: CategoriaSolicitud;
+  requiereAprobacion: boolean;
+  requiereLocal: boolean;
+  areaId: string;
+  activo: boolean;
+  version: number | null;
+}
 
 export interface ItemSolicitud {
   articuloId: string | null;
@@ -45,12 +88,18 @@ export interface ItemSolicitud {
   unidad: string;
   cantidad: number;
   talle: string | null;
+  /** Cuánto quedó apartado en el depósito (ADR 096). */
+  reservada: number;
 }
 
 export interface SolicitudResumen {
   id: string;
   numero: number;
   categoria: CategoriaSolicitud;
+  tipoId: string | null;
+  tipoNombre: string | null;
+  areaId: string | null;
+  areaNombre: string | null;
   solicitanteId: string;
   solicitanteNombre: string;
   paraId: string;
@@ -81,13 +130,22 @@ export interface Solicitud extends SolicitudResumen {
 }
 
 export interface DatosSolicitud {
-  categoria: CategoriaSolicitud;
+  tipoId: string;
   /** null: para quien la pide. */
   paraId: string | null;
   localId: string | null;
   urgente: boolean;
   motivo: string | null;
   items: Array<{ articuloId: string | null; descripcion: string | null; cantidad: number; talle: string | null }>;
+}
+
+export interface DatosPrepararSolicitud {
+  /** retiro: la retira en un sitio y firma; en_mano: se la dan ahí y sale del depósito al registrarla. */
+  modo: 'retiro' | 'en_mano';
+  sitioId: string | null;
+  depositoId: string | null;
+  nota: string | null;
+  version: number;
 }
 
 export interface ArticuloCatalogo {
@@ -466,7 +524,7 @@ export interface Documento extends DatosDocumento {
 }
 
 /** Archivo guardado en Storage (ADR 038). Inmutable: uno nuevo es una versión nueva. */
-export type EntidadArchivo = 'documento' | 'auditoria_item' | 'ticket' | 'orden';
+export type EntidadArchivo = 'documento' | 'auditoria_item' | 'ticket' | 'orden' | 'solicitud';
 
 export interface Archivo {
   id: string;
@@ -1389,7 +1447,16 @@ export interface Repositorio {
     empresaId: string, id: string, accion: AccionSolicitud, comentario: string | null, version: number,
   ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
   /** El pañol arma la entrega programada con los renglones (ADR 027). */
-  prepararEntregaSolicitud(empresaId: string, id: string, sitioId: string, nota: string | null, version: number): Promise<Resultado<{ entregaId: string }>>;
+  prepararEntregaSolicitud(empresaId: string, id: string, datos: DatosPrepararSolicitud): Promise<Resultado<{ entregaId: string }>>;
+  /** Tipos de pedido y áreas (ADR 096): todos los ven; los cambia quien administra la configuración. */
+  tiposSolicitud(empresaId: string): Promise<TipoSolicitud[]>;
+  areasSolicitud(empresaId: string): Promise<AreaSolicitud[]>;
+  guardarTipoSolicitud(empresaId: string, datos: DatosTipoSolicitud): Promise<Resultado<{ id: string }>>;
+  guardarAreaSolicitud(empresaId: string, datos: DatosAreaSolicitud): Promise<Resultado<{ id: string }>>;
+  /** Pasa la solicitud a otra área; el estado sigue a la función del área. */
+  derivarSolicitud(
+    empresaId: string, id: string, areaId: string, comentario: string | null, version: number,
+  ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
   /** Herramientas (ADR 036): el pañol ve todas; el técnico, las que tiene o tuvo. */
   herramientas(empresaId: string): Promise<HerramientaResumen[]>;
   herramienta(empresaId: string, id: string): Promise<Herramienta | null>;

@@ -15,7 +15,8 @@ export default async function PaginaNuevaSolicitud() {
   const repo = await repositorio();
   // Quien pide con alcance de empresa puede pedir para otra persona (ej. coordinación para un técnico).
   const paraOtros = puede(permisos, 'solicitudes.crear', 'empresa');
-  const [articulos, personas, locales, conStock] = await Promise.all([
+  const [tipos, articulos, personas, locales, conStock] = await Promise.all([
+    repo.tiposSolicitud(empresa.id),
     repo.catalogoSolicitudes(empresa.id),
     paraOtros ? repo.tecnicos(empresa.id) : Promise.resolve([]),
     puede(permisos, 'locales.ver') ? repo.locales(empresa.id) : Promise.resolve([]),
@@ -29,6 +30,7 @@ export default async function PaginaNuevaSolicitud() {
       <Encabezado titulo={textos.titulos.nuevaSolicitud} ayuda={textos.ayudas.solicitudes} />
       <section className="hoja p-5">
         <FormularioSolicitud
+          tipos={tipos.filter((t) => t.activo).map((t) => ({ id: t.id, nombre: t.nombre, requiereLocal: t.requiereLocal }))}
           articulos={articulos}
           stock={stock}
           personas={lista}

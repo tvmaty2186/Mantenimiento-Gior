@@ -31,7 +31,8 @@ export function TablaSolicitudes({
         ),
         anchoContenido: 130,
       },
-      { id: 'categoria', titulo: textos.etiquetas.tipoSolicitud, tipo: 'estado', valor: (s) => CATEGORIA_SOLICITUD[s.categoria] },
+      { id: 'categoria', titulo: textos.etiquetas.tipoSolicitud, tipo: 'estado', valor: (s) => s.tipoNombre ?? CATEGORIA_SOLICITUD[s.categoria] },
+      { id: 'area', titulo: textos.etiquetas.area, tipo: 'estado', valor: (s) => s.areaNombre ?? '' },
       { id: 'resumen', titulo: textos.etiquetas.queSePide, valor: (s) => s.resumen, anchoMin: 240 },
       { id: 'para', titulo: textos.etiquetas.paraQuien, valor: (s) => s.paraNombre },
       {

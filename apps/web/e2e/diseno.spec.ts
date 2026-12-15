@@ -68,6 +68,7 @@ const PANTALLAS = [
   { ruta: '/admin/auditorias/respuesta/resp-ctl-tec', nombre: 'Responder auditoría', conSesion: true, email: 'tecnico@demo.gior' },
   { ruta: '/admin/solicitudes', nombre: 'Solicitudes', conSesion: true },
   { ruta: '/admin/solicitudes/nueva', nombre: 'Nueva solicitud', conSesion: true },
+  { ruta: '/admin/solicitudes/configuracion', nombre: 'Tipos de pedido y áreas', conSesion: true },
   { ruta: '/admin/solicitudes/sol-2', nombre: 'Solicitud en el pañol', conSesion: true },
   { ruta: '/admin/solicitudes/sol-3', nombre: 'Solicitud en compras', conSesion: true },
   { ruta: '/admin/empresas/nueva', nombre: 'Nueva empresa', conSesion: true },

@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { Plus, Send, Trash2 } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
-import { CATEGORIAS_SOLICITUD, type ArticuloCatalogo } from '@/lib/datos/tipos';
-import { CATEGORIA_SOLICITUD } from '@/componentes/estados';
+import type { ArticuloCatalogo } from '@/lib/datos/tipos';
 import { BotonIcono } from '@/componentes/BotonIcono';
 import { useEnvio } from '@/componentes/useEnvio';
 import { crearSolicitud, type EstadoSolicitudForm } from './acciones';
@@ -20,12 +19,15 @@ interface Renglon {
 
 /** Pedido de ropa, EPP, herramientas, repuestos, insumos o compras (ADR 035). */
 export function FormularioSolicitud({
+  tipos,
   articulos,
   stock,
   personas,
   locales,
   yo,
 }: {
+  /** Tipos de pedido activos (ADR 096). */
+  tipos: Array<{ id: string; nombre: string; requiereLocal: boolean }>;
   articulos: ArticuloCatalogo[];
   /** Stock total por artículo; solo si quien pide puede ver el stock. */
   stock?: Record<string, number> | undefined;
@@ -47,6 +49,8 @@ export function FormularioSolicitud({
   const [siguiente, setSiguiente] = useState(1);
   const [paraId, setParaId] = useState(yo);
   const [localId, setLocalId] = useState('');
+  const [tipoId, setTipoId] = useState(tipos.length === 1 ? tipos[0]!.id : '');
+  const llevaLocal = tipos.find((t) => t.id === tipoId)?.requiereLocal ?? false;
   const opcionesArticulos = articulos.map((a) => ({
     id: a.id,
     nombre: `${a.codigo} · ${a.nombre}`,
@@ -58,12 +62,12 @@ export function FormularioSolicitud({
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-3">
-        <Campo etiqueta={textos.etiquetas.tipoSolicitud} error={e.categoria}>
-          <Selector name="categoria" defaultValue="">
+        <Campo etiqueta={textos.etiquetas.tipoSolicitud} error={e.tipoId}>
+          <Selector name="tipoId" value={tipoId} onChange={(ev) => setTipoId(ev.target.value)}>
             <option value="">—</option>
-            {CATEGORIAS_SOLICITUD.map((c) => (
-              <option key={c} value={c}>
-                {CATEGORIA_SOLICITUD[c]}
+            {tipos.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.nombre}
               </option>
             ))}
           </Selector>
@@ -73,8 +77,8 @@ export function FormularioSolicitud({
             <DesplegableConAlta alta="persona" name="paraId" opciones={personas} valor={paraId ? [paraId] : []} alCambiar={(ids) => setParaId(ids[0] ?? paraId)} />
           </Campo>
         ) : null}
-        <Campo etiqueta={textos.etiquetas.local} opcional error={e.localId}>
-          <DesplegableConAlta alta="local" name="localId" opcional opciones={locales} valor={localId ? [localId] : []} alCambiar={(ids) => setLocalId(ids[0] ?? '')} />
+        <Campo etiqueta={textos.etiquetas.local} opcional={!llevaLocal} error={e.localId}>
+          <DesplegableConAlta alta="local" name="localId" opcional={!llevaLocal} opciones={locales} valor={localId ? [localId] : []} alCambiar={(ids) => setLocalId(ids[0] ?? '')} />
         </Campo>
       </div>
 

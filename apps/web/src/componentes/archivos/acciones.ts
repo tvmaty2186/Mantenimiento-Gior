@@ -13,9 +13,9 @@ export interface EstadoSubidaEntidad {
 }
 
 /** Dónde vuelve después de subir, según la entidad (solo estas dos usan esta acción). */
-const RUTA = { ticket: '/admin/tickets/', orden: '/admin/ordenes/' } as const;
+const RUTA = { ticket: '/admin/tickets/', orden: '/admin/ordenes/', solicitud: '/admin/solicitudes/' } as const;
 
-/** Sube una foto o archivo a un ticket o una OT (ADR 043). Quién puede, lo decide la base. */
+/** Sube una foto o archivo a un ticket, una OT o una solicitud (ADR 043 y 096). Quién puede, lo decide la base. */
 export async function subirArchivoEntidad(
   entidad: keyof typeof RUTA,
   entidadId: string,

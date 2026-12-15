@@ -7,8 +7,9 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
+| Tipos y áreas | Botón | Abre **Tipos de pedido y áreas** | Sin permiso `configuracion.administrar` |
 | Nueva solicitud | Botón | Abre el formulario para pedir | Sin permiso `solicitudes.crear` |
-| Tabla: Número, Qué tipo de pedido, Qué se pide, Para quién, Estado, Urgente, Local, Fecha | Tabla | Pedidos. El número abre la ficha | — |
+| Tabla: Número, Qué tipo de pedido, Área, Qué se pide, Para quién, Estado, Urgente, Local, Fecha | Tabla | Pedidos. El número abre la ficha | — |
 | Estado "Nueva" | Insignia azul | Espera que la aprueben | — |
 | Estado "En el pañol" | Insignia amarilla | Hay stock: el pañol la tiene que preparar | — |
 | Estado "En compras" | Insignia amarilla | Falta stock: compras lo consigue | — |
@@ -20,9 +21,9 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 ### Nueva solicitud
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Qué tipo de pedido | Lista | Ropa de trabajo, EPP, Herramienta, Repuesto, Insumo o Compra | — |
+| Qué tipo de pedido | Lista | Los tipos activos de la empresa (de entrada: Ropa de trabajo, EPP, Herramienta, Repuesto, Insumo, Compra y Servicio externo) | — |
 | Para quién | Lista desplegable con Buscar | Para quién es el pedido (de entrada, vos) | Si solo podés pedir para vos |
-| Local | Lista desplegable con Buscar (opcional) | Local donde se usa; la ✕ al lado del campo (o tocarlo otra vez) lo quita | Sin permiso para ver locales |
+| Local | Lista desplegable con Buscar | Local donde se usa; la ✕ al lado del campo (o tocarlo otra vez) lo quita. Es opcional salvo que el tipo **lleve el local** | Sin permiso para ver locales |
 | Artículo N, Descripción, Cantidad, Talle | Campos por renglón (con artículo elegido, la cantidad muestra su unidad: "Cantidad (caja)") | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre. Con permiso para ver el stock, cada artículo de la lista dice debajo "En stock: 120 par" (suma de todos los depósitos) | — |
 | Quitar N | Botón | Saca el renglón | Si queda uno solo |
 | Agregar renglón | Botón | Suma otro renglón (hasta 30) | — |
@@ -33,11 +34,16 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 ### Ficha de la solicitud
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Qué se pide | Sección | Para quién, quién la pidió, local, motivo y renglones | Siempre |
+| Qué se pide | Sección | Para quién, quién la pidió, área, local, motivo y renglones | Siempre |
+| Reservado: N | Insignia en cada renglón | Lo apartado en el depósito para esta solicitud | Con control de stock, en un área de entrega |
 | En pañol: N | Texto en cada renglón | Stock en pañol y depósitos (sin cajas de técnicos) | Con permiso `stock.ver` |
 | Ver entrega | Botón | Abre la entrega programada | Cuando el pañol armó la entrega |
 | Historial | Sección | Cada cambio de estado y comentario, con fecha y persona | Siempre |
-| Dónde retira, Nota, Preparar entrega | Campos y botón | Arma la entrega para que el técnico la retire | Pañol, con la solicitud "En el pañol" |
+| Cómo se entrega | Lista | **Para retirar** (la retira en un sitio y firma) o **En mano** (se la das ahí y confirma en la app) | Pañol, con la solicitud "En el pañol" |
+| Dónde retira | Lista | Sitio donde la retira | Con "Para retirar" |
+| Sale del depósito | Lista | De qué depósito sale | Con control de stock y artículos del catálogo |
+| Nota, Preparar entrega | Campo y botón | Arma la entrega | Pañol, con la solicitud "En el pañol" |
+| Área, Comentario, Pasar a otra área | Lista, texto y botón | La pasa a otra área (el estado sigue a lo que hace el área) | Quien la tiene o quien aprueba, "En el pañol" o "En compras" |
 | Comentario | Texto | Obligatorio para rechazar, pasar a compras o comentar | Si hay acciones |
 | Aprobar | Botón | Aprueba: va al pañol si hay stock de todo, si no a compras | Quien aprueba, en "Nueva" |
 | Llegó: al pañol | Botón | Compras avisa que ya está | Compras, en "En compras" |
@@ -45,6 +51,15 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Agregar comentario | Botón | Deja un comentario en el historial | Mientras está abierta |
 | Rechazar | Botón | Cierra la solicitud sin entregar | Quien la tiene en su bandeja |
 | Cancelar solicitud | Botón | Cancela tu pedido | Quien la pidió, antes de "Para retirar" |
+| Fotos y archivos | Sección | Fotos o archivos del pedido (ver Fotos y archivos) | Siempre; sube quien ve la solicitud |
+
+### Tipos de pedido y áreas
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Tipos de pedido | Lista | Nombre, categoría, área que lo atiende; **Sin aprobación**, **Con local**, **Inactivo** | — |
+| Nuevo tipo de pedido / Editar | Botón | Nombre, Categoría, **Lo atiende**, **Necesita aprobación**, **Lleva el local**, Activo | — |
+| Áreas | Lista | Nombre, **Entrega** o **Compra**, integrantes (o "Avisa a quien tenga el permiso") | — |
+| Nueva área / Editar | Botón | Nombre, **Qué hace** (Entrega del depósito / Lo compra), **Integrantes (reciben los avisos)**, Activo | — |
 
 ## Acciones
 ### Pedir algo (técnico)
@@ -71,9 +86,23 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 
 ### Preparar la entrega (pañol)
 1. Abrí la solicitud "En el pañol".
-2. Elegí **Dónde retira** (ejemplo: `Taller y pañol Barracas`) y, si querés, una **Nota**.
-3. Tocá **Preparar entrega**.
-**Resultado:** "Listo. Armamos la entrega y le avisamos para que la retire." Queda "Para retirar". Al firmar el técnico en la entrega (ver Entregas), queda "Entregada".
+2. Elegí **Cómo se entrega**: **Para retirar** (y **Dónde retira**, ejemplo: `Taller y pañol Barracas`) o **En mano**.
+3. Con control de stock, elegí **Sale del depósito** (ejemplo: `Pañol central`). Si querés, una **Nota**.
+4. Tocá **Preparar entrega**.
+**Resultado:** "Listo. Armamos la entrega y le avisamos para que la retire." Queda "Para retirar". Para retirar: sale
+del depósito cuando el técnico firma. En mano: sale al registrarla y el técnico confirma en la app. Después queda "Entregada".
+
+### Pasar a otra área
+1. Abrí la solicitud "En el pañol" o "En compras".
+2. En **Pasar a otra área**, elegí el **Área** (ejemplo: `Compras`) y, si querés, un **Comentario**.
+3. Tocá **Pasar a otra área**.
+**Resultado:** "Listo. Se actualizó la solicitud." En el historial queda "Pasó a Compras." y avisa a los integrantes.
+
+### Configurar tipos y áreas (administración)
+1. En Solicitudes tocá **Tipos y áreas**.
+2. **Nueva área**: nombre (ejemplo: `Suministro`), **Qué hace** y marcá los **Integrantes**. **Guardar**.
+3. **Nuevo tipo de pedido**: nombre (ejemplo: `Lámparas`), **Categoría**, **Lo atiende**, y destildá **Necesita aprobación** si va directo. **Guardar**.
+**Resultado:** "Área guardada." / "Tipo de pedido guardado." El tipo aparece al pedir.
 **Captura:** `gestion/solicitudes/preparar`
 
 ### Rechazar o cancelar
@@ -82,6 +111,11 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 **Captura:** `gestion/solicitudes/rechazar`
 
 ## Estados y reglas
+- Al aprobar va al área del tipo. Con control de stock, si no alcanza lo libre, va a compras.
+- Un tipo sin aprobación pasa directo a su área ("Este tipo de pedido no necesita aprobación.").
+- Con control de stock, al llegar a un área de entrega se reserva lo que haya libre. El stock libre ya descuenta lo
+  reservado. Se libera al pasar a compras, rechazar, cancelar o entregar.
+- Avisos del área: a sus integrantes; sin integrantes, a quien tenga el permiso.
 - Si se cancela la entrega programada, la solicitud vuelve "En el pañol".
 - Nadie cambia el estado a mano: todo pasa por los botones y queda en el historial.
 - Avisos: "Hay una solicitud para aprobar", "… para preparar", "… para comprar" y "Cambia el estado de mi solicitud" (ver Mis avisos).
@@ -95,12 +129,17 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Poné una cantidad mayor que cero. | Cantidad vacía o cero | Corregila |
 | Escribí un comentario. | Rechazar, pasar a compras o comentar sin texto | Escribí el motivo |
 | Elegí dónde retira. | Preparar entrega sin sitio | Elegí el sitio |
+| Elegí de qué depósito sale. | Con control de stock, sin depósito | Elegí el depósito |
+| Este tipo de pedido lleva el local. | El tipo pide local | Elegí el local |
+| La solicitud ya está en esa área. | Pasar a la misma área | Elegí otra |
+| Ya hay un área con ese nombre. / Ya hay un tipo de pedido con ese nombre. | Nombre repetido | Cambialo |
 | No podés hacer esto con la solicitud en este momento. | Otra persona la cambió o no te toca | Recargá la página |
 
 ## Datos demo
 - `tecnico@demo.gior`: SOL-000001 (Nueva), SOL-000004 (Para retirar), SOL-000006 (Rechazada), SOL-000007 (Cancelada).
 - `tecnico2@demo.gior`: SOL-000002 (En el pañol), SOL-000003 (En compras, urgente), SOL-000005 (Entregada).
-- `coordinador@demo.gior` aprueba; `admin@demo.gior` hace de pañol y compras.
+- `coordinador@demo.gior` aprueba; `admin@demo.gior` hace de pañol y compras y configura **Tipos y áreas**.
+- SOL-000002 tiene **Reservado: 2 u** de Desengrasante.
 
 ## + Nuevo … en las listas
 

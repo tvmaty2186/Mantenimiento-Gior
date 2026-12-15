@@ -24,5 +24,5 @@ stock (ADR 025) y entregas programadas con firma (ADR 027).
   `solicitud.compras` y `solicitud.estado` (a quien la pidió y a quien la recibe).
 
 ## Pendiente (siguiente versión)
-Tipos y áreas configurables con reglas de derivación (RF-SOL-01/06), reserva de stock al aprobar (RF-STK-04),
-descontar stock al entregar, fotos, aprobación opcional por tipo y pedidos desde la app.
+~~Tipos y áreas configurables con reglas de derivación (RF-SOL-01/06), reserva de stock al aprobar (RF-STK-04),
+descontar stock al entregar, fotos, aprobación opcional por tipo~~ (hecho, ADR 096) y pedidos desde la app.

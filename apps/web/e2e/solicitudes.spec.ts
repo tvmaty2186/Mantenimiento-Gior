@@ -34,11 +34,14 @@ test.describe('Solicitudes', () => {
     await page.getByRole('button', { name: 'Aprobar' }).click();
     await expect(page.getByText('Listo. Se actualizó la solicitud.')).toBeVisible();
     await expect(page.getByRole('main').getByText('En el pañol', { exact: true }).first()).toBeVisible();
+    // Queda reservado en el depósito (ADR 096).
+    await expect(page.getByText('Reservado: 2 caja')).toBeVisible();
 
-    // El pañol (administración en la demo) arma la entrega.
+    // El pañol (administración en la demo) arma la entrega y elige de qué depósito sale.
     await ingresar(page);
     await page.goto(url);
     await page.getByLabel('Dónde retira').selectOption({ label: 'Taller y pañol Barracas' });
+    await page.getByLabel('Sale del depósito').selectOption({ label: 'Pañol central' });
     await page.getByRole('button', { name: 'Preparar entrega' }).click();
     await expect(page.getByText('Listo. Armamos la entrega y le avisamos para que la retire.')).toBeVisible();
     await page.getByRole('link', { name: 'Ver entrega' }).click();
@@ -98,5 +101,62 @@ test.describe('Solicitudes', () => {
     await page.goto('/admin/solicitudes/nueva');
     await page.getByRole('button', { name: /^Artículo 1/ }).click();
     await expect(page.getByRole('option', { name: /GUA-NIT · Guantes de nitrilo/ })).toContainText(/En stock: \d+/);
+  });
+
+  test('tipos y áreas: un tipo sin aprobación va directo a su área y se puede pasar a otra (ADR 096)', async ({ page }) => {
+    const sufijo = Math.random().toString(36).slice(2, 6);
+    await ingresar(page);
+    await page.goto('/admin/solicitudes');
+    await page.getByRole('link', { name: 'Tipos y áreas' }).click();
+    await expect(page.getByRole('heading', { name: 'Tipos de pedido y áreas', level: 1 })).toBeVisible();
+
+    // Área nueva con integrante.
+    await page.getByRole('button', { name: 'Nueva área' }).click();
+    await page.getByLabel('Nombre').fill(`Suministro ${sufijo}`);
+    await page.getByLabel('Carlos Coordinador').check();
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Área guardada.')).toBeVisible();
+    await expect(page.getByText(`Suministro ${sufijo}`)).toBeVisible();
+
+    // Tipo nuevo: sin aprobación, lleva el local, lo atiende el área nueva.
+    await page.getByRole('button', { name: 'Nuevo tipo de pedido' }).click();
+    await page.getByLabel('Nombre').fill(`Lámparas ${sufijo}`);
+    await page.getByLabel('Categoría').selectOption({ label: 'Repuesto' });
+    await page.getByLabel('Lo atiende').selectOption({ label: `Suministro ${sufijo}` });
+    await page.getByLabel('Necesita aprobación').uncheck();
+    await page.getByLabel('Lleva el local').check();
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Tipo de pedido guardado.')).toBeVisible();
+
+    // El técnico lo pide: sin local no sale; con local va directo al área.
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.goto('/admin/solicitudes/nueva');
+    await page.getByLabel('Qué tipo de pedido').selectOption({ label: `Lámparas ${sufijo}` });
+    await page.getByLabel('Descripción').fill('Lámpara LED 9 W');
+    await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+    await expect(page.getByText('Este tipo de pedido lleva el local.')).toBeVisible();
+    await elegirEnDesplegable(page, /^Local/, 'Belgrano');
+    await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+    await expect(page.getByText('Listo. Enviamos la solicitud.')).toBeVisible();
+    await expect(page.getByRole('main').getByText('En el pañol', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(`Suministro ${sufijo}`).first()).toBeVisible();
+    await expect(page.getByText('Este tipo de pedido no necesita aprobación.')).toBeVisible();
+    const url = page.url();
+
+    // El integrante recibe el aviso.
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/avisos');
+    await expect(page.getByText(new RegExp(`en Suministro ${sufijo}`)).first()).toBeVisible();
+
+    // El pañol la pasa a compras.
+    await ingresar(page);
+    await page.goto(url);
+    await page.getByLabel('Área', { exact: true }).selectOption({ label: 'Compras' });
+    await page.getByRole('button', { name: 'Pasar a otra área' }).click();
+    await expect(page.getByText('Listo. Se actualizó la solicitud.')).toBeVisible();
+    await expect(page.getByRole('main').getByText('En compras', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Pasó a Compras.')).toBeVisible();
+    // Fotos y archivos en la solicitud.
+    await expect(page.getByRole('heading', { name: 'Fotos y archivos' })).toBeVisible();
   });
 });

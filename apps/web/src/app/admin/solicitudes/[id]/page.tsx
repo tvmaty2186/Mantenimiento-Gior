@@ -9,7 +9,8 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { CATEGORIA_SOLICITUD, ESTADO_SOLICITUD, cantidadConUnidad, codigoSolicitud } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
-import { AccionesSolicitud, PrepararEntrega } from '../AccionesSolicitud';
+import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
+import { AccionesSolicitud, DerivarSolicitud, PrepararEntrega } from '../AccionesSolicitud';
 
 export const metadata: Metadata = { title: 'Solicitud' };
 
@@ -41,7 +42,7 @@ export default async function PaginaSolicitud({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; actualizada?: string; preparada?: string }>;
+  searchParams: Promise<{ creada?: string; actualizada?: string; preparada?: string; subido?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa) notFound();
@@ -56,23 +57,33 @@ export default async function PaginaSolicitud({
     panol: puede(permisos, 'entregas.registrar'),
   };
   const veStock = puede(permisos, 'stock.ver');
-  const [saldos, depositos, sitios] = await Promise.all([
+  const prepara = p.panol && s.estado === 'en_panol';
+  const deriva = ['en_panol', 'en_compras'].includes(s.estado)
+    && (p.aprueba || (s.estado === 'en_panol' && p.panol) || (s.estado === 'en_compras' && p.compras));
+  const [saldos, depositos, sitios, areas, archivos] = await Promise.all([
     veStock ? repo.saldosStock(empresa.id) : Promise.resolve([]),
-    veStock ? repo.depositos(empresa.id) : Promise.resolve([]),
-    p.panol && s.estado === 'en_panol' ? repo.sitios(empresa.id) : Promise.resolve([]),
+    veStock || prepara ? repo.depositos(empresa.id) : Promise.resolve([]),
+    prepara ? repo.sitios(empresa.id) : Promise.resolve([]),
+    deriva ? repo.areasSolicitud(empresa.id) : Promise.resolve([]),
+    repo.archivos(empresa.id, 'solicitud', s.id),
   ]);
+  // Con control de stock, el pañol elige de qué depósito sale (ADR 096).
+  const depositosEntrega = empresa.usaStock && s.items.some((i) => i.articuloId)
+    ? depositos.filter((d) => d.activo && d.tipo !== 'movil_tecnico').map((d) => ({ id: d.id, nombre: d.nombre }))
+    : [];
   const enPanol = new Set(depositos.filter((d) => d.activo && d.tipo !== 'movil_tecnico').map((d) => d.id));
   const disponible = (articuloId: string) =>
     saldos.filter((x) => x.articuloId === articuloId && enPanol.has(x.depositoId)).reduce((t, x) => t + x.cantidad, 0);
   const faltaStock = veStock && s.estado === 'nueva' && s.items.some((i) => !i.articuloId || disponible(i.articuloId) < i.cantidad);
   const acciones = accionesPosibles(s, sesion.usuarioId, p);
+  const reservado = s.items.some((i) => i.reservada > 0);
   const aviso = q.creada ? textos.mensajes.solicitudCreada : q.preparada ? textos.mensajes.entregaPreparada : q.actualizada ? textos.mensajes.solicitudActualizada : null;
   const e = ESTADO_SOLICITUD[s.estado];
 
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
-        titulo={`${codigoSolicitud(s.numero)} · ${CATEGORIA_SOLICITUD[s.categoria]}`}
+        titulo={`${codigoSolicitud(s.numero)} · ${s.tipoNombre ?? CATEGORIA_SOLICITUD[s.categoria]}`}
         acciones={
           <div className="flex flex-wrap items-center gap-2">
             {s.urgente ? <Insignia tono="peligro">{textos.estados.urgente}</Insignia> : null}
@@ -91,6 +102,7 @@ export default async function PaginaSolicitud({
             <Dato etiqueta={textos.etiquetas.pedidoPor}>
               {s.solicitanteNombre} · {fechaHora(s.creadoEn)}
             </Dato>
+            {s.areaNombre ? <Dato etiqueta={textos.etiquetas.area}>{s.areaNombre}</Dato> : null}
             {s.localNombre ? <Dato etiqueta={textos.etiquetas.local}>{s.localNombre}</Dato> : null}
             {s.motivo ? <Dato etiqueta={textos.etiquetas.motivo}>{s.motivo}</Dato> : null}
           </dl>
@@ -102,6 +114,9 @@ export default async function PaginaSolicitud({
                   {i.descripcion}
                   {i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}
                 </span>
+                {i.reservada > 0 ? (
+                  <Insignia tono="info">{`${textos.estados.reservado}: ${cantidadConUnidad(i.reservada, i.unidad)}`}</Insignia>
+                ) : null}
                 {veStock && i.articuloId ? (
                   <span className="numeros text-sm text-texto-2">
                     {textos.etiquetas.enPanolStock}: {cantidadConUnidad(disponible(i.articuloId), i.unidad)}
@@ -110,6 +125,7 @@ export default async function PaginaSolicitud({
               </li>
             ))}
           </ul>
+          {reservado && s.estado === 'en_panol' ? <p className="text-sm text-texto-2">{textos.ayudas.stockReservado}</p> : null}
           {s.entregaId && puede(permisos, 'entregas.ver') ? (
             <div>
               <BotonEnlace href={`/admin/entregas/${encodeURIComponent(s.entregaId)}`} variante="secundario" icono={<HandHelping className="size-5" />}>
@@ -139,7 +155,22 @@ export default async function PaginaSolicitud({
       {p.panol && s.estado === 'en_panol' ? (
         <section aria-labelledby="preparar" className="hoja flex flex-col gap-4 p-5">
           <h2 id="preparar" className="text-xl font-semibold">{textos.botones.prepararEntrega}</h2>
-          <PrepararEntrega id={s.id} version={s.version} sitios={sitios.filter((x) => x.activo).map((x) => ({ id: x.id, nombre: x.nombre }))} />
+          <PrepararEntrega
+            id={s.id}
+            version={s.version}
+            sitios={sitios.filter((x) => x.activo).map((x) => ({ id: x.id, nombre: x.nombre }))}
+            depositos={depositosEntrega}
+          />
+        </section>
+      ) : null}
+      {deriva && areas.some((a) => a.activo && a.id !== s.areaId) ? (
+        <section aria-labelledby="derivar" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="derivar" className="text-xl font-semibold">{textos.botones.pasarAOtraArea}</h2>
+          <DerivarSolicitud
+            id={s.id}
+            version={s.version}
+            areas={areas.filter((a) => a.activo && a.id !== s.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
+          />
         </section>
       ) : null}
       {acciones.length > 0 ? (
@@ -148,6 +179,7 @@ export default async function PaginaSolicitud({
           <AccionesSolicitud id={s.id} version={s.version} acciones={acciones} />
         </section>
       ) : null}
+      <SeccionArchivos entidad="solicitud" entidadId={s.id} archivos={archivos} puedeSubir subido={!!q.subido} />
     </div>
   );
 }
