@@ -371,6 +371,8 @@ medir con un usuario de prueba en producción.
 enlazadas (Inicio ~40; Locales 2 por fila, 130+). Ahora los enlaces usan `@/componentes/Enlace` (sin precarga). No
 volver a importar `next/link` directo en el panel.
 
+**Prueba del panel como usuario (15/12):** se recorrieron todas las pantallas en computadora y celular. Informe con fallas, cosas incómodas y lo que falta terminar, con mejora propuesta para cada una: "Informe de prueba del panel – Mantenimiento Gior" (https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV). No se cambió código. Lo creado quedó marcado "PRUEBA" e inactivo, cancelado o de baja (TK-000001, OT-000002, SOL-000001, EQ-000001, PRUEBA-01, PRUEBA-H1 y otros, lista en el informe).
+
 **Trabajando (15/12):** la lista "Dale hace todo" de §9, una parte por vez y publicando cada una. Hechas la 1
 (llegué / me fui, ADR 094), la 2 (ubicación en vivo, ADR 095), la 3 (solicitudes v2, ADR 096), la 4 (herramientas
 desde una solicitud, ADR 097), la 5 (fotos de formularios en Storage, ADR 098) y la 6 (agente de IA para tickets, ADR 099;
@@ -523,3 +525,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | ADR 100: el panel responde al tocar (barra de carga, `getClaims`, consultas en paralelo). Sin migraciones. |
 | 2026-12-16 | Arreglo del ADR 100: sin sesión, `/` y `/admin` daban error 500 (empresas se pedía en paralelo y el rol anónimo no puede leerla). Ahora manda a ingresar; la demo falla igual que Supabase y la prueba lo controla. |
 | 2026-12-16 | ADR 101: sin precarga automática de pantallas (Locales casi no abría: 130+ pedidos al abrirla). Sin migraciones. |
+| 2026-12-15 | Prueba del panel web como usuario real, todas las pantallas. Informe en Claude Doc: https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV. Datos de prueba marcados "PRUEBA" e inactivos. Sin cambios de código ni migraciones. |
