@@ -1,9 +1,19 @@
 'use server';
 
+import { createHash } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { TIPOS_ATENCION, puede, validarRespuesta, type Valores } from '@gior/shared';
+import {
+  TAMANO_MAXIMO_ARCHIVO,
+  TIPOS_ARCHIVO,
+  TIPOS_ATENCION,
+  detectarTipoArchivo,
+  nombreArchivoSeguro,
+  puede,
+  validarRespuesta,
+  type Valores,
+} from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoOrden, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -169,4 +179,39 @@ export async function guardarRespuesta(
   rutas(ordenId);
   if (enviar) redirect(`/admin/ordenes/${ordenId}?formulario=1`);
   redirect(`/admin/ordenes/${ordenId}/formularios/${encodeURIComponent(otFormularioId)}?guardado=1`);
+}
+
+/**
+ * Foto, archivo o firma de un formulario completado desde el panel (ADR 098): se sube a Storage como archivo de
+ * la OT (mismo camino que la app, ADR 055) y vuelve el adjunto para guardarlo en la respuesta.
+ */
+export async function subirAdjuntoFormulario(
+  ordenId: string,
+  formulario: FormData,
+): Promise<{ adjunto_id: string; nombre: string } | { mensaje: string }> {
+  const archivo = formulario.get('archivo');
+  if (!(archivo instanceof File) || archivo.size === 0) return { mensaje: textos.mensajes.elegiArchivoSubir };
+  if (archivo.size > TAMANO_MAXIMO_ARCHIVO) return { mensaje: textos.mensajes.archivoMuyGrande };
+  const bytes = new Uint8Array(await archivo.arrayBuffer());
+  const nombre = nombreArchivoSeguro(archivo.name);
+  const tipoMime = detectarTipoArchivo(bytes, nombre);
+  if (!tipoMime) return { mensaje: textos.mensajes.archivoNoPermitido };
+  const soloImagen = formulario.get('soloImagen') === 'si';
+  if (soloImagen && !tipoMime.startsWith('image/')) return { mensaje: textos.mensajes.fotoNoImagen };
+  const extensiones = String(formulario.get('extensiones') ?? '').split(',').filter(Boolean);
+  if (extensiones.length > 0) {
+    const ext = TIPOS_ARCHIVO[tipoMime];
+    const vale = ext === 'webp' ? extensiones.includes('jpg') || extensiones.includes('png') : extensiones.includes(ext);
+    if (!vale) return { mensaje: textos.mensajes.archivoTipoCampo };
+  }
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const r = await (await repositorio()).subirArchivo(empresa.id, 'orden', ordenId, {
+    nombre,
+    tipoMime,
+    bytes,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  });
+  if (!r.ok) return { mensaje: r.mensaje };
+  return { adjunto_id: r.datos.id, nombre };
 }

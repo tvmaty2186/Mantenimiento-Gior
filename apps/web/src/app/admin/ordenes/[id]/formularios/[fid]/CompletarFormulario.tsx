@@ -5,7 +5,7 @@ import { Save, Send } from 'lucide-react';
 import { esNoConforme, evaluarCondiciones, todosLosCampos, type DefinicionFormulario, type Valores } from '@gior/shared';
 import { Alerta, Boton, GrupoBotones, textos } from '@gior/ui';
 import { VistaFormulario } from '@/componentes/formularios/VistaFormulario';
-import { guardarRespuesta, type EstadoAccion } from '../../../acciones';
+import { guardarRespuesta, subirAdjuntoFormulario, type EstadoAccion } from '../../../acciones';
 
 /**
  * El técnico asignado completa el formulario de la OT: puede guardar un borrador y seguir
@@ -55,6 +55,7 @@ export function CompletarFormulario({
           setResultado((r) => (r?.errores ? { ...r, errores: Object.fromEntries(Object.entries(r.errores).filter(([k]) => k !== id)) } : r));
         }}
         datosDePrueba={datosDePrueba}
+        subirAdjunto={(datos) => subirAdjuntoFormulario(ordenId, datos)}
       />
       {noConforme ? <Alerta tono="alerta">{textos.mensajes.noConforme}</Alerta> : null}
       <GrupoBotones alinear="inicio">

@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-15 | gestion/formularios.md | **Completar formulario** en el panel: preguntas de foto con **Agregar foto**, de archivo con **Subir archivo** y **Quitar**; firma con recuadro y **Usar esta firma** ("Firma cargada."). En **Ver respuestas**, fotos y firma en miniatura y archivos como enlace. |
 | 2026-12-16 | gestion/usuarios.md | En **Invitar**, **Por WhatsApp** aparece primero y viene elegido de entrada (antes era **Por mail**). |
 | 2026-12-15 | gestion/solicitudes.md | En la ficha de una solicitud de herramienta "En el pañol", sección **Prestar o asignar** (Herramienta, Préstamo o Asignación, Devolver antes de, firma, **Entregar y firmar**) y lista **Herramientas entregadas**. |
 | 2026-12-15 | gestion/solicitudes.md | Solicitudes: botón **Tipos y áreas** (pantalla **Tipos de pedido y áreas**: Nuevo tipo de pedido, Lo atiende, Necesita aprobación, Lleva el local; Nueva área, Qué hace, Integrantes). Columna **Área**. En la ficha: **Reservado**, **Cómo se entrega** (Para retirar / En mano), **Sale del depósito**, **Pasar a otra área** y **Fotos y archivos**. |

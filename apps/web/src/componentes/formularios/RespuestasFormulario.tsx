@@ -44,6 +44,7 @@ export function RespuestasFormulario({
                           ))}
                         </ul>
                       )}
+                      <Adjuntos tipo={c.tipo} valor={valores[c.id]} etiqueta={c.etiqueta} />
                       {falla ? <Insignia tono="peligro">{textos.estados.conFallas}</Insignia> : null}
                     </dd>
                   </div>
@@ -54,5 +55,41 @@ export function RespuestasFormulario({
         );
       })}
     </div>
+  );
+}
+
+/** Fotos, firma y archivos guardados en Storage (ADR 098): se ven y se abren desde la respuesta. */
+function Adjuntos({ tipo, valor, etiqueta }: { tipo: string; valor: unknown; etiqueta: string }) {
+  if (tipo !== 'imagen' && tipo !== 'firma' && tipo !== 'archivo') return null;
+  const lista = (Array.isArray(valor) ? valor : valor ? [valor] : []).filter(
+    (a): a is { adjunto_id: string; nombre?: string } =>
+      !!a && typeof a === 'object' && typeof (a as { adjunto_id?: unknown }).adjunto_id === 'string' && (a as { adjunto_id: string }).adjunto_id !== 'prueba',
+  );
+  if (lista.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-3">
+      {lista.map((a, i) => {
+        const href = `/admin/archivos/${encodeURIComponent(a.adjunto_id)}`;
+        return (
+          <li key={a.adjunto_id}>
+            {tipo === 'archivo' ? (
+              <a href={href} target="_blank" rel="noopener" className="font-semibold text-marca underline underline-offset-4 [overflow-wrap:anywhere]">
+                {a.nombre ?? textos.botones.abrirArchivo}
+              </a>
+            ) : (
+              <a href={href} target="_blank" rel="noopener" className="block">
+                {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada que vence: no pasa por next/image */}
+                <img
+                  src={href}
+                  alt={`${etiqueta} ${lista.length > 1 ? i + 1 : ''}`.trim()}
+                  loading="lazy"
+                  className={tipo === 'firma' ? 'h-20 w-60 rounded border border-borde object-contain' : 'size-32 rounded border border-borde object-cover'}
+                />
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

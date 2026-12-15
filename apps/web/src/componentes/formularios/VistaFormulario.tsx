@@ -13,6 +13,7 @@ import {
 } from '@gior/shared';
 import { AreaTexto, Boton, Campo, Entrada, Insignia, Selector, cx, textos } from '@gior/ui';
 import { EntradaNumero } from './EntradaNumero';
+import { AdjuntosCampo, FirmaCampo, type SubirAdjunto } from './AdjuntosPanel';
 
 /**
  * Dibuja un formulario a partir de su definición (mismo motor que usa la app de técnicos):
@@ -24,6 +25,7 @@ export function VistaFormulario({
   errores = {},
   alCambiar,
   datosDePrueba = false,
+  subirAdjunto,
 }: {
   definicion: DefinicionFormulario;
   valores: Valores;
@@ -31,6 +33,8 @@ export function VistaFormulario({
   alCambiar: (campoId: string, valor: ValorCampo | undefined) => void;
   /** En la vista previa del panel: permite simular fotos, firmas, GPS y QR. */
   datosDePrueba?: boolean;
+  /** Al completar una OT desde el panel: fotos, archivos y firma se suben a Storage (ADR 098). */
+  subirAdjunto?: SubirAdjunto;
 }) {
   const estado = evaluarCondiciones(definicion, valores);
   return (
@@ -52,6 +56,7 @@ export function VistaFormulario({
                 obligatorio={estado.get(c.id)?.obligatorio ?? false}
                 alCambiar={(v) => alCambiar(c.id, v)}
                 datosDePrueba={datosDePrueba}
+                subirAdjunto={subirAdjunto}
               />
             ))}
           </section>
@@ -68,6 +73,7 @@ function Pregunta({
   obligatorio,
   alCambiar,
   datosDePrueba,
+  subirAdjunto,
 }: {
   campo: CampoFormulario;
   valor: ValorCampo | undefined;
@@ -75,6 +81,7 @@ function Pregunta({
   obligatorio: boolean;
   alCambiar: (v: ValorCampo | undefined) => void;
   datosDePrueba: boolean;
+  subirAdjunto?: SubirAdjunto;
 }) {
   const comun = { etiqueta: c.etiqueta, error, opcional: !obligatorio, ...(c.ayuda ? { ayuda: c.ayuda } : {}) };
   const texto = typeof valor === 'string' ? valor : '';
@@ -278,7 +285,31 @@ function Pregunta({
     }
     case 'archivo':
     case 'imagen':
+      if (subirAdjunto) {
+        return (
+          <Grupo {...comun}>
+            <AdjuntosCampo
+              tipo={c.tipo}
+              etiqueta={c.etiqueta}
+              valor={valor}
+              alCambiar={alCambiar}
+              max={c.config.max}
+              extensiones={c.tipo === 'archivo' ? c.config.extensiones : undefined}
+              subir={subirAdjunto}
+            />
+          </Grupo>
+        );
+      }
+    // falls through
     case 'firma':
+      if (c.tipo === 'firma' && subirAdjunto) {
+        return (
+          <Grupo {...comun}>
+            <FirmaCampo etiqueta={c.etiqueta} valor={valor} alCambiar={alCambiar} subir={subirAdjunto} />
+          </Grupo>
+        );
+      }
+    // falls through
     case 'ubicacion':
     case 'qr_equipo': {
       const prueba: ValorCampo =

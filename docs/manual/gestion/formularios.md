@@ -67,6 +67,15 @@ menú › Formularios (`/admin/formularios`)
 4. Elegí cada cuánto y tocá **Guardar plan**.
 **Resultado:** cada OT que genere el plan lleva ese formulario.
 
+### Completar un formulario desde el panel (con fotos y firma)
+1. Abrí la OT y, en **Formularios a completar**, tocá **Completar**.
+2. En una pregunta de foto, tocá **Agregar foto** y elegí la imagen (JPG, PNG o Webp, hasta 4 MB). En una de archivo,
+   **Subir archivo**. Cada una se sube al elegirla; con **Quitar** se saca.
+3. En una firma, firmá en el recuadro y tocá **Usar esta firma**. Queda "Firma cargada.".
+4. Tocá **Enviar formulario** (o **Guardar borrador**).
+**Resultado:** en **Ver respuestas** se ven las fotos y la firma en miniatura; tocándolas se abren. Ubicación y QR
+se completan solo desde la app.
+
 ### Ver a quién afecta un cambio
 1. Abrí el formulario.
 2. Bajá hasta **Dónde se usa**.
@@ -79,6 +88,10 @@ menú › Formularios (`/admin/formularios`)
 |---|---|---|
 | Elegí al menos un tipo de equipo. | Elegiste "Tipos de equipo" sin tildar ninguno | Tildá uno o cambiá "Para qué se usa" |
 | Todavía no hay equipos con tipo cargado. | Ningún equipo tiene el campo Tipo | Cargá el tipo en los equipos |
+| El archivo pesa más de 4 MB. | Foto o archivo muy pesado | Achicalo |
+| Tiene que ser una foto (JPG, PNG o Webp). | En una pregunta de foto elegiste otra cosa | Elegí una imagen |
+| Ese tipo de archivo no se puede adjuntar en esta pregunta. | El tipo no está entre los de la pregunta | Usá uno de los permitidos |
+| Firmá con el dedo dentro del recuadro. | Usar esta firma sin firmar | Firmá y volvé a tocar |
 
 ## Reglas
 - Un formulario sirve para muchas OTs y planes: no hace falta copiarlo por local.

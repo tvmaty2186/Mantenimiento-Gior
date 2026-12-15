@@ -1370,6 +1370,7 @@ export const textos = {
     envioConErrores: 'Faltan datos o hay errores. Revisá lo marcado.',
     noConforme: 'Hay mediciones fuera de rango o ítems con falla.',
     soloEnApp: 'Se completa desde la app del técnico.',
+    firmaCargada: 'Firma cargada.',
     sinVersiones: 'Todavía no se publicó ninguna versión.',
     archivadoAviso: 'Este formulario está archivado: no se puede usar en tareas nuevas.',
     sinOpcionesExtra: 'Este tipo de pregunta no tiene opciones extra.',
