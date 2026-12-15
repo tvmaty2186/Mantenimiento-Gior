@@ -368,7 +368,7 @@ dueño** (foto, nombre, apellido, teléfono, mail, sector, especialidad, vehícu
 contraseña): DNI, Cuil, nacimiento, domicilio, emergencias, ingreso y registro se sacaron por ser demasiado
 personales. No agregar datos personales que no pida.
 
-**Pendiente del dueño – mail de la empresa (pedido el 14/12):** cargar el SMTP en Supabase (Authentication › Emails ›
+**Mail de la empresa – descartado por ahora (el dueño lo frenó el 15/12; no es pendiente activo). Si lo retoma:** cargar el SMTP en Supabase (Authentication › Emails ›
 SMTP Settings; Gmail `smtp.gmail.com:465` con contraseña de aplicación, u Outlook `smtp.office365.com:587`;
 remitente "Mantenimiento Gior"), sin pasar la contraseña por el chat. Cuando avise: subir `rate_limit_email_sent`
 (hoy 2 por hora, API de gestión `PATCH /v1/projects/<ref>/config/auth`) y probar una invitación por mail.
@@ -497,4 +497,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-14 | ADR 091 y 092: editar y eliminar desde las listas; planilla mensual de turnos con fichas de color. Migración `20261214000300_fichas_turno.sql`. |
 | 2026-12-14 | ADR 093: legajo, invitación por mail o WhatsApp e ingreso con nombre de usuario. Migración `20261214000400_legajos.sql`, Edge Function `invitar` v2, actualización EAS de la app (grupo `426d05f1`). Issues #2 y #3 (Tablero con PGRST200 tras una migración) cerrados: `aplicar_migraciones.py` ahora recarga el esquema de la API. |
 | 2026-12-15 | Legajo sin datos personales sensibles (pedido del dueño). Migración `20261215000100_legajo_sin_datos_personales.sql`. |
-| 2026-12-15 | Revisión de errores automáticos: ninguno nuevo ni abierto (5 grupos, todos resueltos o ignorados; issues #1 a #3 cerrados). El script no llega a `api.supabase.com` desde la nube: se revisó con el conector de Supabase. Sin cambios de código. |
+| 2026-12-15 | Revisión de errores automáticos: ninguno nuevo ni abierto (5 grupos, todos resueltos o ignorados; issues #1 a #3 cerrados). El script no llega a `api.supabase.com` desde la nube: se revisó con el conector de Supabase. Sin cambios de código. El mail de la empresa (SMTP) queda descartado por ahora. |
