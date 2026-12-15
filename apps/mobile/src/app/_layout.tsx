@@ -87,6 +87,7 @@ function Navegacion() {
         <Stack.Screen name="materiales" options={{ ...barra, title: textos.titulos.misPedidosMateriales }} />
         <Stack.Screen name="pedir" options={{ ...barra, title: textos.titulos.pedirMateriales }} />
         <Stack.Screen name="a-cargo" options={{ ...barra, title: textos.titulos.aMiCargo }} />
+        <Stack.Screen name="visita" options={{ ...barra, title: textos.titulos.llegueAUnLocal }} />
       </Stack.Protected>
     </Stack>
   );

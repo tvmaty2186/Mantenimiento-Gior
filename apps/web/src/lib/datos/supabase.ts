@@ -1517,6 +1517,34 @@ export const repositorioSupabase: Repositorio = {
     }));
   },
 
+  async marcasVisita(empresaId, desde, hasta) {
+    const sb = await clienteServidor();
+    const data = await todas(
+      (a, b) =>
+        sb
+          .from('visitas_local')
+          .select('id, registrada_en, tipo, local_id, usuario_id, distancia_local_m, sin_conexion, locales (nombre), usuarios (nombre)')
+          .eq('empresa_id', empresaId)
+          .gte('registrada_en', desde)
+          .lt('registrada_en', hasta)
+          .order('registrada_en')
+          .order('recibida_en')
+          .range(a, b),
+      5000,
+    );
+    return data.map((v: any) => ({
+      id: v.id,
+      fecha: v.registrada_en,
+      tipo: v.tipo,
+      localId: v.local_id,
+      localNombre: v.locales?.nombre ?? '',
+      usuarioId: v.usuario_id,
+      tecnico: v.usuarios?.nombre ?? '',
+      distanciaLocalM: v.distancia_local_m === null ? null : Number(v.distancia_local_m),
+      sinConexion: v.sin_conexion,
+    }));
+  },
+
   async registrarPosicion(empresaId, d, simularComo) {
     // Con la base real solo se registra la posición propia (la manda la app del técnico).
     if (simularComo) return { ok: false, codigo: 'sin_permiso', mensaje: 'Solo se puede simular en el modo demo.' };

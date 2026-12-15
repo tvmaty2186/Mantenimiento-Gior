@@ -41,6 +41,7 @@ import { SIN_MAIL } from './tipos';
 import { sumarRepuestos } from './repuestos';
 import type {
   AccionConUbicacion,
+  MarcaVisita,
   Area,
   DatosEquipo,
   DatosTurno,
@@ -215,6 +216,8 @@ interface EstadoDemo {
   /** Avisos elegidos: `${empresa}|${usuario}|${tipo}` → activo (ADR 030). */
   avisos: Map<string, boolean>;
   posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
+  /** Llegadas y salidas marcadas en la app (ADR 094). */
+  marcasVisita: Array<Omit<MarcaVisita, 'localNombre' | 'tecnico'> & { empresaId: string }>;
   entregas: Map<string, EntregaDemo>;
   solicitudes: Map<string, SolicitudDemo>;
   herramientas: Map<string, HerramientaDemo>;
@@ -1500,6 +1503,19 @@ function crearSeguimiento() {
   recorrido('usr-tec', [-34.5885, -58.4305], [-34.5627, -58.4565]);
   recorrido('usr-tec2', [-34.6455, -58.377], [-34.5875, -58.3935]);
 
+  // Llegadas y salidas de ayer y de hoy (ADR 094): Tomás se fue de Palermo lejos; Tamara sigue en Recoleta.
+  const ayer = ahora - 86400_000;
+  const marca = (id: string, usuarioId: string, localId: string, tipo: 'llegada' | 'salida', momento: number, distanciaLocalM: number | null) => ({
+    id, empresaId: 'emp-demo-1', usuarioId, localId, tipo, fecha: new Date(momento).toISOString(), distanciaLocalM, sinConexion: false,
+  });
+  const marcasVisita: EstadoDemo['marcasVisita'] = [
+    marca('vis-1', 'usr-tec', 'loc-palermo', 'llegada', ayer - 5 * 3600_000, 18),
+    marca('vis-2', 'usr-tec', 'loc-palermo', 'salida', ayer - 3 * 3600_000, 520),
+    marca('vis-3', 'usr-tec', 'loc-belgrano', 'llegada', ayer - 2 * 3600_000, 35),
+    marca('vis-4', 'usr-tec', 'loc-belgrano', 'salida', ayer - 30 * 60_000, 40),
+    marca('vis-5', 'usr-tec2', 'loc-recoleta', 'llegada', ahora - 50 * 60_000, 25),
+  ];
+
   const creadoEn = new Date(ahora - 3 * 3600_000).toISOString();
   const entregas = new Map<string, EntregaDemo>();
   entregas.set('ent-1', {
@@ -1546,6 +1562,7 @@ function crearSeguimiento() {
     despacho: new Map(),
     avisos: new Map(),
     posiciones,
+    marcasVisita,
     entregas,
     notificaciones: [
       {
@@ -3514,6 +3531,18 @@ export const repositorioDemo: Repositorio = {
       }
     }
     return lista.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
+  },
+
+  async marcasVisita(empresaId, desde, hasta) {
+    const u = await usuarioActual();
+    if (!u) return [];
+    const todas = await puedeEn(empresaId, 'tecnicos.consultar_ubicacion');
+    const e = estado();
+    return e.marcasVisita
+      .filter((x) => x.empresaId === empresaId && (todas || x.usuarioId === u.usuarioId))
+      .filter((x) => x.fecha >= desde && x.fecha < hasta)
+      .sort((a, b) => a.fecha.localeCompare(b.fecha))
+      .map(({ empresaId: _e, ...x }) => ({ ...x, localNombre: e.locales.get(x.localId)?.nombre ?? '', tecnico: nombreDe(x.usuarioId) }));
   },
 
   async registrarPosicion(empresaId, d, simularComo) {

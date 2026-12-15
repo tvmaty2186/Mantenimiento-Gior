@@ -15,7 +15,6 @@ export interface PosicionGuardada {
 interface Base {
   /** También es el id de la operación en la base (idempotencia). */
   id: string;
-  otId: string;
   /** Hora del celular cuando se hizo (ISO). */
   hora: string;
   /** Motivo si la base no la aceptó; queda a la vista hasta que el técnico toca "Entendido". */
@@ -24,6 +23,7 @@ interface Base {
 
 export interface AccionGuardada extends Base {
   tipo: 'estado';
+  otId: string;
   codigo: string;
   estado: AccionOrden;
   estadoAnterior: EstadoOrden;
@@ -33,6 +33,7 @@ export interface AccionGuardada extends Base {
 
 export interface RespuestaGuardada extends Base {
   tipo: 'respuesta';
+  otId: string;
   otFormularioId: string;
   nombre: string;
   valores: Valores;
@@ -41,9 +42,21 @@ export interface RespuestaGuardada extends Base {
   enviar: boolean;
 }
 
-export type ItemCola = AccionGuardada | RespuestaGuardada;
+/** "Llegué" o "me fui" de un local (ADR 094). El id de la cola es también el de la marca en la base. */
+export interface VisitaGuardada extends Base {
+  tipo: 'visita';
+  marca: 'llegada' | 'salida';
+  localId: string;
+  localNombre: string;
+  posicion: PosicionGuardada;
+}
+
+export type ItemCola = AccionGuardada | RespuestaGuardada | VisitaGuardada;
 /** Lo que se agrega (el id y la hora los pone la cola). */
-export type NuevoItemCola = Omit<AccionGuardada, 'id' | 'hora'> | Omit<RespuestaGuardada, 'id' | 'hora'>;
+export type NuevoItemCola =
+  | Omit<AccionGuardada, 'id' | 'hora'>
+  | Omit<RespuestaGuardada, 'id' | 'hora'>
+  | Omit<VisitaGuardada, 'id' | 'hora'>;
 
 /** Foto, archivo o firma tomada sin señal: queda en el celular hasta que se pueda subir. */
 export type AdjuntoLocal = Adjunto & { uri_local: string };
@@ -88,7 +101,24 @@ export function respuestaConCola<R extends { estado: 'borrador' | 'enviada'; val
   return r;
 }
 
-export const pendientesDeOrden = (otId: string, cola: ItemCola[]) => pendientes(cola).filter((i) => i.otId === otId).length;
+export const pendientesDeOrden = (otId: string, cola: ItemCola[]) =>
+  pendientes(cola).filter((i) => i.tipo !== 'visita' && i.otId === otId).length;
+
+/** Dónde está el técnico según la base (ADR 094): el local de la última llegada sin salida. */
+export interface VisitaAbierta {
+  localId: string;
+  localNombre: string;
+  /** Hora de la llegada (ISO). */
+  desde: string;
+}
+
+/** La visita abierta que ve el técnico: la de la base más lo marcado sin señal que falta mandar. */
+export function visitaConCola(abierta: VisitaAbierta | null, cola: ItemCola[]): VisitaAbierta | null {
+  return pendientes(cola).reduce<VisitaAbierta | null>((v, i) => {
+    if (i.tipo !== 'visita') return v;
+    return i.marca === 'llegada' ? { localId: i.localId, localNombre: i.localNombre, desde: i.hora } : null;
+  }, abierta);
+}
 
 /** Reemplaza cada adjunto local de las respuestas por lo que devuelve `subir` (en orden, uno por uno). */
 export async function reemplazarAdjuntosLocales(valores: Valores, subir: (a: AdjuntoLocal) => Promise<Adjunto>): Promise<Valores> {

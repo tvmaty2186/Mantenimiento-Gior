@@ -11,7 +11,9 @@ import { textoAccion } from '@/utils/ordenes';
 const hora = (iso: string) => horaLatina(iso);
 
 function queEra(i: ItemCola) {
-  return i.tipo === 'estado' ? `${i.codigo} · ${textoAccion(i.estado, i.estadoAnterior)}` : i.nombre;
+  if (i.tipo === 'estado') return `${i.codigo} · ${textoAccion(i.estado, i.estadoAnterior)}`;
+  if (i.tipo === 'visita') return `${i.marca === 'llegada' ? textos.botones.llegue : textos.botones.meFui} · ${i.localNombre}`;
+  return i.nombre;
 }
 
 /** Avisos de trabajo sin señal (ADR 062): lo guardado que se ve, lo que falta mandar y lo que la base no aceptó. */

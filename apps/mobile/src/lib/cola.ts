@@ -4,6 +4,7 @@ import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { subirAdjunto } from './archivos';
 import { sincronizarEstado, guardarRespuestaCola } from './datos';
+import { enviarVisitaGuardada } from './visitas';
 import {
   agregarACola,
   pendientes,
@@ -71,6 +72,11 @@ async function enviarItem(empresaId: string, usuarioId: string, item: ItemCola):
   if (item.tipo === 'estado') {
     const r = await sincronizarEstado(item);
     return r.estado === 'rechazada' ? (r.mensaje ?? '') : null;
+  }
+  if (item.tipo === 'visita') {
+    // Un rechazo de la base (por ejemplo, ya marcó la salida desde otro celular) tira un error que queda a la vista.
+    await enviarVisitaGuardada(item);
+    return null;
   }
   const subidos: AdjuntoLocal[] = [];
   const valores = await reemplazarAdjuntosLocales(item.valores, async (a) => {

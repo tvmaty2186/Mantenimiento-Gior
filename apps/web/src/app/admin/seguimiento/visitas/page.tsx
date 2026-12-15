@@ -11,7 +11,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, codigoOrden } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { atajosPeriodo, leerPeriodo } from '@/lib/periodo';
-import { resumirVisitas } from '@/lib/visitas';
+import { resumirMarcas, resumirVisitas } from '@/lib/visitas';
 
 export const metadata: Metadata = { title: 'Control de visitas' };
 
@@ -25,7 +25,9 @@ export default async function PaginaVisitas({ searchParams }: { searchParams: Pr
   const periodo = leerPeriodo(await searchParams);
   const repo = await repositorio();
   const acciones = periodo.invertidas ? [] : await repo.accionesConUbicacion(empresa.id, periodo.desdeIso, periodo.hastaIso);
+  const marcas = periodo.invertidas ? [] : await repo.marcasVisita(empresa.id, periodo.desdeIso, periodo.hastaIso);
   const { tecnicos, lejos } = resumirVisitas(acciones);
+  const marcadas = resumirMarcas(marcas);
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -54,7 +56,72 @@ export default async function PaginaVisitas({ searchParams }: { searchParams: Pr
       </form>
       {periodo.invalida ? <Alerta tono="alerta">{textos.mensajes.fechaInvalidaReporte}</Alerta> : null}
       {periodo.invertidas ? <Alerta tono="alerta">{textos.mensajes.fechasInvertidas}</Alerta> : null}
-      {!periodo.invertidas && acciones.length === 0 ? <Alerta tono="info">{textos.mensajes.sinAccionesUbicacion}</Alerta> : null}
+      {!periodo.invertidas && acciones.length === 0 && marcas.length === 0 ? <Alerta tono="info">{textos.mensajes.sinAccionesUbicacion}</Alerta> : null}
+
+      {marcadas.visitas.length > 0 ? (
+        <section aria-labelledby="llegadas" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="llegadas" className="text-xl font-semibold">{textos.titulos.llegadasYSalidas}</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[28rem] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-borde">
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.tecnico}</th>
+                  <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.visitasMarcadas}</th>
+                  <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.vecesLejos}</th>
+                  <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.horasMarcadas}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {marcadas.tecnicos.map((t) => (
+                  <tr key={t.tecnico} className="border-b border-borde last:border-0">
+                    <th scope="row" className="py-2 pr-4 font-semibold">{t.tecnico}</th>
+                    <td className="numeros py-2 pr-4 text-right">{t.visitas}</td>
+                    <td className="numeros py-2 pr-4 text-right">
+                      {t.lejos > 0 ? <Insignia tono="alerta">{String(t.lejos)}</Insignia> : 0}
+                    </td>
+                    <td className="numeros py-2 pr-4 text-right">{horas(t.minutos)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[48rem] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-borde">
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.tecnico}</th>
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.local}</th>
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.llego}</th>
+                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.seFue}</th>
+                  <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.horasMarcadas}</th>
+                  <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.distanciaAlLlegar}</th>
+                  <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.distanciaAlIrse}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {marcadas.visitas.map((v) => (
+                  <tr key={v.id} className="border-b border-borde last:border-0">
+                    <td className="py-2 pr-4">{v.tecnico}</td>
+                    <td className="py-2 pr-4">
+                      <span className="flex flex-wrap items-center gap-2">
+                        {v.localNombre}
+                        {v.lejos ? <Insignia tono="alerta">{textos.estados.lejos}</Insignia> : null}
+                      </span>
+                    </td>
+                    <td className="numeros py-2 pr-4">{fechaHora(v.llegada)}</td>
+                    <td className="numeros py-2 pr-4">
+                      {v.salida ? fechaHora(v.salida) : <Insignia tono="info">{textos.estados.sigueEnElLocal}</Insignia>}
+                    </td>
+                    <td className="numeros py-2 pr-4 text-right">{v.minutos === null ? '—' : horas(v.minutos)}</td>
+                    <td className="numeros py-2 pr-4 text-right">{v.distanciaLlegadaM === null ? '—' : metros(v.distanciaLlegadaM)}</td>
+                    <td className="numeros py-2 pr-4 text-right">{v.distanciaSalidaM === null ? '—' : metros(v.distanciaSalidaM)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
 
       {tecnicos.length > 0 ? (
         <section aria-labelledby="por-tecnico" className="hoja flex flex-col gap-4 p-5">

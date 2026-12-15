@@ -23,4 +23,14 @@ test.describe('Control de visitas (ADR 071)', () => {
     await page.goto('/admin/seguimiento/visitas?desde=2020-01-01&hasta=2020-01-31');
     await expect(page.getByText('No hay acciones de la app con ubicación en estas fechas.')).toBeVisible();
   });
+
+  test('ve las llegadas y salidas marcadas en la app (ADR 094)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/seguimiento/visitas');
+    const llegadas = page.getByRole('region', { name: 'Llegadas y salidas' });
+    await expect(llegadas.getByRole('rowheader', { name: 'Tomás Técnico' })).toBeVisible();
+    await expect(llegadas.getByText('En el local', { exact: true })).toBeVisible();
+    await expect(llegadas.getByText('520 m')).toBeVisible();
+    await expect(llegadas.getByText('Lejos', { exact: true })).toBeVisible();
+  });
 });

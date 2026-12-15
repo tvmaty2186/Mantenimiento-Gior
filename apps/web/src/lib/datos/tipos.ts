@@ -957,6 +957,21 @@ export interface AccionConUbicacion {
   distanciaLocalM: number | null;
 }
 
+/** Marca de "llegué" o "me fui" del técnico en un local, hecha en la app (ADR 094). */
+export interface MarcaVisita {
+  id: string;
+  /** Hora del celular al marcar. */
+  fecha: string;
+  tipo: 'llegada' | 'salida';
+  localId: string;
+  localNombre: string;
+  usuarioId: string;
+  tecnico: string;
+  distanciaLocalM: number | null;
+  /** Se marcó sin señal y llegó después. */
+  sinConexion: boolean;
+}
+
 export interface ComentarioOrden {
   id: string;
   fecha: string;
@@ -1316,6 +1331,8 @@ export interface Repositorio {
   posiciones(empresaId: string, desde: string, hasta: string, usuarioId?: string): Promise<PosicionTecnico[]>;
   /** Acciones de OT con sello de ubicación entre `desde` y `hasta` (ISO), para el control de visitas (ADR 071). */
   accionesConUbicacion(empresaId: string, desde: string, hasta: string): Promise<AccionConUbicacion[]>;
+  /** Llegadas y salidas marcadas en la app entre `desde` y `hasta` (ISO), de más vieja a más nueva (ADR 094). */
+  marcasVisita(empresaId: string, desde: string, hasta: string): Promise<MarcaVisita[]>;
   /**
    * Guarda una posición del usuario actual (lo hace la app). `simularComo` solo existe en el modo demo,
    * para probar los avisos de cercanía sin celular.

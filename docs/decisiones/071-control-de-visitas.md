@@ -20,5 +20,5 @@ del local. Solo se veía OT por OT, en su historial. La gerencia necesita revisa
 ## Consecuencias
 - (+) Se controla la presencia en el local sin pedirle nada nuevo al técnico.
 - (−) Lo que se hace desde el panel no lleva ubicación y no aparece. Las horas solo cuentan tramos completos.
-- Pendiente: marcar "llegué / me fui" aparte de la OT (check-in/out) necesita tabla nueva.
+- ~~Pendiente: marcar "llegué / me fui" aparte de la OT~~ (hecho, ADR 094).
 - Pruebas: `src/lib/visitas.test.ts`, `e2e/visitas.spec.ts` y ruta en `e2e/diseno.spec.ts`.

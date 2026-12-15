@@ -38,6 +38,8 @@
 | "Elegí "Permitir todo el tiempo" así tu ubicación se manda con la app cerrada." | Aviso amarillo | Falta el permiso de ubicación "Todo el tiempo": sin él, la ubicación solo se manda con la app abierta | La empresa sigue a los técnicos y el permiso no está dado |
 | Permitir ubicación | Botón | Muestra los carteles del celular para la ubicación; si ya los rechazaste, abre los ajustes de la app (Permisos › Ubicación › **Permitir todo el tiempo**) | Junto con el aviso anterior |
 | "Gior Técnicos – Compartís tu ubicación en el horario de trabajo." | Aviso fijo del celular (barra de notificaciones) | Dice que la app está mandando tu ubicación aunque esté cerrada. No se puede quitar mientras la app siga activa | Con el permiso "Todo el tiempo" dado y la sesión abierta |
+| Llegué a un local | Botón | Abre **Llegué a un local** para marcar que entraste a un local (ADR 094) | Sin una llegada abierta |
+| "Estás en (local) (hh:mm)" y **Me fui** | Texto y botón | Dice dónde marcaste que llegaste y a qué hora; **Me fui** marca la salida | Con una llegada abierta |
 | ☰ (arriba a la izquierda) | Botón "Menú" | Abre el menú con las pantallas: **Mis OTs**, **Avisos**, **Auditorías** y **Mi perfil** (la que estás viendo queda marcada) | En Mis OTs |
 | 🔔 Campanita (arriba a la derecha, al lado de ⋮) | Botón "Avisos" | Abre **Avisos**. Un globito rojo con número dice cuántos avisos te faltan leer (99+ si son más). Sin avisos por leer, la campana se ve vacía y sin número | En Mis OTs y Auditorías |
 | ⋮ (arriba a la derecha) | Botón "Más opciones" | Abre: **Buscar actualizaciones** (o **Actualizar ahora**), **Cambiar empresa**, **Salir** y "Versión del sistema: (versión)". Tiene un punto naranja si ya bajó una versión nueva | En Mis OTs y Auditorías |
@@ -50,6 +52,15 @@
 | Cambiar empresa | Vuelve a "Elegí la empresa" | Si tenés más de una empresa |
 | Salir | Cierra la sesión | Siempre |
 | Versión del sistema: (versión) | Qué versión de la app tenés | Siempre, abajo |
+
+### Llegué a un local
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| Buscando tu ubicación… | Texto | La app toma tu ubicación para ordenar los locales | Al abrir |
+| Elegí el local donde estás. | Texto | — | Siempre |
+| Buscar | Campo | Filtra los locales por nombre o dirección | Siempre |
+| Lista de locales | Botones | Los más cerca primero, con los metros. Al tocar uno se marca que llegaste | Siempre |
+| No hay locales para elegir. | Aviso | — | No tenés locales o la búsqueda no encuentra ninguno |
 
 ### Barra de arriba (todas las pantallas)
 | Elemento | Tipo | Qué hace | Cuándo aparece |
@@ -168,6 +179,15 @@
 trabajo.". Desde ahí la ubicación se manda cada 2 minutos (o lo que diga la empresa) en el horario de trabajo,
 aunque cierres la app. Al tocar **Salir** se deja de mandar.
 **Captura:** `tecnicos/app/permiso-ubicacion-siempre`
+
+### Marcar que llegué y que me fui
+1. En **Mis OTs** tocá **Llegué a un local**.
+2. Tocá el local donde estás (el de más arriba es el más cerca).
+**Resultado:** "Listo: marcaste que llegaste." y arriba "Estás en (local) (hh:mm)".
+3. Al irte, tocá **Me fui**.
+**Resultado:** "Listo: marcaste que te fuiste.". La empresa ve a qué hora llegaste y te fuiste, y a cuántos metros
+del local estabas. Sin señal se guarda y se manda solo.
+**Captura:** `tecnicos/app/llegue-a-un-local`
 
 ### Ir al local
 1. En la OT, tocá **Cómo llegar**.
@@ -303,11 +323,17 @@ que la abrís. Para hacerlo a mano:
   vigente al instante, aunque tengas la credencial guardada en el celular. Las fotos anteriores quedan guardadas.
 - **Sin señal** (ADR 062) trabajás igual: lo hecho queda en el celular y se manda solo. Al tocar **Salir** se
   borra lo guardado (lo que falta mandar queda y sale cuando vuelvas a entrar).
+- **Llegué / me fui** (ADR 094) va aparte de las OT: no hace falta tener una OT en ese local. No se puede marcar
+  otra llegada sin marcar **Me fui** antes, y la salida tiene que ser del mismo local. Toma tu ubicación.
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
 
 ## Errores y mensajes
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
 |---|---|---|
+| Ya marcaste que llegaste a (local). | Tocaste Llegué con una llegada abierta en ese local | Nada, o tocá **Me fui** al irte |
+| Primero marcá que te fuiste de (local). | Tenés una llegada abierta en otro local | Tocá **Me fui** y después **Llegué a un local** |
+| No marcaste que llegaste a este local. | Tocaste Me fui sin llegada | Nada |
+| Hace falta tu ubicación para este paso. Prendé el GPS y probá de nuevo. | Sin GPS o sin permiso de ubicación | Prendé el GPS y probá de nuevo |
 | Las auditorías necesitan señal. Buscá señal y probá de nuevo. | Abriste Auditorías sin conexión | Buscá señal y tocá Probar de nuevo |
 | Sacale una foto a la herramienta. | Falta la foto (salvo si está perdida) | Tocá **Sacar foto** |
 | Elegí cómo está la herramienta. / Elegí si la tenés, la perdiste o la prestaste. / Elegí a qué técnico se la prestaste. | Falta elegir | Elegí la opción |
