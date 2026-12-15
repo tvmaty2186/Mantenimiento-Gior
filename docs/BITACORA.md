@@ -294,7 +294,7 @@ Supabase → Table Editor / SQL Editor para mirar datos (cuidado: el SQL Editor 
 6. Cada decisión nueva: un ADR y actualizar `docs/` en el mismo cambio.
 7. Ramas separadas y CI como árbitro (doc 09 §8).
 
-## 9. Qué está hecho, qué se decidió y qué sigue (al 2026-12-06)
+## 9. Qué está hecho, qué se decidió y qué sigue (al 2026-12-15)
 **Hecho (panel + base, publicado):** empresas (alta por el superadministrador, ADR 034), locales con ubicación y QR,
 equipos y etiquetas QR, áreas, roles y permisos, constructor de formularios, órdenes de trabajo, tickets, agenda,
 técnicos con especialidades y turnos, planes preventivos automáticos, tablero de indicadores, documentos con
@@ -347,16 +347,30 @@ Con la app: control de visitas y consultar ubicación al momento.
 herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), entregar herramientas desde una solicitud, vencimiento y reposición de EPP,
 ~~aviso al desactivar un técnico que tiene cosas a cargo~~ (hecho, ADR 078).
 
-**El dueño decidió (2026-12-07):** por ahora no, correo propio (SMTP) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
+**El dueño decidió (2026-12-07):** por ahora no~~, correo propio (SMTP)~~ (el 14/12 pidió conectar el mail de la empresa: ver §10) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
 
 **Solo lo puede hacer el dueño:** correo propio (SMTP, ej. Resend) para que los mails no caigan en spam y no haya
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-06)
-**Estado:** todo está unido a `main` y publicado. Base de producción con las 43 migraciones hasta
-`20261207000300_perfil_credencial.sql`. Panel en Vercel con el último `main` (estado READY). Rama de trabajo de Claude:
-`ccr-3d797079-lplndv` (igual a `main`).
+## 10. Para seguir desde otro chat (al 2026-12-15)
+**Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
+`20261215000100_legajo_sin_datos_personales.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 14/12 (ingreso con
+usuario). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos.
+
+**Lo último (14 y 15/12):** planilla mensual de turnos con fichas de color (ADR 092); legajo de cada persona con
+invitación por mail o WhatsApp e ingreso con nombre de usuario (ADR 093). **El legajo lleva solo lo que pidió el
+dueño** (foto, nombre, apellido, teléfono, mail, sector, especialidad, vehículo a cargo, talles, usuario y
+contraseña): DNI, Cuil, nacimiento, domicilio, emergencias, ingreso y registro se sacaron por ser demasiado
+personales. No agregar datos personales que no pida.
+
+**Pendiente del dueño – mail de la empresa (pedido el 14/12):** cargar el SMTP en Supabase (Authentication › Emails ›
+SMTP Settings; Gmail `smtp.gmail.com:465` con contraseña de aplicación, u Outlook `smtp.office365.com:587`;
+remitente "Mantenimiento Gior"), sin pasar la contraseña por el chat. Cuando avise: subir `rate_limit_email_sent`
+(hoy 2 por hora, API de gestión `PATCH /v1/projects/<ref>/config/auth`) y probar una invitación por mail.
+
+**Historia anterior (al 2026-12-06):**
 
 **Lo último que se hizo (ADR 054 a 056):**
 - App de técnicos en `apps/mobile` (Expo SDK 58): ingreso con ojo en la contraseña, elegir empresa, términos con
@@ -401,8 +415,8 @@ de agenda de celulares. De ahí salieron los horarios de los locales propios y 6
 de razones sociales (Kentucky Parque Patricios, Flores, San Justo y Morón, Chicken Chill Caseros y la base de
 Mantenimiento en Billinghurst 521). Las franquicias (30) no se cargaron: no las mantiene el equipo propio.
 
-**Comprobaciones rápidas:** `pnpm typecheck`, `pnpm test`, `pnpm test:db` (557 pruebas), en `apps/web` el build
-demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo export --platform android`.
+**Comprobaciones rápidas:** `pnpm typecheck`, `pnpm test`, `pnpm test:db` (~750 pruebas), en `apps/web` el build
+demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx expo export --platform android`.
 
 ## 11. Historial
 | Fecha | Qué se hizo |
@@ -477,3 +491,6 @@ demo + `npx playwright test` (~835 pruebas, ~14 min), en `apps/mobile` `npx expo
 | 2026-12-13 | ADR 075 (unido a main el 13/12 con el sí del dueño): planes que cuentan la próxima fecha desde el día en que se hizo. Migración `20261213000300_planes_desde_realizada.sql` (columna `desde_realizada`, funciones `privado.proxima_realizada` y `privado.crear_ot_plan`, disparador `plan_desde_realizada`). |
 | 2026-12-13 | ADR 072, 074 y 075 unidos a main (commit `6d10037`). Las 3 migraciones se aplicaron en la base real con el conector de Supabase (`execute_sql`, cada una en una transacción y anotada en `supabase_migrations.schema_migrations`), porque el workflow *Publicar base de datos* no tiene los secretos `SUPABASE_*` y el proxy de Claude no llega a `api.supabase.com`. La app de técnicos se actualiza con el workflow de EAS `actualizar-preview.yml`. |
 | 2026-12-14 | APK 1.1.0 (build `46359857-5942-479c-9309-8e0baa01d6ac`, perfil preview): ubicación cada 2 minutos con la app cerrada (ADR 090). Se instala encima de la anterior y hay que elegir "Permitir todo el tiempo". |
+| 2026-12-14 | ADR 091 y 092: editar y eliminar desde las listas; planilla mensual de turnos con fichas de color. Migración `20261214000300_fichas_turno.sql`. |
+| 2026-12-14 | ADR 093: legajo, invitación por mail o WhatsApp e ingreso con nombre de usuario. Migración `20261214000400_legajos.sql`, Edge Function `invitar` v2, actualización EAS de la app (grupo `426d05f1`). Issues #2 y #3 (Tablero con PGRST200 tras una migración) cerrados: `aplicar_migraciones.py` ahora recarga el esquema de la API. |
+| 2026-12-15 | Legajo sin datos personales sensibles (pedido del dueño). Migración `20261215000100_legajo_sin_datos_personales.sql`. |
