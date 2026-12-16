@@ -380,7 +380,7 @@ cosas incómodas y faltantes del informe, pantalla por pantalla. La IA de ticket
 en Vercel (la carga el dueño).
 **Parte 2 (16/12, ADR 104):** primer lote de cosas incómodas hecho (textos de estado de tickets y OT, botones
 Crear…, turnos con nombre de ficha y "Sin turno", baja de herramienta con casilla, despacho manual, teléfono por
-WhatsApp, reportes y tablero). Lote 2: barra en un renglón, asignar arriba en OT sin técnico, ejemplos más claros,
+WhatsApp, reportes y tablero). Lote 2: barra más corta, asignar arriba en OT sin técnico, ejemplos más claros,
 Cambiar contraseña en Mi legajo, seguimiento con "Hoy 17:59", entregas con categoría del artículo. Sin migraciones.
 **Sigue pendiente del informe:** unir Sitios y Depósitos; borrar lo que no se usó; formulario corto al crear OT desde
 un ticket; que la asignación guarde al elegir; feriados en turnos; técnico en planes y en depósito móvil; unidades en
@@ -544,4 +544,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-15 | Prueba del panel web como usuario real, todas las pantallas. Informe en Claude Doc: https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV. Datos de prueba marcados "PRUEBA" e inactivos. Sin cambios de código ni migraciones. |
 | 2026-12-16 | ADR 103: arreglos de las fallas del informe de prueba (eliminar escribiendo el nombre, Personal único, tablas con buscador e inactivos ocultos, Depósitos en el menú, errores con título, Sector/Especialidad/Prioridad/Para validar, tablero con enlaces, turnos con Deshacer, solicitudes no se aprueban solas, historial hasta 1.000). Migración `20261216000100_solicitud_aprueba_otro.sql`. EAS Update de la app (texto Para validar). |
 | 2026-12-16 | ADR 104: parte 2 del informe de prueba, primer lote de cosas incómodas (estados de tickets y OT con texto claro, botones Crear…, turnos con nombre de ficha, baja de herramienta con casilla, despacho manual, teléfono por WhatsApp). Sin migraciones. |
-| 2026-12-16 | ADR 104 lote 2: barra en un renglón, Cambiar contraseña en Mi legajo, asignar arriba en OT sin técnico, ejemplos en gris claro, seguimiento "Hoy 17:59" y "Cargando mapa…", entregas con categoría del artículo. Sin migraciones. |
+| 2026-12-16 | ADR 104 lote 2: barra más corta, Cambiar contraseña en Mi legajo, asignar arriba en OT sin técnico, ejemplos en gris claro, seguimiento "Hoy 17:59" y "Cargando mapa…", entregas con categoría del artículo. Sin migraciones. |

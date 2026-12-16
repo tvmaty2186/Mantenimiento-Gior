@@ -104,9 +104,10 @@ export default async function PaginaOrden({
     orden.asignacionAutomatica && orden.asignados.some((a) => a.id === orden.asignacionAutomatica!.usuarioId) ? orden.asignacionAutomatica : null;
 
   // Sin técnico, asignar es lo primero que hay que hacer: va arriba de Cancelar OT (informe de prueba 15/12).
+  // La clave fija evita que el formulario se arme de nuevo al cambiar de lugar y pierda el aviso de guardado.
   const asignarPrimero = puedeAsignar && orden.asignados.length === 0;
   const seccionAsignacion = (
-        <Seccion id="asignacion" titulo={textos.titulos.asignacion}>
+        <Seccion key="asignacion" id="asignacion" titulo={textos.titulos.asignacion}>
           {puedeAsignar ? (
             <Asignacion
               orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }}

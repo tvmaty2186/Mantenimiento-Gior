@@ -27,7 +27,7 @@ primer lote: textos que no decían qué pasaba, botones con nombres confusos y d
 - **Mi empresa:** el control de stock tiene **Ir a Importar**.
 
 Segundo lote:
-- **Barra de arriba** en un renglón: en pantallas medianas se ocultan los nombres y **Salir** queda como ícono.
+- **Barra de arriba** más corta: en pantallas medianas se ocultan los nombres y **Salir** queda como ícono.
 - **OT sin técnico:** la sección de asignar va arriba, antes de **Cancelar OT**.
 - **Textos de ejemplo** de los campos en gris más claro, para que no parezcan cargados.
 - **Locales:** la columna Código solo aparece si algún local tiene código.
