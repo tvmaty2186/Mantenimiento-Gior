@@ -60,8 +60,13 @@ test.describe('Tickets de los locales', () => {
     await page.getByRole('button', { name: 'Técnicos (opcional)', exact: true }).click();
     await page.getByRole('listbox').getByRole('option', { name: /Tamara Técnica/ }).click();
     await page.keyboard.press('Escape');
+    const formulario = page.locator('form').filter({ has: page.getByLabel('Programada para (opcional)') });
     await page.getByLabel('Programada para (opcional)').fill('2027-01-15T10:00');
-    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await formulario.getByRole('button', { name: 'Crear OT' }).click();
+    // Crea la OT, le pone fecha y la asigna: tarda un poco más que antes. Si sale un error, se ve cuál.
+    const error = formulario.getByRole('alert').first();
+    await expect(error.or(page.getByRole('heading', { level: 1, name: /^OT-\d{6}/ })).first()).toBeVisible({ timeout: 20_000 });
+    if (await error.isVisible()) throw new Error(`Error al crear la OT: ${await error.innerText()}`);
     await expect(page).toHaveURL(/\/admin\/ordenes\/.*creada=1/);
     await expect(page.getByText('Pierde agua la bacha de la cocina').first()).toBeVisible();
     await expect(page.getByRole('region', { name: 'Técnicos asignados' })).toContainText('Tamara Técnica');
