@@ -109,7 +109,7 @@ export function FormularioPrograma({ programa, tecnicos }: { programa: ProgramaA
           </Selector>
         </Campo>
         <div className="flex items-end">
-          <Casilla name="activo" value="si" etiqueta={textos.etiquetas.programaActivo} defaultChecked={programa?.activo ?? true} />
+          <Casilla name="activo" value="si" etiqueta={textos.etiquetas.programaActivo} defaultChecked={programa?.activo ?? false} />
         </div>
       </div>
       <ElegirTecnicos tecnicos={tecnicos} iniciales={programa?.tecnicos ?? []} ayuda={textos.ayudas.tecnicosPrograma} />

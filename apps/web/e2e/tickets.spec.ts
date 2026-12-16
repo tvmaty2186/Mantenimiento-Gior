@@ -48,7 +48,7 @@ test.describe('Tickets de los locales', () => {
     await page.goto('/admin/tickets');
     await page.getByRole('link', { name: 'TK-000001' }).click();
     await page.getByRole('button', { name: 'Pasar a revisión' }).click();
-    await expect(page.getByText('El estado del ticket cambió.')).toBeVisible();
+    await expect(page.getByText('El ticket quedó: En revisión.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Datos del ticket' })).toContainText('En revisión');
     // Clasifica: cambia la especialidad.
     await elegirEnDesplegable(page, /^Especialidad/, 'Gas');
@@ -87,13 +87,13 @@ test.describe('Tickets de los locales', () => {
     await ingresar(page);
     await page.goto('/admin/tickets/tk-3');
     await page.getByRole('button', { name: 'Rechazar' }).click();
-    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await page.getByRole('button', { name: 'Rechazar ticket' }).click();
     await expect(page.getByText('Contá el motivo del rechazo.')).toBeVisible();
-    await page.getByRole('button', { name: 'Cancelar' }).click();
+    await page.getByRole('button', { name: 'Volver', exact: true }).click();
 
     await page.getByRole('button', { name: 'Unir a otro' }).click();
     await page.getByLabel('Ticket al que se une').selectOption({ label: 'TK-000001 · Pierde agua la bacha de la cocina' });
-    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await page.getByRole('button', { name: 'Unir tickets' }).click();
     const datos = page.getByRole('region', { name: 'Datos del ticket' });
     await expect(datos).toContainText('Unido a otro');
     await expect(datos.getByRole('link', { name: 'TK-000001' })).toBeVisible();
@@ -105,10 +105,10 @@ test.describe('Tickets de los locales', () => {
     await page.goto('/admin/tickets/tk-2');
     await expect(page.getByText('Si quedó bien, cerralo.', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Reabrir' }).click();
-    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await page.getByRole('button', { name: 'Reabrir' }).click();
     await expect(page.getByText('Contá por qué sigue el problema.')).toBeVisible();
     await page.getByLabel('Motivo').fill('Volvió a hacer ruido a la noche');
-    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await page.getByRole('button', { name: 'Reabrir' }).click();
     await expect(page.getByRole('region', { name: 'Datos del ticket' })).toContainText('En revisión');
     await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Reabierto: Volvió a hacer ruido a la noche');
   });

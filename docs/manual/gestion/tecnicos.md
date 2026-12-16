@@ -7,10 +7,10 @@
 ## Lista de técnicos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Sumar persona | Botón (arriba a la derecha) | Abre "Invitar a una persona" (mail, nombre y rol) para dar de alta un técnico o un encargado | Sin permiso `usuarios.invitar` |
+| Invitar | Botón (arriba a la derecha) | Abre "Invitar a una persona" (mail, nombre y rol) para dar de alta un técnico o un encargado | Sin permiso `usuarios.invitar` |
 | Turnos y guardias | Botón (arriba a la derecha) | Abre Turnos y guardias (ya no está en Inicio, ADR 059) | Sin permiso `turnos.ver` |
 | Especialidades | Botón (arriba a la derecha) | Abre la lista de especialidades para crear o editar sin cargar un técnico | Sin permiso `configuracion.administrar` |
-| Tabla de técnicos | Tabla | Nombre, especialidades, locales y turno de hoy | — |
+| Tabla de técnicos | Tabla | Nombre, especialidades, locales y turno de hoy (nombre de la ficha, o "Sin turno") | — |
 
 ## Ficha del técnico › "Especialidades y locales"
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |

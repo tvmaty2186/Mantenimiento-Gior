@@ -91,7 +91,13 @@ export default async function PaginaTicket({
       ) : null}
       {q.creado ? <Alerta tono="exito">{textos.mensajes.ticketCreado}</Alerta> : null}
       {q.clasificado ? <Alerta tono="exito">{textos.mensajes.ticketActualizado}</Alerta> : null}
-      {q.estado ? <Alerta tono="exito">{textos.mensajes.estadoTicketCambiado}</Alerta> : null}
+      {q.estado ? (
+        <Alerta tono="exito">
+          {q.estado in ESTADO_TICKET
+            ? `${textos.mensajes.ticketQuedo} ${ESTADO_TICKET[q.estado as keyof typeof ESTADO_TICKET].texto}.`
+            : textos.mensajes.estadoTicketCambiado}
+        </Alerta>
+      ) : null}
 
       <section aria-labelledby="datos-ticket" className="hoja p-5">
         <h2 id="datos-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.datosTicket}</h2>

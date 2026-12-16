@@ -36,9 +36,9 @@ export function TipoSolicitudEditable({ tipo, areas, areaNombre }: { tipo: TipoS
       <li className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2">
         <span className="min-w-32 flex-1 font-semibold [overflow-wrap:anywhere]">{tipo.nombre}</span>
         <span className="text-texto-2">
-          {CATEGORIA_SOLICITUD[tipo.categoria]} · {areaNombre}
+          {CATEGORIA_SOLICITUD[tipo.categoria]} · {textos.etiquetas.pideAprobacion}: {tipo.requiereAprobacion ? textos.botones.si : textos.botones.no} ·{' '}
+          {textos.etiquetas.loAtiende}: {areaNombre}
         </span>
-        {!tipo.requiereAprobacion ? <Insignia tono="info">{textos.estados.sinAprobacion}</Insignia> : null}
         {tipo.requiereLocal ? <Insignia tono="neutro">{textos.estados.conLocal}</Insignia> : null}
         {!tipo.activo ? <Insignia tono="neutro">{textos.estados.inactivo}</Insignia> : null}
         {estado.guardado ? <span className="sr-only" role="status">{textos.mensajes.tipoPedidoGuardado}</span> : null}

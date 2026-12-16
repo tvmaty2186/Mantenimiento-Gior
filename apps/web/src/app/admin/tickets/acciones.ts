@@ -84,7 +84,7 @@ export async function cambiarEstadoTicket(_previo: EstadoTicketForm, formulario:
       : { mensaje: resultado.mensaje };
   }
   rutas(id);
-  redirect(`/admin/tickets/${id}?estado=1`);
+  redirect(`/admin/tickets/${id}?estado=${estado}`);
 }
 
 export async function convertirEnOt(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {

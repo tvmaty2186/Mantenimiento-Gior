@@ -143,7 +143,13 @@ export default async function PaginaOrden({
       ) : creada ? (
         <Alerta tono="exito">{textos.mensajes.ordenCreada}</Alerta>
       ) : null}
-      {cambioEstado ? <Alerta tono="exito">{textos.mensajes.estadoCambiado}</Alerta> : null}
+      {cambioEstado ? (
+        <Alerta tono="exito">
+          {cambioEstado in ESTADO_ORDEN
+            ? `${textos.mensajes.otQuedo} ${ESTADO_ORDEN[cambioEstado as keyof typeof ESTADO_ORDEN].texto}.`
+            : textos.mensajes.estadoCambiado}
+        </Alerta>
+      ) : null}
       {formularioEnviado ? <Alerta tono="exito">{textos.mensajes.formularioEnviado}</Alerta> : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}
 

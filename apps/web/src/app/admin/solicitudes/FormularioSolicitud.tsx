@@ -50,6 +50,8 @@ export function FormularioSolicitud({
   const [paraId, setParaId] = useState(yo);
   const [localId, setLocalId] = useState('');
   const [tipoId, setTipoId] = useState(tipos.length === 1 ? tipos[0]!.id : '');
+  // El error de "qué tipo de pedido" se va apenas se elige uno (informe del 15/12).
+  const [tipoTocado, setTipoTocado] = useState(false);
   const llevaLocal = tipos.find((t) => t.id === tipoId)?.requiereLocal ?? false;
   const opcionesArticulos = articulos.map((a) => ({
     id: a.id,
@@ -62,8 +64,11 @@ export function FormularioSolicitud({
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-3">
-        <Campo etiqueta={textos.etiquetas.tipoSolicitud} error={e.tipoId}>
-          <Selector name="tipoId" value={tipoId} onChange={(ev) => setTipoId(ev.target.value)}>
+        <Campo etiqueta={textos.etiquetas.tipoSolicitud} error={tipoTocado && tipoId ? undefined : e.tipoId}>
+          <Selector name="tipoId" value={tipoId} onChange={(ev) => {
+              setTipoId(ev.target.value);
+              setTipoTocado(true);
+            }}>
             <option value="">—</option>
             {tipos.map((t) => (
               <option key={t.id} value={t.id}>

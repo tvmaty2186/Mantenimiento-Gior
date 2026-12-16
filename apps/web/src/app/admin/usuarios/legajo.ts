@@ -93,6 +93,8 @@ export async function invitarConLegajo(_previo: EstadoLegajo, formulario: FormDa
   const errores = { ...(l.success ? {} : erroresPorCampo(l.error)), ...(i.success ? {} : erroresPorCampo(i.error)) };
   if (i.success) {
     if (i.data.canal === 'mail' && !i.data.email) errores.email = 'Escribí el mail o elegí WhatsApp.';
+    // Por WhatsApp el enlace se manda a ese número (informe de prueba del 15/12).
+    if (i.data.canal === 'whatsapp' && !String(formulario.get('telefono') ?? '').trim()) errores.telefono = 'Escribí el teléfono para mandarle el WhatsApp.';
     if (i.data.email && !z.string().email().safeParse(i.data.email).success) errores.email = 'Escribí un email válido.';
   }
   if (!l.success || !i.success || Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };

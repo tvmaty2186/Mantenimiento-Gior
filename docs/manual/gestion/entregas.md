@@ -21,7 +21,7 @@ en la app. **Lo retira en un pañol:** al llegar, el GPS avisa y firma la recepc
 | Agregar renglón | Botón | Suma otro renglón (hasta 50) | — |
 | Nota | Texto (opcional) | Aclaraciones | — |
 | Entregar ahora | Botón | Registra la entrega en mano y le avisa al técnico para que confirme y firme | Solo en mano |
-| Nueva entrega / Guardar | Botón | Guarda y le avisa al técnico | Solo con Lo retira en un pañol |
+| Crear entrega / Guardar | Botón | Guarda y le avisa al técnico | Solo con Lo retira en un pañol |
 
 ## Acciones
 ### Entregar algo en mano

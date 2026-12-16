@@ -378,6 +378,9 @@ publicada (detalle en el ADR). Migración `20261216000100_solicitud_aprueba_otro
 movimientos, formularios en borrador, quitar archivos: hoy los archivos no se borran, ADR 038); y toda la lista de
 cosas incómodas y faltantes del informe, pantalla por pantalla. La IA de tickets sigue esperando `ANTHROPIC_API_KEY`
 en Vercel (la carga el dueño).
+**Parte 2 (16/12, ADR 104):** primer lote de cosas incómodas hecho (textos de estado de tickets y OT, botones
+Crear…, turnos con nombre de ficha y "Sin turno", baja de herramienta con casilla, despacho manual, teléfono por
+WhatsApp, reportes y tablero). Sin migraciones. Sigue el resto de la lista del informe.
 
 **Prueba del panel como usuario (15/12):** se recorrieron todas las pantallas en computadora y celular. Informe con fallas, cosas incómodas y lo que falta terminar, con mejora propuesta para cada una: "Informe de prueba del panel – Mantenimiento Gior" (https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV). No se cambió código. Lo creado quedó marcado "PRUEBA" e inactivo, cancelado o de baja (TK-000001, OT-000002, SOL-000001, EQ-000001, PRUEBA-01, PRUEBA-H1 y otros, lista en el informe).
 
@@ -535,3 +538,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | ADR 101: sin precarga automática de pantallas (Locales casi no abría: 130+ pedidos al abrirla). Sin migraciones. |
 | 2026-12-15 | Prueba del panel web como usuario real, todas las pantallas. Informe en Claude Doc: https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV. Datos de prueba marcados "PRUEBA" e inactivos. Sin cambios de código ni migraciones. |
 | 2026-12-16 | ADR 103: arreglos de las fallas del informe de prueba (eliminar escribiendo el nombre, Personal único, tablas con buscador e inactivos ocultos, Depósitos en el menú, errores con título, Sector/Especialidad/Prioridad/Para validar, tablero con enlaces, turnos con Deshacer, solicitudes no se aprueban solas, historial hasta 1.000). Migración `20261216000100_solicitud_aprueba_otro.sql`. EAS Update de la app (texto Para validar). |
+| 2026-12-16 | ADR 104: parte 2 del informe de prueba, primer lote de cosas incómodas (estados de tickets y OT con texto claro, botones Crear…, turnos con nombre de ficha, baja de herramienta con casilla, despacho manual, teléfono por WhatsApp). Sin migraciones. |

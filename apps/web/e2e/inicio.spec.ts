@@ -8,7 +8,7 @@ test('Inicio: botones de uso diario y Configuración al final', async ({ page })
   await page.goto('/admin');
   const nombres = await page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link').allInnerTexts();
   expect(nombres.map((n) => n.trim())).toEqual([
-    'Tablero', 'Tickets', 'Órdenes de trabajo', 'Agenda', 'Preventivos',
+    'Tablero', 'Reportes', 'Tickets', 'Órdenes de trabajo', 'Agenda', 'Preventivos',
     'Locales', 'Equipos', 'Documentos',
     'Todo el personal', 'Técnicos', 'Seguimiento GPS',
     'Stock', 'Herramientas', 'Entregas', 'Solicitudes',
@@ -69,7 +69,7 @@ test('lo que salió de Inicio se encuentra en su pantalla madre', async ({ page 
   await page.locator('#contenido').getByRole('link', { name: 'Reportes', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/reportes$/);
   await page.goto('/admin/tecnicos');
-  await expect(page.locator('#contenido').getByRole('link', { name: 'Sumar persona' })).toHaveAttribute('href', '/admin/usuarios/invitar');
+  await expect(page.locator('#contenido').getByRole('link', { name: 'Invitar', exact: true })).toHaveAttribute('href', '/admin/usuarios/invitar');
   await page.locator('#contenido').getByRole('link', { name: 'Turnos y guardias', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/turnos$/);
   await page.goto('/admin/herramientas');

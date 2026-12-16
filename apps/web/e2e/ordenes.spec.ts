@@ -50,7 +50,7 @@ test.describe('Órdenes de trabajo', () => {
     await ingresar(page, 'coordinador@demo.gior');
     await page.goto('/admin/ordenes/ot-6');
     await page.getByRole('button', { name: 'Validar' }).click();
-    await expect(page.getByText('El estado de la OT cambió.')).toBeVisible();
+    await expect(page.getByText('La OT quedó: Validada.')).toBeVisible();
     await expect(page.getByText('Esta OT está cerrada: ya no se puede modificar.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Guardar OT' })).toHaveCount(0);
   });
@@ -73,11 +73,11 @@ test.describe('Órdenes de trabajo', () => {
     await ingresar(page, 'coordinador@demo.gior');
     await page.goto('/admin/ordenes/ot-3');
     await page.getByRole('button', { name: 'Devolver al técnico' }).click();
-    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await page.getByRole('button', { name: 'Devolver OT' }).click();
     await expect(page.getByText('Contá el motivo (al menos 3 letras).')).toBeVisible();
     await page.getByLabel('Motivo').fill('Falta la foto del burlete nuevo');
-    await page.getByRole('button', { name: 'Confirmar' }).click();
-    await expect(page.getByText('El estado de la OT cambió.')).toBeVisible();
+    await page.getByRole('button', { name: 'Devolver OT' }).click();
+    await expect(page.getByText('La OT quedó: Devuelta.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Historial' }).getByText('Falta la foto del burlete nuevo')).toBeVisible();
   });
 
@@ -117,8 +117,8 @@ test.describe('Órdenes de trabajo', () => {
     await page.goto('/admin/ordenes/ot-4');
     await page.getByRole('button', { name: 'Cancelar OT' }).click();
     await page.getByLabel('Motivo').fill('Lo resolvió el proveedor del equipo');
-    await page.getByRole('button', { name: 'Confirmar' }).click();
-    await expect(page.getByText('El estado de la OT cambió.')).toBeVisible();
+    await page.getByRole('button', { name: 'Cancelar OT' }).click();
+    await expect(page.getByText('La OT quedó: Cancelada.')).toBeVisible();
     await expect(page.getByText('Cancelada', { exact: true }).first()).toBeVisible();
   });
 

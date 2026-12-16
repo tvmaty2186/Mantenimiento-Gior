@@ -61,6 +61,10 @@ function calcular(ordenes: OrdenResumen[], ahora: number) {
   };
 }
 
+/** Un bloque sin nada pendiente ocupa una línea (informe de prueba del 15/12). */
+const LLENO = 'hoja flex flex-col gap-4 p-5';
+const VACIO = 'hoja flex flex-col gap-1 px-5 py-3';
+
 export default async function PaginaTablero() {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'reportes.ver')) notFound();
@@ -135,7 +139,7 @@ export default async function PaginaTablero() {
           )}
         </section>
 
-        <section aria-labelledby="por-local" className="hoja flex flex-col gap-4 p-5">
+        <section aria-labelledby="por-local" className={d.porLocal.length === 0 ? VACIO : LLENO}>
           <h2 id="por-local" className="text-xl font-semibold">{textos.titulos.otPorLocal}</h2>
           {d.porLocal.length === 0 ? (
             <p className="text-texto-2">{textos.mensajes.sinAbiertas}</p>
@@ -158,7 +162,7 @@ export default async function PaginaTablero() {
       </div>
 
       {veDocumentos ? (
-        <section aria-labelledby="a-renovar" className="hoja flex flex-col gap-4 p-5">
+        <section aria-labelledby="a-renovar" className={aRenovar.length === 0 ? VACIO : LLENO}>
           <h2 id="a-renovar" className="text-xl font-semibold">{textos.etiquetas.documentosPorVencer}</h2>
           {aRenovar.length === 0 ? (
             <p className="text-texto-2">{textos.mensajes.sinDocumentosARenovar}</p>
@@ -184,7 +188,7 @@ export default async function PaginaTablero() {
         </section>
       ) : null}
 
-      <section aria-labelledby="vencidas" className="hoja flex flex-col gap-4 p-5">
+      <section aria-labelledby="vencidas" className={d.vencidas.length === 0 ? VACIO : LLENO}>
         <h2 id="vencidas" className="text-xl font-semibold">{textos.titulos.otVencidas}</h2>
         {d.vencidas.length === 0 ? (
           <p className="text-texto-2">{textos.mensajes.sinVencidas}</p>

@@ -75,7 +75,7 @@ export function FormularioHerramienta({ herramienta, lugares }: { herramienta?: 
       </Campo>
       <div>
         <Boton type="submit" icono={herramienta ? <Save className="size-5" /> : <Hammer className="size-5" />} cargando={enviando}>
-          {herramienta ? textos.botones.guardar : textos.botones.nuevaHerramienta}
+          {herramienta ? textos.botones.guardar : textos.botones.crearHerramienta}
         </Boton>
       </div>
     </form>
@@ -247,12 +247,16 @@ export function CambiarEstado({ id, version, actual }: { id: string; version: nu
   const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(cambiarEstadoHerramienta.bind(null, id, version), {});
   const e = estado.errores ?? {};
   const opciones = (['disponible', 'en_reparacion', 'baja', 'extraviada'] as const).filter((x) => x !== actual);
+  const [elegido, setElegido] = useState<string>(opciones[0] ?? '');
+  const [seguro, setSeguro] = useState(false);
+  // Dar de baja no se deshace fácil: se confirma con una casilla (informe de prueba del 15/12).
+  const esBaja = elegido === 'baja';
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.nuevoEstadoHerr} error={e.estado}>
-          <Selector name="estado" defaultValue={opciones[0]}>
+          <Selector name="estado" value={elegido} onChange={(ev) => { setElegido(ev.target.value); setSeguro(false); }}>
             {opciones.map((x) => (
               <option key={x} value={x}>
                 {ESTADO_HERRAMIENTA[x].texto}
@@ -264,8 +268,11 @@ export function CambiarEstado({ id, version, actual }: { id: string; version: nu
           <Entrada name="comentario" maxLength={300} autoComplete="off" />
         </Campo>
       </div>
+      {esBaja ? (
+        <Casilla etiqueta={textos.etiquetas.confirmoBaja} checked={seguro} onChange={(ev) => setSeguro(ev.target.checked)} />
+      ) : null}
       <div>
-        <Boton type="submit" variante="secundario" icono={<RefreshCw className="size-5" />} cargando={enviando}>
+        <Boton type="submit" variante={esBaja ? 'peligro' : 'secundario'} icono={<RefreshCw className="size-5" />} cargando={enviando} disabled={esBaja && !seguro}>
           {textos.botones.cambiarEstadoHerr}
         </Boton>
       </div>

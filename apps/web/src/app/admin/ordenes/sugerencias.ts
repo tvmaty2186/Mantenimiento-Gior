@@ -47,7 +47,7 @@ export function sugerirTecnicos(tecnicos: Tecnico[], c: ContextoSugerencia): Arr
   return tecnicos
     .map((t) => {
       const motivos: string[] = [];
-      if (area && !t.especialidades.includes(area.id)) motivos.push(`${textos.etiquetas.sinEspecialidad} ${area.nombre}`);
+      if (area && !t.especialidades.includes(area.id)) motivos.push(`${textos.etiquetas.noTiene} ${area.nombre}`);
       if (!t.locales.includes(c.orden.localId)) motivos.push(textos.etiquetas.noAtiendeLocal);
       if (usaTurnos) {
         const ahora = c.turnos!.filter(

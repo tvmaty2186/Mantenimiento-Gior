@@ -21,7 +21,7 @@ function Numero({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <div className="hoja flex min-h-28 flex-col justify-between gap-2 p-4">
       <span className="break-words text-sm font-semibold text-texto-2">{etiqueta}</span>
-      <span className="numeros text-3xl font-semibold leading-none">{valor}</span>
+      <span className={/^[\d—-]/.test(valor) ? 'numeros text-3xl font-semibold leading-none' : 'text-lg text-texto-2'}>{valor}</span>
     </div>
   );
 }
@@ -97,7 +97,7 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
         <Numero etiqueta={textos.etiquetas.otsTerminadas} valor={n(t.terminadas)} />
         <Numero etiqueta={textos.etiquetas.otsFueraDePlazo} valor={n(t.fueraDePlazo)} />
         <Numero etiqueta={textos.etiquetas.respuestaHoras} valor={n(t.respuestaHoras)} />
-        <Numero etiqueta={textos.etiquetas.preventivasAlDiaPct} valor={n(t.preventivasAlDia, ' %')} />
+        <Numero etiqueta={textos.etiquetas.preventivasAlDiaPct} valor={t.preventivasAlDia === null ? textos.mensajes.sinPreventivasCargadas : n(t.preventivasAlDia, ' %')} />
         <Numero etiqueta={textos.etiquetas.ticketsCreados} valor={n(t.tickets)} />
       </div>
 

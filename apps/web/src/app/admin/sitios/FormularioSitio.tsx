@@ -68,7 +68,7 @@ export function FormularioSitio({ sitio, enVentana }: { sitio?: Sitio; enVentana
       <Casilla name="activo" value="si" etiqueta={textos.etiquetas.activo} defaultChecked={sitio?.activo ?? true} />
       <GrupoBotones>
         <Boton type="submit" icono={sitio ? <Save className="size-5" /> : <MapPinPlus className="size-5" />} cargando={enviando}>
-          {sitio ? textos.botones.guardar : enVentana ? textos.botones.crear : textos.botones.nuevoSitio}
+          {sitio ? textos.botones.guardar : enVentana ? textos.botones.crear : textos.botones.crearSitio}
         </Boton>
         {enVentana ? (
           <Boton type="button" variante="secundario" onClick={enVentana.alCancelar}>

@@ -212,7 +212,7 @@ export function FormularioEntrega({
         </Campo>
         <div>
           <Boton type="submit" icono={enMano && !entrega ? <HandHelping className="size-5" /> : <Send className="size-5" />} cargando={enviando}>
-            {entrega ? textos.botones.guardar : enMano ? textos.botones.entregarAhora : textos.botones.nuevaEntrega}
+            {entrega ? textos.botones.guardar : enMano ? textos.botones.entregarAhora : textos.botones.crearEntrega}
           </Boton>
         </div>
       </form>

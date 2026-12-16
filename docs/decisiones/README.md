@@ -108,3 +108,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [101](101-sin-precarga-de-pantallas.md) | Sin precarga automática de pantallas en el panel | Aceptada |
 | [102](102-ingreso-con-usuario-seguro.md) | Ingreso con nombre de usuario sin mostrar el mail, con límite de intentos | Aceptada |
 | [103](103-arreglos-del-informe-de-prueba.md) | Arreglos del informe de prueba del panel (fallas) | Aceptada |
+| [104](104-informe-de-prueba-cosas-incomodas.md) | Arreglos del informe de prueba del panel (cosas incómodas, parte 2) | Aceptada |

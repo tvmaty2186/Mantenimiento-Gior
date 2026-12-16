@@ -30,7 +30,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Número de serie | Texto (opcional) | Número de serie | — |
 | Dónde se guarda | Lista desplegable con Buscar | Pañol, depósito o taller donde queda cuando nadie la tiene (se cargan en Stock › Depósitos) | Al editar: se cambia con "Cambiar de lugar" |
 | Notas | Texto (opcional) | Datos extra (ejemplo: calibración) | — |
-| Nueva herramienta / Guardar | Botón | Guarda | — |
+| Crear herramienta / Guardar | Botón | Guarda | — |
 
 ### Ficha de la herramienta
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -58,7 +58,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 1. Tocá **Nueva herramienta**.
 2. Completá **Código** (ejemplo: `TAL-02`), **Nombre de la herramienta** (ejemplo: `Taladro percutor`), y si querés **Marca** y **Número de serie**.
 3. Elegí **Dónde se guarda** (ejemplo: `Pañol central`).
-4. Tocá **Nueva herramienta**.
+4. Tocá **Crear herramienta**.
 **Resultado:** "Listo. Se guardó la herramienta." Queda "Disponible" en su lugar. Todavía no la tiene nadie: para dársela a un técnico, ver "Prestar o asignar".
 **Captura:** `gestion/herramientas/nueva`
 
@@ -103,7 +103,8 @@ Ayuda: "Imprimí en A4 y pegá cada etiqueta en su herramienta. Al escanearla, s
 ### Reparar, dar de baja o marcar extraviada (pañol)
 1. Abrí una herramienta que nadie tenga.
 2. En **Cambiar estado**, elegí el **Nuevo estado** y escribí el **Motivo** (no hace falta para volver a Disponible).
-3. Tocá **Cambiar estado**.
+3. Si elegiste **De baja**, marcá **Sí, la doy de baja** (sin eso el botón no se habilita).
+4. Tocá **Cambiar estado**.
 **Resultado:** "Listo. Se cambió el estado."
 **Captura:** `gestion/herramientas/estado`
 

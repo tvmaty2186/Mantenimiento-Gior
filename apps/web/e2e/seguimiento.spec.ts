@@ -20,7 +20,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await page.getByRole('button', { name: 'Agregar renglón' }).click();
     await page.getByLabel(/^Descripción/).nth(1).fill('Taladro percutor');
     await page.getByLabel('Categoría').nth(1).selectOption({ label: 'Herramienta' });
-    await page.getByRole('button', { name: 'Nueva entrega' }).click();
+    await page.getByRole('button', { name: 'Crear entrega' }).click();
     await expect(page.getByText('Listo. Le avisamos al técnico.')).toBeVisible();
     await expect(page.getByText('Taladro percutor')).toBeVisible();
     const url = page.url();
@@ -94,11 +94,11 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await page.getByLabel('Nombre', { exact: true }).fill('Depósito Norte');
     await page.getByLabel('Latitud').fill('-34,5');
     await page.getByLabel('Longitud').fill('-58.5');
-    await page.getByRole('button', { name: 'Nuevo sitio' }).click();
+    await page.getByRole('button', { name: 'Crear sitio' }).click();
     await expect(page.getByText('Elegí al menos un tipo.')).toBeVisible();
     await page.getByLabel('Depósito').check();
     await page.getByLabel('Pañol').check();
-    await page.getByRole('button', { name: 'Nuevo sitio' }).click();
+    await page.getByRole('button', { name: 'Crear sitio' }).click();
     await expect(page.getByText('Listo. Se guardó el sitio.')).toBeVisible();
     const fila = page.getByRole('listitem').filter({ hasText: 'Depósito Norte' });
     await expect(fila.getByText('Pañol')).toBeVisible();

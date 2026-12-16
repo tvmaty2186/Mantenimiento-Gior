@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Cómo se asignan | Lista: Manual / Automático | Manual: asigna quien gestiona. Automático: elige el sistema | — |
 | Minutos para atender (inmediata) | Número (5 a 480) | Si una inmediata no empieza en ese tiempo, avisa a quien gestiona | — |
-| Pasar tickets solos a OT | Casilla | En automático, un ticket con especialidad se convierte solo en OT | — |
+| Pasar tickets solos a OT | Casilla | En automático, un ticket con especialidad se convierte solo en OT. En Manual se ve gris y apagada ("Se usa solo en modo Automático.") | — |
 | Guardar | Botón | Guarda la configuración | — |
 
 ## Acciones

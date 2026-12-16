@@ -8,7 +8,7 @@ import { Layers, CalendarClock, UserPlus } from 'lucide-react';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { diaDe, inicioDia, sumarDias } from '@/lib/fechas';
-import { resumenTurno } from '@/lib/turnos';
+import { resumenTurnoDia } from '@/lib/turnos';
 import { TablaTecnicos } from './TablaTecnicos';
 
 export const metadata: Metadata = { title: 'Técnicos' };
@@ -20,11 +20,13 @@ export default async function PaginaTecnicos() {
   if (!empresa || !(puede(permisos, 'tecnicos.ver') || puede(permisos, 'tecnicos.administrar'))) notFound();
   const repo = await repositorio();
   const hoy = diaDe(new Date());
-  const [tecnicos, areas, locales, turnos, preferencias] = await Promise.all([
+  const verTurnos = puede(permisos, 'turnos.ver', 'empresa');
+  const [tecnicos, areas, locales, turnos, fichas, preferencias] = await Promise.all([
     repo.tecnicosDetalle(empresa.id),
     repo.areas(empresa.id),
     repo.locales(empresa.id),
     puede(permisos, 'turnos.ver', 'empresa') ? repo.turnos(empresa.id, inicioDia(hoy), inicioDia(sumarDias(hoy, 1))) : [],
+    puede(permisos, 'turnos.ver', 'empresa') ? repo.fichasTurno(empresa.id) : [],
     repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
   ]);
   const nombres = (ids: string[], lista: Array<{ id: string; nombre: string }>) =>
@@ -34,7 +36,11 @@ export default async function PaginaTecnicos() {
     nombre: t.nombre,
     especialidades: nombres(t.especialidades, areas) || textos.mensajes.sinEspecialidades,
     locales: nombres(t.locales, locales),
-    turnoHoy: turnos.filter((x) => x.usuarioId === t.id).map(resumenTurno).join(' · '),
+    turnoHoy:
+      turnos
+        .filter((x) => x.usuarioId === t.id)
+        .map((x) => resumenTurnoDia(x, x.fichaId ? fichas.find((f) => f.id === x.fichaId)?.nombre : null))
+        .join(' · ') || (verTurnos ? textos.etiquetas.sinTurno : ''),
   }));
   return (
     <div className="flex flex-col gap-6">
@@ -50,7 +56,7 @@ export default async function PaginaTecnicos() {
             ) : null}
             {puede(permisos, 'usuarios.invitar') ? (
               <BotonEnlace href="/admin/usuarios/invitar" variante="secundario" icono={<UserPlus className="size-5" />}>
-                {textos.botones.sumarPersona}
+                {textos.botones.invitar}
               </BotonEnlace>
             ) : null}
             {puede(permisos, 'configuracion.administrar') ? (

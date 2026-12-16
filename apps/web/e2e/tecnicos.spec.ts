@@ -51,7 +51,7 @@ test.describe('Técnicos: especialidades y locales', () => {
     await page.getByRole('button', { name: 'Técnicos', exact: true }).click();
     const lista = page.getByRole('listbox');
     // (Lo demás depende de los turnos y OT del demo, que otras pruebas cambian.)
-    await expect(lista.getByRole('group', { name: 'Otros' }).getByRole('option', { name: /Tomás Técnico/ })).toContainText('Sin especialidad Gas');
+    await expect(lista.getByRole('group', { name: 'Otros' }).getByRole('option', { name: /Tomás Técnico/ })).toContainText('No tiene Gas');
   });
 
   test('el técnico no ve la pantalla de técnicos', async ({ page }) => {

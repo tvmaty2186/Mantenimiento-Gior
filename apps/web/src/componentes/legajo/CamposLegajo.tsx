@@ -109,7 +109,7 @@ export function CamposLegajo({
       </Seccion>
 
       <Seccion titulo={textos.titulos.contacto}>
-        <Campo etiqueta={textos.etiquetas.telefonoWhatsapp} opcional error={e.telefono}>
+        <Campo etiqueta={textos.etiquetas.telefonoWhatsapp} opcional={!(modo === 'invitar' && !emailObligatorio)} error={e.telefono}>
           <Entrada name="telefono" type="tel" inputMode="tel" maxLength={30} defaultValue={v.telefono ?? ''} />
         </Campo>
         {modo === 'invitar' ? (
@@ -117,7 +117,7 @@ export function CamposLegajo({
             <Entrada name="email" type="email" inputMode="email" autoComplete="off" />
           </Campo>
         ) : (
-          <Campo etiqueta={textos.etiquetas.emailOpcional} opcional>
+          <Campo etiqueta={textos.etiquetas.emailOpcional} ayuda={modo === 'propio' ? textos.ayudas.loCambiaElAdmin : undefined}>
             <Entrada value={v.email || '—'} readOnly disabled />
           </Campo>
         )}
@@ -126,7 +126,7 @@ export function CamposLegajo({
       <Seccion titulo={textos.titulos.trabajo}>
         {extraTrabajo}
         {modo === 'propio' ? (
-          <Campo etiqueta={textos.etiquetas.rol} opcional>
+          <Campo etiqueta={textos.etiquetas.rol} ayuda={textos.ayudas.loCambiaElAdmin}>
             <Entrada value={v.rol ?? ''} readOnly disabled />
           </Campo>
         ) : null}
@@ -139,7 +139,7 @@ export function CamposLegajo({
           ))}
         </datalist>
         {modo !== 'invitar' && (v.especialidades?.length ?? 0) > 0 ? (
-          <Campo etiqueta={textos.etiquetas.especialidades} opcional ayuda={textos.ayudas.especialidadesLegajo}>
+          <Campo etiqueta={textos.etiquetas.especialidades} ayuda={textos.ayudas.especialidadesLegajo}>
             <Entrada value={v.especialidades!.map((x) => x.nombre).join(', ')} readOnly disabled />
           </Campo>
         ) : null}
@@ -177,7 +177,7 @@ export function CamposLegajo({
             }}
           />
         </Campo>
-        <Campo etiqueta={textos.etiquetas.contrasena} opcional ayuda={modo === 'propio' ? textos.ayudas.miContrasena : textos.ayudas.contrasenaLegajo}>
+        <Campo etiqueta={textos.etiquetas.contrasena} ayuda={modo === 'propio' ? textos.ayudas.miContrasena : textos.ayudas.contrasenaLegajo}>
           <Entrada value="••••••••" readOnly disabled aria-readonly="true" />
         </Campo>
       </Seccion>

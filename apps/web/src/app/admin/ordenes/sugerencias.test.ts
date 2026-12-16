@@ -22,7 +22,7 @@ describe('sugerirTecnicos (ADR 058)', () => {
     expect(r.map((x) => [x.id, x.sugerida, x.motivos])).toEqual([
       ['ana', true, []],
       ['beto', true, []],
-      ['caro', false, ['Sin especialidad Gas']],
+      ['caro', false, ['No tiene Gas']],
       ['dani', false, ['No atiende este local']],
     ]);
   });

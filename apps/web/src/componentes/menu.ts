@@ -68,7 +68,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/seguimiento', texto: textos.menu.seguimiento, icono: 'seguimiento', grupo: 'personal', permiso: 'tecnicos.consultar_ubicacion' },
   // Resultados y control
   { href: '/admin/tablero', texto: textos.menu.tablero, icono: 'tablero', permiso: 'reportes.ver' },
-  { href: '/admin/reportes', texto: textos.menu.reportes, icono: 'reportes', permiso: 'reportes.ver', inicio: 'adentro' },
+  { href: '/admin/reportes', texto: textos.menu.reportes, icono: 'reportes', permiso: 'reportes.ver' },
   { href: '/admin/historial', texto: textos.menu.historial, icono: 'historial', grupo: 'configuracion', permiso: 'auditoria.ver', inicio: 'configuracion' },
   { href: '/admin/errores', texto: textos.menu.errores, icono: 'errores', grupo: 'configuracion', soloSuperadmin: true, inicio: 'configuracion' },
 ];

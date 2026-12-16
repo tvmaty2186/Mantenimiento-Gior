@@ -20,7 +20,7 @@
 2. En **Cómo le mandamos la invitación** dejá **Por WhatsApp** (viene elegido de entrada) o elegí **Por mail** (ayuda: "Por WhatsApp no hace falta que tenga mail: entra con su nombre de usuario.").
 3. Completá el legajo, en este orden (todo es opcional menos el **Nombre**; ver [Mi legajo](mi-legajo.md)):
    - **Datos personales:** **Foto**, **Nombre** (ejemplo: `Lucas`), **Apellido** (`Pérez`).
-   - **Contacto:** **Teléfono (WhatsApp)** (`11 5555-0000`), **Email** (obligatorio solo **Por mail**).
+   - **Contacto:** **Teléfono (WhatsApp)** (`11 5555-0000`), **Email** (obligatorio solo **Por mail**). **Por WhatsApp** el teléfono es obligatorio.
    - **Trabajo:** **Rol**, **Locales a cargo** (para encargados), **Sector**, **Vehículo a cargo**.
    - **Ropa de trabajo:** **Talle de remera**, **Talle de pantalón**, **Talle de zapatos**, **Talle de campera**.
    - **Acceso al sistema:** **Nombre de usuario** se arma solo con la inicial del nombre y el apellido (`lperez`); se puede cambiar. **Contraseña**: "La elige la persona con el enlace de la invitación. Nadie más la ve."

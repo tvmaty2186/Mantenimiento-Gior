@@ -30,7 +30,7 @@ export function AccionesOrden({ id, version, disponibles }: { id: string; versio
           </Campo>
           <GrupoBotones alinear="inicio">
             <Boton variante={eligiendo === 'cancelada' ? 'peligro' : 'principal'} type="submit" cargando={enviando}>
-              {textos.botones.confirmar}
+              {eligiendo === 'cancelada' ? textos.botones.cancelarOrden : textos.botones.devolverOt}
             </Boton>
             <Boton variante="terciario" onClick={() => setEligiendo(null)}>
               {textos.botones.volver}

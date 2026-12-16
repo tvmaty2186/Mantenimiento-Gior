@@ -11,7 +11,7 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
 import { diaCorto, diaDe, diaLargo, esDia, horaDe, inicioDia, lunesDe, sumarDias } from '@/lib/fechas';
-import { resumenTurno, tocaDia } from '@/lib/turnos';
+import { resumenTurnoDia, tocaDia } from '@/lib/turnos';
 import { Arrastrable, DiaDestino, ZonaArrastre } from './Arrastre';
 
 export const metadata: Metadata = { title: 'Agenda' };
@@ -49,10 +49,11 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   const hasta = Date.parse(inicioDia(sumarDias(lunes, 7)));
   const repo = await repositorio();
   const verTurnos = puede(permisos, 'turnos.ver');
-  const [ordenes, tecnicos, turnos] = await Promise.all([
+  const [ordenes, tecnicos, turnos, fichas] = await Promise.all([
     repo.ordenes(empresa.id),
     general ? repo.tecnicos(empresa.id) : Promise.resolve([]),
     verTurnos ? repo.turnos(empresa.id, inicioDia(lunes), inicioDia(sumarDias(lunes, 7))) : Promise.resolve([] as Turno[]),
+    verTurnos ? repo.fichasTurno(empresa.id) : Promise.resolve([]),
   ]);
   const abiertas = ordenes.filter((o) => !CERRADAS.includes(o.estado));
   const semana = abiertas
@@ -66,6 +67,8 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   const deFila = (id: string) =>
     semana.filter((o) => (id === SIN_ASIGNAR ? o.tecnicoIds.length === 0 : general ? o.tecnicoIds.includes(id) : true));
   const turnosDe = (id: string, dia: string) => turnos.filter((t) => t.usuarioId === id && tocaDia(t, dia));
+  const nombreFicha = new Map(fichas.map((f) => [f.id, f.nombre]));
+  const resumen = (t: Turno) => resumenTurnoDia(t, t.fichaId ? nombreFicha.get(t.fichaId) : null);
   // Arrastrar para cambiar de día (ADR 079): solo en la grilla de coordinación y con permiso de editar OT.
   const mueve = general && puede(permisos, 'ordenes.crear');
 
@@ -121,9 +124,12 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
                         <DiaDestino dia={d}>
                           {turnosDe(p.id, d).map((t) => (
                             <span key={t.id} className="text-xs text-texto-2 [overflow-wrap:anywhere]">
-                              {resumenTurno(t)}
+                              {resumen(t)}
                             </span>
                           ))}
+                          {verTurnos && p.id !== SIN_ASIGNAR && turnosDe(p.id, d).length === 0 && delDia(deFila(p.id), d).length === 0 ? (
+                            <span className="text-xs text-texto-2">{textos.etiquetas.sinTurno}</span>
+                          ) : null}
                           {delDia(deFila(p.id), d).map((o) => (
                             <Arrastrable key={o.id} id={o.id}>
                               <BloqueOrden o={o} />
@@ -148,7 +154,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
               <li key={d} className="rounded-md border border-borde bg-fondo p-4">
                 <h3 className="font-semibold first-letter:uppercase">{diaLargo(d)}</h3>
                 {misTurnos.map((t) => (
-                  <p key={t.id} className="text-sm text-texto-2">{resumenTurno(t)}</p>
+                  <p key={t.id} className="text-sm text-texto-2">{resumen(t)}</p>
                 ))}
                 {lista.length === 0 ? (
                   <p className="mt-1 text-texto-2">—</p>

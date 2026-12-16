@@ -133,7 +133,7 @@ export async function cambiarEstado(_previo: EstadoAccion, formulario: FormData)
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   rutas(id);
   // Las acciones cambian según el estado: el aviso se muestra arriba de la página.
-  redirect(`/admin/ordenes/${id}?estado=1`);
+  redirect(`/admin/ordenes/${id}?estado=${estado}`);
 }
 
 export async function comentar(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {

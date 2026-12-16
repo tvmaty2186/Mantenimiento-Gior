@@ -16,16 +16,16 @@ test.describe('Herramientas', () => {
     await expect(page.getByRole('row', { name: /PIN-01/ }).getByText('Préstamo vencido')).toBeVisible();
 
     await page.getByRole('link', { name: 'Nueva herramienta' }).click();
-    await page.getByRole('button', { name: 'Nueva herramienta' }).click();
+    await page.getByRole('button', { name: 'Crear herramienta' }).click();
     await expect(page.getByText('Escribí el nombre.')).toBeVisible();
     await page.getByLabel('Código').fill(codigo);
     await page.getByLabel('Nombre de la herramienta').fill('Llave dinamométrica');
     // Al crearla solo se dice dónde se guarda: darla a un técnico es otro paso.
     await expect(page.getByLabel('Asignación o préstamo')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Nueva herramienta' }).click();
+    await page.getByRole('button', { name: 'Crear herramienta' }).click();
     await expect(page.getByText('Elegí dónde se guarda.')).toBeVisible();
     await elegirEnDesplegable(page, 'Dónde se guarda', 'Pañol central');
-    await page.getByRole('button', { name: 'Nueva herramienta' }).click();
+    await page.getByRole('button', { name: 'Crear herramienta' }).click();
     await expect(page.getByText('Listo. Se guardó la herramienta.')).toBeVisible();
     await expect(page.getByRole('heading', { name: `${codigo} · Llave dinamométrica` })).toBeVisible();
     const url = page.url();

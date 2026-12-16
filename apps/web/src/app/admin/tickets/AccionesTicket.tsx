@@ -72,10 +72,10 @@ export function AccionesTicket({
             cargando={estado.enviando}
             disabled={paso === 'unido' && otros.length === 0}
           >
-            {textos.botones.confirmar}
+            {paso === 'rechazado' ? textos.botones.rechazarTicket : paso === 'unido' ? textos.botones.unirTickets : textos.botones.reabrir}
           </Boton>
           <Boton variante="terciario" onClick={() => setPaso(null)} disabled={estado.enviando}>
-            {textos.botones.cancelar}
+            {textos.botones.volver}
           </Boton>
         </GrupoBotones>
       </form>

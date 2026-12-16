@@ -14,6 +14,21 @@ export function horarioTurno(t: Pick<Turno, 'inicio' | 'fin'>): string {
   return `${diaCorto(di)} ${hi} – ${diaCorto(diaDe(t.fin))} ${hf}`;
 }
 
+/**
+ * Para una celda de un día (agenda): el nombre de la ficha si vino de la planilla ("Mañana") y la hora solo si
+ * empieza y termina ese día. Un franco o vacaciones de día completo no repite la fecha de la columna (informe del 15/12).
+ */
+export function resumenTurnoDia(t: Pick<Turno, 'inicio' | 'fin' | 'tipo'>, nombreFicha?: string | null): string {
+  const nombre = nombreFicha || TIPO_TURNO[t.tipo].texto;
+  const di = diaDe(t.inicio);
+  const df = diaDe(new Date(Date.parse(t.fin) - 1).toISOString());
+  const hi = horaDe(t.inicio);
+  const hf = horaDe(t.fin);
+  if (hi === '00:00' && hf === '00:00') return nombre;
+  if (di === df) return `${nombre} ${hi}–${hf === '00:00' ? '24:00' : hf}`;
+  return `${nombre} ${hi} – ${hf}`;
+}
+
 /** "Trabajo 08:00–16:00" */
 export const resumenTurno = (t: Turno) => `${TIPO_TURNO[t.tipo].texto} ${horarioTurno(t)}`;
 
