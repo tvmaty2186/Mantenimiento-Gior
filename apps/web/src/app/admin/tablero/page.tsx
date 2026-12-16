@@ -26,7 +26,8 @@ function Indicador({ etiqueta, valor, href, children }: { etiqueta: string; valo
       {children}
     </>
   );
-  const clases = 'hoja flex min-h-32 flex-col justify-between gap-3 p-5';
+  // Mismo alto y orden en todos: antes "OT vencidas" quedaba más arriba (informe de prueba del 15/12).
+  const clases = 'hoja flex min-h-32 flex-col justify-start gap-3 p-5';
   return href ? (
     <Link href={href} className={`${clases} hover:border-marca`}>
       {contenido}
@@ -92,8 +93,8 @@ export default async function PaginaTablero() {
       />
 
       <section aria-label={textos.titulos.tablero} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Indicador etiqueta={textos.etiquetas.otAbiertas} valor={String(d.abiertas)} href="/admin/ordenes" />
-        <Indicador etiqueta={textos.titulos.otVencidas} valor={String(d.vencidas.length)}>
+        <Indicador etiqueta={textos.etiquetas.otAbiertas} valor={String(d.abiertas)} href="/admin/ordenes?abiertas=1" />
+        <Indicador etiqueta={textos.titulos.otVencidas} valor={String(d.vencidas.length)} href="/admin/ordenes?vencidas=1">
           {d.vencidas.length > 0 ? (
             <span>
               <Insignia tono="peligro">{textos.estados.hayVencidas}</Insignia>
@@ -104,7 +105,7 @@ export default async function PaginaTablero() {
             </span>
           )}
         </Indicador>
-        <Indicador etiqueta={textos.etiquetas.porValidar} valor={String(d.porValidar)} href="/admin/ordenes" />
+        <Indicador etiqueta={textos.etiquetas.porValidar} valor={String(d.porValidar)} href="/admin/ordenes?estado=finalizada" />
         <Indicador etiqueta={textos.etiquetas.ticketsAbiertos} valor={String(ticketsAbiertos)} href="/admin/tickets" />
       </section>
 

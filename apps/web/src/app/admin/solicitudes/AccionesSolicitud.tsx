@@ -14,13 +14,20 @@ const BOTON: Record<AccionSolicitud, { texto: string; icono: React.ReactNode; va
   a_panol: { texto: textos.botones.llegoAlPanol, icono: <PackageCheck className="size-5" />, variante: 'principal' },
   a_compras: { texto: textos.botones.pasarACompras, icono: <ArrowRightLeft className="size-5" />, variante: 'secundario' },
   comentar: { texto: textos.botones.comentar, icono: <MessageSquare className="size-5" />, variante: 'secundario' },
-  rechazar: { texto: textos.botones.rechazar, icono: <X className="size-5" />, variante: 'peligro' },
+  rechazar: { texto: textos.botones.rechazarSolicitud, icono: <X className="size-5" />, variante: 'peligro' },
   cancelar: { texto: textos.botones.cancelarSolicitud, icono: <XCircle className="size-5" />, variante: 'peligro' },
+};
+
+/** Lo que hace cada botón rojo: se explica y se confirma antes (informe de prueba del 15/12, ADR 103). */
+const CONFIRMAR: Partial<Record<AccionSolicitud, string>> = {
+  rechazar: textos.ayudas.confirmarRechazoSolicitud,
+  cancelar: textos.ayudas.confirmarCancelarSolicitud,
 };
 
 /** Botones según el estado y lo que puede hacer la persona (la base vuelve a controlar todo). */
 export function AccionesSolicitud({ id, version, acciones }: { id: string; version: number; acciones: AccionSolicitud[] }) {
   const { estado, enviar, enviando } = useEnvio<EstadoSolicitudForm>(accionSolicitud.bind(null, id), {});
+  const [confirmando, setConfirmando] = useState<AccionSolicitud | null>(null);
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
@@ -28,13 +35,33 @@ export function AccionesSolicitud({ id, version, acciones }: { id: string; versi
       <Campo etiqueta={textos.etiquetas.comentario} opcional ayuda={textos.ayudas.accionesSolicitud} error={estado.errores?.comentario}>
         <AreaTexto name="comentario" maxLength={500} />
       </Campo>
-      <div className="flex flex-wrap gap-3">
-        {acciones.map((a) => (
-          <Boton key={a} type="submit" name="accion" value={a} variante={BOTON[a].variante} icono={BOTON[a].icono} disabled={enviando}>
-            {BOTON[a].texto}
-          </Boton>
-        ))}
-      </div>
+      {confirmando ? (
+        <div role="alertdialog" aria-labelledby="confirmar-solicitud" className="flex flex-col gap-3 rounded-md border border-peligro bg-peligro-suave p-4">
+          <p id="confirmar-solicitud" className="font-semibold">{CONFIRMAR[confirmando]}</p>
+          <div className="flex flex-wrap gap-3">
+            <Boton type="submit" name="accion" value={confirmando} variante="peligro" icono={BOTON[confirmando].icono} cargando={enviando}>
+              {BOTON[confirmando].texto}
+            </Boton>
+            <Boton type="button" variante="secundario" onClick={() => setConfirmando(null)} disabled={enviando}>
+              {textos.botones.volver}
+            </Boton>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-3">
+          {acciones.map((a) =>
+            CONFIRMAR[a] ? (
+              <Boton key={a} type="button" variante={BOTON[a].variante} icono={BOTON[a].icono} disabled={enviando} onClick={() => setConfirmando(a)}>
+                {BOTON[a].texto}
+              </Boton>
+            ) : (
+              <Boton key={a} type="submit" name="accion" value={a} variante={BOTON[a].variante} icono={BOTON[a].icono} disabled={enviando}>
+                {BOTON[a].texto}
+              </Boton>
+            ),
+          )}
+        </div>
+      )}
     </form>
   );
 }

@@ -139,7 +139,7 @@
 | "Lo completa el técnico asignado mientras la OT está en curso." | Ayuda | Explica por qué no aparece Completar | OT no en curso y algún formulario sin enviar |
 | Iniciar | Botón | Toma tu ubicación y pasa la OT a En curso | OT Asignada |
 | Seguir con la OT | Botón | Vuelve a En curso | OT Pausada o Devuelta |
-| Finalizar | Botón | Pasa la OT a Finalizada | OT En curso |
+| Finalizar | Botón | Pasa la OT a Para validar | OT En curso |
 | Pausar | Botón | Pide el motivo | OT En curso |
 | Por qué la pausás · Confirmar · Volver | Campo y botones | Escribís el motivo y confirmás la pausa, o volvés sin pausar | Después de tocar Pausar |
 
@@ -307,7 +307,7 @@ que la abrís. Para hacerlo a mano:
 
 ## Estados y reglas
 - Solo ves las OTs asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
-- Asignada → En curso → (Pausada ↔ En curso) → Finalizada. Si el coordinador la devuelve, aparece Devuelta y la seguís.
+- Asignada → En curso → (Pausada ↔ En curso) → Para validar (el coordinador la valida). Si el coordinador la devuelve, aparece Devuelta y la seguís.
 - Para finalizar, los formularios de la OT tienen que estar enviados.
 - **Iniciar, pausar, seguir y finalizar toman tu ubicación** (sello de ubicación, ADR 060). Sin GPS no se puede: el
   panel muestra a qué distancia del local estabas.

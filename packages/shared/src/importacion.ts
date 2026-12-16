@@ -44,7 +44,7 @@ export const COLUMNAS_IMPORTACION: Record<TipoImportacion, readonly ColumnaImpor
     { clave: 'local', titulo: 'Local', obligatoria: true, alias: ['codigo del local', 'local (nombre o codigo)'], ejemplo: 'Palermo Soho' },
     { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['equipo', 'nombre del equipo'], ejemplo: 'Cámara frigorífica' },
     { clave: 'codigo', titulo: 'Código', obligatoria: false, alias: ['cod'], ejemplo: 'EQ-000001' },
-    { clave: 'area', titulo: 'Área', obligatoria: false, alias: ['rubro'], ejemplo: 'Refrigeración' },
+    { clave: 'area', titulo: 'Especialidad', obligatoria: false, alias: ['rubro', 'area'], ejemplo: 'Refrigeración' },
     { clave: 'tipo', titulo: 'Tipo', obligatoria: false, ejemplo: 'Cámara' },
     { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Frío Sur' },
     { clave: 'modelo', titulo: 'Modelo', obligatoria: false, ejemplo: 'CF-300' },
@@ -380,7 +380,7 @@ export function analizarEquipos(
       else if (!local) errores.push(`No existe el local "${textoLocal}". Escribí el nombre o el código tal como está en el sistema.`);
       const textoArea = texto(valor('area'));
       const area = textoArea ? ref.areas.find((a) => normalizarTexto(a.nombre) === normalizarTexto(textoArea)) : undefined;
-      if (textoArea && !area) errores.push(`No existe el área "${textoArea}". Creala primero en Áreas.`);
+      if (textoArea && !area) errores.push(`No existe la especialidad "${textoArea}". Creala primero en Especialidades.`);
       const textoEstado = texto(valor('estado'));
       const estado = textoEstado ? ESTADOS[normalizarTexto(textoEstado)] : 'operativo';
       if (!estado) errores.push(`Estado "${textoEstado}" no válido. Usá: Operativo, Con falla, Fuera de uso o De baja.`);

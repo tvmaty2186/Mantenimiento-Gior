@@ -27,12 +27,17 @@ export function GestionarItem({
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [ficha, setFicha] = useState<string | null>(null);
+  // Para borrar hay que escribir el nombre (informe de prueba del 15/12): un toque sin querer no borra nada.
+  const [confirmacion, setConfirmacion] = useState('');
+  const normal = (t: string) => t.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es');
+  const confirmado = modo !== 'eliminar' || normal(confirmacion) === normal(item.nombre);
   useEffect(() => {
     if (modo === 'editar') void fichaRapida(tipo, item.id).then(setFicha);
   }, [modo, tipo, item.id]);
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
+    if (!confirmado) return;
     setEnviando(true);
     const r = modo === 'eliminar' ? await eliminarRapido(tipo, item.id) : await renombrarRapido(tipo, item.id, nombre);
     setEnviando(false);
@@ -44,7 +49,12 @@ export function GestionarItem({
     <form onSubmit={guardar} noValidate className="flex flex-col gap-5">
       {error ? <Alerta tono="peligro">{error}</Alerta> : null}
       {modo === 'eliminar' ? (
-        <Alerta tono="alerta">{tipo === 'persona' ? textos.mensajes.quitarDeEmpresa : textos.mensajes.eliminarDeLista}</Alerta>
+        <>
+          <Alerta tono="alerta">{tipo === 'persona' ? textos.mensajes.quitarDeEmpresa : textos.mensajes.eliminarDeLista}</Alerta>
+          <Campo etiqueta={textos.etiquetas.escribiNombre} ayuda={item.nombre}>
+            <Entrada name="confirmacion" autoComplete="off" value={confirmacion} onChange={(e) => setConfirmacion(e.target.value)} autoFocus />
+          </Campo>
+        </>
       ) : tipo === 'persona' ? null : (
         <Campo etiqueta={textos.etiquetas.nombre}>
           <Entrada name="nombre" maxLength={120} value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus />
@@ -52,7 +62,7 @@ export function GestionarItem({
       )}
       <GrupoBotones>
         {modo === 'eliminar' ? (
-          <Boton type="submit" variante="peligro" icono={<Trash2 className="size-5" />} cargando={enviando}>
+          <Boton type="submit" variante="peligro" icono={<Trash2 className="size-5" />} cargando={enviando} disabled={!confirmado}>
             {textos.botones.siEliminar}
           </Boton>
         ) : tipo === 'persona' ? null : (

@@ -35,11 +35,11 @@ test.describe('Técnicos: especialidades y locales', () => {
   test('editar una especialidad de la lista', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/areas');
-    await expect(page.getByRole('heading', { name: 'Áreas y especialidades' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Especialidades', level: 1 })).toBeVisible();
     const fila = page.getByRole('listitem').filter({ hasText: 'Agua y sanitarios' });
     await fila.getByRole('button', { name: 'Editar' }).click();
     await page.getByLabel('Nombre', { exact: true }).last().fill('Plomería');
-    await page.getByRole('button', { name: 'Guardar área' }).click();
+    await page.getByRole('button', { name: 'Guardar especialidad' }).click();
     await expect(page.getByRole('listitem').filter({ hasText: 'Plomería' })).toBeVisible();
     await expect(page.getByText('Agua y sanitarios')).toHaveCount(0);
   });

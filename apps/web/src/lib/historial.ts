@@ -17,7 +17,7 @@ export const NOMBRE_TABLA: Record<string, string> = {
   rol_permisos: 'Permiso de un rol',
   locales: 'Local',
   equipos: 'Equipo',
-  areas_gestion: 'Área',
+  areas_gestion: 'Sector',
   formularios: 'Formulario',
   ordenes_trabajo: 'Orden de trabajo',
   tickets: 'Ticket',
@@ -64,6 +64,9 @@ export const NOMBRE_TABLA: Record<string, string> = {
 };
 
 /** Tablas que se registran muy seguido y no aportan al historial (posiciones GPS, avisos, preferencias). */
+/** Máximo de cambios que muestra el Historial; si se llega, la pantalla pide achicar las fechas. */
+export const LIMITE_HISTORIAL = 1000;
+
 export const TABLAS_OCULTAS = ['ubicaciones_tecnico', 'notificaciones', 'preferencias_avisos', 'preferencias_usuario'] as const;
 
 export const nombreTabla = (tabla: string) => NOMBRE_TABLA[tabla] ?? 'Otro registro';

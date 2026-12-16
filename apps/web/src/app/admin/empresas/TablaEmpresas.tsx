@@ -22,10 +22,13 @@ function administracion(e: EmpresaGior) {
 
 export function TablaEmpresas({
   empresas,
+  actualId,
   preferencias,
   clavePreferencias,
 }: {
   empresas: EmpresaGior[];
+  /** La empresa en la que estás: no se puede borrar desde acá. */
+  actualId?: string;
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
@@ -65,9 +68,16 @@ export function TablaEmpresas({
         celda: (e) => <span className="numeros">{fechaHora(e.creadoEn)}</span>,
       },
       // Solo el superadministrador llega a esta pantalla.
-      columnaAcciones<EmpresaGior>('empresa', (e) => ({ id: e.id, nombre: e.nombre, editar: `/admin/empresas/${encodeURIComponent(e.id)}`, activo: e.activo })),
+      // Ni la única empresa activa ni la empresa en la que estás tienen tacho (informe de prueba del 15/12).
+      columnaAcciones<EmpresaGior>('empresa', (e) => ({
+        id: e.id,
+        nombre: e.nombre,
+        editar: `/admin/empresas/${encodeURIComponent(e.id)}`,
+        activo: e.activo,
+        eliminable: e.id !== actualId && empresas.filter((x) => x.activo).length > 1,
+      })),
     ],
-    [],
+    [actualId, empresas],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p, false), [clavePreferencias]);
   return (

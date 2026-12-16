@@ -56,11 +56,10 @@ export function lunesDe(dia: string): string {
   return sumarDias(dia, -((dow + 6) % 7));
 }
 
-/** "lun 07/12" */
+/** "lun 07/12" (armado a mano: según el sistema el navegador ponía "lun 07-12"). */
 export function diaCorto(dia: string): string {
-  return new Date(`${dia}T12:00:00Z`).toLocaleDateString('es-AR', {
-    weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC',
-  });
+  const semana = new Date(`${dia}T12:00:00Z`).toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
+  return `${semana} ${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
 }
 
 /** "07/12/2026" */

@@ -142,7 +142,7 @@ export default async function PaginaTicket({
         />
       ) : null}
 
-      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir subido={!!q.subido} />
+      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} />
 
       <section aria-labelledby="acciones-ticket" className="hoja p-5">
         <h2 id="acciones-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.gestionTicket}</h2>

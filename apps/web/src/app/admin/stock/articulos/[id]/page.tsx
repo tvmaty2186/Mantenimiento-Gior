@@ -8,6 +8,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { AvisoSinDepositos } from '@/componentes/AvisoSinDepositos';
 import { CATEGORIA_ARTICULO, TIPO_MOVIMIENTO, cantidadConUnidad, codigoOrden, estadoStock } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { FormularioArticulo } from '../../FormularioArticulo';
@@ -34,8 +35,13 @@ export default async function PaginaArticulo({
     repo.saldosStock(empresa.id),
     repo.movimientosStock(empresa.id, { articuloId: id }),
   ]);
-  const mueve = (puede(permisos, 'stock.mover') || puede(permisos, 'stock.ajustar')) && articulo.activo;
-  const estado = estadoStock(articulo.stockTotal, articulo.stockMinimo);
+  const mueve = empresa.usaStock && (puede(permisos, 'stock.mover') || puede(permisos, 'stock.ajustar')) && articulo.activo;
+  // Inactivo dice "Inactivo" y no "Sin stock"; sin control de stock no hay estado de stock (informe del 15/12).
+  const estado = !articulo.activo
+    ? { tono: 'neutro' as const, texto: textos.estados.inactivo }
+    : empresa.usaStock
+      ? estadoStock(articulo.stockTotal, articulo.stockMinimo)
+      : null;
   const porDeposito = depositos
     .map((d) => ({ d, cantidad: saldos.find((s) => s.articuloId === id && s.depositoId === d.id)?.cantidad ?? 0 }))
     .filter((x) => x.d.activo || x.cantidad !== 0);
@@ -46,10 +52,12 @@ export default async function PaginaArticulo({
         titulo={articulo.nombre}
         ayuda={
           <span className="inline-flex flex-wrap items-center gap-3">
-            <Insignia tono={estado.tono}>{estado.texto}</Insignia>
-            <span className="numeros">
-              {textos.etiquetas.stockTotal}: {cantidadConUnidad(articulo.stockTotal, articulo.unidad)}
-            </span>
+            {estado ? <Insignia tono={estado.tono}>{estado.texto}</Insignia> : null}
+            {empresa.usaStock ? (
+              <span className="numeros">
+                {textos.etiquetas.stockTotal}: {cantidadConUnidad(articulo.stockTotal, articulo.unidad)}
+              </span>
+            ) : null}
             <span>{articulo.codigo}</span>
             <span>{CATEGORIA_ARTICULO[articulo.categoria]}</span>
           </span>
@@ -70,7 +78,7 @@ export default async function PaginaArticulo({
       <section aria-labelledby="por-deposito" className="hoja flex flex-col gap-4 p-5">
         <h2 id="por-deposito" className="text-xl font-semibold">{textos.titulos.stockPorDeposito}</h2>
         {porDeposito.length === 0 ? (
-          <p className="text-texto-2">{textos.mensajes.sinDepositos}</p>
+          <AvisoSinDepositos />
         ) : (
           <ul className="flex flex-col divide-y divide-borde">
             {porDeposito.map(({ d, cantidad }) => (

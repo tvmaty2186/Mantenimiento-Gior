@@ -176,9 +176,9 @@
     background-position: right 0.5rem center;
     background-size: 1.25rem;
   }
-  /* Cifras tabulares en datos numéricos. */
+  /* Cifras de la letra normal: las tabulares parecían de máquina de escribir (informe de prueba del 15/12). */
   .numeros {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums proportional-nums;
   }
   @media (prefers-reduced-motion: reduce) {
     *,

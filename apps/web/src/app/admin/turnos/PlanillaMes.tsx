@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Eraser } from 'lucide-react';
-import { Alerta, cx, textos } from '@gior/ui';
+import { Eraser, Undo2 } from 'lucide-react';
+import { Alerta, Boton, cx, textos } from '@gior/ui';
 import type { FichaTurno } from '@/lib/datos/tipos';
 import { diaConAnio } from '@/lib/fechas';
 import { inicialDia, letraSobre, textoHorarioFicha } from '@/lib/turnos';
@@ -15,7 +15,7 @@ const clave = (usuarioId: string, dia: string) => `${usuarioId}|${dia}`;
 function Ficha({ f, className }: { f: Pick<FichaTurno, 'sigla' | 'color'>; className?: string }) {
   return (
     <span
-      className={cx('inline-flex min-w-8 items-center justify-center rounded px-1 text-sm font-semibold', className)}
+      className={cx('inline-flex min-w-7 items-center justify-center rounded px-0.5 text-sm font-semibold', className)}
       style={{ backgroundColor: f.color, color: letraSobre(f.color) }}
     >
       {f.sigla}
@@ -26,6 +26,8 @@ function Ficha({ f, className }: { f: Pick<FichaTurno, 'sigla' | 'color'>; class
 /**
  * Planilla del mes (ADR 092): una fila por técnico y una columna por día. Se elige una ficha de la paleta
  * y se toca cada día para cargarla; tocar de nuevo con la misma ficha (o con "Borrar") deja el día vacío.
+ * Ninguna ficha viene elegida y cada cambio se puede deshacer: antes un clic sin querer cambiaba el turno
+ * real de alguien (informe de prueba del 15/12, ADR 103).
  * `celdas` = ficha de cada "persona|día"; `otros` = turnos cargados a mano ese día (se ven en gris).
  */
 export function PlanillaMes({
@@ -47,17 +49,21 @@ export function PlanillaMes({
 }) {
   const activas = fichas.filter((f) => f.activo);
   const porId = new Map(fichas.map((f) => [f.id, f]));
-  const [elegida, setElegida] = useState<string>(activas[0]?.id ?? BORRAR);
+  const [elegida, setElegida] = useState<string | null>(null);
   const [celdas, setCeldas] = useState(iniciales);
   const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [ultimo, setUltimo] = useState<{ usuarioId: string; dia: string; antes: string | null; texto: string } | null>(null);
   const [, iniciar] = useTransition();
+  const nombreDe = (id: string) => personas.find((p) => p.id === id)?.nombre ?? '';
 
-  const tocar = (usuarioId: string, dia: string) => {
+  const poner = (usuarioId: string, dia: string, nueva: string | null, deshaciendo: boolean) => {
     const k = clave(usuarioId, dia);
     const antes = celdas[k] ?? null;
-    const nueva = elegida === BORRAR || elegida === antes ? null : elegida;
     if (nueva === antes) return;
     setError(null);
+    setAviso(null);
+    setUltimo(deshaciendo ? null : { usuarioId, dia, antes, texto: `${nombreDe(usuarioId)}, ${diaConAnio(dia)}` });
     setCeldas((c) => {
       const copia = { ...c };
       if (nueva) copia[k] = nueva;
@@ -68,6 +74,7 @@ export function PlanillaMes({
       const r = await asignarFicha(usuarioId, dia, nueva);
       if (!r.ok) {
         setError(r.mensaje ?? textos.mensajes.errorInesperado);
+        setUltimo(null);
         setCeldas((c) => {
           const copia = { ...c };
           if (antes) copia[k] = antes;
@@ -76,6 +83,15 @@ export function PlanillaMes({
         });
       }
     });
+  };
+
+  const tocar = (usuarioId: string, dia: string) => {
+    if (!elegida) {
+      setAviso(textos.mensajes.elegiFicha);
+      return;
+    }
+    const antes = celdas[clave(usuarioId, dia)] ?? null;
+    poner(usuarioId, dia, elegida === BORRAR || elegida === antes ? null : elegida, false);
   };
 
   return (
@@ -117,13 +133,22 @@ export function PlanillaMes({
         )
       ) : null}
       {error ? <Alerta tono="peligro">{error}</Alerta> : null}
+      {aviso ? <Alerta tono="info">{aviso}</Alerta> : null}
+      {ultimo ? (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-borde bg-superficie px-3 py-2">
+          <span>{`${textos.mensajes.turnoCambiado} ${ultimo.texto}.`}</span>
+          <Boton variante="secundario" icono={<Undo2 className="size-5" />} onClick={() => poner(ultimo.usuarioId, ultimo.dia, ultimo.antes, true)}>
+            {textos.botones.deshacer}
+          </Boton>
+        </div>
+      ) : null}
 
       <div className="relative w-full overflow-x-auto rounded-md border border-borde bg-fondo">
         <table className="border-collapse text-sm">
           <caption className="sr-only">{textos.titulos.turnos}</caption>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 min-w-40 border-b border-r border-borde bg-fondo px-2 py-1 text-left">
+              <th scope="col" className="sticky left-0 z-10 min-w-32 border-b border-r border-borde bg-fondo px-2 py-1 text-left">
                 {textos.etiquetas.tecnico}
               </th>
               {dias.map((d) => {
@@ -134,13 +159,13 @@ export function PlanillaMes({
                     scope="col"
                     aria-label={diaConAnio(d)}
                     className={cx(
-                      'numeros min-w-10 border-b border-r border-borde px-0.5 py-1 text-center font-semibold',
+                      'numeros min-w-8 border-b border-r border-borde px-0.5 py-1 text-center font-semibold',
                       finDeSemana && 'bg-superficie',
-                      d === hoy && 'text-marca underline',
+                      d === hoy && 'bg-marca text-fondo',
                     )}
                   >
                     <span className="block">{Number(d.slice(8))}</span>
-                    <span className="block text-xs text-texto-2">{inicial}</span>
+                    <span className={cx('block text-xs', d === hoy ? 'text-fondo' : 'text-texto-2')}>{inicial}</span>
                   </th>
                 );
               })}
@@ -149,7 +174,7 @@ export function PlanillaMes({
           <tbody>
             {personas.map((p) => (
               <tr key={p.id}>
-                <th scope="row" className="sticky left-0 z-10 min-w-40 border-b border-r border-borde bg-fondo px-2 py-1 text-left font-semibold">
+                <th scope="row" className="sticky left-0 z-10 min-w-32 border-b border-r border-borde bg-fondo px-2 py-1 text-left font-semibold">
                   {p.nombre}
                 </th>
                 {dias.map((d) => {
@@ -165,7 +190,7 @@ export function PlanillaMes({
                       •
                     </span>
                   ) : null;
-                  const fondo = inicialDia(d).finDeSemana ? 'bg-superficie' : '';
+                  const fondo = d === hoy ? 'bg-marca-suave' : inicialDia(d).finDeSemana ? 'bg-superficie' : '';
                   return (
                     <td key={d} className={cx('border-b border-r border-borde p-0 text-center', fondo)}>
                       {editable ? (
@@ -174,7 +199,7 @@ export function PlanillaMes({
                           aria-label={etiqueta}
                           title={descripcion}
                           onClick={() => tocar(p.id, d)}
-                          className="flex h-10 w-full min-w-10 items-center justify-center hover:bg-marca-suave focus-visible:outline-2"
+                          className="flex h-10 w-full min-w-8 items-center justify-center hover:bg-marca-suave focus-visible:outline-2"
                         >
                           {contenido}
                         </button>

@@ -7,11 +7,12 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent as KeyboardEventReact,
   type PointerEvent as PointerEventReact,
   type ReactNode,
 } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Filter, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Eye, EyeOff, Filter, Search, X } from 'lucide-react';
 import { cx } from '../../cx';
 import { textos } from '../../textos/es-AR';
 import { Boton } from '../Boton';
@@ -20,6 +21,7 @@ import {
   alternarOrden,
   anchoAutomatico,
   anchoMinimo,
+  buscarFilas,
   filtrar,
   filtroActivo,
   LIMITES_ANCHO,
@@ -65,6 +67,28 @@ export interface TablaDatosProps<F> {
   grupo?: (fila: F) => string;
   densidad?: 'comoda' | 'compacta';
   alturaMaxima?: string;
+  /**
+   * Lo inactivo / dado de baja (ADR 103): se muestra en gris y queda oculto hasta tocar "Ver inactivos".
+   * Así un equipo de baja no parece "Operativo" ni un artículo inactivo "Sin stock".
+   */
+  inactiva?: (fila: F) => boolean;
+  /** Sin el buscador de arriba (listas muy cortas). */
+  sinBuscador?: boolean;
+}
+
+/** En pantallas angostas (celular) la tabla se dibuja como tarjetas (informe de prueba del 15/12). */
+const CONSULTA_ANGOSTA = '(max-width: 639px)';
+function useAngosto() {
+  return useSyncExternalStore(
+    (avisar) => {
+      if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+      const m = window.matchMedia(CONSULTA_ANGOSTA);
+      m.addEventListener('change', avisar);
+      return () => m.removeEventListener('change', avisar);
+    },
+    () => (typeof window !== 'undefined' && !!window.matchMedia ? window.matchMedia(CONSULTA_ANGOSTA).matches : false),
+    () => false,
+  );
 }
 
 const ALINEAR = { izquierda: 'text-left', derecha: 'text-right', centro: 'text-center' } as const;
@@ -102,7 +126,11 @@ export function TablaDatos<F>({
   grupo,
   densidad = 'comoda',
   alturaMaxima = '70vh',
+  inactiva,
+  sinBuscador = false,
 }: TablaDatosProps<F>) {
+  const angosto = useAngosto();
+  const [busqueda, setBusqueda] = useState('');
   const idsColumnas = useMemo(() => columnas.map((c) => c.id), [columnas]);
   const [prefs, setPrefs] = useState<PreferenciasTabla>(() => adaptarPreferencias(preferencias, idsColumnas));
   const [anchosAuto, setAnchosAuto] = useState<Record<string, number>>({});
@@ -168,9 +196,15 @@ export function TablaDatos<F>({
 
   const orden = prefs.orden ?? [];
   const filtros = prefs.filtros ?? {};
+  const verInactivos = prefs.verInactivos ?? false;
+  const cantidadInactivas = useMemo(() => (inactiva ? filas.filter(inactiva).length : 0), [filas, inactiva]);
+  const filasBase = useMemo(
+    () => (inactiva && !verInactivos ? filas.filter((f) => !inactiva(f)) : filas),
+    [filas, inactiva, verInactivos],
+  );
   const filasVisibles = useMemo(
-    () => ordenar(filtrar(filas, columnas, filtros), columnas, orden),
-    [filas, columnas, filtros, orden],
+    () => ordenar(filtrar(buscarFilas(filasBase, columnas, busqueda), columnas, filtros), columnas, orden),
+    [filasBase, columnas, filtros, orden, busqueda],
   );
   const filtrosActivos = Object.entries(filtros).filter(([, f]) => filtroActivo(f));
 
@@ -202,8 +236,21 @@ export function TablaDatos<F>({
     <div className="flex min-w-0 flex-col gap-3">
       {/* Barra: resultado, filtros activos y acciones de la vista */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {sinBuscador ? null : (
+          <label className="relative flex w-full min-w-0 items-center sm:w-72">
+            <span className="sr-only">{textos.etiquetas.buscarEnLista}</span>
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 size-5 text-texto-2" />
+            <input
+              type="search"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder={textos.etiquetas.buscarEnLista}
+              className="h-11 w-full min-w-0 rounded border border-borde-campo bg-fondo pl-10 pr-3 text-base text-texto placeholder:text-texto-2/70 sm:h-10"
+            />
+          </label>
+        )}
         <p className="numeros whitespace-nowrap text-sm text-texto-2" aria-live="polite">
-          Mostrando {filasVisibles.length.toLocaleString('es-AR')} de {filas.length.toLocaleString('es-AR')}
+          Mostrando {filasVisibles.length.toLocaleString('es-AR')} de {filasBase.length.toLocaleString('es-AR')}
         </p>
         <ul className="flex min-w-0 flex-wrap gap-2" aria-label="Filtros activos">
           {filtrosActivos.map(([id, f]) => {
@@ -226,6 +273,17 @@ export function TablaDatos<F>({
           })}
         </ul>
         <div className="ml-auto flex flex-wrap gap-2">
+          {cantidadInactivas > 0 ? (
+            <Boton
+              variante="terciario"
+              tamano="compacto"
+              aria-pressed={verInactivos}
+              icono={verInactivos ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              onClick={() => actualizar((p) => ({ ...p, verInactivos: !verInactivos }))}
+            >
+              {verInactivos ? textos.botones.ocultarInactivos : `${textos.botones.verInactivos} (${cantidadInactivas})`}
+            </Boton>
+          ) : null}
           {filtrosActivos.length > 0 ? (
             <Boton variante="terciario" tamano="compacto" onClick={() => actualizar((p) => ({ ...p, filtros: {} }))}>
               {textos.botones.borrarFiltros}
@@ -245,6 +303,9 @@ export function TablaDatos<F>({
         </div>
       </div>
 
+      {angosto ? (
+        <Tarjetas filas={filasVisibles} columnas={columnas} idFila={idFila} inactiva={inactiva} etiqueta={etiqueta} />
+      ) : (
       <div
         className="relative min-w-0 overflow-auto rounded border border-borde"
         style={{ maxHeight: alturaMaxima }}
@@ -311,7 +372,7 @@ export function TablaDatos<F>({
                   grupo={g !== undefined && g !== gAnterior ? g : undefined}
                   columnas={columnas.length}
                 >
-                  <tr className={cx('group', claseFila?.(fila))}>
+                  <tr className={cx('group', claseFila?.(fila), inactiva?.(fila) && 'text-texto-2')}>
                     {columnas.map((col, i) => {
                       const ajustar = prefs.ajustarTexto?.includes(col.id) ?? false;
                       const texto = textoDe(col, fila);
@@ -339,7 +400,63 @@ export function TablaDatos<F>({
           </tbody>
         </table>
       </div>
+      )}
     </div>
+  );
+}
+
+/**
+ * La misma lista en tarjetas, para el celular: arriba lo de la primera columna (con su enlace) y abajo cada dato
+ * con su título. Lo vacío no se muestra. El estado queda siempre a la vista.
+ */
+function Tarjetas<F>({
+  filas,
+  columnas,
+  idFila,
+  inactiva,
+  etiqueta,
+}: {
+  filas: readonly F[];
+  columnas: readonly Columna<F>[];
+  idFila: (fila: F) => string;
+  inactiva: ((fila: F) => boolean) | undefined;
+  etiqueta: string;
+}) {
+  if (filas.length === 0) return <p className="rounded border border-borde px-3 py-8 text-center text-texto-2">{textos.mensajes.sinResultados}</p>;
+  const [primera, ...resto] = columnas;
+  const estados = resto.filter((c) => c.tipo === 'estado');
+  const otras = resto.filter((c) => c.tipo !== 'estado' && c.id !== 'acciones');
+  const acciones = resto.find((c) => c.id === 'acciones');
+  return (
+    <ul aria-label={etiqueta} className="flex flex-col gap-2">
+      {filas.map((fila) => (
+        <li key={idFila(fila)} className={cx('flex flex-col gap-2 rounded border border-borde bg-fondo p-3', inactiva?.(fila) && 'text-texto-2')}>
+          <div className="flex min-w-0 items-start justify-between gap-2">
+            <div className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{primera ? (primera.celda ? primera.celda(fila) : textoDe(primera, fila)) : null}</div>
+            {estados.length ? (
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                {estados.map((c) => (
+                  <span key={c.id}>{c.celda ? c.celda(fila) : textoDe(c, fila)}</span>
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            {otras.map((c) => {
+              const texto = textoDe(c, fila);
+              if (!texto) return null;
+              return (
+                <div key={c.id} className="contents">
+                  <dt className="text-texto-2">{c.titulo}</dt>
+                  <dd className="min-w-0 [overflow-wrap:anywhere]">{c.celda ? c.celda(fila) : texto}</dd>
+                </div>
+              );
+            })}
+          </dl>
+          {acciones?.celda ? <div className="flex justify-end">{acciones.celda(fila)}</div> : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 

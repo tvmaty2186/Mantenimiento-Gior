@@ -14,7 +14,7 @@ const CLAVE_PREFERENCIAS = 'tabla:empresas';
 
 /** Todas las empresas (clientes). Solo el superadministrador (ADR 034). */
 export default async function PaginaEmpresas({ searchParams }: { searchParams: Promise<{ guardada?: string }> }) {
-  const { sesion } = await contexto();
+  const { sesion, empresa } = await contexto();
   if (!sesion.esSuperadmin) notFound();
   const q = await searchParams;
   const repo = await repositorio();
@@ -34,7 +34,7 @@ export default async function PaginaEmpresas({ searchParams }: { searchParams: P
       {empresas.length === 0 ? (
         <p className="hoja p-5 text-texto-2">{textos.mensajes.sinEmpresas}</p>
       ) : (
-        <TablaEmpresas empresas={empresas} preferencias={(preferencias as PreferenciasTabla | null) ?? undefined} clavePreferencias={CLAVE_PREFERENCIAS} />
+        <TablaEmpresas empresas={empresas} actualId={empresa?.id} preferencias={(preferencias as PreferenciasTabla | null) ?? undefined} clavePreferencias={CLAVE_PREFERENCIAS} />
       )}
     </div>
   );

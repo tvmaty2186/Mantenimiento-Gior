@@ -37,9 +37,10 @@ export function TablaDocumentos({
         id: 'estado',
         titulo: textos.etiquetas.estado,
         tipo: 'estado',
-        valor: (d) => ESTADO_DOCUMENTO[estadoDocumento(d.venceEn, d.avisoDias, hoy)].texto,
+        // Lo que no está en uso no avisa de vencimientos (informe de prueba del 15/12).
+        valor: (d) => (d.activo ? ESTADO_DOCUMENTO[estadoDocumento(d.venceEn, d.avisoDias, hoy)].texto : textos.estados.noEnUso),
         celda: (d) => {
-          const e = ESTADO_DOCUMENTO[estadoDocumento(d.venceEn, d.avisoDias, hoy)];
+          const e = d.activo ? ESTADO_DOCUMENTO[estadoDocumento(d.venceEn, d.avisoDias, hoy)] : { tono: 'neutro' as const, texto: textos.estados.noEnUso };
           return <Insignia tono={e.tono}>{e.texto}</Insignia>;
         },
         anchoContenido: 120,
@@ -55,14 +56,6 @@ export function TablaDocumentos({
       { id: 'local', titulo: textos.etiquetas.local, valor: (d) => d.localNombre ?? textos.etiquetas.todaLaEmpresa },
       { id: 'equipo', titulo: textos.etiquetas.equipo, valor: (d) => d.equipoNombre },
       { id: 'numero', titulo: textos.etiquetas.numeroDocumento, valor: (d) => d.numero },
-      {
-        id: 'activo',
-        titulo: textos.etiquetas.documentoActivo,
-        tipo: 'estado',
-        valor: (d) => (d.activo ? textos.estados.activo : textos.estados.inactivo),
-        celda: (d) => <Insignia tono={d.activo ? 'exito' : 'neutro'}>{d.activo ? textos.estados.activo : textos.estados.inactivo}</Insignia>,
-        anchoContenido: 110,
-      },
     ],
     [hoy],
   );
@@ -73,6 +66,7 @@ export function TablaDocumentos({
       columnas={columnas}
       filas={documentos}
       idFila={(d) => d.id}
+      inactiva={(d) => !d.activo}
       preferencias={preferencias}
       alCambiarPreferencias={guardar}
     />

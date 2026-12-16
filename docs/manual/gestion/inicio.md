@@ -78,30 +78,36 @@ Pasos:
 
 Al invitar a una persona se ve "Le mandamos la invitación. Va a aparecer en la lista cuando entre."
 
-## Editar o eliminar desde una lista (lápiz y tacho)
+## Editar desde una lista (lápiz) y eliminar desde la tabla
 
-En las mismas listas desplegables (depósitos, artículos, locales, especialidades y personas), cada opción tiene a
-la derecha un **lápiz** (Editar) y un **tacho** (Eliminar), si tenés permiso. Los roles se cambian en su pantalla.
+En las listas desplegables (depósitos, artículos, locales, especialidades y personas), cada opción tiene a la
+derecha un **lápiz** (Editar), si tenés permiso. En la lista ya no hay tacho: eliminar se hace desde la tabla o la
+ficha, para no borrar algo sin querer.
 
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
 | ✏ (al pasar el mouse: "Editar (nombre)") | Ícono en la opción | Abre la ventana **Editar (nombre)** |
-| 🗑 (al pasar el mouse: "Eliminar (nombre)") | Ícono en la opción | Abre la ventana **Eliminar (nombre)** |
 | Nombre | Campo (ventana Editar) | Nombre nuevo. Las personas no lo tienen: su nombre lo cambia cada uno en su perfil |
 | Guardar | Botón | Guarda el nombre nuevo; la lista lo muestra al toque |
 | Abrir la ficha | Botón | Abre la ficha completa en otra pestaña, para cambiar el resto sin perder lo que estás cargando |
-| "Deja de aparecer en las listas. Lo ya hecho queda en el historial." | Aviso (ventana Eliminar) | Explica qué pasa al eliminar. Para personas: "Se quita de la empresa y no puede entrar más. Lo que hizo queda en el historial." |
-| Sí, eliminar | Botón rojo | Lo elimina de las listas (queda inactivo) y, si estaba elegido, lo saca |
 | Cancelar | Botón | Cierra sin cambiar nada |
 
-Con el teclado: con la opción marcada, **F2** edita y **Mayúscula + Supr** elimina.
+Con el teclado: con la opción marcada, **F2** edita.
 
 ### Tablas con lápiz y tacho
-Las tablas de **Locales**, **Técnicos**, **Herramientas**, **Equipos**, **Stock / Artículos**, **Usuarios**,
-**Todo el personal** y **Empresas** tienen al final la columna **Acciones**: el lápiz ("Editar (nombre)") abre la
-ficha y el tacho ("Eliminar (nombre)") pide confirmar con **Sí, eliminar**. Lo eliminado queda como **Inactivo** (o
-**De baja**, en herramientas) y ya no muestra el tacho. Una herramienta que tiene un técnico no se puede eliminar:
-"La tiene un técnico: primero registrá la devolución."
+Las tablas de **Locales**, **Técnicos**, **Herramientas**, **Equipos**, **Stock / Artículos**, **Todo el personal**
+y **Empresas** tienen al final la columna **Acciones**: el lápiz ("Editar (nombre)") abre la ficha y el tacho
+("Eliminar (nombre)") abre la ventana **Eliminar (nombre)**. Ahí hay que **escribir el nombre** en "Escribí el nombre
+para confirmar" para que se habilite **Sí, eliminar**. Lo eliminado queda como **Inactivo** (o **De baja**, en
+herramientas) y ya no muestra el tacho. No se puede eliminar tu propio usuario, la empresa en la que estás ni la
+única empresa. Una herramienta que tiene un técnico no se puede eliminar: "La tiene un técnico: primero registrá la
+devolución."
+
+### Buscar, inactivos y celular
+- Arriba de cada tabla hay un **buscador** ("Buscar en la lista") que filtra mientras escribís.
+- Lo inactivo, dado de baja, pausado o "No en uso" queda **oculto** y en gris. El botón **Ver inactivos (n)** lo
+  muestra y **Ocultar inactivos** lo vuelve a esconder.
+- En el celular, cada fila se ve como una **tarjeta** (nombre arriba, estado a la derecha y el resto debajo).
 
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|

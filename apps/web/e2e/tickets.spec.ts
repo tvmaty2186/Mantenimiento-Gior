@@ -19,7 +19,7 @@ test.describe('Tickets de los locales', () => {
     await elegirEnDesplegable(page, /^Equipo/, 'Cámara frigorífica');
     await page.getByLabel('Qué pasa').fill('La cámara no enfría');
     await elegirEnDesplegable(page, /Especialidad que necesitás/, 'Refrigeración');
-    await page.getByLabel('Urgencia').selectOption({ label: 'Urgente' });
+    await page.getByLabel('Prioridad').selectOption({ label: 'Urgente' });
     await page.getByRole('button', { name: 'Enviar ticket' }).click();
     await expect(page.getByText('El ticket se envió.', { exact: false })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('La cámara no enfría');

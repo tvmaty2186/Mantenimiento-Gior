@@ -7,7 +7,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Tipos y áreas | Botón | Abre **Tipos de pedido y áreas** | Sin permiso `configuracion.administrar` |
+| Tipos y sectores | Botón | Abre **Tipos de pedido y sectores** | Sin permiso `configuracion.administrar` |
 | Nueva solicitud | Botón | Abre el formulario para pedir | Sin permiso `solicitudes.crear` |
 | Tabla: Número, Qué tipo de pedido, Área, Qué se pide, Para quién, Estado, Urgente, Local, Fecha | Tabla | Pedidos. El número abre la ficha | — |
 | Estado "Nueva" | Insignia azul | Espera que la aprueben | — |
@@ -43,7 +43,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Dónde retira | Lista | Sitio donde la retira | Con "Para retirar" |
 | Sale del depósito | Lista | De qué depósito sale | Con control de stock y artículos del catálogo |
 | Nota, Preparar entrega | Campo y botón | Arma la entrega | Pañol, con la solicitud "En el pañol" |
-| Área, Comentario, Pasar a otra área | Lista, texto y botón | La pasa a otra área (el estado sigue a lo que hace el área) | Quien la tiene o quien aprueba, "En el pañol" o "En compras" |
+| Sector, Comentario, Pasar a otro sector | Lista, texto y botón | La pasa a otro sector (el estado sigue a lo que hace el sector) | Quien la tiene o quien aprueba, "En el pañol" o "En compras" |
 | Comentario | Texto | Obligatorio para rechazar, pasar a compras o comentar | Si hay acciones |
 | Aprobar | Botón | Aprueba: va al pañol si hay stock de todo, si no a compras | Quien aprueba, en "Nueva" |
 | Llegó: al pañol | Botón | Compras avisa que ya está | Compras, en "En compras" |
@@ -53,13 +53,13 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Cancelar solicitud | Botón | Cancela tu pedido | Quien la pidió, antes de "Para retirar" |
 | Fotos y archivos | Sección | Fotos o archivos del pedido (ver Fotos y archivos) | Siempre; sube quien ve la solicitud |
 
-### Tipos de pedido y áreas
+### Tipos de pedido y sectores
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Tipos de pedido | Lista | Nombre, categoría, área que lo atiende; **Sin aprobación**, **Con local**, **Inactivo** | — |
 | Nuevo tipo de pedido / Editar | Botón | Nombre, Categoría, **Lo atiende**, **Necesita aprobación**, **Lleva el local**, Activo | — |
-| Áreas | Lista | Nombre, **Entrega** o **Compra**, integrantes (o "Avisa a quien tenga el permiso") | — |
-| Nueva área / Editar | Botón | Nombre, **Qué hace** (Entrega del depósito / Lo compra), **Integrantes (reciben los avisos)**, Activo | — |
+| Sectores | Lista | Nombre, **Entrega** o **Compra**, integrantes (o "Avisa a quien tenga el permiso") | — |
+| Nuevo sector / Editar | Botón | Nombre, **Qué hace** (Entrega del depósito / Lo compra), **Integrantes (reciben los avisos)**, Activo | — |
 
 ## Acciones
 ### Pedir algo (técnico)
@@ -103,15 +103,15 @@ Para solicitudes de tipo herramienta "En el pañol". Hace falta poder administra
 cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entregada"; si falta alguna, el historial dice
 "Falta 1." y sigue en el pañol.
 
-### Pasar a otra área
+### Pasar a otro sector
 1. Abrí la solicitud "En el pañol" o "En compras".
-2. En **Pasar a otra área**, elegí el **Área** (ejemplo: `Compras`) y, si querés, un **Comentario**.
-3. Tocá **Pasar a otra área**.
+2. En **Pasar a otro sector**, elegí el **Sector** (ejemplo: `Compras`) y, si querés, un **Comentario**.
+3. Tocá **Pasar a otro sector**.
 **Resultado:** "Listo. Se actualizó la solicitud." En el historial queda "Pasó a Compras." y avisa a los integrantes.
 
 ### Configurar tipos y áreas (administración)
-1. En Solicitudes tocá **Tipos y áreas**.
-2. **Nueva área**: nombre (ejemplo: `Suministro`), **Qué hace** y marcá los **Integrantes**. **Guardar**.
+1. En Solicitudes tocá **Tipos y sectores**.
+2. **Nuevo sector**: nombre (ejemplo: `Suministro`), **Qué hace** y marcá los **Integrantes**. **Guardar**.
 3. **Nuevo tipo de pedido**: nombre (ejemplo: `Lámparas`), **Categoría**, **Lo atiende**, y destildá **Necesita aprobación** si va directo. **Guardar**.
 **Resultado:** "Área guardada." / "Tipo de pedido guardado." El tipo aparece al pedir.
 **Captura:** `gestion/solicitudes/preparar`
@@ -152,7 +152,7 @@ cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entrega
 ## Datos demo
 - `tecnico@demo.gior`: SOL-000001 (Nueva), SOL-000004 (Para retirar), SOL-000006 (Rechazada), SOL-000007 (Cancelada).
 - `tecnico2@demo.gior`: SOL-000002 (En el pañol), SOL-000003 (En compras, urgente), SOL-000005 (Entregada).
-- `coordinador@demo.gior` aprueba; `admin@demo.gior` hace de pañol y compras y configura **Tipos y áreas**.
+- `coordinador@demo.gior` aprueba; `admin@demo.gior` hace de pañol y compras y configura **Tipos y sectores**.
 - SOL-000002 tiene **Reservado: 2 u** de Desengrasante.
 
 ## + Nuevo … en las listas

@@ -34,7 +34,7 @@ import {
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
-import { camposCambiados, tituloRegistro } from '../historial';
+import { camposCambiados, LIMITE_HISTORIAL, tituloRegistro } from '../historial';
 import { ordenarACargo, reponerEl } from './herramientas';
 import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
 import { SIN_MAIL } from './tipos';
@@ -1954,6 +1954,10 @@ function usuariosConPermiso(permiso: CodigoPermiso, empresaId: string, localId: 
 
 // ---- Avisos (ADR 030): como privado.avisar_con_permiso() y privado.avisar_local(). Nunca a quien hizo la acción.
 interface Aviso { tipo: string; titulo: string; cuerpo: string; enlace: string }
+/** Como privado.otro_aprueba_solicitud(): alguien que no la pidió puede aprobarla (ADR 103). */
+function otroApruebaDemo(x: { empresaId: string; localId: string | null; solicitanteId: string }) {
+  return usuariosConPermiso('solicitudes.aprobar', x.empresaId, x.localId).some((p) => p.usuarioId !== x.solicitanteId);
+}
 function avisarConPermisoDemo(permiso: CodigoPermiso, empresaId: string, localId: string | null, a: Aviso, actor: string | null) {
   for (const u of usuariosConPermiso(permiso, empresaId, localId)) {
     if (u.usuarioId !== actor) notificarDemo(empresaId, u.usuarioId, a.tipo, a.titulo, a.cuerpo, a.enlace);
@@ -3115,7 +3119,7 @@ export const repositorioDemo: Repositorio = {
       .historial.filter((x) => x.empresaId === empresaId && x.creadoEn >= desde && x.creadoEn < hasta
         && (!f.tabla || x.tabla === f.tabla) && (!f.actorId || x.actorId === f.actorId))
       .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
-      .slice(0, 500)
+      .slice(0, LIMITE_HISTORIAL)
       .map(({ empresaId: _e, antes: _a, despues: _d, ...x }) => x);
   },
 
@@ -3972,6 +3976,14 @@ export const repositorioDemo: Repositorio = {
     };
   },
 
+  async puedoAprobarSolicitud(empresaId, id) {
+    const u = await usuarioActual();
+    const x = estado().solicitudes.get(id);
+    if (!u || !x || x.empresaId !== empresaId || x.estado !== 'nueva') return false;
+    if (!(await puedeEn(empresaId, 'solicitudes.aprobar', x.localId))) return false;
+    return u.usuarioId !== x.solicitanteId || !otroApruebaDemo(x);
+  },
+
   async catalogoSolicitudes(empresaId) {
     const p = await permisosDe(empresaId);
     if (!p['solicitudes.crear'] && !p['solicitudes.ver']) return [];
@@ -4033,6 +4045,10 @@ export const repositorioDemo: Repositorio = {
     const panol = await puedeEn(empresaId, 'entregas.registrar');
     const propia = [x.solicitanteId, x.paraId].includes(u.usuarioId);
     const abierta = !['entregada', 'rechazada', 'cancelada'].includes(x.estado);
+    const propiaPedida = x.solicitanteId === u.usuarioId;
+    if (accion === 'aprobar' && x.estado === 'nueva' && aprueba && propiaPedida && otroApruebaDemo(x)) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'La pediste vos: la tiene que aprobar otra persona.' };
+    }
     const ok = {
       aprobar: x.estado === 'nueva' && aprueba,
       rechazar: (x.estado === 'nueva' && aprueba) || (x.estado === 'en_compras' && compras) || (x.estado === 'en_panol' && panol),

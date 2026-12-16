@@ -1,7 +1,7 @@
 export { cx } from './cx';
 export { Boton, clasesBoton, type BotonProps, type VarianteBoton, type TamanoBoton } from './componentes/Boton';
 export { GrupoBotones } from './componentes/GrupoBotones';
-export { AreaTexto, Campo, Casilla, Entrada, EntradaContrasena, Selector } from './componentes/Campo';
+export { AreaTexto, Campo, Casilla, Entrada, EntradaArchivo, EntradaContrasena, Selector } from './componentes/Campo';
 export { EntradaFecha, type TipoNativoFecha } from './componentes/EntradaFecha';
 export { Insignia, type TonoEstado } from './componentes/Insignia';
 export { Alerta } from './componentes/Alerta';

@@ -82,7 +82,7 @@ export default async function PaginaPedido({
         />
       ) : null}
 
-      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir subido={!!q.subido} portal />
+      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} portal />
 
       <section aria-labelledby="conversacion" className="hoja p-4">
         <h2 id="conversacion" className="mb-4 text-xl font-semibold">{textos.titulos.conversacion}</h2>

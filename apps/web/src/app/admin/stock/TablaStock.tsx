@@ -95,6 +95,7 @@ export function TablaStock({
       columnas={columnas}
       filas={filas}
       idFila={(a) => a.id}
+      inactiva={(a) => !a.activo}
       preferencias={preferencias}
       alCambiarPreferencias={guardar}
     />

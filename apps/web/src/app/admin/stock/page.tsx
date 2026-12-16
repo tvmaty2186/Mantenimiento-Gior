@@ -7,6 +7,8 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { AvisoSinDepositos } from '@/componentes/AvisoSinDepositos';
+import { AvisoStockApagado } from '@/componentes/AvisoStockApagado';
 import { BotonExportar } from '@/componentes/BotonExportar';
 import { TablaStock } from './TablaStock';
 
@@ -70,7 +72,8 @@ export default async function PaginaStock() {
           {bajoMinimo === 1 ? 'Hay 1 artículo bajo el mínimo.' : `Hay ${bajoMinimo} artículos bajo el mínimo.`}
         </Alerta>
       ) : null}
-      {usaStock && depositos.length === 0 ? <Alerta tono="info">{textos.mensajes.sinDepositos}</Alerta> : null}
+      {usaStock && depositos.length === 0 ? <AvisoSinDepositos /> : null}
+      {!usaStock ? <AvisoStockApagado puedeActivar={puede(permisos, 'configuracion.administrar')} /> : null}
       {articulos.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinArticulos}</Alerta>
       ) : (

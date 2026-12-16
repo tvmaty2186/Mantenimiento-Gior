@@ -45,8 +45,10 @@ export function TablaEquipos({
         id: 'estado',
         titulo: textos.etiquetas.estado,
         tipo: 'estado',
-        valor: (e) => ESTADO_EQUIPO[e.estado].texto,
-        celda: (e) => <Insignia tono={ESTADO_EQUIPO[e.estado].tono}>{ESTADO_EQUIPO[e.estado].texto}</Insignia>,
+        // Un equipo dado de baja dice "Inactivo", no "Operativo" (informe de prueba del 15/12).
+        valor: (e) => (e.activo ? ESTADO_EQUIPO[e.estado].texto : textos.estados.inactivo),
+        celda: (e) =>
+          e.activo ? <Insignia tono={ESTADO_EQUIPO[e.estado].tono}>{ESTADO_EQUIPO[e.estado].texto}</Insignia> : <Insignia tono="neutro">{textos.estados.inactivo}</Insignia>,
         anchoContenido: 140,
       },
       puedeEditar && columnaAcciones<Equipo>('equipo', (e) => ({ id: e.id, nombre: `${e.codigo} ${e.nombre}`, editar: `/admin/equipos/${e.id}`, activo: e.activo })),
@@ -60,6 +62,7 @@ export function TablaEquipos({
       columnas={columnas}
       filas={equipos}
       idFila={(e) => e.id}
+      inactiva={(e) => !e.activo}
       preferencias={preferencias}
       alCambiarPreferencias={guardar}
     />

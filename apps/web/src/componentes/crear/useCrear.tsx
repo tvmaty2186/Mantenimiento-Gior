@@ -115,8 +115,8 @@ export function useCrear<T extends Creado>(
       : undefined,
     gestionar: puedeGestionar
       ? {
+          // Solo editar: borrar desde una lista era peligroso (informe de prueba del 15/12). Se borra desde la tabla.
           editar: (o) => setGestionando({ modo: 'editar', item: { id: o.id, nombre: o.nombre } }),
-          eliminar: (o) => setGestionando({ modo: 'eliminar', item: { id: o.id, nombre: o.nombre } }),
         }
       : undefined,
     ventana,

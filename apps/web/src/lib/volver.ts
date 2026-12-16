@@ -28,5 +28,7 @@ export function destinoVolver(ruta: string): string | null {
   const partes = ruta.split(/[?#]/)[0]!.split('/').filter(Boolean);
   if (partes.length <= 1) return null; // /admin o /local: es el inicio, no hay a dónde volver
   if (partes[0] === 'local') return '/local';
+  // Usuarios ya no es una lista aparte: las fichas de personas vuelven a Personal (ADR 103).
+  if (partes[1] === 'usuarios') return '/admin/personal';
   return partes.length === 2 ? `/${partes[0]}` : `/${partes[0]}/${partes[1]}`;
 }

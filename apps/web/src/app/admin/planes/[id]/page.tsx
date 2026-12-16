@@ -39,7 +39,7 @@ export default async function PaginaPlan({
         titulo={plan.titulo}
         ayuda={
           <span className="inline-flex flex-wrap items-center gap-3">
-            <Insignia tono={plan.activo ? 'exito' : 'neutro'}>{plan.activo ? textos.estados.activo : textos.estados.inactivo}</Insignia>
+            <Insignia tono={plan.activo ? 'exito' : 'neutro'}>{plan.activo ? textos.estados.activo : textos.estados.pausado}</Insignia>
             <span>{textoFrecuencia(plan.frecuencia, plan.cada)}</span>
             <span>
               {textos.etiquetas.proximaFecha}: {fechaCorta(plan.proximaFecha)}

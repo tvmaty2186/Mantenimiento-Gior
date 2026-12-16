@@ -77,11 +77,10 @@ export function CamposLegajo({
             </span>
           )}
           <Campo etiqueta={textos.etiquetas.fotoLegajo} opcional error={errorFoto ?? e.foto} className="min-w-0 flex-1">
-            <input
+            <Entrada
               type="file"
               name="foto"
               accept="image/*"
-              className="block w-full min-w-0 text-base file:mr-3 file:min-h-11 file:rounded-md file:border file:border-borde-campo file:bg-fondo file:px-3 file:font-semibold"
               onChange={async (ev) => {
                 const campo = ev.currentTarget;
                 const archivo = campo.files?.[0];

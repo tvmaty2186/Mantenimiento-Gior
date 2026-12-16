@@ -17,3 +17,20 @@ export const ORIGEN_ERROR: Record<OrigenError, string> = {
 
 /** Dirección del issue en el repositorio donde se arreglan los errores (ADR 064). */
 export const urlIssue = (n: number) => `https://github.com/tvmaty2186/mantenimiento-gior/issues/${n}`;
+
+/**
+ * Título corto en castellano para un error crudo (informe de prueba del 15/12: "la descripción es el error crudo en
+ * inglés"). El mensaje original se sigue viendo adentro.
+ */
+export function tituloError(mensaje: string): string {
+  const m = mensaje.toLowerCase();
+  if (m.includes('permission denied') || m.includes('42501')) return 'Faltó permiso para leer o guardar datos';
+  if (m.includes('react error #441') || m.includes('server components render')) return 'Falló una pantalla del panel';
+  if (m.includes('minified react error')) return 'Falló una parte de la pantalla';
+  if (m.includes('failed to fetch') || m.includes('network') || m.includes('timeout')) return 'Se cortó la conexión';
+  if (m.includes('pgrst') || m.includes('relationship')) return 'Falló una consulta a la base';
+  if (m.includes('expoupdates') || m.includes('update')) return 'Falló la búsqueda de actualizaciones';
+  if (m.includes('notifications')) return 'Falló un aviso al celular';
+  const corto = mensaje.replace(/\s+/g, ' ').trim();
+  return corto.length > 80 ? `${corto.slice(0, 77)}…` : corto;
+}

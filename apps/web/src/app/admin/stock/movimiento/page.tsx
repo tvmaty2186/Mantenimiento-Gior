@@ -5,6 +5,7 @@ import { Alerta, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
+import { AvisoSinDepositos } from '@/componentes/AvisoSinDepositos';
 import { codigoOrden } from '@/componentes/estados';
 import { FormularioMovimiento } from '../FormularioMovimiento';
 
@@ -36,8 +37,9 @@ export default async function PaginaMovimiento({ searchParams }: { searchParams:
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.registrarMovimiento} ayuda={textos.ayudas.stock} />
+      {articulo && articulos.some((a) => a.id === articulo && !a.activo) ? <Alerta tono="alerta">{textos.mensajes.articuloInactivo}</Alerta> : null}
       {deps.length === 0 ? (
-        <Alerta tono="info">{textos.mensajes.sinDepositos}</Alerta>
+        <AvisoSinDepositos />
       ) : (
         <FormularioMovimiento
           articulos={activos}

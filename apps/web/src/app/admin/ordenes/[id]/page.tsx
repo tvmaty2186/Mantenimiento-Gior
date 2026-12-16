@@ -295,7 +295,7 @@ export default async function PaginaOrden({
         />
       ) : null}
 
-      <SeccionArchivos entidad="orden" entidadId={orden.id} archivos={archivos} puedeSubir subido={!!subido} />
+      <SeccionArchivos entidad="orden" entidadId={orden.id} archivos={archivos} puedeSubir={!['cancelada', 'validada'].includes(orden.estado)} subido={!!subido} />
 
       <Seccion id="comentarios" titulo={textos.titulos.comentarios}>
         {comentarios.length === 0 ? (

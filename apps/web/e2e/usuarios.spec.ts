@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegidasEn, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { elegidasEn, elegirEnDesplegable, ingresar } from './ayudas';
 
 /** Usuarios e invitaciones (ADR 032). */
 test.describe('Usuarios', () => {
@@ -9,8 +9,9 @@ test.describe('Usuarios', () => {
 
   test('el administrador invita a una encargada, ella entra y después la desactiva', async ({ page }) => {
     await ingresar(page);
-    await irAlMenu(page, 'Configuración', 'Usuarios');
-    await expect(page.getByRole('heading', { name: 'Usuarios', level: 1 })).toBeVisible();
+    // Personal y Usuarios son una sola pantalla (ADR 103).
+    await page.goto('/admin/personal');
+    await expect(page.getByRole('heading', { name: 'Personal', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Invitar' }).click();
     await expect(page.getByRole('heading', { name: 'Invitar a una persona', level: 1 })).toBeVisible();
     await page.getByLabel('Por mail').check();
@@ -22,7 +23,7 @@ test.describe('Usuarios', () => {
     await expect(page.getByText('Listo. Le mandamos el mail de invitación.')).toBeVisible();
     const fila = page.getByRole('row', { name: /Nadia Nueva/ });
     await expect(fila).toContainText('nueva.encargada@demo.gior');
-    await expect(fila).toContainText('Todavía no entró');
+    await expect(fila).toContainText('No entró');
     await expect(fila).toContainText('Palermo Soho');
 
     // No se invita dos veces.
@@ -45,11 +46,13 @@ test.describe('Usuarios', () => {
     // El administrador la ve activa y la desactiva.
     await ingresar(page);
     await page.goto('/admin/usuarios');
+    await expect(page).toHaveURL(/\/admin\/personal$/);
     await expect(page.getByRole('row', { name: /Nadia Nueva/ })).toContainText('Activo');
     await page.getByRole('link', { name: 'Nadia Nueva', exact: true }).click();
     await page.getByLabel('Puede entrar').uncheck();
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(page.getByText('Listo. Se guardaron los cambios.')).toBeVisible();
+    await page.goto('/admin/personal?baja=1');
     await expect(page.getByRole('row', { name: /Nadia Nueva/ })).toContainText('Inactivo');
   });
 

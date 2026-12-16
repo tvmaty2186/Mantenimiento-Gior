@@ -7,7 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { diaDe, esDia, sumarDias } from '@/lib/fechas';
-import { NOMBRE_TABLA, nombreCampo, nombreTabla } from '@/lib/historial';
+import { LIMITE_HISTORIAL, NOMBRE_TABLA, nombreCampo, nombreTabla } from '@/lib/historial';
 import { TablaHistorial, type FilaHistorial } from './TablaHistorial';
 
 export const metadata: Metadata = { title: 'Historial de cambios' };
@@ -80,7 +80,7 @@ export default async function PaginaHistorial({
         </Boton>
       </form>
       {invertidas ? <Alerta tono="peligro">{textos.mensajes.fechasInvertidas}</Alerta> : null}
-      {cambios.length >= 500 ? <Alerta tono="info">{textos.mensajes.historialLimite}</Alerta> : null}
+      {cambios.length >= LIMITE_HISTORIAL ? <Alerta tono="info">{textos.mensajes.historialLimite}</Alerta> : null}
       {filas.length === 0 ? (
         <p className="hoja p-5 text-texto-2">{textos.mensajes.sinCambios}</p>
       ) : (

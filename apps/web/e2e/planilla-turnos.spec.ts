@@ -52,6 +52,28 @@ test.describe('Planilla mensual de turnos (ADR 092)', () => {
     await expect(celda('vacío')).toBeVisible();
   });
 
+  test('sin ficha elegida un clic no cambia nada, y un cambio se deshace (ADR 103)', async ({ page }) => {
+    await ingresar(page);
+    const { mes, dia3 } = mesMas(3);
+    await page.goto(`/admin/turnos?mes=${mes}`);
+    const paleta = page.getByRole('group', { name: 'Fichas de turno' });
+    await expect(paleta.getByRole('button', { pressed: true })).toHaveCount(0);
+    const celda = (estado: string) => page.getByRole('button', { name: `Tamara Técnica, ${dia3}: ${estado}` });
+    await celda('vacío').click();
+    await expect(page.getByText('Primero elegí arriba qué turno poner.')).toBeVisible();
+    await expect(celda('vacío')).toBeVisible();
+
+    await paleta.getByRole('button', { name: /Noche/ }).click();
+    await celda('vacío').click();
+    await expect(celda('Noche (17:00 a 01:00)')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: `Cambiaste el turno de Tamara Técnica, ${dia3}.` })).toBeVisible();
+    await page.getByRole('button', { name: 'Deshacer' }).click();
+    await expect(celda('vacío')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await page.reload();
+    await expect(celda('vacío')).toBeVisible();
+  });
+
   test('crear una ficha nueva y usarla en la planilla', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/turnos');

@@ -3,7 +3,9 @@
 import {
   cloneElement,
   isValidElement,
+  useEffect,
   useId,
+  useRef,
   useState,
   type InputHTMLAttributes,
   type ReactElement,
@@ -11,10 +13,11 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
-import { AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Paperclip } from 'lucide-react';
 import { cx } from '../cx';
 import { textos } from '../textos/es-AR';
 import { EntradaFecha, type TipoNativoFecha } from './EntradaFecha';
+import { clasesBoton } from './Boton';
 
 interface CampoProps {
   /** Etiqueta siempre visible, arriba del campo, en una línea (≤ 32 caracteres). */
@@ -83,7 +86,70 @@ export function Entrada({ className, ...props }: InputHTMLAttributes<HTMLInputEl
     const { type, ...resto } = props;
     return <EntradaFecha tipoNativo={type as TipoNativoFecha} className={className} {...resto} />;
   }
+  // El botón del navegador decía "Choose File" en inglés (informe de prueba del 15/12): se dibuja uno propio.
+  if (props.type === 'file') {
+    const { type: _t, ...resto } = props;
+    return <EntradaArchivo className={className} {...resto} />;
+  }
   return <input className={cx(BASE_CONTROL, 'h-11 sm:h-10', className)} {...props} />;
+}
+
+/**
+ * Elegir un archivo con el botón "Elegir archivo" en castellano y el nombre de lo elegido al lado. Si es una sola
+ * imagen, la muestra chica abajo para ver cómo queda. El campo real queda oculto pero sigue en el formulario.
+ */
+export function EntradaArchivo({ className: _c, id, onChange, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const idPropio = useId();
+  const idInput = id ?? idPropio;
+  const ref = useRef<HTMLInputElement>(null);
+  const [nombres, setNombres] = useState<string[]>([]);
+  const [vista, setVista] = useState<string | null>(null);
+  useEffect(() => () => (vista ? URL.revokeObjectURL(vista) : undefined), [vista]);
+  useEffect(() => {
+    // Al vaciar el formulario (después de subir) se borra también el nombre que se mostraba.
+    const form = ref.current?.form;
+    if (!form) return;
+    const limpiar = () => {
+      setNombres([]);
+      setVista(null);
+    };
+    form.addEventListener('reset', limpiar);
+    return () => form.removeEventListener('reset', limpiar);
+  }, []);
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <input
+          {...props}
+          ref={ref}
+          id={idInput}
+          type="file"
+          className="peer sr-only"
+          onChange={(e) => {
+            const archivos = [...(e.target.files ?? [])];
+            setNombres(archivos.map((a) => a.name));
+            const uno = archivos.length === 1 ? archivos[0]! : null;
+            setVista(uno && uno.type.startsWith('image/') && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(uno) : null);
+            onChange?.(e);
+          }}
+        />
+        <label
+          htmlFor={idInput}
+          aria-hidden="true"
+          className={cx(
+            clasesBoton({ variante: 'secundario' }),
+            'cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-marca',
+            'peer-disabled:cursor-not-allowed peer-disabled:opacity-60',
+          )}
+        >
+          <Paperclip aria-hidden="true" className="size-5" />
+          {textos.botones.elegirArchivo}
+        </label>
+        <span className="min-w-0 text-texto-2 [overflow-wrap:anywhere]">{nombres.length ? nombres.join(', ') : textos.etiquetas.ningunArchivo}</span>
+      </div>
+      {vista ? <img src={vista} alt="" className="max-h-40 w-auto max-w-full self-start rounded border border-borde object-contain" /> : null}
+    </div>
+  );
 }
 
 /** Contraseña con botón "Mostrar / Ocultar" (ojo) dentro del mismo cuadro, sin encimarse con el texto. */

@@ -12,9 +12,10 @@ describe('presupuesto de largo de textos (doc 11 §4.3)', () => {
     });
   }
 
-  it('los textos no usan MAYÚSCULAS sostenidas', () => {
+  it('los textos no usan MAYÚSCULAS sostenidas (salvo siglas como CUIT)', () => {
+    const SIGLAS = /\bCUIT\b/g;
     for (const entradas of Object.values(textos)) {
-      for (const texto of Object.values(entradas)) expect(texto).not.toMatch(/\b[A-ZÁÉÍÓÚÑ]{4,}\b/);
+      for (const texto of Object.values(entradas)) expect(texto.replace(SIGLAS, '')).not.toMatch(/\b[A-ZÁÉÍÓÚÑ]{4,}\b/);
     }
   });
 

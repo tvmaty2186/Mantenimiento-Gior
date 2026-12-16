@@ -1399,7 +1399,7 @@ export interface Repositorio {
   /** Sube el archivo y lo registra. Quién puede subir sale de la entidad. */
   subirArchivo(empresaId: string, entidad: EntidadArchivo, entidadId: string, archivo: ArchivoNuevo): Promise<Resultado<{ id: string }>>;
   abrirArchivo(empresaId: string, id: string): Promise<ArchivoAbierto | null>;
-  /** Historial de cambios de la empresa (ADR 042): hasta 500, el más nuevo primero. Pide auditoria.ver. */
+  /** Historial de cambios de la empresa (ADR 042): hasta LIMITE_HISTORIAL, el más nuevo primero. Pide auditoria.ver. */
   historial(empresaId: string, filtro: FiltroHistorial): Promise<CambioResumen[]>;
   cambio(empresaId: string, id: string): Promise<Cambio | null>;
   /** Auditorías de herramientas (ADR 041). Quien gestiona: todas; el técnico: las suyas. */
@@ -1485,6 +1485,8 @@ export interface Repositorio {
   /** Solicitudes que ve la persona (ADR 035), las más nuevas primero. */
   solicitudes(empresaId: string): Promise<SolicitudResumen[]>;
   solicitud(empresaId: string, id: string): Promise<Solicitud | null>;
+  /** Si la persona actual puede aprobarla: quien la pidió no, salvo que no haya otra persona que apruebe (ADR 103). */
+  puedoAprobarSolicitud(empresaId: string, id: string): Promise<boolean>;
   /** Artículos activos para pedir (no hace falta ver el stock). */
   catalogoSolicitudes(empresaId: string): Promise<ArticuloCatalogo[]>;
   crearSolicitud(empresaId: string, datos: DatosSolicitud): Promise<Resultado<{ id: string }>>;

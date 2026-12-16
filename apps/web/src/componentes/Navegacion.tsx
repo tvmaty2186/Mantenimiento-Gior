@@ -9,7 +9,11 @@ import { armarMenu, type ItemMenu } from './menu';
 
 const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package, seguimiento: Navigation, sitios: MapPinned, entregas: HandHelping, despacho: Workflow, usuarios: Users, empresas: Building2, solicitudes: PackageOpen, herramientas: Hammer, auditorias: Camera, historial: History, errores: Bug, marca: Palette, miEmpresa: Building, reportes: BarChart3, configuracion: Settings };
 
-const esActual = (ruta: string, href: string) => (href === '/admin' ? ruta === '/admin' : ruta === href || ruta.startsWith(`${href}/`));
+// Las fichas de personas (/admin/usuarios/…) son parte de Personal (ADR 103).
+const esActual = (ruta: string, href: string) =>
+  href === '/admin'
+    ? ruta === '/admin'
+    : ruta === href || ruta.startsWith(`${href}/`) || (href === '/admin/personal' && ruta.startsWith('/admin/usuarios'));
 
 /** Ítems sueltos y grupos en el orden del menú. */
 const armar = armarMenu;

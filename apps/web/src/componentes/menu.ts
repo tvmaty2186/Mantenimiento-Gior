@@ -45,7 +45,6 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', grupo: 'configuracion', algunPermiso: ['locales.crear', 'equipos.crear', 'articulos.administrar'], inicio: 'configuracion' },
   { href: '/admin/documentos', texto: textos.menu.documentos, icono: 'documentos', grupo: 'activos', algunPermiso: ['documentos.ver', 'documentos.administrar'] },
   // Personas
-  { href: '/admin/usuarios', texto: textos.menu.usuarios, icono: 'usuarios', grupo: 'configuracion', permiso: 'usuarios.ver', inicio: 'configuracion' },
   { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver', inicio: 'configuracion' },
   { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/personal', texto: textos.menu.todoElPersonal, icono: 'usuarios', grupo: 'personal', permiso: 'usuarios.ver' },
@@ -53,6 +52,8 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
   // Materiales y herramientas
   { href: '/admin/stock', texto: textos.menu.stock, icono: 'stock', grupo: 'materiales', algunPermiso: ['stock.ver', 'articulos.administrar'] },
+  // Sin depósito no se carga stock: antes no estaba en el menú (informe de prueba del 15/12).
+  { href: '/admin/stock/depositos', texto: textos.menu.depositos, icono: 'stock', grupo: 'materiales', algunPermiso: ['stock.ver', 'articulos.administrar'], inicio: 'adentro' },
   { href: '/admin/herramientas', texto: textos.menu.herramientas, icono: 'herramientas', grupo: 'materiales', algunPermiso: ['herramientas.ver', 'herramientas.administrar'] },
   { href: '/admin/auditorias', texto: textos.menu.auditorias, icono: 'auditorias', grupo: 'materiales', algunPermiso: ['herramientas.ver', 'herramientas.auditar', 'herramientas.administrar'], inicio: 'adentro' },
   { href: '/admin/entregas', texto: textos.menu.entregas, icono: 'entregas', grupo: 'materiales', algunPermiso: ['entregas.ver', 'entregas.registrar'] },
@@ -117,7 +118,7 @@ export const ORDEN_INICIO = [
 /** Grupos de la pantalla Configuración (ADR 059), con los ítems en este orden. */
 export const GRUPOS_CONFIGURACION: Array<{ titulo: string; hrefs: string[] }> = [
   { titulo: textos.titulos.grupoEmpresa, hrefs: ['/admin/empresas', '/admin/mi-empresa', '/admin/marca'] },
-  { titulo: textos.titulos.grupoPersonas, hrefs: ['/admin/usuarios', '/admin/roles', '/admin/areas'] },
+  { titulo: textos.titulos.grupoPersonas, hrefs: ['/admin/roles', '/admin/areas'] },
   { titulo: textos.titulos.grupoLugares, hrefs: ['/admin/sitios', '/admin/importar'] },
   { titulo: textos.titulos.grupoTrabajo, hrefs: ['/admin/formularios', '/admin/despacho'] },
   { titulo: textos.titulos.grupoControl, hrefs: ['/admin/historial', '/admin/errores'] },

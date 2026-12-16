@@ -6,7 +6,7 @@ import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } fr
 import type { GrupoError } from '@/lib/datos/tipos';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
-import { ESTADO_ERROR, ORIGEN_ERROR } from './estados';
+import { ESTADO_ERROR, ORIGEN_ERROR, tituloError } from './estados';
 
 export function TablaErrores({
   filas,
@@ -23,11 +23,14 @@ export function TablaErrores({
         id: 'mensaje',
         titulo: textos.etiquetas.descripcion,
         fija: true,
-        valor: (f) => f.mensaje,
+        valor: (f) => `${tituloError(f.mensaje)} ${f.mensaje}`,
         celda: (f) => (
-          <Link href={`/admin/errores/${encodeURIComponent(f.id)}`} className="font-semibold text-marca underline underline-offset-4 [overflow-wrap:anywhere]">
-            {f.mensaje}
-          </Link>
+          <div className="flex flex-col gap-1">
+            <Link href={`/admin/errores/${encodeURIComponent(f.id)}`} className="font-semibold text-marca underline underline-offset-4">
+              {tituloError(f.mensaje)}
+            </Link>
+            <span className="line-clamp-1 text-sm text-texto-2 [overflow-wrap:anywhere]">{f.mensaje}</span>
+          </div>
         ),
         anchoMin: 280,
       },

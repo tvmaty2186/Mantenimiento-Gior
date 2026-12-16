@@ -7,7 +7,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { fechaHora } from '@/lib/fechas';
-import { ESTADO_ERROR, ORIGEN_ERROR, urlIssue } from '../estados';
+import { ESTADO_ERROR, ORIGEN_ERROR, tituloError, urlIssue } from '../estados';
 import { FormularioEstadoError } from './FormularioEstadoError';
 
 export const metadata: Metadata = { title: 'Detalle del error' };
@@ -33,7 +33,7 @@ export default async function PaginaError({ params }: { params: Promise<{ id: st
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
-        titulo={g.mensaje}
+        titulo={tituloError(g.mensaje)}
         acciones={
           <>
             <Insignia tono={est.tono}>{est.texto}</Insignia>
@@ -45,6 +45,7 @@ export default async function PaginaError({ params }: { params: Promise<{ id: st
           </>
         }
       />
+      <p className="hoja p-5 font-mono text-sm text-texto-2 [overflow-wrap:anywhere]">{g.mensaje}</p>
       <dl className="hoja grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
         <Dato etiqueta={textos.etiquetas.origenError}>{ORIGEN_ERROR[g.origen]}</Dato>
         <Dato etiqueta={textos.etiquetas.veces}>

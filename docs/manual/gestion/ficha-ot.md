@@ -25,7 +25,7 @@ Las otras partes de la ficha tienen su propia ficha: técnicos (`asignar-tecnico
 ## Acciones
 ### Ver dónde estaba el técnico al trabajar la OT
 1. Abrí la OT y bajá hasta **Historial**.
-2. En los pasos **En curso**, **Pausada** y **Finalizada** mirá **Ubicación**.
+2. En los pasos **En curso**, **Pausada** y **Para validar** mirá **Ubicación**.
 3. Si querés verlo en un mapa, tocá **Ver en el mapa**.
 **Resultado:** ves a qué distancia del local estaba en cada paso.
 **Captura:** `gestion/ordenes/historial-ubicacion`

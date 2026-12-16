@@ -75,6 +75,7 @@ export function TablaLocales({
       columnas={columnas}
       filas={locales}
       idFila={(l) => l.id}
+      inactiva={(l) => !l.activo}
       preferencias={preferencias}
       alCambiarPreferencias={guardar}
     />

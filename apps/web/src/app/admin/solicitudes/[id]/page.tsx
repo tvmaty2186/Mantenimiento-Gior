@@ -24,11 +24,11 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactN
 }
 
 /** Qué botones mostrar (lo mismo que controla public.cambiar_estado_solicitud). */
-function accionesPosibles(s: Solicitud, yo: string, p: { aprueba: boolean; compras: boolean; panol: boolean }): AccionSolicitud[] {
+function accionesPosibles(s: Solicitud, yo: string, p: { aprueba: boolean; apruebo: boolean; compras: boolean; panol: boolean }): AccionSolicitud[] {
   const propia = s.solicitanteId === yo || s.paraId === yo;
   const abierta = !['entregada', 'rechazada', 'cancelada'].includes(s.estado);
   const a: AccionSolicitud[] = [];
-  if (s.estado === 'nueva' && p.aprueba) a.push('aprobar');
+  if (s.estado === 'nueva' && p.apruebo) a.push('aprobar');
   if (s.estado === 'en_compras' && p.compras) a.push('a_panol');
   if (s.estado === 'en_panol' && p.panol) a.push('a_compras');
   if (abierta && (propia || p.aprueba || p.compras || p.panol)) a.push('comentar');
@@ -51,8 +51,10 @@ export default async function PaginaSolicitud({
   const repo = await repositorio();
   const s = await repo.solicitud(empresa.id, id);
   if (!s) notFound();
+  const aprueba = puede(permisos, 'solicitudes.aprobar');
   const p = {
-    aprueba: puede(permisos, 'solicitudes.aprobar'),
+    aprueba,
+    apruebo: aprueba && s.estado === 'nueva' ? await repo.puedoAprobarSolicitud(empresa.id, s.id) : false,
     compras: puede(permisos, 'solicitudes.gestionar_area'),
     panol: puede(permisos, 'entregas.registrar'),
   };
@@ -206,10 +208,19 @@ export default async function PaginaSolicitud({
       {acciones.length > 0 ? (
         <section aria-labelledby="acciones" className="hoja flex flex-col gap-4 p-5">
           <h2 id="acciones" className="text-xl font-semibold">{textos.titulos.acciones}</h2>
+          {p.aprueba && !p.apruebo && s.estado === 'nueva' && s.solicitanteId === sesion.usuarioId ? (
+            <p className="text-texto-2">{textos.ayudas.apruebaOtro}</p>
+          ) : null}
           <AccionesSolicitud id={s.id} version={s.version} acciones={acciones} />
         </section>
       ) : null}
-      <SeccionArchivos entidad="solicitud" entidadId={s.id} archivos={archivos} puedeSubir subido={!!q.subido} />
+      <SeccionArchivos
+        entidad="solicitud"
+        entidadId={s.id}
+        archivos={archivos}
+        puedeSubir={!['entregada', 'rechazada', 'cancelada'].includes(s.estado)}
+        subido={!!q.subido}
+      />
     </div>
   );
 }

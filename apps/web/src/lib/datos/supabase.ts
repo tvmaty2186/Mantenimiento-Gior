@@ -21,7 +21,7 @@ import { resumenItems } from './solicitudes';
 import { ordenarACargo, reponerEl } from './herramientas';
 import { sumarRepuestos } from './repuestos';
 import { inicioDia, sumarDias } from '../fechas';
-import { camposCambiados, tituloRegistro, TABLAS_OCULTAS } from '../historial';
+import { camposCambiados, LIMITE_HISTORIAL, tituloRegistro, TABLAS_OCULTAS } from '../historial';
 import type {
   AccionConUbicacion,
   AuditoriaResumen,
@@ -1796,6 +1796,13 @@ export const repositorioSupabase: Repositorio = {
     };
   },
 
+  async puedoAprobarSolicitud(_empresaId, id) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('puedo_aprobar_solicitud', { p_solicitud: id });
+    if (error) throw error;
+    return data === true;
+  },
+
   async catalogoSolicitudes(empresaId) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('catalogo_solicitudes', { p_empresa: empresaId });
@@ -2331,20 +2338,28 @@ export const repositorioSupabase: Repositorio = {
 
   async historial(empresaId, f) {
     const sb = await clienteServidor();
-    let q = sb
-      .from('auditoria')
-      .select('id, creado_en, accion, tabla, registro_id, actor_id, actor_tipo, datos_antes, datos_despues')
-      .eq('empresa_id', empresaId)
-      .gte('creado_en', inicioDia(f.desde))
-      .lt('creado_en', inicioDia(sumarDias(f.hasta, 1)))
-      .not('tabla', 'in', `(${TABLAS_OCULTAS.join(',')})`)
-      .order('creado_en', { ascending: false })
-      .limit(500);
-    if (f.tabla) q = q.eq('tabla', f.tabla);
-    if (f.actorId) q = q.eq('actor_id', f.actorId);
-    const { data, error } = await q;
-    if (error) throw error;
-    const filas = (data ?? []) as FilaAuditoria[];
+    // Por tandas: la API corta cada pedido en un máximo de filas y antes la lista quedaba en 300 sin avisar
+    // (informe de prueba del 15/12). Se junta hasta LIMITE_HISTORIAL y la pantalla avisa si llegó.
+    const filas: FilaAuditoria[] = [];
+    while (filas.length < LIMITE_HISTORIAL) {
+      let q = sb
+        .from('auditoria')
+        .select('id, creado_en, accion, tabla, registro_id, actor_id, actor_tipo, datos_antes, datos_despues')
+        .eq('empresa_id', empresaId)
+        .gte('creado_en', inicioDia(f.desde))
+        .lt('creado_en', inicioDia(sumarDias(f.hasta, 1)))
+        .not('tabla', 'in', `(${TABLAS_OCULTAS.join(',')})`)
+        .order('creado_en', { ascending: false })
+        .order('id', { ascending: false })
+        .range(filas.length, Math.min(filas.length + 250, LIMITE_HISTORIAL) - 1);
+      if (f.tabla) q = q.eq('tabla', f.tabla);
+      if (f.actorId) q = q.eq('actor_id', f.actorId);
+      const { data, error } = await q;
+      if (error) throw error;
+      const tanda = (data ?? []) as FilaAuditoria[];
+      filas.push(...tanda);
+      if (tanda.length === 0) break;
+    }
     const n = await nombres(empresaId, filas.map((x) => x.actor_id));
     return filas.map((x) => aCambio(x, n));
   },

@@ -38,16 +38,17 @@ export function TablaPlanes({
         id: 'proxima',
         titulo: textos.etiquetas.proximaFecha,
         tipo: 'fecha',
-        valor: (p) => p.proximaFecha,
-        celda: (p) => <span className="numeros">{fechaCorta(p.proximaFecha)}</span>,
+        // Un plan pausado no tiene próxima fecha (informe de prueba del 15/12).
+        valor: (p) => (p.activo ? p.proximaFecha : null),
+        celda: (p) => (p.activo ? <span className="numeros">{fechaCorta(p.proximaFecha)}</span> : textos.estados.pausado),
       },
       {
         id: 'estado',
         titulo: textos.etiquetas.estado,
         tipo: 'estado',
-        valor: (p) => (p.activo ? textos.estados.activo : textos.estados.inactivo),
+        valor: (p) => (p.activo ? textos.estados.activo : textos.estados.pausado),
         celda: (p) => (
-          <Insignia tono={p.activo ? 'exito' : 'neutro'}>{p.activo ? textos.estados.activo : textos.estados.inactivo}</Insignia>
+          <Insignia tono={p.activo ? 'exito' : 'neutro'}>{p.activo ? textos.estados.activo : textos.estados.pausado}</Insignia>
         ),
         anchoContenido: 110,
       },
@@ -71,6 +72,7 @@ export function TablaPlanes({
       columnas={columnas}
       filas={planes}
       idFila={(p) => p.id}
+      inactiva={(p) => !p.activo}
       preferencias={preferencias}
       alCambiarPreferencias={guardar}
     />

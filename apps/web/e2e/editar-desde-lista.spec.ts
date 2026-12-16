@@ -29,16 +29,9 @@ test.describe('Editar y eliminar desde la lista', () => {
     await expect(editar).toHaveCount(0);
     await expect(campo).toHaveText(`${nombre} B`);
 
-    // Tacho: se elimina, deja de estar elegido y sale de la lista.
+    // En la lista desplegable no hay tacho: se borraba un local o un técnico sin querer (ADR 103).
     await campo.click();
-    await page.getByRole('option', { name: `${nombre} B` }).locator('[data-gestion="eliminar"]').click();
-    const eliminar = page.getByRole('dialog', { name: `Eliminar ${nombre} B` });
-    await expect(eliminar.getByText('Deja de aparecer en las listas. Lo ya hecho queda en el historial.')).toBeVisible();
-    await eliminar.getByRole('button', { name: 'Sí, eliminar' }).click();
-    await expect(eliminar).toHaveCount(0);
-    await expect(campo).not.toHaveText(`${nombre} B`);
-    await campo.click();
-    await expect(page.getByRole('option', { name: `${nombre} B` })).toHaveCount(0);
+    await expect(page.getByRole('option', { name: `${nombre} B` }).locator('[data-gestion="eliminar"]')).toHaveCount(0);
   });
 
   test('en la tabla de locales: lápiz a la ficha y tacho para eliminar', async ({ page }) => {
@@ -52,8 +45,15 @@ test.describe('Editar y eliminar desde la lista', () => {
     await page.goto('/admin/locales');
     await expect(page.getByRole('link', { name: `Editar ${nombre}` })).toHaveAttribute('href', /\/admin\/locales\/loc-/);
     await page.getByRole('button', { name: `Eliminar ${nombre}` }).click();
-    await page.getByRole('dialog', { name: `Eliminar ${nombre}` }).getByRole('button', { name: 'Sí, eliminar' }).click();
+    // Hay que escribir el nombre para que se habilite (ADR 103).
+    const dialogo = page.getByRole('dialog', { name: `Eliminar ${nombre}` });
+    await expect(dialogo.getByRole('button', { name: 'Sí, eliminar' })).toBeDisabled();
+    await dialogo.getByLabel('Escribí el nombre para confirmar').fill(nombre.toUpperCase());
+    await dialogo.getByRole('button', { name: 'Sí, eliminar' }).click();
     await expect(page.getByRole('button', { name: `Eliminar ${nombre}` })).toHaveCount(0);
+    // Lo inactivo queda oculto hasta pedir verlo.
+    await expect(page.getByRole('row').filter({ hasText: nombre })).toHaveCount(0);
+    await page.getByRole('button', { name: /^Ver inactivos/ }).click();
     await expect(page.getByRole('row').filter({ hasText: nombre }).getByText('Inactivo')).toBeVisible();
   });
 });

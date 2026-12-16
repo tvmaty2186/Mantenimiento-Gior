@@ -83,6 +83,7 @@ test.describe('Solicitudes', () => {
     await expect(page.getByRole('main').getByText('En el pañol', { exact: true }).first()).toBeVisible();
     await page.locator('textarea[name="comentario"]').fill('Vinieron del talle equivocado');
     await page.getByRole('button', { name: 'Rechazar' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Rechazar solicitud' }).click();
     await expect(page.getByRole('main').getByText('Rechazada', { exact: true }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Aprobar' })).toHaveCount(0);
   });
@@ -93,6 +94,7 @@ test.describe('Solicitudes', () => {
     await page.getByRole('link', { name: 'SOL-000001' }).click();
     await expect(page.getByRole('button', { name: 'Aprobar' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Cancelar solicitud' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar solicitud' }).click();
     await expect(page.getByRole('main').getByText('Cancelada', { exact: true }).first()).toBeVisible();
   });
 
@@ -107,15 +109,15 @@ test.describe('Solicitudes', () => {
     const sufijo = Math.random().toString(36).slice(2, 6);
     await ingresar(page);
     await page.goto('/admin/solicitudes');
-    await page.getByRole('link', { name: 'Tipos y áreas' }).click();
-    await expect(page.getByRole('heading', { name: 'Tipos de pedido y áreas', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Tipos y sectores' }).click();
+    await expect(page.getByRole('heading', { name: 'Tipos de pedido y sectores', level: 1 })).toBeVisible();
 
     // Área nueva con integrante.
-    await page.getByRole('button', { name: 'Nueva área' }).click();
+    await page.getByRole('button', { name: 'Nuevo sector' }).click();
     await page.getByLabel('Nombre').fill(`Suministro ${sufijo}`);
     await page.getByLabel('Carlos Coordinador').check();
     await page.getByRole('button', { name: 'Guardar' }).click();
-    await expect(page.getByText('Área guardada.')).toBeVisible();
+    await expect(page.getByText('Sector guardado.')).toBeVisible();
     await expect(page.getByText(`Suministro ${sufijo}`)).toBeVisible();
 
     // Tipo nuevo: sin aprobación, lleva el local, lo atiende el área nueva.
@@ -152,8 +154,8 @@ test.describe('Solicitudes', () => {
     // El pañol la pasa a compras.
     await ingresar(page);
     await page.goto(url);
-    await page.getByLabel('Área', { exact: true }).selectOption({ label: 'Compras' });
-    await page.getByRole('button', { name: 'Pasar a otra área' }).click();
+    await page.getByLabel('Sector', { exact: true }).selectOption({ label: 'Compras' });
+    await page.getByRole('button', { name: 'Pasar a otro sector' }).click();
     await expect(page.getByText('Listo. Se actualizó la solicitud.')).toBeVisible();
     await expect(page.getByRole('main').getByText('En compras', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Pasó a Compras.')).toBeVisible();

@@ -26,6 +26,8 @@ export interface PreferenciasTabla {
   orden?: OrdenColumna[];
   filtros?: Record<string, FiltroColumna>;
   ajustarTexto?: string[];
+  /** Mostrar también lo inactivo / dado de baja (por defecto queda oculto). */
+  verInactivos?: boolean;
 }
 
 export interface ColumnaLogica<F> {
@@ -101,6 +103,16 @@ export function filtrar<F>(
       return true;
     }),
   );
+}
+
+/** Buscador de la tabla: deja las filas donde alguna columna contiene todas las palabras buscadas. */
+export function buscarFilas<F>(filas: readonly F[], columnas: readonly ColumnaLogica<F>[], buscado: string): F[] {
+  const palabras = normalizar(buscado).split(/\s+/).filter(Boolean);
+  if (palabras.length === 0) return [...filas];
+  return filas.filter((fila) => {
+    const todo = normalizar(columnas.map((c) => textoDe(c, fila)).join(' '));
+    return palabras.every((p) => todo.includes(p));
+  });
 }
 
 export function filtroActivo(f: FiltroColumna | undefined): boolean {
@@ -192,5 +204,6 @@ export function adaptarPreferencias(p: PreferenciasTabla | undefined, idsColumna
   if (filtros) resultado.filtros = filtros;
   if (p.orden) resultado.orden = p.orden.filter((o) => ids.has(o.id));
   if (p.ajustarTexto) resultado.ajustarTexto = p.ajustarTexto.filter((id) => ids.has(id));
+  if (p.verInactivos) resultado.verInactivos = true;
   return resultado;
 }

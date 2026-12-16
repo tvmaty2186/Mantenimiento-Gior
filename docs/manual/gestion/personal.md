@@ -11,6 +11,11 @@ coordinadores, encargados de suministros, administrativos, encargados de sucursa
 | Invitar | Botón | Abre Invitar a una persona (mail, nombre, rol y locales) | Sin permiso `usuarios.invitar` |
 | Todos (n) y un botón por rol con su cantidad (ej.: "Supervisor regional 1") | Filtros | Muestran solo las personas de ese rol; el elegido queda pintado | — |
 | Tabla: Nombre, Email, Rol, Locales a cargo, Estado, Último ingreso | Tabla | El nombre abre la ficha de la persona (rol, locales, activar/desactivar) | — |
+| Dados de baja (n) | Filtro | Muestra solo a quienes ya no pueden entrar | Si no hay nadie dado de baja |
+| Invitaciones pendientes | Lista | Invitaciones que todavía no se aceptaron | Sin permiso `usuarios.invitar` o sin pendientes |
+
+Es la única lista de personas: **Usuarios** dejó de estar en Configuración y su dirección (`/admin/usuarios`) lleva acá.
+Estados: **Activo**, **No entró** (invitada, todavía no eligió contraseña), **Inactivo**. Sin mail se ve "Sin mail"; sin locales a cargo, "Todos los locales".
 
 ## Acciones
 - **Ver un rol:** tocá el botón del rol (ej.: **Encargado de local**). Para volver a ver a todos, **Todos**.

@@ -12,7 +12,7 @@ import { GestionarItem } from './GestionarItem';
 
 /**
  * Lápiz y tacho al final de cada fila de una tabla (ADR 091): el lápiz abre la ficha para editar y el tacho la
- * elimina (la da de baja) después de confirmar. Lo ya hecho queda en el historial.
+ * elimina (la da de baja) después de escribir el nombre para confirmar (ADR 103). Lo ya hecho queda en el historial.
  */
 export function AccionesFila({
   tipo,
@@ -67,7 +67,7 @@ export function AccionesFila({
 /** Columna "Acciones" con el lápiz y el tacho (sin ordenar ni filtrar). Solo se agrega si la persona puede editar. */
 export function columnaAcciones<F>(
   tipo: TipoGestion,
-  fila: (f: F) => { id: string; nombre: string; editar: string; activo?: boolean },
+  fila: (f: F) => { id: string; nombre: string; editar: string; activo?: boolean; eliminable?: boolean },
 ): Columna<F> {
   return {
     id: 'acciones',
@@ -78,8 +78,8 @@ export function columnaAcciones<F>(
     anchoContenido: 110,
     celda: (f) => {
       const d = fila(f);
-      // Lo que ya está dado de baja no se vuelve a eliminar.
-      return <AccionesFila tipo={tipo} id={d.id} nombre={d.nombre} editar={d.editar} puedeEliminar={d.activo !== false} />;
+      // Lo que ya está dado de baja no se vuelve a eliminar. Tu propia fila o la empresa en la que estás, tampoco.
+      return <AccionesFila tipo={tipo} id={d.id} nombre={d.nombre} editar={d.editar} puedeEliminar={d.activo !== false && d.eliminable !== false} />;
     },
   };
 }

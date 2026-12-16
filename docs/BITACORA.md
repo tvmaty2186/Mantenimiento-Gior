@@ -356,7 +356,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-16)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261215000600_agente_ia.sql` y `20261215000700_ingreso_con_usuario.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261216000100_solicitud_aprueba_otro.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
 (revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
@@ -370,6 +370,14 @@ medir con un usuario de prueba en producción.
 **Locales casi no abría (16/12, ADR 101):** la precarga de `next/link` pedía al servidor todas las pantallas
 enlazadas (Inicio ~40; Locales 2 por fila, 130+). Ahora los enlaces usan `@/componentes/Enlace` (sin precarga). No
 volver a importar `next/link` directo en el panel.
+
+**Arreglos del informe (16/12, ADR 103):** el dueño pidió "Repara todo lo del informe". Parte 1, las fallas, hecha y
+publicada (detalle en el ADR). Migración `20261216000100_solicitud_aprueba_otro.sql` en producción. Errores de
+`permission denied for table empresas` y React #441 marcados resueltos (eran de 70adeed, arreglados en 695bb71).
+**Falta:** unir Sitios y Depósitos; borrar de verdad lo que no tiene uso (planes sin OT, equipos y artículos sin
+movimientos, formularios en borrador, quitar archivos: hoy los archivos no se borran, ADR 038); y toda la lista de
+cosas incómodas y faltantes del informe, pantalla por pantalla. La IA de tickets sigue esperando `ANTHROPIC_API_KEY`
+en Vercel (la carga el dueño).
 
 **Prueba del panel como usuario (15/12):** se recorrieron todas las pantallas en computadora y celular. Informe con fallas, cosas incómodas y lo que falta terminar, con mejora propuesta para cada una: "Informe de prueba del panel – Mantenimiento Gior" (https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV). No se cambió código. Lo creado quedó marcado "PRUEBA" e inactivo, cancelado o de baja (TK-000001, OT-000002, SOL-000001, EQ-000001, PRUEBA-01, PRUEBA-H1 y otros, lista en el informe).
 
@@ -526,3 +534,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | Arreglo del ADR 100: sin sesión, `/` y `/admin` daban error 500 (empresas se pedía en paralelo y el rol anónimo no puede leerla). Ahora manda a ingresar; la demo falla igual que Supabase y la prueba lo controla. |
 | 2026-12-16 | ADR 101: sin precarga automática de pantallas (Locales casi no abría: 130+ pedidos al abrirla). Sin migraciones. |
 | 2026-12-15 | Prueba del panel web como usuario real, todas las pantallas. Informe en Claude Doc: https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV. Datos de prueba marcados "PRUEBA" e inactivos. Sin cambios de código ni migraciones. |
+| 2026-12-16 | ADR 103: arreglos de las fallas del informe de prueba (eliminar escribiendo el nombre, Personal único, tablas con buscador e inactivos ocultos, Depósitos en el menú, errores con título, Sector/Especialidad/Prioridad/Para validar, tablero con enlaces, turnos con Deshacer, solicitudes no se aprueban solas, historial hasta 1.000). Migración `20261216000100_solicitud_aprueba_otro.sql`. EAS Update de la app (texto Para validar). |

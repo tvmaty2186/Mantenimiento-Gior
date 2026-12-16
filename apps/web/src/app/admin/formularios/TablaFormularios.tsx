@@ -64,6 +64,7 @@ export function TablaFormularios({
       columnas={columnas}
       filas={formularios}
       idFila={(f) => f.id}
+      inactiva={(f) => f.estado === 'archivado'}
       preferencias={preferencias}
       alCambiarPreferencias={guardar}
     />

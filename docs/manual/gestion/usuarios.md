@@ -1,7 +1,7 @@
 # Usuarios
 
 **Para qué sirve:** ver quién usa el sistema en la empresa, invitar personas por WhatsApp (o por mail) y cambiarles el rol, los locales o si pueden entrar.
-**Quién la ve:** administración · permiso `usuarios.ver` (invitar: `usuarios.invitar`; cambiar rol y locales: `usuarios.editar`; activar/desactivar: `usuarios.desactivar`) · **Cómo se llega:** Configuración › Usuarios (`/admin/usuarios`)
+**Quién la ve:** administración · permiso `usuarios.ver` (invitar: `usuarios.invitar`; cambiar rol y locales: `usuarios.editar`; activar/desactivar: `usuarios.desactivar`) · **Cómo se llega:** Personal › Todo el personal (`/admin/personal`; `/admin/usuarios` lleva ahí)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
@@ -11,7 +11,7 @@
 | Cancelar | Botón (en cada invitación sin enviar) | Cancela esa invitación | Sin permiso `usuarios.invitar` |
 | Tabla: Nombre, Email, Rol, Locales a cargo, Estado, Último ingreso | Tabla | Lista de personas. El nombre abre su ficha | — |
 | Estado "Activo" | Insignia verde | Ya entró alguna vez y puede entrar | — |
-| Estado "Todavía no entró" | Insignia amarilla | Se la invitó y todavía no eligió su contraseña | — |
+| Estado "No entró" | Insignia amarilla | Se la invitó y todavía no eligió su contraseña | — |
 | Estado "Inactivo" | Insignia gris | No puede entrar a esta empresa | — |
 
 ## Acciones
@@ -25,7 +25,7 @@
    - **Ropa de trabajo:** **Talle de remera**, **Talle de pantalón**, **Talle de zapatos**, **Talle de campera**.
    - **Acceso al sistema:** **Nombre de usuario** se arma solo con la inicial del nombre y el apellido (`lperez`); se puede cambiar. **Contraseña**: "La elige la persona con el enlace de la invitación. Nadie más la ve."
 4. Tocá **Invitar**.
-**Resultado por mail:** "Listo. Le mandamos el mail de invitación." y aparece en la tabla como "Todavía no entró". Si ya tenía cuenta (de otra empresa): "Ya tenía cuenta: la sumamos a la empresa."
+**Resultado por mail:** "Listo. Le mandamos el mail de invitación." y aparece en la tabla como "No entró". Si ya tenía cuenta (de otra empresa): "Ya tenía cuenta: la sumamos a la empresa."
 **Resultado por WhatsApp:** aparece **Invitación lista** con "Mandale este enlace por WhatsApp. Sirve una sola vez.", el enlace y los botones **Mandar por WhatsApp** (abre WhatsApp con el mensaje listo, al número cargado) y **Copiar enlace** (cambia a "Enlace copiado").
 **Captura:** `gestion/usuarios/invitar`, `gestion/usuarios/invitacion-whatsapp`
 
@@ -38,7 +38,7 @@ Si la persona tiene herramientas a cargo, arriba aparece "Tiene N herramienta(s)
 **Captura:** `gestion/usuarios/editar`
 
 ### Reenviar el mail o mandar un enlace nuevo por WhatsApp
-1. Tocá el **nombre** de alguien que "Todavía no entró".
+1. Tocá el **nombre** de alguien que "No entró".
 2. Tocá **Reenviar mail** (no aparece si no tiene mail) o **Enlace por WhatsApp**.
 **Resultado:** "Le volvimos a mandar el mail.", o **Invitación lista** con **Mandar por WhatsApp** y **Copiar enlace**.
 

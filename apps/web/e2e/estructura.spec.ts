@@ -64,7 +64,7 @@ test.describe('Locales y equipos', () => {
     await page.getByRole('link', { name: 'Agregar equipo' }).click();
     await expect(page.locator('input[name="localId"]')).toHaveValue('loc-caballito');
     await page.getByLabel('Nombre', { exact: true }).fill('Campana extractora');
-    await elegirEnDesplegable(page, /Área/, 'Cocción');
+    await elegirEnDesplegable(page, /Especialidad/, 'Cocción');
     await page.getByRole('button', { name: 'Guardar equipo' }).click();
 
     await expect(page).toHaveURL(/\/admin\/equipos\/eq-.+\?creado=1/);
@@ -109,7 +109,7 @@ test.describe('Locales y equipos', () => {
     await page.goto('/admin/areas');
     await page.getByLabel('Nombre', { exact: true }).fill('Climatización');
     await page.getByRole('button', { name: 'Crear' }).click();
-    await expect(page.getByText('El área se creó.')).toBeVisible();
+    await expect(page.getByText('La especialidad se creó.')).toBeVisible();
     await expect(page.getByText('Climatización', { exact: true })).toBeVisible();
   });
 });

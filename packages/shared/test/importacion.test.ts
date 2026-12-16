@@ -122,7 +122,7 @@ describe('importar equipos', () => {
     );
     const e = r.filas[0]!.errores.join('\n');
     expect(e).toMatch(/No existe el local "Caballito"/);
-    expect(e).toMatch(/No existe el área "Gas"/);
+    expect(e).toMatch(/No existe la especialidad "Gas"/);
     expect(e).toMatch(/Estado "rota" no válido/);
     expect(e).toMatch(/ya existe en el sistema/);
     expect(e).toMatch(/Fecha de instalación/);

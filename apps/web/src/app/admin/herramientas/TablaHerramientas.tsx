@@ -80,6 +80,7 @@ export function TablaHerramientas({
       columnas={columnas}
       filas={herramientas}
       idFila={(h) => h.id}
+      inactiva={(h) => h.estado === 'baja'}
       preferencias={preferencias}
       alCambiarPreferencias={guardar}
     />

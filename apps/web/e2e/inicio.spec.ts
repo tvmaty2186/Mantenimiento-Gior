@@ -31,10 +31,10 @@ test('el menú de arriba sigue el orden y los grupos de Inicio', async ({ page }
     return nombres;
   };
   expect(await abrir('Operación')).toEqual(['Tickets', 'Órdenes de trabajo', 'Agenda', 'Preventivos']);
-  expect(await abrir('Materiales')).toEqual(['Stock', 'Herramientas', 'Auditorías', 'Entregas', 'Solicitudes']);
+  expect(await abrir('Materiales')).toEqual(['Stock', 'Depósitos', 'Herramientas', 'Auditorías', 'Entregas', 'Solicitudes']);
   const config = await abrir('Configuración');
   expect(config[0]).toBe('Ver todo');
-  expect(config.filter((n) => ['Mi empresa', 'Usuarios', 'Roles y permisos', 'Historial'].includes(n))).toEqual(['Mi empresa', 'Usuarios', 'Roles y permisos', 'Historial']);
+  expect(config.filter((n) => ['Mi empresa', 'Roles y permisos', 'Historial'].includes(n))).toEqual(['Mi empresa', 'Roles y permisos', 'Historial']);
   await menu.getByRole('button', { name: 'Configuración' }).click();
   await menu.getByRole('link', { name: 'Ver todo' }).click();
   await expect(page).toHaveURL(/\/admin\/configuracion$/);
@@ -49,7 +49,7 @@ test('Configuración agrupa lo que se arma una vez', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Configuración', level: 1 })).toBeVisible();
   const grupos = {
     Empresa: ['Empresas', 'Mi empresa', 'Marca'],
-    Personas: ['Usuarios', 'Roles y permisos', 'Especialidades'],
+    Personas: ['Roles y permisos', 'Especialidades'],
     'Lugares y datos': ['Sitios', 'Importar'],
     Trabajo: ['Formularios', 'Despacho'],
     Control: ['Historial', 'Errores'],

@@ -101,7 +101,7 @@ test.describe('Importar desde Excel', () => {
       'Equipos',
       'equipos.xlsx',
       await excel([
-        ['Local *', 'Nombre *', 'Área', 'Marca', 'Estado', 'Fecha de instalación'],
+        ['Local *', 'Nombre *', 'Especialidad', 'Marca', 'Estado', 'Fecha de instalación'],
         ['ALM', 'Heladera importada', 'Refrigeración', 'Gafa', 'Operativo', '10/05/2022'],
         ['Importado Boedo', 'Horno importado', 'Cocción', '', 'Con falla', ''],
       ]),

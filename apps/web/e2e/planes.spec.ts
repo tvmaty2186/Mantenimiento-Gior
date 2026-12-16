@@ -58,7 +58,7 @@ test.describe('Planes preventivos', () => {
     await page.getByLabel('Plan activo').uncheck();
     await page.getByRole('button', { name: 'Guardar plan' }).click();
     await expect(page.getByText('Guardamos el plan.')).toBeVisible();
-    await expect(page.getByText('Inactivo').first()).toBeVisible();
+    await expect(page.getByText('Pausado').first()).toBeVisible();
   });
 
   test('el técnico no ve los planes', async ({ page }) => {

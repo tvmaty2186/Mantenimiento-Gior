@@ -5,7 +5,7 @@ import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from '@/componentes/Enlace';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
-import type { UsuarioEmpresa } from '@/lib/datos/tipos';
+import { SIN_MAIL, type UsuarioEmpresa } from '@/lib/datos/tipos';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
@@ -19,10 +19,13 @@ function estado(u: UsuarioEmpresa) {
 
 export function TablaUsuarios({
   usuarios,
+  yoId,
   preferencias,
   clavePreferencias,
 }: {
   usuarios: Fila[];
+  /** Tu propia fila no tiene tacho: no te podés quitar a vos. */
+  yoId?: string;
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
@@ -41,9 +44,11 @@ export function TablaUsuarios({
         ),
         anchoMin: 180,
       },
-      { id: 'email', titulo: textos.etiquetas.email, valor: (u) => u.email, anchoMin: 200 },
+      // Quien entra con usuario tiene un mail interno que no se muestra (ADR 093).
+      { id: 'email', titulo: textos.etiquetas.email, valor: (u) => (u.email.endsWith(SIN_MAIL) ? textos.estados.sinMail : u.email), anchoMin: 200 },
       { id: 'rol', titulo: textos.etiquetas.rol, valor: (u) => u.rolNombre },
-      { id: 'locales', titulo: textos.etiquetas.localesACargo, valor: (u) => u.localesTexto },
+      // Sin locales elegidos ve todos los de la empresa.
+      { id: 'locales', titulo: textos.etiquetas.localesACargo, valor: (u) => u.localesTexto || textos.etiquetas.todos },
       {
         id: 'estado',
         titulo: textos.etiquetas.estado,
@@ -62,9 +67,9 @@ export function TablaUsuarios({
         valor: (u) => u.ultimoIngreso,
         celda: (u) => <span className="numeros">{u.ultimoIngreso ? fechaHora(u.ultimoIngreso) : ''}</span>,
       },
-      ...(puedeEditar ? [columnaAcciones<Fila>('persona', (u) => ({ id: u.usuarioId, nombre: `${u.nombre} ${u.apellido}`.trim(), editar: `/admin/usuarios/${encodeURIComponent(u.membresiaId)}`, activo: u.activo }))] : []),
+      ...(puedeEditar ? [columnaAcciones<Fila>('persona', (u) => ({ id: u.usuarioId, nombre: `${u.nombre} ${u.apellido}`.trim(), editar: `/admin/usuarios/${encodeURIComponent(u.membresiaId)}`, activo: u.activo, eliminable: u.usuarioId !== yoId }))] : []),
     ],
-    [puedeEditar],
+    [puedeEditar, yoId],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

@@ -13,7 +13,7 @@
 | Qué pasa · Descripción | Campos | El problema | — |
 | Especialidad que necesitás (opcional) | Lista desplegable (una opción) | Qué tipo de técnico hace falta | — |
 | + Nueva especialidad | Última opción de la lista | Ventana para crearla; queda elegida | Sin permiso `configuracion.administrar` |
-| Cuándo se atiende · Urgencia | Listas | Cuándo se atiende: Programada o Inmediata (va a quien está de turno o de guardia). Urgencia: qué tan grave es | — |
+| Cuándo se atiende · Prioridad | Listas | Cuándo se atiende: Programada o Inmediata (va a quien está de turno o de guardia). Prioridad: qué tan grave es | — |
 | Enviar ticket | Botón principal | Envía el ticket | — |
 
 En la ficha del ticket, al clasificarlo, **Especialidad** es la misma lista desplegable.
