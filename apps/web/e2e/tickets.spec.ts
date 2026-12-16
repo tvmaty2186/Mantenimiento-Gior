@@ -61,7 +61,8 @@ test.describe('Tickets de los locales', () => {
     await page.getByRole('listbox').getByRole('option', { name: /Tamara Técnica/ }).click();
     await page.keyboard.press('Escape');
     const formulario = page.locator('form').filter({ has: page.getByLabel('Programada para (opcional)') });
-    await page.getByLabel('Programada para (opcional)').fill('2027-01-15T10:00');
+    // La fecha se escribe con máscara dd/mm/aaaa hh:mm (ADR 082).
+    await page.getByLabel('Programada para (opcional)').pressSequentially('150120271000');
     await formulario.getByRole('button', { name: 'Crear OT' }).click();
     // Crea la OT, le pone fecha y la asigna: tarda un poco más que antes. Si sale un error, se ve cuál.
     const error = formulario.getByRole('alert').first();
