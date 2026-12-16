@@ -82,7 +82,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/ordenes/ot-1');
     await expect(page.getByRole('heading', { name: 'Freidora no calienta', level: 1 })).toBeVisible();
-    const trabajo = page.getByRole('region', { name: 'Trabajo' });
+    const trabajo = page.getByRole('region', { name: 'Trabajo', exact: true });
     await expect(trabajo).toContainText('Programada para');
     // La barra del portal: sin el menú del panel.
     await expect(page.getByRole('navigation', { name: 'Menú principal' })).toHaveCount(0);

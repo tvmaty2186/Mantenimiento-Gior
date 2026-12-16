@@ -36,10 +36,10 @@ export async function ShellPortal({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
       <header data-barra-fija className="sticky top-0 z-40 bg-marca text-sobre-marca shadow-sm print:hidden">
-        <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center gap-1 px-2 py-1.5 sm:gap-2 sm:px-4">
+        <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center gap-1 px-2 py-1.5 sm:gap-2 sm:px-4">
           <Link
             href="/local"
-            className="inline-flex h-11 min-w-0 items-center gap-2 rounded px-2 text-lg font-bold hover:bg-marca-hover"
+            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold hover:bg-marca-hover"
           >
             <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
           </Link>

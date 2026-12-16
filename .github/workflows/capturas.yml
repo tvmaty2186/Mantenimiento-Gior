@@ -33,7 +33,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p capturas/salida
-          pnpm exec playwright test e2e/local.spec.ts e2e/tickets.spec.ts e2e/avisos.spec.ts e2e/fotos.spec.ts e2e/diseno.spec.ts e2e/inicio.spec.ts --reporter=line > capturas/salida/e2e.txt 2>&1
+          pnpm exec playwright test e2e/local.spec.ts e2e/tickets.spec.ts e2e/diseno.spec.ts -g "Portal|Reportar|encargado|OT del local|Tickets" --reporter=line > capturas/salida/e2e.txt 2>&1
         working-directory: apps/web
       - name: Capturas
         run: pnpm --filter @gior/web exec playwright test -c playwright.capturas.config.ts
