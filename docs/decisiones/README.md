@@ -113,3 +113,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [106](106-mapa-importar-roles-modulo.md) | Marcar en el mapa, importar herramientas y personal, y permisos por módulo | Aceptada |
 | [107](107-sitios-y-depositos-una-lista.md) | Sitios y Depósitos, una sola lista | Aceptada |
 | [108](108-arreglos-chicos-del-informe.md) | Arreglos chicos del informe: OT desde ticket, asignación, planes, unidades e historial | Aceptada |
+| [109](109-enlace-clave-nueva.md) | Enlace para elegir clave nueva, para cualquier persona activa | Aceptada |

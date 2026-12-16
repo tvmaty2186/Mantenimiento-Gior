@@ -38,7 +38,8 @@ export async function invitar(_previo: EstadoUsuario, formulario: FormData): Pro
   const res = await (await repositorio()).invitarUsuario(empresa.id, { ...r.data, locales }, await urlBienvenida());
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/usuarios');
-  redirect(`/admin/usuarios?${res.datos.resultado}=1`);
+  revalidatePath('/admin/personal');
+  redirect(`/admin/personal?${res.datos.resultado}=1`);
 }
 
 export async function guardarUsuario(_previo: EstadoUsuario, formulario: FormData): Promise<EstadoUsuario> {
@@ -54,7 +55,8 @@ export async function guardarUsuario(_previo: EstadoUsuario, formulario: FormDat
   );
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/usuarios');
-  redirect('/admin/usuarios?guardado=1');
+  revalidatePath('/admin/personal');
+  redirect('/admin/personal?guardado=1');
 }
 
 export async function reenviar(formulario: FormData) {
@@ -70,5 +72,6 @@ export async function cancelarInvitacion(formulario: FormData) {
   if (!empresa) return;
   await (await repositorio()).cancelarInvitacion(empresa.id, String(formulario.get('id') ?? ''), Number(formulario.get('version')));
   revalidatePath('/admin/usuarios');
-  redirect('/admin/usuarios?cancelada=1');
+  revalidatePath('/admin/personal');
+  redirect('/admin/personal?cancelada=1');
 }

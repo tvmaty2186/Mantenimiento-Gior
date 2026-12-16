@@ -6,20 +6,24 @@ import { Alerta, Boton, GrupoBotones, textos } from '@gior/ui';
 import { enlaceWhatsapp } from '@/lib/legajo';
 
 /** Invitación por WhatsApp (ADR 093): el enlace listo para mandar (a su número o eligiendo el contacto) o copiar. */
-export function CompartirInvitacion({ enlace, nombre, telefono, usuario }: { enlace: string; nombre: string; telefono: string; usuario: string }) {
+export function CompartirInvitacion({
+  enlace, nombre, telefono, usuario, claveNueva = false,
+}: { enlace: string; nombre: string; telefono: string; usuario: string; claveNueva?: boolean }) {
   const [completo, setCompleto] = useState(enlace);
   const [copiado, setCopiado] = useState(false);
   // En la demo el enlace es relativo: se completa con la dirección del panel.
   useEffect(() => {
     if (enlace.startsWith('/')) setCompleto(`${window.location.origin}${enlace}`);
   }, [enlace]);
-  const mensaje =
-    `Hola ${nombre}, te invitamos al sistema de Mantenimiento. ` +
-    `Entrá a este enlace para elegir tu contraseña y completar tu legajo: ${completo} . ` +
-    `Tu usuario para entrar es ${usuario}.`;
+  const mensaje = claveNueva
+    ? `Hola ${nombre}, entrá a este enlace para elegir una contraseña nueva del sistema de Mantenimiento: ${completo} . ` +
+      `Tu usuario para entrar es ${usuario}.`
+    : `Hola ${nombre}, te invitamos al sistema de Mantenimiento. ` +
+      `Entrá a este enlace para elegir tu contraseña y completar tu legajo: ${completo} . ` +
+      `Tu usuario para entrar es ${usuario}.`;
   return (
     <section aria-labelledby="invitacion-lista" className="hoja flex flex-col gap-4 p-5">
-      <h2 id="invitacion-lista" className="text-xl font-semibold">{textos.titulos.invitacionLista}</h2>
+      <h2 id="invitacion-lista" className="text-xl font-semibold">{claveNueva ? textos.titulos.enlaceClaveNuevaListo : textos.titulos.invitacionLista}</h2>
       <Alerta tono="exito">{textos.mensajes.invitacionWhatsapp}</Alerta>
       <p className="break-all rounded-md border border-borde bg-superficie p-3 text-sm">{completo}</p>
       <GrupoBotones alinear="inicio">

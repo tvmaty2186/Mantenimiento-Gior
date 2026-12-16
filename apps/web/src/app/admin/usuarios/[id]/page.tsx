@@ -43,7 +43,9 @@ export default async function PaginaUsuario({
   const [legajo, sectores] = await Promise.all([repo.legajo(empresa.id, u.usuarioId), repo.sectoresLegajo(empresa.id)]);
   const editaLegajo = esVos || puede(permisos, 'usuarios.editar') || puede(permisos, 'usuarios.invitar');
   const sinMail = u.email.endsWith(SIN_MAIL);
-  const pendiente = !u.ultimoIngreso && u.activo && puede(permisos, 'usuarios.invitar');
+  // Enlace para elegir clave (ADR 109): para cualquiera activo, haya entrado o no. La base decide si se puede.
+  const puedeEnlace = u.activo && !esVos && puede(permisos, 'usuarios.invitar');
+  const pendiente = puedeEnlace && !u.ultimoIngreso;
   // El rol actual siempre aparece en la lista, aunque quien edita no lo pueda dar.
   const roles = rolesAsignables.some((r) => r.id === u.rolId)
     ? rolesAsignables
@@ -55,12 +57,12 @@ export default async function PaginaUsuario({
         titulo={nombre}
         ayuda={[sinMail ? '' : u.email, u.nombreUsuario ? `${textos.etiquetas.nombreUsuario}: ${u.nombreUsuario}` : ''].filter(Boolean).join(' · ')}
         acciones={
-          pendiente && !sinMail ? (
+          puedeEnlace && !sinMail ? (
             <form action={reenviar}>
               <input type="hidden" name="membresiaId" value={u.membresiaId} />
               <input type="hidden" name="usuarioId" value={u.usuarioId} />
               <Boton type="submit" variante="secundario" icono={<Send className="size-5" />}>
-                {textos.botones.reenviarMail}
+                {pendiente ? textos.botones.reenviarMail : textos.botones.mailClaveNueva}
               </Boton>
             </form>
           ) : null
@@ -70,7 +72,7 @@ export default async function PaginaUsuario({
       {q.error ? <Alerta tono="peligro">{q.error.slice(0, 200)}</Alerta> : null}
       {q.guardado ? <Alerta tono="exito">{textos.mensajes.legajoGuardado}</Alerta> : null}
       {esVos ? <Alerta tono="info">{textos.mensajes.esVos}</Alerta> : null}
-      {pendiente ? <EnlaceWhatsapp usuarioId={u.usuarioId} /> : null}
+      {puedeEnlace ? <EnlaceWhatsapp usuarioId={u.usuarioId} claveNueva={!pendiente} /> : null}
       {herramientas > 0 ? (
         <Alerta tono="alerta">
           {(u.activo ? textos.mensajes.tieneHerramientas : textos.mensajes.desactivadoConHerramientas).replace('{n}', String(herramientas))}{' '}

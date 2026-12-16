@@ -356,7 +356,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-16)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261216000500_plan_con_tecnico.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261216000600_enlace_nueva_clave.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
 (revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
@@ -565,3 +565,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | ADR 106: marcar en el mapa (locales y sitios), importar herramientas y personal (invitaciones sin mandar), roles con casillas por módulo. Sin migraciones. EAS Update de la app (textos). |
 | 2026-12-16 | ADR 107: Sitios y Depósitos en una sola lista (cada sitio de tipo Depósito o Pañol tiene su depósito). Migración `20261216000400_sitio_con_deposito.sql`. EAS Update de la app (textos). |
 | 2026-12-16 | ADR 108: OT desde el ticket con técnico y fecha, asignación al elegir, técnico en planes, unidades en lista e historial más claro. Migración `20261216000500_plan_con_tecnico.sql`. EAS Update de la app (textos). |
+| 2026-12-16 | ADR 109: enlace para elegir clave nueva para cualquier persona activa (estaba trabado quien abría el enlace sin elegir clave), sin ver la clave y nunca para cuentas con más poder. Guardar un usuario ya no deja la pantalla en blanco. Migración `20261216000600_enlace_nueva_clave.sql`. Sin cambios en la app. |

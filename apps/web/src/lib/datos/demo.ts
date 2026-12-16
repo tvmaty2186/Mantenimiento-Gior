@@ -4704,7 +4704,9 @@ export const repositorioDemo: Repositorio = {
   async reenviarInvitacion(empresaId, usuarioId, _url, canal = 'mail') {
     if (!(await puedeEn(empresaId, 'usuarios.invitar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para invitar usuarios.' };
     const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
-    if (!u || u.ultimoIngreso || !u.invitado) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona ya entró al sistema.' };
+    if (!u || u.inactivo?.[empresaId]) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no está activa en la empresa.' };
+    // ADR 109: también para quien ya entró (clave nueva), nunca para uno mismo.
+    if (usuarioId === (await usuarioActual())?.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu propia clave la cambiás desde Mi legajo.' };
     return { ok: true, datos: canal === 'whatsapp' || u.email.endsWith(SIN_MAIL) ? { enlace: `/bienvenida?demo=${u.usuarioId}` } : {} };
   },
 

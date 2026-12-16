@@ -119,11 +119,12 @@ export async function invitarConLegajo(_previo: EstadoLegajo, formulario: FormDa
     }
   }
   revalidatePath('/admin/usuarios');
+  revalidatePath('/admin/personal');
   if (res.datos.enlace) {
     const usuario = res.datos.usuarioId ? (await repo.legajo(empresa.id, res.datos.usuarioId))?.nombreUsuario ?? datos.nombreUsuario : datos.nombreUsuario;
     return { compartir: { enlace: res.datos.enlace, nombre: datos.nombre, telefono: datos.telefono, usuario } };
   }
-  redirect(`/admin/usuarios?${res.datos.resultado}=1`);
+  redirect(`/admin/personal?${res.datos.resultado}=1`);
 }
 
 /** Enlace nuevo para quien todavía no entró, para mandarlo por WhatsApp. */
