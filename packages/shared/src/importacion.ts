@@ -578,7 +578,6 @@ export function analizarPersonal(
       const email = (texto(valor('email')) || null)?.toLowerCase() ?? null;
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errores.push(`Mail: "${email}" no es un mail válido.`);
       const telefono = textoOpcional(valor('telefono'), 30, 'Teléfono', errores);
-      if (!email && !telefono) errores.push('Poné el mail o el teléfono, para poder mandarle la invitación.');
       const textoRol = texto(valor('rol'));
       const rol = textoRol ? buscarPorNombre(ref.roles, textoRol) : undefined;
       if (!textoRol) errores.push('Falta el rol.');
@@ -592,8 +591,9 @@ export function analizarPersonal(
       if (rol?.usaLocales && locales.length === 0 && textoRol) errores.push(`El rol ${rol.nombre} necesita al menos un local.`);
       return { nombre, apellido, email, telefono, rolId: rol?.id ?? '', locales: rol?.usaLocales ? locales : [] };
     },
-    (d) => d.email ?? d.telefono,
-    'El mail o teléfono',
+    // Sin mail ni teléfono se puede (ADR 110): el perfil se crea igual y el enlace se manda después por WhatsApp.
+    (d) => d.email ?? d.telefono ?? [d.nombre, d.apellido].filter(Boolean).join(' '),
+    'El mail, teléfono o nombre',
     ref.emailsExistentes,
   );
 }

@@ -165,7 +165,7 @@ async function revisarYResumir(formulario: FormData): Promise<{ revision: Revisi
     };
   }
   if (r.tipo === 'personal') {
-    const revision = resumir('personal', r.analisis, (d: { email: string | null; telefono: string | null }) => d.email ?? d.telefono ?? '');
+    const revision = resumir('personal', r.analisis, (d: { email: string | null; telefono: string | null }) => d.email ?? d.telefono ?? textos.ayudas.sinContacto);
     const filas = r.analisis.filas.map((f) => f.datos).filter((d) => d !== null);
     return {
       revision,

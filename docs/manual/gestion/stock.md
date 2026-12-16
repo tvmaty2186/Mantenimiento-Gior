@@ -55,10 +55,12 @@ depósito o pañol, tal como está cargado) y Notas. Ayuda: "El código no se re
 del depósito o pañol." Termina con "Se importaron N herramientas.". Hace falta **Administrar herramientas**.
 
 **Personal:** la plantilla trae **Nombre**, Apellido, Mail, Teléfono, **Rol** y Locales (nombres o códigos separados por
-coma, solo para roles que usan locales). Cada fila necesita mail o teléfono: "Poné el mail o el teléfono, para poder
-mandarle la invitación.". Si el rol no existe: "Rol "…" no existe. Usá: …". Ayuda: "Quedan como invitaciones sin
-mandar. Después, en Personal, mandales el enlace por mail o WhatsApp." **No se manda nada al importar.** Hace falta
-**Invitar usuarios**.
+coma, solo para roles que usan locales). **Mail y Teléfono pueden quedar vacíos** (ADR 110): la persona se crea con su
+nombre de usuario y en la revisión la fila dice "Sin mail ni teléfono". Sin mail ni teléfono, el nombre y apellido no
+se pueden repetir en la planilla. Si el rol no existe: "Rol "…" no existe. Usá: …". Ayuda: "Quedan como invitaciones
+sin mandar. Mail y teléfono pueden quedar vacíos: el enlace va después por WhatsApp." **No se manda nada al
+importar.** Después, en **Personal**, abrí a cada persona y tocá **Enlace por WhatsApp** (elegís el contacto en
+WhatsApp). Hace falta **Invitar usuarios**.
 
 El código se guarda en mayúsculas. Sin categoría queda **Repuesto**; sin unidad, `u`; sin mínimo, 0. Se importa todo o nada.
 Hace falta el permiso **Administrar artículos**. Los saldos no se importan: se cargan con **Registrar movimiento** (ingreso).

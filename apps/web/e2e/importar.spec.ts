@@ -177,7 +177,7 @@ test.describe('Importar desde Excel', () => {
     await expect(page.getByText('Taladro importado')).toBeVisible();
   });
 
-  test('revisa la planilla de personal: rol, mail o teléfono', async ({ page }) => {
+  test('revisa la planilla de personal: el rol tiene que existir', async ({ page }) => {
     await subir(
       page,
       'Personal',
@@ -189,8 +189,25 @@ test.describe('Importar desde Excel', () => {
         ['Otra', 'Prueba', 'otra.prueba@ejemplo.com', '', 'Chofer'],
       ]),
     );
-    await expect(page.getByText('Poné el mail o el teléfono, para poder mandarle la invitación.')).toBeVisible();
     await expect(page.getByText(/Rol "Chofer" no existe/)).toBeVisible();
+    await expect(page.getByText('Poné el mail o el teléfono, para poder mandarle la invitación.')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Importar', exact: true })).toHaveCount(0);
+  });
+
+  test('importa personal sin mail ni teléfono: el perfil queda creado (ADR 110)', async ({ page }) => {
+    await subir(
+      page,
+      'Personal',
+      'personal.xlsx',
+      await excel([
+        ['Nombre *', 'Apellido', 'Mail', 'Teléfono', 'Rol *'],
+        ['Ramiro', 'Sincontacto', '', '', 'Técnico'],
+      ]),
+    );
+    await expect(page.getByText('Sin mail ni teléfono')).toBeVisible();
+    await page.getByRole('button', { name: 'Importar', exact: true }).click();
+    await expect(page.getByText('Se importaron 1 personas.')).toBeVisible();
+    await page.goto('/admin/personal');
+    await expect(page.getByRole('row').filter({ hasText: 'Ramiro' }).filter({ hasText: 'No entró' })).toBeVisible();
   });
 });

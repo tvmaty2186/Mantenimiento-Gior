@@ -199,7 +199,7 @@ describe('importar herramientas y personal (informe de prueba 16/12)', () => {
     expect(r.filas[2]!.errores.join(' ')).toContain('Galpón');
   });
 
-  it('personal: pide mail o teléfono, rol existente y locales si el rol los usa', () => {
+  it('personal: mail y teléfono opcionales (ADR 110), rol existente y locales si el rol los usa', () => {
     const roles = [
       { id: 'r-tec', nombre: 'Técnico', usaLocales: false },
       { id: 'r-enc', nombre: 'Encargado de local', usaLocales: true },
@@ -215,8 +215,14 @@ describe('importar herramientas y personal (informe de prueba 16/12)', () => {
       { roles, locales: [{ id: 'l1', nombre: 'Palermo', codigo: 'PAL' }], emailsExistentes: new Set() },
     );
     expect(r.filas[0]!.datos).toMatchObject({ email: 'laura@ejemplo.com', rolId: 'r-tec', locales: [] });
-    expect(r.filas[1]!.errores.join(' ')).toContain('mail o el teléfono');
+    expect(r.filas[1]!.errores).toEqual([]);
+    expect(r.filas[1]!.datos).toMatchObject({ nombre: 'Pedro', email: null, telefono: null });
     expect(r.filas[2]!.datos).toMatchObject({ telefono: '11 5555-0000', rolId: 'r-enc', locales: ['l1'] });
     expect(r.filas[3]!.errores.join(' ')).toContain('Rol "Chofer" no existe');
+    const repetidos = analizarPersonal(
+      [['Nombre', 'Apellido', 'Rol'], ['Pedro', 'Díaz', 'Técnico'], ['pedro', 'diaz', 'Técnico']],
+      { roles, locales: [], emailsExistentes: new Set() },
+    );
+    expect(repetidos.filas[1]!.errores.join(' ')).toContain('está repetido');
   });
 });
