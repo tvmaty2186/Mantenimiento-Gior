@@ -468,6 +468,8 @@ Mantenimiento en Billinghurst 521). Las franquicias (30) no se cargaron: no las 
 **Comprobaciones rápidas:** `pnpm typecheck`, `pnpm test`, `pnpm test:db` (~750 pruebas), en `apps/web` el build
 demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx expo export --platform android`.
 
+**Ubicaciones de locales validadas (16/12):** a pedido del dueño se compararon con "LISTADO DE DIRECCIONES LOCALES PROPIOS" (Drive). Los 59 locales de la lista quedaron **validados** (a menos de 40 m de su dirección; se validaron desde el escritorio con la lista, no en el local, a nombre del dueño). Se pasaron 13 direcciones a las de la lista (Capochetta 1268 con su punto, Medrano, Galerías Pacífico, Paraguay, Obelisco, Abasto, San Cristóbal, Sbarro Corrientes, Vergara, San Pedrito, Sbarro Abasto, 202, Talcahuano). Quedan provisorios los que no están en la lista: Kentucky Beiro, Sbarro Colegiales, Distribuidora Lope de Vega, las 2 fábricas de Yerbal y el galpón Bruselas. En la lista, "Sbarro DARK Serrano" tiene la dirección de K. San Isidro (error de la lista). Pendiente sin respuesta: cargar las 147 tareas abiertas de la planilla de pendientes como OT.
+
 ## 11. Historial
 | Fecha | Qué se hizo |
 |-------|-------------|
@@ -566,3 +568,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | ADR 107: Sitios y Depósitos en una sola lista (cada sitio de tipo Depósito o Pañol tiene su depósito). Migración `20261216000400_sitio_con_deposito.sql`. EAS Update de la app (textos). |
 | 2026-12-16 | ADR 108: OT desde el ticket con técnico y fecha, asignación al elegir, técnico en planes, unidades en lista e historial más claro. Migración `20261216000500_plan_con_tecnico.sql`. EAS Update de la app (textos). |
 | 2026-12-16 | ADR 109: enlace para elegir clave nueva para cualquier persona activa (estaba trabado quien abría el enlace sin elegir clave), sin ver la clave y nunca para cuentas con más poder. Guardar un usuario ya no deja la pantalla en blanco. Migración `20261216000600_enlace_nueva_clave.sql`. Sin cambios en la app. |
+| 2026-12-16 | Ubicaciones de los 59 locales de la lista de direcciones validadas y 13 direcciones corregidas (datos en producción, sin migraciones ni cambios de código). |
