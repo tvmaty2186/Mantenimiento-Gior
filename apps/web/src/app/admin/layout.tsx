@@ -52,7 +52,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
 
       {/* Barra superior al estilo Odoo (ADR 018): marca, menús desplegables y usuario. */}
       <header data-barra-fija className="z-40 bg-marca text-sobre-marca shadow-sm md:sticky md:top-0 print:hidden">
-        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 lg:flex-nowrap">
+        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 xl:flex-nowrap">
           <MenuMovil items={items} />
           <Link href={usaPortalLocal(permisos) ? '/local' : '/admin'} className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold sm:h-10 hover:bg-marca-hover">
             <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
@@ -60,7 +60,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
           <div className="hidden lg:block">
             <NavegacionBarra items={items} />
           </div>
-          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3 lg:shrink-0 lg:flex-nowrap">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3 xl:shrink-0 xl:flex-nowrap">
             {empresa && empresas.length > 1 ? <SelectorEmpresa empresas={empresas} actual={empresa.id} /> : null}
             {empresa?.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- logo de la empresa (ADR 040)

@@ -41,11 +41,11 @@ test.describe('Locales y equipos', () => {
     await page.getByLabel(/^Localidad/).fill('Vicente López');
     // Una razón social ya cargada en otro local completa sola el CUIT.
     await page.getByLabel(/^Razón social/).fill('Sur Gastronómica SA');
-    await expect(page.getByLabel(/^Cuit/)).toHaveValue('30-71234567-1');
-    await page.getByLabel(/^Cuit/).fill('30-71234567-2');
+    await expect(page.getByLabel(/^CUIT/)).toHaveValue('30-71234567-1');
+    await page.getByLabel(/^CUIT/).fill('30-71234567-2');
     await page.getByRole('button', { name: 'Guardar local' }).click();
     await expect(page.getByText('El CUIT no es válido: son 11 números y el último es el verificador.')).toBeVisible();
-    await page.getByLabel(/^Cuit/).fill('30712345671');
+    await page.getByLabel(/^CUIT/).fill('30712345671');
     await page.getByRole('button', { name: 'Guardar local' }).click();
     await expect(page).toHaveURL(/\/admin\/locales\/loc-.+\?creado=1/);
     await expect(page.getByText('Vicente López · Sur Gastronómica SA')).toBeVisible();

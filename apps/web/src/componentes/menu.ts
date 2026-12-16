@@ -109,6 +109,7 @@ export const ORDEN_INICIO = [
   '/admin/turnos',
   '/admin/seguimiento',
   '/admin/stock',
+  '/admin/stock/depositos',
   '/admin/herramientas',
   '/admin/auditorias',
   '/admin/entregas',
@@ -129,6 +130,7 @@ const MADRE: Record<string, string> = {
   '/admin/reportes': '/admin/tablero',
   '/admin/turnos': '/admin/tecnicos',
   '/admin/auditorias': '/admin/herramientas',
+  '/admin/stock/depositos': '/admin/stock',
 };
 
 /**

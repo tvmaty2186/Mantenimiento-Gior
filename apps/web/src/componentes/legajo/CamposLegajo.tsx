@@ -67,7 +67,7 @@ export function CamposLegajo({
   return (
     <div className="flex flex-col gap-6">
       <Seccion titulo={textos.titulos.datosPersonales}>
-        <div className="flex items-center gap-4 md:col-span-2 xl:col-span-3">
+        <div className="flex flex-wrap items-center gap-4 md:col-span-2 xl:col-span-3">
           {foto ? (
             // eslint-disable-next-line @next/next/no-img-element -- foto del legajo (URL firmada o vista previa local)
             <img src={foto} alt={textos.etiquetas.fotoLegajo} className="size-24 shrink-0 rounded-full border border-borde object-cover" />
@@ -76,7 +76,7 @@ export function CamposLegajo({
               <UserRound className="size-10 text-texto-2" />
             </span>
           )}
-          <Campo etiqueta={textos.etiquetas.fotoLegajo} opcional error={errorFoto ?? e.foto} className="min-w-0 flex-1">
+          <Campo etiqueta={textos.etiquetas.fotoLegajo} opcional error={errorFoto ?? e.foto} className="min-w-0 flex-1 basis-56">
             <Entrada
               type="file"
               name="foto"

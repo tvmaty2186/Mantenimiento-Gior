@@ -15,7 +15,7 @@ export function ControlStock({ usaStock }: { usaStock: boolean }) {
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         <Casilla name="usaStock" value="si" defaultChecked={usaStock} etiqueta={textos.etiquetas.usoControlStock} ayuda={textos.ayudas.controlStock} />
-        <Link href="/admin/importar" className="self-start font-semibold text-marca underline underline-offset-4">
+        <Link href="/admin/importar" className="inline-flex min-h-11 items-center self-start font-semibold text-marca underline underline-offset-4">
           {textos.botones.irAImportar}
         </Link>
         <div>

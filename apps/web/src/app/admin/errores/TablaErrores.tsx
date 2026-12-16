@@ -26,10 +26,10 @@ export function TablaErrores({
         valor: (f) => `${tituloError(f.mensaje)} ${f.mensaje}`,
         celda: (f) => (
           <div className="flex flex-col gap-1">
-            <Link href={`/admin/errores/${encodeURIComponent(f.id)}`} className="font-semibold text-marca underline underline-offset-4">
+            <Link href={`/admin/errores/${encodeURIComponent(f.id)}`} className="inline-flex min-h-11 items-center whitespace-normal font-semibold text-marca underline underline-offset-4 [overflow-wrap:anywhere] sm:min-h-0">
               {tituloError(f.mensaje)}
             </Link>
-            <span className="line-clamp-1 text-sm text-texto-2 [overflow-wrap:anywhere]">{f.mensaje}</span>
+            <span className="line-clamp-2 whitespace-normal text-sm text-texto-2 [overflow-wrap:anywhere]">{f.mensaje}</span>
           </div>
         ),
         anchoMin: 280,

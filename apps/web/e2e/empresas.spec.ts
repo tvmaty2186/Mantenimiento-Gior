@@ -31,7 +31,7 @@ test.describe('Empresas', () => {
     await page.getByRole('button', { name: 'Crear empresa' }).click();
     await expect(page.getByText('Listo. Creamos la empresa y le mandamos el mail al administrador.')).toBeVisible();
     await expect(page.getByRole('heading', { name: nombre, level: 1 })).toBeVisible();
-    await expect(page.getByText(`${email} (todavía no entró)`)).toBeVisible();
+    await expect(page.getByText(`${email} (no entró)`)).toBeVisible();
 
     // No se repite el nombre.
     await page.goto('/admin/empresas/nueva');
