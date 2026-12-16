@@ -61,6 +61,24 @@ test.describe('Planes preventivos', () => {
     await expect(page.getByText('Pausado').first()).toBeVisible();
   });
 
+  test('el plan con técnico genera la OT ya asignada', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/planes/nuevo');
+    await page.getByLabel('Título').fill('Revisar matafuegos');
+    await elegirEnDesplegable(page, 'Local', 'Belgrano');
+    await elegirEnDesplegable(page, /^Técnico/, 'Tamara Técnica');
+    const hoy = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
+    await page.getByLabel('Primera fecha').fill(hoy);
+    await page.getByRole('button', { name: 'Crear plan' }).click();
+    await expect(page.getByText('Plan creado.')).toBeVisible();
+    await expect(page.getByText('Técnico: Tamara Técnica')).toBeVisible();
+
+    await page.goto('/admin/planes');
+    await page.getByRole('button', { name: 'Generar OT ahora' }).click();
+    await page.getByRole('table').getByRole('link', { name: 'Revisar matafuegos' }).click();
+    await expect(page.getByRole('region', { name: 'OT del plan' }).getByText('Asignada').first()).toBeVisible();
+  });
+
   test('el técnico no ve los planes', async ({ page }) => {
     await ingresar(page, 'tecnico@demo.gior');
     const r = await page.goto('/admin/planes');

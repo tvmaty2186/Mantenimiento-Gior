@@ -10,7 +10,7 @@ cada 3 meses en todos los locales" o "limpieza de freidoras cada mes" para todas
 |---|---|---|---|
 | Plan en varios locales | Título | — | — |
 | Ayuda: "Crea el mismo plan en muchos locales de una vez. Después cada plan se edita por separado." | Texto | — | — |
-| Título, Descripción, Especialidad, Formulario, Prioridad | Campos | Igual que en Nuevo plan | — |
+| Título, Descripción, Especialidad, Formulario, Técnico, Prioridad | Campos | Igual que en [Nuevo plan](planes.md) | — |
 | Locales | Casillas | Elegís en qué locales va el plan | — |
 | Todos los locales | Casilla | Tilda o destilda todos | — |
 | Tipo de equipo | Lista | "Sin equipo (uno por local)" o un tipo (Freidora, Termotanque...) | — |

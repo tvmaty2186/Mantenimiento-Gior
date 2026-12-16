@@ -6,6 +6,7 @@ import { Alerta, Boton, Campo, Entrada, GrupoBotones, Selector, textos } from '@
 import { CATEGORIAS_ARTICULO } from '@/lib/datos/tipos';
 import { CATEGORIA_ARTICULO, TIPO_DEPOSITO } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
+import { SelectorUnidad } from '@/componentes/SelectorUnidad';
 import {
   crearArticuloRapido,
   crearDepositoRapido,
@@ -97,7 +98,7 @@ export function FormularioCrear({
               </Selector>
             </Campo>
             <Campo etiqueta={textos.etiquetas.unidad} error={e.unidad}>
-              <Entrada name="unidad" maxLength={12} defaultValue="u" className="max-w-32" />
+              <SelectorUnidad className="max-w-56" />
             </Campo>
           </>
         ) : null}

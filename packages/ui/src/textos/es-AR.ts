@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    verAnteriores: 'Ver los anteriores',
     cambiarContrasena: 'Cambiar contraseña',
     elegirArchivo: 'Elegir archivo',
     verInactivos: 'Ver inactivos',
@@ -425,6 +426,8 @@ export const textos = {
     accionCambio: 'Acción',
     todosLosTipos: 'Todos',
     todasLasPersonas: 'Todas',
+    actorSistemaFiltro: 'Sistema (automático)',
+    personasBorradas: 'Personas que ya no están',
     tipoAuditoria: 'Tipo de auditoría',
     todosLosTecnicos: 'Todos los técnicos',
     plazoHasta: 'Tienen tiempo hasta',
@@ -831,6 +834,7 @@ export const textos = {
     accionCambio: 'Cambiado',
     accionBaja: 'Borrado',
     actorSistema: 'Sistema',
+    actorBorrado: 'Persona borrada',
     actorAgente: 'Asistente IA',
     audPendiente: 'Sin responder',
     audEnviada: 'Para revisar',
@@ -1169,6 +1173,7 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    guardandoAsignacion: 'Guardando la asignación…',
     eliminarParaSiempre: 'Se borra para siempre. Solo se puede si nunca se usó.',
     eliminado: 'Listo. Se eliminó.',
     quitarArchivoSeguro: '¿Quitar este archivo? No se puede deshacer.',
@@ -1254,6 +1259,7 @@ export const textos = {
     sinFotosArchivos: 'Todavía no hay fotos ni archivos.',
     sinCambios: 'No hay cambios con estos filtros.',
     historialLimite: 'Se ven los 1.000 cambios más nuevos. Achicá las fechas para ver los demás.',
+    historialLimiteAnteriores: 'Se ven los 1.000 cambios más nuevos.',
     fechasInvertidas: 'La fecha Desde tiene que ser antes que Hasta.',
     fechaInvalidaReporte: 'Una fecha no se entendió. Mostramos los últimos 30 días.',
     auditoriaCreada: 'Se envió la auditoría a los técnicos.',
@@ -1533,6 +1539,8 @@ export const textos = {
     crearCorrectiva: 'Este formulario tiene fallas. Podés abrir una OT para corregirlas con los datos ya cargados.',
     reposicionDias: 'Solo para ropa y EPP. Dejalo vacío si no se repone por tiempo.',
     tecnicosAlCrear: 'El primero que elijas queda como principal. Podés cambiarlo después en la OT.',
+    tecnicoPlan: 'Las OT del plan salen asignadas a esta persona. Vacío: salen sin asignar.',
+    otDesdeTicket: 'Si ya sabés quién va y cuándo, elegilo acá. Si no, dejalo vacío y lo completás en la OT.',
     configuracion: 'Lo que se arma una vez: la empresa, quién entra y con qué permisos, lugares y reglas del trabajo.',
     distanciaMinimaM: 'Si el técnico se movió menos que esto, no se guarda otra posición (sí una cada 30 minutos). Entre 10 y 500.',
     firmaApp: 'Firmá con el dedo dentro del recuadro y tocá Usar esta firma.',
@@ -1673,7 +1681,7 @@ export const textos = {
     publicar: 'Las respuestas ya cargadas conservan la versión con la que se completaron.',
     nuevoFormulario: 'Después vas a poder agregar secciones y preguntas.',
     ordenes: 'Trabajos correctivos: se crean, se asignan a técnicos y se validan cuando terminan.',
-    asignacion: 'El principal es el responsable. Al asignar, la OT pasa a "Asignada".',
+    asignacion: 'Se guarda solo al elegir. El principal es el responsable; al asignar, la OT pasa a "Asignada".',
     devolver: 'Contá qué falta o qué hay que corregir. El técnico lo va a ver.',
     confirmarRechazoSolicitud: 'Rechazar: no se compra ni se entrega, y se avisa a quien la pidió. ¿Seguro?',
     confirmarCancelarSolicitud: 'Cancelar: la retirás porque ya no hace falta. Nadie sigue con ella. ¿Seguro?',

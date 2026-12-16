@@ -30,6 +30,7 @@ const esquema = z.object({
   equipoId: z.string().transform((v) => v || null),
   areaId: z.string().transform((v) => v || null),
   formularioId: z.string().transform((v) => v || null),
+  tecnicoId: z.string().transform((v) => v || null),
   prioridad: z.enum(PRIORIDADES_ORDEN as [PrioridadOrden, ...PrioridadOrden[]], { message: 'Elegí la prioridad.' }),
   frecuencia: z.enum(FRECUENCIAS_PLAN as unknown as [FrecuenciaPlan, ...FrecuenciaPlan[]], { message: 'Elegí la frecuencia.' }),
   cada: entero(1, 52, 'Poné un número del 1 al 52.'),
@@ -40,7 +41,7 @@ const esquema = z.object({
 });
 
 const CAMPOS = [
-  'titulo', 'descripcion', 'localId', 'equipoId', 'areaId', 'formularioId', 'prioridad', 'frecuencia', 'cada',
+  'titulo', 'descripcion', 'localId', 'equipoId', 'areaId', 'formularioId', 'tecnicoId', 'prioridad', 'frecuencia', 'cada',
   'fechaInicio', 'hora', 'anticipacionDias', 'toleranciaDias',
 ] as const;
 

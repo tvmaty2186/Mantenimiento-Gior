@@ -6,6 +6,7 @@ import { CATEGORIAS_ARTICULO, type Articulo } from '@/lib/datos/tipos';
 import { CATEGORIA_ARTICULO } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarArticulo, type EstadoStock } from './acciones';
+import { SelectorUnidad } from '@/componentes/SelectorUnidad';
 
 export function FormularioArticulo({ articulo }: { articulo?: Articulo }) {
   const { estado, enviar, enviando } = useEnvio<EstadoStock>(guardarArticulo, {});
@@ -37,7 +38,7 @@ export function FormularioArticulo({ articulo }: { articulo?: Articulo }) {
           </Selector>
         </Campo>
         <Campo etiqueta={textos.etiquetas.unidad} error={e.unidad}>
-          <Entrada name="unidad" maxLength={12} defaultValue={articulo?.unidad ?? 'u'} />
+          <SelectorUnidad actual={articulo?.unidad} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.stockMinimo} error={e.stockMinimo}>
           <Entrada name="stockMinimo" inputMode="decimal" defaultValue={String(articulo?.stockMinimo ?? 0).replace('.', ',')} />

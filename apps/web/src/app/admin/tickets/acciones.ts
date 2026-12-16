@@ -3,9 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { TIPOS_ATENCION } from '@gior/shared';
+import { TIPOS_ATENCION, puede } from '@gior/shared';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoTicket, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 import { tecnicosCercanos } from '@/lib/cercanos';
 import { iaDisponible, proponerParaTicket } from '@/lib/ia/agente';
@@ -88,15 +89,46 @@ export async function cambiarEstadoTicket(_previo: EstadoTicketForm, formulario:
 }
 
 export async function convertirEnOt(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {
-  const { empresa } = await contexto();
+  const { empresa, permisos } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id'));
   const repo = await repositorio();
+  const programadaPara = desdeEntradaFechaHora(String(formulario.get('programadaPara') ?? ''));
+  if (programadaPara === undefined) return { errores: { programadaPara: 'Ingresá una fecha y hora válidas.' } };
+  const tecnicos = formulario.getAll('tecnicos').map(String).filter(Boolean);
   const resultado = await repo.convertirTicketEnOt(empresa.id, id, Number(formulario.get('version')));
   if (!resultado.ok) return { mensaje: resultado.mensaje };
+  const otId = resultado.datos.otId;
+  // Fecha y técnicos del formulario corto. Si algo falla, la OT queda creada igual y se avisa en la ficha.
+  let completa = true;
+  if (programadaPara) {
+    const o = await repo.orden(empresa.id, otId);
+    const g = o
+      ? await repo.guardarOrden(
+          empresa.id,
+          otId,
+          {
+            titulo: o.titulo,
+            descripcion: o.descripcion,
+            prioridad: o.prioridad,
+            areaId: o.areaId,
+            atencion: o.atencion,
+            programadaPara,
+            venceEn: o.venceEn && o.venceEn >= programadaPara ? o.venceEn : null,
+          },
+          o.version,
+        )
+      : null;
+    completa = !!g?.ok;
+  }
+  if (tecnicos.length && puede(permisos, 'ordenes.asignar', 'locales_asignados')) {
+    const o = await repo.orden(empresa.id, otId);
+    const a = o ? await repo.asignarTecnicos(empresa.id, otId, tecnicos, tecnicos[0]!, o.version) : null;
+    completa = completa && !!a?.ok;
+  }
   rutas(id);
   revalidatePath('/admin/ordenes');
-  redirect(`/admin/ordenes/${resultado.datos.otId}?creada=1`);
+  redirect(`/admin/ordenes/${otId}?creada=${completa ? '1' : 'sin-asignar'}`);
 }
 
 export async function enviarMensaje(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {

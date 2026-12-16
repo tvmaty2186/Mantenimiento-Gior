@@ -26,6 +26,13 @@ En la ficha del ticket, al clasificarlo, **Especialidad** es la misma lista desp
 **Resultado:** "El ticket se envió."
 **Captura:** `gestion/tickets/nuevo`
 
+### Crear la OT desde el ticket
+Quién: gestión con permiso `ordenes.crear`, con el ticket abierto o en revisión.
+1. En la ficha del ticket, en **Gestión del ticket**, tocá **Crear OT**.
+2. Se abre un formulario corto: **Técnicos (opcional)** (los sugeridos primero; el primero queda como principal) y **Programada para (opcional)**. Si todavía no sabés, dejalos vacíos.
+3. Tocá **Crear OT** (o **Volver** para no crearla).
+**Resultado:** se abre la OT con el técnico y la fecha elegidos y "La OT se creó.". Si no se pudo asignar, avisa y lo elegís en la OT.
+
 ## Datos demo
 `encargado@demo.gior` (solo Palermo Soho): el local ya viene elegido; no ve "+ Nuevo equipo".
 

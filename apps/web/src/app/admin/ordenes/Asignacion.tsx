@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Save } from 'lucide-react';
-import { Alerta, Boton, Campo, Selector, textos } from '@gior/ui';
+import { useEffect, useRef, useState } from 'react';
+import { Alerta, Campo, Selector, textos } from '@gior/ui';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { Persona } from '@/lib/datos/tipos';
 import type { TecnicoSugerido } from './sugerencias';
@@ -24,11 +23,26 @@ export function Asignacion({
   const [elegidos, setElegidos] = useState<string[]>(orden.asignados.map((a) => a.id));
   const [principal, setPrincipal] = useState(orden.asignados.find((a) => a.principal)?.id ?? '');
   const principalValido = elegidos.includes(principal) ? principal : (elegidos[0] ?? '');
+  // Se guarda solo al elegir (informe de prueba: el desplegable abierto tapaba "Guardar asignación").
+  const formulario = useRef<HTMLFormElement>(null);
+  const guardado = useRef(`${orden.asignados.map((a) => a.id).join(',')}|${orden.asignados.find((a) => a.principal)?.id ?? ''}`);
+  const [pendiente, setPendiente] = useState(0);
+  const clave = `${elegidos.join(',')}|${elegidos.length ? principalValido : ''}`;
+  useEffect(() => {
+    if (clave === guardado.current) return;
+    const t = setTimeout(() => setPendiente((n) => n + 1), 500);
+    return () => clearTimeout(t);
+  }, [clave]);
+  useEffect(() => {
+    if (pendiente === 0 || enviando || clave === guardado.current) return;
+    guardado.current = clave;
+    formulario.current?.requestSubmit();
+  }, [pendiente, enviando, clave]);
   if (tecnicos.length === 0) return <p className="text-texto-2">{textos.mensajes.sinTecnicos}</p>;
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+    <form ref={formulario} onSubmit={enviar} noValidate className="flex flex-col gap-4">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
-      {estado.ok ? <Alerta tono="exito">{textos.mensajes.asignacionGuardada}</Alerta> : null}
+      {estado.ok && !enviando ? <Alerta tono="exito">{textos.mensajes.asignacionGuardada}</Alerta> : null}
       <input type="hidden" name="id" value={orden.id} />
       <input type="hidden" name="version" value={orden.version} />
       {cercanos ? (
@@ -65,11 +79,9 @@ export function Asignacion({
         <input type="hidden" name="principal" value={principalValido} />
       )}
       <p className="text-sm text-texto-2">{textos.ayudas.asignacion}</p>
-      <div>
-        <Boton type="submit" icono={<Save className="size-5" />} cargando={enviando}>
-          {textos.botones.guardarAsignacion}
-        </Boton>
-      </div>
+      <p role="status" className="min-h-6 text-sm text-texto-2">
+        {enviando ? textos.mensajes.guardandoAsignacion : ''}
+      </p>
     </form>
   );
 }

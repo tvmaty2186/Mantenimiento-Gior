@@ -55,9 +55,17 @@ test.describe('Tickets de los locales', () => {
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.getByText('El ticket se actualizó.')).toBeVisible();
 
+    // Formulario corto: técnico y fecha antes de crear (pedido de la prueba).
     await page.getByRole('button', { name: 'Crear OT' }).click();
-    await expect(page).toHaveURL(/\/admin\/ordenes\//);
+    await page.getByRole('button', { name: 'Técnicos (opcional)', exact: true }).click();
+    await page.getByRole('listbox').getByRole('option', { name: /Tamara Técnica/ }).click();
+    await page.keyboard.press('Escape');
+    await page.getByLabel('Programada para (opcional)').fill('2027-01-15T10:00');
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page).toHaveURL(/\/admin\/ordenes\/.*creada=1/);
     await expect(page.getByText('Pierde agua la bacha de la cocina').first()).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Técnicos asignados' })).toContainText('Tamara Técnica');
+    await expect(page.getByText('15/01/2027').first()).toBeVisible();
     await page.getByRole('link', { name: 'Ver ticket' }).click();
     const datos = page.getByRole('region', { name: 'Datos del ticket' });
     await expect(datos).toContainText('Con OT');

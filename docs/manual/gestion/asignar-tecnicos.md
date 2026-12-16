@@ -14,7 +14,7 @@
 | Motivos (texto gris) | Texto | "No tiene (área)", "No atiende este local", "No está de turno", "De vacaciones", "De licencia", "De franco" y "N OT abiertas" | — |
 | Etiquetas con ✕ | Etiquetas | Los técnicos elegidos; la ✕ los saca | Sin elegidos |
 | Técnico principal | Lista | Quién es el responsable | Con un solo técnico elegido |
-| Guardar asignación | Botón | Guarda | — |
+| Guardando la asignación… | Texto | Aparece mientras se guarda; se guarda solo al elegir | Sin cambios |
 
 Notas:
 - "De turno" se mira para la fecha programada de la OT (o ahora, si no tiene). Si la empresa no carga turnos, no cuenta.
@@ -26,7 +26,7 @@ Notas:
 1. Tocá **Técnicos**.
 2. Tildá uno o varios (primero mirá **Sugeridos**; si hace falta, elegí de **Otros** mirando el motivo).
 3. Cerrá la lista tocando afuera (o Escape). Si elegiste más de uno, elegí el **Técnico principal**.
-4. Tocá **Guardar asignación**.
+4. No hay que tocar nada más: se guarda solo al elegir (aparece "Guardando la asignación…").
 **Resultado:** "La asignación se guardó." y la OT pasa a "Asignada".
 **Captura:** `gestion/ordenes/asignar-sugeridos`
 

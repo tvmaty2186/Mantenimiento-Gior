@@ -49,6 +49,11 @@ export default async function PaginaPlan({
               </span>
             ) : null}
             <span>{plan.localNombre}</span>
+            {plan.tecnicoNombre ? (
+              <span>
+                {textos.etiquetas.tecnico}: {plan.tecnicoNombre}
+              </span>
+            ) : null}
           </span>
         }
       />

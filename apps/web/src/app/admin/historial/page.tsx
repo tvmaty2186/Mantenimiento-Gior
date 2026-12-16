@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Filter } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { Alerta, Boton, Campo, Entrada, Selector, textos, type PreferenciasTabla } from '@gior/ui';
+import { Alerta, Boton, Campo, Entrada, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
+import Link from '@/componentes/Enlace';
+import { ElegirUno } from '@/componentes/ElegirUno';
+import { ACTOR_BORRADAS, ACTOR_SISTEMA } from '@/lib/datos/tipos';
 import { diaDe, esDia, sumarDias } from '@/lib/fechas';
-import { LIMITE_HISTORIAL, NOMBRE_TABLA, nombreCampo, nombreTabla } from '@/lib/historial';
+import { LIMITE_HISTORIAL, NOMBRE_TABLA, nombreTabla } from '@/lib/historial';
 import { TablaHistorial, type FilaHistorial } from './TablaHistorial';
 
 export const metadata: Metadata = { title: 'Historial de cambios' };
@@ -39,12 +42,33 @@ export default async function PaginaHistorial({
     id: c.id,
     creadoEn: c.creadoEn,
     accion: c.accion,
-    quien: c.actorNombre ?? (c.actorTipo === 'agente' ? textos.estados.actorAgente : textos.estados.actorSistema),
+    // Con actor pero sin nombre: la persona ya no está en la empresa (antes decía "Sistema", informe 16/12).
+    quien:
+      c.actorNombre ??
+      (c.actorId ? textos.estados.actorBorrado : c.actorTipo === 'agente' ? textos.estados.actorAgente : textos.estados.actorSistema),
     que: nombreTabla(c.tabla),
     registro: c.titulo,
-    campos: c.campos.map(nombreCampo).join(', '),
+    campos: c.resumen,
   }));
-  const tipos = Object.entries(NOMBRE_TABLA).sort((a, b) => a[1].localeCompare(b[1], 'es'));
+  const tipos = Object.entries(NOMBRE_TABLA)
+    .sort((a, b) => a[1].localeCompare(b[1], 'es'))
+    .map(([id, nombre]) => ({ id, nombre }));
+  const opcionesPersona = [
+    { id: ACTOR_SISTEMA, nombre: textos.etiquetas.actorSistemaFiltro },
+    { id: ACTOR_BORRADAS, nombre: textos.etiquetas.personasBorradas },
+    ...personas.map((p) => ({ id: p.id, nombre: p.nombre })),
+  ];
+  // Llegó al tope: un enlace para seguir con los días anteriores al último que se ve (informe 15/12 y 16/12).
+  const ultimoDia = cambios.length >= LIMITE_HISTORIAL ? diaDe(new Date(cambios[cambios.length - 1]!.creadoEn)) : null;
+  const anteriores =
+    ultimoDia && ultimoDia > desde
+      ? `/admin/historial?${new URLSearchParams({
+          desde,
+          hasta: ultimoDia,
+          ...(tabla ? { tabla } : {}),
+          ...(persona ? { persona } : {}),
+        }).toString()}`
+      : null;
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.historialCambios} ayuda={textos.ayudas.historial} />
@@ -56,31 +80,30 @@ export default async function PaginaHistorial({
           <Entrada type="date" name="hasta" defaultValue={hasta} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.tipoRegistro} className="w-60">
-          <Selector name="tabla" defaultValue={tabla ?? ''}>
-            <option value="">{textos.etiquetas.todosLosTipos}</option>
-            {tipos.map(([id, nombre]) => (
-              <option key={id} value={id}>
-                {nombre}
-              </option>
-            ))}
-          </Selector>
+          <ElegirUno name="tabla" opciones={tipos} inicial={tabla ?? ''} opcional textoVacio={textos.etiquetas.todosLosTipos} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.persona} className="w-60">
-          <Selector name="persona" defaultValue={persona ?? ''}>
-            <option value="">{textos.etiquetas.todasLasPersonas}</option>
-            {personas.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nombre}
-              </option>
-            ))}
-          </Selector>
+          <ElegirUno name="persona" opciones={opcionesPersona} inicial={persona ?? ''} opcional textoVacio={textos.etiquetas.todasLasPersonas} />
         </Campo>
         <Boton type="submit" variante="secundario" icono={<Filter className="size-5" />}>
           {textos.botones.filtrarHistorial}
         </Boton>
       </form>
       {invertidas ? <Alerta tono="peligro">{textos.mensajes.fechasInvertidas}</Alerta> : null}
-      {cambios.length >= LIMITE_HISTORIAL ? <Alerta tono="info">{textos.mensajes.historialLimite}</Alerta> : null}
+      {cambios.length >= LIMITE_HISTORIAL ? (
+        <Alerta tono="info">
+          {anteriores ? (
+            <>
+              {textos.mensajes.historialLimiteAnteriores}{' '}
+              <Link href={anteriores} className="font-semibold text-marca underline underline-offset-4">
+                {textos.botones.verAnteriores}
+              </Link>
+            </>
+          ) : (
+            textos.mensajes.historialLimite
+          )}
+        </Alerta>
+      ) : null}
       {filas.length === 0 ? (
         <p className="hoja p-5 text-texto-2">{textos.mensajes.sinCambios}</p>
       ) : (

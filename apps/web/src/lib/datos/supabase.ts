@@ -15,13 +15,22 @@ import {
 } from '@gior/shared';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
-import { SIN_MAIL } from './tipos';
+import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { todas } from './paginas';
 import { resumenItems } from './solicitudes';
 import { ordenarACargo, reponerEl } from './herramientas';
 import { sumarRepuestos } from './repuestos';
 import { inicioDia, sumarDias } from '../fechas';
-import { camposCambiados, LIMITE_HISTORIAL, tituloRegistro, TABLAS_OCULTAS } from '../historial';
+import {
+  camposCambiados,
+  codigoNumero,
+  idsParaDescribir,
+  LIMITE_HISTORIAL,
+  resumenCambios,
+  tituloRegistro,
+  TABLAS_OCULTAS,
+  type ContextoRegistro,
+} from '../historial';
 import type {
   AccionConUbicacion,
   AuditoriaResumen,
@@ -423,7 +432,7 @@ const filaDocumento = (d: DatosDocumento) => ({
 const COLUMNAS_PLAN =
   'id, titulo, descripcion, local_id, equipo_id, area_gestion_id, formulario_id, prioridad, frecuencia, cada, fecha_inicio, hora, ' +
   'anticipacion_dias, tolerancia_dias, desde_realizada, activo, generadas, proxima_fecha, version, locales (nombre), equipos (nombre), ' +
-  'areas_gestion (nombre), formularios (nombre)';
+  'areas_gestion (nombre), formularios (nombre), tecnico_id, usuarios (nombre)';
 
 function aPlan(f: any): Plan {
   return {
@@ -438,6 +447,8 @@ function aPlan(f: any): Plan {
     areaNombre: f.areas_gestion?.nombre ?? null,
     formularioId: f.formulario_id,
     formularioNombre: f.formularios?.nombre ?? null,
+    tecnicoId: f.tecnico_id ?? null,
+    tecnicoNombre: f.usuarios?.nombre ?? null,
     prioridad: f.prioridad as PrioridadOrden,
     frecuencia: f.frecuencia,
     cada: f.cada,
@@ -460,6 +471,7 @@ const filaPlan = (d: DatosPlan) => ({
   equipo_id: d.equipoId,
   area_gestion_id: d.areaId,
   formulario_id: d.formularioId,
+  tecnico_id: d.tecnicoId ?? null,
   prioridad: d.prioridad,
   frecuencia: d.frecuencia,
   cada: d.cada,
@@ -567,12 +579,32 @@ interface FilaAuditoria {
   datos_despues: Record<string, unknown> | null;
 }
 
-function aCambio(x: FilaAuditoria, n: Map<string, string>): CambioResumen {
+function aCambio(x: FilaAuditoria, n: Map<string, string>, codigos: Map<string, string>): CambioResumen {
+  const campos = camposCambiados(x.accion, x.datos_antes, x.datos_despues);
+  const c: ContextoRegistro = { tabla: x.tabla, nombres: n, codigos };
   return {
     id: x.id, creadoEn: x.creado_en, accion: x.accion, tabla: x.tabla, registroId: x.registro_id, actorId: x.actor_id,
     actorNombre: x.actor_id ? n.get(x.actor_id) ?? null : null, actorTipo: x.actor_tipo,
-    titulo: tituloRegistro(x.datos_antes, x.datos_despues), campos: camposCambiados(x.accion, x.datos_antes, x.datos_despues),
+    titulo: tituloRegistro(x.datos_antes, x.datos_despues, c), campos,
+    resumen: resumenCambios(x.accion, x.datos_antes, x.datos_despues, campos),
   };
+}
+
+/** Nombres de personas y códigos (OT-000012) para describir filas del historial que no tienen nombre propio. */
+async function contextoHistorial(empresaId: string, filas: FilaAuditoria[]) {
+  const sb = await clienteServidor();
+  const { personas, referencias } = idsParaDescribir(filas.map((x) => ({ antes: x.datos_antes, despues: x.datos_despues })));
+  const n = await nombres(empresaId, [...filas.map((x) => x.actor_id), ...personas]);
+  const codigos = new Map<string, string>();
+  const prefijos: Record<string, string> = { ordenes_trabajo: 'OT', tickets: 'TK', solicitudes: 'SOL', entregas: 'ENT' };
+  for (const [tabla, ids] of referencias) {
+    const lista = [...ids];
+    for (let i = 0; i < lista.length; i += 150) {
+      const { data } = await sb.from(tabla).select('id, numero').eq('empresa_id', empresaId).in('id', lista.slice(i, i + 150));
+      for (const r of (data ?? []) as Array<{ id: string; numero: number }>) codigos.set(r.id, codigoNumero(prefijos[tabla]!, r.numero));
+    }
+  }
+  return { n, codigos };
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
@@ -2369,6 +2401,13 @@ export const repositorioSupabase: Repositorio = {
     // Por tandas: la API corta cada pedido en un máximo de filas y antes la lista quedaba en 300 sin avisar
     // (informe de prueba del 15/12). Se junta hasta LIMITE_HISTORIAL y la pantalla avisa si llegó.
     const filas: FilaAuditoria[] = [];
+    // "Personas borradas" (informe 16/12): quien hizo el cambio ya no es parte de la empresa.
+    let actuales: string[] = [];
+    if (f.actorId === ACTOR_BORRADAS) {
+      const { data, error } = await sb.rpc('personal_empresa', { p_empresa: empresaId });
+      if (error) throw error;
+      actuales = ((data ?? []) as Array<{ id: string }>).map((p) => p.id);
+    }
     while (filas.length < LIMITE_HISTORIAL) {
       let q = sb
         .from('auditoria')
@@ -2381,15 +2420,19 @@ export const repositorioSupabase: Repositorio = {
         .order('id', { ascending: false })
         .range(filas.length, Math.min(filas.length + 250, LIMITE_HISTORIAL) - 1);
       if (f.tabla) q = q.eq('tabla', f.tabla);
-      if (f.actorId) q = q.eq('actor_id', f.actorId);
+      if (f.actorId === ACTOR_SISTEMA) q = q.is('actor_id', null);
+      else if (f.actorId === ACTOR_BORRADAS) {
+        q = q.not('actor_id', 'is', null);
+        if (actuales.length) q = q.not('actor_id', 'in', `(${actuales.join(',')})`);
+      } else if (f.actorId) q = q.eq('actor_id', f.actorId);
       const { data, error } = await q;
       if (error) throw error;
       const tanda = (data ?? []) as FilaAuditoria[];
       filas.push(...tanda);
       if (tanda.length === 0) break;
     }
-    const n = await nombres(empresaId, filas.map((x) => x.actor_id));
-    return filas.map((x) => aCambio(x, n));
+    const { n, codigos } = await contextoHistorial(empresaId, filas);
+    return filas.map((x) => aCambio(x, n, codigos));
   },
 
   async cambio(empresaId, id) {
@@ -2403,8 +2446,8 @@ export const repositorioSupabase: Repositorio = {
     if (error) throw error;
     if (!data) return null;
     const x = data as FilaAuditoria;
-    const n = await nombres(empresaId, [x.actor_id]);
-    return { ...aCambio(x, n), antes: x.datos_antes, despues: x.datos_despues };
+    const { n, codigos } = await contextoHistorial(empresaId, [x]);
+    return { ...aCambio(x, n, codigos), antes: x.datos_antes, despues: x.datos_despues };
   },
 
   async tecnicosAuditoria(empresaId) {

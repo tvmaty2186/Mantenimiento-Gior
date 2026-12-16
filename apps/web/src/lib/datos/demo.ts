@@ -34,10 +34,10 @@ import {
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
-import { camposCambiados, LIMITE_HISTORIAL, tituloRegistro } from '../historial';
+import { camposCambiados, codigoNumero, LIMITE_HISTORIAL, resumenCambios, tituloRegistro } from '../historial';
 import { ordenarACargo, reponerEl } from './herramientas';
 import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
-import { SIN_MAIL } from './tipos';
+import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { sumarRepuestos } from './repuestos';
 import type {
   AccionConUbicacion,
@@ -1225,6 +1225,8 @@ function aPlan(p: PlanDemo): Plan {
     equipoNombre: p.equipoId ? e.equipos.get(p.equipoId)?.nombre ?? null : null,
     areaNombre: p.areaId ? e.areas.get(p.areaId)?.nombre ?? null : null,
     formularioNombre: p.formularioId ? e.formularios.get(p.formularioId)?.nombre ?? null : null,
+    tecnicoId: p.tecnicoId ?? null,
+    tecnicoNombre: p.tecnicoId ? nombreDe(p.tecnicoId) || null : null,
     proximaFecha: p.desdeRealizada
       ? proximaRealizada(p, otsDePlan(p.id), diaDe(new Date()))
       : fechaPlan(p.fechaInicio, p.frecuencia, p.cada, p.generadas),
@@ -1293,6 +1295,15 @@ function crearOtPlan(p: PlanDemo, fecha: string, n: number): boolean {
         historial: [{ id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: null }],
         comentarios: [],
       });
+      // ADR 108: si el plan tiene técnico, la OT sale asignada a él (como privado.crear_ot_plan()).
+      const o = ordenes.get(id)!;
+      if (p.tecnicoId && esTecnico(p.tecnicoId, p.empresaId)) {
+        o.asignados = [{ id: p.tecnicoId, principal: true }];
+        o.historial.push({ id: crypto.randomUUID(), fecha: ahora, de: 'nueva', a: 'asignada', motivo: null, por: null });
+        o.estado = 'asignada';
+        avisarTecnicoDemo(o, p.tecnicoId);
+        avisosOtTecnicoDemo(o, p.tecnicoId, null);
+      }
       return true;
     }
     return false;
@@ -1894,7 +1905,7 @@ function crearHistorial(ahora: number) {
     antes: Record<string, unknown> | null, despues: Record<string, unknown> | null) => {
     lista.push({
       id: `cam-${lista.length + 1}`, empresaId, creadoEn: new Date(ahora - horas * 3600_000).toISOString(), accion, tabla, registroId,
-      actorId, actorNombre: n(actorId), actorTipo: actorId ? 'usuario' : 'sistema', titulo: tituloRegistro(antes, despues),
+      actorId, actorNombre: n(actorId), actorTipo: actorId ? 'usuario' : 'sistema', titulo: '', resumen: '',
       campos: camposCambiados(accion, antes, despues), antes, despues,
     });
   };
@@ -1913,6 +1924,10 @@ function crearHistorial(ahora: number) {
     { codigo: 'SOL-01', nombre: 'Soldadora inverter', estado: 'disponible', version: 1 }, { codigo: 'SOL-01', nombre: 'Soldadora inverter', estado: 'en_reparacion', version: 2 });
   c(2, 'emp-demo-1', 'usr-admin', 'UPDATE', 'locales', 'loc-palermo',
     { nombre: 'Palermo', codigo: 'PAL', horario: 'Lunes a domingo de 9 a 23', version: 1 }, { nombre: 'Palermo', codigo: 'PAL', horario: 'Lunes a domingo de 8 a 24', version: 2 });
+  // Una persona que ya no está en la empresa y filas sin nombre propio (informe 16/12).
+  c(90, 'emp-demo-1', 'usr-ex', 'UPDATE', 'ordenes_trabajo', 'ot-1',
+    { numero: 1, titulo: 'Cámara de frío no enfría', prioridad: 'media', version: 1 }, { numero: 1, titulo: 'Cámara de frío no enfría', prioridad: 'alta', version: 2 });
+  c(8, 'emp-demo-1', 'usr-tec', 'INSERT', 'fichas_turno', 'fic-1', null, { usuario_id: 'usr-tec', inicio: new Date(ahora - 8 * 3600_000).toISOString(), hash_contenido: 'a1b2' });
   c(3, 'emp-demo-2', 'usr-admin', 'UPDATE', 'locales', 'loc-otra', { nombre: 'Cafetería Centro' }, { nombre: 'Cafetería Centro Norte' });
   return lista;
 }
@@ -1927,8 +1942,25 @@ function registrarCambioDemo(empresaId: string, actorId: string | null, accion: 
   estado().historial.push({
     id: `cam-${crypto.randomUUID()}`, empresaId, creadoEn: new Date().toISOString(), accion, tabla, registroId, actorId,
     actorNombre: actorId ? nombreDe(actorId) || null : null, actorTipo: actorId ? 'usuario' : 'sistema',
-    titulo: tituloRegistro(a, d), campos: camposCambiados(accion, a, d), antes: a, despues: d,
+    titulo: '', resumen: '', campos: camposCambiados(accion, a, d), antes: a, despues: d,
   });
+}
+
+/** Título y resumen del cambio, con los nombres y códigos de la demo (como contextoHistorial en el repositorio real). */
+function describirCambioDemo(x: Cambio): Cambio {
+  const e = estado();
+  const nombres = new Map(e.usuarios.map((u) => [u.usuarioId, u.nombre]));
+  const codigos = new Map<string, string>();
+  for (const o of e.ordenes.values()) codigos.set(o.id, codigoNumero('OT', o.numero));
+  for (const t of e.tickets.values()) codigos.set(t.id, codigoNumero('TK', t.numero));
+  for (const s of e.solicitudes.values()) codigos.set(s.id, codigoNumero('SOL', s.numero));
+  for (const en of e.entregas.values()) codigos.set(en.id, codigoNumero('ENT', en.numero));
+  return {
+    ...x,
+    actorNombre: x.actorId ? nombres.get(x.actorId) ?? null : null,
+    titulo: tituloRegistro(x.antes, x.despues, { tabla: x.tabla, nombres, codigos }),
+    resumen: resumenCambios(x.accion, x.antes, x.despues, x.campos),
+  };
 }
 
 const nombreDe = (usuarioId: string) => estado().usuarios.find((u) => u.usuarioId === usuarioId)?.nombre ?? '';
@@ -2965,6 +2997,9 @@ export const repositorioDemo: Repositorio = {
         return { ok: false, codigo: 'validacion', mensaje: 'El formulario tiene que ser uno publicado de la empresa.' };
       }
     }
+    if (datos.tecnicoId && !esTecnico(datos.tecnicoId, empresaId)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La persona elegida no es técnico de esta empresa.' };
+    }
     if (id === null) {
       const nuevo = `plan-${crypto.randomUUID()}`;
       e.planes.set(nuevo, { ...datos, id: nuevo, empresaId, generadas: 0, version: 1 });
@@ -2994,6 +3029,9 @@ export const repositorioDemo: Repositorio = {
         if (!f || f.empresaId !== empresaId || f.estado !== 'publicado') {
           return { ok: false, codigo: 'validacion', mensaje: 'El formulario tiene que ser uno publicado de la empresa.' };
         }
+      }
+      if (datos.tecnicoId && !esTecnico(datos.tecnicoId, empresaId)) {
+        return { ok: false, codigo: 'validacion', mensaje: 'La persona elegida no es técnico de esta empresa.' };
       }
     }
     for (const datos of lista) {
@@ -3197,12 +3235,19 @@ export const repositorioDemo: Repositorio = {
     if (!u || !(u.esSuperadmin || (await puedeEn(empresaId, 'auditoria.ver')))) return [];
     const desde = inicioDia(f.desde);
     const hasta = inicioDia(sumarDias(f.hasta, 1));
+    const actuales = new Set(estado().usuarios.filter((x) => x.membresias[empresaId]).map((x) => x.usuarioId));
+    const coincidePersona = (actorId: string | null) =>
+      !f.actorId
+      || (f.actorId === ACTOR_SISTEMA ? actorId === null : f.actorId === ACTOR_BORRADAS ? !!actorId && !actuales.has(actorId) : actorId === f.actorId);
     return estado()
       .historial.filter((x) => x.empresaId === empresaId && x.creadoEn >= desde && x.creadoEn < hasta
-        && (!f.tabla || x.tabla === f.tabla) && (!f.actorId || x.actorId === f.actorId))
+        && (!f.tabla || x.tabla === f.tabla) && coincidePersona(x.actorId))
       .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
       .slice(0, LIMITE_HISTORIAL)
-      .map(({ empresaId: _e, antes: _a, despues: _d, ...x }) => x);
+      .map(({ empresaId: _e, ...x }) => {
+        const { antes: _a, despues: _d, ...r } = describirCambioDemo(x);
+        return r;
+      });
   },
 
   async cambio(empresaId, id) {
@@ -3211,7 +3256,7 @@ export const repositorioDemo: Repositorio = {
     const x = estado().historial.find((y) => y.id === id && y.empresaId === empresaId);
     if (!x) return null;
     const { empresaId: _e, ...resto } = x;
-    return resto;
+    return describirCambioDemo(resto);
   },
 
   // ---- Auditorías de herramientas (ADR 041): mismas reglas que las funciones de la base.

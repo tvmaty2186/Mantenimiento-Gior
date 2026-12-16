@@ -48,6 +48,7 @@ interface BorradorPlan {
   equipoId: string;
   areaId: string;
   formularioId: string;
+  tecnicoId?: string;
   frecuencia: FrecuenciaPlan;
   cada: string;
   inicio: string;
@@ -75,6 +76,7 @@ export function FormularioPlan({
   equipos,
   areas,
   formularios,
+  tecnicos = [],
   hoy,
   varios = false,
   localInicial = "",
@@ -91,6 +93,8 @@ export function FormularioPlan({
   equipos: Array<Opcion & { localId: string; tipo?: string | null }>;
   areas: Opcion[];
   formularios: Array<Opcion & { uso?: UsoFormulario; tiposEquipo?: string[] }>;
+  /** Técnicos de la empresa: las OT del plan salen asignadas al elegido (ADR 108). */
+  tecnicos?: Opcion[];
   hoy: string;
   /** Plan en varios locales (ADR 052): elige locales y, si querés, un tipo de equipo. */
   varios?: boolean;
@@ -128,6 +132,7 @@ export function FormularioPlan({
   const [campos, setCampos] = useState<Record<string, string | string[]> | null>(null);
   const [vuelta, setVuelta] = useState(0);
   const [formularioId, setFormularioId] = useState(plan?.formularioId ?? "");
+  const [tecnicoId, setTecnicoId] = useState(plan?.tecnicoId ?? "");
   const equipoElegido = equipos.find(
     (x) => x.id === equipoId && x.localId === localId,
   );
@@ -170,6 +175,7 @@ export function FormularioPlan({
     setEquipoId(equipoInicial || (local === b.localId ? b.equipoId : ""));
     setAreaId(b.areaId);
     setFormularioId(formularioNuevo || b.formularioId);
+    setTecnicoId(b.tecnicoId ?? "");
     setFrecuencia(b.frecuencia);
     setCada(b.cada);
     setInicio(b.inicio);
@@ -192,6 +198,7 @@ export function FormularioPlan({
         equipoId,
         areaId,
         formularioId,
+        tecnicoId,
         frecuencia,
         cada,
         inicio,
@@ -405,6 +412,20 @@ export function FormularioPlan({
                     }
                   : undefined
               }
+            />
+          </Campo>
+          <Campo
+            etiqueta={textos.etiquetas.tecnico}
+            opcional
+            error={e.tecnicoId}
+            ayuda={textos.ayudas.tecnicoPlan}
+          >
+            <Desplegable
+              name="tecnicoId"
+              opcional
+              opciones={tecnicos}
+              valor={tecnicoId ? [tecnicoId] : []}
+              alCambiar={(ids) => setTecnicoId(ids[0] ?? "")}
             />
           </Campo>
           <Campo etiqueta={textos.etiquetas.prioridad} error={e.prioridad}>

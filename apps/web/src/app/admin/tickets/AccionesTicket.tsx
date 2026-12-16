@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { Ban, CheckCheck, ClipboardPlus, Combine, Eye, RotateCcw } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, GrupoBotones, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, GrupoBotones, Selector, textos } from '@gior/ui';
 import type { EstadoTicket } from '@/lib/datos/tipos';
 import { useEnvio } from '@/componentes/useEnvio';
 import { cambiarEstadoTicket, convertirEnOt, type EstadoTicketForm } from './acciones';
 
-type Paso = null | 'rechazado' | 'unido' | 'reabrir';
+type Paso = null | 'rechazado' | 'unido' | 'reabrir' | 'ot';
+
+type OpcionTecnico = { id: string; nombre: string; sugerida?: boolean; motivos?: string[] };
 
 /**
  * Acciones según el estado y los permisos:
@@ -19,16 +21,20 @@ export function AccionesTicket({
   puedeCrearOt,
   puedeCerrar,
   otros,
+  tecnicos,
 }: {
   ticket: { id: string; version: number; estado: EstadoTicket };
   gestiona: boolean;
   puedeCrearOt: boolean;
   puedeCerrar: boolean;
   otros: Array<{ id: string; texto: string }>;
+  /** Técnicos para asignar al crear la OT (sin permiso para asignar: no se muestra). */
+  tecnicos?: OpcionTecnico[];
 }) {
   const estado = useEnvio<EstadoTicketForm>(cambiarEstadoTicket, {});
   const ot = useEnvio<EstadoTicketForm>(convertirEnOt, {});
   const [paso, setPaso] = useState<Paso>(null);
+  const [elegidos, setElegidos] = useState<string[]>([]);
   const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
   const e = estado.estado.errores ?? {};
   const mensaje = estado.estado.mensaje ?? ot.estado.mensaje;
@@ -39,6 +45,34 @@ export function AccionesTicket({
       <input type="hidden" name="version" value={ticket.version} />
     </>
   );
+
+  // Crear OT: formulario corto con técnico y fecha (pedido de la prueba: antes salía sin asignar ni fecha).
+  if (paso === 'ot') {
+    const eo = ot.estado.errores ?? {};
+    return (
+      <form onSubmit={ot.enviar} noValidate className="flex flex-col gap-4">
+        {ot.estado.mensaje ? <Alerta tono="peligro">{ot.estado.mensaje}</Alerta> : null}
+        {ocultos}
+        <p className="text-texto-2">{textos.ayudas.otDesdeTicket}</p>
+        {tecnicos ? (
+          <Campo etiqueta={textos.etiquetas.tecnicos} opcional ayuda={textos.ayudas.tecnicosAlCrear} className="max-w-xl">
+            <Desplegable name="tecnicos" multiple opciones={tecnicos} valor={elegidos} alCambiar={setElegidos} />
+          </Campo>
+        ) : null}
+        <Campo etiqueta={textos.etiquetas.programadaPara} opcional error={eo.programadaPara} className="max-w-xl">
+          <Entrada name="programadaPara" type="datetime-local" />
+        </Campo>
+        <GrupoBotones alinear="inicio">
+          <Boton type="submit" icono={<ClipboardPlus className="size-5" />} cargando={ot.enviando}>
+            {textos.botones.crearOt}
+          </Boton>
+          <Boton variante="terciario" onClick={() => setPaso(null)} disabled={ot.enviando}>
+            {textos.botones.volver}
+          </Boton>
+        </GrupoBotones>
+      </form>
+    );
+  }
 
   if (paso) {
     return (
@@ -85,12 +119,9 @@ export function AccionesTicket({
   const botones: React.ReactNode[] = [];
   if (gestiona && abierto && puedeCrearOt) {
     botones.push(
-      <form key="ot" onSubmit={ot.enviar} noValidate>
-        {ocultos}
-        <Boton type="submit" icono={<ClipboardPlus className="size-5" />} cargando={ot.enviando} anchoCompleto>
-          {textos.botones.crearOt}
-        </Boton>
-      </form>,
+      <Boton key="ot" icono={<ClipboardPlus className="size-5" />} onClick={() => setPaso('ot')}>
+        {textos.botones.crearOt}
+      </Boton>,
     );
   }
   if (gestiona && ticket.estado === 'abierto') {

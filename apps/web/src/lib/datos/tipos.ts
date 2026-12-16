@@ -498,6 +498,8 @@ export interface DatosPlan {
   equipoId: string | null;
   areaId: string | null;
   formularioId: string | null;
+  /** ADR 108: las OT del plan salen asignadas a este técnico (opcional). */
+  tecnicoId?: string | null;
   prioridad: PrioridadOrden;
   frecuencia: FrecuenciaPlan;
   cada: number;
@@ -516,6 +518,7 @@ export interface Plan extends DatosPlan {
   equipoNombre: string | null;
   areaNombre: string | null;
   formularioNombre: string | null;
+  tecnicoNombre?: string | null;
   proximaFecha: string;
   generadas: number;
   version: number;
@@ -611,7 +614,13 @@ export interface CambioResumen {
   actorTipo: string;
   titulo: string;
   campos: string[];
+  /** "Estado: Asignada → En curso; Prioridad: Media → Alta" (informe 16/12). */
+  resumen: string;
 }
+
+/** Filtros especiales de persona en el historial: cambios automáticos y de personas que ya no están. */
+export const ACTOR_SISTEMA = 'sistema';
+export const ACTOR_BORRADAS = 'borradas';
 
 export interface Cambio extends CambioResumen {
   antes: Record<string, unknown> | null;
@@ -623,6 +632,7 @@ export interface FiltroHistorial {
   desde: string;
   hasta: string;
   tabla: string | null;
+  /** Una persona, ACTOR_SISTEMA o ACTOR_BORRADAS. */
   actorId: string | null;
 }
 

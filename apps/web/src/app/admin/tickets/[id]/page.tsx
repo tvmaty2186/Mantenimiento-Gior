@@ -19,6 +19,7 @@ import { FormularioTicket } from '../FormularioTicket';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { iaDisponible } from '@/lib/ia/agente';
 import { SugerenciaIa } from '../PropuestaIa';
+import { sugerirTecnicos } from '../../ordenes/sugerencias';
 
 export const metadata: Metadata = { title: 'Ticket' };
 
@@ -62,6 +63,27 @@ export default async function PaginaTicket({
     ? await Promise.all([tecnicosCercanos(repo, empresa.id, permisos, ticket), repo.propuestasIa(empresa.id, id)])
     : [null, []];
   const propuestaPendiente = propuestas.find((p) => p.estado === 'pendiente') ?? null;
+  // Técnicos para el formulario corto de "Crear OT" (mismos sugeridos que en la OT, ADR 058).
+  const puedeCrearOt = puede(permisos, 'ordenes.crear', 'locales_asignados');
+  const asigna = gestiona && abierto && puedeCrearOt && puede(permisos, 'ordenes.asignar', 'locales_asignados');
+  const ahora = Date.now();
+  const [tecnicosEmpresa, turnos, ordenes] = asigna
+    ? await Promise.all([
+        repo.tecnicosDetalle(empresa.id),
+        puede(permisos, 'turnos.ver', 'empresa')
+          ? repo.turnos(empresa.id, new Date(ahora - 86_400_000).toISOString(), new Date(ahora + 31 * 86_400_000).toISOString())
+          : Promise.resolve(null),
+        repo.ordenes(empresa.id),
+      ])
+    : [[], null, []];
+  const opcionesTecnicos = asigna
+    ? sugerirTecnicos(tecnicosEmpresa, {
+        orden: { localId: ticket.localId, areaId: ticket.areaId },
+        areas: areas.map((a) => ({ id: a.id, nombre: a.nombre })),
+        turnos,
+        ordenes,
+      }).map((t) => ({ id: t.id, nombre: t.nombre, sugerida: t.sugerida, motivos: t.motivos }))
+    : undefined;
   const otros = todos
     .filter((t) => t.id !== ticket.id && !['rechazado', 'unido', 'cerrado'].includes(t.estado))
     .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
@@ -156,9 +178,10 @@ export default async function PaginaTicket({
         <AccionesTicket
           ticket={{ id: ticket.id, version: ticket.version, estado: ticket.estado }}
           gestiona={gestiona}
-          puedeCrearOt={puede(permisos, 'ordenes.crear', 'locales_asignados')}
+          puedeCrearOt={puedeCrearOt}
           puedeCerrar={puedeCerrar}
           otros={otros}
+          tecnicos={opcionesTecnicos}
         />
         {cercanos ? (
           <div className="mt-6 border-t border-borde pt-6">

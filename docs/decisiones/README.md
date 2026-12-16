@@ -112,3 +112,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [105](105-solo-tecnicos-feriados-eliminar.md) | Solo técnicos en las listas, feriados en turnos y eliminar lo que nunca se usó | Aceptada |
 | [106](106-mapa-importar-roles-modulo.md) | Marcar en el mapa, importar herramientas y personal, y permisos por módulo | Aceptada |
 | [107](107-sitios-y-depositos-una-lista.md) | Sitios y Depósitos, una sola lista | Aceptada |
+| [108](108-arreglos-chicos-del-informe.md) | Arreglos chicos del informe: OT desde ticket, asignación, planes, unidades e historial | Aceptada |

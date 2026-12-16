@@ -35,7 +35,8 @@ export default async function PaginaCambio({ params }: { params: Promise<{ id: s
         <div className="flex flex-col gap-0.5">
           <dt className="text-sm font-semibold text-texto-2">{textos.etiquetas.quien}</dt>
           <dd className="[overflow-wrap:anywhere]">
-            {c.actorNombre ?? (c.actorTipo === 'agente' ? textos.estados.actorAgente : textos.estados.actorSistema)}
+            {c.actorNombre ??
+              (c.actorId ? textos.estados.actorBorrado : c.actorTipo === 'agente' ? textos.estados.actorAgente : textos.estados.actorSistema)}
           </dd>
         </div>
         <div className="flex flex-col gap-0.5">

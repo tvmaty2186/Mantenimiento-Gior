@@ -33,6 +33,11 @@
 **Para la OT** es optativo y solo aparece en los egresos. Ayuda: "Si el repuesto se usó en un trabajo, elegí la OT. Así queda en la ficha y en los reportes."
 En la ficha del artículo, cada movimiento cargado a una OT muestra su número (ejemplo: `OT-000003`) con enlace.
 
+### Unidad del artículo
+Al crear o editar un artículo, **Unidad** es una lista: Unidad (u), Par, Juego, Caja, Paquete, Bolsa, Rollo, Metro (m),
+Metro cuadrado (m²), Litro (l), Mililitro (ml), Kilo (kg) y Gramo (g). Si un artículo ya tenía otra unidad escrita a mano, sigue
+apareciendo al final de la lista.
+
 ### Cargar muchos artículos desde Excel
 1. Entrá en Configuración › **Importar**.
 2. En **Qué querés importar** elegí **Artículos de stock**. Ayuda: "El código no se repite. Categorías: Repuesto, Insumo, Herramienta, EPP, Ropa de trabajo u Otro."

@@ -26,8 +26,10 @@ test.describe('Órdenes de trabajo', () => {
     await elegirEnDesplegable(page, 'Técnicos', 'Tomás Técnico');
     await elegirEnDesplegable(page, 'Técnicos', 'Tamara Técnica');
     await page.getByLabel('Técnico principal').selectOption({ label: 'Tamara Técnica' });
-    await page.getByRole('button', { name: 'Guardar asignación' }).click();
+    // Se guarda solo al elegir: no hay botón.
+    await expect(page.getByRole('button', { name: 'Guardar asignación' })).toHaveCount(0);
     await expect(page.getByText('La asignación se guardó.')).toBeVisible();
+    await expect(page.getByText('Guardando la asignación…')).toHaveCount(0);
     await expect(page.getByText('Asignada', { exact: true }).first()).toBeVisible();
 
     await page.goto('/admin/ordenes');
@@ -108,7 +110,7 @@ test.describe('Órdenes de trabajo', () => {
     const r = await page.goto('/admin/ordenes/ot-6');
     expect(r?.status()).toBe(404);
     await page.goto('/admin/ordenes/ot-1');
-    await expect(page.getByRole('button', { name: 'Guardar asignación' })).toHaveCount(0);
+    await expect(page.getByLabel('Técnicos', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Guardar OT' })).toHaveCount(0);
   });
 

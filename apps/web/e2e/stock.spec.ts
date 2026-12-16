@@ -82,10 +82,13 @@ test.describe('Stock', () => {
     await page.getByLabel('Código').fill('cin-aisl');
     await page.getByLabel('Nombre').fill('Cinta aisladora');
     await page.getByLabel('Categoría').selectOption({ label: 'Insumo' });
+    // Unidad en lista (antes era texto libre).
+    await page.getByLabel('Unidad', { exact: true }).selectOption({ label: 'Rollo' });
     await page.getByLabel('Stock mínimo').fill('2,5');
     await page.getByRole('button', { name: 'Crear artículo' }).click();
     await expect(page.getByText('Se creó el artículo.')).toBeVisible();
     await expect(page.getByText('CIN-AISL')).toBeVisible();
+    await expect(page.getByLabel('Unidad', { exact: true })).toHaveValue('rollo');
 
     await page.goto('/admin/stock/depositos');
     await page.getByLabel('Nombre').fill('Caja de Tamara');
