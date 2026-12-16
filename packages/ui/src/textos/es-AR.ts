@@ -314,7 +314,7 @@ export const textos = {
     deTotal: 'de',
     permisosMarcados: 'permisos',
     alcance: 'Alcance',
-    marcarEnMapa: 'Marcar en el mapa',
+    marcarEnMapa: 'Ubicar en el mapa',
     sitioDelDeposito: 'Dónde queda (sitio)',
     articulosConStock: 'artículos con stock',
     depositoDeStock: 'Depósito de stock',

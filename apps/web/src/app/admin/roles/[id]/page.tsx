@@ -21,7 +21,7 @@ export default async function PaginaRol({ params }: { params: Promise<{ id: stri
     <div className="flex flex-col gap-6">
       <Encabezado titulo={rol.nombre} ayuda={rol.descripcion || textos.ayudas.permisosDelRol} />
       {editable ? null : <Alerta tono="info">{textos.mensajes.sinPermisoEditar}</Alerta>}
-      <PermisosPorModulo key={`${rol.id}-${rol.version}`} rol={rol} editable={editable} />
+      <PermisosPorModulo key={rol.id} rol={rol} editable={editable} />
     </div>
   );
 }
