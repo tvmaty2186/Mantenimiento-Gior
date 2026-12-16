@@ -1,0 +1,39 @@
+name: Capturas
+
+# Capturas de pantalla del portal del encargado en celular y computadora (doc 13 §4).
+# Se corre a mano (Actions › Capturas › Run workflow) o al subir una rama `capturas/...`.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['capturas/**']
+
+permissions:
+  contents: read
+
+jobs:
+  capturas:
+    name: Capturas del portal
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compilar en modo demo
+        run: pnpm --filter @gior/web build
+        env:
+          GIOR_MODO_DEMO: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Instalar Chromium
+        run: pnpm --filter @gior/web exec playwright install --with-deps chromium
+      - name: Capturas
+        run: pnpm --filter @gior/web exec playwright test -c playwright.capturas.config.ts
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-portal
+          path: apps/web/capturas/salida
+          retention-days: 7
