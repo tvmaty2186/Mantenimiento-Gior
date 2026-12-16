@@ -1,0 +1,65 @@
+
+Running 61 tests using 1 worker
+
+[1/61] e2e/diseno.spec.ts:123:7 › Portal del encargado › diseño correcto a 320 px
+[2/61] e2e/diseno.spec.ts:123:7 › Portal del encargado › diseño correcto a 390 px
+[3/61] e2e/diseno.spec.ts:123:7 › Portal del encargado › diseño correcto a 768 px
+[4/61] e2e/diseno.spec.ts:123:7 › Portal del encargado › diseño correcto a 1024 px
+[5/61] e2e/diseno.spec.ts:123:7 › Portal del encargado › diseño correcto a 1440 px
+[6/61] e2e/diseno.spec.ts:132:5 › Portal del encargado › texto agrandado al 150 % sin desbordes
+[7/61] e2e/diseno.spec.ts:149:7 › Portal del encargado › a pantalla completa usa todo el ancho
+[8/61] e2e/diseno.spec.ts:165:5 › Portal del encargado › accesibilidad AA (axe)
+[9/61] e2e/diseno.spec.ts:123:7 › Reportar un problema › diseño correcto a 320 px
+[10/61] e2e/diseno.spec.ts:123:7 › Reportar un problema › diseño correcto a 390 px
+[11/61] e2e/diseno.spec.ts:123:7 › Reportar un problema › diseño correcto a 768 px
+[12/61] e2e/diseno.spec.ts:123:7 › Reportar un problema › diseño correcto a 1024 px
+[13/61] e2e/diseno.spec.ts:123:7 › Reportar un problema › diseño correcto a 1440 px
+[14/61] e2e/diseno.spec.ts:132:5 › Reportar un problema › texto agrandado al 150 % sin desbordes
+[15/61] e2e/diseno.spec.ts:149:7 › Reportar un problema › a pantalla completa usa todo el ancho
+[16/61] e2e/diseno.spec.ts:165:5 › Reportar un problema › accesibilidad AA (axe)
+[17/61] e2e/diseno.spec.ts:123:7 › Reportar con el equipo del QR › diseño correcto a 320 px
+[18/61] e2e/diseno.spec.ts:123:7 › Reportar con el equipo del QR › diseño correcto a 390 px
+[19/61] e2e/diseno.spec.ts:123:7 › Reportar con el equipo del QR › diseño correcto a 768 px
+[20/61] e2e/diseno.spec.ts:123:7 › Reportar con el equipo del QR › diseño correcto a 1024 px
+[21/61] e2e/diseno.spec.ts:123:7 › Reportar con el equipo del QR › diseño correcto a 1440 px
+[22/61] e2e/diseno.spec.ts:132:5 › Reportar con el equipo del QR › texto agrandado al 150 % sin desbordes
+[23/61] e2e/diseno.spec.ts:149:7 › Reportar con el equipo del QR › a pantalla completa usa todo el ancho
+[24/61] e2e/diseno.spec.ts:165:5 › Reportar con el equipo del QR › accesibilidad AA (axe)
+[25/61] e2e/diseno.spec.ts:123:7 › Pedido del encargado para firmar › diseño correcto a 320 px
+[26/61] e2e/diseno.spec.ts:123:7 › Pedido del encargado para firmar › diseño correcto a 390 px
+[27/61] e2e/diseno.spec.ts:123:7 › Pedido del encargado para firmar › diseño correcto a 768 px
+[28/61] e2e/diseno.spec.ts:123:7 › Pedido del encargado para firmar › diseño correcto a 1024 px
+[29/61] e2e/diseno.spec.ts:123:7 › Pedido del encargado para firmar › diseño correcto a 1440 px
+[30/61] e2e/diseno.spec.ts:132:5 › Pedido del encargado para firmar › texto agrandado al 150 % sin desbordes
+[31/61] e2e/diseno.spec.ts:149:7 › Pedido del encargado para firmar › a pantalla completa usa todo el ancho
+[32/61] e2e/diseno.spec.ts:165:5 › Pedido del encargado para firmar › accesibilidad AA (axe)
+[33/61] e2e/diseno.spec.ts:123:7 › OT del local en el portal › diseño correcto a 320 px
+[34/61] e2e/diseno.spec.ts:123:7 › OT del local en el portal › diseño correcto a 390 px
+[35/61] e2e/diseno.spec.ts:123:7 › OT del local en el portal › diseño correcto a 768 px
+[36/61] e2e/diseno.spec.ts:123:7 › OT del local en el portal › diseño correcto a 1024 px
+[37/61] e2e/diseno.spec.ts:123:7 › OT del local en el portal › diseño correcto a 1440 px
+[38/61] e2e/diseno.spec.ts:132:5 › OT del local en el portal › texto agrandado al 150 % sin desbordes
+[39/61] e2e/diseno.spec.ts:149:7 › OT del local en el portal › a pantalla completa usa todo el ancho
+[40/61] e2e/diseno.spec.ts:165:5 › OT del local en el portal › accesibilidad AA (axe)
+[41/61] e2e/diseno.spec.ts:123:7 › Tickets › diseño correcto a 320 px
+[42/61] e2e/diseno.spec.ts:123:7 › Tickets › diseño correcto a 390 px
+[43/61] e2e/diseno.spec.ts:123:7 › Tickets › diseño correcto a 768 px
+[44/61] e2e/diseno.spec.ts:123:7 › Tickets › diseño correcto a 1024 px
+[45/61] e2e/diseno.spec.ts:123:7 › Tickets › diseño correcto a 1440 px
+[46/61] e2e/diseno.spec.ts:132:5 › Tickets › texto agrandado al 150 % sin desbordes
+[47/61] e2e/diseno.spec.ts:149:7 › Tickets › a pantalla completa usa todo el ancho
+[48/61] e2e/diseno.spec.ts:165:5 › Tickets › accesibilidad AA (axe)
+[49/61] e2e/local.spec.ts:19:3 › Portal del encargado (ADR 068) › entra a su local, ve lo que tiene para firmar y sus pedidos
+[50/61] e2e/local.spec.ts:34:3 › Portal del encargado (ADR 068) › reporta un problema con el equipo, la urgencia y una foto
+[51/61] e2e/local.spec.ts:57:3 › Portal del encargado (ADR 068) › si no sabe qué equipo es, igual lo puede reportar
+[52/61] e2e/local.spec.ts:67:3 › Portal del encargado (ADR 068) › sube varias fotos de una vez y no la obliga a usar la cámara
+[53/61] e2e/local.spec.ts:81:3 › Portal del encargado (ADR 068) › ve quién va y cuándo, y una OT sin pedido también se abre en el portal
+[54/61] e2e/local.spec.ts:91:3 › Portal del encargado (ADR 068) › en la compu el pedido se abre a dos columnas
+[55/61] e2e/local.spec.ts:100:3 › Portal del encargado (ADR 068) › el administrador sigue entrando al panel
+[56/61] e2e/tickets.spec.ts:9:3 › Tickets de los locales › el encargado crea un ticket eligiendo la especialidad y escribe en el hilo
+[57/61] e2e/tickets.spec.ts:39:3 › Tickets de los locales › desde la ficha del equipo se reporta una falla
+[58/61] e2e/tickets.spec.ts:46:3 › Tickets de los locales › administración revisa el ticket y crea la OT
+[59/61] e2e/tickets.spec.ts:82:3 › Tickets de los locales › la IA sugiere cómo clasificar y una persona la aplica
+[60/61] e2e/tickets.spec.ts:100:3 › Tickets de los locales › unir un ticket a otro y rechazar pide motivo
+[61/61] e2e/tickets.spec.ts:117:3 › Tickets de los locales › el encargado reabre un ticket resuelto contando por qué
+  61 passed (57.7s)
