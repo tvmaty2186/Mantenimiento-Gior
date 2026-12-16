@@ -115,15 +115,18 @@ test.describe('Tickets de los locales', () => {
   });
 
   test('el encargado reabre un ticket resuelto contando por qué', async ({ page }) => {
+    // Lo hace desde su portal (ADR 110) y vuelve ahí.
     await ingresar(page, 'encargado@demo.gior');
-    await page.goto('/admin/tickets/tk-2');
-    await expect(page.getByText('Si quedó bien, cerralo.', { exact: false })).toBeVisible();
-    await page.getByRole('button', { name: 'Reabrir' }).click();
-    await page.getByRole('button', { name: 'Reabrir' }).click();
+    await page.goto('/local/tickets/tk-2');
+    const cierre = page.getByRole('region', { name: '¿Quedó resuelto?' });
+    await expect(cierre.getByText('Si quedó bien, cerralo.', { exact: false })).toBeVisible();
+    await cierre.getByRole('button', { name: 'Reabrir' }).click();
+    await cierre.getByRole('button', { name: 'Reabrir' }).click();
     await expect(page.getByText('Contá por qué sigue el problema.')).toBeVisible();
     await page.getByLabel('Motivo').fill('Volvió a hacer ruido a la noche');
-    await page.getByRole('button', { name: 'Reabrir' }).click();
-    await expect(page.getByRole('region', { name: 'Datos del ticket' })).toContainText('En revisión');
+    await cierre.getByRole('button', { name: 'Reabrir' }).click();
+    await expect(page).toHaveURL(/\/local\/tickets\/tk-2\?estado=en_revision/);
+    await expect(page.getByText('El ticket quedó: En revisión.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Reabierto: Volvió a hacer ruido a la noche');
   });
 });

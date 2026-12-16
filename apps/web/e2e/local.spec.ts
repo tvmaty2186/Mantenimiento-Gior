@@ -64,6 +64,39 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByText('El ticket se envió. Vas a ver acá cada cambio.')).toBeVisible();
   });
 
+  test('sube varias fotos de una vez y no la obliga a usar la cámara', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/local/nuevo');
+    await elegir(page, 'No sé cuál es');
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    const archivo = page.locator('input[type="file"]');
+    await expect(archivo).not.toHaveAttribute('capture');
+    await archivo.setInputFiles([
+      { name: 'a.png', mimeType: 'image/png', buffer: FOTO },
+      { name: 'b.png', mimeType: 'image/png', buffer: FOTO },
+    ]);
+    await expect(page.getByRole('button', { name: 'Quitar foto 2' })).toBeVisible();
+  });
+
+  test('ve quién va y cuándo, y una OT sin pedido también se abre en el portal', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/local/ordenes/ot-1');
+    await expect(page.getByRole('heading', { name: 'Freidora no calienta', level: 1 })).toBeVisible();
+    const trabajo = page.getByRole('region', { name: 'Trabajo' });
+    await expect(trabajo).toContainText('Programada para');
+    // La barra del portal: sin el menú del panel.
+    await expect(page.getByRole('navigation', { name: 'Menú principal' })).toHaveCount(0);
+  });
+
+  test('en la compu el pedido se abre a dos columnas', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/local/tickets/tk-1');
+    const datos = await page.getByRole('region', { name: 'Fotos y archivos' }).boundingBox();
+    const charla = await page.getByRole('region', { name: 'Conversación' }).boundingBox();
+    expect(datos && charla && charla.x > datos.x + datos.width - 1).toBeTruthy();
+  });
+
   test('el administrador sigue entrando al panel', async ({ page }) => {
     await ingresar(page);
     await expect(page).toHaveURL(/\/admin/);

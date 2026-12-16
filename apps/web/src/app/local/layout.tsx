@@ -1,73 +1,9 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
-import { Bell, LayoutGrid, LogOut, UserRound } from 'lucide-react';
-import { Boton, textos } from '@gior/ui';
-import { contexto } from '@/lib/contexto';
-import { repositorio } from '@/lib/datos';
-import { marcaActual } from '@/lib/marca';
-import { LogoMarca } from '@/componentes/LogoMarca';
-import { salir } from '../admin/acciones';
-import { BotonVolver } from '@/componentes/BotonVolver';
-import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
+import { ShellPortal } from '@/componentes/portal/ShellPortal';
 
 export const metadata: Metadata = { title: { template: '%s · Mi local', default: 'Mi local' }, manifest: '/manifest.webmanifest' };
 
-/** Portal del encargado (ADR 068): pensado para el celular, con lo justo para reportar y seguir sus pedidos. */
-export default async function LayoutLocal({ children }: { children: React.ReactNode }) {
-  const { empresa, modo } = await contexto();
-  const [marca, sinLeer] = await Promise.all([
-    marcaActual(),
-    empresa ? repositorio().then((r) => r.avisosSinLeer(empresa.id)) : Promise.resolve(0),
-  ]);
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <IndicadorNavegacion />
-      {modo === 'demo' ? (
-        <div className="border-b border-info bg-info-suave px-4 py-2 text-sm text-texto" role="status">
-          <strong>{textos.titulos.modoDemo}.</strong> {textos.ayudas.modoDemo}
-        </div>
-      ) : null}
-      <header className="z-40 bg-marca text-sobre-marca shadow-sm">
-        <div className="mx-auto flex min-h-14 w-full max-w-2xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2">
-          <Link href="/local" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold hover:bg-marca-hover">
-            <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
-          </Link>
-          <div className="ml-auto flex items-center gap-2">
-            {empresa ? (
-              <Link
-                href="/admin/avisos"
-                aria-label={sinLeer > 0 ? `${textos.titulos.avisos}: ${sinLeer} ${textos.estados.sinLeer.toLowerCase()}` : textos.titulos.avisos}
-                title={textos.titulos.avisos}
-                className="relative inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover"
-              >
-                <Bell aria-hidden="true" className="size-5" />
-                {sinLeer > 0 ? (
-                  <span aria-hidden="true" className="numeros absolute right-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-acento px-1 text-xs font-bold">
-                    {sinLeer}
-                  </span>
-                ) : null}
-              </Link>
-            ) : null}
-            <Link
-              href="/admin/mi-legajo"
-              aria-label={textos.titulos.miLegajo}
-              title={textos.titulos.miLegajo}
-              className="inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover"
-            >
-              <UserRound aria-hidden="true" className="size-5" />
-            </Link>
-            <form action={salir}>
-              <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />}>
-                {textos.botones.salir}
-              </Boton>
-            </form>
-          </div>
-        </div>
-      </header>
-      <main id="contenido" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-6">
-        <BotonVolver />
-        {children}
-      </main>
-    </div>
-  );
+/** Portal del encargado (ADR 068 y 110): anda igual de bien en el celular y en la compu. */
+export default function LayoutLocal({ children }: { children: React.ReactNode }) {
+  return <ShellPortal>{children}</ShellPortal>;
 }

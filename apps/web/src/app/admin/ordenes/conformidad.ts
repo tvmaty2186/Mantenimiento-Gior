@@ -67,7 +67,8 @@ export async function firmarConformidad(
   });
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   // Solo se vuelve a pantallas del panel.
-  const destino = /^\/(admin\/(ordenes|tickets)|local\/tickets)\/[\w-]+$/.test(volverA) ? volverA : `/admin/ordenes/${ordenId}`;
+  const destino = /^\/(admin\/(ordenes|tickets)|local\/(tickets|ordenes))\/[\w-]+$/.test(volverA) ? volverA : `/admin/ordenes/${ordenId}`;
   revalidatePath(destino);
+  revalidatePath('/local');
   redirect(`${destino}?conformidad=1`);
 }

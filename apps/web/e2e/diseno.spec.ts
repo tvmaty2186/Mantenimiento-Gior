@@ -65,6 +65,7 @@ const PANTALLAS = [
   { ruta: '/local/nuevo', nombre: 'Reportar un problema', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/nuevo?equipo=eq-emp-demo-1-2', nombre: 'Reportar con el equipo del QR', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/tickets/tk-5', nombre: 'Pedido del encargado para firmar', conSesion: true, email: 'encargado@demo.gior' },
+  { ruta: '/local/ordenes/ot-1', nombre: 'OT del local en el portal', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/admin/auditorias', nombre: 'Mis auditorías (técnica)', conSesion: true, email: 'tecnico2@demo.gior' },
   { ruta: '/admin/auditorias/respuesta/resp-ctl-tec', nombre: 'Responder auditoría', conSesion: true, email: 'tecnico@demo.gior' },
   { ruta: '/admin/solicitudes', nombre: 'Solicitudes', conSesion: true },

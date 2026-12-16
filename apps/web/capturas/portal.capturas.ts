@@ -41,8 +41,8 @@ for (const a of ANCHOS) {
       ['/admin/avisos', '07-avisos'],
       ['/admin/avisos/configurar', '08-mis-avisos'],
       ['/admin/mi-legajo', '09-mi-legajo'],
-      ['/admin/ordenes/ot-9', '10-ot-desde-aviso'],
-      ['/admin/tickets/tk-1', '11-ticket-desde-aviso'],
+      ['/local/ordenes/ot-1', '10-ot-del-local'],
+      ['/local/tickets/tk-2', '11-pedido-resuelto'],
       ['/admin', '12-panel'],
     ] as const) {
       await page.goto(ruta);

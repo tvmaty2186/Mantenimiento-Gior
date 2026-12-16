@@ -33,18 +33,21 @@ export default async function PaginaLocal() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{textos.titulos.miLocal}</h1>
-      {puedeReportar ? (
-        <BotonEnlace href="/local/nuevo" tamano="grande" className="w-full" icono={<Megaphone className="size-5" />}>
-          {textos.botones.reportarProblema}
-        </BotonEnlace>
-      ) : null}
+      {/* En el celular el botón ocupa todo el ancho; en la compu queda al lado del título. */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold">{textos.titulos.miLocal}</h1>
+        {puedeReportar ? (
+          <BotonEnlace href="/local/nuevo" tamano="grande" className="w-full sm:w-auto" icono={<Megaphone className="size-5" />}>
+            {textos.botones.reportarProblema}
+          </BotonEnlace>
+        ) : null}
+      </div>
 
       {paraFirmar.length > 0 ? (
         <section aria-labelledby="para-firmar" className="flex flex-col gap-3">
           <h2 id="para-firmar" className="text-xl font-semibold">{textos.titulos.paraFirmar}</h2>
           <p className="text-texto-2">{textos.mensajes.firmarTrabajo}</p>
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 lg:grid-cols-2">
             {paraFirmar.map((t) => (
               <TarjetaPedido key={t.id} ticket={t} variosLocales={variosLocales} />
             ))}
@@ -55,7 +58,7 @@ export default async function PaginaLocal() {
       <section aria-labelledby="mis-pedidos" className="flex flex-col gap-3">
         <h2 id="mis-pedidos" className="text-xl font-semibold">{textos.titulos.misPedidos}</h2>
         {activos.length === 0 ? <p className="text-texto-2">{textos.mensajes.sinPedidosLocal}</p> : null}
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 lg:grid-cols-2">
           {activos.map((t) => (
             <TarjetaPedido key={t.id} ticket={t} variosLocales={variosLocales} />
           ))}
@@ -65,7 +68,7 @@ export default async function PaginaLocal() {
       {terminados.length > 0 ? (
         <details className="flex flex-col gap-3">
           <summary className="cursor-pointer text-xl font-semibold">{`${textos.titulos.terminados} (${terminados.length})`}</summary>
-          <ul className="mt-3 flex flex-col gap-3">
+          <ul className="mt-3 grid gap-3 lg:grid-cols-2">
             {terminados.slice(0, 30).map((t) => (
               <TarjetaPedido key={t.id} ticket={t} variosLocales={variosLocales} />
             ))}

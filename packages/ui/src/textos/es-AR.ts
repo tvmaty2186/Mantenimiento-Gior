@@ -1165,6 +1165,7 @@ export const textos = {
     miAgenda: 'Mi agenda',
     sinFecha: 'Sin fecha programada',
     miLocal: 'Mi local',
+    quedoResuelto: '¿Quedó resuelto?',
     misPedidos: 'Mis pedidos',
     paraFirmar: 'Para firmar',
     terminados: 'Terminados',
@@ -1173,6 +1174,7 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    sinTecnicoTodavia: 'Todavía no tiene técnico asignado.',
     guardandoAsignacion: 'Guardando la asignación…',
     eliminarParaSiempre: 'Se borra para siempre. Solo se puede si nunca se usó.',
     eliminado: 'Listo. Se eliminó.',

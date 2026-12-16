@@ -85,7 +85,7 @@ export function NuevoProblema({
 
   if (paso === 1) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex w-full max-w-3xl flex-col gap-6">
         {aviso ? <Alerta tono="peligro">{aviso}</Alerta> : null}
         {locales.length > 1 ? (
           <fieldset className="flex flex-col gap-3">
@@ -137,7 +137,7 @@ export function NuevoProblema({
   return (
     <form
       noValidate
-      className="flex flex-col gap-6"
+      className="flex w-full max-w-3xl flex-col gap-6"
       onSubmit={(ev) => {
         ev.preventDefault();
         const datos = new FormData(ev.currentTarget);
@@ -167,7 +167,7 @@ export function NuevoProblema({
       </Campo>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-lg font-semibold">{textos.etiquetas.queTanUrgente}</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {URGENCIAS.map((u) => (
             <Eleccion key={u} grupo="urgencia" elegida={u === urgencia} onElegir={() => setUrgencia(u)}>
               {PRIORIDAD_ORDEN[u].texto}
@@ -200,24 +200,22 @@ export function NuevoProblema({
           <label className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-borde px-4 text-lg font-semibold text-marca hover:bg-superficie-2">
             <Camera aria-hidden="true" className="size-5" />
             {textos.botones.agregarFoto}
+            {/* Sin `capture`: el celular ofrece sacar la foto o elegirla de la galería (antes abría solo la cámara). */}
             <input
               type="file"
               accept="image/*"
-              capture="environment"
+              multiple
               className="sr-only"
               onChange={async (ev) => {
-                const original = ev.target.files?.[0];
+                const elegidas = Array.from(ev.target.files ?? []).slice(0, MAX_FOTOS_REPORTE - fotos.length);
                 ev.target.value = '';
-                if (!original) return;
+                if (elegidas.length === 0) return;
                 setPreparando(true);
-                const chica = await achicarFoto(original);
+                const chicas = await Promise.all(elegidas.map((f) => achicarFoto(f)));
                 setPreparando(false);
-                if (chica.size > TAMANO_MAXIMO_ARCHIVO) {
-                  setAviso(textos.mensajes.archivoPesado);
-                  return;
-                }
-                setAviso(null);
-                setFotos((previas) => [...previas, chica].slice(0, MAX_FOTOS_REPORTE));
+                const buenas = chicas.filter((f) => f.size <= TAMANO_MAXIMO_ARCHIVO);
+                setAviso(buenas.length < chicas.length ? textos.mensajes.archivoPesado : null);
+                setFotos((previas) => [...previas, ...buenas].slice(0, MAX_FOTOS_REPORTE));
               }}
             />
           </label>

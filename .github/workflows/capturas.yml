@@ -8,7 +8,7 @@ on:
     branches: ['capturas/**']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capturas:
@@ -29,6 +29,12 @@ jobs:
           NEXT_TELEMETRY_DISABLED: '1'
       - name: Instalar Chromium
         run: pnpm --filter @gior/web exec playwright install --with-deps chromium
+      - name: Pruebas del portal
+        continue-on-error: true
+        run: |
+          mkdir -p capturas/salida
+          pnpm exec playwright test e2e/local.spec.ts e2e/tickets.spec.ts e2e/avisos.spec.ts e2e/fotos.spec.ts e2e/diseno.spec.ts e2e/inicio.spec.ts --reporter=line > capturas/salida/e2e.txt 2>&1
+        working-directory: apps/web
       - name: Capturas
         run: pnpm --filter @gior/web exec playwright test -c playwright.capturas.config.ts
       - if: always()
@@ -37,3 +43,13 @@ jobs:
           name: capturas-portal
           path: apps/web/capturas/salida
           retention-days: 7
+      # Las imágenes quedan también en la rama `<rama>-salida` (se puede borrar cuando ya no hacen falta).
+      - name: Guardar las capturas en una rama
+        if: always() && github.ref_type == 'branch' && startsWith(github.ref_name, 'capturas/')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${GITHUB_REF_NAME}-salida"
+          git add -f apps/web/capturas/salida
+          git commit -qm "Capturas del portal"
+          git push -f origin "${GITHUB_REF_NAME}-salida"

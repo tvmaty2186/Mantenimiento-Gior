@@ -2,7 +2,7 @@
 
 import { createHash } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 import { z } from 'zod';
 import { detectarTipoArchivo, nombreArchivoSeguro, normalizarCodigoQr, TAMANO_MAXIMO_ARCHIVO } from '@gior/shared';
 import { textos } from '@gior/ui';
@@ -54,7 +54,8 @@ export async function reportarProblema(_previo: EstadoReporte, formulario: FormD
   }
   revalidatePath('/local');
   revalidatePath('/admin/tickets');
-  redirect(`/local/tickets/${creado.datos.id}?creado=1${fallaron ? '&fotos=0' : ''}`);
+  // Reemplaza el formulario en el historial: Volver desde el pedido lleva a Mi local, no al formulario vacío.
+  redirect(`/local/tickets/${creado.datos.id}?creado=1${fallaron ? '&fotos=0' : ''}`, RedirectType.replace);
 }
 
 /** Lee el QR pegado en el equipo y devuelve cuál es, si es de la empresa (y la base dice que lo puede ver). */

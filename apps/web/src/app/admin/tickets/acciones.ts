@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { TIPOS_ATENCION, puede } from '@gior/shared';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoTicket, type PrioridadOrden } from '@/lib/datos';
+import { usaPortalLocal } from '@/lib/portal';
 import { contexto } from '@/lib/contexto';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
@@ -74,7 +75,7 @@ export async function cambiarEstadoTicket(_previo: EstadoTicketForm, formulario:
   if (motivo.length > 500) return { errores: { motivo: 'Usá hasta 500 caracteres.' } };
   const unidoA = String(formulario.get('unidoA') ?? '') || null;
   if (estado === 'unido' && !unidoA) return { errores: { unidoA: 'Elegí el ticket.' } };
-  const { empresa } = await contexto();
+  const { empresa, permisos } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id'));
   const repo = await repositorio();
@@ -85,7 +86,8 @@ export async function cambiarEstadoTicket(_previo: EstadoTicketForm, formulario:
       : { mensaje: resultado.mensaje };
   }
   rutas(id);
-  redirect(`/admin/tickets/${id}?estado=${estado}`);
+  // El encargado cierra o reabre desde su portal y vuelve ahí (ADR 110).
+  redirect(`${usaPortalLocal(permisos) ? '/local' : '/admin'}/tickets/${id}?estado=${estado}`);
 }
 
 export async function convertirEnOt(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {
