@@ -9,7 +9,15 @@ import { TIPO_DEPOSITO } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarDeposito, type EstadoStock } from './acciones';
 
-export function FormularioDeposito({ deposito, tecnicos }: { deposito?: Deposito; tecnicos: Array<{ id: string; nombre: string }> }) {
+export function FormularioDeposito({
+  deposito,
+  tecnicos,
+  sitios = [],
+}: {
+  deposito?: Deposito;
+  tecnicos: Array<{ id: string; nombre: string }>;
+  sitios?: Array<{ id: string; nombre: string }>;
+}) {
   const { estado, enviar, enviando } = useEnvio<EstadoStock>(guardarDeposito, {});
   const e = estado.errores ?? {};
   const [tipo, setTipo] = useState<TipoDeposito>(deposito?.tipo ?? 'central');
@@ -39,7 +47,18 @@ export function FormularioDeposito({ deposito, tecnicos }: { deposito?: Deposito
           <Campo etiqueta={textos.etiquetas.tecnicoDeposito} ayuda={textos.ayudas.depositoMovil} error={e.tecnicoId}>
             <ElegirConAlta alta="persona" name="tecnicoId" opcional opciones={tecnicos} inicial={deposito?.tecnicoId ?? ''} />
           </Campo>
-        ) : null}
+        ) : (
+          <Campo etiqueta={textos.etiquetas.sitioDelDeposito} ayuda={textos.ayudas.sitioDelDeposito} error={e.sitioId}>
+            <Selector name="sitioId" defaultValue={deposito?.sitioId ?? ''}>
+              <option value="">{textos.estados.sinLugar}</option>
+              {sitios.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.nombre}
+                </option>
+              ))}
+            </Selector>
+          </Campo>
+        )}
       </div>
       <Casilla name="activo" value="si" etiqueta={textos.etiquetas.depositoActivo} defaultChecked={deposito?.activo ?? true} />
       <div>

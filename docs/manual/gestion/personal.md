@@ -36,7 +36,8 @@ Estados: **Activo**, **No entró** (invitada, todavía no eligió contraseña), 
 | Supervisor regional | Pedidos, órdenes, preventivos y reportes de varios locales a su cargo (portal Mi local) |
 | Solo lectura | Consulta sin cambiar nada |
 
-Los nombres y permisos se cambian en Configuración › Roles y permisos.
+Los nombres y permisos se cambian en Configuración › Roles y permisos ([Roles y permisos](roles.md)).
+Para cargar mucha gente junta: Configuración › Importar › Personal (ver [Stock › Importar](stock.md)); quedan como invitaciones sin mandar.
 
 ## Datos demo
 `supervisor@demo.gior` (Sergio Supervisor, Supervisor regional de Palermo y Belgrano) y `encargado@demo.gior`

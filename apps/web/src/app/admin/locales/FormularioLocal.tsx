@@ -18,6 +18,7 @@ import type { Local } from '@/lib/datos/tipos';
 import { cuitDeSociedad, type SugerenciasLocal } from '@/lib/locales';
 import { ESTADO_UBICACION } from '@/componentes/estados';
 import { guardarLocal, validarUbicacion, type EstadoFormularioLocal } from './acciones';
+import { ElegirEnMapa } from '@/componentes/ElegirEnMapa';
 
 /** Alta y edición de un local, con su ubicación (coordenadas + radio de tolerancia). */
 export function FormularioLocal({
@@ -171,6 +172,9 @@ export function FormularioLocal({
             <Campo etiqueta={textos.etiquetas.radio} error={e.radioM} ayuda={textos.ayudas.radio}>
               <Entrada name="radioM" type="number" inputMode="numeric" min={20} max={2000} defaultValue={local?.radioM ?? 150} />
             </Campo>
+          </div>
+          <div className="mt-5">
+            <ElegirEnMapa lat={lat} lng={lng} alCambiar={(a, b) => { setLat(a); setLng(b); }} />
           </div>
           <GrupoBotones className="mt-5">
             <Boton variante="secundario" icono={<Crosshair className="size-5" />} onClick={usarMiUbicacion} cargando={buscando}>

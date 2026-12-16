@@ -1,5 +1,5 @@
 /**
- * Importación de locales, equipos y artículos de stock desde planillas (Excel).
+ * Importación de locales, equipos, artículos de stock, herramientas y personal desde planillas (Excel).
  * Lógica pura: recibe las filas ya leídas del archivo y devuelve, por cada fila, los datos listos
  * para guardar o la lista de problemas en español. La base vuelve a validar todo al guardar.
  */
@@ -7,13 +7,15 @@
 import type { CodigoPermiso } from './permisos';
 import { cuitValido, limpiarCuit } from './cuit';
 
-export type TipoImportacion = 'locales' | 'equipos' | 'articulos';
+export type TipoImportacion = 'locales' | 'equipos' | 'articulos' | 'herramientas' | 'personal';
 
 /** Permiso que hace falta para importar cada tipo: el mismo que para darlo de alta a mano. */
 export const PERMISO_IMPORTAR = {
   locales: 'locales.crear',
   equipos: 'equipos.crear',
   articulos: 'articulos.administrar',
+  herramientas: 'herramientas.administrar',
+  personal: 'usuarios.invitar',
 } as const satisfies Record<TipoImportacion, CodigoPermiso>;
 
 export interface ColumnaImportacion {
@@ -63,6 +65,22 @@ export const COLUMNAS_IMPORTACION: Record<TipoImportacion, readonly ColumnaImpor
     { clave: 'stockMinimo', titulo: 'Stock mínimo', obligatoria: false, alias: ['minimo', 'stock min'], ejemplo: 10 },
     { clave: 'descripcion', titulo: 'Descripción', obligatoria: false, alias: ['detalle', 'notas'], ejemplo: 'Para cámaras de 2 puertas' },
     { clave: 'reposicionDias', titulo: 'Reposición cada (días)', obligatoria: false, alias: ['reposicion', 'reponer cada'], ejemplo: '' },
+  ],
+  herramientas: [
+    { clave: 'codigo', titulo: 'Código', obligatoria: true, alias: ['cod', 'codigo de la herramienta'], ejemplo: 'TAL-01' },
+    { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['herramienta'], ejemplo: 'Taladro percutor' },
+    { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Bosch' },
+    { clave: 'nroSerie', titulo: 'Número de serie', obligatoria: false, alias: ['serie', 'nro de serie', 'n de serie'], ejemplo: 'GSB-13-0042' },
+    { clave: 'deposito', titulo: 'Dónde se guarda', obligatoria: false, alias: ['deposito', 'panol', 'lugar'], ejemplo: 'Pañol central' },
+    { clave: 'notas', titulo: 'Notas', obligatoria: false, alias: ['detalle', 'descripcion'], ejemplo: '' },
+  ],
+  personal: [
+    { clave: 'nombre', titulo: 'Nombre', obligatoria: true, ejemplo: 'Laura' },
+    { clave: 'apellido', titulo: 'Apellido', obligatoria: false, ejemplo: 'Gómez' },
+    { clave: 'email', titulo: 'Mail', obligatoria: false, alias: ['email', 'correo', 'e-mail'], ejemplo: 'laura@ejemplo.com' },
+    { clave: 'telefono', titulo: 'Teléfono', obligatoria: false, alias: ['tel', 'celular', 'whatsapp'], ejemplo: '11 5555-0000' },
+    { clave: 'rol', titulo: 'Rol', obligatoria: true, alias: ['puesto', 'perfil'], ejemplo: 'Técnico' },
+    { clave: 'locales', titulo: 'Locales', obligatoria: false, alias: ['local'], ejemplo: '' },
   ],
 };
 
@@ -119,6 +137,24 @@ export interface ArticuloImportado {
   /** Solo ropa y EPP: cada cuántos días se le repone a cada técnico (ADR 072). */
   reposicionDias: number | null;
   activo: true;
+}
+
+export interface HerramientaImportada {
+  codigo: string;
+  nombre: string;
+  marca: string | null;
+  nroSerie: string | null;
+  notas: string | null;
+  depositoId: string | null;
+}
+
+export interface PersonaImportada {
+  nombre: string;
+  apellido: string | null;
+  email: string | null;
+  telefono: string | null;
+  rolId: string;
+  locales: string[];
 }
 
 export interface ReferenciasImportacion {
@@ -476,5 +512,88 @@ export function analizarArticulos(
     (d) => d.codigo || null,
     'El código',
     ref.codigosExistentes,
+  );
+}
+
+/** Busca por nombre o código, sin importar mayúsculas ni tildes. */
+function buscarPorNombre<T extends { id: string; nombre: string; codigo?: string | null }>(lista: ReadonlyArray<T>, t: string): T | undefined {
+  const n = normalizarTexto(t);
+  return lista.find((x) => normalizarTexto(x.nombre) === n || (x.codigo ? normalizarTexto(x.codigo) === n : false));
+}
+
+export function analizarHerramientas(
+  hoja: readonly (readonly ValorCeldaImportada[])[],
+  ref: { depositos: ReadonlyArray<{ id: string; nombre: string }>; codigosExistentes: ReadonlySet<string> },
+): ResultadoAnalisis<HerramientaImportada> {
+  return analizar<HerramientaImportada>(
+    'herramientas',
+    hoja,
+    (valor, errores) => {
+      const codigo = texto(valor('codigo')).toUpperCase();
+      if (!codigo) errores.push('Falta el código de la herramienta.');
+      else if (!/^[A-Z0-9._-]{1,30}$/.test(codigo)) {
+        errores.push('Código: usá hasta 30 letras, números, punto, guion o guion bajo, sin espacios.');
+      }
+      const nombre = texto(valor('nombre'));
+      if (!nombre) errores.push('Falta el nombre de la herramienta.');
+      else if (nombre.length > 120) errores.push(`Nombre: tiene ${nombre.length} caracteres (máximo 120).`);
+      const lugar = texto(valor('deposito'));
+      const deposito = lugar ? buscarPorNombre(ref.depositos, lugar) : undefined;
+      if (lugar && !deposito) errores.push(`Dónde se guarda: no hay un depósito o pañol "${lugar}". Crealo primero o dejalo vacío.`);
+      return {
+        codigo,
+        nombre,
+        marca: textoOpcional(valor('marca'), 60, 'Marca', errores),
+        nroSerie: textoOpcional(valor('nroSerie'), 60, 'Número de serie', errores),
+        notas: textoOpcional(valor('notas'), 1000, 'Notas', errores),
+        depositoId: deposito?.id ?? null,
+      };
+    },
+    (d) => d.codigo || null,
+    'El código',
+    ref.codigosExistentes,
+  );
+}
+
+/**
+ * Personal (informe de prueba 16/12): cada fila queda como invitación sin mandar. El enlace se manda después desde
+ * Personal, por mail o WhatsApp. Necesita mail o teléfono.
+ */
+export function analizarPersonal(
+  hoja: readonly (readonly ValorCeldaImportada[])[],
+  ref: {
+    roles: ReadonlyArray<{ id: string; nombre: string; usaLocales: boolean }>;
+    locales: ReadonlyArray<{ id: string; nombre: string; codigo: string | null }>;
+    emailsExistentes: ReadonlySet<string>;
+  },
+): ResultadoAnalisis<PersonaImportada> {
+  return analizar<PersonaImportada>(
+    'personal',
+    hoja,
+    (valor, errores) => {
+      const nombre = texto(valor('nombre')).replace(/\s+/g, ' ');
+      if (!nombre) errores.push('Falta el nombre.');
+      else if (nombre.length > 80) errores.push(`Nombre: tiene ${nombre.length} caracteres (máximo 80).`);
+      const apellido = textoOpcional(valor('apellido'), 80, 'Apellido', errores);
+      const email = (texto(valor('email')) || null)?.toLowerCase() ?? null;
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errores.push(`Mail: "${email}" no es un mail válido.`);
+      const telefono = textoOpcional(valor('telefono'), 30, 'Teléfono', errores);
+      if (!email && !telefono) errores.push('Poné el mail o el teléfono, para poder mandarle la invitación.');
+      const textoRol = texto(valor('rol'));
+      const rol = textoRol ? buscarPorNombre(ref.roles, textoRol) : undefined;
+      if (!textoRol) errores.push('Falta el rol.');
+      else if (!rol) errores.push(`Rol "${textoRol}" no existe. Usá: ${ref.roles.map((r) => r.nombre).join(', ')}.`);
+      const locales: string[] = [];
+      for (const t of texto(valor('locales')).split(/[,;]/).map((x) => x.trim()).filter(Boolean)) {
+        const l = buscarPorNombre(ref.locales, t);
+        if (!l) errores.push(`Local "${t}" no existe.`);
+        else if (!locales.includes(l.id)) locales.push(l.id);
+      }
+      if (rol?.usaLocales && locales.length === 0 && textoRol) errores.push(`El rol ${rol.nombre} necesita al menos un local.`);
+      return { nombre, apellido, email, telefono, rolId: rol?.id ?? '', locales: rol?.usaLocales ? locales : [] };
+    },
+    (d) => d.email ?? d.telefono,
+    'El mail o teléfono',
+    ref.emailsExistentes,
   );
 }

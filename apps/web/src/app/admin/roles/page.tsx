@@ -4,6 +4,7 @@ import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import Link from '@/componentes/Enlace';
 import { MatrizPermisos } from './MatrizPermisos';
 import { NuevoRol } from './NuevoRol';
 
@@ -34,6 +35,26 @@ export default async function PaginaRoles() {
       ) : (
         <Alerta tono="info">{textos.mensajes.sinPermisoEditar}</Alerta>
       )}
+      <section aria-labelledby="lista-roles" className="hoja flex flex-col gap-3 p-5">
+        <h2 id="lista-roles" className="text-xl font-semibold">{textos.titulos.roles}</h2>
+        <p className="text-texto-2">{textos.ayudas.elegiRol}</p>
+        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {roles.map((r) => (
+            <li key={r.id}>
+              <Link
+                href={`/admin/roles/${encodeURIComponent(r.id)}`}
+                className="flex min-h-11 flex-col justify-center rounded border border-borde px-4 py-2 hover:bg-superficie-2"
+              >
+                <span className="font-semibold text-marca underline underline-offset-4">{r.nombre}</span>
+                <span className="text-sm text-texto-2">
+                  {Object.keys(r.permisos).length} {textos.etiquetas.permisosMarcados}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <h2 className="text-xl font-semibold">{textos.titulos.todosLosRoles}</h2>
       <MatrizPermisos
         roles={roles}
         editable={editable}

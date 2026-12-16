@@ -17,13 +17,17 @@ export default async function PaginaDepositos({ searchParams }: { searchParams: 
   if (!empresa || !(administra || puede(permisos, 'stock.ver'))) notFound();
   const { guardado } = await searchParams;
   const repo = await repositorio();
-  const [depositos, tecnicos] = await Promise.all([
+  const [depositos, tecnicos, saldos, sitios] = await Promise.all([
     repo.depositos(empresa.id),
     administra ? repo.tecnicos(empresa.id) : Promise.resolve([]),
+    repo.saldosStock(empresa.id),
+    administra ? repo.sitios(empresa.id) : Promise.resolve([]),
   ]);
+  const conStock = new Map<string, number>();
+  for (const s of saldos) if (s.cantidad > 0) conStock.set(s.depositoId, (conStock.get(s.depositoId) ?? 0) + 1);
   return (
     <div className="flex w-full flex-col gap-6">
-      <Encabezado titulo={textos.titulos.depositos} ayuda={textos.ayudas.stock} />
+      <Encabezado titulo={textos.titulos.depositos} ayuda={textos.ayudas.depositosYSitios} />
       {guardado ? <Alerta tono="exito">{textos.mensajes.depositoGuardado}</Alerta> : null}
       <section aria-labelledby="lista-depositos" className="hoja flex flex-col gap-4 p-5">
         <h2 id="lista-depositos" className="text-xl font-semibold">{textos.titulos.depositos}</h2>
@@ -45,6 +49,10 @@ export default async function PaginaDepositos({ searchParams }: { searchParams: 
                 )}
                 <span className="text-texto-2">{TIPO_DEPOSITO[d.tipo]}</span>
                 {d.tecnicoNombre ? <span className="text-texto-2">{d.tecnicoNombre}</span> : null}
+                {d.sitioNombre ? <span className="text-texto-2">{d.sitioNombre}</span> : null}
+                <span className="text-texto-2">
+                  {conStock.get(d.id) ?? 0} {textos.etiquetas.articulosConStock}
+                </span>
                 {d.activo ? null : <Insignia tono="neutro">{textos.estados.inactivo}</Insignia>}
               </li>
             ))}
@@ -54,7 +62,7 @@ export default async function PaginaDepositos({ searchParams }: { searchParams: 
       {administra ? (
         <section aria-labelledby="nuevo-deposito" className="hoja flex flex-col gap-4 p-5">
           <h2 id="nuevo-deposito" className="text-xl font-semibold">{textos.titulos.nuevoDeposito}</h2>
-          <FormularioDeposito tecnicos={tecnicos} />
+          <FormularioDeposito tecnicos={tecnicos} sitios={sitios.filter((s) => s.activo)} />
         </section>
       ) : null}
     </div>

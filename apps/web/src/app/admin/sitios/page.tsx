@@ -19,7 +19,9 @@ export default async function PaginaSitios({ searchParams }: { searchParams: Pro
   if (!empresa || !puede(permisos, 'configuracion.administrar')) notFound();
   const { guardado } = await searchParams;
   const repo = await repositorio();
-  const [sitios, locales] = await Promise.all([repo.sitios(empresa.id), repo.locales(empresa.id)]);
+  const [sitios, locales, depositos] = await Promise.all([repo.sitios(empresa.id), repo.locales(empresa.id), repo.depositos(empresa.id)]);
+  const depositoDe = new Map(depositos.filter((d) => d.sitioId).map((d) => [d.sitioId as string, d]));
+  const veStock = puede(permisos, 'articulos.administrar');
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
@@ -51,6 +53,18 @@ export default async function PaginaSitios({ searchParams }: { searchParams: Pro
                     <Insignia key={t} tono="info">{TIPO_SITIO[t]}</Insignia>
                   ))}
                   <span className="min-w-0 flex-1 basis-40 text-texto-2">{s.direccion ?? ''}</span>
+                  {depositoDe.get(s.id) ? (
+                    veStock ? (
+                      <Link
+                        href={`/admin/stock/depositos/${depositoDe.get(s.id)!.id}`}
+                        className="inline-flex min-h-11 items-center text-marca underline underline-offset-4 sm:min-h-0"
+                      >
+                        {textos.etiquetas.depositoDeStock}
+                      </Link>
+                    ) : (
+                      <span className="text-texto-2">{textos.etiquetas.depositoDeStock}</span>
+                    )
+                  ) : null}
                   {s.activo ? null : <Insignia tono="neutro">{textos.estados.inactivo}</Insignia>}
                 </li>
               ))}

@@ -7,7 +7,7 @@ async function excel(filas: Array<Array<string | number>>) {
   return writeExcelFile(datos as never).toBuffer();
 }
 
-async function subir(page: Page, tipo: 'Locales' | 'Equipos' | 'Artículos de stock', nombre: string, contenido: Buffer) {
+async function subir(page: Page, tipo: 'Locales' | 'Equipos' | 'Artículos de stock' | 'Herramientas' | 'Personal', nombre: string, contenido: Buffer) {
   await page.getByLabel('Qué querés importar').selectOption({ label: tipo });
   await page.getByLabel('Archivo de Excel (.xlsx)').setInputFiles({
     name: nombre,
@@ -157,5 +157,40 @@ test.describe('Importar desde Excel', () => {
     });
     await page.getByRole('button', { name: 'Revisar archivo' }).click();
     await expect(page.getByText('No se pudo leer el archivo.')).toBeVisible();
+  });
+
+  test('importa herramientas con el lugar donde se guardan (informe 16/12)', async ({ page }) => {
+    await subir(
+      page,
+      'Herramientas',
+      'herramientas.xlsx',
+      await excel([
+        ['Código *', 'Nombre *', 'Marca', 'Dónde se guarda'],
+        ['imp-tal', 'Taladro importado', 'Marca X', 'pañol central'],
+        ['IMP-AMO', 'Amoladora importada', '', ''],
+      ]),
+    );
+    await expect(page.getByText('Las 2 filas están bien.')).toBeVisible();
+    await page.getByRole('button', { name: 'Importar', exact: true }).click();
+    await expect(page.getByText('Se importaron 2 herramientas.')).toBeVisible();
+    await page.goto('/admin/herramientas');
+    await expect(page.getByText('Taladro importado')).toBeVisible();
+  });
+
+  test('revisa la planilla de personal: rol, mail o teléfono', async ({ page }) => {
+    await subir(
+      page,
+      'Personal',
+      'personal.xlsx',
+      await excel([
+        ['Nombre *', 'Apellido', 'Mail', 'Teléfono', 'Rol *'],
+        ['Persona', 'De prueba', 'prueba.importada@ejemplo.com', '', 'Técnico'],
+        ['Sin', 'Contacto', '', '', 'Técnico'],
+        ['Otra', 'Prueba', 'otra.prueba@ejemplo.com', '', 'Chofer'],
+      ]),
+    );
+    await expect(page.getByText('Poné el mail o el teléfono, para poder mandarle la invitación.')).toBeVisible();
+    await expect(page.getByText(/Rol "Chofer" no existe/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importar', exact: true })).toHaveCount(0);
   });
 });

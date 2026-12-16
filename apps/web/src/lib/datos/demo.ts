@@ -440,6 +440,36 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
 ];
 
 /** Roles de una empresa nueva, copiados de las plantillas (como public.crear_empresa). */
+/** Igual que el disparador `deposito_del_sitio` (ADR 107): el sitio de tipo Depósito o Pañol tiene su depósito. */
+function depositoDelSitio(empresaId: string, sitioId: string, antes: { nombre: string; activo: boolean } | null) {
+  const e = estado();
+  const s = e.sitios.get(sitioId);
+  if (!s || !s.tipos.some((t) => t === 'deposito' || t === 'panol')) return;
+  const deEmpresa = [...e.depositos.values()].filter((d) => d.empresaId === empresaId);
+  const propio = deEmpresa.find((d) => d.sitioId === sitioId);
+  if (!propio) {
+    const suelto = deEmpresa.find((d) => d.nombre === s.nombre && !d.sitioId && d.tipo !== 'movil_tecnico');
+    if (suelto) suelto.sitioId = sitioId;
+    else if (!deEmpresa.some((d) => d.nombre === s.nombre)) {
+      const id = `dep-${crypto.randomUUID()}`;
+      const tipo = deEmpresa.some((d) => d.tipo === 'central' && d.activo) ? 'secundario' : 'central';
+      e.depositos.set(id, { id, empresaId, nombre: s.nombre, tipo, tecnicoId: null, sitioId, activo: s.activo, version: 1 });
+    }
+    return;
+  }
+  if (!antes) return;
+  let cambio = false;
+  if (propio.nombre === antes.nombre && s.nombre !== antes.nombre && !deEmpresa.some((d) => d.nombre === s.nombre)) {
+    propio.nombre = s.nombre;
+    cambio = true;
+  }
+  if (s.activo !== antes.activo) {
+    propio.activo = s.activo;
+    cambio = true;
+  }
+  if (cambio) propio.version += 1;
+}
+
 function copiarPlantillas(roles: Map<string, RolConPermisos & { empresaId: string }>, empresaId: string) {
   PLANTILLAS.forEach((p, i) => {
     const id = `${empresaId}-rol-${i}`;
@@ -966,9 +996,11 @@ function crearStock() {
   art('art-guantes', 'GUA-NIT', 'Guantes de nitrilo', { categoria: 'epp', unidad: 'caja', stockMinimo: 3, reposicionDias: 30 });
   art('art-botines', 'BOT-SEG', 'Botines de seguridad', { categoria: 'epp', unidad: 'par', stockMinimo: 2, reposicionDias: 180 });
   art('art-desengrasante', 'DES-5L', 'Desengrasante 5 L', { categoria: 'insumo', stockMinimo: 2 });
-  depositos.set('dep-central', { id: 'dep-central', empresaId: 'emp-demo-1', nombre: 'Pañol central', tipo: 'central', tecnicoId: null, activo: true, version: 1 });
-  depositos.set('dep-taller', { id: 'dep-taller', empresaId: 'emp-demo-1', nombre: 'Taller Barracas', tipo: 'secundario', tecnicoId: null, activo: true, version: 1 });
-  depositos.set('dep-tomas', { id: 'dep-tomas', empresaId: 'emp-demo-1', nombre: 'Camioneta de Tomás', tipo: 'movil_tecnico', tecnicoId: 'usr-tec', activo: true, version: 1 });
+  depositos.set('dep-central', { id: 'dep-central', empresaId: 'emp-demo-1', nombre: 'Pañol central', tipo: 'central', tecnicoId: null, sitioId: null, activo: true, version: 1 });
+  depositos.set('dep-taller', { id: 'dep-taller', empresaId: 'emp-demo-1', nombre: 'Taller Barracas', tipo: 'secundario', tecnicoId: null, sitioId: 'sit-taller', activo: true, version: 1 });
+  depositos.set('dep-tomas', { id: 'dep-tomas', empresaId: 'emp-demo-1', nombre: 'Camioneta de Tomás', tipo: 'movil_tecnico', tecnicoId: 'usr-tec', sitioId: null, activo: true, version: 1 });
+  // El sitio Depósito Avellaneda tiene su depósito de stock (ADR 107).
+  depositos.set('dep-avellaneda', { id: 'dep-avellaneda', empresaId: 'emp-demo-1', nombre: 'Depósito Avellaneda', tipo: 'secundario', tecnicoId: null, sitioId: 'sit-deposito', activo: true, version: 1 });
   let n = 0;
   const mov = (articuloId: string, depositoId: string, tipo: MovimientoDemo['tipo'], cantidad: number, motivo: string | null, grupoId = `g-${n + 1}`, otId: string | null = null) => {
     n += 1;
@@ -3500,6 +3532,7 @@ export const repositorioDemo: Repositorio = {
       .map(({ empresaId: _e, ...d }) => ({
         ...d,
         tecnicoNombre: d.tecnicoId ? estado().usuarios.find((u) => u.usuarioId === d.tecnicoId)?.nombre ?? null : null,
+        sitioNombre: d.sitioId ? estado().sitios.get(d.sitioId)?.nombre ?? null : null,
       }))
       .sort((a, b) => Number(b.activo) - Number(a.activo) || a.nombre.localeCompare(b.nombre, 'es'));
   },
@@ -3512,6 +3545,10 @@ export const repositorioDemo: Repositorio = {
     }
     if (datos.tecnicoId && !e.usuarios.find((u) => u.usuarioId === datos.tecnicoId)?.membresias[empresaId]) {
       return { ok: false, codigo: 'validacion', mensaje: 'El técnico no es de la empresa.' };
+    }
+    if (datos.tipo === 'movil_tecnico') datos = { ...datos, sitioId: null };
+    if (datos.sitioId && e.sitios.get(datos.sitioId)?.empresaId !== empresaId) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El sitio no es de la empresa.' };
     }
     if ([...e.depositos.values()].some((d) => d.empresaId === empresaId && d.nombre === datos.nombre && d.id !== id)) {
       return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un registro con ese nombre o código.' };
@@ -3643,12 +3680,15 @@ export const repositorioDemo: Repositorio = {
     if (id === null) {
       const nuevo = `sit-${crypto.randomUUID()}`;
       e.sitios.set(nuevo, { ...datos, tipos, id: nuevo, empresaId, version: 1 });
+      depositoDelSitio(empresaId, nuevo, null);
       return { ok: true, datos: { id: nuevo } };
     }
     const x = e.sitios.get(id);
     if (!x || x.empresaId !== empresaId) return SIN_PERMISO;
     if (x.version !== version) return CONFLICTO;
+    const antes = { nombre: x.nombre, activo: x.activo };
     Object.assign(x, datos, { tipos, version: x.version + 1 });
+    depositoDelSitio(empresaId, id, antes);
     return { ok: true, datos: { id } };
   },
 

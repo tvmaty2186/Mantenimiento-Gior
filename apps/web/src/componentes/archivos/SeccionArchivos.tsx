@@ -54,7 +54,7 @@ export function SeccionArchivos({
         <ul className="flex flex-col divide-y divide-borde">
           {otros.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
                 <span className="font-semibold [overflow-wrap:anywhere]">{a.nombre}</span>
                 <span className="flex flex-wrap gap-x-3 text-sm text-texto-2">
                   <span className="numeros">{fechaHora(a.creadoEn)}</span>

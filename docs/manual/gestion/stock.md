@@ -45,6 +45,16 @@ Dirección, Sociedad, CUIT*: si trae Marca, el local se llama "Marca Local" (eje
 nombre ya empiece con la marca. Mensajes: "CUIT: no es válido (son 11 números y el último es el verificador).",
 "CUIT: el mismo CUIT figura en la fila N con otra razón social." y "CUIT: "…" tiene otro CUIT en la fila N.".
 
+**Herramientas:** la plantilla trae **Código**, **Nombre**, Marca, Número de serie, **Dónde se guarda** (el nombre del
+depósito o pañol, tal como está cargado) y Notas. Ayuda: "El código no se repite. En "Dónde se guarda" poné el nombre
+del depósito o pañol." Termina con "Se importaron N herramientas.". Hace falta **Administrar herramientas**.
+
+**Personal:** la plantilla trae **Nombre**, Apellido, Mail, Teléfono, **Rol** y Locales (nombres o códigos separados por
+coma, solo para roles que usan locales). Cada fila necesita mail o teléfono: "Poné el mail o el teléfono, para poder
+mandarle la invitación.". Si el rol no existe: "Rol "…" no existe. Usá: …". Ayuda: "Quedan como invitaciones sin
+mandar. Después, en Personal, mandales el enlace por mail o WhatsApp." **No se manda nada al importar.** Hace falta
+**Invitar usuarios**.
+
 El código se guarda en mayúsculas. Sin categoría queda **Repuesto**; sin unidad, `u`; sin mínimo, 0. Se importa todo o nada.
 Hace falta el permiso **Administrar artículos**. Los saldos no se importan: se cargan con **Registrar movimiento** (ingreso).
 
@@ -61,3 +71,16 @@ controlan: se activa en Mi empresa › Control de stock.". No hay alertas, movim
 En "Artículo", "Depósito" y "Destino" (Registrar movimiento) y "Técnico a cargo" (depósito móvil), al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.
 
 **Importar › Locales:** los locales que traen Dirección (y Localidad) pero no Latitud ni Longitud se ubican solos en el mapa; quedan con ubicación provisoria hasta validarla en el local.
+
+## Depósitos y sitios (una sola lista)
+**Cómo se llega:** Materiales › Depósitos (`/admin/stock/depositos`). Ayuda: "Una sola lista: cada sitio de tipo
+Depósito o Pañol aparece acá con su stock."
+
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
+|---|---|---|---|
+| Cada depósito: nombre, tipo, técnico (móvil), sitio y "N artículos con stock" | Lista | El nombre abre su ficha | — |
+| Dónde queda (sitio) | Lista | El sitio donde está ("Sin lugar" si no tiene). Ayuda: "El sitio donde está, para verlo en el mapa. Sitios de tipo Depósito o Pañol ya traen el suyo." | En el depósito móvil del técnico |
+
+- Al crear en **Sitios** un sitio de tipo **Depósito** o **Pañol**, se crea solo su depósito con el mismo nombre (o se
+  enlaza uno que ya se llamaba igual). En la lista de Sitios aparece el enlace **Depósito de stock**.
+- Renombrar o dar de baja el sitio hace lo mismo con su depósito.

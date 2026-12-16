@@ -14,6 +14,8 @@ export default async function PaginaImportar() {
   if (puede(permisos, 'locales.crear', 'empresa')) tipos.push('locales');
   if (puede(permisos, 'equipos.crear')) tipos.push('equipos');
   if (puede(permisos, 'articulos.administrar')) tipos.push('articulos');
+  if (puede(permisos, 'herramientas.administrar')) tipos.push('herramientas');
+  if (puede(permisos, 'usuarios.invitar')) tipos.push('personal');
   if (!empresa || tipos.length === 0) notFound();
   return (
     <div className="flex w-full flex-col gap-6">

@@ -64,12 +64,17 @@ const esquemaDeposito = z
     nombre: z.string().trim().min(1, 'Poné el nombre del depósito.').max(80, 'Usá hasta 80 caracteres.'),
     tipo: z.enum(TIPOS_DEPOSITO as unknown as [TipoDeposito, ...TipoDeposito[]], { message: 'Elegí el tipo.' }),
     tecnicoId: z.string().transform((v) => v || null),
+    sitioId: z.string().transform((v) => v || null),
   })
-  .transform((d) => ({ ...d, tecnicoId: d.tipo === 'movil_tecnico' ? d.tecnicoId : null }))
+  .transform((d) => ({
+    ...d,
+    tecnicoId: d.tipo === 'movil_tecnico' ? d.tecnicoId : null,
+    sitioId: d.tipo === 'movil_tecnico' ? null : d.sitioId,
+  }))
   .refine((d) => d.tipo !== 'movil_tecnico' || d.tecnicoId, { path: ['tecnicoId'], message: 'Elegí el técnico a cargo.' });
 
 export async function guardarDeposito(_previo: EstadoStock, formulario: FormData): Promise<EstadoStock> {
-  const r = esquemaDeposito.safeParse(leer(formulario, ['nombre', 'tipo', 'tecnicoId']));
+  const r = esquemaDeposito.safeParse(leer(formulario, ['nombre', 'tipo', 'tecnicoId', 'sitioId']));
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };

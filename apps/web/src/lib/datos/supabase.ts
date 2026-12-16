@@ -248,12 +248,20 @@ function aDeposito(f: any): Deposito {
     tipo: f.tipo,
     tecnicoId: f.tecnico_id,
     tecnicoNombre: f.usuarios?.nombre ?? null,
+    sitioId: f.sitio_id ?? null,
+    sitioNombre: f.sitios?.nombre ?? null,
     activo: f.activo,
     version: f.version,
   };
 }
 
-const filaDeposito = (d: DatosDeposito) => ({ nombre: d.nombre, tipo: d.tipo, tecnico_id: d.tecnicoId, activo: d.activo });
+const filaDeposito = (d: DatosDeposito) => ({
+  nombre: d.nombre,
+  tipo: d.tipo,
+  tecnico_id: d.tecnicoId,
+  sitio_id: d.tipo === 'movil_tecnico' ? null : d.sitioId,
+  activo: d.activo,
+});
 
 /** Totales por artículo a partir de la vista stock_saldos. */
 async function totalesStock(sb: Awaited<ReturnType<typeof clienteServidor>>, empresaId: string) {
@@ -1292,7 +1300,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('depositos')
-      .select('id, nombre, tipo, tecnico_id, activo, version, usuarios (nombre)')
+      .select('id, nombre, tipo, tecnico_id, sitio_id, activo, version, usuarios (nombre), sitios (nombre)')
       .eq('empresa_id', empresaId)
       .order('activo', { ascending: false })
       .order('nombre');

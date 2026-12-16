@@ -792,12 +792,15 @@ export interface DatosDeposito {
   tipo: TipoDeposito;
   /** Solo en el depósito móvil (caja o camioneta del técnico). */
   tecnicoId: string | null;
+  /** Dónde está: el sitio (ADR 107). El móvil no tiene. */
+  sitioId: string | null;
   activo: boolean;
 }
 
 export interface Deposito extends DatosDeposito {
   id: string;
   tecnicoNombre: string | null;
+  sitioNombre: string | null;
   version: number;
 }
 

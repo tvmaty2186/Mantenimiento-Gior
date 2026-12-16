@@ -1,11 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { completarUbicaciones } from '@/lib/ubicar';
 import { readSheet } from 'read-excel-file/node';
 import {
   analizarArticulos,
   analizarEquipos,
+  analizarHerramientas,
+  analizarPersonal,
   analizarLocales,
   normalizarTexto,
   PERMISO_IMPORTAR,
@@ -17,6 +20,14 @@ import {
 import { textos } from '@gior/ui/textos';
 import { repositorio, modoDemo } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+
+/** Adonde lleva el enlace de invitación (igual que en Personal). */
+async function urlBienvenida() {
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000';
+  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
+  return `${proto}://${host}/bienvenida`;
+}
 
 const TAMANO_MAXIMO = 5 * 1024 * 1024;
 const MAX_PROBLEMAS = 300;
@@ -33,7 +44,8 @@ export interface Revision {
   importadas?: number;
 }
 
-const tipoValido = (t: unknown): t is TipoImportacion => t === 'locales' || t === 'equipos' || t === 'articulos';
+const tipoValido = (t: unknown): t is TipoImportacion =>
+  t === 'locales' || t === 'equipos' || t === 'articulos' || t === 'herramientas' || t === 'personal';
 
 /** Lee el archivo y lo analiza con los datos actuales de la empresa (sin guardar nada). */
 async function analizarArchivo(formulario: FormData) {
@@ -65,6 +77,19 @@ async function analizarArchivo(formulario: FormData) {
     const articulos = await repo.articulos(empresa.id);
     const codigos = new Set(articulos.map((a) => normalizarTexto(a.codigo)));
     return { tipo, empresaId: empresa.id, analisis: analizarArticulos(hoja, { codigosExistentes: codigos }) } as const;
+  }
+  if (tipo === 'herramientas') {
+    const [depositos, herramientas] = await Promise.all([repo.depositos(empresa.id), repo.herramientas(empresa.id)]);
+    const analisis = analizarHerramientas(hoja, {
+      depositos: depositos.filter((d) => d.activo),
+      codigosExistentes: new Set(herramientas.map((h) => normalizarTexto(h.codigo))),
+    });
+    return { tipo, empresaId: empresa.id, analisis } as const;
+  }
+  if (tipo === 'personal') {
+    const [roles, locales] = await Promise.all([repo.rolesAsignables(empresa.id), repo.locales(empresa.id)]);
+    const analisis = analizarPersonal(hoja, { roles, locales: locales.filter((l) => l.activo), emailsExistentes: new Set() });
+    return { tipo, empresaId: empresa.id, analisis } as const;
   }
   const [locales, areas, equipos] = await Promise.all([repo.locales(empresa.id), repo.areas(empresa.id), repo.equipos(empresa.id)]);
   const analisis = analizarEquipos(hoja, {
@@ -122,6 +147,56 @@ async function revisarYResumir(formulario: FormData): Promise<{ revision: Revisi
       },
     };
   }
+  if (r.tipo === 'herramientas') {
+    const revision = resumir('herramientas', r.analisis, (d: { codigo: string; marca: string | null }) => [d.codigo, d.marca].filter(Boolean).join(' · '));
+    const filas = r.analisis.filas.map((f) => f.datos).filter((d) => d !== null);
+    return {
+      revision,
+      listo: async () => {
+        // Una por una, como el alta a mano. Si una falla, se avisa cuántas quedaron.
+        let cantidad = 0;
+        for (const d of filas) {
+          const g = await repo.guardarHerramienta(r.empresaId, null, d, null);
+          if (!g.ok) return { ...revision, importadas: cantidad, error: `${d.codigo}: ${g.mensaje}` };
+          cantidad++;
+        }
+        return { ...revision, importadas: cantidad };
+      },
+    };
+  }
+  if (r.tipo === 'personal') {
+    const revision = resumir('personal', r.analisis, (d: { email: string | null; telefono: string | null }) => d.email ?? d.telefono ?? '');
+    const filas = r.analisis.filas.map((f) => f.datos).filter((d) => d !== null);
+    return {
+      revision,
+      listo: async () => {
+        // Quedan como invitaciones sin mandar (canal WhatsApp arma el enlace y no manda nada).
+        // La invitación se manda después desde Personal, por mail o WhatsApp.
+        const url = await urlBienvenida();
+        let cantidad = 0;
+        for (const d of filas) {
+          const nombreUsuario = d.email ? undefined : await repo.proponerNombreUsuario(d.nombre, d.apellido ?? '');
+          const g = await repo.invitarUsuario(
+            r.empresaId,
+            {
+              email: d.email ?? '',
+              nombre: d.nombre,
+              ...(d.apellido ? { apellido: d.apellido } : {}),
+              ...(d.telefono ? { telefono: d.telefono } : {}),
+              ...(nombreUsuario ? { nombreUsuario } : {}),
+              canal: 'whatsapp',
+              rolId: d.rolId,
+              locales: d.locales,
+            },
+            url,
+          );
+          if (!g.ok) return { ...revision, importadas: cantidad, error: `${d.nombre}: ${g.mensaje}` };
+          cantidad++;
+        }
+        return { ...revision, importadas: cantidad };
+      },
+    };
+  }
   const revision = resumir('equipos', r.analisis, (d: { codigo: string | null; marca: string | null; modelo: string | null }) =>
     [d.codigo, d.marca, d.modelo].filter(Boolean).join(' · '),
   );
@@ -153,6 +228,8 @@ export async function importarPlanilla(formulario: FormData): Promise<Revision> 
     revalidatePath('/admin/locales');
     revalidatePath('/admin/equipos');
     revalidatePath('/admin/stock');
+    revalidatePath('/admin/herramientas');
+    revalidatePath('/admin/personal');
   }
   return resultado;
 }

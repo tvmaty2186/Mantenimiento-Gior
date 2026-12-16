@@ -110,3 +110,5 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [103](103-arreglos-del-informe-de-prueba.md) | Arreglos del informe de prueba del panel (fallas) | Aceptada |
 | [104](104-informe-de-prueba-cosas-incomodas.md) | Arreglos del informe de prueba del panel (cosas incómodas, parte 2) | Aceptada |
 | [105](105-solo-tecnicos-feriados-eliminar.md) | Solo técnicos en las listas, feriados en turnos y eliminar lo que nunca se usó | Aceptada |
+| [106](106-mapa-importar-roles-modulo.md) | Marcar en el mapa, importar herramientas y personal, y permisos por módulo | Aceptada |
+| [107](107-sitios-y-depositos-una-lista.md) | Sitios y Depósitos, una sola lista | Aceptada |

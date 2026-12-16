@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MapPinPlus, Save } from 'lucide-react';
 import { TIPOS_SITIO } from '@gior/shared';
 import { Alerta, Boton, Campo, Casilla, Entrada, GrupoBotones, textos } from '@gior/ui';
@@ -8,6 +8,7 @@ import type { Sitio } from '@/lib/datos/tipos';
 import { TIPO_SITIO } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarSitio, type EstadoSitio } from './acciones';
+import { ElegirEnMapa } from '@/componentes/ElegirEnMapa';
 
 interface EnVentana {
   alCrear: (sitio: { id: string; nombre: string }) => void;
@@ -20,6 +21,8 @@ interface EnVentana {
 export function FormularioSitio({ sitio, enVentana }: { sitio?: Sitio; enVentana?: EnVentana }) {
   const { estado, enviar, enviando } = useEnvio<EstadoSitio>(guardarSitio, {});
   const e = estado.errores ?? {};
+  const [lat, setLat] = useState(sitio?.lat?.toString() ?? '');
+  const [lng, setLng] = useState(sitio?.lng?.toString() ?? '');
   useEffect(() => {
     if (estado.creado) enVentana?.alCrear(estado.creado);
     // Solo cuando llega un sitio nuevo.
@@ -46,12 +49,13 @@ export function FormularioSitio({ sitio, enVentana }: { sitio?: Sitio; enVentana
           <Entrada name="radioM" type="number" inputMode="numeric" min={20} max={2000} defaultValue={sitio?.radioM ?? 100} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.latitud} error={e.lat}>
-          <Entrada name="lat" inputMode="decimal" defaultValue={sitio?.lat ?? ''} placeholder="-34.603700" />
+          <Entrada name="lat" inputMode="decimal" value={lat} onChange={(ev) => setLat(ev.target.value)} placeholder="-34.603700" />
         </Campo>
         <Campo etiqueta={textos.etiquetas.longitud} error={e.lng}>
-          <Entrada name="lng" inputMode="decimal" defaultValue={sitio?.lng ?? ''} placeholder="-58.381600" />
+          <Entrada name="lng" inputMode="decimal" value={lng} onChange={(ev) => setLng(ev.target.value)} placeholder="-58.381600" />
         </Campo>
       </div>
+      {enVentana ? null : <ElegirEnMapa lat={lat} lng={lng} alCambiar={(a, b) => { setLat(a); setLng(b); }} />}
       <fieldset className="flex flex-col gap-2" aria-describedby={e.tipos ? 'error-tipos' : undefined}>
         <legend className="mb-1.5 text-base font-semibold">{textos.etiquetas.tipos}</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

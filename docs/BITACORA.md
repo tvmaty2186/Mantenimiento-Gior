@@ -356,7 +356,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-16)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261216000300_eliminar_sin_uso.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261216000400_sitio_con_deposito.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
 (revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
@@ -388,9 +388,14 @@ puente); **Eliminar para siempre** lo que nunca se usó (planes, equipos, artíc
 borrador) y **Quitar** archivos en tickets, OT y solicitudes abiertos. Migraciones `20261216000200_tecnico_sin_admin.sql`
 y `20261216000300_eliminar_sin_uso.sql` en producción. Borrar de verdad solo lo de prueba o sin uso: la base lo
 impide si algo lo nombra.
-**Sigue pendiente del informe:** unir Sitios y Depósitos; formulario corto al crear OT desde un ticket; que la
-asignación guarde al elegir; técnico en planes y en depósito móvil; unidades en lista; roles por módulo con
-casillas; historial legible; Importar personal y herramientas; marcar en mapa (locales y sitios); enlace de
+**Parte 4 (16/12, ADR 106):** **Marcar en el mapa** en locales y sitios (`componentes/ElegirEnMapa.tsx`); **Importar**
+herramientas y personal (el personal queda como invitaciones sin mandar: no se manda nada al importar); **Roles y
+permisos** con ficha por rol y casillas por módulo (`/admin/roles/<id>`). Sin migraciones.
+**Parte 5 (16/12, ADR 107):** Sitios y Depósitos en una sola lista: todo sitio de tipo Depósito o Pañol tiene su
+depósito de stock (disparador `deposito_del_sitio`, migración `20261216000400_sitio_con_deposito.sql`); Depósitos
+muestra dónde queda y cuántos artículos tiene con stock.
+**Sigue pendiente del informe:** formulario corto al crear OT desde un ticket; que la
+asignación guarde al elegir; técnico en planes y en depósito móvil; unidades en lista; historial legible; enlace de
 invitación con la dirección de la app (necesita dominio propio).
 
 **Prueba del panel como usuario (15/12):** se recorrieron todas las pantallas en computadora y celular. Informe con fallas, cosas incómodas y lo que falta terminar, con mejora propuesta para cada una: "Informe de prueba del panel – Mantenimiento Gior" (https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV). No se cambió código. Lo creado quedó marcado "PRUEBA" e inactivo, cancelado o de baja (TK-000001, OT-000002, SOL-000001, EQ-000001, PRUEBA-01, PRUEBA-H1 y otros, lista en el informe).
@@ -552,3 +557,5 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | ADR 104: parte 2 del informe de prueba, primer lote de cosas incómodas (estados de tickets y OT con texto claro, botones Crear…, turnos con nombre de ficha, baja de herramienta con casilla, despacho manual, teléfono por WhatsApp). Sin migraciones. |
 | 2026-12-16 | ADR 104 lote 2: barra más corta, Cambiar contraseña en Mi legajo, asignar arriba en OT sin técnico, ejemplos en gris claro, seguimiento "Hoy 17:59" y "Cargando mapa…", entregas con categoría del artículo. Sin migraciones. |
 | 2026-12-16 | ADR 105: solo técnicos en las listas de técnicos y GPS, feriados en turnos y agenda, eliminar para siempre lo que nunca se usó y quitar archivos. Migraciones `20261216000200_tecnico_sin_admin.sql` y `20261216000300_eliminar_sin_uso.sql`. EAS Update de la app (textos). |
+| 2026-12-16 | ADR 106: marcar en el mapa (locales y sitios), importar herramientas y personal (invitaciones sin mandar), roles con casillas por módulo. Sin migraciones. EAS Update de la app (textos). |
+| 2026-12-16 | ADR 107: Sitios y Depósitos en una sola lista (cada sitio de tipo Depósito o Pañol tiene su depósito). Migración `20261216000400_sitio_con_deposito.sql`. EAS Update de la app (textos). |

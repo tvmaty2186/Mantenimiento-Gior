@@ -7,6 +7,7 @@ const PANTALLAS = [
   { ruta: '/admin', nombre: 'Inicio', conSesion: true },
   { ruta: '/admin/configuracion', nombre: 'Configuración', conSesion: true },
   { ruta: '/admin/roles', nombre: 'Roles y permisos', conSesion: true },
+  { ruta: '/admin/roles/emp-demo-1-rol-0', nombre: 'Permisos del rol', conSesion: true },
   { ruta: '/admin/locales', nombre: 'Locales', conSesion: true },
   { ruta: '/admin/locales/nuevo', nombre: 'Nuevo local', conSesion: true },
   { ruta: '/admin/locales/loc-belgrano', nombre: 'Ficha de local', conSesion: true },

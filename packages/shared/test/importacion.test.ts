@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analizarArticulos, analizarEquipos, analizarLocales, leerFecha, normalizarTexto } from '../src/importacion';
+import { analizarArticulos, analizarEquipos, analizarHerramientas, analizarLocales, analizarPersonal, leerFecha, normalizarTexto } from '../src/importacion';
 
 const sinCodigos = { codigosExistentes: new Set<string>() };
 
@@ -180,5 +180,43 @@ describe('utilidades', () => {
     expect(leerFecha('30/02/2021')).toBe('invalida');
     expect(leerFecha('ayer')).toBe('invalida');
     expect(leerFecha('')).toBeNull();
+  });
+});
+
+describe('importar herramientas y personal (informe de prueba 16/12)', () => {
+  it('herramientas: busca el depósito por nombre y avisa códigos repetidos', () => {
+    const r = analizarHerramientas(
+      [
+        ['Código', 'Nombre', 'Dónde se guarda'],
+        ['tal-01', 'Taladro', 'pañol central'],
+        ['TAL-01', 'Otro taladro', ''],
+        ['AMO-1', 'Amoladora', 'Galpón'],
+      ],
+      { depositos: [{ id: 'd1', nombre: 'Pañol central' }], codigosExistentes: new Set() },
+    );
+    expect(r.filas[0]!.datos).toMatchObject({ codigo: 'TAL-01', depositoId: 'd1' });
+    expect(r.filas[1]!.errores.join(' ')).toContain('repetido');
+    expect(r.filas[2]!.errores.join(' ')).toContain('Galpón');
+  });
+
+  it('personal: pide mail o teléfono, rol existente y locales si el rol los usa', () => {
+    const roles = [
+      { id: 'r-tec', nombre: 'Técnico', usaLocales: false },
+      { id: 'r-enc', nombre: 'Encargado de local', usaLocales: true },
+    ];
+    const r = analizarPersonal(
+      [
+        ['Nombre', 'Apellido', 'Mail', 'Teléfono', 'Rol', 'Locales'],
+        ['Laura', 'Gómez', 'LAURA@ejemplo.com', '', 'tecnico', ''],
+        ['Pedro', '', '', '', 'Técnico', ''],
+        ['Ana', '', '', '11 5555-0000', 'Encargado de local', 'PAL'],
+        ['Juan', '', 'juan@ejemplo.com', '', 'Chofer', ''],
+      ],
+      { roles, locales: [{ id: 'l1', nombre: 'Palermo', codigo: 'PAL' }], emailsExistentes: new Set() },
+    );
+    expect(r.filas[0]!.datos).toMatchObject({ email: 'laura@ejemplo.com', rolId: 'r-tec', locales: [] });
+    expect(r.filas[1]!.errores.join(' ')).toContain('mail o el teléfono');
+    expect(r.filas[2]!.datos).toMatchObject({ telefono: '11 5555-0000', rolId: 'r-enc', locales: ['l1'] });
+    expect(r.filas[3]!.errores.join(' ')).toContain('Rol "Chofer" no existe');
   });
 });

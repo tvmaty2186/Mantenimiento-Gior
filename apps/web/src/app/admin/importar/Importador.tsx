@@ -13,6 +13,8 @@ const NOMBRE: Record<TipoImportacion, { opcion: string; plural: string; ruta: st
   locales: { opcion: 'Locales', plural: 'locales', ruta: '/admin/locales' },
   equipos: { opcion: 'Equipos', plural: 'equipos', ruta: '/admin/equipos', ayuda: textos.ayudas.importarEquipos },
   articulos: { opcion: 'Artículos de stock', plural: 'artículos', ruta: '/admin/stock', ayuda: textos.ayudas.importarArticulos },
+  herramientas: { opcion: 'Herramientas', plural: 'herramientas', ruta: '/admin/herramientas', ayuda: textos.ayudas.importarHerramientas },
+  personal: { opcion: 'Personal', plural: 'personas', ruta: '/admin/personal', ayuda: textos.ayudas.importarPersonal },
 };
 
 /** Importación en dos pasos: revisar (no guarda nada) e importar (todo o nada). */

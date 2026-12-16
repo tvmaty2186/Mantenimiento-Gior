@@ -38,7 +38,7 @@ export async function crearDepositoRapido(_p: EstadoCrearRapido, f: FormData): P
   if (r.data.tipo === 'movil_tecnico') return { errores: { tipo: 'El de un técnico se crea en Depósitos.' }, mensaje: REVISAR };
   const empresa = await empresaActual();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
-  const res = await (await repositorio()).guardarDeposito(empresa.id, null, { ...r.data, tecnicoId: null, activo: true }, null);
+  const res = await (await repositorio()).guardarDeposito(empresa.id, null, { ...r.data, tecnicoId: null, sitioId: null, activo: true }, null);
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/stock');
   return { creado: { id: res.datos.id, nombre: r.data.nombre } };

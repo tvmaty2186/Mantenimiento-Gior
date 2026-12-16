@@ -62,7 +62,7 @@ async function guardar(tipo: TipoGestion, id: string, cambio: { nombre: string |
   if (tipo === 'deposito') {
     const d = (await repo.depositos(empresaId)).find((x) => x.id === id);
     if (!d) return { ok: false, mensaje: NO_ESTA };
-    r = await repo.guardarDeposito(empresaId, id, { nombre: cambio.nombre ?? d.nombre, tipo: d.tipo, tecnicoId: d.tecnicoId, activo: cambio.activo }, d.version);
+    r = await repo.guardarDeposito(empresaId, id, { nombre: cambio.nombre ?? d.nombre, tipo: d.tipo, tecnicoId: d.tecnicoId, sitioId: d.sitioId, activo: cambio.activo }, d.version);
   } else if (tipo === 'articulo') {
     const a = await repo.articulo(empresaId, id);
     if (!a) return { ok: false, mensaje: NO_ESTA };
