@@ -2,7 +2,7 @@
 
 **Para qué sirve:** elegir quién hace la OT, viendo primero a los que mejor corresponden.
 **Quién la ve:** permiso `ordenes.asignar` (coordinación), con la OT sin terminar ·
-**Cómo se llega:** Operación › Órdenes de trabajo › la OT › sección **Técnicos asignados**
+**Cómo se llega:** Operación › Órdenes de trabajo › la OT › sección **Técnicos asignados** (si la OT no tiene técnico, la sección está arriba de todo, antes de **Cancelar OT**)
 
 ## Qué hay en la sección
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |

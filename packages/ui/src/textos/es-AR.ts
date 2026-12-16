@@ -16,6 +16,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    cambiarContrasena: 'Cambiar contraseña',
     elegirArchivo: 'Elegir archivo',
     verInactivos: 'Ver inactivos',
     ocultarInactivos: 'Ocultar inactivos',
@@ -310,6 +311,7 @@ export const textos = {
     agregarOtro: 'Agregar otro',
   },
   etiquetas: {
+    contrasenaActual: 'Contraseña actual',
     escribiNombre: 'Escribí el nombre para confirmar',
     dadosDeBaja: 'Dados de baja',
     buscarEnLista: 'Buscar en la lista',
@@ -954,6 +956,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    cambiarContrasena: 'Cambiar contraseña',
     sugerenciaIa: 'Sugerencia de la IA',
     tiposYAreas: 'Tipos de pedido y sectores',
     tiposPedido: 'Tipos de pedido',
@@ -1154,6 +1157,8 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    contrasenaCambiada: 'Listo. Tu contraseña cambió.',
+    contrasenaActualMal: 'La contraseña actual no es correcta.',
     sugerenciaIaLista: 'La IA dejó una sugerencia. Revisala antes de aplicarla.',
     iaSinConfigurar: 'La IA todavía no está configurada.',
     tipoPedidoGuardado: 'Tipo de pedido guardado.',
@@ -1308,7 +1313,7 @@ export const textos = {
     posicionFueraDeHorario: 'Fuera del horario de seguimiento: no se guardó.',
     sinSitios: 'Todavía no hay sitios. Cargá el pañol, el taller o la oficina.',
     sinEntregas: 'No hay entregas cargadas.',
-    sinAvisos: 'No tenés avisos.',
+    sinAvisos: 'No tenés avisos. Lo que hacés vos no te lo avisamos.',
     lecturaRegistrada: 'Listo. Quedó registrado que lo leíste.',
     fotoPerfilGuardada: 'Listo. Guardamos tu foto.',
     credencialNoVigente: 'Esta credencial no está vigente.',
@@ -1326,6 +1331,7 @@ export const textos = {
     movimientoRegistrado: 'Se registró el movimiento.',
     ajusteSinCambios: 'Lo contado coincide con el stock: no hubo cambios.',
     sinMovimientos: 'Todavía no hay movimientos.',
+    cargandoMapa: 'Cargando mapa…',
     depositoGuardado: 'Se guardó el depósito.',
     sinDepositos: 'Primero creá un depósito.',
     stockApagado: 'El control de stock está apagado: las cantidades no se cuentan.',
@@ -1557,7 +1563,7 @@ export const textos = {
     primerAdministrador: 'Le llega un mail para elegir su contraseña. Si lo dejás vacío, lo invitás después.',
     cuit: 'Opcional. 11 números, con o sin guiones.',
     empresaActiva: 'Si la desactivás, nadie puede entrar a trabajar en ella. Los datos no se borran.',
-    usuarios: 'Invitá a cada persona por mail. Entra con su propia contraseña.',
+    usuarios: 'Invitá a cada persona por mail o WhatsApp. Entra con su propia contraseña.',
     localesACargo: 'Para encargados: elegí los locales que tiene a cargo.',
     bienvenida: 'Elegí tu contraseña para entrar. Mínimo 8 caracteres.',
     rolInvitacion: 'Solo aparecen los roles que podés dar.',
@@ -1621,7 +1627,7 @@ export const textos = {
     miLegajo: 'Tus datos para la empresa. Mantenelos al día.',
     nombreUsuario: 'Para entrar sin mail. Se arma con la inicial del nombre y el apellido.',
     contrasenaLegajo: 'La elige la persona con el enlace de la invitación. Nadie más la ve.',
-    miContrasena: 'Para cambiarla, salí y tocá ¿Olvidaste tu contraseña? en el ingreso.',
+    miContrasena: 'Para cambiarla, usá Cambiar contraseña, más abajo.',
     comoLlega: 'Por WhatsApp no hace falta que tenga mail: entra con su nombre de usuario.',
     especialidadesLegajo: 'Se cambian en la ficha del técnico.',
     vehiculo: 'Patente y modelo. Vacío si no tiene.',

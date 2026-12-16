@@ -20,6 +20,7 @@ export function TablaLocales({
   clavePreferencias: string;
 }) {
   const puedeEditar = usePuede('locales.editar');
+  const conCodigo = locales.some((l) => !!l.codigo);
   const columnas = useMemo<Columna<Local>[]>(
     () => [
       {
@@ -33,7 +34,8 @@ export function TablaLocales({
           </Link>
         ),
       },
-      { id: 'codigo', titulo: textos.etiquetas.codigo, valor: (l) => l.codigo, anchoMin: 100 },
+      // Sin ningún código cargado la columna no aporta: se oculta (informe de prueba 15/12).
+      ...(conCodigo ? [{ id: 'codigo', titulo: textos.etiquetas.codigo, valor: (l: Local) => l.codigo, anchoMin: 100 }] : []),
       { id: 'marca', titulo: textos.etiquetas.marca, valor: (l) => l.marca },
       { id: 'direccion', titulo: textos.etiquetas.direccion, valor: (l) => l.direccion },
       { id: 'localidad', titulo: textos.etiquetas.localidad, valor: (l) => l.localidad },
@@ -66,7 +68,7 @@ export function TablaLocales({
       },
       ...(puedeEditar ? [columnaAcciones<Local>('local', (l) => ({ id: l.id, nombre: l.nombre, editar: `/admin/locales/${l.id}`, activo: l.activo }))] : []),
     ],
-    [puedeEditar],
+    [puedeEditar, conCodigo],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

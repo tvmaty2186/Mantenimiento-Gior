@@ -2,13 +2,11 @@
 
 import { useState } from 'react';
 import { LocateFixed } from 'lucide-react';
-import { horaLatina } from '@gior/shared';
 import { Alerta, Boton, Insignia, textos } from '@gior/ui';
 import type { TecnicoCercano } from '@/lib/cercanos';
+import { cuandoCorto } from '@/lib/fechas';
 
 const metros = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
-const hora = (iso: string) =>
-  horaLatina(iso);
 
 /**
  * "Buscar técnico cerca": lista ordenada por especialidad y distancia al local de la tarea.
@@ -83,7 +81,7 @@ export function TecnicosCerca({
                         </span>
                       </td>
                       <td className="numeros py-2 pr-3 text-right">{t.distanciaM === null ? '—' : metros(t.distanciaM)}</td>
-                      <td className="numeros py-2 pr-3 text-texto-2">{t.ultimaEn ? hora(t.ultimaEn) : '—'}</td>
+                      <td className="numeros py-2 pr-3 text-texto-2">{t.ultimaEn ? cuandoCorto(t.ultimaEn) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>

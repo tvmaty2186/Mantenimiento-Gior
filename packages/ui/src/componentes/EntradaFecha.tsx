@@ -86,10 +86,10 @@ export function EntradaFecha({
       }}
       className={
         conCalendario
-          ? 'numeros h-11 min-w-0 flex-1 rounded-l-lg border-0 bg-transparent px-3 text-base text-texto placeholder:text-texto-2 disabled:cursor-not-allowed sm:h-auto'
+          ? 'numeros h-11 min-w-0 flex-1 rounded-l-lg border-0 bg-transparent px-3 text-base text-texto placeholder:text-texto-2/70 disabled:cursor-not-allowed sm:h-auto'
           : cx(
               'numeros block h-11 w-full min-w-0 rounded border border-borde-campo bg-fondo px-3 text-base text-texto sm:h-10',
-              'placeholder:text-texto-2 aria-[invalid=true]:border-2 aria-[invalid=true]:border-peligro',
+              'placeholder:text-texto-2/70 aria-[invalid=true]:border-2 aria-[invalid=true]:border-peligro',
               'disabled:cursor-not-allowed disabled:bg-superficie-2',
               className,
             )

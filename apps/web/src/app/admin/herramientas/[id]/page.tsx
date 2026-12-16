@@ -123,6 +123,7 @@ export default async function PaginaHerramienta({
 
         <section aria-labelledby="historial" className="hoja flex flex-col gap-4 p-5">
           <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historial}</h2>
+          {h.historial.length === 0 ? <p className="text-texto-2">{textos.mensajes.sinMovimientos}</p> : null}
           <ol className="flex flex-col divide-y divide-borde">
             {h.historial.map((m, n) => (
               <li key={n} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">

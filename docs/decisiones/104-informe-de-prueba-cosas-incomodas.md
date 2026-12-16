@@ -26,6 +26,20 @@ primer lote: textos que no decían qué pasaba, botones con nombres confusos y d
   administrador."
 - **Mi empresa:** el control de stock tiene **Ir a Importar**.
 
+Segundo lote:
+- **Barra de arriba** en un renglón: en pantallas medianas se ocultan los nombres y **Salir** queda como ícono.
+- **OT sin técnico:** la sección de asignar va arriba, antes de **Cancelar OT**.
+- **Textos de ejemplo** de los campos en gris más claro, para que no parezcan cargados.
+- **Locales:** la columna Código solo aparece si algún local tiene código.
+- **Artículos:** sin código el error dice "Falta el código.".
+- **Entregas:** elegir un artículo trae su categoría.
+- **Herramientas:** historial vacío dice "Todavía no hay movimientos.".
+- **Plan pausado:** no muestra la próxima fecha.
+- **Seguimiento:** "Hoy 17:59" o "15/12 17:59" en vez de la hora sola; "Cargando mapa…" mientras baja.
+- **Mi legajo:** sección **Cambiar contraseña** (pide la actual, la nueva y repetirla). En Supabase confirma la actual
+  con un ingreso y después la cambia; en la demo no cambia.
+- **Avisos:** vacío dice "Lo que hacés vos no te lo avisamos."; Usuarios dice "por mail o WhatsApp".
+
 ## Consecuencias
 - Sin migraciones. La app de técnicos recibe los textos nuevos por EAS Update.
 - Siguen pendientes (próximas partes): unir Sitios y Depósitos, borrar de verdad lo que no tiene uso, y el resto de

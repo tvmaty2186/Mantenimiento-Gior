@@ -48,6 +48,7 @@ const esquemaArticulo = z.object({
   codigo: z
     .string()
     .trim()
+    .min(1, 'Falta el código.')
     .regex(/^[A-Za-z0-9._-]{1,30}$/, 'Usá letras, números, punto o guion (hasta 30), sin espacios.'),
   nombre: z.string().trim().min(1, 'Poné el nombre del artículo.').max(120, 'Usá hasta 120 caracteres.'),
   categoria: z.enum(CATEGORIAS_ARTICULO as unknown as [CategoriaArticulo, ...CategoriaArticulo[]], { message: 'Elegí la categoría.' }),

@@ -33,6 +33,7 @@ export function FormularioEntrega({
     nombre: string;
     codigo: string;
     unidad: string;
+    categoria: Renglon['categoria'];
   }>;
   /** Con control de stock, la entrega en mano descuenta del depósito elegido (ADR 083). */
   usaStock?: boolean;
@@ -137,7 +138,11 @@ export function FormularioEntrega({
                     opcional
                     opciones={opcionesArticulos}
                     valor={r.articuloId ? [r.articuloId] : []}
-                    alCambiar={(ids) => cambiar(r.clave, { articuloId: ids[0] ?? null })}
+                    alCambiar={(ids) => {
+                      // Elegir un artículo trae su categoría (informe de prueba 15/12).
+                      const art = articulos.find((a) => a.id === ids[0]);
+                      cambiar(r.clave, { articuloId: ids[0] ?? null, ...(art ? { categoria: art.categoria } : {}) });
+                    }}
                   />
                 </Campo>
                 <Campo etiqueta={textos.etiquetas.descripcion} opcional={!!r.articuloId} error={e[`descripcion-${r.clave}`]}>

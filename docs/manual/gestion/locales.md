@@ -9,7 +9,7 @@ grupo (ejemplo: Grupo GIOR); cada local puede ser de otra sociedad del grupo (AD
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
 | Nuevo local | Botón | Abre el alta de un local | Sin permiso `locales.crear` |
-| Tabla de locales | Tabla | Un local por fila: Nombre, Código, Marca, Dirección, Localidad, Razón social, Cuit (30-71430317-8), Ubicación, Equipos, Estado. El nombre abre la ficha. Se puede filtrar y ordenar por cualquier columna (ejemplo: todos los de una razón social) | — |
+| Tabla de locales | Tabla | Un local por fila: Nombre, Código (solo si algún local tiene), Marca, Dirección, Localidad, Razón social, Cuit (30-71430317-8), Ubicación, Equipos, Estado. El nombre abre la ficha. Se puede filtrar y ordenar por cualquier columna (ejemplo: todos los de una razón social) | — |
 
 ### Ficha del local
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |

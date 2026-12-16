@@ -18,13 +18,13 @@ Personal › Seguimiento GPS (`/admin/seguimiento`)
 | Quitar filtros | Botón | Vuelve a mostrar todo | Sin filtros elegidos |
 | Control de visitas | Botón | Abre "Control de visitas" (ver `control-visitas.md`) | — |
 | Configurar | Botón | Abre "Configurar seguimiento" (ver `seguimiento-configuracion.md`) | Sin permiso `configuracion.administrar` |
-| Mapa / Recorrido de hoy: (técnico) | Título del mapa | Dice si se ven todos o el recorrido de uno | — |
+| Mapa / Recorrido de hoy: (técnico) | Título del mapa | Dice si se ven todos o el recorrido de uno. Mientras baja el mapa dice "Cargando mapa…" | — |
 | Mostrar en el mapa | Leyenda, **arriba del mapa** | Cada tipo con su color y su letra: L Locales, O Oficinas, T Talleres, D Depósitos, P Pañoles, S Otros sitios, y Técnicos (círculo). Cada casilla prende o apaga ese tipo. Un lugar con dos tipos lleva las dos letras (ej.: TP = taller y pañol) | Sin lugares ni técnicos |
 | Ver nombres | Casilla | Muestra los nombres de los lugares sobre el mapa | Igual que la leyenda |
 | ! Pide asistencia / 1 Tareas programadas | Referencias, debajo de la leyenda | Explican las marquitas de los locales: círculo rojo "!n" arriba = pedidos de asistencia abiertos; cuadrado azul "n" abajo = tareas programadas sin terminar | Ningún local tiene pedidos ni tareas |
 | Lugares del mapa | Marcas con letras | Al pasar el mouse dicen el nombre, qué son y sus avisos (ej.: "Belgrano (Local) – Pide asistencia: 1 · Tareas programadas: 1"). Los técnicos se dibujan **encima** de los locales | — |
 | + / − | Botones | Acercan o alejan el mapa | — |
-| Última posición | Lista | Cada técnico con "En línea" o "Sin señal", la hora y el lugar donde está o el más cercano ("Cerca de: … (120 m)") | — |
+| Última posición | Lista | Cada técnico con "En línea" o "Sin señal", cuándo ("Hoy 17:59" o "15/12 17:59") y el lugar donde está o el más cercano ("Cerca de: … (120 m)") | — |
 | Ver recorrido / Ver todos | Enlace | Muestra en el mapa y en la tabla el recorrido de hoy de ese técnico, o vuelve a todos | — |
 | Ubicación en vivo | Sección | "Le pide la ubicación al celular del técnico en este momento. Solo en el horario de seguimiento." | Sin permiso `tecnicos.consultar_ubicacion` |
 | Técnico | Lista (en Ubicación en vivo) | El técnico al que se le pide la ubicación | — |

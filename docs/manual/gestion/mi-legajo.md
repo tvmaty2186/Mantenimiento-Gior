@@ -24,8 +24,9 @@ círculo con tus iniciales), o solo al aceptar la invitación (después de elegi
 | **Ropa de trabajo** | Sección | Talle de remera y Talle de campera (lista XS a XXXL o "Sin dato"), Talle de pantalón y Talle de zapatos (texto) | — |
 | **Acceso al sistema** | Sección | — | — |
 | Nombre de usuario | Texto | Para entrar sin mail (ayuda: "Para entrar sin mail. Se arma con la inicial del nombre y el apellido.") | — |
-| Contraseña | Solo lectura | "Para cambiarla, salí y tocá ¿Olvidaste tu contraseña? en el ingreso." | — |
+| Contraseña | Solo lectura | "Para cambiarla, usá Cambiar contraseña, más abajo." | — |
 | Guardar legajo | Botón | Guarda todo | — |
+| **Cambiar contraseña** | Sección | Contraseña actual, Nueva contraseña, Repetir contraseña y botón **Cambiar contraseña** | — |
 
 ## Acciones
 ### Completar el legajo
@@ -35,6 +36,12 @@ círculo con tus iniciales), o solo al aceptar la invitación (después de elegi
 4. Tocá **Guardar legajo**.
 **Resultado:** "Listo. Se guardó el legajo." y los datos quedan cargados.
 
+### Cambiar la contraseña
+1. En **Cambiar contraseña** escribí la **Contraseña actual**.
+2. Escribí la **Nueva contraseña** (mínimo 8 caracteres) y repetila en **Repetir contraseña**.
+3. Tocá **Cambiar contraseña**.
+**Resultado:** "Listo. Tu contraseña cambió." La próxima vez entrás con la nueva.
+
 ### Entrar con el nombre de usuario
 1. En el ingreso, en **Email o usuario** escribí tu usuario (ejemplo: `lperez`).
 2. Escribí tu **Contraseña** y tocá **Ingresar**. Lo mismo en la app del celular.
@@ -43,6 +50,8 @@ círculo con tus iniciales), o solo al aceptar la invitación (después de elegi
 | Mensaje (texto exacto) | Cuándo | Qué hacer |
 |---|---|---|
 | Listo. Se guardó el legajo. | Se guardó | — |
+| Listo. Tu contraseña cambió. | Se cambió la contraseña | — |
+| La contraseña actual no es correcta. | La contraseña actual está mal escrita | Escribila de nuevo |
 | Escribí solo números. | Teléfono con letras | Corregilo; lo demás no se borra |
 | De 3 a 30 letras o números, sin espacios. | Usuario con espacios o muy corto | Corregilo |
 | Ese nombre de usuario ya lo usa otra persona. | Usuario repetido | Elegí otro (ej.: agregá un número) |

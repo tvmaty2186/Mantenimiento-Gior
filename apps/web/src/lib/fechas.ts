@@ -1,4 +1,5 @@
 import { fechaHoraLatina, fechaLatina, horaLatina } from '@gior/shared';
+import { textos } from '@gior/ui';
 
 /**
  * Fechas y horas del panel. Siempre dd/mm/aaaa y 24 h (ADR 082). Por ahora todas las empresas operan en hora de Argentina (UTC−3, sin horario de verano).
@@ -77,4 +78,11 @@ export function diaLargo(dia: string): string {
 /** "08:00" en hora de Argentina. */
 export function horaDe(iso: string): string {
   return horaLatina(iso);
+}
+
+/** "Hoy 17:59" si es de hoy; si no, "15/12 17:59" (informe de prueba 15/12: la hora sola no decía de qué día). */
+export function cuandoCorto(iso: string, ahora: Date = new Date()): string {
+  const dia = diaDe(iso);
+  const hora = horaDe(iso);
+  return dia === diaDe(ahora) ? `${textos.botones.hoy} ${hora}` : `${dia.slice(8, 10)}/${dia.slice(5, 7)} ${hora}`;
 }

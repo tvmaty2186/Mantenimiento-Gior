@@ -89,6 +89,8 @@ export function Mapa({
   }, [zonas, marcadores]);
   const [ocultas, setOcultas] = useState<Array<ClasePunto | 'tecnico'>>([]);
   const [nombres, setNombres] = useState(false);
+  // El mapa queda gris unos segundos mientras bajan las teselas: se avisa (informe de prueba 15/12).
+  const [cargado, setCargado] = useState(false);
   const conAsistencia = zonas.some((z) => z.asistencia);
   const conProgramadas = zonas.some((z) => z.programadas);
   const datos = JSON.stringify({ zonas, marcadores, recorrido, ocultas, nombres });
@@ -110,7 +112,9 @@ export function Mapa({
       mapa.current?.remove();
       const mp = L.map(contenedor.current, { zoomControl: false, attributionControl: false, scrollWheelZoom: false });
       mapa.current = mp;
-      L.tileLayer(TESELAS, { maxZoom: 19 }).addTo(mp);
+      const capa = L.tileLayer(TESELAS, { maxZoom: 19 }).addTo(mp);
+      capa.once('load', () => setCargado(true));
+      setTimeout(() => setCargado(true), 8000);
       // Los técnicos van en su propia capa, encima de los locales y sitios (ADR 089).
       mp.createPane('tecnicos').style.zIndex = '640';
       const puntos: Array<[number, number]> = [];
@@ -220,6 +224,11 @@ export function Mapa({
           aria-label={etiqueta}
           className={`${alto} w-full overflow-hidden rounded border border-borde bg-superficie-2`}
         />
+        {cargado ? null : (
+          <p role="status" className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center text-texto-2">
+            {textos.mensajes.cargandoMapa}
+          </p>
+        )}
         <div className="absolute right-2 top-2 z-[500] flex flex-col gap-2">
           <BotonIcono etiqueta={textos.botones.acercar} icono={<Plus className="size-5" />} onClick={() => mapa.current?.zoomIn()} />
           <BotonIcono etiqueta={textos.botones.alejar} icono={<Minus className="size-5" />} onClick={() => mapa.current?.zoomOut()} />

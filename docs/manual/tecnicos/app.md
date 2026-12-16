@@ -75,7 +75,7 @@
 |---|---|---|---|
 | Tarjeta de aviso | Botón | Muestra el título y la fecha y hora en que llegó (dd/mm/aaaa hh:mm). Al tocarla abre el aviso | Una por aviso (los últimos 100, del más nuevo al más viejo) |
 | Sin leer | Etiqueta naranja | El aviso todavía no lo confirmaste; además la tarjeta tiene una raya violeta a la izquierda y el título en negrita | En los avisos sin confirmar |
-| No tenés avisos. | Mensaje | No hay avisos | Si la lista está vacía |
+| No tenés avisos. Lo que hacés vos no te lo avisamos. | Mensaje | No hay avisos | Si la lista está vacía |
 | Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
 
 ### Un aviso

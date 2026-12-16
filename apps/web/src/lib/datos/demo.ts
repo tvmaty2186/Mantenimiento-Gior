@@ -4672,6 +4672,11 @@ export const repositorioDemo: Repositorio = {
     return { ok: true, datos: { version: nueva } };
   },
 
+  async cambiarContrasena(actual) {
+    if (actual !== 'demo1234') return { ok: false, codigo: 'validacion', mensaje: 'La contraseña actual no es correcta.' };
+    return { ok: false, codigo: 'error', mensaje: 'En la demo la contraseña no cambia: sigue siendo demo1234.' };
+  },
+
   async definirContrasena() {
     return { ok: false, codigo: 'error', mensaje: 'En la demo no hace falta: la contraseña es demo1234.' };
   },

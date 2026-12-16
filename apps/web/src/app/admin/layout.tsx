@@ -52,7 +52,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
 
       {/* Barra superior al estilo Odoo (ADR 018): marca, menús desplegables y usuario. */}
       <header data-barra-fija className="z-40 bg-marca text-sobre-marca shadow-sm md:sticky md:top-0 print:hidden">
-        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
+        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 lg:flex-nowrap">
           <MenuMovil items={items} />
           <Link href={usaPortalLocal(permisos) ? '/local' : '/admin'} className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold sm:h-10 hover:bg-marca-hover">
             <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
@@ -60,14 +60,14 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
           <div className="hidden lg:block">
             <NavegacionBarra items={items} />
           </div>
-          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3 lg:shrink-0 lg:flex-nowrap">
             {empresa && empresas.length > 1 ? <SelectorEmpresa empresas={empresas} actual={empresa.id} /> : null}
             {empresa?.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- logo de la empresa (ADR 040)
               <img src={empresa.logoUrl} alt={empresas.length > 1 ? `${textos.titulos.logoEmpresa}: ${empresa.nombre}` : ''} className="hidden h-8 w-auto max-w-24 rounded bg-superficie object-contain sm:block" />
             ) : null}
             {empresa && empresas.length === 1 ? (
-              <p className="hidden truncate text-base sm:block">{empresa.nombre}</p>
+              <p className="hidden truncate text-base sm:block lg:hidden 2xl:block">{empresa.nombre}</p>
             ) : null}
             <Link
               href="/admin/mi-legajo"
@@ -81,7 +81,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
               >
                 {iniciales(sesion.nombre)}
               </span>
-              <span className="hidden truncate sm:inline">{sesion.nombre}</span>
+              <span className="hidden truncate sm:inline lg:hidden 2xl:inline">{sesion.nombre}</span>
             </Link>
             {empresa ? (
               <Link
@@ -102,8 +102,9 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
               </Link>
             ) : null}
             <form action={salir}>
-              <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />}>
-                {textos.botones.salir}
+              <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />} aria-label={textos.botones.salir} title={textos.botones.salir}>
+                {/* En pantallas medianas la barra entra en un renglón: Salir queda solo con el ícono (informe 15/12). */}
+                <span className="lg:sr-only 2xl:not-sr-only">{textos.botones.salir}</span>
               </Boton>
             </form>
           </div>

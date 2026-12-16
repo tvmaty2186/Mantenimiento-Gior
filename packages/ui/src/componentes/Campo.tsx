@@ -71,7 +71,7 @@ export function Campo({ etiqueta, ayuda, error, opcional, className, children }:
 
 const BASE_CONTROL =
   'block w-full min-w-0 rounded border border-borde-campo bg-fondo px-3 text-base text-texto ' +
-  'placeholder:text-texto-2 aria-[invalid=true]:border-peligro aria-[invalid=true]:border-2 ' +
+  'placeholder:text-texto-2/70 aria-[invalid=true]:border-peligro aria-[invalid=true]:border-2 ' +
   'disabled:cursor-not-allowed disabled:bg-superficie-2';
 
 /**
@@ -175,7 +175,7 @@ export function EntradaContrasena({ className, id, ...props }: Omit<InputHTMLAtt
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
-        className="h-11 min-w-0 flex-1 rounded-l-lg border-0 sm:h-auto bg-transparent px-3 text-base text-texto placeholder:text-texto-2 disabled:cursor-not-allowed"
+        className="h-11 min-w-0 flex-1 rounded-l-lg border-0 sm:h-auto bg-transparent px-3 text-base text-texto placeholder:text-texto-2/70 disabled:cursor-not-allowed"
       />
       <button
         type="button"

@@ -1549,6 +1549,8 @@ export interface Repositorio {
   ): Promise<Resultado<{ version: number }>>;
   /** Primera contraseña de quien llega por el mail de invitación (solo Supabase). */
   definirContrasena(accessToken: string, refreshToken: string, contrasena: string): Promise<Resultado>;
+  /** La persona con sesión cambia su contraseña confirmando la actual (informe de prueba 15/12). */
+  cambiarContrasena(actual: string, nueva: string): Promise<Resultado>;
   preferenciasAvisos(empresaId: string): Promise<Record<string, boolean>>;
   guardarPreferenciasAvisos(empresaId: string, valores: Record<string, boolean>): Promise<Resultado>;
   orden(empresaId: string, id: string): Promise<Orden | null>;

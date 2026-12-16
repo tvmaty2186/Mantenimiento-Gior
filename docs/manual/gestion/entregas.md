@@ -15,7 +15,7 @@ en la app. **Lo retira en un pañol:** al llegar, el GPS avisa y firma la recepc
 | Qué se entrega | Sección | Un renglón por cosa | — |
 | Artículo N | Lista desplegable con Buscar (opcional) | Artículo del stock ("código · nombre"; se puede buscar por código). Tocar el elegido lo quita | — |
 | Descripción | Texto | Qué es, si no es un artículo del stock | Deshabilitada con artículo elegido |
-| Categoría | Lista | Tipo de cosa | Deshabilitada con artículo elegido |
+| Categoría | Lista | Tipo de cosa | Con artículo elegido toma la del artículo y queda deshabilitada |
 | Cantidad | Número | Cuánto. Con artículo elegido muestra su unidad (ejemplo: "Cantidad (caja)") | — |
 | Quitar N | Botón (tacho) | Saca el renglón | Deshabilitado si hay un solo renglón |
 | Agregar renglón | Botón | Suma otro renglón (hasta 50) | — |

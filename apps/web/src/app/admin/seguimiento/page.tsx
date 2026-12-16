@@ -11,7 +11,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { Mapa } from '@/componentes/Mapa';
-import { diaDe, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
+import { cuandoCorto, diaDe, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
 import { FormularioSimular } from './FormularioSimular';
 import { PedirUbicacion } from './PedirUbicacion';
 
@@ -235,7 +235,7 @@ export default async function PaginaSeguimiento({
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-semibold">{p.usuarioNombre}</span>
                     <Insignia tono={enLinea ? 'exito' : 'neutro'}>{enLinea ? textos.estados.enLinea : textos.estados.sinSenal}</Insignia>
-                    <span className="numeros text-texto-2">{horaDe(p.registradaEn)}</span>
+                    <span className="numeros text-texto-2">{cuandoCorto(p.registradaEn)}</span>
                   </div>
                   <p className="text-texto-2">
                     {cerca ? `${cerca.dentro ? textos.etiquetas.lugar : textos.etiquetas.cercaDe}: ${cerca.punto.nombre} (${metros(cerca.distanciaM)})` : ''}

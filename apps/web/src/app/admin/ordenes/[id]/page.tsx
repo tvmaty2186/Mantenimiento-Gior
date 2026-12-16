@@ -103,6 +103,36 @@ export default async function PaginaOrden({
   const automatica =
     orden.asignacionAutomatica && orden.asignados.some((a) => a.id === orden.asignacionAutomatica!.usuarioId) ? orden.asignacionAutomatica : null;
 
+  // Sin técnico, asignar es lo primero que hay que hacer: va arriba de Cancelar OT (informe de prueba 15/12).
+  const asignarPrimero = puedeAsignar && orden.asignados.length === 0;
+  const seccionAsignacion = (
+        <Seccion id="asignacion" titulo={textos.titulos.asignacion}>
+          {puedeAsignar ? (
+            <Asignacion
+              orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }}
+              tecnicos={sugerirTecnicos(tecnicos, { orden, areas, turnos: turnosAsignacion, ordenes: ordenesAsignacion })}
+              {...(cercanos ? { cercanos: { lista: cercanos.lista, aviso: avisoCercanos(cercanos) } } : {})}
+            />
+          ) : orden.asignados.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinAsignados}</p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {orden.asignados.map((a) => (
+                <li key={a.id}>
+                  {a.nombre}
+                  {a.principal ? <span className="text-texto-2"> ({textos.etiquetas.principal.toLowerCase()})</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {automatica ? (
+            <p className="text-sm">
+              <span className="font-semibold">{textos.mensajes.asignadaSistema}:</span> {motivosAsignacion(automatica)}
+            </p>
+          ) : null}
+          {!cerrada ? <p className="text-sm text-texto-2">{textos.mensajes.ejecucionEnApp}</p> : null}
+        </Seccion>
+  );
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -153,6 +183,8 @@ export default async function PaginaOrden({
       {formularioEnviado ? <Alerta tono="exito">{textos.mensajes.formularioEnviado}</Alerta> : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}
 
+      {asignarPrimero ? seccionAsignacion : null}
+
       {acciones.length > 0 ? (
         <Seccion id="acciones" titulo={textos.titulos.acciones}>
           <AccionesOrden id={orden.id} version={orden.version} disponibles={acciones} />
@@ -179,32 +211,7 @@ export default async function PaginaOrden({
         />
       </Seccion>
 
-      <Seccion id="asignacion" titulo={textos.titulos.asignacion}>
-        {puedeAsignar ? (
-          <Asignacion
-            orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }}
-            tecnicos={sugerirTecnicos(tecnicos, { orden, areas, turnos: turnosAsignacion, ordenes: ordenesAsignacion })}
-            {...(cercanos ? { cercanos: { lista: cercanos.lista, aviso: avisoCercanos(cercanos) } } : {})}
-          />
-        ) : orden.asignados.length === 0 ? (
-          <p className="text-texto-2">{textos.mensajes.sinAsignados}</p>
-        ) : (
-          <ul className="flex flex-col gap-1">
-            {orden.asignados.map((a) => (
-              <li key={a.id}>
-                {a.nombre}
-                {a.principal ? <span className="text-texto-2"> ({textos.etiquetas.principal.toLowerCase()})</span> : null}
-              </li>
-            ))}
-          </ul>
-        )}
-        {automatica ? (
-          <p className="text-sm">
-            <span className="font-semibold">{textos.mensajes.asignadaSistema}:</span> {motivosAsignacion(automatica)}
-          </p>
-        ) : null}
-        {!cerrada ? <p className="text-sm text-texto-2">{textos.mensajes.ejecucionEnApp}</p> : null}
-      </Seccion>
+      {asignarPrimero ? null : seccionAsignacion}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Seccion id="equipos" titulo={textos.titulos.equiposOrden}>

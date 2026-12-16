@@ -2235,6 +2235,21 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { version: data as number } };
   },
 
+  async cambiarContrasena(actual, nueva) {
+    const sb = await clienteServidor();
+    const { data } = await sb.auth.getUser();
+    const email = data.user?.email;
+    if (!email) return { ok: false, codigo: 'credenciales', mensaje: 'Volvé a ingresar y probá de nuevo.' };
+    // Se confirma la actual antes de cambiarla: con la sesión abierta sola no alcanza.
+    const v = await sb.auth.signInWithPassword({ email, password: actual });
+    if (v.error) return { ok: false, codigo: 'validacion', mensaje: 'La contraseña actual no es correcta.' };
+    const { error } = await sb.auth.updateUser({ password: nueva });
+    if (error) {
+      return { ok: false, codigo: 'validacion', mensaje: error.code === 'weak_password' ? 'La contraseña es muy débil: usá al menos 8 caracteres.' : 'No pudimos guardar la contraseña. Probá de nuevo.' };
+    }
+    return { ok: true };
+  },
+
   async definirContrasena(accessToken, refreshToken, contrasena) {
     const sb = await clienteServidor();
     const s = await sb.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });

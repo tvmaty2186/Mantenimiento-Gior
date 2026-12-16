@@ -41,9 +41,12 @@ export default async function PaginaPlan({
           <span className="inline-flex flex-wrap items-center gap-3">
             <Insignia tono={plan.activo ? 'exito' : 'neutro'}>{plan.activo ? textos.estados.activo : textos.estados.pausado}</Insignia>
             <span>{textoFrecuencia(plan.frecuencia, plan.cada)}</span>
-            <span>
-              {textos.etiquetas.proximaFecha}: {fechaCorta(plan.proximaFecha)}
-            </span>
+            {/* Un plan pausado no genera OT: no se muestra la próxima fecha (informe de prueba 15/12). */}
+            {plan.activo ? (
+              <span>
+                {textos.etiquetas.proximaFecha}: {fechaCorta(plan.proximaFecha)}
+              </span>
+            ) : null}
             <span>{plan.localNombre}</span>
           </span>
         }

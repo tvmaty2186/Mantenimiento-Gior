@@ -63,4 +63,15 @@ test.describe('Legajo', () => {
     await expect(page.getByText('Escribí solo números.')).toBeVisible();
     await expect(page.getByLabel(/^Vehículo a cargo/)).toHaveValue('AC456FG Fiat Fiorino');
   });
+
+  test('Mi legajo: cambiar contraseña pide la actual', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/mi-legajo');
+    const seccion = page.getByRole('region', { name: 'Cambiar contraseña' });
+    await seccion.getByLabel('Contraseña actual').fill('otra-cosa');
+    await seccion.getByLabel('Nueva contraseña').fill('nueva12345');
+    await seccion.getByLabel('Repetir contraseña').fill('nueva12345');
+    await seccion.getByRole('button', { name: 'Cambiar contraseña' }).click();
+    await expect(seccion.getByText('La contraseña actual no es correcta.')).toBeVisible();
+  });
 });

@@ -5,6 +5,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioLegajo } from '@/componentes/legajo/FormularioLegajo';
+import { FormularioContrasena } from './FormularioContrasena';
 
 export const metadata: Metadata = { title: 'Mi legajo' };
 
@@ -23,6 +24,10 @@ export default async function PaginaMiLegajo({ searchParams }: { searchParams: P
       {q.guardado ? <Alerta tono="exito">{textos.mensajes.legajoGuardado}</Alerta> : null}
       <section className="hoja p-5">
         <FormularioLegajo legajo={legajo} modo="propio" volver="/admin/mi-legajo" sectores={sectores} />
+      </section>
+      <section aria-labelledby="cambiar-contrasena" className="hoja flex flex-col gap-4 p-5">
+        <h2 id="cambiar-contrasena" className="text-xl font-semibold">{textos.titulos.cambiarContrasena}</h2>
+        <FormularioContrasena />
       </section>
     </div>
   );
