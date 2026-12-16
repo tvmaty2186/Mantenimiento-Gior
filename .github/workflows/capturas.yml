@@ -8,7 +8,7 @@ on:
     branches: ['capturas/**']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capturas:
@@ -37,3 +37,13 @@ jobs:
           name: capturas-portal
           path: apps/web/capturas/salida
           retention-days: 7
+      # Las imágenes quedan también en la rama `<rama>-salida` (se puede borrar cuando ya no hacen falta).
+      - name: Guardar las capturas en una rama
+        if: always() && github.ref_type == 'branch' && startsWith(github.ref_name, 'capturas/')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${GITHUB_REF_NAME}-salida"
+          git add -f apps/web/capturas/salida
+          git commit -qm "Capturas del portal"
+          git push -f origin "${GITHUB_REF_NAME}-salida"
