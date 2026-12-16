@@ -12,6 +12,7 @@ import { AvisoSinDepositos } from '@/componentes/AvisoSinDepositos';
 import { CATEGORIA_ARTICULO, TIPO_MOVIMIENTO, cantidadConUnidad, codigoOrden, estadoStock } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { FormularioArticulo } from '../../FormularioArticulo';
+import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
 
 export const metadata: Metadata = { title: 'Artículo' };
 
@@ -121,6 +122,7 @@ export default async function PaginaArticulo({
           </ul>
         )}
       </section>
+      {administra ? <ZonaEliminar tipo="articulo" id={articulo.id} /> : null}
     </div>
   );
 }

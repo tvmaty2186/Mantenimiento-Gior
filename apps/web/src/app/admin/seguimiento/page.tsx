@@ -100,8 +100,10 @@ export default async function PaginaSeguimiento({
   const localidades = distintos(locales.map((l) => l.localidad));
 
   // Última posición de cada técnico (las posiciones vienen de la más vieja a la más nueva).
+  // Solo técnicos (informe 16/12): si el admin abrió la app, su posición no aparece en la lista.
+  const esTecnico = new Set(tecnicos.map((t) => t.id));
   const ultimas = new Map<string, PosicionTecnico>();
-  for (const p of posiciones) ultimas.set(p.usuarioId, p);
+  for (const p of posiciones) if (esTecnico.has(p.usuarioId)) ultimas.set(p.usuarioId, p);
   const ahora = Date.now();
   const filas = [...ultimas.values()]
     .map((p) => ({ p, enLinea: ahora - new Date(p.registradaEn).getTime() < EN_LINEA_MS, cerca: puntoMasCercano(p.lat, p.lng, lugares) }))

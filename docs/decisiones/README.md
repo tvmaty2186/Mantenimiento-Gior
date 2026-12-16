@@ -109,3 +109,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [102](102-ingreso-con-usuario-seguro.md) | Ingreso con nombre de usuario sin mostrar el mail, con límite de intentos | Aceptada |
 | [103](103-arreglos-del-informe-de-prueba.md) | Arreglos del informe de prueba del panel (fallas) | Aceptada |
 | [104](104-informe-de-prueba-cosas-incomodas.md) | Arreglos del informe de prueba del panel (cosas incómodas, parte 2) | Aceptada |
+| [105](105-solo-tecnicos-feriados-eliminar.md) | Solo técnicos en las listas, feriados en turnos y eliminar lo que nunca se usó | Aceptada |

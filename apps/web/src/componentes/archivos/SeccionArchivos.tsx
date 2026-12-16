@@ -5,6 +5,7 @@ import type { Archivo } from '@/lib/datos/tipos';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { fechaHora } from '@/lib/fechas';
 import { SubirArchivoEntidad } from './SubirArchivoEntidad';
+import { BotonQuitarArchivo } from '@/componentes/eliminar/BotonQuitarArchivo';
 
 /** "Fotos y archivos" de un ticket o una OT (ADR 043): fotos en miniatura, el resto en lista, y el botón para subir. */
 export function SeccionArchivos({
@@ -13,6 +14,7 @@ export function SeccionArchivos({
   archivos,
   puedeSubir,
   subido,
+  quitado = false,
   portal = false,
 }: {
   entidad: 'ticket' | 'orden' | 'solicitud';
@@ -20,6 +22,8 @@ export function SeccionArchivos({
   archivos: Archivo[];
   puedeSubir: boolean;
   subido: boolean;
+  /** Volvió de quitar un archivo (ADR 105). */
+  quitado?: boolean;
   /** En el portal del encargado, después de subir vuelve a /local (ADR 068). */
   portal?: boolean;
 }) {
@@ -29,6 +33,7 @@ export function SeccionArchivos({
     <section id="archivos" aria-labelledby="titulo-archivos" className="hoja flex scroll-mt-20 flex-col gap-4 p-5">
       <h2 id="titulo-archivos" className="text-xl font-semibold">{textos.titulos.fotosArchivos}</h2>
       {subido ? <Alerta tono="exito">{textos.mensajes.archivoSubido}</Alerta> : null}
+      {quitado ? <Alerta tono="exito">{textos.mensajes.archivoQuitado}</Alerta> : null}
       {archivos.length === 0 ? <p className="text-texto-2">{textos.mensajes.sinFotosArchivos}</p> : null}
       {fotos.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
@@ -40,6 +45,7 @@ export function SeccionArchivos({
               </a>
               <span className="numeros text-xs text-texto-2">{fechaHora(a.creadoEn)}</span>
               {a.subidoPorNombre ? <span className="text-xs text-texto-2 [overflow-wrap:anywhere]">{a.subidoPorNombre}</span> : null}
+              {puedeSubir ? <BotonQuitarArchivo entidad={entidad} entidadId={entidadId} archivoId={a.id} nombre={a.nombre} portal={portal} /> : null}
             </li>
           ))}
         </ul>
@@ -63,6 +69,7 @@ export function SeccionArchivos({
               <BotonEnlace href={`/admin/archivos/${a.id}`} variante="secundario" icono={<ExternalLink className="size-5" />} externo etiquetaAccesible={`${textos.botones.verArchivo} ${a.nombre}`}>
                 {textos.botones.verArchivo}
               </BotonEnlace>
+              {puedeSubir ? <BotonQuitarArchivo entidad={entidad} entidadId={entidadId} archivoId={a.id} nombre={a.nombre} portal={portal} /> : null}
             </li>
           ))}
         </ul>

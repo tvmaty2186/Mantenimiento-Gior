@@ -103,6 +103,14 @@ herramientas) y ya no muestra el tacho. No se puede eliminar tu propio usuario, 
 única empresa. Una herramienta que tiene un técnico no se puede eliminar: "La tiene un técnico: primero registrá la
 devolución."
 
+### Eliminar para siempre lo que nunca se usó
+Al pie de la ficha de un **plan**, un **equipo**, un **artículo**, un **documento** o un **formulario en borrador**
+está la sección **Eliminar para siempre** ("Se borra para siempre. Solo se puede si nunca se usó.").
+1. Tocá **Eliminar**.
+2. Tocá **Sí, eliminar** (o **Volver** para dejarlo).
+**Resultado:** vuelve a la lista con "Listo. Se eliminó.". Si ya se usó (tiene OT, movimientos, tickets…), aparece
+"Ya se usó: no se puede eliminar. Dalo de baja." y no se borra nada. Solo lo ve quien puede editar eso.
+
 ### Buscar, inactivos y celular
 - Arriba de cada tabla hay un **buscador** ("Buscar en la lista") que filtra mientras escribís.
 - Lo inactivo, dado de baja, pausado o "No en uso" queda **oculto** y en gris. El botón **Ver inactivos (n)** lo

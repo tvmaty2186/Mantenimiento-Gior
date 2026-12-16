@@ -19,6 +19,7 @@ con una ficha de color por cada turno (ADR 092).
 | Borrar | Botón de la paleta | Con este elegido, tocar un día lo deja vacío | Sin `turnos.editar` |
 | Tabla: Técnico + un número por día (con la inicial del día: L, M, M, J, V, S, D) | Tabla | Una fila por técnico; sábado y domingo sombreados; el día de hoy subrayado. La columna del nombre queda fija al moverse a los costados | — |
 | Celda | Botón | Muestra la sigla con el color de la ficha. Al tocarla carga la ficha elegida; si ya tenía esa misma, queda vacía. Se guarda sola | Sin `turnos.editar` (solo se ve) |
+| Día feriado (fondo amarillo, letra **F** y el nombre al pasar el mouse, ej. "Navidad") | Marca | Feriado nacional. No incluye los días puente que decide el gobierno | — |
 | Punto gris en una celda | Marca | Ese día hay un turno cargado con **Cargar turno** (al pasar el mouse se ve cuál) | — |
 
 ## Acciones

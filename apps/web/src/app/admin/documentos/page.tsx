@@ -10,6 +10,8 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { BotonExportar } from '@/componentes/BotonExportar';
 import { diaDe } from '@/lib/fechas';
 import { TablaDocumentos } from './TablaDocumentos';
+import { Suspense } from 'react';
+import { AvisoEliminado } from '@/componentes/eliminar/AvisoEliminado';
 
 export const metadata: Metadata = { title: 'Documentos' };
 
@@ -44,6 +46,9 @@ export default async function PaginaDocumentos() {
           </>
         }
       />
+      <Suspense fallback={null}>
+        <AvisoEliminado />
+      </Suspense>
       {vencidos > 0 ? (
         <Alerta tono="peligro">{vencidos === 1 ? 'Hay 1 documento vencido.' : `Hay ${vencidos} documentos vencidos.`}</Alerta>
       ) : null}

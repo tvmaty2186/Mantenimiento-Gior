@@ -11,6 +11,7 @@ import { Undo2 } from 'lucide-react';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { conParametros, volverSeguro } from '@/lib/volver';
 import { Constructor } from './Constructor';
+import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
 
 export const metadata: Metadata = { title: 'Formulario' };
 
@@ -133,6 +134,7 @@ export default async function PaginaFormulario({
           </ul>
         )}
       </section>
+      {puedeEditar && formulario.estado === 'borrador' && versiones.length === 0 ? <ZonaEliminar tipo="formulario" id={formulario.id} /> : null}
     </div>
   );
 }

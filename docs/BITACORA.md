@@ -356,7 +356,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-16)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261216000100_solicitud_aprueba_otro.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261216000300_eliminar_sin_uso.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
 (revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
@@ -382,10 +382,16 @@ en Vercel (la carga el dueño).
 Crear…, turnos con nombre de ficha y "Sin turno", baja de herramienta con casilla, despacho manual, teléfono por
 WhatsApp, reportes y tablero). Lote 2: barra más corta, asignar arriba en OT sin técnico, ejemplos más claros,
 Cambiar contraseña en Mi legajo, seguimiento con "Hoy 17:59", entregas con categoría del artículo. Sin migraciones.
-**Sigue pendiente del informe:** unir Sitios y Depósitos; borrar lo que no se usó; formulario corto al crear OT desde
-un ticket; que la asignación guarde al elegir; feriados en turnos; técnico en planes y en depósito móvil; unidades en
-lista; roles por módulo con casillas; historial legible; Importar personal y herramientas; marcar en mapa (locales y
-sitios); solo técnicos en Técnicos y GPS; enlace de invitación con la dirección de la app (necesita dominio propio).
+**Parte 3 (16/12, ADR 105):** solo técnicos (rol con `ordenes.ejecutar` y sin `roles.administrar`) en Técnicos,
+Asignar, Turnos, Despacho y GPS; feriados nacionales en turnos y agenda (`packages/shared/src/feriados.ts`, sin días
+puente); **Eliminar para siempre** lo que nunca se usó (planes, equipos, artículos, documentos, formularios en
+borrador) y **Quitar** archivos en tickets, OT y solicitudes abiertos. Migraciones `20261216000200_tecnico_sin_admin.sql`
+y `20261216000300_eliminar_sin_uso.sql` en producción. Borrar de verdad solo lo de prueba o sin uso: la base lo
+impide si algo lo nombra.
+**Sigue pendiente del informe:** unir Sitios y Depósitos; formulario corto al crear OT desde un ticket; que la
+asignación guarde al elegir; técnico en planes y en depósito móvil; unidades en lista; roles por módulo con
+casillas; historial legible; Importar personal y herramientas; marcar en mapa (locales y sitios); enlace de
+invitación con la dirección de la app (necesita dominio propio).
 
 **Prueba del panel como usuario (15/12):** se recorrieron todas las pantallas en computadora y celular. Informe con fallas, cosas incómodas y lo que falta terminar, con mejora propuesta para cada una: "Informe de prueba del panel – Mantenimiento Gior" (https://claude.ai/artifact/WSeAobswdBumyg4xdvAMxV). No se cambió código. Lo creado quedó marcado "PRUEBA" e inactivo, cancelado o de baja (TK-000001, OT-000002, SOL-000001, EQ-000001, PRUEBA-01, PRUEBA-H1 y otros, lista en el informe).
 
@@ -545,3 +551,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | ADR 103: arreglos de las fallas del informe de prueba (eliminar escribiendo el nombre, Personal único, tablas con buscador e inactivos ocultos, Depósitos en el menú, errores con título, Sector/Especialidad/Prioridad/Para validar, tablero con enlaces, turnos con Deshacer, solicitudes no se aprueban solas, historial hasta 1.000). Migración `20261216000100_solicitud_aprueba_otro.sql`. EAS Update de la app (texto Para validar). |
 | 2026-12-16 | ADR 104: parte 2 del informe de prueba, primer lote de cosas incómodas (estados de tickets y OT con texto claro, botones Crear…, turnos con nombre de ficha, baja de herramienta con casilla, despacho manual, teléfono por WhatsApp). Sin migraciones. |
 | 2026-12-16 | ADR 104 lote 2: barra más corta, Cambiar contraseña en Mi legajo, asignar arriba en OT sin técnico, ejemplos en gris claro, seguimiento "Hoy 17:59" y "Cargando mapa…", entregas con categoría del artículo. Sin migraciones. |
+| 2026-12-16 | ADR 105: solo técnicos en las listas de técnicos y GPS, feriados en turnos y agenda, eliminar para siempre lo que nunca se usó y quitar archivos. Migraciones `20261216000200_tecnico_sin_admin.sql` y `20261216000300_eliminar_sin_uso.sql`. EAS Update de la app (textos). |

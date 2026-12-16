@@ -11,6 +11,7 @@
 | Semana anterior, Hoy, Semana siguiente | Botones | Cambian de semana | — |
 | Ayuda: "Arrastrá una OT a otro día para cambiarla. Mantiene la hora y el técnico." | Texto | — | Sin permiso para crear OT, en el celular o en Mi agenda |
 | Grilla por técnico y día | Tabla | Cada OT con hora, número, título y local; el turno del técnico arriba (nombre de la ficha; "Sin turno" si ese día no tiene turno ni OT) | En el celular se ve una lista por día |
+| Feriado: (nombre), ej. "Feriado: Navidad" | Texto en el día | El día es feriado nacional (fondo amarillo). También en Turnos › Semanal | Días comunes |
 | Sin asignar | Fila | OT de la semana sin técnico | Si no hay |
 | Sin fecha | Sección | OT abiertas sin fecha programada | Si no hay |
 

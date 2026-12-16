@@ -9,6 +9,8 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { BotonExportar } from '@/componentes/BotonExportar';
 import { TablaEquipos } from './TablaEquipos';
+import { Suspense } from 'react';
+import { AvisoEliminado } from '@/componentes/eliminar/AvisoEliminado';
 
 export const metadata: Metadata = { title: 'Equipos' };
 
@@ -42,6 +44,9 @@ export default async function PaginaEquipos() {
           </>
         }
       />
+      <Suspense fallback={null}>
+        <AvisoEliminado />
+      </Suspense>
       {equipos.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinEquipos}</Alerta>
       ) : (

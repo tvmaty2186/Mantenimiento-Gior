@@ -4,6 +4,7 @@ import type { Turno } from '@/lib/datos/tipos';
 import { TIPO_TURNO } from '@/componentes/estados';
 import { diaCorto, diaLargo, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
 import { horarioTurno, tocaDia } from '@/lib/turnos';
+import { feriado } from '@gior/shared';
 
 type Persona = { id: string; nombre: string };
 
@@ -61,11 +62,15 @@ export function Semana({
             <thead>
               <tr className="bg-superficie-2">
                 <th scope="col" className="w-44 border-b border-borde px-3 py-2 text-left">{textos.etiquetas.persona}</th>
-                {dias.map((d) => (
-                  <th key={d} scope="col" className="numeros border-b border-l border-borde px-2 py-2 text-left">
-                    {diaCorto(d)}
-                  </th>
-                ))}
+                {dias.map((d) => {
+                  const f = feriado(d);
+                  return (
+                    <th key={d} scope="col" className={cx('numeros border-b border-l border-borde px-2 py-2 text-left', f && 'bg-alerta-suave')}>
+                      {diaCorto(d)}
+                      {f ? <span className="block text-xs font-normal">{textos.etiquetas.feriado}: {f}</span> : null}
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
@@ -97,6 +102,7 @@ export function Semana({
           return (
             <li key={d} className="rounded-md border border-borde bg-fondo p-4">
               <h3 className="font-semibold first-letter:uppercase">{diaLargo(d)}</h3>
+              {feriado(d) ? <p className="text-sm text-texto-2">{textos.etiquetas.feriado}: {feriado(d)}</p> : null}
               {delDia.length === 0 ? (
                 <p className="mt-1 text-texto-2">—</p>
               ) : (

@@ -12,4 +12,5 @@ export * from './archivos';
 export * from './terminos';
 export * from './errores';
 export * from './fechas';
+export * from './feriados';
 export * from './cuit';

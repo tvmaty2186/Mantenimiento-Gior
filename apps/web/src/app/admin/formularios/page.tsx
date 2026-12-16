@@ -8,6 +8,8 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { TablaFormularios } from './TablaFormularios';
+import { Suspense } from 'react';
+import { AvisoEliminado } from '@/componentes/eliminar/AvisoEliminado';
 
 export const metadata: Metadata = { title: 'Formularios' };
 
@@ -34,6 +36,9 @@ export default async function PaginaFormularios() {
           ) : null
         }
       />
+      <Suspense fallback={null}>
+        <AvisoEliminado />
+      </Suspense>
       {formularios.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinFormularios}</Alerta>
       ) : (

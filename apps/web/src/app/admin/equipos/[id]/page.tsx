@@ -11,6 +11,7 @@ import { ESTADO_EQUIPO, fechaCorta } from '@/componentes/estados';
 import { FormularioEquipo } from '../FormularioEquipo';
 import { Traslado } from '../Traslado';
 import { EtiquetaEquipo } from '../EtiquetaEquipo';
+import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
 
 export const metadata: Metadata = { title: 'Equipo' };
 
@@ -106,6 +107,7 @@ export default async function PaginaEquipo({
           </ul>
         )}
       </section>
+      {puede(permisos, 'equipos.editar') ? <ZonaEliminar tipo="equipo" id={equipo.id} /> : null}
     </div>
   );
 }

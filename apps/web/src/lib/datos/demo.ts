@@ -1465,11 +1465,12 @@ async function puedeEnOrden(o: OrdenDemo, permiso: CodigoPermiso): Promise<boole
   return !!alcance && !!u && o.asignados.some((a) => a.id === u.usuarioId);
 }
 
-/** Como privado.es_tecnico(): miembro con un rol que tiene ordenes.ejecutar. */
+/** Como privado.es_tecnico(): miembro con un rol que ejecuta OTs y no administra roles (ADR 105). */
 const esTecnico = (usuarioId: string, empresaId: string) => {
   const u = estado().usuarios.find((x) => x.usuarioId === usuarioId);
   const rolId = u?.membresias[empresaId];
-  return !!rolId && !!estado().roles.get(rolId)?.permisos['ordenes.ejecutar'];
+  const permisos = rolId ? estado().roles.get(rolId)?.permisos : undefined;
+  return !!permisos?.['ordenes.ejecutar'] && !permisos['roles.administrar'];
 };
 
 /** Transiciones del doc 07 §1 y el permiso que pide cada una. */
@@ -3107,6 +3108,55 @@ export const repositorioDemo: Repositorio = {
     const a = estado().archivos.get(id);
     if (!a || a.empresaId !== empresaId || !(await puedeArchivoEn(empresaId, a.entidad, a.entidadId, 'ver'))) return null;
     return { tipo: 'datos', datos: a.datos, mime: a.tipoMime, nombre: a.nombre };
+  },
+
+  // ---- Quitar archivos y borrar lo que nunca se usó (ADR 105): como public.quitar_archivo y eliminar_sin_uso.
+  async quitarArchivo(empresaId, id) {
+    const a = estado().archivos.get(id);
+    const u = await usuarioActual();
+    if (!a || a.empresaId !== empresaId || !u || !(await puedeArchivoEn(empresaId, a.entidad, a.entidadId, 'ver'))) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ese archivo no existe o no lo podés ver.' };
+    }
+    let puede = false;
+    if (a.entidad === 'documento') puede = await puedeEn(empresaId, 'documentos.administrar');
+    else if (a.entidad === 'ticket' || a.entidad === 'orden' || a.entidad === 'solicitud') {
+      const t = a.entidad === 'ticket' ? await repositorioDemo.ticket(empresaId, a.entidadId) : null;
+      const o = a.entidad === 'orden' ? await repositorioDemo.orden(empresaId, a.entidadId) : null;
+      const abierto = t ? !['rechazado', 'cerrado', 'unido'].includes(t.estado) : o ? !['cancelada', 'validada'].includes(o.estado) : a.entidad === 'solicitud';
+      const gestiona = await puedeEn(empresaId, a.entidad === 'ticket' ? 'tickets.gestionar' : a.entidad === 'orden' ? 'ordenes.crear' : 'solicitudes.aprobar');
+      puede = abierto && (a.subidoPor === u.usuarioId || gestiona);
+    }
+    if (!puede) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés quitar este archivo.' };
+    estado().archivos.delete(id);
+    return { ok: true };
+  },
+
+  async eliminarSinUso(empresaId, tipo, id) {
+    const e = estado();
+    const mapa = { plan: e.planes, equipo: e.equipos, articulo: e.articulos, documento: e.documentos, formulario: e.formularios }[tipo];
+    const permiso = ({ plan: 'planes.administrar', equipo: 'equipos.editar', articulo: 'articulos.administrar', documento: 'documentos.administrar', formulario: 'formularios.editar' } as const)[tipo];
+    const item = mapa?.get(id) as { empresaId: string } | undefined;
+    if (!item || item.empresaId !== empresaId || !(await puedeEn(empresaId, permiso))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No existe o no tenés permiso para eliminarlo.' };
+    }
+    const yaSeUso = { ok: false as const, codigo: 'validacion' as const, mensaje: 'Ya se usó: no se puede eliminar. Dalo de baja.' };
+    if (tipo === 'formulario') {
+      const f = e.formularios.get(id)!;
+      if (f.versionPublicada) return { ...yaSeUso, mensaje: 'Ya se publicó: no se puede eliminar. Dalo de baja.' };
+    }
+    // Como las claves foráneas de la base: si el id aparece en otro registro, ya se usó.
+    if (tipo !== 'documento') {
+      const otros = JSON.stringify([
+        [...e.ordenes.values()], [...e.tickets.values()], tipo === 'plan' ? [] : [...e.planes.values()], [...e.documentos.values()],
+        e.movimientos, e.traslados, e.reservas, [...e.solicitudes.values()], [...e.entregas.values()],
+      ]);
+      if (otros.includes(`"${id}"`)) return yaSeUso;
+    }
+    if (tipo === 'documento') {
+      for (const [k, a] of e.archivos) if (a.entidad === 'documento' && a.entidadId === id) e.archivos.delete(k);
+    }
+    mapa.delete(id);
+    return { ok: true };
   },
 
   // ---- Historial de cambios (ADR 042): como la política auditoria_ver.

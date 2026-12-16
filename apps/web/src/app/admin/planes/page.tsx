@@ -10,6 +10,8 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { BotonExportar } from '@/componentes/BotonExportar';
 import { GenerarAhora } from './GenerarAhora';
 import { TablaPlanes } from './TablaPlanes';
+import { Suspense } from 'react';
+import { AvisoEliminado } from '@/componentes/eliminar/AvisoEliminado';
 
 export const metadata: Metadata = { title: 'Planes preventivos' };
 
@@ -51,6 +53,9 @@ export default async function PaginaPlanes({ searchParams }: { searchParams: Pro
           </>
         }
       />
+      <Suspense fallback={null}>
+        <AvisoEliminado />
+      </Suspense>
       {creados && /^\d+$/.test(creados) ? (
         <Alerta tono="exito">
           {textos.mensajes.planesCreados} {Number(creados)}

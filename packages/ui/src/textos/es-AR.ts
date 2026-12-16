@@ -358,6 +358,8 @@ export const textos = {
     noTiene: 'No tiene',
     confirmoBaja: 'Sí, la doy de baja',
     sinTurno: 'Sin turno',
+    feriado: 'Feriado',
+    feriadoCorto: 'F',
     noAtiendeLocal: 'No atiende este local',
     noEstaDeTurno: 'No está de turno',
     deVacaciones: 'De vacaciones',
@@ -956,6 +958,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    eliminarParaSiempre: 'Eliminar para siempre',
     cambiarContrasena: 'Cambiar contraseña',
     sugerenciaIa: 'Sugerencia de la IA',
     tiposYAreas: 'Tipos de pedido y sectores',
@@ -1157,6 +1160,10 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    eliminarParaSiempre: 'Se borra para siempre. Solo se puede si nunca se usó.',
+    eliminado: 'Listo. Se eliminó.',
+    quitarArchivoSeguro: '¿Quitar este archivo? No se puede deshacer.',
+    archivoQuitado: 'Listo. Se quitó el archivo.',
     contrasenaCambiada: 'Listo. Tu contraseña cambió.',
     contrasenaActualMal: 'La contraseña actual no es correcta.',
     sugerenciaIaLista: 'La IA dejó una sugerencia. Revisala antes de aplicarla.',

@@ -12,6 +12,7 @@ import { diaDe, fechaHora } from '@/lib/fechas';
 import { FormularioDocumento } from '../FormularioDocumento';
 import { opcionesDocumento } from '../datos';
 import { SubirArchivo } from '../SubirArchivo';
+import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
 
 export const metadata: Metadata = { title: 'Documento' };
 
@@ -131,6 +132,7 @@ export default async function PaginaDocumento({
           {documento.notas ? <p className="whitespace-pre-line">{documento.notas}</p> : null}
         </section>
       )}
+      {puede(permisos, 'documentos.administrar') ? <ZonaEliminar tipo="documento" id={documento.id} /> : null}
     </div>
   );
 }

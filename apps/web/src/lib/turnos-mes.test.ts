@@ -15,8 +15,11 @@ describe('planilla mensual de turnos (ADR 092)', () => {
     expect(esMes('2026-07')).toBe(true);
   });
   it('marca el fin de semana', () => {
-    expect(inicialDia('2026-12-14')).toEqual({ inicial: 'L', finDeSemana: false });
-    expect(inicialDia('2026-12-13')).toEqual({ inicial: 'D', finDeSemana: true });
+    expect(inicialDia('2026-12-14')).toEqual({ inicial: 'L', finDeSemana: false, feriado: null });
+    expect(inicialDia('2026-12-13')).toEqual({ inicial: 'D', finDeSemana: true, feriado: null });
+  });
+  it('marca el feriado', () => {
+    expect(inicialDia('2026-12-25').feriado).toBe('Navidad');
   });
   it('elige letra legible y muestra el horario', () => {
     expect(letraSobre('#1d4ed8')).toBe('#ffffff');

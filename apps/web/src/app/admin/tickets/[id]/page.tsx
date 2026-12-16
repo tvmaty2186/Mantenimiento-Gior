@@ -39,7 +39,7 @@ export default async function PaginaTicket({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string; conformidad?: string; subido?: string; ia?: string }>;
+  searchParams: Promise<{ creado?: string; estado?: string; clasificado?: string; conformidad?: string; subido?: string; quitado?: string; ia?: string }>;
 }) {
   const { id } = await params;
   const q = await searchParams;
@@ -148,7 +148,7 @@ export default async function PaginaTicket({
         />
       ) : null}
 
-      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} />
+      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} quitado={!!q.quitado} />
 
       <section aria-labelledby="acciones-ticket" className="hoja p-5">
         <h2 id="acciones-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.gestionTicket}</h2>

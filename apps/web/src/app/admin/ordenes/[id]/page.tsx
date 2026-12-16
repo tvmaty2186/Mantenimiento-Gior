@@ -55,12 +55,12 @@ export default async function PaginaOrden({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; repuesto?: string }>;
+  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; quitado?: string; repuesto?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const { id } = await params;
-  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, repuesto } = await searchParams;
+  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, quitado, repuesto } = await searchParams;
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
@@ -309,7 +309,7 @@ export default async function PaginaOrden({
         />
       ) : null}
 
-      <SeccionArchivos entidad="orden" entidadId={orden.id} archivos={archivos} puedeSubir={!['cancelada', 'validada'].includes(orden.estado)} subido={!!subido} />
+      <SeccionArchivos entidad="orden" entidadId={orden.id} archivos={archivos} puedeSubir={!['cancelada', 'validada'].includes(orden.estado)} subido={!!subido} quitado={!!quitado} />
 
       <Seccion id="comentarios" titulo={textos.titulos.comentarios}>
         {comentarios.length === 0 ? (

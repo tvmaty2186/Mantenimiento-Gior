@@ -103,6 +103,11 @@ function traducir(error: ErrorPostgres): { ok: false; codigo: CodigoError; mensa
       return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un registro con ese nombre o código.' };
     case '22023':
       return { ok: false, codigo: 'validacion', mensaje: error.message };
+    case 'P0001':
+    case 'P0002':
+      if (esMensajePropio(error.message)) return { ok: false, codigo: 'validacion', mensaje: error.message };
+      console.error('Error de base de datos', error);
+      return { ok: false, codigo: 'error', mensaje: 'No se pudo completar la acción. Probá de nuevo en unos minutos.' };
     default:
       console.error('Error de base de datos', error);
       return { ok: false, codigo: 'error', mensaje: 'No se pudo completar la acción. Probá de nuevo en unos minutos.' };
@@ -2701,6 +2706,20 @@ export const repositorioSupabase: Repositorio = {
     const { data: firmada, error } = await sb.storage.from('archivos').createSignedUrl(data.ruta as string, 60);
     if (error || !firmada) return null;
     return { tipo: 'url', url: firmada.signedUrl };
+  },
+
+  async quitarArchivo(_empresaId, id) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('quitar_archivo', { p_archivo: id });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async eliminarSinUso(_empresaId, tipo, id) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('eliminar_sin_uso', { p_tipo: tipo, p_id: id });
+    if (error) return traducir(error);
+    return { ok: true };
   },
 
   async planes(empresaId) {

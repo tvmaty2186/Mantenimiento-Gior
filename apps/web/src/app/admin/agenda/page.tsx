@@ -12,6 +12,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
 import { diaCorto, diaDe, diaLargo, esDia, horaDe, inicioDia, lunesDe, sumarDias } from '@/lib/fechas';
 import { resumenTurnoDia, tocaDia } from '@/lib/turnos';
+import { feriado } from '@gior/shared';
 import { Arrastrable, DiaDestino, ZonaArrastre } from './Arrastre';
 
 export const metadata: Metadata = { title: 'Agenda' };
@@ -107,8 +108,9 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
                 <tr className="bg-superficie-2">
                   <th scope="col" className="w-44 border-b border-borde px-3 py-2 text-left">{textos.etiquetas.tecnicos}</th>
                   {dias.map((d) => (
-                    <th key={d} scope="col" className={cx('numeros border-b border-l border-borde px-2 py-2 text-left', d === hoy && 'bg-marca-suave')}>
+                    <th key={d} scope="col" className={cx('numeros border-b border-l border-borde px-2 py-2 text-left', feriado(d) && 'bg-alerta-suave', d === hoy && 'bg-marca-suave')}>
                       {diaCorto(d)}
+                      {feriado(d) ? <span className="block text-xs font-normal">{textos.etiquetas.feriado}: {feriado(d)}</span> : null}
                     </th>
                   ))}
                 </tr>
@@ -153,6 +155,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
             return (
               <li key={d} className="rounded-md border border-borde bg-fondo p-4">
                 <h3 className="font-semibold first-letter:uppercase">{diaLargo(d)}</h3>
+                {feriado(d) ? <p className="text-sm text-texto-2">{textos.etiquetas.feriado}: {feriado(d)}</p> : null}
                 {misTurnos.map((t) => (
                   <p key={t.id} className="text-sm text-texto-2">{resumen(t)}</p>
                 ))}

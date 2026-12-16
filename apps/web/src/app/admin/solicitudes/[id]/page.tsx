@@ -42,7 +42,7 @@ export default async function PaginaSolicitud({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; actualizada?: string; preparada?: string; subido?: string; herramienta?: string }>;
+  searchParams: Promise<{ creada?: string; actualizada?: string; preparada?: string; subido?: string; quitado?: string; herramienta?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa) notFound();
@@ -220,6 +220,7 @@ export default async function PaginaSolicitud({
         archivos={archivos}
         puedeSubir={!['entregada', 'rechazada', 'cancelada'].includes(s.estado)}
         subido={!!q.subido}
+        quitado={!!q.quitado}
       />
     </div>
   );

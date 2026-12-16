@@ -22,7 +22,7 @@ export default async function PaginaPedido({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; fotos?: string; conformidad?: string; subido?: string }>;
+  searchParams: Promise<{ creado?: string; fotos?: string; conformidad?: string; subido?: string; quitado?: string }>;
 }) {
   const { id } = await params;
   const q = await searchParams;
@@ -82,7 +82,7 @@ export default async function PaginaPedido({
         />
       ) : null}
 
-      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} portal />
+      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} quitado={!!q.quitado} portal />
 
       <section aria-labelledby="conversacion" className="hoja p-4">
         <h2 id="conversacion" className="mb-4 text-xl font-semibold">{textos.titulos.conversacion}</h2>

@@ -11,6 +11,8 @@ import { AvisoSinDepositos } from '@/componentes/AvisoSinDepositos';
 import { AvisoStockApagado } from '@/componentes/AvisoStockApagado';
 import { BotonExportar } from '@/componentes/BotonExportar';
 import { TablaStock } from './TablaStock';
+import { Suspense } from 'react';
+import { AvisoEliminado } from '@/componentes/eliminar/AvisoEliminado';
 
 export const metadata: Metadata = { title: 'Stock' };
 
@@ -64,6 +66,9 @@ export default async function PaginaStock() {
           </>
         }
       />
+      <Suspense fallback={null}>
+        <AvisoEliminado />
+      </Suspense>
       {sinStock > 0 ? (
         <Alerta tono="peligro">{sinStock === 1 ? 'Hay 1 artículo sin stock.' : `Hay ${sinStock} artículos sin stock.`}</Alerta>
       ) : null}

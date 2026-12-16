@@ -30,18 +30,25 @@ la sección **Fotos y archivos** está en la ficha.
 2. Tocá **Subir foto o archivo**.
 **Resultado:** queda en la lista con su fecha y quién lo subió. **Ver** lo abre.
 
+### Quitar un archivo subido por error
+1. En **Fotos y archivos**, tocá **Quitar** debajo de la foto o al lado del archivo.
+2. Aparece "¿Quitar este archivo? No se puede deshacer.". Tocá **Quitar** (o **Volver**).
+**Resultado:** "Listo. Se quitó el archivo.". Solo puede quien lo subió o quien gestiona, y con el ticket, la OT o
+la solicitud abiertos.
+
 ## Mensajes posibles
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|
 | Archivo subido. | Se subió bien | — |
+| Listo. Se quitó el archivo. | Se quitó bien | — |
+| No podés quitar este archivo. | No lo subiste vos y no gestionás, o ya está cerrado | Pedíselo a quien gestiona |
 | Todavía no hay fotos ni archivos. | No se subió nada todavía | — |
 | Elegí un archivo. | Tocaste Subir sin elegir nada | Elegí la foto o el archivo |
 | El archivo pesa más de 4 MB. Achicalo o sacá una foto más liviana. | Es muy pesado | Achicalo o subí otra |
 | Ese tipo no se puede subir. Usá PDF, foto, Word o Excel. | Es de otro tipo | Pasalo a PDF |
 
 ## Reglas
-- Lo subido no se borra: queda como evidencia.
-- Se puede subir aunque el ticket o la OT estén cerrados.
+- Con el ticket, la OT o la solicitud cerrados, lo subido no se puede quitar: queda como evidencia.
 - Cada uno ve solo lo de los tickets y OTs que puede ver.
 
 ## Datos demo para practicar

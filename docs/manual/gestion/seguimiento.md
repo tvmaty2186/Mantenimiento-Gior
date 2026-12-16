@@ -68,6 +68,7 @@ queda **Esperando**. La página se actualiza sola cada 10 segundos: cuando el ce
 | El seguimiento está apagado. Prendelo en Configurar. | La empresa no sigue a los técnicos | Tocá **Configurar** |
 
 ## Estados y reglas
+- En el mapa y la lista aparecen solo los técnicos: el administrador no, aunque tenga la app.
 - **Ubicación en vivo** (ADR 095) solo funciona en el horario de seguimiento. Si se pide otra vez dentro de los 2
   minutos y no respondió, no se manda otro aviso.
 - Con la app abierta contesta en segundos. Con la app cerrada puede tardar hasta el próximo envío del seguimiento

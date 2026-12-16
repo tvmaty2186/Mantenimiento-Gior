@@ -547,6 +547,9 @@ export interface Documento extends DatosDocumento {
 /** Archivo guardado en Storage (ADR 038). Inmutable: uno nuevo es una versión nueva. */
 export type EntidadArchivo = 'documento' | 'auditoria_item' | 'ticket' | 'orden' | 'solicitud';
 
+/** Lo que se puede borrar de verdad si nunca se usó (ADR 105). */
+export type TipoEliminable = 'plan' | 'equipo' | 'articulo' | 'documento' | 'formulario';
+
 export interface Archivo {
   id: string;
   nombre: string;
@@ -1399,6 +1402,10 @@ export interface Repositorio {
   /** Sube el archivo y lo registra. Quién puede subir sale de la entidad. */
   subirArchivo(empresaId: string, entidad: EntidadArchivo, entidadId: string, archivo: ArchivoNuevo): Promise<Resultado<{ id: string }>>;
   abrirArchivo(empresaId: string, id: string): Promise<ArchivoAbierto | null>;
+  /** Saca un archivo subido por error (ADR 105): documento, o ticket, OT o solicitud abiertos. */
+  quitarArchivo(empresaId: string, id: string): Promise<Resultado>;
+  /** Borra de verdad algo que nunca se usó (ADR 105). Si ya se usó, avisa que hay que darlo de baja. */
+  eliminarSinUso(empresaId: string, tipo: TipoEliminable, id: string): Promise<Resultado>;
   /** Historial de cambios de la empresa (ADR 042): hasta LIMITE_HISTORIAL, el más nuevo primero. Pide auditoria.ver. */
   historial(empresaId: string, filtro: FiltroHistorial): Promise<CambioResumen[]>;
   cambio(empresaId: string, id: string): Promise<Cambio | null>;

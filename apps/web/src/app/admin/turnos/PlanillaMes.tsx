@@ -11,6 +11,10 @@ import { asignarFicha } from './acciones';
 type Persona = { id: string; nombre: string };
 const BORRAR = '__borrar__';
 const clave = (usuarioId: string, dia: string) => `${usuarioId}|${dia}`;
+const feriadoDe = (dia: string) => {
+  const f = inicialDia(dia).feriado;
+  return f ? ` (${textos.etiquetas.feriado.toLowerCase()}: ${f})` : '';
+};
 
 function Ficha({ f, className }: { f: Pick<FichaTurno, 'sigla' | 'color'>; className?: string }) {
   return (
@@ -152,20 +156,22 @@ export function PlanillaMes({
                 {textos.etiquetas.tecnico}
               </th>
               {dias.map((d) => {
-                const { inicial, finDeSemana } = inicialDia(d);
+                const { inicial, finDeSemana, feriado } = inicialDia(d);
                 return (
                   <th
                     key={d}
                     scope="col"
-                    aria-label={diaConAnio(d)}
+                    aria-label={feriado ? `${diaConAnio(d)}, ${textos.etiquetas.feriado}: ${feriado}` : diaConAnio(d)}
+                    title={feriado ? `${textos.etiquetas.feriado}: ${feriado}` : undefined}
                     className={cx(
                       'numeros min-w-8 border-b border-r border-borde px-0.5 py-1 text-center font-semibold',
                       finDeSemana && 'bg-superficie',
+                      feriado && 'bg-alerta-suave',
                       d === hoy && 'bg-marca text-fondo',
                     )}
                   >
                     <span className="block">{Number(d.slice(8))}</span>
-                    <span className={cx('block text-xs', d === hoy ? 'text-fondo' : 'text-texto-2')}>{inicial}</span>
+                    <span className={cx('block text-xs', d === hoy ? 'text-fondo' : 'text-texto-2')}>{feriado ? textos.etiquetas.feriadoCorto : inicial}</span>
                   </th>
                 );
               })}
@@ -182,7 +188,7 @@ export function PlanillaMes({
                   const f = celdas[k] ? porId.get(celdas[k]) : undefined;
                   const otro = otros[k];
                   const descripcion = f ? `${f.nombre} (${textoHorarioFicha(f)})` : otro ?? 'vacío';
-                  const etiqueta = `${p.nombre}, ${diaConAnio(d)}: ${descripcion}`;
+                  const etiqueta = `${p.nombre}, ${diaConAnio(d)}${feriadoDe(d)}: ${descripcion}`;
                   const contenido = f ? (
                     <Ficha f={f} />
                   ) : otro ? (
@@ -190,7 +196,8 @@ export function PlanillaMes({
                       •
                     </span>
                   ) : null;
-                  const fondo = d === hoy ? 'bg-marca-suave' : inicialDia(d).finDeSemana ? 'bg-superficie' : '';
+                  const info = inicialDia(d);
+                  const fondo = d === hoy ? 'bg-marca-suave' : info.feriado ? 'bg-alerta-suave' : info.finDeSemana ? 'bg-superficie' : '';
                   return (
                     <td key={d} className={cx('border-b border-r border-borde p-0 text-center', fondo)}>
                       {editable ? (

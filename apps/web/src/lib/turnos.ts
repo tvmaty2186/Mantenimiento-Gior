@@ -1,6 +1,7 @@
 import { TIPO_TURNO } from '@/componentes/estados';
 import type { Turno } from '@/lib/datos/tipos';
 import { diaCorto, diaDe, horaDe, inicioDia, sumarDias } from './fechas';
+import { feriado } from '@gior/shared';
 
 /** "08:00–16:00", o con días si cruza la medianoche: "sáb 12/12 08:00 – lun 14/12 08:00". Días completos: "sáb 12/12 – dom 13/12". */
 export function horarioTurno(t: Pick<Turno, 'inicio' | 'fin'>): string {
@@ -67,10 +68,10 @@ export function sumarMes(mes: string, n: number): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-/** Inicial del día de la semana ("L", "M"...) y si es sábado o domingo. */
-export function inicialDia(dia: string): { inicial: string; finDeSemana: boolean } {
+/** Inicial del día de la semana ("L", "M"...), si es sábado o domingo y el feriado nacional, si hay (ADR 105). */
+export function inicialDia(dia: string): { inicial: string; finDeSemana: boolean; feriado: string | null } {
   const dow = new Date(`${dia}T00:00:00Z`).getUTCDay();
-  return { inicial: INICIAL_DIA[dow] ?? '', finDeSemana: dow === 0 || dow === 6 };
+  return { inicial: INICIAL_DIA[dow] ?? '', finDeSemana: dow === 0 || dow === 6, feriado: feriado(dia) };
 }
 
 /** Horario de una ficha: "08:00 a 17:00" o "Todo el día". */

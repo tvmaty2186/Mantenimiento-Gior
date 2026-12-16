@@ -10,6 +10,7 @@ import { ESTADO_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
 import { diaDe, fechaHora } from '@/lib/fechas';
 import { FormularioPlan } from '../FormularioPlan';
 import { opcionesPlan } from '../datos';
+import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
 
 export const metadata: Metadata = { title: 'Plan preventivo' };
 
@@ -74,6 +75,7 @@ export default async function PaginaPlan({
           </ul>
         )}
       </section>
+      {administra ? <ZonaEliminar tipo="plan" id={plan.id} /> : null}
     </div>
   );
 }
