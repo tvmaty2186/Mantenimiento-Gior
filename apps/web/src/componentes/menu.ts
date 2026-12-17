@@ -47,6 +47,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   // Personas
   { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver', inicio: 'configuracion' },
   { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
+  { href: '/admin/tipos-equipo', texto: textos.menu.tiposEquipo, icono: 'equipos', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/personal', texto: textos.menu.todoElPersonal, icono: 'usuarios', grupo: 'personal', permiso: 'usuarios.ver' },
   { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', grupo: 'personal', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
@@ -121,7 +122,7 @@ export const GRUPOS_CONFIGURACION: Array<{ titulo: string; hrefs: string[] }> = 
   { titulo: textos.titulos.grupoEmpresa, hrefs: ['/admin/empresas', '/admin/mi-empresa', '/admin/marca'] },
   { titulo: textos.titulos.grupoPersonas, hrefs: ['/admin/roles', '/admin/areas'] },
   { titulo: textos.titulos.grupoLugares, hrefs: ['/admin/sitios', '/admin/importar'] },
-  { titulo: textos.titulos.grupoTrabajo, hrefs: ['/admin/formularios', '/admin/despacho'] },
+  { titulo: textos.titulos.grupoTrabajo, hrefs: ['/admin/tipos-equipo', '/admin/formularios', '/admin/despacho'] },
   { titulo: textos.titulos.grupoControl, hrefs: ['/admin/historial', '/admin/errores'] },
 ];
 

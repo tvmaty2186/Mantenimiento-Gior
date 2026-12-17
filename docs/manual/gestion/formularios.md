@@ -19,7 +19,7 @@ menú › Formularios (`/admin/formularios`)
 |---|---|---|---|
 | Para qué se usa | Lista | Cualquier tarea · Tipos de equipo · El local entero | — |
 | Ayuda: "Sirve para sugerirlo al armar una OT o un plan. Los tipos salen de los equipos cargados." | Texto | — | — |
-| Tipos de equipo | Casillas | Un casillero por cada tipo cargado en los equipos (Freidora, Cámara, Termotanque...) | Si no elegiste "Tipos de equipo" |
+| Tipos de equipo | Casillas | Un casillero por cada tipo de la lista [Tipos de equipo](tipos-equipo.md) (Freidora, Cámara, Termotanque...) | Si no elegiste "Tipos de equipo" |
 
 ### Ficha del formulario (sección Dónde se usa)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -87,7 +87,8 @@ se completan solo desde la app.
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|
 | Elegí al menos un tipo de equipo. | Elegiste "Tipos de equipo" sin tildar ninguno | Tildá uno o cambiá "Para qué se usa" |
-| Todavía no hay equipos con tipo cargado. | Ningún equipo tiene el campo Tipo | Cargá el tipo en los equipos |
+| No hay tipos de equipo. Sumalos en Configuración › Tipos de equipo. | La lista de tipos está vacía o toda dada de baja | Creá los tipos en Tipos de equipo |
+| Elegí tipos de equipo de la lista. | Un tipo elegido ya no está en la lista | Elegí otro |
 | El archivo pesa más de 4 MB. | Foto o archivo muy pesado | Achicalo |
 | Tiene que ser una foto (JPG, PNG o Webp). | En una pregunta de foto elegiste otra cosa | Elegí una imagen |
 | Ese tipo de archivo no se puede adjuntar en esta pregunta. | El tipo no está entre los de la pregunta | Usá uno de los permitidos |

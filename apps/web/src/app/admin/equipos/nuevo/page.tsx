@@ -17,12 +17,12 @@ export default async function PaginaNuevoEquipo({ searchParams }: { searchParams
   // Desde la lista de otra planilla (ADR 058): "Volver" y "Guardar y volver" regresan a esa planilla.
   const volverA = volverSeguro(volverPedido);
   const repo = await repositorio();
-  const [locales, areas] = await Promise.all([repo.locales(empresa.id), repo.areas(empresa.id)]);
+  const [locales, areas, tipos] = await Promise.all([repo.locales(empresa.id), repo.areas(empresa.id), repo.tiposEquipo(empresa.id)]);
   const activos = locales.filter((l) => l.activo).map((l) => ({ id: l.id, nombre: l.nombre }));
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.nuevoEquipo} />
-      <FormularioEquipo equipo={null} locales={activos} areas={areas} localInicial={local} editable volver={volverA} />
+      <FormularioEquipo equipo={null} locales={activos} areas={areas} tipos={tipos} localInicial={local} editable volver={volverA} />
     </div>
   );
 }

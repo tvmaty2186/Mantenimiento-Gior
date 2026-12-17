@@ -50,6 +50,9 @@ Dirección, Sociedad, CUIT*: si trae Marca, el local se llama "Marca Local" (eje
 nombre ya empiece con la marca. Mensajes: "CUIT: no es válido (son 11 números y el último es el verificador).",
 "CUIT: el mismo CUIT figura en la fila N con otra razón social." y "CUIT: "…" tiene otro CUIT en la fila N.".
 
+**Equipos:** la columna **Tipo** tiene que ser un tipo de la lista [Tipos de equipo](tipos-equipo.md) (ADR 111); si no:
+"Tipo "…" no está en la lista de tipos de equipo (Configuración › Tipos de equipo).".
+
 **Herramientas:** la plantilla trae **Código**, **Nombre**, Marca, Número de serie, **Dónde se guarda** (el nombre del
 depósito o pañol, tal como está cargado) y Notas. Ayuda: "El código no se repite. En "Dónde se guarda" poné el nombre
 del depósito o pañol." Termina con "Se importaron N herramientas.". Hace falta **Administrar herramientas**.

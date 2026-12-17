@@ -30,13 +30,14 @@ export default async function PaginaFormulario({
   const formulario = await repo.formulario(empresa.id, id);
   if (!formulario) notFound();
   const puedeEditar = puede(permisos, 'formularios.editar');
-  const [areas, versiones, equipos, usos] = await Promise.all([
+  const [areas, versiones, tipos, usos] = await Promise.all([
     repo.areas(empresa.id),
     repo.versionesFormulario(empresa.id, id),
-    repo.equipos(empresa.id),
+    repo.tiposEquipo(empresa.id),
     repo.usosFormulario(empresa.id, id),
   ]);
-  const tiposEquipo = [...new Set(equipos.map((e) => e.tipo?.trim()).filter((t): t is string => !!t))];
+  // La lista de Tipos de equipo (ADR 111); los ya elegidos se agregan solos en el constructor.
+  const tiposEquipo = tipos.filter((t) => t.activo).map((t) => t.nombre);
 
   return (
     <div className="flex w-full flex-col gap-6">

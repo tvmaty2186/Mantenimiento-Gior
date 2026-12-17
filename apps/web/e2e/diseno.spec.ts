@@ -17,6 +17,7 @@ const PANTALLAS = [
   { ruta: '/admin/equipos/eq-emp-demo-1-1', nombre: 'Ficha de equipo', conSesion: true },
   { ruta: '/admin/equipos/eq-emp-demo-1-1/etiqueta', nombre: 'Etiqueta QR', conSesion: true },
   { ruta: '/admin/areas', nombre: 'Especialidades', conSesion: true },
+  { ruta: '/admin/tipos-equipo', nombre: 'Tipos de equipo', conSesion: true },
   { ruta: '/admin/tecnicos', nombre: 'Técnicos', conSesion: true },
   { ruta: '/admin/tecnicos/usr-tec', nombre: 'Ficha de técnico', conSesion: true },
   { ruta: '/admin/turnos', nombre: 'Turnos y guardias (mes)', conSesion: true },

@@ -51,7 +51,7 @@ test('Configuración agrupa lo que se arma una vez', async ({ page }) => {
     Empresa: ['Empresas', 'Mi empresa', 'Marca'],
     Personas: ['Roles y permisos', 'Especialidades'],
     'Lugares y datos': ['Sitios', 'Importar'],
-    Trabajo: ['Formularios', 'Despacho'],
+    Trabajo: ['Tipos de equipo', 'Formularios', 'Despacho'],
     Control: ['Historial', 'Errores'],
   };
   for (const [grupo, apps] of Object.entries(grupos)) {

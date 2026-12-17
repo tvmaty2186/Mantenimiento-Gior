@@ -160,6 +160,8 @@ export interface PersonaImportada {
 export interface ReferenciasImportacion {
   locales: ReadonlyArray<{ id: string; nombre: string; codigo: string | null }>;
   areas: ReadonlyArray<{ id: string; nombre: string }>;
+  /** Tipos de equipo activos de la lista (ADR 111). Sin la lista, el tipo se toma como viene. */
+  tiposEquipo?: ReadonlyArray<string>;
   /** Códigos ya usados en la empresa (de locales o de equipos, según el tipo), pasados por `normalizarTexto`. */
   codigosExistentes: ReadonlySet<string>;
 }
@@ -392,6 +394,14 @@ function controlarSociedades(filas: FilaAnalizada<LocalImportado>[]): FilaAnaliz
   });
 }
 
+/** El tipo de equipo tiene que estar en la lista (ADR 111); se guarda como está escrito en la lista. */
+function tipoDeLista(tipo: string | null, lista: ReadonlyArray<string> | undefined, errores: string[]): string | null {
+  if (!tipo || !lista) return tipo;
+  const encontrado = lista.find((t) => normalizarTexto(t) === normalizarTexto(tipo));
+  if (!encontrado) errores.push(`Tipo "${tipo}" no está en la lista de tipos de equipo (Configuración › Tipos de equipo).`);
+  return encontrado ?? null;
+}
+
 export function analizarEquipos(
   hoja: readonly (readonly ValorCeldaImportada[])[],
   ref: ReferenciasImportacion,
@@ -432,7 +442,7 @@ export function analizarEquipos(
         areaId: area?.id ?? null,
         codigo: textoOpcional(valor('codigo'), 30, 'Código', errores),
         nombre,
-        tipo: textoOpcional(valor('tipo'), 60, 'Tipo', errores),
+        tipo: tipoDeLista(textoOpcional(valor('tipo'), 60, 'Tipo', errores), ref.tiposEquipo, errores),
         marca: textoOpcional(valor('marca'), 60, 'Marca', errores),
         modelo: textoOpcional(valor('modelo'), 60, 'Modelo', errores),
         nroSerie: textoOpcional(valor('nroSerie'), 80, 'Número de serie', errores),

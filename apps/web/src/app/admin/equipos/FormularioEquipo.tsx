@@ -5,7 +5,7 @@ import { normalizarCodigoQr } from '@gior/shared';
 import { Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
 import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
-import { ESTADOS_EQUIPO, type Area, type Equipo } from '@/lib/datos/tipos';
+import { ESTADOS_EQUIPO, type Area, type Equipo, type TipoEquipo } from '@/lib/datos/tipos';
 import { ESTADO_EQUIPO } from '@/componentes/estados';
 import { EscanerQr } from '@/componentes/EscanerQr';
 import { guardarEquipo, type EstadoFormulario } from './acciones';
@@ -15,6 +15,7 @@ export function FormularioEquipo({
   equipo,
   locales,
   areas,
+  tipos,
   localInicial,
   editable,
   volver,
@@ -22,12 +23,15 @@ export function FormularioEquipo({
   equipo: Equipo | null;
   locales: { id: string; nombre: string }[];
   areas: Area[];
+  /** Tipos de equipo de la lista (ADR 111). */
+  tipos: TipoEquipo[];
   localInicial?: string | undefined;
   editable: boolean;
   /** Creado desde la lista de otra planilla: al guardar vuelve ahí (ADR 058). */
   volver?: string | null;
 }) {
   const [estado, accion, guardando] = useActionState<EstadoFormulario, FormData>(guardarEquipo, {});
+  const tipoActual = tipos.find((t) => t.nombre.toLowerCase() === (equipo?.tipo ?? '').trim().toLowerCase())?.id ?? '';
   const [, iniciar] = useTransition();
   const e = estado.errores ?? {};
   const enviar = (ev: FormEvent<HTMLFormElement>) => {
@@ -83,8 +87,14 @@ export function FormularioEquipo({
                 ))}
               </Selector>
             </Campo>
-            <Campo etiqueta={textos.etiquetas.tipo} opcional error={e.tipo} ayuda="Por ejemplo: Cámara, Horno, Freidora.">
-              <Entrada name="tipo" defaultValue={equipo?.tipo ?? ''} maxLength={60} />
+            <Campo etiqueta={textos.etiquetas.tipo} opcional error={e.tipoId ?? e.tipo}>
+              <ElegirConAlta
+                alta="tipoEquipo"
+                name="tipoId"
+                opcional
+                opciones={tipos.filter((t) => t.activo || t.id === tipoActual)}
+                inicial={tipoActual}
+              />
             </Campo>
             <Campo etiqueta={textos.etiquetas.marca} opcional error={e.marca}>
               <Entrada name="marca" defaultValue={equipo?.marca ?? ''} maxLength={60} />

@@ -91,10 +91,13 @@ async function analizarArchivo(formulario: FormData) {
     const analisis = analizarPersonal(hoja, { roles, locales: locales.filter((l) => l.activo), emailsExistentes: new Set() });
     return { tipo, empresaId: empresa.id, analisis } as const;
   }
-  const [locales, areas, equipos] = await Promise.all([repo.locales(empresa.id), repo.areas(empresa.id), repo.equipos(empresa.id)]);
+  const [locales, areas, equipos, tipos] = await Promise.all([
+    repo.locales(empresa.id), repo.areas(empresa.id), repo.equipos(empresa.id), repo.tiposEquipo(empresa.id),
+  ]);
   const analisis = analizarEquipos(hoja, {
     locales: locales.filter((l) => l.activo),
     areas: areas.filter((a) => a.activo),
+    tiposEquipo: tipos.filter((t) => t.activo).map((t) => t.nombre),
     codigosExistentes: new Set(equipos.map((e) => normalizarTexto(e.codigo))),
   });
   return { tipo, empresaId: empresa.id, analisis } as const;

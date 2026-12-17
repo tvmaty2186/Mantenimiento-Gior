@@ -12,7 +12,7 @@ reglas del trabajo), para que Inicio quede con lo de todos los días (ADR 059).
 | Empresa: Empresas, Mi empresa, Marca | Grupo de botones | Empresas y Marca: todas las empresas y cómo se ve el sistema. Mi empresa: logo y datos de la tuya | Empresas y Marca: solo superadministrador de Gior |
 | Personas: Usuarios, Roles y permisos, Especialidades | Grupo de botones | Quién entra, qué puede hacer cada rol y los rubros de los técnicos | Cada uno según su permiso |
 | Lugares y datos: Sitios, Importar | Grupo de botones | Depósitos y oficinas propios; carga masiva desde Excel | Según permiso |
-| Trabajo: Formularios, Despacho | Grupo de botones | Planillas que se completan en los trabajos; reparto automático de tareas | Según permiso |
+| Trabajo: Tipos de equipo, Formularios, Despacho | Grupo de botones | La lista de tipos de equipo ([Tipos de equipo](tipos-equipo.md)); planillas que se completan en los trabajos; reparto automático de tareas | Según permiso |
 | Control: Historial, Errores | Grupo de botones | Quién cambió qué; errores del sistema para arreglar ([Errores](errores.md)) | Historial según permiso; Errores solo el superadministrador |
 
 Un grupo sin ningún botón permitido no se muestra. Sin ninguno, la pantalla no existe y en Inicio no aparece el botón.
@@ -26,4 +26,4 @@ especialidad nueva se puede crear desde cualquier lista con **+ Nueva especialid
 **Captura:** `gestion/configuracion/grupos`
 
 ## Datos demo
-Con `admin@demo.gior` se ven los 5 grupos y los 11 botones.
+Con `admin@demo.gior` se ven los 5 grupos y los 12 botones.

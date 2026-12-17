@@ -44,6 +44,7 @@ import type {
   MarcaVisita,
   PedidoUbicacion,
   Area,
+  TipoEquipo,
   DatosEquipo,
   DatosTurno,
   FichaTurno,
@@ -190,6 +191,8 @@ interface EstadoDemo {
   errores: Map<string, GrupoError & { huella: string; casos: CasoError[] }>;
   locales: Map<string, LocalDemo>;
   areas: Map<string, Area & { empresaId: string }>;
+  /** Tipos de equipo (ADR 111): se arman la primera vez que se piden en cada empresa. */
+  tiposEquipo: Map<string, TipoEquipo & { empresaId: string }>;
   equipos: Map<string, EquipoDemo>;
   traslados: Array<Traslado & { equipoId: string }>;
   contadores: Map<string, number>;
@@ -493,6 +496,7 @@ function crearEstado(): EstadoDemo {
     empresas,
     roles,
     preferencias: new Map(),
+    tiposEquipo: new Map(),
     errores: crearErrores(),
     ...estructura,
     formularios: crearFormularios(),
@@ -1021,6 +1025,37 @@ function crearStock() {
   return { articulos, depositos, movimientos };
 }
 
+/** Lista inicial de tipos de equipo, como privado.tipos_equipo_iniciales() (ADR 111). */
+const TIPOS_EQUIPO_INICIALES = [
+  'Aire acondicionado', 'Anafe', 'Bomba de agua', 'Cafetera', 'Cámara frigorífica', 'Campana', 'Exhibidora',
+  'Fabricadora de hielo', 'Freezer', 'Freidora', 'Grupo electrógeno', 'Heladera', 'Horno', 'Lavavajillas',
+  'Matafuego', 'Plancha', 'Tablero eléctrico', 'Termotanque',
+];
+
+/** Tipos de la empresa: la primera vez se arman con los ya usados en equipos y formularios y la lista inicial. */
+function tiposDeEmpresa(empresaId: string) {
+  const e = estado();
+  let lista = [...e.tiposEquipo.values()].filter((t) => t.empresaId === empresaId);
+  if (lista.length === 0) {
+    const usados = [
+      ...[...e.equipos.values()].filter((q) => q.empresaId === empresaId).map((q) => q.tipo ?? ''),
+      ...[...e.formularios.values()].filter((f) => f.empresaId === empresaId).flatMap((f) => f.tiposEquipo ?? []),
+      ...TIPOS_EQUIPO_INICIALES,
+    ];
+    for (const n of usados.map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean)) {
+      if (lista.some((t) => t.nombre.toLowerCase() === n.toLowerCase())) continue;
+      const t = { id: `tipo-${crypto.randomUUID()}`, empresaId, nombre: n, activo: true, version: 1 };
+      e.tiposEquipo.set(t.id, t);
+      lista = [...lista, t];
+    }
+  }
+  return lista;
+}
+
+/** Como privado.nombre_tipo_equipo(): el nombre de la lista (tipo activo) o null. */
+const nombreTipoEquipo = (empresaId: string, tipo: string) =>
+  tiposDeEmpresa(empresaId).find((t) => t.activo && t.nombre.toLowerCase() === tipo.trim().toLowerCase())?.nombre ?? null;
+
 const saldoDemo = (articuloId: string, depositoId?: string) =>
   estado().movimientos
     .filter((m) => m.articuloId === articuloId && (!depositoId || m.depositoId === depositoId))
@@ -1429,6 +1464,17 @@ function aEquipo(e: EquipoDemo): Equipo {
 function usoDe(d: DatosFormulario) {
   const uso = d.uso ?? 'general';
   return { uso, tiposEquipo: uso === 'equipo' ? [...(d.tiposEquipo ?? [])] : [] };
+}
+
+/** Como privado.validar_tipos_formulario() (ADR 111): tipos de la lista, con su nombre y sin repetir. */
+function tiposFormulario(empresaId: string, tipos: string[], anteriores: string[] = []): string[] | null {
+  const lista: string[] = [];
+  for (const x of tipos) {
+    const nombre = nombreTipoEquipo(empresaId, x) ?? (anteriores.includes(x) ? x : null);
+    if (!nombre) return null;
+    if (!lista.includes(nombre)) lista.push(nombre);
+  }
+  return lista;
 }
 
 function aFormulario(f: FormularioDemo): Formulario {
@@ -2523,6 +2569,52 @@ export const repositorioDemo: Repositorio = {
     return { ok: true };
   },
 
+  async tiposEquipo(empresaId) {
+    if (!(await usuarioActual())?.membresias[empresaId]) return [];
+    return tiposDeEmpresa(empresaId)
+      .map(({ empresaId: _e, ...t }) => ({ ...t }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async crearTipoEquipo(empresaId, nombre) {
+    const puede = await Promise.all(['configuracion.administrar', 'equipos.crear', 'equipos.editar'].map((p) => puedeEn(empresaId, p as CodigoPermiso)));
+    if (!puede.some(Boolean)) return SIN_PERMISO;
+    const limpio = nombre.trim().replace(/\s+/g, ' ');
+    if (!limpio || limpio.length > 60) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre (hasta 60 letras).' };
+    if (tiposDeEmpresa(empresaId).some((t) => t.nombre.toLowerCase() === limpio.toLowerCase())) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un tipo de equipo con ese nombre.' };
+    }
+    const id = `tipo-${crypto.randomUUID()}`;
+    estado().tiposEquipo.set(id, { id, empresaId, nombre: limpio, activo: true, version: 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async guardarTipoEquipo(empresaId, id, datos, version) {
+    // Como la tabla public.tipos_equipo y su trigger de renombrar (ADR 111).
+    if (!(await puedeEn(empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+    const t = estado().tiposEquipo.get(id);
+    if (!t || t.empresaId !== empresaId) return SIN_PERMISO;
+    if (t.version !== version) return CONFLICTO;
+    const limpio = datos.nombre.trim().replace(/\s+/g, ' ');
+    if (!limpio || limpio.length > 60) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre (hasta 60 letras).' };
+    if (tiposDeEmpresa(empresaId).some((x) => x.id !== id && x.nombre.toLowerCase() === limpio.toLowerCase())) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya existe un tipo de equipo con ese nombre.' };
+    }
+    const anterior = t.nombre.toLowerCase();
+    if (limpio !== t.nombre) {
+      for (const q of estado().equipos.values()) {
+        if (q.empresaId === empresaId && q.tipo?.toLowerCase() === anterior) Object.assign(q, { tipo: limpio, version: q.version + 1 });
+      }
+      for (const f of estado().formularios.values()) {
+        if (f.empresaId === empresaId && f.tiposEquipo?.some((x) => x.toLowerCase() === anterior)) {
+          f.tiposEquipo = f.tiposEquipo.map((x) => (x.toLowerCase() === anterior ? limpio : x));
+        }
+      }
+    }
+    Object.assign(t, { nombre: limpio, activo: datos.activo, version: t.version + 1 });
+    return { ok: true };
+  },
+
   async equipos(empresaId, localId) {
     const lista = [...estado().equipos.values()].filter(
       (e) => e.empresaId === empresaId && (localId === undefined || e.localId === localId),
@@ -2548,6 +2640,13 @@ export const repositorioDemo: Repositorio = {
     }
     if (datos.fechaInstalacion && datos.garantiaHasta && datos.garantiaHasta < datos.fechaInstalacion) {
       return { ok: false, codigo: 'validacion', mensaje: 'La garantía no puede vencer antes de la instalación.' };
+    }
+    // Como privado.validar_tipo_de_equipo() (ADR 111): de la lista; el que ya tenía y no cambia, se respeta.
+    const tipoAnterior = id ? estado().equipos.get(id)?.tipo ?? null : null;
+    if (datos.tipo && datos.tipo !== tipoAnterior) {
+      const nombre = nombreTipoEquipo(empresaId, datos.tipo);
+      if (!nombre) return { ok: false, codigo: 'validacion', mensaje: 'Elegí un tipo de equipo de la lista.' };
+      datos = { ...datos, tipo: nombre };
     }
     const codigoRepetido = (codigo: string, propio: string | null) =>
       [...estado().equipos.values()].some((x) => x.empresaId === empresaId && x.codigo === codigo && x.id !== propio);
@@ -2702,9 +2801,12 @@ export const repositorioDemo: Repositorio = {
     if (datos.areaId && estado().areas.get(datos.areaId)?.empresaId !== empresaId) {
       return { ok: false, codigo: 'validacion', mensaje: 'El área no pertenece a la empresa del formulario.' };
     }
+    const uso = usoDe(datos);
+    const tiposEquipo = tiposFormulario(empresaId, uso.tiposEquipo);
+    if (!tiposEquipo) return { ok: false, codigo: 'validacion', mensaje: 'Elegí tipos de equipo de la lista.' };
     const id = `frm-${crypto.randomUUID()}`;
     estado().formularios.set(id, {
-      ...datos, ...usoDe(datos), id, empresaId, estado: 'borrador', versionPublicada: null, cambiosSinPublicar: true,
+      ...datos, ...uso, tiposEquipo, id, empresaId, estado: 'borrador', versionPublicada: null, cambiosSinPublicar: true,
       actualizadoEn: new Date().toISOString(), version: 1, borrador: structuredClone(definicion), versiones: [],
     });
     return { ok: true, datos: { id } };
@@ -2717,8 +2819,11 @@ export const repositorioDemo: Repositorio = {
     if (datos.areaId && estado().areas.get(datos.areaId)?.empresaId !== empresaId) {
       return { ok: false, codigo: 'validacion', mensaje: 'El área no pertenece a la empresa del formulario.' };
     }
+    const uso = usoDe(datos);
+    const tiposEquipo = tiposFormulario(empresaId, uso.tiposEquipo, f.tiposEquipo ?? []);
+    if (!tiposEquipo) return { ok: false, codigo: 'validacion', mensaje: 'Elegí tipos de equipo de la lista.' };
     const cambio = JSON.stringify(f.borrador) !== JSON.stringify(definicion);
-    Object.assign(f, datos, usoDe(datos), {
+    Object.assign(f, datos, uso, { tiposEquipo }, {
       borrador: structuredClone(definicion),
       cambiosSinPublicar: f.cambiosSinPublicar || cambio,
       actualizadoEn: new Date().toISOString(),

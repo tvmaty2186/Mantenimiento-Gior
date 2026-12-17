@@ -5,12 +5,13 @@ import { createPortal } from 'react-dom';
 import { Ventana, textos, type DesplegableProps } from '@gior/ui';
 import type { CodigoPermiso } from '@gior/shared';
 import { NuevaEspecialidad } from '@/componentes/NuevaEspecialidad';
+import { NuevoTipoEquipo } from '@/componentes/NuevoTipoEquipo';
 import { FormularioCrear, type Creado, type TipoRapido } from './FormulariosCrear';
 import { usePuede } from './PermisosCliente';
 import { GestionarItem } from './GestionarItem';
 import type { TipoGestion } from '@/app/admin/crear-rapido/gestionar';
 
-export type TipoCrear = TipoRapido | 'especialidad';
+export type TipoCrear = TipoRapido | 'especialidad' | 'tipoEquipo';
 
 /** Quién puede editar o eliminar desde la lista (ADR 091). Los roles se cambian en su pantalla. */
 const GESTION: Partial<Record<TipoCrear, { tipo: TipoGestion; permiso: CodigoPermiso }>> = {
@@ -18,6 +19,7 @@ const GESTION: Partial<Record<TipoCrear, { tipo: TipoGestion; permiso: CodigoPer
   articulo: { tipo: 'articulo', permiso: 'articulos.administrar' },
   local: { tipo: 'local', permiso: 'locales.editar' },
   especialidad: { tipo: 'especialidad', permiso: 'configuracion.administrar' },
+  tipoEquipo: { tipo: 'tipoEquipo', permiso: 'configuracion.administrar' },
   persona: { tipo: 'persona', permiso: 'usuarios.desactivar' },
 };
 
@@ -28,6 +30,8 @@ const CONFIG: Record<TipoCrear, { permiso: CodigoPermiso; texto: string }> = {
   rol: { permiso: 'roles.administrar', texto: textos.botones.nuevoRol },
   persona: { permiso: 'usuarios.invitar', texto: textos.botones.invitarPersona },
   especialidad: { permiso: 'configuracion.administrar', texto: textos.botones.nuevaEspecialidad },
+  // Lo puede sumar quien carga equipos (ADR 111); renombrar y dar de baja, quien administra la configuración.
+  tipoEquipo: { permiso: 'equipos.crear', texto: textos.botones.nuevoTipoEquipo },
 };
 
 /**
@@ -84,6 +88,8 @@ export function useCrear<T extends Creado>(
             <Ventana abierta titulo={texto} alCerrar={cerrar}>
               {tipo === 'especialidad' ? (
                 <NuevaEspecialidad nombreInicial={buscado} alCrear={listo} alCancelar={cerrar} />
+              ) : tipo === 'tipoEquipo' ? (
+                <NuevoTipoEquipo nombreInicial={buscado} alCrear={listo} alCancelar={cerrar} />
               ) : (
                 <FormularioCrear tipo={tipo} nombreInicial={buscado} alCrear={listo} alCancelar={cerrar} />
               )}

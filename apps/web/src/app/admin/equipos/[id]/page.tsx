@@ -30,8 +30,9 @@ export default async function PaginaEquipo({
   const equipo = await repo.equipo(empresa.id, id);
   if (!equipo) notFound();
   const puedeTrasladar = puede(permisos, 'equipos.trasladar', 'empresa');
-  const [areas, locales, traslados] = await Promise.all([
+  const [areas, tipos, locales, traslados] = await Promise.all([
     repo.areas(empresa.id),
+    repo.tiposEquipo(empresa.id),
     puedeTrasladar ? repo.locales(empresa.id) : Promise.resolve([]),
     repo.traslados(empresa.id, id),
   ]);
@@ -75,6 +76,7 @@ export default async function PaginaEquipo({
         equipo={equipo}
         locales={[]}
         areas={areas}
+        tipos={tipos}
         editable={puede(permisos, 'equipos.editar')}
       />
       {puedeTrasladar ? (

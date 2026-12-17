@@ -356,7 +356,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-17)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261216000600_enlace_nueva_clave.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261217000100_tipos_equipo.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
 (revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
@@ -472,6 +472,8 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 
 **Organigrama (16/12):** el dueño mandó el organigrama de mantenimiento. Se armó la planilla para Importar › Personal (30 personas, sin teléfonos ni mails). **Cargadas en producción el 17/12** por Claude a pedido del dueño, directo en la base con su usuario (mismo circuito que la invitación por WhatsApp: `invitar_usuario`, cuenta con `<usuario>@sin-mail.invalid`, `guardar_perfil_tecnico`). Quedan "No entró"; el acceso se manda con **Enlace por WhatsApp**. Técnicos con los locales de su grupo y especialidades (Refrigeración, Electricidad, Pintura y Carpintería). Roles: Loubiere (jefe técnico) y Reggi (coordinador) Administrador, igual que el dueño ("deben tener acceso y ver todo"); Pandolfo, Peroncello y Casco (supervisores técnicos) Coordinador; el resto Técnico. Matías Russo es el gerente de mantenimiento (ya es usuario). Núñez y Bullentini no se cargan. "Chicken Pacifico" del organigrama = Chicken Chill Santa Fe. Casco y Peroncello (Coordinador) no tienen locales de técnico: ese rol no ejecuta OT. Sin grupo: Obelisco, Premier, Flores, Parque Patricios, San Justo, Morón, Capochetta, Guerrin y Puny.
 
+**Tipos de equipo (17/12, ADR 111):** el tipo del equipo es una lista desplegable de la tabla `tipos_equipo` (Configuración › Trabajo › Tipos de equipo). Los equipos y formularios siguen guardando el nombre; la base exige que esté en la lista y renombrar lo cambia en todos lados. Producción arrancó con los 18 tipos de siempre.
+
 ## 11. Historial
 | Fecha | Qué se hizo |
 |-------|-------------|
@@ -574,3 +576,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | Organigrama: planilla de personal lista para importar (faltan teléfonos). Sin cambios en el sistema. |
 | 2026-12-16 | ADR 110: Importar › Personal sin mail ni teléfono (los perfiles se crean igual, el enlace va después por WhatsApp). Sin migraciones ni cambios en la app. |
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
+| 2026-12-17 | ADR 111: tipos de equipo en una lista gestionable (pantalla Tipos de equipo, Tipo del equipo como lista, formularios e importación con la lista). Migración `20261217000100_tipos_equipo.sql`. Sin cambios en la app. |

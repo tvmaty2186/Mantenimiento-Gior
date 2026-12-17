@@ -112,6 +112,19 @@ describe('importar equipos', () => {
     expect(r.filas[1]?.datos).toMatchObject({ localId: 'l2', areaId: null, estado: 'operativo', fechaInstalacion: '2021-03-15' });
   });
 
+  it('el tipo tiene que estar en la lista de tipos de equipo (ADR 111)', () => {
+    const r = analizarEquipos(
+      [
+        ['Local', 'Nombre', 'Tipo'],
+        ['PAL', 'Cámara 1', 'camara frigorifica'],
+        ['PAL', 'Nave', 'Nave espacial'],
+      ],
+      { ...ref, tiposEquipo: ['Cámara frigorífica', 'Horno'] },
+    );
+    expect(r.filas[0]?.datos).toMatchObject({ tipo: 'Cámara frigorífica' });
+    expect(r.filas[1]!.errores.join(' ')).toContain('Tipo "Nave espacial" no está en la lista');
+  });
+
   it('explica cada problema en español', () => {
     const r = analizarEquipos(
       [

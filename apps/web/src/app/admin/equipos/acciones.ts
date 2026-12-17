@@ -16,7 +16,7 @@ const esquema = z
     areaId: z.string().transform((v) => v || null),
     codigo: textoOpcional(30, 'Código'),
     nombre: z.string().trim().min(1, 'Ingresá el nombre del equipo.').max(120, 'Usá hasta 120 caracteres.'),
-    tipo: textoOpcional(60, 'Tipo'),
+    tipoId: z.string().transform((v) => v || null),
     marca: textoOpcional(60, 'Marca'),
     modelo: textoOpcional(60, 'Modelo'),
     nroSerie: textoOpcional(80, 'Número de serie'),
@@ -34,7 +34,7 @@ const esquema = z
   });
 
 const CAMPOS = [
-  'localId', 'areaId', 'codigo', 'nombre', 'tipo', 'marca', 'modelo', 'nroSerie',
+  'localId', 'areaId', 'codigo', 'nombre', 'tipoId', 'marca', 'modelo', 'nroSerie',
   'fechaInstalacion', 'garantiaHasta', 'ubicacionInterna', 'estado', 'notas',
 ] as const;
 
@@ -55,7 +55,11 @@ export async function guardarEquipo(_previo: EstadoFormulario, formulario: FormD
   const textoEtiqueta = id ? '' : String(formulario.get('etiqueta') ?? '').trim();
   const etiqueta = textoEtiqueta ? normalizarCodigoQr(textoEtiqueta) : null;
   if (textoEtiqueta && !etiqueta) return { errores: { etiqueta: textos.mensajes.etiquetaInvalida }, mensaje: 'Revisá los campos marcados.' };
-  const resultado = await repo.guardarEquipo(empresa.id, id, r.data, version);
+  // Tipo de la lista (ADR 111): el equipo guarda su nombre.
+  const { tipoId, ...resto } = r.data;
+  const tipo = tipoId ? (await repo.tiposEquipo(empresa.id)).find((t) => t.id === tipoId)?.nombre : null;
+  if (tipoId && !tipo) return { errores: { tipoId: 'Elegí un tipo de equipo de la lista.' }, mensaje: 'Revisá los campos marcados.' };
+  const resultado = await repo.guardarEquipo(empresa.id, id, { ...resto, tipo: tipo ?? null }, version);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   if (!id && etiqueta) {
     const asignada = await repo.asignarQrEquipo(empresa.id, resultado.datos.id, etiqueta, 1);

@@ -56,6 +56,7 @@ import type {
   FormularioOrden,
   EstadoRespuesta,
   Area,
+  TipoEquipo,
   CodigoError,
   DatosEquipo,
   DatosLocal,
@@ -949,6 +950,33 @@ export const repositorioSupabase: Repositorio = {
       .eq('empresa_id', empresaId)
       .select('id');
     if (error) return traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    return { ok: true };
+  },
+
+  async tiposEquipo(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('tipos_equipo').select('id, nombre, activo, version').eq('empresa_id', empresaId).order('nombre');
+    if (error) throw error;
+    return ((data ?? []) as TipoEquipo[]).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async crearTipoEquipo(empresaId, nombre) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('tipos_equipo').insert({ empresa_id: empresaId, nombre }).select('id').single();
+    if (error) return error.code === '23505' ? { ok: false, codigo: 'validacion', mensaje: 'Ya existe un tipo de equipo con ese nombre.' } : traducir(error);
+    return { ok: true, datos: { id: data.id as string } };
+  },
+
+  async guardarTipoEquipo(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('tipos_equipo')
+      .update({ nombre: datos.nombre, activo: datos.activo, version })
+      .eq('id', id)
+      .eq('empresa_id', empresaId)
+      .select('id');
+    if (error) return error.code === '23505' ? { ok: false, codigo: 'validacion', mensaje: 'Ya existe un tipo de equipo con ese nombre.' } : traducir(error);
     if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
     return { ok: true };
   },

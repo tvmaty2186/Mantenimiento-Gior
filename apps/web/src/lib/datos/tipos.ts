@@ -344,6 +344,14 @@ export interface Area {
   version: number;
 }
 
+/** Tipo de equipo de la lista de la empresa (ADR 111). El equipo guarda el nombre. */
+export interface TipoEquipo {
+  id: string;
+  nombre: string;
+  activo: boolean;
+  version: number;
+}
+
 export interface DatosArea {
   nombre: string;
   color: string;
@@ -1339,6 +1347,11 @@ export interface Repositorio {
   areas(empresaId: string): Promise<Area[]>;
   crearArea(empresaId: string, nombre: string, color: string): Promise<Resultado<{ id: string }>>;
   guardarArea(empresaId: string, id: string, datos: DatosArea, version: number): Promise<Resultado>;
+  /** Tipos de equipo de la empresa (ADR 111), activos y dados de baja, por nombre. */
+  tiposEquipo(empresaId: string): Promise<TipoEquipo[]>;
+  crearTipoEquipo(empresaId: string, nombre: string): Promise<Resultado<{ id: string }>>;
+  /** Renombrar también renombra el tipo en sus equipos y formularios. */
+  guardarTipoEquipo(empresaId: string, id: string, datos: { nombre: string; activo: boolean }, version: number): Promise<Resultado>;
   equipos(empresaId: string, localId?: string): Promise<Equipo[]>;
   equipo(empresaId: string, id: string): Promise<Equipo | null>;
   /** Crea (id = null) o modifica un equipo. Al modificar, el local no cambia (usar trasladarEquipo). */

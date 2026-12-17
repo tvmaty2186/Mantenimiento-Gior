@@ -10,7 +10,7 @@ import { contexto } from '@/lib/contexto';
  * las listas, pero lo ya hecho con eso (OT, movimientos, firmas) queda en el historial. Las personas se quitan de la
  * empresa (su membresía queda inactiva).
  */
-export type TipoGestion = 'deposito' | 'articulo' | 'local' | 'especialidad' | 'persona' | 'herramienta' | 'equipo' | 'empresa';
+export type TipoGestion = 'deposito' | 'articulo' | 'local' | 'especialidad' | 'tipoEquipo' | 'persona' | 'herramienta' | 'equipo' | 'empresa';
 export type ResultadoGestion = { ok: true; ficha?: string } | { ok: false; mensaje: string };
 
 const PERMISO_EDITAR: Record<TipoGestion, CodigoPermiso> = {
@@ -18,6 +18,7 @@ const PERMISO_EDITAR: Record<TipoGestion, CodigoPermiso> = {
   articulo: 'articulos.administrar',
   local: 'locales.editar',
   especialidad: 'configuracion.administrar',
+  tipoEquipo: 'configuracion.administrar',
   persona: 'usuarios.editar',
   herramienta: 'herramientas.administrar',
   equipo: 'equipos.editar',
@@ -28,7 +29,7 @@ const PERMISO_ELIMINAR: Record<TipoGestion, CodigoPermiso> = { ...PERMISO_EDITAR
 
 const SIN_PERMISO = 'No tenés permiso para cambiar esto.';
 const NO_ESTA = 'Ya no está en la lista: recargá la página.';
-const RUTAS = ['/admin/stock', '/admin/locales', '/admin/areas', '/admin/usuarios', '/admin/personal', '/admin/tecnicos', '/admin/herramientas', '/admin/equipos', '/admin/empresas'];
+const RUTAS = ['/admin/stock', '/admin/locales', '/admin/areas', '/admin/tipos-equipo', '/admin/formularios', '/admin/usuarios', '/admin/personal', '/admin/tecnicos', '/admin/herramientas', '/admin/equipos', '/admin/empresas'];
 
 async function preparar(tipo: TipoGestion, permiso: Record<TipoGestion, CodigoPermiso>) {
   const { empresa, permisos, sesion } = await contexto();
@@ -76,6 +77,10 @@ async function guardar(tipo: TipoGestion, id: string, cambio: { nombre: string |
     const a = (await repo.areas(empresaId)).find((x) => x.id === id);
     if (!a) return { ok: false, mensaje: NO_ESTA };
     r = await repo.guardarArea(empresaId, id, { nombre: cambio.nombre ?? a.nombre, color: a.color, activo: cambio.activo }, a.version);
+  } else if (tipo === 'tipoEquipo') {
+    const t = (await repo.tiposEquipo(empresaId)).find((x) => x.id === id);
+    if (!t) return { ok: false, mensaje: NO_ESTA };
+    r = await repo.guardarTipoEquipo(empresaId, id, { nombre: cambio.nombre ?? t.nombre, activo: cambio.activo }, t.version);
   } else if (tipo === 'herramienta') {
     const h = await repo.herramienta(empresaId, id);
     if (!h) return { ok: false, mensaje: NO_ESTA };
@@ -128,6 +133,7 @@ export async function fichaRapida(tipo: TipoGestion, id: string): Promise<string
   if (tipo === 'articulo') return `/admin/stock/articulos/${id}`;
   if (tipo === 'local') return `/admin/locales/${id}`;
   if (tipo === 'especialidad') return '/admin/areas';
+  if (tipo === 'tipoEquipo') return '/admin/tipos-equipo';
   if (tipo === 'herramienta') return `/admin/herramientas/${id}`;
   if (tipo === 'equipo') return `/admin/equipos/${id}`;
   if (tipo === 'empresa') return `/admin/empresas/${id}`;
