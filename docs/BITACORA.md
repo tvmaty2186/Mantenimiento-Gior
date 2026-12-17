@@ -354,7 +354,7 @@ herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramient
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-16)
+## 10. Para seguir desde otro chat (al 2026-12-17)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
 `20261216000600_enlace_nueva_clave.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
@@ -470,7 +470,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 
 **Ubicaciones de locales validadas (16/12):** a pedido del dueño se compararon con "LISTADO DE DIRECCIONES LOCALES PROPIOS" (Drive). Los 59 locales de la lista quedaron **validados** (a menos de 40 m de su dirección; se validaron desde el escritorio con la lista, no en el local, a nombre del dueño). Se pasaron 13 direcciones a las de la lista (Capochetta 1268 con su punto, Medrano, Galerías Pacífico, Paraguay, Obelisco, Abasto, San Cristóbal, Sbarro Corrientes, Vergara, San Pedrito, Sbarro Abasto, 202, Talcahuano). Quedan provisorios los que no están en la lista: Kentucky Beiro, Sbarro Colegiales, Distribuidora Lope de Vega, las 2 fábricas de Yerbal y el galpón Bruselas. En la lista, "Sbarro DARK Serrano" tiene la dirección de K. San Isidro (error de la lista). Pendiente sin respuesta: cargar las 147 tareas abiertas de la planilla de pendientes como OT.
 
-**Organigrama (16/12):** el dueño mandó el organigrama de mantenimiento. Se armó la planilla para Importar › Personal (30 personas, sin teléfonos ni mails: desde el ADR 110 no hacen falta; la importa el dueño desde el panel). Roles: Loubiere (jefe técnico) y Reggi (coordinador) Administrador, igual que el dueño ("deben tener acceso y ver todo"); Pandolfo, Peroncello y Casco (supervisores técnicos) Coordinador; el resto Técnico. Matías Russo es el gerente de mantenimiento (ya es usuario). Núñez y Bullentini no se cargan. "Chicken Pacifico" del organigrama = Chicken Chill Santa Fe. Los locales de cada técnico (por grupo de recorrida) se asignan cuando acepten la invitación. Sin grupo: Obelisco, Premier, Flores, Parque Patricios, San Justo, Morón, Capochetta, Guerrin y Puny.
+**Organigrama (16/12):** el dueño mandó el organigrama de mantenimiento. Se armó la planilla para Importar › Personal (30 personas, sin teléfonos ni mails). **Cargadas en producción el 17/12** por Claude a pedido del dueño, directo en la base con su usuario (mismo circuito que la invitación por WhatsApp: `invitar_usuario`, cuenta con `<usuario>@sin-mail.invalid`, `guardar_perfil_tecnico`). Quedan "No entró"; el acceso se manda con **Enlace por WhatsApp**. Técnicos con los locales de su grupo y especialidades (Refrigeración, Electricidad, Pintura y Carpintería). Roles: Loubiere (jefe técnico) y Reggi (coordinador) Administrador, igual que el dueño ("deben tener acceso y ver todo"); Pandolfo, Peroncello y Casco (supervisores técnicos) Coordinador; el resto Técnico. Matías Russo es el gerente de mantenimiento (ya es usuario). Núñez y Bullentini no se cargan. "Chicken Pacifico" del organigrama = Chicken Chill Santa Fe. Casco y Peroncello (Coordinador) no tienen locales de técnico: ese rol no ejecuta OT. Sin grupo: Obelisco, Premier, Flores, Parque Patricios, San Justo, Morón, Capochetta, Guerrin y Puny.
 
 ## 11. Historial
 | Fecha | Qué se hizo |
@@ -573,3 +573,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | Ubicaciones de los 59 locales de la lista de direcciones validadas y 13 direcciones corregidas (datos en producción, sin migraciones ni cambios de código). |
 | 2026-12-16 | Organigrama: planilla de personal lista para importar (faltan teléfonos). Sin cambios en el sistema. |
 | 2026-12-16 | ADR 110: Importar › Personal sin mail ni teléfono (los perfiles se crean igual, el enlace va después por WhatsApp). Sin migraciones ni cambios en la app. |
+| 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
