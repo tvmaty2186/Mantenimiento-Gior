@@ -71,6 +71,8 @@ Sirve para quien se olvidó la contraseña o para darle una a quien se cargó si
 
 ## Estados y reglas
 - Nadie puede dar un rol con más permisos que los propios.
+- Cada uno gestiona solo a personas de un rol **menor** que el suyo y solo da roles menores (ADR 116). Por ejemplo, el Coordinador da de alta, cambia y desactiva a Supervisores regionales y Técnicos, pero no a otro Coordinador ni al Administrador. El Administrador puede gestionar a todos, también a otros administradores.
+- A alguien de tu mismo nivel o de uno mayor lo ves, pero no lo podés cambiar: arriba aparece "Es de tu mismo nivel o de uno mayor: solo lo podés ver.", **Rol**, **Locales a cargo** y **Puede entrar** quedan deshabilitados, no aparecen el enlace ni **Poner contraseña**, y en la tabla no tiene tacho.
 - Nadie puede cambiarse su propio rol ni desactivarse ("Sos vos: no podés cambiar tu rol ni desactivarte.").
 - La persona invitada recibe un mail de Supabase con un enlace a **Te damos la bienvenida** (ver `bienvenida.md`).
 - El correo incluido manda pocos mails por hora: si no llega, esperá y usá **Reenviar mail**.
@@ -81,7 +83,8 @@ Sirve para quien se olvidó la contraseña o para darle una a quien se cargó si
 | Escribí un email válido. | El email no tiene forma de email | Corregilo |
 | Elegí un rol. | No se eligió rol | Elegí uno |
 | Esa persona ya es parte de la empresa. | Ya tiene membresía | Buscala en la tabla y editala |
-| No podés dar este rol: … | El rol tiene permisos que no tenés | Pedile a un administrador |
+| No podés dar este rol: … | El rol tiene permisos que no tenés o es de tu mismo nivel | Pedile a un administrador |
+| No podés cambiar a alguien de tu mismo nivel o de uno mayor. | Intentaste cambiar a un par o a un jefe | Pedíselo a un administrador |
 | Guardamos la invitación pero no pudimos mandar el mail. Probá de nuevo en un rato. | Límite de mails o falla del correo | Esperá y volvé a invitar |
 | Esa persona ya entró al sistema. | Reenviar a quien ya eligió contraseña | No hace falta reenviar |
 

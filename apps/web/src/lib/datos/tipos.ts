@@ -1264,6 +1264,8 @@ export interface UsuarioEmpresa {
   /** Para entrar sin mail (ADR 093). */
   nombreUsuario?: string | null;
   telefono?: string | null;
+  /** Quien mira la lista lo puede cambiar: tiene un rol menor que el suyo (ADR 116). */
+  gestionable?: boolean;
 }
 
 /** Mail interno de quien no tiene mail (ADR 093): no se muestra. */

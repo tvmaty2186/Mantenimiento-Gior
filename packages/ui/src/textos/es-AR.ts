@@ -1362,6 +1362,7 @@ export const textos = {
     enlaceInvalido: 'El enlace venció o ya se usó. Pedí que te inviten de nuevo.',
     contrasenasDistintas: 'Las contraseñas no coinciden.',
     esVos: 'Sos vos: no podés cambiar tu rol ni desactivarte.',
+    usuarioDeTuNivel: 'Es de tu mismo nivel o de uno mayor: solo lo podés ver.',
     avisosGuardados: 'Guardamos tus avisos.',
     sinAvisosParaElegir: 'Con tu rol no hay avisos para elegir.',
     configDespachoGuardada: 'Guardamos cómo se asignan las tareas.',

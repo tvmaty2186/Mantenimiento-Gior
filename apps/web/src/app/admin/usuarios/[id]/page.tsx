@@ -41,11 +41,13 @@ export default async function PaginaUsuario({
     ? ((await repo.aCargo(empresa.id)).find((t) => t.tecnicoId === u.usuarioId)?.herramientas.length ?? 0)
     : 0;
   const esVos = u.usuarioId === sesion.usuarioId;
+  // ADR 116: a alguien de tu mismo nivel o de uno mayor solo lo ves.
+  const soloVer = !esVos && !u.gestionable;
   const [legajo, sectores] = await Promise.all([repo.legajo(empresa.id, u.usuarioId), repo.sectoresLegajo(empresa.id)]);
-  const editaLegajo = esVos || puede(permisos, 'usuarios.editar') || puede(permisos, 'usuarios.invitar');
+  const editaLegajo = esVos || (!soloVer && (puede(permisos, 'usuarios.editar') || puede(permisos, 'usuarios.invitar')));
   const sinMail = u.email.endsWith(SIN_MAIL);
   // Enlace para elegir clave (ADR 109): para cualquiera activo, haya entrado o no. La base decide si se puede.
-  const puedeEnlace = u.activo && !esVos && puede(permisos, 'usuarios.invitar');
+  const puedeEnlace = u.activo && !esVos && !soloVer && puede(permisos, 'usuarios.invitar');
   const pendiente = puedeEnlace && !u.ultimoIngreso;
   // El rol actual siempre aparece en la lista, aunque quien edita no lo pueda dar.
   const roles = rolesAsignables.some((r) => r.id === u.rolId)
@@ -73,6 +75,9 @@ export default async function PaginaUsuario({
       {q.error ? <Alerta tono="peligro">{q.error.slice(0, 200)}</Alerta> : null}
       {q.guardado ? <Alerta tono="exito">{textos.mensajes.legajoGuardado}</Alerta> : null}
       {esVos ? <Alerta tono="info">{textos.mensajes.esVos}</Alerta> : null}
+      {soloVer && (puede(permisos, 'usuarios.editar') || puede(permisos, 'usuarios.desactivar')) ? (
+        <Alerta tono="info">{textos.mensajes.usuarioDeTuNivel}</Alerta>
+      ) : null}
       {puedeEnlace ? <EnlaceWhatsapp usuarioId={u.usuarioId} claveNueva={!pendiente} /> : null}
       {puedeEnlace ? <PonerContrasena usuarioId={u.usuarioId} usuario={u.nombreUsuario ?? u.email} /> : null}
       {herramientas > 0 ? (
@@ -90,8 +95,8 @@ export default async function PaginaUsuario({
           locales={locales.filter((l) => l.activo || u.locales.includes(l.id)).map((l) => ({ id: l.id, nombre: l.nombre }))}
           valores={{ membresiaId: u.membresiaId, version: u.version, rolId: u.rolId, locales: u.locales, activo: u.activo }}
           esVos={esVos}
-          puedeEditar={puede(permisos, 'usuarios.editar')}
-          puedeDesactivar={puede(permisos, 'usuarios.desactivar')}
+          puedeEditar={!soloVer && puede(permisos, 'usuarios.editar')}
+          puedeDesactivar={!soloVer && puede(permisos, 'usuarios.desactivar')}
         />
       </section>
       {legajo ? (

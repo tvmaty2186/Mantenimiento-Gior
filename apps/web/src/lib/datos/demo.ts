@@ -1483,6 +1483,35 @@ async function permisosDe(empresaId: string): Promise<Partial<Record<CodigoPermi
 
 const RANGO: Record<Alcance, number> = { propio: 1, locales_asignados: 2, empresa: 3 };
 
+/**
+ * Como `privado.rol_menor` (ADR 116): el rol no tiene nada que yo no tenga y le falta algo de lo mío.
+ * Quien administra roles de toda la empresa (y el superadministrador) también da su mismo rol.
+ */
+async function rolMenor(empresaId: string, rolId: string): Promise<boolean> {
+  const rol = estado().roles.get(rolId);
+  if (!rol) return false;
+  const mios = await permisosDe(empresaId);
+  const nadaDeMas = Object.entries(rol.permisos).every(([p, a]) => {
+    const m = mios[p as CodigoPermiso];
+    return m !== undefined && RANGO[m] >= RANGO[a as Alcance];
+  });
+  if (!nadaDeMas) return false;
+  if ((await usuarioActual())?.esSuperadmin || mios['roles.administrar'] === 'empresa') return true;
+  return Object.entries(mios).some(([p, a]) => {
+    const suyo = rol.permisos[p as CodigoPermiso];
+    return suyo === undefined || RANGO[suyo] < RANGO[a as Alcance];
+  });
+}
+
+/** Como `privado.puede_gestionar_usuario`: rol menor y no es superadministrador. */
+async function puedeGestionar(empresaId: string, u: UsuarioDemo): Promise<boolean> {
+  const rolId = u.membresias[empresaId];
+  if (!rolId) return false;
+  if (u.esSuperadmin && !(await usuarioActual())?.esSuperadmin) return false;
+  return rolMenor(empresaId, rolId);
+}
+const NO_GESTIONA = { ok: false as const, codigo: 'sin_permiso' as const, mensaje: 'No podés cambiar a alguien de tu mismo nivel o de uno mayor.' };
+
 /** Igual que privado.tiene_permiso() de la base: empresa, o locales asignados si se indica el local. */
 async function puedeEn(empresaId: string, permiso: CodigoPermiso, localId?: string | null): Promise<boolean> {
   const alcance = (await permisosDe(empresaId))[permiso];
@@ -4873,27 +4902,27 @@ export const repositorioDemo: Repositorio = {
 
   async usuariosEmpresa(empresaId) {
     if (!(await puedeEn(empresaId, 'usuarios.ver'))) return [];
-    return estado().usuarios
-      .filter((u) => u.membresias[empresaId])
+    const yo = (await usuarioActual())?.usuarioId;
+    const personas = estado().usuarios.filter((u) => u.membresias[empresaId]);
+    const gestionables = new Set<string>();
+    for (const u of personas) if (u.usuarioId !== yo && (await puedeGestionar(empresaId, u))) gestionables.add(u.usuarioId);
+    return personas
       .map((u) => ({
         membresiaId: `m-${u.usuarioId}`, usuarioId: u.usuarioId, nombre: u.nombre, apellido: '', email: u.email,
         rolId: u.membresias[empresaId]!, rolNombre: estado().roles.get(u.membresias[empresaId]!)?.nombre ?? '',
         locales: [...(u.locales?.[empresaId] ?? [])], activo: !u.inactivo?.[empresaId],
         ultimoIngreso: u.ultimoIngreso ?? (u.invitado ? null : '2026-12-01T12:00:00.000Z'), version: u.versiones?.[empresaId] ?? 1,
-        nombreUsuario: nombreUsuarioDe(u), telefono: u.telefono ?? null,
+        nombreUsuario: nombreUsuarioDe(u), telefono: u.telefono ?? null, gestionable: gestionables.has(u.usuarioId),
       }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   },
 
   async rolesAsignables(empresaId) {
     if (!(await puedeEn(empresaId, 'usuarios.invitar')) && !(await puedeEn(empresaId, 'usuarios.editar'))) return [];
-    const mios = await permisosDe(empresaId);
-    return [...estado().roles.values()]
-      .filter((r) => r.empresaId === empresaId && r.activo)
-      .filter((r) => Object.entries(r.permisos).every(([p, a]) => {
-        const m = mios[p as CodigoPermiso];
-        return m !== undefined && RANGO[m] >= RANGO[a as Alcance];
-      }))
+    const roles = [...estado().roles.values()].filter((r) => r.empresaId === empresaId && r.activo);
+    const menores: typeof roles = [];
+    for (const r of roles) if (await rolMenor(empresaId, r.id)) menores.push(r);
+    return menores
       .map((r) => ({ id: r.id, nombre: r.nombre, usaLocales: Object.values(r.permisos).includes('locales_asignados') }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   },
@@ -4916,7 +4945,7 @@ export const repositorioDemo: Repositorio = {
     }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, codigo: 'validacion', mensaje: 'Escribí un email válido.' };
     if (!(await this.rolesAsignables(empresaId)).some((r) => r.id === d.rolId)) {
-      return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés dar este rol: tiene permisos que no tenés.' };
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés dar este rol: es de tu mismo nivel o tiene permisos que no tenés.' };
     }
     if (d.locales.some((l) => estado().locales.get(l)?.empresaId !== empresaId)) {
       return { ok: false, codigo: 'validacion', mensaje: 'Uno de los locales no es de la empresa.' };
@@ -4952,6 +4981,7 @@ export const repositorioDemo: Repositorio = {
     // Mismos límites que el enlace para clave nueva (ADR 109): nunca a uno mismo ni a un superadministrador.
     if (usuarioId === (await usuarioActual())?.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu propia clave la cambiás desde Mi legajo.' };
     if (u.esSuperadmin) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés cambiar la contraseña de esta persona.' };
+    if (!(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
     u.contrasena = contrasena;
     return { ok: true };
   },
@@ -4962,6 +4992,7 @@ export const repositorioDemo: Repositorio = {
     if (!u || u.inactivo?.[empresaId]) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no está activa en la empresa.' };
     // ADR 109: también para quien ya entró (clave nueva), nunca para uno mismo.
     if (usuarioId === (await usuarioActual())?.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu propia clave la cambiás desde Mi legajo.' };
+    if (!(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
     return { ok: true, datos: canal === 'whatsapp' || u.email.endsWith(SIN_MAIL) ? { enlace: `/bienvenida?demo=${u.usuarioId}` } : {} };
   },
 
@@ -4991,6 +5022,7 @@ export const repositorioDemo: Repositorio = {
     if (!u) return SIN_PERMISO;
     const propio = usuarioId === yo?.usuarioId;
     if (!propio && !(await puedeEn(empresaId, 'usuarios.editar')) && !(await puedeEn(empresaId, 'usuarios.invitar'))) return SIN_PERMISO;
+    if (!propio && !(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
     if (!d.nombre.trim()) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre.' };
     const usuario = d.nombreUsuario.trim().toLowerCase();
     if (!NOMBRE_USUARIO_VALIDO.test(usuario)) {
@@ -5013,6 +5045,10 @@ export const repositorioDemo: Repositorio = {
     const yo = await usuarioActual();
     if (usuarioId !== yo?.usuarioId && !(await puedeEn(empresaId, 'usuarios.editar')) && !(await puedeEn(empresaId, 'usuarios.invitar'))) {
       return SIN_PERMISO;
+    }
+    if (usuarioId !== yo?.usuarioId) {
+      const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
+      if (!u || !(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
     }
     if (foto.size > 1024 * 1024) return { ok: false, codigo: 'validacion', mensaje: 'No se pudo subir la foto. Probá con otra (JPG de menos de 1 MB).' };
     const datos = Buffer.from(await foto.arrayBuffer()).toString('base64');
@@ -5050,8 +5086,9 @@ export const repositorioDemo: Repositorio = {
     if (cambiaActivo && !(await puedeEn(empresaId, 'usuarios.desactivar'))) {
       return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para activar o desactivar usuarios.' };
     }
+    if ((cambiaRol || cambiaActivo || cambiaLocales) && !(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
     if (cambiaRol && !(await this.rolesAsignables(empresaId)).some((r) => r.id === d.rolId)) {
-      return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés dar este rol: tiene permisos que no tenés.' };
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés dar este rol: es de tu mismo nivel o tiene permisos que no tenés.' };
     }
     if (d.locales.some((l) => estado().locales.get(l)?.empresaId !== empresaId)) {
       return { ok: false, codigo: 'validacion', mensaje: 'Uno de los locales no es de la empresa.' };

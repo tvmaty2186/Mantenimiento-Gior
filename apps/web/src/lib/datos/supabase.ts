@@ -2224,7 +2224,7 @@ export const repositorioSupabase: Repositorio = {
     return (data ?? []).map((f: any) => ({
       membresiaId: f.membresia_id, usuarioId: f.usuario_id, nombre: f.nombre, apellido: f.apellido, email: f.email ?? '',
       rolId: f.rol_id, rolNombre: f.rol_nombre, locales: f.locales ?? [], activo: f.activo, ultimoIngreso: f.ultimo_ingreso,
-      version: f.version, nombreUsuario: f.nombre_usuario ?? null, telefono: f.telefono ?? null,
+      version: f.version, nombreUsuario: f.nombre_usuario ?? null, telefono: f.telefono ?? null, gestionable: !!f.gestionable,
     }));
   },
 

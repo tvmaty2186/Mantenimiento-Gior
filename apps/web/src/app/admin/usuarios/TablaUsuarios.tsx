@@ -67,7 +67,7 @@ export function TablaUsuarios({
         valor: (u) => u.ultimoIngreso,
         celda: (u) => <span className="numeros">{u.ultimoIngreso ? fechaHora(u.ultimoIngreso) : ''}</span>,
       },
-      ...(puedeEditar ? [columnaAcciones<Fila>('persona', (u) => ({ id: u.usuarioId, nombre: `${u.nombre} ${u.apellido}`.trim(), editar: `/admin/usuarios/${encodeURIComponent(u.membresiaId)}`, activo: u.activo, eliminable: u.usuarioId !== yoId }))] : []),
+      ...(puedeEditar ? [columnaAcciones<Fila>('persona', (u) => ({ id: u.usuarioId, nombre: `${u.nombre} ${u.apellido}`.trim(), editar: `/admin/usuarios/${encodeURIComponent(u.membresiaId)}`, activo: u.activo, eliminable: u.usuarioId !== yoId && u.gestionable !== false }))] : []),
     ],
     [puedeEditar, yoId],
   );
