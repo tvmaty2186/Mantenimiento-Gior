@@ -8,7 +8,8 @@ import { Boton } from '@/components/boton';
 import { VistaFormulario } from '@/components/formulario';
 import { Pantalla } from '@/components/pantalla';
 import { encolar, enviarCola, leerCola } from '@/lib/cola';
-import { formulariosOrdenGuardados, guardarRespuesta, type FormularioDeOrden } from '@/lib/datos';
+import { datosRelevamiento, formulariosOrdenGuardados, guardarRespuesta, type FormularioDeOrden } from '@/lib/datos';
+import type { DatosRelevamiento } from '@/components/formulario/relevamiento';
 import { useSesion } from '@/lib/sesion';
 import { colores, letra } from '@/theme';
 import { esAdjuntoLocal, pendientes, respuestaConCola } from '@/utils/cola';
@@ -27,6 +28,7 @@ export default function CompletarFormulario() {
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [enviando, setEnviando] = useState<'borrador' | 'enviar' | null>(null);
+  const [relevamiento, setRelevamiento] = useState<DatosRelevamiento | undefined>(undefined);
 
   const cargar = useCallback(async () => {
     try {
@@ -35,6 +37,10 @@ export default function CompletarFormulario() {
       const f = encontrado ? { ...encontrado, respuesta: respuestaConCola(encontrado.id, encontrado.respuesta, leerCola(usuarioId)) } : null;
       setFormulario(f);
       setValores(f?.respuesta?.valores ?? {});
+      // Recorrida (ADR 114): equipos del local y especialidades. Sin señal, las listas quedan vacías.
+      if (f && todosLosCampos(f.definicion).some((c) => c.tipo === 'tareas' || c.tipo === 'equipos_local')) {
+        datosRelevamiento(ot).then(setRelevamiento, () => setRelevamiento(undefined));
+      }
     } catch (e) {
       setError(mensajeError(e));
       setFormulario((x) => x ?? null);
@@ -135,7 +141,7 @@ export default function CompletarFormulario() {
             definicion={formulario.definicion}
             valores={valores}
             errores={errores}
-            contexto={{ empresaId: empresa.id, otId: ot }}
+            contexto={{ empresaId: empresa.id, otId: ot, ...(relevamiento ? { relevamiento } : {}) }}
             alError={setError}
             alCambiar={(id, v) => {
               setValores((x) => ({ ...x, [id]: v }));

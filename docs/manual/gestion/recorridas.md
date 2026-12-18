@@ -1,0 +1,74 @@
+# Recorridas de local
+
+**Para qué sirve:** el supervisor recorre un local, completa el formulario "Recorrida general del local" y, al
+enviarlo, cada trabajo a programar y cada equipo que no funciona se vuelve un **ticket** para que el coordinador lo
+asigne a un técnico.
+**Quién la ve:** Supervisor regional (sus locales) y Administrador · permiso `recorridas.iniciar` · **Cómo se llega:**
+menú › Operación › **Nueva recorrida** (`/admin/recorridas/nueva`), o el botón **Nueva recorrida** en Órdenes de trabajo.
+
+## Qué hay en la pantalla
+### Nueva recorrida
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
+|---|---|---|---|
+| Local | Lista | Locales a tu cargo | — |
+| Formulario | Lista | Formularios publicados con uso "Local" | — |
+| Empezar recorrida | Botón | Crea la OT "Recorrida: <local>" a tu nombre, ya En curso, y abre el formulario | — |
+
+### Pregunta "Tareas a programar" (al completar)
+| Elemento (texto exacto) | Tipo | Qué hace |
+|---|---|---|
+| Tarea 1, Tarea 2… | Bloque | Una tarea relevada |
+| Qué hay que hacer | Texto | Lo que hay que arreglar (será el título del ticket) |
+| Especialidad | Lista | Área del ticket (o "Sin especialidad") |
+| Urgencia | Lista | Baja, Media, Alta o Urgente |
+| Quitar | Botón | Saca la tarea |
+| Agregar tarea | Botón | Suma otra tarea (hasta el máximo de la pregunta) |
+
+### Pregunta "Equipos del local" (al completar)
+| Elemento (texto exacto) | Tipo | Qué hace |
+|---|---|---|
+| Casilla por equipo ("Freidora (EQ-000012)") | Casilla | Lo marca como que no funciona |
+| Qué le pasa | Texto (opcional) | Va en la descripción del ticket |
+| Cargar equipo | Botón | Abre **Nombre del equipo**, **Tipo de equipo**, **Guardar equipo** y **Cancelar**: lo crea en el local y lo deja elegido. Solo con permiso `equipos.crear` |
+
+### Tickets generados
+En la OT y en el formulario enviado: "Al enviar se crearon estos tickets para que el coordinador los asigne:" y la
+lista "TK-000123 · Título" con su estado. Cada uno abre la ficha del ticket.
+
+## Acciones
+### Hacer una recorrida sin OT previa
+1. Tocá **Nueva recorrida**.
+2. Elegí **Local** y **Formulario** (ejemplo: Palermo · Recorrida general del local).
+3. Tocá **Empezar recorrida**.
+4. Completá el formulario. En **Trabajos a programar** tocá **Agregar tarea** por cada cosa a arreglar.
+5. Si hay equipos fuera de servicio, respondé **Sí** y marcalos en la lista. Si falta uno, **Cargar equipo**.
+6. Tocá **Enviar formulario**.
+**Resultado:** un ticket por tarea y uno por equipo (urgencia Alta); los equipos quedan **Fuera de servicio**. El
+coordinador recibe el aviso de ticket nuevo.
+**Captura:** `gestion/recorridas/nueva`, `gestion/recorridas/completar`, `gestion/recorridas/tickets-generados`
+
+### Recorrida asignada (OT o plan preventivo)
+1. El coordinador crea una OT o un plan con el formulario de uso Local y lo asigna al supervisor.
+2. El supervisor la empieza y completa el formulario como cualquier OT.
+**Resultado:** igual que arriba.
+
+### Después
+- El coordinador abre cada ticket y lo pasa a OT con un técnico (ficha del ticket › **Crear OT**).
+- Al **validar** la OT de un equipo, el equipo vuelve a **Operativo** solo.
+
+## Mensajes posibles
+| Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
+|---|---|---|
+| No hay formularios publicados con uso "Local". Pedí que publiquen uno. | No hay formulario para recorridas | Publicar uno con "Para qué se usa: Local" |
+| No tenés locales a cargo para hacer recorridas. | Sin locales asignados | Pedir que te asignen locales |
+| Elegí el local. / Elegí el formulario. | Faltó elegir | Elegilo |
+| Contá qué hay que hacer en cada tarea (al menos 3 letras). | Una tarea vacía al enviar | Completala o quitala |
+| Elegí la urgencia de cada tarea. | Falta la urgencia | Elegila |
+| Llegaste al máximo de {n} tareas. | Tope de la pregunta | Juntá tareas parecidas |
+| Este local todavía no tiene equipos cargados. | Lista vacía | **Cargar equipo** |
+| Uno de los equipos elegidos no es de este local. Elegilo de nuevo. | El equipo se trasladó mientras completabas | Volvé a elegir |
+
+## Reglas
+- Reenviar una recorrida devuelta no duplica tickets.
+- Un equipo de baja no aparece en la lista.
+- El supervisor aparece como técnico en las listas para asignar (puede completar OT).

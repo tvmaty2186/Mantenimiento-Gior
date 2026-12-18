@@ -156,6 +156,8 @@
 | Firmar · Usar esta firma · Borrar firma · Firmar de nuevo | Botones | Firmar abre el recuadro; firmás con el dedo y tocás Usar esta firma. "Firmada" cuando ya está |
 | Tomar ubicación | Botón | Guarda la posición del celular y su precisión (± metros) |
 | Escanear QR · Cancelar | Botones | Abre la cámara para leer la etiqueta del equipo |
+| Tarea 1… · Qué hay que hacer · Especialidad · Urgencia · Agregar tarea · Quitar | Pregunta "Tareas a programar" (recorridas) | Cada tarea se vuelve un ticket del local al enviar |
+| Casilla por equipo · Qué le pasa | Pregunta "Equipos del local" (recorridas) | Marca los equipos que no funcionan: ticket y "Fuera de servicio" al enviar. "¿Falta un equipo? Cargalo desde el panel y volvé a abrir el formulario." |
 | "Hay mediciones fuera de rango o ítems con falla." | Aviso | Hay algo fuera de lo normal |
 | Enviar formulario | Botón | Revisa y envía. Después ya no se cambia |
 | Guardar borrador | Botón | Guarda lo que hay para seguir después |

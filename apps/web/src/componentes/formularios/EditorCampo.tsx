@@ -275,6 +275,36 @@ function ConfigPorTipo({
         </>
       );
     }
+    case 'tareas':
+      return (
+        <>
+          <p className="text-texto-2">{textos.ayudas.campoTareas}</p>
+          <Fila>
+            <Num
+              etiqueta={textos.etiquetas.cantidadMaxima}
+              opcional={false}
+              valor={c.config.max}
+              alCambiar={(n) => config({ max: n === undefined ? undefined : Math.min(50, Math.max(1, Math.round(n))) })}
+            />
+          </Fila>
+        </>
+      );
+    case 'equipos_local':
+      return (
+        <>
+          <p className="text-texto-2">{textos.ayudas.campoEquiposLocal}</p>
+          <Casilla
+            etiqueta={textos.etiquetas.crearTicketPorEquipo}
+            checked={c.config.crear_tickets}
+            onChange={(e) => config({ crear_tickets: e.target.checked })}
+          />
+          <Casilla
+            etiqueta={textos.etiquetas.marcarFueraDeServicio}
+            checked={c.config.marcar_fuera_de_servicio}
+            onChange={(e) => config({ marcar_fuera_de_servicio: e.target.checked })}
+          />
+        </>
+      );
     default:
       return <p id={id('sin-opciones')} className="text-texto-2">{textos.mensajes.sinOpcionesExtra}</p>;
   }

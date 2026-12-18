@@ -16,6 +16,10 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    agregarTarea: 'Agregar tarea',
+    cargarEquipo: 'Cargar equipo',
+    nuevaRecorrida: 'Nueva recorrida',
+    empezarRecorrida: 'Empezar recorrida',
     verAnteriores: 'Ver los anteriores',
     cambiarContrasena: 'Cambiar contraseña',
     elegirArchivo: 'Elegir archivo',
@@ -323,6 +327,13 @@ export const textos = {
     agregarOtro: 'Agregar otro',
   },
   etiquetas: {
+    queHayQueHacer: 'Qué hay que hacer',
+    urgenciaTarea: 'Urgencia',
+    queLePasa: 'Qué le pasa',
+    nombreDelEquipo: 'Nombre del equipo',
+    crearTicketPorEquipo: 'Un ticket por equipo',
+    marcarFueraDeServicio: 'Marcarlo "Fuera de servicio"',
+    tareaN: 'Tarea {n}',
     deTotal: 'de',
     permisosMarcados: 'permisos',
     alcance: 'Alcance',
@@ -784,6 +795,7 @@ export const textos = {
     paraLaOt: 'Para la OT',
   },
   menu: {
+    nuevaRecorrida: 'Nueva recorrida',
     todoElPersonal: 'Todo el personal',
     articulos: 'Artículos',
     errores: 'Errores',
@@ -984,6 +996,8 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    nuevaRecorrida: 'Nueva recorrida',
+    ticketsGenerados: 'Tickets generados',
     todosLosRoles: 'Todos los roles en una tabla',
     eliminarParaSiempre: 'Eliminar para siempre',
     cambiarContrasena: 'Cambiar contraseña',
@@ -1192,6 +1206,16 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    sinTareas: 'Todavía no cargaste tareas.',
+    escribiNombreEquipo: 'Escribí el nombre del equipo (al menos 2 letras).',
+    maxTareas: 'Llegaste al máximo de {n} tareas.',
+    localSinEquipos: 'Este local todavía no tiene equipos cargados.',
+    cargarEquipoEnPanel: '¿Falta un equipo? Cargalo desde el panel y volvé a abrir el formulario.',
+    equipoCargadoYElegido: 'Listo. Cargamos {nombre} en el local y quedó elegido.',
+    equiposDeEjemplo: 'En la OT aparecen los equipos del local.',
+    sinFormulariosRecorrida: 'No hay formularios publicados con uso "Local". Pedí que publiquen uno.',
+    sinLocalesRecorrida: 'No tenés locales a cargo para hacer recorridas.',
+    ticketsGenerados: 'Al enviar se crearon estos tickets para que el coordinador los asigne:',
     guardandoAsignacion: 'Guardando la asignación…',
     eliminarParaSiempre: 'Se borra para siempre. Solo se puede si nunca se usó.',
     eliminado: 'Listo. Se eliminó.',
@@ -1540,6 +1564,11 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
+    campoTareas: 'Cada tarea lleva especialidad y urgencia. Al enviar, cada una es un ticket del local para que el coordinador la asigne.',
+    campoEquiposLocal: 'Muestra los equipos del local de la OT para elegir. Si un equipo no está, se puede cargar desde la misma pregunta.',
+    tareasAlEnviar: 'Cada tarea se vuelve un ticket del local cuando enviás el formulario.',
+    equiposAlEnviar: 'Elegí los equipos de la lista. Si falta uno, tocá Cargar equipo.',
+    nuevaRecorrida: 'Elegí el local y el formulario. La recorrida queda a tu nombre y en curso para que la completes.',
     permisosDelRol: 'Marcá lo que puede hacer este rol y tocá Guardar cambios.',
     elegiRol: 'Tocá un rol para ver y cambiar sus permisos, agrupados por módulo.',
     tocaElMapa: 'Tocá el mapa donde está el lugar. Podés arrastrar la marca para corregirla.',

@@ -32,6 +32,8 @@ import {
   type ReporteError,
   diaMesHoraLatina,
   fechaHoraLatina,
+  type TareaRelevada,
+  type EquipoRelevado,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
@@ -127,6 +129,8 @@ import type {
   TipoAuditoriaGeneral,
   CasoError,
   GrupoError,
+  DatosTicket,
+  TicketRelevado,
 } from './tipos';
 
 /**
@@ -363,6 +367,9 @@ interface MensajeDemo {
 }
 type TicketDemo = Omit<Ticket, 'localNombre' | 'equipoNombre' | 'areaNombre' | 'creadoPorNombre' | 'otNumero' | 'unidoANumero'> & {
   empresaId: string;
+  /** Respuesta e ítem de la recorrida de la que salió (ADR 114). */
+  respuestaId?: string | null;
+  origenItem?: string | null;
   mensajes: MensajeDemo[];
 };
 
@@ -434,6 +441,8 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'tickets.crear': 'locales_asignados', 'tickets.firmar_conformidad': 'locales_asignados',
       'documentos.ver': 'locales_asignados', 'ordenes.ver': 'locales_asignados', 'planes.ver': 'locales_asignados',
       'reportes.ver': 'locales_asignados',
+      // ADR 114: hace recorridas, carga equipos y completa sus OT.
+      'recorridas.iniciar': 'locales_asignados', 'ordenes.ejecutar': 'locales_asignados', 'equipos.crear': 'locales_asignados',
     },
   },
   {
@@ -843,6 +852,39 @@ function crearFormularios() {
       },
     ],
   };
+  // ADR 114: recorrida del local con tareas que se vuelven tickets y equipos fuera de servicio.
+  const recorrida: DefinicionFormulario = {
+    version_esquema: 1,
+    secciones: [
+      {
+        id: 's_salon',
+        titulo: 'Salón',
+        campos: [
+          {
+            id: 'c_salon', tipo: 'checklist', etiqueta: 'Estado del salón', obligatorio: true,
+            config: { permitir_na: true, items: [{ id: 'o_pintura', texto: 'Pintura' }, { id: 'o_mesas', texto: 'Mesas y sillas' }] },
+          },
+        ],
+      },
+      {
+        id: 's_equipos',
+        titulo: 'Equipos fuera de servicio',
+        campos: [
+          { id: 'c_hay_fs', tipo: 'si_no', etiqueta: '¿Hay algún equipo fuera de servicio?', obligatorio: true, config: {} },
+          {
+            id: 'c_equipos_fs', tipo: 'equipos_local', etiqueta: '¿Cuáles?', obligatorio: true,
+            condicion: { campo: 'c_hay_fs', operador: 'igual', valor: true, accion: 'mostrar' },
+            config: { crear_tickets: true, marcar_fuera_de_servicio: true },
+          },
+        ],
+      },
+      {
+        id: 's_cierre',
+        titulo: 'Cierre',
+        campos: [{ id: 'c_tareas', tipo: 'tareas', etiqueta: 'Trabajos a programar', obligatorio: false, config: { max: 20 } }],
+      },
+    ],
+  };
   const vacio: DefinicionFormulario = { version_esquema: 1, secciones: [{ id: 's_1', titulo: 'Sección 1', campos: [] }] };
   const base = (id: string, empresaId: string, nombre: string, extra: Partial<FormularioDemo>): FormularioDemo => ({
     id, empresaId, nombre, descripcion: null, areaId: null, uso: 'general', tiposEquipo: [], estado: 'borrador', versionPublicada: null,
@@ -866,6 +908,11 @@ function crearFormularios() {
   formularios.set('frm-viejo', base('frm-viejo', 'emp-demo-1', 'Checklist de apertura (anterior)', {
     uso: 'local', estado: 'archivado', versionPublicada: 1, cambiosSinPublicar: false, borrador: visita,
     versiones: [{ numero: 1, publicadaEn: '2026-06-01T12:00:00.000Z', definicion: structuredClone(visita) }],
+  }));
+  formularios.set('frm-recorrida', base('frm-recorrida', 'emp-demo-1', 'Recorrida general del local', {
+    descripcion: 'Recorrida del supervisor: tareas a programar y equipos fuera de servicio.', uso: 'local',
+    estado: 'publicado', versionPublicada: 1, cambiosSinPublicar: false, borrador: recorrida, version: 2,
+    versiones: [{ numero: 1, publicadaEn: '2026-12-18T12:00:00.000Z', definicion: structuredClone(recorrida) }],
   }));
   formularios.set('frm-cafe', base('frm-cafe', 'emp-demo-2', 'Limpieza de cafetera', { borrador: vacio }));
   return formularios;
@@ -957,6 +1004,11 @@ function crearOrdenes() {
     iniciadaEn: '2026-12-04T13:00:00.000Z', finalizadaEn: '2026-12-04T14:20:00.000Z',
     pasos: [['asignada', null], ['en_curso', null], ['finalizada', null]],
     comentarios: [{ id: 'c-9', fecha: '2026-12-04T14:20:00.000Z', texto: 'Ajusté las bisagras y cambié el pestillo.', interno: false, por: 'Tomás Técnico' }],
+  });
+  // Recorrida del supervisor en curso (ADR 114): tareas y equipos fuera de servicio que se vuelven tickets al enviar.
+  orden('ot-recorrida', 'emp-demo-1', 'loc-palermo', 'Recorrida: Palermo', {
+    tipo: 'preventiva', descripcion: 'Recorrida general del local.', formularios: [{ id: 'frm-recorrida', version: 1 }],
+    asignados: [{ id: 'usr-sup', principal: true }], iniciadaEn: '2026-12-05T13:00:00.000Z', pasos: [['en_curso', 'Recorrida iniciada por quien la hace.']],
   });
   orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
   return ordenes;
@@ -2215,6 +2267,56 @@ function despacharDemo(o: OrdenDemo) {
 }
 
 /** Como privado.ticket_al_despacho(): en automático, un ticket con especialidad pasa solo a OT. */
+/** Al enviar una recorrida: un ticket por tarea y por equipo que no anda (como privado.procesar_relevamiento – ADR 114). */
+function procesarRelevamientoDemo(o: OrdenDemo, respuestaId: string, def: DefinicionFormulario, valores: Valores, actor: string) {
+  const e = estado();
+  const nuevo = (origenItem: string, datos: DatosTicket) => {
+    const ya = [...e.tickets.values()].some((t) => t.respuestaId === respuestaId && t.origenItem === origenItem);
+    if (ya) return;
+    const numero = Math.max(0, ...[...e.tickets.values()].filter((t) => t.empresaId === o.empresaId).map((t) => t.numero)) + 1;
+    const id = `tk-${crypto.randomUUID()}`;
+    const tk: TicketDemo = {
+      ...datos, id, numero, empresaId: o.empresaId, estado: 'abierto', creadoEn: new Date().toISOString(), creadoPor: actor,
+      atencion: 'programada', otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1, mensajes: [],
+      respuestaId, origenItem,
+    };
+    e.tickets.set(id, tk);
+    avisarConPermisoDemo('tickets.gestionar', o.empresaId, tk.localId, {
+      tipo: 'ticket.nuevo',
+      titulo: `Ticket nuevo: ${codigoTicket(numero)} en ${e.locales.get(tk.localId)?.nombre ?? ''}`,
+      cuerpo: tk.titulo, enlace: `/admin/tickets/${id}`,
+    }, actor);
+    ticketAlDespachoDemo(tk);
+  };
+  const pie = `\n\nRelevado en ${codigoOt(o.numero)} · ${o.titulo}`;
+  for (const campo of todosLosCampos(def)) {
+    const v = valores[campo.id];
+    if (!Array.isArray(v)) continue;
+    if (campo.tipo === 'tareas') {
+      for (const t of v as TareaRelevada[]) {
+        const area = t.especialidad_id && e.areas.get(t.especialidad_id)?.empresaId === o.empresaId ? t.especialidad_id : null;
+        nuevo(`${campo.id}:${t.id}`, {
+          localId: o.localId, equipoId: null, areaId: area, titulo: t.descripcion.trim().slice(0, 120),
+          descripcion: t.descripcion.trim() + pie, urgencia: t.urgencia,
+        });
+      }
+    } else if (campo.tipo === 'equipos_local') {
+      const cfg = campo.config as { crear_tickets?: boolean; marcar_fuera_de_servicio?: boolean } | undefined;
+      for (const r of v as EquipoRelevado[]) {
+        const eq = e.equipos.get(r.equipo_id);
+        if (!eq || eq.localId !== o.localId) continue;
+        if (cfg?.crear_tickets !== false) {
+          nuevo(`${campo.id}:${eq.id}`, {
+            localId: o.localId, equipoId: eq.id, areaId: eq.areaId, titulo: `Fuera de servicio: ${eq.nombre}`.slice(0, 120),
+            descripcion: (r.detalle?.trim() || 'El equipo no funciona.') + pie, urgencia: 'alta',
+          });
+        }
+        if (cfg?.marcar_fuera_de_servicio !== false && (eq.estado === 'operativo' || eq.estado === 'con_falla')) eq.estado = 'fuera_de_servicio';
+      }
+    }
+  }
+}
+
 function ticketAlDespachoDemo(t: TicketDemo) {
   const cfg = estado().despacho.get(t.empresaId);
   if (cfg?.modo !== 'automatico' || !cfg.ticketsAOt || !t.areaId || t.estado !== 'abierto') return;
@@ -3047,6 +3149,9 @@ export const repositorioDemo: Repositorio = {
       t.version += 1;
       avisoTicketEstadoDemo(t, u?.usuarioId ?? null);
       mensajeSistema(t, nuevo === 'validada' ? 'Resuelto: la OT se terminó y se validó' : 'La OT se canceló: el ticket vuelve a revisión', u?.usuarioId ?? null);
+      // Equipo de una recorrida reparado: vuelve a operativo (como privado.equipo_reparado()).
+      const eq = t.respuestaId && t.equipoId ? estado().equipos.get(t.equipoId) : undefined;
+      if (nuevo === 'validada' && eq?.estado === 'fuera_de_servicio') eq.estado = 'operativo';
     }
     return { ok: true, datos: { version: o.version } };
   },
@@ -5081,7 +5186,70 @@ export const repositorioDemo: Repositorio = {
       version: (actual?.version ?? 0) + 1,
     };
     estado().respuestas.set(otFormularioId, nueva);
+    if (enviar) {
+      const frm = estado().formularios.get(formId ?? '');
+      const def = frm?.versiones.find((v) => v.numero === o.formularios.find((f) => f.id === formId)?.version)?.definicion;
+      if (def) procesarRelevamientoDemo(o, nueva.id, def, nueva.valores, u.usuarioId);
+    }
     return { ok: true, datos: { version: nueva.version } };
+  },
+
+  async formulariosRecorrida(empresaId) {
+    const p = await permisosDe(empresaId);
+    if (!p['recorridas.iniciar']) return [];
+    return [...estado().formularios.values()]
+      .filter((f) => f.empresaId === empresaId && f.estado === 'publicado' && f.uso === 'local')
+      .map((f) => ({ id: f.id, nombre: f.nombre }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async iniciarRecorrida(empresaId, localId, formularioId) {
+    const local = estado().locales.get(localId);
+    if (!local || local.empresaId !== empresaId || !(await puedeEn(empresaId, 'recorridas.iniciar', localId))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer recorridas en este local.' };
+    }
+    if (!(await permisosDe(empresaId))['ordenes.ejecutar']) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu rol no puede completar órdenes de trabajo. Pedile a un administrador que lo habilite.' };
+    }
+    const f = estado().formularios.get(formularioId);
+    if (!f || f.empresaId !== empresaId || f.estado !== 'publicado' || !f.versionPublicada) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Elegí un formulario publicado.' };
+    }
+    const u = (await usuarioActual())!;
+    const numero = Math.max(0, ...[...estado().ordenes.values()].filter((x) => x.empresaId === empresaId).map((x) => x.numero)) + 1;
+    const id = `ot-${crypto.randomUUID()}`;
+    const ahora = new Date().toISOString();
+    estado().ordenes.set(id, {
+      id, empresaId, localId, numero, tipo: 'preventiva', estado: 'en_curso', atencion: 'programada',
+      titulo: `Recorrida: ${local.nombre}`.slice(0, 120), descripcion: 'Recorrida general del local.', prioridad: 'media',
+      areaId: null, programadaPara: null, venceEn: null, creadoEn: ahora, version: 1,
+      equipos: [], formularios: [{ id: f.id, version: f.versionPublicada }], asignados: [{ id: u.usuarioId, principal: true }],
+      iniciadaEn: ahora, finalizadaEn: null, validadaEn: null,
+      historial: [
+        { id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: u.nombre },
+        { id: crypto.randomUUID(), fecha: ahora, de: 'nueva', a: 'en_curso', motivo: 'Recorrida iniciada por quien la hace.', por: u.nombre },
+      ],
+      comentarios: [],
+    } as OrdenDemo);
+    return { ok: true, datos: { id } };
+  },
+
+  async ticketsRelevados(empresaId, ordenId) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return [];
+    const respuestas = new Set(
+      [...estado().respuestas.entries()].filter(([k]) => k.startsWith(`${ordenId}|`)).map(([, r]) => r.id),
+    );
+    const lista: TicketRelevado[] = [];
+    for (const t of estado().tickets.values()) {
+      if (t.respuestaId && respuestas.has(t.respuestaId) && (await puedeVerTicket(t))) {
+        lista.push({
+          id: t.id, numero: t.numero, titulo: t.titulo, estado: t.estado,
+          equipoNombre: t.equipoId ? (estado().equipos.get(t.equipoId)?.nombre ?? null) : null,
+        });
+      }
+    }
+    return lista.sort((a, b) => a.numero - b.numero);
   },
 
   async tecnicos(empresaId) {

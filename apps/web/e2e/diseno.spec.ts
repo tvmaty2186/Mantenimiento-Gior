@@ -106,6 +106,8 @@ const PANTALLAS = [
   { ruta: '/admin/formularios', nombre: 'Formularios', conSesion: true },
   { ruta: '/admin/ordenes', nombre: 'Órdenes de trabajo', conSesion: true },
   { ruta: '/admin/ordenes/nueva?local=loc-palermo', nombre: 'Nueva OT', conSesion: true },
+  { ruta: '/admin/recorridas/nueva', nombre: 'Nueva recorrida', conSesion: true, email: 'supervisor@demo.gior' },
+  { ruta: '/admin/ordenes/ot-recorrida/formularios/ot-recorrida%7Cfrm-recorrida', nombre: 'Completar recorrida', conSesion: true, email: 'supervisor@demo.gior' },
   { ruta: '/admin/ordenes/nueva?desde=ot-3&formulario=ot-3%7Cfrm-camara', nombre: 'Nueva OT correctiva', conSesion: true },
   { ruta: '/admin/ordenes/ot-3', nombre: 'Ficha de OT finalizada', conSesion: true },
   { ruta: '/admin/ordenes/ot-9', nombre: 'OT con conformidad', conSesion: true },

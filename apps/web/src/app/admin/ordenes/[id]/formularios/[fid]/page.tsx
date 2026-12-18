@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
 import { Wrench } from 'lucide-react';
-import { puede } from '@gior/shared';
+import { puede, todosLosCampos } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -14,6 +14,7 @@ import { RespuestasFormulario } from '@/componentes/formularios/RespuestasFormul
 import { fechaHora } from '@/lib/fechas';
 import { estadoRespuesta, puedeCompletarFormularios } from '../../../respuestas';
 import { CompletarFormulario } from './CompletarFormulario';
+import { TicketsGenerados } from '@/componentes/formularios/TicketsGenerados';
 
 export const metadata: Metadata = { title: 'Formulario de la OT' };
 
@@ -36,6 +37,24 @@ export default async function PaginaFormularioOrden({
   const r = formulario.respuesta;
   const completa = puedeCompletarFormularios(orden, sesion.usuarioId, permisos) && r?.estado !== 'enviada';
   const estado = estadoRespuesta(r);
+  // Preguntas de recorrida (ADR 114): equipos del local, especialidades y tickets que salieron al enviar.
+  const deRecorrida = todosLosCampos(formulario.definicion).some((c) => c.tipo === 'tareas' || c.tipo === 'equipos_local');
+  const [equipos, areas, tipos, tickets] = deRecorrida
+    ? await Promise.all([
+        completa ? repo.equipos(empresa.id, orden.localId) : Promise.resolve([]),
+        completa ? repo.areas(empresa.id) : Promise.resolve([]),
+        completa ? repo.tiposEquipo(empresa.id) : Promise.resolve([]),
+        r?.estado === 'enviada' ? repo.ticketsRelevados(empresa.id, orden.id) : Promise.resolve([]),
+      ])
+    : [[], [], [], []];
+  const relevamiento = deRecorrida
+    ? {
+        equipos: equipos.filter((e) => e.activo && e.estado !== 'de_baja').map((e) => ({ id: e.id, nombre: e.nombre, codigo: e.codigo })),
+        especialidades: areas.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre })),
+        tiposEquipo: tipos.filter((t) => t.activo).map((t) => t.nombre),
+        puedeCrearEquipo: puede(permisos, 'equipos.crear', 'locales_asignados'),
+      }
+    : null;
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -87,6 +106,7 @@ export default async function PaginaFormularioOrden({
               valoresIniciales={r?.valores ?? {}}
               version={r?.version ?? null}
               datosDePrueba={modo === 'demo'}
+              relevamiento={relevamiento}
             />
           </>
         ) : r ? (
@@ -101,6 +121,7 @@ export default async function PaginaFormularioOrden({
           </>
         )}
       </section>
+      {tickets.length > 0 ? <TicketsGenerados tickets={tickets} /> : null}
     </div>
   );
 }

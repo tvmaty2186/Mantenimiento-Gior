@@ -14,6 +14,7 @@ import {
 import { AreaTexto, Boton, Campo, Entrada, Insignia, Selector, cx, textos } from '@gior/ui';
 import { EntradaNumero } from './EntradaNumero';
 import { AdjuntosCampo, FirmaCampo, type SubirAdjunto } from './AdjuntosPanel';
+import { EquiposLocalCampo, TareasCampo, type ContextoRelevamiento } from './CamposRelevamiento';
 
 /**
  * Dibuja un formulario a partir de su definición (mismo motor que usa la app de técnicos):
@@ -26,6 +27,7 @@ export function VistaFormulario({
   alCambiar,
   datosDePrueba = false,
   subirAdjunto,
+  relevamiento = null,
 }: {
   definicion: DefinicionFormulario;
   valores: Valores;
@@ -35,6 +37,8 @@ export function VistaFormulario({
   datosDePrueba?: boolean;
   /** Al completar una OT desde el panel: fotos, archivos y firma se suben a Storage (ADR 098). */
   subirAdjunto?: SubirAdjunto;
+  /** Equipos del local y especialidades, para "Tareas a programar" y "Equipos del local" (ADR 114). */
+  relevamiento?: ContextoRelevamiento | null;
 }) {
   const estado = evaluarCondiciones(definicion, valores);
   return (
@@ -57,6 +61,7 @@ export function VistaFormulario({
                 alCambiar={(v) => alCambiar(c.id, v)}
                 datosDePrueba={datosDePrueba}
                 subirAdjunto={subirAdjunto}
+                relevamiento={relevamiento}
               />
             ))}
           </section>
@@ -74,6 +79,7 @@ function Pregunta({
   alCambiar,
   datosDePrueba,
   subirAdjunto,
+  relevamiento,
 }: {
   campo: CampoFormulario;
   valor: ValorCampo | undefined;
@@ -82,6 +88,7 @@ function Pregunta({
   alCambiar: (v: ValorCampo | undefined) => void;
   datosDePrueba: boolean;
   subirAdjunto?: SubirAdjunto;
+  relevamiento: ContextoRelevamiento | null;
 }) {
   const comun = { etiqueta: c.etiqueta, error, opcional: !obligatorio, ...(c.ayuda ? { ayuda: c.ayuda } : {}) };
   const texto = typeof valor === 'string' ? valor : '';
@@ -283,6 +290,24 @@ function Pregunta({
         </Grupo>
       );
     }
+    case 'tareas':
+      return (
+        <Grupo {...comun}>
+          <TareasCampo
+            nombre={nombre}
+            valor={valor}
+            max={c.config.max}
+            especialidades={relevamiento?.especialidades ?? []}
+            alCambiar={alCambiar}
+          />
+        </Grupo>
+      );
+    case 'equipos_local':
+      return (
+        <Grupo {...comun}>
+          <EquiposLocalCampo nombre={nombre} valor={valor} contexto={relevamiento} alCambiar={alCambiar} />
+        </Grupo>
+      );
     case 'archivo':
     case 'imagen':
       if (subirAdjunto) {

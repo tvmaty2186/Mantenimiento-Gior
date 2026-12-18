@@ -108,7 +108,7 @@ Una condición solo puede depender de una pregunta anterior.
 | `ot_historial` (inmutable) | ot_id, estado_anterior, estado_nuevo, motivo, usuario_id, y desde la app lat, lng, precision_m, distancia_local_m (ADR 060), hora_dispositivo y sin_conexion (ADR 062) |
 | `ot_comentarios` | ot_id, usuario_id, texto, interno bool |
 | `conformidades` (inmutable) | empresa_id, ot_id, local_id, firmante_usuario_id (null si firmó en el celular del técnico), nombre_firmante, cargo, conforme, calificacion 1–5, comentario (obligatorio si no está conforme), **firma** (trazos JSON en un lienzo de 600 × 200, sin Storage) o firma_escrita, estado_ot, registrado_por, **hora_servidor**, **hash_contenido** SHA-256 (ADR 023). Pendiente: sello_ubicacion_id. |
-| `tickets` | empresa_id, numero, local_id, equipo_id, **area_gestion_id (especialidad que pide el local)**, titulo, descripcion, urgencia, estado, ot_id, unido_a_id, motivo, resuelto_en, creado_por (ADR 017). La OT guarda `ticket_id`. |
+| `tickets` | empresa_id, numero, local_id, equipo_id, **area_gestion_id (especialidad que pide el local)**, titulo, descripcion, urgencia, estado, ot_id, unido_a_id, motivo, resuelto_en, creado_por (ADR 017). La OT guarda `ticket_id`. Desde una recorrida (ADR 114): `respuesta_id` y `origen_item` (únicos juntos) dicen de qué respuesta e ítem salió. |
 | `ticket_mensajes` | ticket_id, autor_id, autor_tipo (`usuario`/`agente_ia`/`sistema`), texto (inmutable). Más adelante: adjuntos, propuesta, aprobado_por. |
 
 ## 6. Geolocalización

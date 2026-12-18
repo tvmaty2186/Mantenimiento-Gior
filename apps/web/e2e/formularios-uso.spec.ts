@@ -45,7 +45,10 @@ test.describe('Formularios: para qué se usan', () => {
     // Al sacar el equipo deja de sugerirlo pero queda elegido.
     await page.getByRole('button', { name: /Quitar .*Freidora doble/ }).click();
     await page.getByRole('button', { name: 'Formularios a completar', exact: true }).click();
-    await expect(page.getByRole('listbox').getByRole('group', { name: 'Sugeridos' })).toHaveCount(0);
+    // Sin equipos se sugieren los del local entero (la recorrida, ADR 114), no el de freidoras.
+    const sinEquipo = page.getByRole('listbox').getByRole('group', { name: 'Sugeridos' });
+    await expect(sinEquipo.getByRole('option', { name: 'Limpieza de freidora' })).toHaveCount(0);
+    await expect(sinEquipo.getByRole('option', { name: 'Recorrida general del local' })).toBeVisible();
     await expect(page.getByRole('option', { name: 'Limpieza de freidora' })).toHaveAttribute('aria-selected', 'true');
   });
 

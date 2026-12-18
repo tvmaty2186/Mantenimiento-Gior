@@ -30,6 +30,8 @@ export const TIPOS_CAMPO = [
   'firma',
   'ubicacion',
   'qr_equipo',
+  'tareas',
+  'equipos_local',
 ] as const;
 export type TipoCampo = (typeof TIPOS_CAMPO)[number];
 
@@ -55,6 +57,16 @@ export const INFO_TIPO_CAMPO: Record<TipoCampo, { nombre: string; grupo: GrupoTi
   firma: { nombre: 'Firma', grupo: 'especiales', descripcion: 'Firma con el dedo en la pantalla.' },
   ubicacion: { nombre: 'Ubicación GPS', grupo: 'especiales', descripcion: 'Toma la posición del celular.' },
   qr_equipo: { nombre: 'Escanear QR', grupo: 'especiales', descripcion: 'Lee la etiqueta QR del equipo.' },
+  tareas: {
+    nombre: 'Tareas a programar',
+    grupo: 'especiales',
+    descripcion: 'Cada tarea se vuelve un ticket del local al enviar (ADR 114).',
+  },
+  equipos_local: {
+    nombre: 'Equipos del local',
+    grupo: 'especiales',
+    descripcion: 'Elegir equipos del local de la OT (por ejemplo, los que no funcionan).',
+  },
 };
 
 export const NOMBRE_GRUPO_TIPO: Record<GrupoTipo, string> = {
@@ -79,6 +91,10 @@ export const LIMITES_FORMULARIO = {
   ayuda: 300,
   tituloSeccion: 80,
   textoOpcion: 120,
+  tareas: 50,
+  equiposElegidos: 50,
+  textoTarea: 500,
+  detalleEquipo: 300,
 } as const;
 
 // ---------------------------------------------------------------------------------------------
@@ -146,6 +162,13 @@ export const esquemaConfig = {
   firma: z.object({}),
   ubicacion: z.object({}),
   qr_equipo: z.object({}),
+  tareas: z.object({ max: z.number().int().min(1).max(LIMITES_FORMULARIO.tareas).default(20) }),
+  equipos_local: z.object({
+    /** Al enviar, un ticket por equipo elegido (ADR 114). */
+    crear_tickets: z.boolean().default(true),
+    /** Al enviar, el equipo pasa a "Fuera de servicio" hasta que se valide la OT que lo repara. */
+    marcar_fuera_de_servicio: z.boolean().default(true),
+  }),
 } satisfies Record<TipoCampo, z.ZodTypeAny>;
 
 export type ConfigCampo<T extends TipoCampo> = z.infer<(typeof esquemaConfig)[T]>;
@@ -365,6 +388,13 @@ function refDeRuta(entrada: unknown, ruta: (string | number)[]): string | undefi
 
 export type EstadoItemChecklist = 'ok' | 'no_ok' | 'na';
 export type Adjunto = { adjunto_id: string; nombre?: string };
+export const URGENCIAS_TAREA = ['baja', 'media', 'alta', 'urgente'] as const;
+export type UrgenciaTarea = (typeof URGENCIAS_TAREA)[number];
+export const TEXTO_URGENCIA_TAREA: Record<UrgenciaTarea, string> = { baja: 'Baja', media: 'Media', alta: 'Alta', urgente: 'Urgente' };
+/** Tarea relevada (tipo "tareas"): al enviar se vuelve un ticket del local de la OT (ADR 114). */
+export type TareaRelevada = { id: string; descripcion: string; especialidad_id: string | null; urgencia: UrgenciaTarea };
+/** Equipo elegido (tipo "equipos_local"). `nombre` se guarda para leer la respuesta sin buscar el equipo. */
+export type EquipoRelevado = { equipo_id: string; nombre: string; detalle?: string };
 export type ValorCampo =
   | string
   | number
@@ -373,7 +403,9 @@ export type ValorCampo =
   | Record<string, EstadoItemChecklist>
   | Adjunto[]
   | Adjunto
-  | { lat: number; lng: number; precision_m?: number };
+  | { lat: number; lng: number; precision_m?: number }
+  | TareaRelevada[]
+  | EquipoRelevado[];
 export type Valores = Record<string, ValorCampo | null | undefined>;
 
 export const tieneValor = (v: unknown): boolean =>
@@ -512,7 +544,50 @@ export function validarValor(campo: Campo, v: unknown): string | null {
     }
     case 'qr_equipo':
       return typeof v === 'string' && /^[0-9a-f]{32}$/.test(v) ? null : 'El código escaneado no es de un equipo.';
+    case 'tareas':
+      return problemaTareas(v, campo.config.max);
+    case 'equipos_local':
+      return problemaEquipos(v);
   }
+}
+
+/** Id de un registro (uuid en la base; el modo demo usa ids legibles). La base controla que exista. */
+const RE_ID_REGISTRO = /^[A-Za-z0-9_-]{1,64}$/;
+const RE_ID_ITEM = /^[a-z0-9_]{1,40}$/;
+const esObjeto = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+
+function problemaTareas(v: unknown, max: number): string | null {
+  if (!Array.isArray(v)) return 'Cargá las tareas de nuevo.';
+  if (v.length > max) return `Podés cargar hasta ${max} tareas.`;
+  const ids = new Set<string>();
+  for (const t of v) {
+    if (!esObjeto(t) || typeof t.id !== 'string' || !RE_ID_ITEM.test(t.id) || ids.has(t.id)) return 'Cargá las tareas de nuevo.';
+    ids.add(t.id);
+    const d = typeof t.descripcion === 'string' ? t.descripcion.trim() : '';
+    if (d.length < 3) return 'Contá qué hay que hacer en cada tarea (al menos 3 letras).';
+    if (d.length > LIMITES_FORMULARIO.textoTarea) return `Cada tarea puede tener hasta ${LIMITES_FORMULARIO.textoTarea} caracteres.`;
+    if (t.especialidad_id !== null && (typeof t.especialidad_id !== 'string' || !RE_ID_REGISTRO.test(t.especialidad_id))) {
+      return 'Hay una tarea con una especialidad inválida.';
+    }
+    if (!URGENCIAS_TAREA.includes(t.urgencia as UrgenciaTarea)) return 'Elegí la urgencia de cada tarea.';
+  }
+  return null;
+}
+
+function problemaEquipos(v: unknown): string | null {
+  if (!Array.isArray(v)) return 'Elegí los equipos de nuevo.';
+  if (v.length > LIMITES_FORMULARIO.equiposElegidos) return `Podés elegir hasta ${LIMITES_FORMULARIO.equiposElegidos} equipos.`;
+  const ids = new Set<string>();
+  for (const e of v) {
+    if (!esObjeto(e) || typeof e.equipo_id !== 'string' || !RE_ID_REGISTRO.test(e.equipo_id)) return 'Elegí los equipos de nuevo.';
+    if (ids.has(e.equipo_id)) return 'Hay un equipo elegido dos veces.';
+    ids.add(e.equipo_id);
+    if (typeof e.nombre !== 'string' || e.nombre.length > 120) return 'Elegí los equipos de nuevo.';
+    if (e.detalle !== undefined && (typeof e.detalle !== 'string' || e.detalle.length > LIMITES_FORMULARIO.detalleEquipo)) {
+      return `El detalle de cada equipo puede tener hasta ${LIMITES_FORMULARIO.detalleEquipo} caracteres.`;
+    }
+  }
+  return null;
 }
 
 /** ¿El checklist está completo (todos los ítems respondidos)? */
@@ -621,6 +696,10 @@ export function describirValor(campo: Campo, valor: unknown): string[] {
       const u = valor as { lat: number; lng: number; precision_m?: number };
       return [`${u.lat.toFixed(5)}, ${u.lng.toFixed(5)}${u.precision_m ? ` (±${Math.round(u.precision_m)} m)` : ''}`];
     }
+    case 'tareas':
+      return (valor as TareaRelevada[]).map((t) => `${t.descripcion.trim()} · Urgencia ${TEXTO_URGENCIA_TAREA[t.urgencia] ?? t.urgencia}`);
+    case 'equipos_local':
+      return (valor as EquipoRelevado[]).map((e) => (e.detalle?.trim() ? `${e.nombre}: ${e.detalle.trim()}` : e.nombre));
     default:
       return [String(valor)];
   }
@@ -631,7 +710,7 @@ export function describirValor(campo: Campo, valor: unknown): string[] {
 // ---------------------------------------------------------------------------------------------
 
 /** Identificador corto y aleatorio para secciones, campos y opciones. */
-export function nuevoId(prefijo: 's' | 'c' | 'o'): string {
+export function nuevoId(prefijo: 's' | 'c' | 'o' | 't'): string {
   const letras = 'abcdefghijkmnpqrstuvwxyz23456789';
   let r = '';
   const azar = globalThis.crypto?.getRandomValues?.(new Uint32Array(8)) ?? Array.from({ length: 8 }, () => Math.random() * 2 ** 32);

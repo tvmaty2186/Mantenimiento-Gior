@@ -3002,6 +3002,46 @@ export const repositorioSupabase: Repositorio = {
     });
   },
 
+  async formulariosRecorrida(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('formularios_recorrida', { p_empresa: empresaId });
+    if (error) throw error;
+    return ((data ?? []) as Array<{ id: string; nombre: string }>).map((f) => ({ id: f.id, nombre: f.nombre }));
+  },
+
+  async iniciarRecorrida(_empresaId, localId, formularioId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('iniciar_recorrida', { p_local: localId, p_formulario: formularioId });
+    if (error) return traducir(error);
+    return { ok: true, datos: { id: data as string } };
+  },
+
+  async ticketsRelevados(empresaId, ordenId) {
+    const sb = await clienteServidor();
+    const { data: resp, error: e1 } = await sb
+      .from('respuestas_formulario')
+      .select('id')
+      .eq('empresa_id', empresaId)
+      .eq('ot_id', ordenId);
+    if (e1) throw e1;
+    const ids = (resp ?? []).map((r) => r.id as string);
+    if (ids.length === 0) return [];
+    const { data, error } = await sb
+      .from('tickets')
+      .select('id, numero, titulo, estado, equipos (nombre)')
+      .eq('empresa_id', empresaId)
+      .in('respuesta_id', ids)
+      .order('numero');
+    if (error) throw error;
+    return ((data ?? []) as unknown as Array<{
+      id: string;
+      numero: number;
+      titulo: string;
+      estado: EstadoTicket;
+      equipos: { nombre: string } | null;
+    }>).map((t) => ({ id: t.id, numero: t.numero, titulo: t.titulo, estado: t.estado, equipoNombre: t.equipos?.nombre ?? null }));
+  },
+
   async guardarRespuesta(_empresaId, otFormularioId, datos, enviar, version) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('guardar_respuesta_formulario', {

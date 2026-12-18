@@ -245,3 +245,55 @@ describe('describirValor', () => {
     expect(describirValor(c, {})).toEqual([]);
   });
 });
+
+describe('recorridas: tareas y equipos del local (ADR 114)', () => {
+  const def = (): DefinicionFormulario => ({
+    version_esquema: 1,
+    secciones: [
+      {
+        id: 's_1',
+        titulo: 'Recorrida',
+        campos: [
+          { id: 'c_tareas', tipo: 'tareas', etiqueta: 'Trabajos a programar', obligatorio: false, config: { max: 2 } },
+          {
+            id: 'c_eq', tipo: 'equipos_local', etiqueta: 'Equipos fuera de servicio', obligatorio: false,
+            config: { crear_tickets: true, marcar_fuera_de_servicio: true },
+          },
+        ],
+      },
+    ],
+  });
+  const uuid = '3f1c2a4e-1b2c-4d3e-8f90-1234567890ab';
+
+  it('la definición con los tipos nuevos es válida', () => {
+    expect(validarDefinicion(def()).ok).toBe(true);
+    expect(validarDefinicion({ ...def(), secciones: [{ ...def().secciones[0]!, campos: [{ ...def().secciones[0]!.campos[0]!, config: { max: 0 } }] }] }).ok).toBe(false);
+  });
+
+  it('acepta tareas y equipos bien cargados', () => {
+    const r = validarRespuesta(
+      def(),
+      {
+        c_tareas: [{ id: 't_1', descripcion: 'Pintar la pared del salón', especialidad_id: null, urgencia: 'media' }],
+        c_eq: [{ equipo_id: uuid, nombre: 'Freidora', detalle: 'No calienta' }],
+      },
+      'enviar',
+    );
+    expect(r.ok).toBe(true);
+  });
+
+  it('rechaza más tareas que el máximo, tareas vacías, urgencias inventadas y equipos repetidos', () => {
+    const t = (id: string, descripcion = 'Arreglar silla', urgencia = 'baja') => ({ id, descripcion, especialidad_id: null, urgencia });
+    expect(validarRespuesta(def(), { c_tareas: [t('t_1'), t('t_2'), t('t_3')] } as never, 'enviar').ok).toBe(false);
+    expect(validarRespuesta(def(), { c_tareas: [t('t_1', '  ')] } as never, 'enviar').ok).toBe(false);
+    expect(validarRespuesta(def(), { c_tareas: [t('t_1', 'Algo', 'ya')] } as never, 'enviar').ok).toBe(false);
+    const e = { equipo_id: uuid, nombre: 'Horno' };
+    expect(validarRespuesta(def(), { c_eq: [e, e] } as never, 'enviar').ok).toBe(false);
+  });
+
+  it('describe tareas con su urgencia y equipos con lo que les pasa', () => {
+    const [ct, ce] = def().secciones[0]!.campos as [Campo, Campo];
+    expect(describirValor(ct, [{ id: 't_1', descripcion: 'Pintar', especialidad_id: null, urgencia: 'alta' }])[0]).toContain('Pintar');
+    expect(describirValor(ce, [{ equipo_id: uuid, nombre: 'Horno', detalle: 'No prende' }])).toEqual(['Horno: No prende']);
+  });
+});

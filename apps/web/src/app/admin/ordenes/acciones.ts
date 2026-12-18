@@ -215,3 +215,46 @@ export async function subirAdjuntoFormulario(
   if (!r.ok) return { mensaje: r.mensaje };
   return { adjunto_id: r.datos.id, nombre };
 }
+
+/**
+ * Carga un equipo en el local de la OT desde la pregunta "Equipos del local" de una recorrida (ADR 114),
+ * para elegirlo enseguida como fuera de servicio. El permiso equipos.crear lo controla la base.
+ */
+export async function cargarEquipoRecorrida(
+  ordenId: string,
+  nombre: string,
+  tipo: string | null,
+): Promise<{ id: string; codigo: string } | { error: string }> {
+  const { empresa } = await contexto();
+  if (!empresa) return { error: 'Elegí una empresa.' };
+  const limpio = (nombre ?? '').trim().slice(0, 120);
+  if (limpio.length < 2) return { error: textos.mensajes.escribiNombreEquipo };
+  const repo = await repositorio();
+  const orden = await repo.orden(empresa.id, ordenId);
+  if (!orden) return { error: 'No tenés permiso para cargar equipos en este local.' };
+  const r = await repo.guardarEquipo(
+    empresa.id,
+    null,
+    {
+      localId: orden.localId,
+      areaId: null,
+      codigo: null,
+      nombre: limpio,
+      tipo: tipo?.trim() || null,
+      marca: null,
+      modelo: null,
+      nroSerie: null,
+      fechaInstalacion: null,
+      garantiaHasta: null,
+      ubicacionInterna: null,
+      estado: 'operativo',
+      notas: null,
+      activo: true,
+    },
+    null,
+  );
+  if (!r.ok) return { error: r.mensaje };
+  const equipo = await repo.equipo(empresa.id, r.datos.id);
+  revalidatePath('/admin/equipos');
+  return { id: r.datos.id, codigo: equipo?.codigo ?? '' };
+}

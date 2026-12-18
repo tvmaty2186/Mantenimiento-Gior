@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { ClipboardList, Plus } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -55,6 +55,11 @@ export default async function PaginaOrdenes({ searchParams }: { searchParams: Pr
             {puede(permisos, 'ordenes.crear', 'locales_asignados') ? (
               <BotonEnlace href="/admin/ordenes/nueva" icono={<Plus className="size-5" />}>
                 {textos.botones.nuevaOrden}
+              </BotonEnlace>
+            ) : null}
+            {puede(permisos, 'recorridas.iniciar', 'locales_asignados') ? (
+              <BotonEnlace href="/admin/recorridas/nueva" variante="secundario" icono={<ClipboardList className="size-5" />}>
+                {textos.botones.nuevaRecorrida}
               </BotonEnlace>
             ) : null}
             <BotonExportar que="ordenes" permisos={permisos} />

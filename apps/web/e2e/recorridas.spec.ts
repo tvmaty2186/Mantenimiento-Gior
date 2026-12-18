@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+import { ingresar } from './ayudas';
+
+/** Recorridas de local (ADR 114): tareas y equipos que no andan se vuelven tickets al enviar. */
+test.describe('Recorridas', () => {
+  test('el supervisor hace una recorrida, carga un equipo y al enviar salen los tickets', async ({ page }) => {
+    await ingresar(page, 'supervisor@demo.gior');
+    await page.goto('/admin/recorridas/nueva');
+    await expect(page.getByRole('heading', { name: 'Nueva recorrida', level: 1 })).toBeVisible();
+    // Sin elegir: avisa qué falta.
+    await page.getByLabel('Local').selectOption('');
+    await page.getByRole('button', { name: 'Empezar recorrida' }).click();
+    await expect(page.getByText('Elegí el local.')).toBeVisible();
+    // Solo sus locales.
+    await expect(page.getByLabel('Local').locator('option', { hasText: 'Caballito' })).toHaveCount(0);
+    await page.getByLabel('Local').selectOption({ label: 'Palermo Soho' });
+    await page.getByLabel('Formulario').selectOption({ label: 'Recorrida general del local' });
+    await page.getByRole('button', { name: 'Empezar recorrida' }).click();
+    await expect(page).toHaveURL(/\/admin\/ordenes\/.+\/formularios\//);
+
+    for (const item of ['Pintura', 'Mesas y sillas']) {
+      await page.getByRole('radiogroup', { name: item }).getByLabel('Bien').check();
+    }
+    await page.getByRole('group', { name: /equipo fuera de servicio/ }).getByRole('radio', { name: 'Sí' }).check();
+    // Cargar un equipo que no estaba y queda elegido.
+    await page.getByRole('button', { name: 'Cargar equipo' }).click();
+    await page.getByLabel('Nombre del equipo').fill('Horno pizzero');
+    await page.getByRole('button', { name: 'Guardar equipo' }).click();
+    await expect(page.getByRole('checkbox', { name: /Horno pizzero/ })).toBeChecked();
+    await page.getByLabel(/Qué le pasa: Horno pizzero/).fill('No levanta temperatura');
+    // Una tarea a programar.
+    await page.getByRole('button', { name: 'Agregar tarea' }).click();
+    await page.getByLabel('Qué hay que hacer').fill('Pintar la pared del fondo del salón');
+    await page.getByRole('button', { name: 'Enviar formulario' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Tickets generados' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Fuera de servicio: Horno pizzero/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Pintar la pared del fondo del salón/ })).toBeVisible();
+  });
+
+  test('el técnico no ve Nueva recorrida', async ({ page }) => {
+    await ingresar(page, 'tecnico@demo.gior');
+    const r = await page.goto('/admin/recorridas/nueva');
+    expect(r?.status()).toBe(404);
+  });
+});

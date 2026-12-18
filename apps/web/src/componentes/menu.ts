@@ -66,6 +66,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/tickets', texto: textos.menu.tickets, icono: 'tickets', grupo: 'operacion', permiso: 'tickets.ver' },
   { href: '/admin/despacho', texto: textos.menu.despacho, icono: 'despacho', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/ordenes', texto: textos.menu.ordenes, icono: 'ordenes', grupo: 'operacion', permiso: 'ordenes.ver' },
+  { href: '/admin/recorridas/nueva', texto: textos.menu.nuevaRecorrida, icono: 'formularios', grupo: 'operacion', permiso: 'recorridas.iniciar' },
   { href: '/admin/seguimiento', texto: textos.menu.seguimiento, icono: 'seguimiento', grupo: 'personal', permiso: 'tecnicos.consultar_ubicacion' },
   // Resultados y control
   { href: '/admin/tablero', texto: textos.menu.tablero, icono: 'tablero', permiso: 'reportes.ver' },
@@ -100,6 +101,7 @@ export const ORDEN_INICIO = [
   '/admin/reportes',
   '/admin/tickets',
   '/admin/ordenes',
+  '/admin/recorridas/nueva',
   '/admin/agenda',
   '/admin/planes',
   '/admin/locales',

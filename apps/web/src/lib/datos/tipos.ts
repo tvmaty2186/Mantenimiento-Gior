@@ -1029,6 +1029,15 @@ export interface RespuestaFormulario {
 }
 
 /** Formulario incluido en una OT, con la versión fijada y su respuesta (si ya se empezó). */
+/** Ticket creado desde una recorrida (ADR 114). */
+export interface TicketRelevado {
+  id: string;
+  numero: number;
+  titulo: string;
+  estado: EstadoTicket;
+  equipoNombre: string | null;
+}
+
 export interface FormularioOrden {
   /** id del vínculo OT–formulario (ot_formularios). */
   id: string;
@@ -1636,6 +1645,12 @@ export interface Repositorio {
   comentarOrden(empresaId: string, id: string, texto: string, interno: boolean): Promise<Resultado>;
   /** Formularios de la OT con su definición y respuesta. */
   formulariosOrden(empresaId: string, ordenId: string): Promise<FormularioOrden[]>;
+  /** Formularios publicados con uso "Local", para empezar una recorrida (ADR 114). */
+  formulariosRecorrida(empresaId: string): Promise<Array<{ id: string; nombre: string }>>;
+  /** Empieza una recorrida: OT en curso, a nombre de quien la inicia, con el formulario elegido (ADR 114). */
+  iniciarRecorrida(empresaId: string, localId: string, formularioId: string): Promise<Resultado<{ id: string }>>;
+  /** Tickets que se crearon al enviar los formularios de la OT (tareas y equipos relevados, ADR 114). */
+  ticketsRelevados(empresaId: string, ordenId: string): Promise<TicketRelevado[]>;
   /** Guarda (borrador) o envía la respuesta. `version`: null si todavía no hay respuesta. Técnico asignado, OT en curso. */
   guardarRespuesta(
     empresaId: string,

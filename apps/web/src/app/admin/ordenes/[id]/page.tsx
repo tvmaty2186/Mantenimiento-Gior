@@ -19,6 +19,7 @@ import { sugerirTecnicos } from '../sugerencias';
 import { FormularioOrden } from '../FormularioOrden';
 import { NuevoComentario } from '../NuevoComentario';
 import { estadoRespuesta, puedeCompletarFormularios } from '../respuestas';
+import { TicketsGenerados } from '@/componentes/formularios/TicketsGenerados';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 
 export const metadata: Metadata = { title: 'Orden de trabajo' };
@@ -81,6 +82,8 @@ export default async function PaginaOrden({
     repo.archivos(empresa.id, 'orden', id),
     veStock ? repo.movimientosStock(empresa.id, { otId: id }) : Promise.resolve([]),
   ]);
+  // Recorrida enviada (ADR 114): tickets que salieron de sus respuestas.
+  const relevados = formularios.some((f) => f.respuesta?.estado === 'enviada') ? await repo.ticketsRelevados(empresa.id, id) : [];
   // Repuestos usados (ADR 076): egresos de stock cargados a esta OT.
   const usados = repuestos.filter((m) => m.tipo === 'egreso');
   const cercanos = puedeAsignar ? await tecnicosCercanos(repo, empresa.id, permisos, orden) : null;
@@ -182,6 +185,7 @@ export default async function PaginaOrden({
         </Alerta>
       ) : null}
       {formularioEnviado ? <Alerta tono="exito">{textos.mensajes.formularioEnviado}</Alerta> : null}
+      {relevados.length > 0 ? <TicketsGenerados tickets={relevados} /> : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}
 
       {asignarPrimero ? seccionAsignacion : null}

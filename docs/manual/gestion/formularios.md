@@ -42,6 +42,17 @@ menú › Formularios (`/admin/formularios`)
 |---|---|---|---|
 | Sugeridos / Otros formularios | Grupos dentro de la lista Formulario | Los que sirven para el equipo elegido van arriba | Si no hay sugeridos |
 
+### Editor: preguntas de recorrida (ADR 114)
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Tareas a programar | Tipo de pregunta | Quien completa carga tareas (Qué hay que hacer, Especialidad, Urgencia); al enviar, cada una es un ticket del local | — |
+| Cantidad máxima | Número | Tope de tareas (1 a 50) | Solo en Tareas a programar |
+| Equipos del local | Tipo de pregunta | Quien completa marca los equipos del local que no funcionan; puede **Cargar equipo** | — |
+| Un ticket por equipo | Casilla | Crea un ticket "Fuera de servicio: <equipo>" por cada uno | Solo en Equipos del local |
+| Marcarlo "Fuera de servicio" | Casilla | Cambia el estado del equipo al enviar | Solo en Equipos del local |
+
+Cómo se completan: ver [Recorridas de local](recorridas.md).
+
 ## Acciones
 ### Marcar un formulario para un tipo de equipo
 1. Andá a **Formularios** y abrí el formulario.

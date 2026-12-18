@@ -14,10 +14,14 @@ import { Adjuntos } from './fotos';
 import { Grupo, Opcion } from './grupo';
 import { EscanearQr } from './qr';
 import { Ubicacion } from './ubicacion';
+import { EquiposLocal, Tareas, type DatosRelevamiento } from './relevamiento';
 import { leerNumero } from '@/utils/numeros';
 
-/** Dónde se suben las fotos, firmas y archivos: a la OT (ADR 043). */
-export interface ContextoAdjuntos { empresaId: string; otId: string }
+/**
+ * Dónde se suben las fotos, firmas y archivos: a la OT (ADR 043). Con `relevamiento`, los equipos del local y
+ * las especialidades para las preguntas de recorrida (ADR 114).
+ */
+export interface ContextoAdjuntos { empresaId: string; otId: string; relevamiento?: DatosRelevamiento }
 
 /**
  * Dibuja el formulario a partir de su definición con las MISMAS reglas que el panel (@gior/shared, ADR 013):
@@ -245,6 +249,18 @@ function Pregunta({
       return (
         <Grupo {...comun}>
           <EscanearQr valor={valor} alCambiar={alCambiar} alError={alError} />
+        </Grupo>
+      );
+    case 'tareas':
+      return (
+        <Grupo {...comun} ayuda={c.ayuda ?? textos.ayudas.tareasAlEnviar}>
+          <Tareas valor={valor} max={c.config.max} especialidades={contexto.relevamiento?.especialidades ?? []} alCambiar={alCambiar} />
+        </Grupo>
+      );
+    case 'equipos_local':
+      return (
+        <Grupo {...comun}>
+          <EquiposLocal valor={valor} equipos={contexto.relevamiento?.equipos ?? []} alCambiar={alCambiar} />
         </Grupo>
       );
   }

@@ -35,9 +35,10 @@ test.describe('Personal', () => {
     await expect(seccion.getByRole('link', { name: 'Carlos Coordinador' })).toHaveCount(0);
   });
 
-  test('el supervisor regional entra al portal con sus dos locales', async ({ page }) => {
+  test('el supervisor regional entra al panel (hace recorridas, ADR 114) y reporta en sus dos locales', async ({ page }) => {
     await ingresar(page, 'supervisor@demo.gior');
-    await expect(page).toHaveURL(/\/local$/);
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link', { name: 'Nueva recorrida' })).toBeVisible();
     await page.goto('/local/nuevo');
     const locales = page.getByRole('group', { name: /local/i }).first();
     await expect(locales.getByText(/Palermo/)).toBeVisible();

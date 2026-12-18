@@ -118,3 +118,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [111](111-tipos-de-equipo.md) | Tipos de equipo en una lista gestionable | Aceptada |
 | [112](112-usuario-con-contrasena.md) | Crear un usuario con contraseña y poner una contraseña nueva | Aceptada |
 | [113](113-logos-de-marcas.md) | Logo de cada marca de locales | Aceptada |
+| [114](114-recorridas.md) | Recorridas de local: tareas y equipos fuera de servicio que se vuelven tickets | Aceptada |

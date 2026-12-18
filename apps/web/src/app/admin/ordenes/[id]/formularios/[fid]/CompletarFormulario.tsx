@@ -5,7 +5,8 @@ import { Save, Send } from 'lucide-react';
 import { esNoConforme, evaluarCondiciones, todosLosCampos, type DefinicionFormulario, type Valores } from '@gior/shared';
 import { Alerta, Boton, GrupoBotones, textos } from '@gior/ui';
 import { VistaFormulario } from '@/componentes/formularios/VistaFormulario';
-import { guardarRespuesta, subirAdjuntoFormulario, type EstadoAccion } from '../../../acciones';
+import type { ContextoRelevamiento } from '@/componentes/formularios/CamposRelevamiento';
+import { cargarEquipoRecorrida, guardarRespuesta, subirAdjuntoFormulario, type EstadoAccion } from '../../../acciones';
 
 /**
  * El técnico asignado completa el formulario de la OT: puede guardar un borrador y seguir
@@ -18,6 +19,7 @@ export function CompletarFormulario({
   valoresIniciales,
   version,
   datosDePrueba,
+  relevamiento = null,
 }: {
   ordenId: string;
   otFormularioId: string;
@@ -25,11 +27,24 @@ export function CompletarFormulario({
   valoresIniciales: Valores;
   version: number | null;
   datosDePrueba: boolean;
+  /** Equipos y especialidades del local, para las preguntas de recorrida (ADR 114). */
+  relevamiento?: (Omit<ContextoRelevamiento, 'crearEquipo'> & { puedeCrearEquipo: boolean }) | null;
 }) {
   const [valores, setValores] = useState<Valores>(valoresIniciales);
   const [resultado, setResultado] = useState<EstadoAccion | null>(null);
   const [enviando, iniciar] = useTransition();
   const [accion, setAccion] = useState<'borrador' | 'enviar' | null>(null);
+
+  const contexto: ContextoRelevamiento | null = relevamiento
+    ? {
+        equipos: relevamiento.equipos,
+        especialidades: relevamiento.especialidades,
+        tiposEquipo: relevamiento.tiposEquipo,
+        crearEquipo: relevamiento.puedeCrearEquipo
+          ? (nombre, tipo) => cargarEquipoRecorrida(ordenId, nombre, tipo)
+          : undefined,
+      }
+    : null;
 
   const visibles = evaluarCondiciones(definicion, valores);
   const noConforme = todosLosCampos(definicion).some((c) => visibles.get(c.id)?.visible && esNoConforme(c, valores[c.id]));
@@ -56,6 +71,7 @@ export function CompletarFormulario({
         }}
         datosDePrueba={datosDePrueba}
         subirAdjunto={(datos) => subirAdjuntoFormulario(ordenId, datos)}
+        relevamiento={contexto}
       />
       {noConforme ? <Alerta tono="alerta">{textos.mensajes.noConforme}</Alerta> : null}
       <GrupoBotones alinear="inicio">

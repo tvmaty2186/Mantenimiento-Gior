@@ -162,6 +162,24 @@ export interface FormularioDeOrden {
   respuesta: { estado: 'borrador' | 'enviada'; valores: Valores; version: number } | null;
 }
 
+/**
+ * Equipos del local de la OT y especialidades, para las preguntas de recorrida (ADR 114). Si la persona no puede
+ * verlos (RLS), vuelve la lista vacía y el formulario igual se completa.
+ */
+export async function datosRelevamiento(otId: string): Promise<{ equipos: { id: string; codigo: string; nombre: string }[]; especialidades: { id: string; nombre: string }[] }> {
+  const { data: ot } = await supabase.from('ordenes_trabajo').select('local_id').eq('id', otId).maybeSingle();
+  const [equipos, areas] = await Promise.all([
+    ot?.local_id
+      ? supabase.from('equipos').select('id, codigo, nombre').eq('local_id', ot.local_id).eq('activo', true).neq('estado', 'de_baja').order('nombre')
+      : Promise.resolve({ data: [] as { id: string; codigo: string; nombre: string }[] }),
+    supabase.from('areas').select('id, nombre').eq('activo', true).order('nombre'),
+  ]);
+  return {
+    equipos: (equipos.data ?? []) as { id: string; codigo: string; nombre: string }[],
+    especialidades: (areas.data ?? []) as { id: string; nombre: string }[],
+  };
+}
+
 /** Formularios de la OT con la versión que se usa y la respuesta guardada (si hay). */
 export async function formulariosOrden(otId: string): Promise<FormularioDeOrden[]> {
   const [vinculos, respuestas] = await Promise.all([
