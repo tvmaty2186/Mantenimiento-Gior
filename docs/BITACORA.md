@@ -363,7 +363,7 @@ ticket por tarea y por equipo (que queda Fuera de servicio y vuelve a Operativo 
 **Nueva recorrida** para el Supervisor regional (permiso `recorridas.iniciar`). Migraciones
 `20261219000100_catalogo_permisos.sql` y `20261219000200_recorridas.sql`. En producción se cargaron y publicaron los
 formularios **Mantenimiento preventivo de equipo** (uso Equipo, sin sección de seguridad) y **Recorrida general del
-local** (uso Local, sin encargado ni firma). Hacen recorridas los Coordinadores (Lucas Peroncello, Julián Pandolfo, Matías Casco: al rol Coordinador se le sumó
+local** (uso Local, sin encargado ni firma). Hacen recorridas los Supervisores regionales (Lucas Peroncello, Julián Pandolfo, Matías Casco, desde el 18/12) y los Coordinadores (antes, los tres eran Coordinador: al rol Coordinador se le sumó
 `recorridas.iniciar`, `ordenes.ejecutar` y `equipos.crear` el 18/12) y los Administradores. Quien empezó una
 recorrida sin enviar la puede eliminar (queda Cancelada, ADR 115).
 Tipos de equipo: 98 en la lista (80 sumados el 18/12, sin crear equipos).
@@ -486,6 +486,8 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 
 **Organigrama (16/12):** el dueño mandó el organigrama de mantenimiento. Se armó la planilla para Importar › Personal (30 personas, sin teléfonos ni mails). **Cargadas en producción el 17/12** por Claude a pedido del dueño, directo en la base con su usuario (mismo circuito que la invitación por WhatsApp: `invitar_usuario`, cuenta con `<usuario>@sin-mail.invalid`, `guardar_perfil_tecnico`). Quedan "No entró"; el acceso se manda con **Enlace por WhatsApp**. Técnicos con los locales de su grupo y especialidades (Refrigeración, Electricidad, Pintura y Carpintería). Roles: Loubiere (jefe técnico) y Reggi (coordinador) Administrador, igual que el dueño ("deben tener acceso y ver todo"); Pandolfo, Peroncello y Casco (supervisores técnicos) Coordinador; el resto Técnico. Matías Russo es el gerente de mantenimiento (ya es usuario). Núñez y Bullentini no se cargan. "Chicken Pacifico" del organigrama = Chicken Chill Santa Fe. Casco y Peroncello (Coordinador) no tienen locales de técnico: ese rol no ejecuta OT. Sin grupo: Obelisco, Premier, Flores, Parque Patricios, San Justo, Morón, Capochetta, Guerrin y Puny.
 
+**Roles corregidos (18/12):** el dueño aclaró el organigrama: Russo gerente (Administrador); Loubiere jefe y Reggi coordinador pasan a **Coordinador**; Pandolfo, Peroncello y Casco, encargados de grupo, pasan a **Supervisor regional** con los 66 locales asignados (se pueden achicar desde Usuarios). Al Coordinador se le sumaron los permisos de Pañol y Compras (artículos, herramientas, stock, solicitudes del área): cubren esas funciones. Encargado de local = clientes internos. Administrativo, Pañol y Compras sin gente por ahora. Directo en la base; sin cambios de código.
+
 **Tipos de equipo (17/12, ADR 111):** el tipo del equipo es una lista desplegable de la tabla `tipos_equipo` (Configuración › Trabajo › Tipos de equipo). Los equipos y formularios siguen guardando el nombre; la base exige que esté en la lista y renombrar lo cambia en todos lados. Producción arrancó con los 18 tipos de siempre.
 
 ## 11. Historial
@@ -590,6 +592,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | Organigrama: planilla de personal lista para importar (faltan teléfonos). Sin cambios en el sistema. |
 | 2026-12-16 | ADR 110: Importar › Personal sin mail ni teléfono (los perfiles se crean igual, el enlace va después por WhatsApp). Sin migraciones ni cambios en la app. |
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
+| 2026-12-18 | Roles según organigrama: Loubiere y Reggi Coordinador (con Pañol y Compras); Pandolfo, Peroncello y Casco Supervisor regional con todos los locales. Sin cambios de código. |
 | 2026-12-18 | ADR 112: crear un usuario con contraseña (Invitar › Con contraseña) y **Poner contraseña** en la ficha de la persona. Edge Function `invitar` versión 3. Sin migraciones. |
 | 2026-12-18 | ADR 115: eliminar una recorrida sin terminar (queda cancelada). Migración `20261219000300_eliminar_recorrida.sql`. Rol Coordinador de Gior con recorridas, completar OT y cargar equipos. |
 | 2026-12-18 | ADR 114: recorridas de local (preguntas Tareas a programar y Equipos del local que generan tickets, Nueva recorrida, permiso `recorridas.iniciar`). Migraciones `20261219000100_catalogo_permisos.sql` y `20261219000200_recorridas.sql`. Formularios **Mantenimiento preventivo de equipo** y **Recorrida general del local** publicados en producción. 80 tipos de equipo de gastronomía sumados. Logos de Dandy, Puny, Sunny y Güerrín cargados. |
