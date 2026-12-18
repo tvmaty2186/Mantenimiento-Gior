@@ -354,10 +354,16 @@ herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramient
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-17)
+## 10. Para seguir desde otro chat (al 2026-12-18)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261217000100_tipos_equipo.sql`. Panel en Vercel con el último `main` (READY). Edge Function
-`invitar` versión 2 (mail o WhatsApp). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
+`20261218000100_logos_marcas.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
+**Logos de marcas (18/12, ADR 113):** Locales › Marcas. Cargados en producción Kentucky, Sbarro, Chicken Chill
+(el ícono) y Capochetta, bajados de sus sitios oficiales, con la Edge Function temporal `cargar-logos-marcas`
+(ya desactivada: responde 410; se puede borrar desde el panel de Supabase). **Faltan** Dandy (y Dandy Deli, Dandy
+Grill, Dandy / Sunny), Sunny, Güerrín y Puny: no tienen sitio propio con logo; se ven con iniciales hasta que alguien
+los suba en Locales › Marcas. El entorno de Claude en la nube ahora tiene **acceso completo a internet** (lo aprobó la
+dueña de la cuenta el 18/12). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
 (revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
 estado `nuevo`) y los issues con `gh api`.
@@ -576,4 +582,6 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | Organigrama: planilla de personal lista para importar (faltan teléfonos). Sin cambios en el sistema. |
 | 2026-12-16 | ADR 110: Importar › Personal sin mail ni teléfono (los perfiles se crean igual, el enlace va después por WhatsApp). Sin migraciones ni cambios en la app. |
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
+| 2026-12-18 | ADR 112: crear un usuario con contraseña (Invitar › Con contraseña) y **Poner contraseña** en la ficha de la persona. Edge Function `invitar` versión 3. Sin migraciones. |
+| 2026-12-18 | ADR 113: logo de cada marca de locales (Locales › Marcas y logo en la tabla de locales). Migración `20261218000100_logos_marcas.sql`. Logos de Kentucky, Sbarro, Chicken Chill y Capochetta cargados en producción. |
 | 2026-12-17 | ADR 111: tipos de equipo en una lista gestionable (pantalla Tipos de equipo, Tipo del equipo como lista, formularios e importación con la lista). Migración `20261217000100_tipos_equipo.sql`. Sin cambios en la app. |

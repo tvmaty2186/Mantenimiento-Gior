@@ -10,6 +10,7 @@ const PANTALLAS = [
   { ruta: '/admin/roles/emp-demo-1-rol-0', nombre: 'Permisos del rol', conSesion: true },
   { ruta: '/admin/locales', nombre: 'Locales', conSesion: true },
   { ruta: '/admin/locales/nuevo', nombre: 'Nuevo local', conSesion: true },
+  { ruta: '/admin/locales/marcas', nombre: 'Marcas de locales', conSesion: true },
   { ruta: '/admin/locales/loc-belgrano', nombre: 'Ficha de local', conSesion: true },
   { ruta: '/admin/locales/loc-palermo', nombre: 'Ficha de local con imagen', conSesion: true },
   { ruta: '/admin/equipos', nombre: 'Equipos', conSesion: true },

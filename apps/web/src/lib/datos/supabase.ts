@@ -15,6 +15,7 @@ import {
 } from '@gior/shared';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
+import { marcasDeLocales } from './marcas';
 import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { todas } from './paginas';
 import { resumenItems } from './solicitudes';
@@ -72,6 +73,7 @@ import type {
   Local,
   Repositorio,
   Resultado,
+  DatosMarca,
   RolConPermisos,
   TipoTurno,
   Turno,
@@ -154,9 +156,44 @@ function urlMarca(ruta: string | null | undefined): string | null {
   return ruta ? `${configSupabase().url}/storage/v1/object/public/marca/${ruta}` : null;
 }
 
+/** Logos de las marcas de locales (ADR 113): nombre en minúsculas → ruta en el bucket 'marca'. */
+async function logosMarcas(sb: Awaited<ReturnType<typeof clienteServidor>>, empresaId: string): Promise<Map<string, string>> {
+  const { data } = await sb.from('marcas_locales').select('nombre, logo_ruta').eq('empresa_id', empresaId).not('logo_ruta', 'is', null);
+  return new Map((data ?? []).map((m: { nombre: string; logo_ruta: string }) => [m.nombre.toLowerCase(), m.logo_ruta]));
+}
+
+/** Sube el logo de una marca (crea la fila de la marca si todavía no estaba) o lo quita (ADR 113). */
+async function guardarLogoMarcaLocal(
+  sb: Awaited<ReturnType<typeof clienteServidor>>, empresaId: string, marca: string, imagen: DatosMarca['logo'],
+): Promise<Resultado<null>> {
+  const nombre = marca.trim().replace(/\s+/g, ' ');
+  if (!nombre) return { ok: false, codigo: 'validacion', mensaje: 'Elegí una marca.' };
+  const { data: filas, error: e1 } = await sb.from('marcas_locales').select('id, nombre, version').eq('empresa_id', empresaId);
+  if (e1) return traducir(e1);
+  let fila = (filas ?? []).find((m: { nombre: string }) => m.nombre.toLowerCase() === nombre.toLowerCase()) as
+    | { id: string; version: number } | undefined;
+  if (!fila) {
+    if (!imagen) return { ok: true, datos: null };
+    const { data, error } = await sb.from('marcas_locales').insert({ empresa_id: empresaId, nombre }).select('id, version').single();
+    if (error) return traducir(error);
+    fila = data as { id: string; version: number };
+  }
+  let ruta: string | null = null;
+  if (imagen) {
+    ruta = `marca_local/${fila.id}/${crypto.randomUUID()}.${TIPOS_ARCHIVO[imagen.tipoMime]}`;
+    const { error } = await sb.storage.from('marca').upload(ruta, imagen.bytes, { contentType: imagen.tipoMime, upsert: false });
+    if (error) return { ok: false, codigo: 'sin_permiso', mensaje: 'No se pudo subir la imagen. Revisá tu permiso y volvé a intentar.' };
+  }
+  const { data, error } = await sb.from('marcas_locales').update({ logo_ruta: ruta, version: fila.version }).eq('id', fila.id).select('id');
+  if (error) return traducir(error);
+  if (!data || data.length === 0) return SIN_PERMISO_IMAGEN;
+  return { ok: true, datos: null };
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía (se generan con la cuenta). */
-const aLocal = (f: any, cantidadEquipos = 0): Local => ({
+const aLocal = (f: any, cantidadEquipos = 0, logos?: Map<string, string>): Local => ({
   id: f.id,
+  logoMarcaUrl: f.marca ? urlMarca(logos?.get(String(f.marca).toLowerCase())) : null,
   imagenUrl: urlMarca(f.imagen_ruta),
   nombre: f.nombre,
   codigo: f.codigo,
@@ -877,21 +914,34 @@ export const repositorioSupabase: Repositorio = {
 
   async locales(empresaId) {
     const sb = await clienteServidor();
-    const [data, equipos] = await Promise.all([
+    const [data, equipos, logos] = await Promise.all([
       todas((a, b) => sb.from('locales').select(COLUMNAS_LOCAL).eq('empresa_id', empresaId).order('nombre').order('id').range(a, b)),
       todas((a, b) => sb.from('equipos').select('id, local_id').eq('empresa_id', empresaId).eq('activo', true).order('id').range(a, b)),
+      logosMarcas(sb, empresaId),
     ]);
     const cuenta = new Map<string, number>();
     for (const e of equipos) cuenta.set(e.local_id, (cuenta.get(e.local_id) ?? 0) + 1);
-    return data.map((f) => aLocal(f, cuenta.get(f.id) ?? 0));
+    return data.map((f) => aLocal(f, cuenta.get(f.id) ?? 0, logos));
+  },
+
+  async marcasLocales(empresaId) {
+    const sb = await clienteServidor();
+    const [locales, logos] = await Promise.all([
+      todas((a, b) => sb.from('locales').select('id, marca').eq('empresa_id', empresaId).eq('activo', true).order('id').range(a, b)),
+      logosMarcas(sb, empresaId),
+    ]);
+    return marcasDeLocales(locales.map((l: any) => l.marca), (n) => urlMarca(logos.get(n.toLowerCase())));
   },
 
   async local(empresaId, id) {
     const sb = await clienteServidor();
     const { data } = await sb.from('locales').select(COLUMNAS_LOCAL).eq('empresa_id', empresaId).eq('id', id).maybeSingle();
     if (!data) return null;
-    const { count } = await sb.from('equipos').select('id', { count: 'exact', head: true }).eq('local_id', id).eq('activo', true);
-    return aLocal(data, count ?? 0);
+    const [{ count }, logos] = await Promise.all([
+      sb.from('equipos').select('id', { count: 'exact', head: true }).eq('local_id', id).eq('activo', true),
+      logosMarcas(sb, empresaId),
+    ]);
+    return aLocal(data, count ?? 0, logos);
   },
 
   async guardarLocal(empresaId, id, datos, version) {
@@ -2141,7 +2191,7 @@ export const repositorioSupabase: Repositorio = {
       empresa, { email: administrador.email, nombre: administrador.nombre, rolId: rol, locales: [] }, urlBienvenida,
     );
     if (!inv.ok) return { ok: true, datos: { id: empresa, invitacion: 'sin_invitar', aviso: inv.mensaje } };
-    return { ok: true, datos: { id: empresa, invitacion: inv.datos.resultado } };
+    return { ok: true, datos: { id: empresa, invitacion: inv.datos.resultado === 'agregado' ? 'agregado' : 'invitado' } };
   },
 
   async rolAdministrador(empresaId) {
@@ -2207,17 +2257,27 @@ export const repositorioSupabase: Repositorio = {
       body: {
         empresa: empresaId, email: d.email, nombre: d.nombre, apellido: d.apellido, telefono: d.telefono,
         nombreUsuario: d.nombreUsuario, canal: d.canal, rol: d.rolId, locales: d.locales, redirigirA: urlBienvenida,
+        ...(d.canal === 'contrasena' ? { contrasena: d.contrasena } : {}),
       },
     });
     if (error) return errorDeFuncion(error);
     return {
       ok: true,
       datos: {
-        resultado: data?.resultado === 'agregado' ? 'agregado' : 'invitado',
+        resultado: data?.resultado === 'agregado' ? 'agregado' : data?.resultado === 'creado' ? 'creado' : 'invitado',
         usuarioId: typeof data?.usuarioId === 'string' ? data.usuarioId : null,
         ...(typeof data?.enlace === 'string' ? { enlace: data.enlace } : {}),
       },
     };
+  },
+
+  async ponerContrasena(empresaId, usuarioId, contrasena) {
+    const sb = await clienteServidor();
+    const { error } = await sb.functions.invoke('invitar', {
+      body: { accion: 'contrasena', empresa: empresaId, usuario: usuarioId, contrasena },
+    });
+    if (error) return errorDeFuncion(error);
+    return { ok: true };
   },
 
   async reenviarInvitacion(empresaId, usuarioId, urlBienvenida, canal = 'mail') {
@@ -2720,6 +2780,7 @@ export const repositorioSupabase: Repositorio = {
 
   async guardarImagen(destino, imagen) {
     const sb = await clienteServidor();
+    if (destino.tipo === 'marca_local') return guardarLogoMarcaLocal(sb, destino.empresaId, destino.marca, imagen);
     const id = destino.tipo === 'empresa' ? destino.empresaId : destino.localId;
     let ruta: string | null = null;
     if (imagen) {

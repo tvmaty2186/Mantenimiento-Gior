@@ -15,6 +15,10 @@ export interface EstadoLegajo {
   errores?: Record<string, string>;
   /** Invitación por WhatsApp: el enlace para mandar y a quién. */
   compartir?: { enlace: string; nombre: string; telefono: string; usuario: string };
+  /** Alta con contraseña (ADR 112): con qué usuario entra. */
+  creado?: { nombre: string; telefono: string; usuario: string };
+  /** Contraseña puesta desde la ficha de la persona (ADR 112). */
+  contrasenaPuesta?: boolean;
 }
 
 const CAMPOS = [
@@ -76,12 +80,24 @@ async function urlBienvenida() {
 }
 
 const esquemaInvitar = z.object({
-  canal: z.enum(['mail', 'whatsapp']),
+  canal: z.enum(['mail', 'whatsapp', 'contrasena']),
   email: z.string().trim().toLowerCase().max(254, 'Es muy largo.'),
   rolId: z.string().min(1, 'Elegí un rol.'),
 });
 
-/** Invita con el legajo ya cargado. Por mail: vuelve a la lista. Por WhatsApp: muestra el enlace para mandar. */
+/** Contraseña y su repetición (igual que Bienvenida): devuelve los errores por campo, si hay. */
+function erroresContrasena(formulario: FormData): Record<string, string> {
+  const contrasena = String(formulario.get('contrasena') ?? '');
+  const repetir = String(formulario.get('repetir') ?? '');
+  if (contrasena.length < 8 || contrasena.length > 72) return { contrasena: 'Usá entre 8 y 72 caracteres.' };
+  if (contrasena !== repetir) return { repetir: 'Las contraseñas no coinciden.' };
+  return {};
+}
+
+/**
+ * Invita con el legajo ya cargado. Por mail: vuelve a la lista. Por WhatsApp: muestra el enlace para mandar.
+ * Con contraseña (ADR 112): la cuenta queda creada y muestra con qué usuario entra.
+ */
 export async function invitarConLegajo(_previo: EstadoLegajo, formulario: FormData): Promise<EstadoLegajo> {
   const repo = await repositorio();
   const crudo = leer(formulario, CAMPOS);
@@ -95,6 +111,7 @@ export async function invitarConLegajo(_previo: EstadoLegajo, formulario: FormDa
     if (i.data.canal === 'mail' && !i.data.email) errores.email = 'Escribí el mail o elegí WhatsApp.';
     // Por WhatsApp el enlace se manda a ese número (informe de prueba del 15/12).
     if (i.data.canal === 'whatsapp' && !String(formulario.get('telefono') ?? '').trim()) errores.telefono = 'Escribí el teléfono para mandarle el WhatsApp.';
+    if (i.data.canal === 'contrasena') Object.assign(errores, erroresContrasena(formulario));
     if (i.data.email && !z.string().email().safeParse(i.data.email).success) errores.email = 'Escribí un email válido.';
   }
   if (!l.success || !i.success || Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
@@ -106,6 +123,7 @@ export async function invitarConLegajo(_previo: EstadoLegajo, formulario: FormDa
     {
       email: i.data.email, nombre: datos.nombre, apellido: datos.apellido, telefono: datos.telefono,
       nombreUsuario: datos.nombreUsuario, canal: i.data.canal, rolId: i.data.rolId, locales: formulario.getAll('locales').map(String),
+      ...(i.data.canal === 'contrasena' ? { contrasena: String(formulario.get('contrasena')) } : {}),
     },
     await urlBienvenida(),
   );
@@ -120,6 +138,10 @@ export async function invitarConLegajo(_previo: EstadoLegajo, formulario: FormDa
   }
   revalidatePath('/admin/usuarios');
   revalidatePath('/admin/personal');
+  if (res.datos.resultado === 'creado') {
+    const usuario = res.datos.usuarioId ? (await repo.legajo(empresa.id, res.datos.usuarioId))?.nombreUsuario ?? datos.nombreUsuario : datos.nombreUsuario;
+    return { creado: { nombre: datos.nombre, telefono: datos.telefono, usuario } };
+  }
   if (res.datos.enlace) {
     const usuario = res.datos.usuarioId ? (await repo.legajo(empresa.id, res.datos.usuarioId))?.nombreUsuario ?? datos.nombreUsuario : datos.nombreUsuario;
     return { compartir: { enlace: res.datos.enlace, nombre: datos.nombre, telefono: datos.telefono, usuario } };
@@ -138,4 +160,16 @@ export async function enlaceNuevo(_previo: EstadoLegajo, formulario: FormData): 
   const l = await repo.legajo(empresa.id, usuarioId);
   if (!res.datos.enlace || !l) return { mensaje: 'No pudimos armar el enlace. Probá de nuevo en un rato.' };
   return { compartir: { enlace: res.datos.enlace, nombre: l.nombre, telefono: l.telefono, usuario: l.nombreUsuario } };
+}
+
+/** Pone una contraseña nueva a una persona (ADR 112). Quien la pone se la pasa; la persona puede cambiarla en Mi legajo. */
+export async function ponerContrasena(_previo: EstadoLegajo, formulario: FormData): Promise<EstadoLegajo> {
+  const errores = erroresContrasena(formulario);
+  if (Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const usuarioId = String(formulario.get('usuarioId') ?? '');
+  const res = await (await repositorio()).ponerContrasena(empresa.id, usuarioId, String(formulario.get('contrasena')));
+  if (!res.ok) return { mensaje: res.mensaje };
+  return { contrasenaPuesta: true };
 }

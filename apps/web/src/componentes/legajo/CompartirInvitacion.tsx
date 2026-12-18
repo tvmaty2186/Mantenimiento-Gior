@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Copy, MessageCircle } from 'lucide-react';
 import { Alerta, Boton, GrupoBotones, textos } from '@gior/ui';
+import Enlace from '@/componentes/Enlace';
 import { enlaceWhatsapp } from '@/lib/legajo';
 
 /** Invitación por WhatsApp (ADR 093): el enlace listo para mandar (a su número o eligiendo el contacto) o copiar. */
@@ -46,6 +47,55 @@ export function CompartirInvitacion({
         >
           {copiado ? textos.botones.enlaceCopiado : textos.botones.copiarEnlace}
         </Boton>
+      </GrupoBotones>
+    </section>
+  );
+}
+
+/**
+ * Alta con contraseña (ADR 112): la cuenta ya está lista. Muestra con qué usuario entra y deja avisarle por
+ * WhatsApp dónde entrar. La contraseña no va en el mensaje: quien la puso se la pasa.
+ */
+export function UsuarioCreado({ nombre, telefono, usuario }: { nombre: string; telefono: string; usuario: string }) {
+  const [direccion, setDireccion] = useState('');
+  const [copiado, setCopiado] = useState(false);
+  useEffect(() => setDireccion(`${window.location.origin}/ingresar`), []);
+  const mensaje =
+    `Hola ${nombre}, ya tenés usuario en el sistema de Mantenimiento. Entrá en ${direccion} ` +
+    `con tu usuario ${usuario} y la contraseña que te paso.`;
+  return (
+    <section aria-labelledby="usuario-creado" className="hoja flex flex-col gap-4 p-5">
+      <h2 id="usuario-creado" className="text-xl font-semibold">{textos.titulos.usuarioCreado}</h2>
+      <Alerta tono="exito">{textos.mensajes.usuarioCreado}</Alerta>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-md border border-borde bg-superficie p-3">
+        <dt className="font-semibold">{textos.etiquetas.nombreUsuario}</dt>
+        <dd className="break-all" data-prueba="usuario-creado">{usuario}</dd>
+        <dt className="font-semibold">{textos.etiquetas.dondeEntra}</dt>
+        <dd className="break-all">{direccion}</dd>
+      </dl>
+      <GrupoBotones alinear="inicio">
+        <a
+          href={enlaceWhatsapp(telefono, mensaje)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md bg-[#15803d] px-4 font-semibold text-white hover:bg-[#166534] sm:min-h-10"
+        >
+          <MessageCircle aria-hidden="true" className="size-5" />
+          {textos.botones.avisarWhatsapp}
+        </a>
+        <Boton
+          variante="secundario"
+          icono={<Copy className="size-5" />}
+          onClick={async () => {
+            await navigator.clipboard?.writeText(mensaje);
+            setCopiado(true);
+          }}
+        >
+          {copiado ? textos.botones.enlaceCopiado : textos.botones.copiarDatos}
+        </Boton>
+        <Enlace href="/admin/personal" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md border border-borde-campo px-4 font-semibold sm:min-h-10">
+          {textos.botones.irAPersonal}
+        </Enlace>
       </GrupoBotones>
     </section>
   );

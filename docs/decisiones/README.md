@@ -116,3 +116,5 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [109](109-enlace-clave-nueva.md) | Enlace para elegir clave nueva, para cualquier persona activa | Aceptada |
 | [110](110-personal-sin-contacto.md) | Importar personal sin mail ni teléfono | Aceptada |
 | [111](111-tipos-de-equipo.md) | Tipos de equipo en una lista gestionable | Aceptada |
+| [112](112-usuario-con-contrasena.md) | Crear un usuario con contraseña y poner una contraseña nueva | Aceptada |
+| [113](113-logos-de-marcas.md) | Logo de cada marca de locales | Aceptada |

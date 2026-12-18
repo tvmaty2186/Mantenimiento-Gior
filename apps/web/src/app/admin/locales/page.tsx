@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Plus, Tags } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -26,11 +26,17 @@ export default async function PaginaLocales() {
       <Encabezado
         titulo={textos.titulos.locales}
         acciones={
-          puede(permisos, 'locales.crear', 'empresa') ? (
-            <BotonEnlace href="/admin/locales/nuevo" icono={<Plus className="size-5" />}>
-              {textos.botones.nuevoLocal}
+          <>
+            {/* Logos de las marcas (ADR 113). */}
+            <BotonEnlace href="/admin/locales/marcas" variante="secundario" icono={<Tags className="size-5" />}>
+              {textos.botones.marcas}
             </BotonEnlace>
-          ) : null
+            {puede(permisos, 'locales.crear', 'empresa') ? (
+              <BotonEnlace href="/admin/locales/nuevo" icono={<Plus className="size-5" />}>
+                {textos.botones.nuevoLocal}
+              </BotonEnlace>
+            ) : null}
+          </>
         }
       />
       {locales.length === 0 ? (

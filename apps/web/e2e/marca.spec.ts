@@ -101,4 +101,25 @@ test.describe('Marca del sistema', () => {
     await expect(imagen.getByRole('img', { name: 'Imagen del local: Palermo' })).toBeVisible();
     await expect(imagen.getByRole('button', { name: 'Guardar imagen' })).toHaveCount(0);
   });
+
+  test('logo de cada marca de locales y en la lista de locales (ADR 113)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/locales');
+    await page.getByRole('link', { name: 'Marcas' }).click();
+    await expect(page.getByRole('heading', { name: 'Marcas', level: 1 })).toBeVisible();
+    const marca = page.getByRole('region', { name: 'Parrilla Sur' });
+    await expect(marca.getByText('2 locales · Sin logo')).toBeVisible();
+    await marca.getByLabel(/^Imagen nueva/).setInputFiles({ name: 'parrilla.png', mimeType: 'image/png', buffer: PNG });
+    await marca.getByRole('button', { name: 'Guardar imagen' }).click();
+    await expect(page.getByText('Se guardó la imagen.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Parrilla Sur' }).getByRole('img', { name: 'Logo de Parrilla Sur' })).toBeVisible();
+    // En la lista de locales, el logo al lado de la marca (en sus dos locales).
+    await page.goto('/admin/locales');
+    await expect(page.getByRole('img', { name: 'Logo de Parrilla Sur' })).toHaveCount(2);
+    // Quien no edita locales ve las marcas pero no puede cambiar el logo.
+    await page.context().clearCookies();
+    await ingresar(page, 'tecnico@demo.gior');
+    const r = await page.goto('/admin/locales/marcas');
+    if (r?.status() === 200) await expect(page.getByRole('button', { name: 'Guardar imagen' })).toHaveCount(0);
+  });
 });

@@ -17,17 +17,27 @@
 ## Acciones
 ### Invitar a una persona (con su legajo)
 1. Tocá **Invitar**.
-2. En **Cómo le mandamos la invitación** dejá **Por WhatsApp** (viene elegido de entrada) o elegí **Por mail** (ayuda: "Por WhatsApp no hace falta que tenga mail: entra con su nombre de usuario.").
+2. En **Cómo le mandamos la invitación** dejá **Por WhatsApp** (viene elegido de entrada), elegí **Por mail** (ayuda: "Por WhatsApp no hace falta que tenga mail: entra con su nombre de usuario.") o **Con contraseña** (ayuda: "La cuenta queda lista: vos le ponés la contraseña y se la pasás. No le llega nada."). Ver [Crear un usuario con contraseña](#crear-un-usuario-con-contraseña).
 3. Completá el legajo, en este orden (todo es opcional menos el **Nombre**; ver [Mi legajo](mi-legajo.md)):
    - **Datos personales:** **Foto**, **Nombre** (ejemplo: `Lucas`), **Apellido** (`Pérez`).
    - **Contacto:** **Teléfono (WhatsApp)** (`11 5555-0000`), **Email** (obligatorio solo **Por mail**). **Por WhatsApp** el teléfono es obligatorio.
    - **Trabajo:** **Rol**, **Locales a cargo** (para encargados), **Sector**, **Vehículo a cargo**.
    - **Ropa de trabajo:** **Talle de remera**, **Talle de pantalón**, **Talle de zapatos**, **Talle de campera**.
-   - **Acceso al sistema:** **Nombre de usuario** se arma solo con la inicial del nombre y el apellido (`lperez`); se puede cambiar. **Contraseña**: "La elige la persona con el enlace de la invitación. Nadie más la ve."
+   - **Acceso al sistema:** **Nombre de usuario** se arma solo con la inicial del nombre y el apellido (`lperez`); se puede cambiar. **Contraseña**: "La elige la persona con el enlace, o se la ponés con Poner contraseña." (con **Con contraseña**, la escribís acá).
 4. Tocá **Invitar**.
 **Resultado por mail:** "Listo. Le mandamos el mail de invitación." y aparece en la tabla como "No entró". Si ya tenía cuenta (de otra empresa): "Ya tenía cuenta: la sumamos a la empresa."
 **Resultado por WhatsApp:** aparece **Invitación lista** con "Mandale este enlace por WhatsApp. Sirve una sola vez.", el enlace y los botones **Mandar por WhatsApp** (abre WhatsApp con el mensaje listo, al número cargado) y **Copiar enlace** (cambia a "Enlace copiado").
 **Captura:** `gestion/usuarios/invitar`, `gestion/usuarios/invitacion-whatsapp`
+
+### Crear un usuario con contraseña
+Para dar de alta a alguien de punta a punta, sin mandarle nada: vos elegís el usuario y la contraseña.
+1. Tocá **Invitar** y elegí **Con contraseña**.
+2. Completá el legajo como en la invitación. **Teléfono** y **Email** son opcionales.
+3. En **Acceso al sistema**, revisá el **Nombre de usuario** (`mgomez`) y escribí la **Contraseña** dos veces (**Contraseña** y **Repetir contraseña**; ayuda: "Entre 8 y 72 caracteres. Pasásela a la persona; la puede cambiar en Mi legajo."). El ojo muestra lo que escribiste.
+4. Tocá **Crear usuario**.
+**Resultado:** aparece **Usuario creado** con "Listo. Ya puede entrar con su usuario y la contraseña que le pusiste.", el **Nombre de usuario** y **Dónde entra** (la dirección del panel), y los botones **Avisar por WhatsApp** (mensaje con la dirección y el usuario; **la contraseña no va en el mensaje**, pasásela vos), **Copiar datos** (cambia a "Enlace copiado") e **Ir a Personal**. En la tabla aparece como "No entró" hasta que entre por primera vez.
+**Errores:** "Usá entre 8 y 72 caracteres.", "Las contraseñas no coinciden.", "Ya hay una cuenta con ese mail o usuario.".
+**Captura:** `gestion/usuarios/crear-con-contrasena`, `gestion/usuarios/usuario-creado`
 
 ### Cambiar rol, locales o desactivar
 1. Tocá el **nombre** de la persona.
@@ -41,6 +51,16 @@ Si la persona tiene herramientas a cargo, arriba aparece "Tiene N herramienta(s)
 1. Tocá el **nombre** de alguien que "No entró".
 2. Tocá **Reenviar mail** (no aparece si no tiene mail) o **Enlace por WhatsApp**.
 **Resultado:** "Le volvimos a mandar el mail.", o **Invitación lista** con **Mandar por WhatsApp** y **Copiar enlace**.
+
+### Poner una contraseña nueva a una persona
+Sirve para quien se olvidó la contraseña o para darle una a quien se cargó sin entrar (por ejemplo, desde Importar).
+1. Tocá el **nombre** de la persona (no aparece para vos mismo: la tuya se cambia en Mi legajo).
+2. Tocá **Poner contraseña**.
+3. En **Poner contraseña**, escribí **Nueva contraseña** y **Repetir contraseña**.
+4. Tocá **Guardar contraseña** (o **Cancelar**).
+**Resultado:** "Listo. (usuario) ya entra con la contraseña nueva." La anterior deja de servir.
+**Reglas:** lo puede hacer quien invita personas, y solo para personas con igual o menos permisos (nunca a un superadministrador ni a alguien que también está en otra empresa). Si no se puede: "No podés pedir un enlace para esta persona: tiene permisos que vos no tenés."
+**Captura:** `gestion/usuarios/poner-contrasena`
 
 ### Ver y cambiar el legajo de una persona
 1. Tocá el **nombre** de la persona.

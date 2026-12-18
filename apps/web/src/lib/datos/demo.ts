@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { cookies } from 'next/headers';
 import { MARCA_INICIAL } from './marca';
+import { marcasDeLocales } from './marcas';
 import {
   CODIGOS_PERMISO,
   normalizarCodigoQr,
@@ -144,6 +145,9 @@ export function codigoCredencialDemo(usuarioId: string, empresaId: string): stri
 }
 export const CONTRASENA_DEMO = 'demo1234';
 
+/** Igual que Bienvenida y la Edge Function `invitar`: entre 8 y 72 caracteres. */
+const contrasenaValida = (v: unknown): v is string => typeof v === 'string' && v.length >= 8 && v.length <= 72;
+
 interface UsuarioDemo extends Sesion {
   membresias: Record<string, string>; // empresaId -> rolId
   locales?: Record<string, string[]>; // empresaId -> locales asignados
@@ -158,6 +162,8 @@ interface UsuarioDemo extends Sesion {
   apellido?: string;
   telefono?: string;
   nombreUsuario?: string;
+  /** Contraseña puesta por un administrador (ADR 112). Sin ella, la de la demo. */
+  contrasena?: string;
 }
 
 type CamposLegajo = Omit<DatosLegajo, 'nombre' | 'apellido' | 'telefono' | 'nombreUsuario'>;
@@ -167,7 +173,7 @@ const LEGAJO_VACIO: CamposLegajo = {
 
 type EmpresaDemo = Omit<EmpresaResumen, 'logoUrl'> & { cuit: string | null; activo: boolean; creadoEn: string; version: number };
 
-type LocalDemo = Omit<Local, 'cantidadEquipos' | 'imagenUrl'> & { empresaId: string };
+type LocalDemo = Omit<Local, 'cantidadEquipos' | 'imagenUrl' | 'logoMarcaUrl'> & { empresaId: string };
 type EquipoDemo = Omit<Equipo, 'localNombre' | 'areaNombre'> & { empresaId: string };
 interface OrdenDemo extends Omit<Orden, 'localNombre' | 'areaNombre' | 'tecnicos' | 'tecnicoIds' | 'equipos' | 'formularios' | 'asignados'> {
   empresaId: string;
@@ -1443,7 +1449,15 @@ const CONFLICTO = {
 function aLocal(l: LocalDemo): Local {
   const { empresaId: _e, ...resto } = l;
   const cantidadEquipos = [...estado().equipos.values()].filter((e) => e.localId === l.id && e.activo).length;
-  return { ...resto, cantidadEquipos, imagenUrl: urlImagenDemo(`local:${l.id}`) };
+  return {
+    ...resto, cantidadEquipos, imagenUrl: urlImagenDemo(`local:${l.id}`),
+    logoMarcaUrl: l.marca ? urlImagenDemo(claveMarcaDemo(l.empresaId, l.marca)) : null,
+  };
+}
+
+/** Clave del logo de una marca de locales en la demo (ADR 113). */
+function claveMarcaDemo(empresaId: string, marca: string): string {
+  return `marca:${empresaId}:${marca.trim().replace(/\s+/g, ' ').toLowerCase()}`;
 }
 
 function urlImagenDemo(clave: string): string | null {
@@ -2382,7 +2396,7 @@ export const repositorioDemo: Repositorio = {
   async ingresar(email, contrasena) {
     const buscado = email.trim().toLowerCase();
     const u = estado().usuarios.find((x) => x.email === buscado || (!buscado.includes('@') && nombreUsuarioDe(x) === buscado));
-    if (!u || contrasena !== CONTRASENA_DEMO) {
+    if (!u || contrasena !== (u.contrasena ?? CONTRASENA_DEMO)) {
       return { ok: false, codigo: 'credenciales', mensaje: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.' };
     }
     (await cookies()).set(COOKIE_SESION, u.usuarioId, { httpOnly: true, sameSite: 'lax', path: '/' });
@@ -2490,6 +2504,12 @@ export const repositorioDemo: Repositorio = {
     for (const l of lista) if (await puedeEn(empresaId, 'locales.ver', l.id)) visibles.push(aLocal(l));
     return visibles.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   },
+  async marcasLocales(empresaId) {
+    if (!(await puedeEn(empresaId, 'locales.ver'))) return [];
+    const marcas = [...estado().locales.values()].filter((l) => l.empresaId === empresaId && l.activo).map((l) => l.marca);
+    return marcasDeLocales(marcas, (n) => urlImagenDemo(claveMarcaDemo(empresaId, n)));
+  },
+
 
   async local(empresaId, id) {
     const l = estado().locales.get(id);
@@ -3240,6 +3260,10 @@ export const repositorioDemo: Repositorio = {
     if (destino.tipo === 'empresa') {
       if (!u?.esSuperadmin && !(await puedeEn(destino.empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
       clave = `empresa:${destino.empresaId}`;
+    } else if (destino.tipo === 'marca_local') {
+      if (!(await puedeEn(destino.empresaId, 'locales.editar'))) return SIN_PERMISO;
+      if (!destino.marca.trim()) return { ok: false, codigo: 'validacion', mensaje: 'Elegí una marca.' };
+      clave = claveMarcaDemo(destino.empresaId, destino.marca);
     } else {
       const l = e.locales.get(destino.localId);
       if (!l || l.empresaId !== destino.empresaId || !(await puedeEn(destino.empresaId, 'locales.editar', l.id))) return SIN_PERMISO;
@@ -4719,7 +4743,7 @@ export const repositorioDemo: Repositorio = {
     const rolId = (await repositorioDemo.rolAdministrador(id))!;
     const inv = await repositorioDemo.invitarUsuario(id, { email: administrador.email, nombre: administrador.nombre, rolId, locales: [] }, '');
     if (!inv.ok) return { ok: true, datos: { id, invitacion: 'sin_invitar', aviso: inv.mensaje } };
-    return { ok: true, datos: { id, invitacion: inv.datos.resultado } };
+    return { ok: true, datos: { id, invitacion: inv.datos.resultado === 'agregado' ? 'agregado' : 'invitado' } };
   },
 
   async rolAdministrador(empresaId) {
@@ -4776,8 +4800,11 @@ export const repositorioDemo: Repositorio = {
   async invitarUsuario(empresaId, d) {
     if (!(await puedeEn(empresaId, 'usuarios.invitar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para invitar usuarios.' };
     const canal = d.canal ?? 'mail';
+    if (canal === 'contrasena' && !contrasenaValida(d.contrasena)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La contraseña lleva entre 8 y 72 caracteres.' };
+    }
     let email = d.email.trim().toLowerCase();
-    if (!email && canal === 'whatsapp') {
+    if (!email && canal !== 'mail') {
       if (!NOMBRE_USUARIO_VALIDO.test(d.nombreUsuario ?? '')) return { ok: false, codigo: 'validacion', mensaje: 'Revisá el nombre de usuario.' };
       email = `${d.nombreUsuario}${SIN_MAIL}`;
     }
@@ -4801,9 +4828,26 @@ export const repositorioDemo: Repositorio = {
     }
     u.membresias[empresaId] = d.rolId;
     u.locales = { ...(u.locales ?? {}), [empresaId]: [...new Set(d.locales)] };
+    if (!existente && canal === 'contrasena') {
+      // ADR 112: la cuenta queda lista para entrar con su usuario y esta contraseña.
+      u.contrasena = d.contrasena;
+      return { ok: true, datos: { resultado: 'creado', usuarioId: u.usuarioId } };
+    }
     // En la demo el enlace lleva a la bienvenida (no hay mails ni enlaces de verdad).
     const enlace = !existente && canal === 'whatsapp' ? `/bienvenida?demo=${u.usuarioId}` : undefined;
     return { ok: true, datos: { resultado: existente ? 'agregado' : 'invitado', usuarioId: u.usuarioId, ...(enlace ? { enlace } : {}) } };
+  },
+
+  async ponerContrasena(empresaId, usuarioId, contrasena) {
+    if (!(await puedeEn(empresaId, 'usuarios.invitar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para invitar usuarios.' };
+    if (!contrasenaValida(contrasena)) return { ok: false, codigo: 'validacion', mensaje: 'Usá entre 8 y 72 caracteres.' };
+    const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
+    if (!u || u.inactivo?.[empresaId]) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no está activa en la empresa.' };
+    // Mismos límites que el enlace para clave nueva (ADR 109): nunca a uno mismo ni a un superadministrador.
+    if (usuarioId === (await usuarioActual())?.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu propia clave la cambiás desde Mi legajo.' };
+    if (u.esSuperadmin) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés cambiar la contraseña de esta persona.' };
+    u.contrasena = contrasena;
+    return { ok: true };
   },
 
   async reenviarInvitacion(empresaId, usuarioId, _url, canal = 'mail') {

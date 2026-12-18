@@ -46,6 +46,7 @@ export function CamposLegajo({
   sectores = [],
   extraTrabajo,
   emailObligatorio = true,
+  ponerContrasena = false,
 }: {
   modo: 'invitar' | 'editar' | 'propio';
   valores?: Partial<Legajo>;
@@ -53,6 +54,8 @@ export function CamposLegajo({
   sectores?: string[];
   extraTrabajo?: ReactNode;
   emailObligatorio?: boolean;
+  /** Alta con contraseña (ADR 112): quien da de alta escribe la contraseña y el teléfono no hace falta. */
+  ponerContrasena?: boolean;
 }) {
   const v = valores ?? {};
   const [nombre, setNombre] = useState(v.nombre ?? '');
@@ -109,7 +112,7 @@ export function CamposLegajo({
       </Seccion>
 
       <Seccion titulo={textos.titulos.contacto}>
-        <Campo etiqueta={textos.etiquetas.telefonoWhatsapp} opcional={!(modo === 'invitar' && !emailObligatorio)} error={e.telefono}>
+        <Campo etiqueta={textos.etiquetas.telefonoWhatsapp} opcional={!(modo === 'invitar' && !emailObligatorio && !ponerContrasena)} error={e.telefono}>
           <Entrada name="telefono" type="tel" inputMode="tel" maxLength={30} defaultValue={v.telefono ?? ''} />
         </Campo>
         {modo === 'invitar' ? (
@@ -177,9 +180,20 @@ export function CamposLegajo({
             }}
           />
         </Campo>
-        <Campo etiqueta={textos.etiquetas.contrasena} ayuda={modo === 'propio' ? textos.ayudas.miContrasena : textos.ayudas.contrasenaLegajo}>
-          <Entrada value="••••••••" readOnly disabled aria-readonly="true" />
-        </Campo>
+        {ponerContrasena ? (
+          <>
+            <Campo etiqueta={textos.etiquetas.contrasena} ayuda={textos.ayudas.contrasenaAlta} error={e.contrasena}>
+              <Entrada name="contrasena" type="password" autoComplete="new-password" minLength={8} maxLength={72} required />
+            </Campo>
+            <Campo etiqueta={textos.etiquetas.repetirContrasena} error={e.repetir}>
+              <Entrada name="repetir" type="password" autoComplete="new-password" minLength={8} maxLength={72} required />
+            </Campo>
+          </>
+        ) : (
+          <Campo etiqueta={textos.etiquetas.contrasena} ayuda={modo === 'propio' ? textos.ayudas.miContrasena : textos.ayudas.contrasenaLegajo}>
+            <Entrada value="••••••••" readOnly disabled aria-readonly="true" />
+          </Campo>
+        )}
       </Seccion>
     </div>
   );

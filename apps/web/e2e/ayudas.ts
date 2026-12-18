@@ -3,10 +3,10 @@ import AxeBuilder from '@axe-core/playwright';
 
 export const ANCHOS = [320, 390, 768, 1024, 1440] as const;
 
-export async function ingresar(page: Page, email = 'admin@demo.gior') {
+export async function ingresar(page: Page, email = 'admin@demo.gior', contrasena = 'demo1234') {
   await page.goto('/ingresar');
   await page.locator('input[name="email"]').fill(email);
-  await page.locator('input[name="contrasena"]').fill('demo1234');
+  await page.locator('input[name="contrasena"]').fill(contrasena);
   await page.locator('button[type="submit"]').click();
   // El encargado entra a su portal (ADR 068); el resto, al panel.
   await page.waitForURL(/\/(admin|local)/);

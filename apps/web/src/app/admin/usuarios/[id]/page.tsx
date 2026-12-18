@@ -9,6 +9,7 @@ import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioUsuario } from '../FormularioUsuario';
 import { EnlaceWhatsapp } from '../EnlaceWhatsapp';
+import { PonerContrasena } from '../PonerContrasena';
 import { FormularioLegajo } from '@/componentes/legajo/FormularioLegajo';
 import { SIN_MAIL } from '@/lib/datos/tipos';
 import { reenviar } from '../acciones';
@@ -73,6 +74,7 @@ export default async function PaginaUsuario({
       {q.guardado ? <Alerta tono="exito">{textos.mensajes.legajoGuardado}</Alerta> : null}
       {esVos ? <Alerta tono="info">{textos.mensajes.esVos}</Alerta> : null}
       {puedeEnlace ? <EnlaceWhatsapp usuarioId={u.usuarioId} claveNueva={!pendiente} /> : null}
+      {puedeEnlace ? <PonerContrasena usuarioId={u.usuarioId} usuario={u.nombreUsuario ?? u.email} /> : null}
       {herramientas > 0 ? (
         <Alerta tono="alerta">
           {(u.activo ? textos.mensajes.tieneHerramientas : textos.mensajes.desactivadoConHerramientas).replace('{n}', String(herramientas))}{' '}

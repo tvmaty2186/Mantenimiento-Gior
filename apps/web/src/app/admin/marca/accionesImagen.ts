@@ -50,3 +50,10 @@ export async function guardarImagenLocal(localId: string, _previo: EstadoImagen,
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   return guardar({ tipo: 'local', empresaId: empresa.id, localId }, formulario, `/admin/locales/${localId}`);
 }
+
+/** Logo de una marca de locales (ADR 113): locales.editar (lo controla la base). */
+export async function guardarLogoMarcaLocal(marca: string, _previo: EstadoImagen, formulario: FormData): Promise<EstadoImagen> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  return guardar({ tipo: 'marca_local', empresaId: empresa.id, marca }, formulario, '/admin/locales/marcas');
+}

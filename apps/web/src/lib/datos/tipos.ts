@@ -330,6 +330,8 @@ export interface Local extends DatosLocal {
   id: string;
   /** Imagen del local: foto del frente o su logo (ADR 040). */
   imagenUrl: string | null;
+  /** Logo de su marca (ADR 113), si la marca tiene uno cargado. */
+  logoMarcaUrl: string | null;
   ubicacionEstado: EstadoUbicacion;
   ubicacionOrigen: 'panel' | 'tecnico' | null;
   version: number;
@@ -607,7 +609,19 @@ export interface DatosMarca {
 }
 
 /** Dónde va una imagen de marca: el logo de una empresa o la imagen de un local (ADR 040). */
-export type DestinoImagen = { tipo: 'empresa'; empresaId: string } | { tipo: 'local'; empresaId: string; localId: string };
+export type DestinoImagen =
+  | { tipo: 'empresa'; empresaId: string }
+  | { tipo: 'local'; empresaId: string; localId: string }
+  /** Logo de una marca de locales (ADR 113): la marca es el texto de locales.marca. */
+  | { tipo: 'marca_local'; empresaId: string; marca: string };
+
+/** Una marca de locales con su logo (ADR 113). */
+export interface MarcaLocal {
+  nombre: string;
+  logoUrl: string | null;
+  /** Locales activos con esa marca. */
+  locales: number;
+}
 
 /** Historial de cambios (ADR 042): una fila de public.auditoria, lista para mostrar. */
 export interface CambioResumen {
@@ -1291,8 +1305,10 @@ export interface DatosInvitacion {
   apellido?: string;
   telefono?: string;
   nombreUsuario?: string;
-  /** Por defecto, mail. */
-  canal?: 'mail' | 'whatsapp';
+  /** Por defecto, mail. "contrasena": la cuenta queda creada con la contraseña que se le pone (ADR 112). */
+  canal?: 'mail' | 'whatsapp' | 'contrasena';
+  /** Solo con canal "contrasena": entre 8 y 72 caracteres. */
+  contrasena?: string;
   rolId: string;
   locales: string[];
 }
@@ -1340,6 +1356,8 @@ export interface Repositorio {
   guardarPermisosRol(rolId: string, permisos: PermisoAsignado[], version: number): Promise<Resultado<{ version: number }>>;
   crearRol(empresaId: string, nombre: string, descripcion: string, copiarDe: string | null): Promise<Resultado>;
   locales(empresaId: string): Promise<Local[]>;
+  /** Marcas de los locales activos, con su logo (ADR 113). */
+  marcasLocales(empresaId: string): Promise<MarcaLocal[]>;
   local(empresaId: string, id: string): Promise<Local | null>;
   /** Crea (id = null) o modifica un local. Devuelve el id. */
   guardarLocal(empresaId: string, id: string | null, datos: DatosLocal, version: number | null): Promise<Resultado<{ id: string }>>;
@@ -1567,7 +1585,9 @@ export interface Repositorio {
   /** Invita por mail (o suma a la empresa si ya tiene cuenta). `urlBienvenida`: adonde lleva el mail. */
   invitarUsuario(
     empresaId: string, datos: DatosInvitacion, urlBienvenida: string,
-  ): Promise<Resultado<{ resultado: 'agregado' | 'invitado'; usuarioId: string | null; enlace?: string }>>;
+  ): Promise<Resultado<{ resultado: 'agregado' | 'invitado' | 'creado'; usuarioId: string | null; enlace?: string }>>;
+  /** Pone una contraseña nueva a una persona de la empresa (ADR 112): mismos límites que el enlace para clave nueva. */
+  ponerContrasena(empresaId: string, usuarioId: string, contrasena: string): Promise<Resultado>;
   reenviarInvitacion(empresaId: string, usuarioId: string, urlBienvenida: string, canal?: 'mail' | 'whatsapp'): Promise<Resultado<{ enlace?: string }>>;
   /** Legajo de una persona de la empresa (ADR 093): ella misma o quien ve usuarios. */
   legajo(empresaId: string, usuarioId: string): Promise<Legajo | null>;

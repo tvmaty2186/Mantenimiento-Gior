@@ -8,8 +8,9 @@ grupo (ejemplo: Grupo GIOR); cada local puede ser de otra sociedad del grupo (AD
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
+| Marcas | Botón | Abre **Marcas**: el logo de cada marca de los locales | — |
 | Nuevo local | Botón | Abre el alta de un local | Sin permiso `locales.crear` |
-| Tabla de locales | Tabla | Un local por fila: Nombre, Código (solo si algún local tiene), Marca, Dirección, Localidad, Razón social, Cuit (30-71430317-8), Ubicación, Equipos, Estado. El nombre abre la ficha. Se puede filtrar y ordenar por cualquier columna (ejemplo: todos los de una razón social) | — |
+| Tabla de locales | Tabla | Un local por fila: Nombre, Código (solo si algún local tiene), Marca (con su logo al lado; sin logo, un recuadro con las iniciales, por ejemplo "KE"), Dirección, Localidad, Razón social, Cuit (30-71430317-8), Ubicación, Equipos, Estado. El nombre abre la ficha. Se puede filtrar y ordenar por cualquier columna (ejemplo: todos los de una razón social) | — |
 
 ### Ficha del local
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -51,6 +52,16 @@ Si no hay equipos activos: "No hay equipos activos para imprimir."
 **Resultado:** "Se guardó la imagen." Se ve arriba de los datos del local.
 **Captura:** `gestion/locales/imagen`
 
+### Poner o cambiar el logo de una marca
+El logo se carga una vez por marca y se ve en todos sus locales, en la tabla de locales.
+1. En **Locales**, tocá **Marcas**.
+2. Aparece **Marcas** (ayuda: "El logo de cada marca se ve en la lista de locales. La marca se elige en la ficha de cada local.") con una tarjeta por marca: el logo (o las iniciales), el nombre y cuántos locales tiene ("38 locales", "1 local", y "· Sin logo" si falta).
+3. En la tarjeta de la marca, tocá **Imagen nueva** y elegí el logo (PNG, JPG o WEBP, hasta 1 MB).
+4. Tocá **Guardar imagen**. Para sacarlo, tildá **Quitar la imagen** y tocá **Guardar imagen**.
+**Resultado:** "Se guardó la imagen." y el logo aparece en la tarjeta y en la tabla de locales.
+**Reglas:** lo cambia quien tiene `locales.editar`; el resto ve las marcas sin el formulario. Las marcas salen del dato **Marca** de cada local: si ningún local tiene marca, "Ningún local tiene marca. Cargala en la ficha de cada local."
+**Captura:** `gestion/locales/marcas`, `gestion/locales/tabla-con-logos`
+
 ### Quitar la imagen
 1. Tildá **Quitar la imagen**.
 2. Tocá **Guardar imagen**.
@@ -85,6 +96,7 @@ Si no hay equipos activos: "No hay equipos activos para imprimir."
 ## Datos demo para practicar
 - **Palermo Soho** y **Belgrano**: marca Parrilla Sur, razón social Sur Gastronómica SA (CUIT 30-71234567-1). **Caballito**: Café del Barrio, Barrio Norte SRL.
 - **Palermo** tiene imagen; **Belgrano**, **Caballito** y **Recoleta** no.
+- Marcas: ninguna tiene logo de entrada (se ven las iniciales "PS" y "CD"); se carga en **Locales › Marcas**.
 - `admin@demo.gior` cambia imágenes; `encargado@demo.gior` ve Palermo y su imagen, pero no la cambia.
 
 ## + Nuevo … en las listas
