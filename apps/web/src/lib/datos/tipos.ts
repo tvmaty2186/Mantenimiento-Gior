@@ -485,6 +485,10 @@ export interface Orden extends OrdenResumen {
   validadaEn: string | null;
   /** Ticket del que salió la OT (si salió de uno). */
   ticketId?: string | null;
+  /** De dónde salió: manual, programada o recorrida (ADR 114). */
+  origen?: string;
+  /** Quién la creó (para eliminar una recorrida sin terminar, ADR 115). */
+  creadoPor?: string | null;
   /** Si la asignó el sistema (ADR 029): a quién y por qué. */
   asignacionAutomatica?: AsignacionAutomatica | null;
 }
@@ -1649,6 +1653,8 @@ export interface Repositorio {
   formulariosRecorrida(empresaId: string): Promise<Array<{ id: string; nombre: string }>>;
   /** Empieza una recorrida: OT en curso, a nombre de quien la inicia, con el formulario elegido (ADR 114). */
   iniciarRecorrida(empresaId: string, localId: string, formularioId: string): Promise<Resultado<{ id: string }>>;
+  /** Quien empezó una recorrida sin terminar la elimina: queda cancelada (ADR 115). */
+  eliminarRecorrida(empresaId: string, ordenId: string, version: number): Promise<Resultado>;
   /** Tickets que se crearon al enviar los formularios de la OT (tareas y equipos relevados, ADR 114). */
   ticketsRelevados(empresaId: string, ordenId: string): Promise<TicketRelevado[]>;
   /** Guarda (borrador) o envía la respuesta. `version`: null si todavía no hay respuesta. Técnico asignado, OT en curso. */

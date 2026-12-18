@@ -38,6 +38,20 @@ test.describe('Recorridas', () => {
     await expect(page.getByRole('link', { name: /Pintar la pared del fondo del salón/ })).toBeVisible();
   });
 
+  test('quien la empezó elimina una recorrida sin terminar (ADR 115)', async ({ page }) => {
+    await ingresar(page, 'supervisor@demo.gior');
+    await page.goto('/admin/recorridas/nueva');
+    await page.getByLabel('Local').selectOption({ label: 'Palermo Soho' });
+    await page.getByLabel('Formulario').selectOption({ label: 'Recorrida general del local' });
+    await page.getByRole('button', { name: 'Empezar recorrida' }).click();
+    await expect(page).toHaveURL(/\/formularios\//);
+    await page.getByRole('button', { name: 'Eliminar recorrida' }).click();
+    await expect(page.getByText('La recorrida queda cancelada y se borra lo que cargaste. ¿Seguro?')).toBeVisible();
+    await page.getByRole('button', { name: 'Sí, eliminar' }).click();
+    await expect(page.getByText('Eliminaste la recorrida: quedó cancelada.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Eliminar recorrida' })).toHaveCount(0);
+  });
+
   test('el técnico no ve Nueva recorrida', async ({ page }) => {
     await ingresar(page, 'tecnico@demo.gior');
     const r = await page.goto('/admin/recorridas/nueva');

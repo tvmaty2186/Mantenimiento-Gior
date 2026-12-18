@@ -522,7 +522,7 @@ const filaPlan = (d: DatosPlan) => ({
 });
 
 const COLUMNAS_ORDEN_DETALLE =
-  COLUMNAS_ORDEN + ', ticket_id, asignacion_automatica, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
+  COLUMNAS_ORDEN + ', ticket_id, origen, creado_por, asignacion_automatica, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 function aOrden(f: any, nombres: Map<string, string>): Orden {
@@ -553,6 +553,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
     tecnicos: asignados.map((a) => a.nombre),
     tecnicoIds: asignados.map((a) => a.id),
     ticketId: f.ticket_id ?? null,
+    ...(f.origen !== undefined ? { origen: f.origen as string, creadoPor: (f.creado_por ?? null) as string | null } : {}),
     planId: f.plan_id ?? null,
     asignacionAutomatica: f.asignacion_automatica
       ? {
@@ -3007,6 +3008,13 @@ export const repositorioSupabase: Repositorio = {
     const { data, error } = await sb.rpc('formularios_recorrida', { p_empresa: empresaId });
     if (error) throw error;
     return ((data ?? []) as Array<{ id: string; nombre: string }>).map((f) => ({ id: f.id, nombre: f.nombre }));
+  },
+
+  async eliminarRecorrida(_empresaId, ordenId, version) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('eliminar_recorrida', { p_ot: ordenId, p_version: version });
+    if (error) return traducir(error);
+    return { ok: true };
   },
 
   async iniciarRecorrida(_empresaId, localId, formularioId) {

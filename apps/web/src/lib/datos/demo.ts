@@ -1009,6 +1009,7 @@ function crearOrdenes() {
   orden('ot-recorrida', 'emp-demo-1', 'loc-palermo', 'Recorrida: Palermo', {
     tipo: 'preventiva', descripcion: 'Recorrida general del local.', formularios: [{ id: 'frm-recorrida', version: 1 }],
     asignados: [{ id: 'usr-sup', principal: true }], iniciadaEn: '2026-12-05T13:00:00.000Z', pasos: [['en_curso', 'Recorrida iniciada por quien la hace.']],
+    origen: 'recorrida', creadoPor: 'usr-sup',
   });
   orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
   return ordenes;
@@ -5203,6 +5204,28 @@ export const repositorioDemo: Repositorio = {
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   },
 
+  async eliminarRecorrida(empresaId, ordenId, version) {
+    const o = estado().ordenes.get(ordenId);
+    const u = await usuarioActual();
+    if (!o || o.empresaId !== empresaId || !u || o.origen !== 'recorrida' || o.creadoPor !== u.usuarioId) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'Solo quien empezó la recorrida la puede eliminar.' };
+    }
+    if (o.version !== version) return CONFLICTO;
+    if (!['nueva', 'asignada', 'en_curso', 'pausada'].includes(o.estado)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'La recorrida ya terminó: no se puede eliminar.' };
+    }
+    const claves = o.formularios.map((f) => `${o.id}|${f.id}`);
+    if (claves.some((k) => estado().respuestas.get(k)?.estado === 'enviada')) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya enviaste el formulario y salieron tickets: no se puede eliminar.' };
+    }
+    for (const k of claves) estado().respuestas.delete(k);
+    const ahora = new Date().toISOString();
+    o.historial.push({ id: crypto.randomUUID(), fecha: ahora, de: o.estado, a: 'cancelada', motivo: 'Recorrida eliminada por quien la empezó.', por: u.nombre });
+    o.estado = 'cancelada';
+    o.version += 1;
+    return { ok: true };
+  },
+
   async iniciarRecorrida(empresaId, localId, formularioId) {
     const local = estado().locales.get(localId);
     if (!local || local.empresaId !== empresaId || !(await puedeEn(empresaId, 'recorridas.iniciar', localId))) {
@@ -5229,7 +5252,7 @@ export const repositorioDemo: Repositorio = {
         { id: crypto.randomUUID(), fecha: ahora, de: null, a: 'nueva', motivo: null, por: u.nombre },
         { id: crypto.randomUUID(), fecha: ahora, de: 'nueva', a: 'en_curso', motivo: 'Recorrida iniciada por quien la hace.', por: u.nombre },
       ],
-      comentarios: [],
+      comentarios: [], origen: 'recorrida', creadoPor: u.usuarioId,
     } as OrdenDemo);
     return { ok: true, datos: { id } };
   },

@@ -15,6 +15,8 @@ import { fechaHora } from '@/lib/fechas';
 import { estadoRespuesta, puedeCompletarFormularios } from '../../../respuestas';
 import { CompletarFormulario } from './CompletarFormulario';
 import { TicketsGenerados } from '@/componentes/formularios/TicketsGenerados';
+import { puedeEliminarRecorrida } from '@/lib/recorridas';
+import { EliminarRecorrida } from '../../EliminarRecorrida';
 
 export const metadata: Metadata = { title: 'Formulario de la OT' };
 
@@ -122,6 +124,9 @@ export default async function PaginaFormularioOrden({
         )}
       </section>
       {tickets.length > 0 ? <TicketsGenerados tickets={tickets} /> : null}
+      {puedeEliminarRecorrida(orden, sesion.usuarioId, formularios.some((f) => f.respuesta?.estado === 'enviada')) ? (
+        <EliminarRecorrida ordenId={orden.id} version={orden.version} />
+      ) : null}
     </div>
   );
 }

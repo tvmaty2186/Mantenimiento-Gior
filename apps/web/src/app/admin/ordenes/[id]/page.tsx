@@ -20,6 +20,8 @@ import { FormularioOrden } from '../FormularioOrden';
 import { NuevoComentario } from '../NuevoComentario';
 import { estadoRespuesta, puedeCompletarFormularios } from '../respuestas';
 import { TicketsGenerados } from '@/componentes/formularios/TicketsGenerados';
+import { puedeEliminarRecorrida } from '@/lib/recorridas';
+import { EliminarRecorrida } from './EliminarRecorrida';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 
 export const metadata: Metadata = { title: 'Orden de trabajo' };
@@ -56,12 +58,12 @@ export default async function PaginaOrden({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; quitado?: string; repuesto?: string }>;
+  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; quitado?: string; repuesto?: string; recorridaEliminada?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const { id } = await params;
-  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, quitado, repuesto } = await searchParams;
+  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, quitado, repuesto, recorridaEliminada } = await searchParams;
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
@@ -185,6 +187,7 @@ export default async function PaginaOrden({
         </Alerta>
       ) : null}
       {formularioEnviado ? <Alerta tono="exito">{textos.mensajes.formularioEnviado}</Alerta> : null}
+      {recorridaEliminada ? <Alerta tono="exito">{textos.mensajes.recorridaEliminada}</Alerta> : null}
       {relevados.length > 0 ? <TicketsGenerados tickets={relevados} /> : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}
 
@@ -364,6 +367,10 @@ export default async function PaginaOrden({
           ))}
         </ol>
       </Seccion>
+
+      {puedeEliminarRecorrida(orden, sesion.usuarioId, formularios.some((f) => f.respuesta?.estado === 'enviada')) ? (
+        <EliminarRecorrida ordenId={orden.id} version={orden.version} />
+      ) : null}
     </div>
   );
 }

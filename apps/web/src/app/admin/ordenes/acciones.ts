@@ -258,3 +258,13 @@ export async function cargarEquipoRecorrida(
   revalidatePath('/admin/equipos');
   return { id: r.datos.id, codigo: equipo?.codigo ?? '' };
 }
+
+/** Quien empezó una recorrida sin terminar la elimina: queda cancelada y se descarta el borrador (ADR 115). */
+export async function eliminarRecorrida(ordenId: string, version: number): Promise<{ mensaje: string } | undefined> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const r = await (await repositorio()).eliminarRecorrida(empresa.id, ordenId, version);
+  if (!r.ok) return { mensaje: r.mensaje };
+  rutas(ordenId);
+  redirect(`/admin/ordenes/${ordenId}?recorridaEliminada=1`);
+}

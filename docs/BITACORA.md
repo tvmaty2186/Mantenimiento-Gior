@@ -356,14 +356,16 @@ desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-18)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219000200_recorridas.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261219000300_eliminar_recorrida.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
 **Recorridas (18/12, ADR 114):** preguntas nuevas **Tareas a programar** y **Equipos del local**; al enviar, un
 ticket por tarea y por equipo (que queda Fuera de servicio y vuelve a Operativo al validar la OT de su ticket).
 **Nueva recorrida** para el Supervisor regional (permiso `recorridas.iniciar`). Migraciones
 `20261219000100_catalogo_permisos.sql` y `20261219000200_recorridas.sql`. En producción se cargaron y publicaron los
 formularios **Mantenimiento preventivo de equipo** (uso Equipo, sin sección de seguridad) y **Recorrida general del
-local** (uso Local, sin encargado ni firma). Producción todavía no tiene personas con rol Supervisor regional.
+local** (uso Local, sin encargado ni firma). Hacen recorridas los Coordinadores (Lucas Peroncello, Julián Pandolfo, Matías Casco: al rol Coordinador se le sumó
+`recorridas.iniciar`, `ordenes.ejecutar` y `equipos.crear` el 18/12) y los Administradores. Quien empezó una
+recorrida sin enviar la puede eliminar (queda Cancelada, ADR 115).
 Tipos de equipo: 98 en la lista (80 sumados el 18/12, sin crear equipos).
 **Logos de marcas (18/12, ADR 113):** Locales › Marcas. Cargados en producción Kentucky, Sbarro, Chicken Chill
 (el ícono) y Capochetta, bajados de sus sitios oficiales, con la Edge Function temporal `cargar-logos-marcas`
@@ -589,6 +591,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-16 | ADR 110: Importar › Personal sin mail ni teléfono (los perfiles se crean igual, el enlace va después por WhatsApp). Sin migraciones ni cambios en la app. |
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
 | 2026-12-18 | ADR 112: crear un usuario con contraseña (Invitar › Con contraseña) y **Poner contraseña** en la ficha de la persona. Edge Function `invitar` versión 3. Sin migraciones. |
+| 2026-12-18 | ADR 115: eliminar una recorrida sin terminar (queda cancelada). Migración `20261219000300_eliminar_recorrida.sql`. Rol Coordinador de Gior con recorridas, completar OT y cargar equipos. |
 | 2026-12-18 | ADR 114: recorridas de local (preguntas Tareas a programar y Equipos del local que generan tickets, Nueva recorrida, permiso `recorridas.iniciar`). Migraciones `20261219000100_catalogo_permisos.sql` y `20261219000200_recorridas.sql`. Formularios **Mantenimiento preventivo de equipo** y **Recorrida general del local** publicados en producción. 80 tipos de equipo de gastronomía sumados. Logos de Dandy, Puny, Sunny y Güerrín cargados. |
 | 2026-12-18 | ADR 113: logo de cada marca de locales (Locales › Marcas y logo en la tabla de locales). Migración `20261218000100_logos_marcas.sql`. Logos de Kentucky, Sbarro, Chicken Chill y Capochetta cargados en producción. |
 | 2026-12-17 | ADR 111: tipos de equipo en una lista gestionable (pantalla Tipos de equipo, Tipo del equipo como lista, formularios e importación con la lista). Migración `20261217000100_tipos_equipo.sql`. Sin cambios en la app. |

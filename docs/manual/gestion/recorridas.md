@@ -3,7 +3,7 @@
 **Para qué sirve:** el supervisor recorre un local, completa el formulario "Recorrida general del local" y, al
 enviarlo, cada trabajo a programar y cada equipo que no funciona se vuelve un **ticket** para que el coordinador lo
 asigne a un técnico.
-**Quién la ve:** Supervisor regional (sus locales) y Administrador · permiso `recorridas.iniciar` · **Cómo se llega:**
+**Quién la ve:** Supervisor regional (sus locales), Administrador y, en Gior, Coordinador · permiso `recorridas.iniciar` · **Cómo se llega:**
 menú › Operación › **Nueva recorrida** (`/admin/recorridas/nueva`), o el botón **Nueva recorrida** en Órdenes de trabajo.
 
 ## Qué hay en la pantalla
@@ -31,6 +31,14 @@ menú › Operación › **Nueva recorrida** (`/admin/recorridas/nueva`), o el b
 | Qué le pasa | Texto (opcional) | Va en la descripción del ticket |
 | Cargar equipo | Botón | Abre **Nombre del equipo**, **Tipo de equipo**, **Guardar equipo** y **Cancelar**: lo crea en el local y lo deja elegido. Solo con permiso `equipos.crear` |
 
+### Eliminar recorrida
+Al pie de la OT y del formulario, solo para quien empezó la recorrida, mientras no la terminó ni envió el formulario.
+| Elemento (texto exacto) | Tipo | Qué hace |
+|---|---|---|
+| "La empezaste vos y todavía no la enviaste: si fue por error, la podés eliminar." | Ayuda | — |
+| Eliminar recorrida | Botón | Pide confirmar: "La recorrida queda cancelada y se borra lo que cargaste. ¿Seguro?" |
+| Sí, eliminar · Volver | Botones | Confirma o vuelve atrás |
+
 ### Tickets generados
 En la OT y en el formulario enviado: "Al enviar se crearon estos tickets para que el coordinador los asigne:" y la
 lista "TK-000123 · Título" con su estado. Cada uno abre la ficha del ticket.
@@ -52,6 +60,13 @@ coordinador recibe el aviso de ticket nuevo.
 2. El supervisor la empieza y completa el formulario como cualquier OT.
 **Resultado:** igual que arriba.
 
+### Eliminar una recorrida empezada por error
+1. Abrí la recorrida (OT o formulario).
+2. Al pie, tocá **Eliminar recorrida** y después **Sí, eliminar**.
+**Resultado:** "Eliminaste la recorrida: quedó cancelada.". La OT queda **Cancelada** con el motivo "Recorrida
+eliminada por quien la empezó." y se borra lo que habías cargado.
+**Captura:** `gestion/recorridas/eliminar`
+
 ### Después
 - El coordinador abre cada ticket y lo pasa a OT con un técnico (ficha del ticket › **Crear OT**).
 - Al **validar** la OT de un equipo, el equipo vuelve a **Operativo** solo.
@@ -66,6 +81,9 @@ coordinador recibe el aviso de ticket nuevo.
 | Elegí la urgencia de cada tarea. | Falta la urgencia | Elegila |
 | Llegaste al máximo de {n} tareas. | Tope de la pregunta | Juntá tareas parecidas |
 | Este local todavía no tiene equipos cargados. | Lista vacía | **Cargar equipo** |
+| Solo quien empezó la recorrida la puede eliminar. | Otra persona intenta eliminarla | Pedíselo a quien la empezó |
+| Ya enviaste el formulario y salieron tickets: no se puede eliminar. | El formulario ya se envió | Gestioná los tickets |
+| La recorrida ya terminó: no se puede eliminar. | Está finalizada, validada o cancelada | — |
 | Uno de los equipos elegidos no es de este local. Elegilo de nuevo. | El equipo se trasladó mientras completabas | Volvé a elegir |
 
 ## Reglas
