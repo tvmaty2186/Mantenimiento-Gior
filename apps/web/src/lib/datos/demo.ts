@@ -35,6 +35,7 @@ import {
   fechaHoraLatina,
   type TareaRelevada,
   type EquipoRelevado,
+  avisoObligatorio,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
@@ -2197,8 +2198,8 @@ function resumenItems(items: ItemEntrega[]) {
 }
 
 function notificarDemo(empresaId: string, usuarioId: string | null, tipo: string, titulo: string, cuerpo: string, enlace: string) {
-  // Como privado.notificar(): respeta lo que eligió la persona.
-  if (!usuarioId || estado().avisos.get(`${empresaId}|${usuarioId}|${tipo}`) === false) return;
+  // Como privado.notificar(): respeta lo que eligió la persona, salvo los avisos obligatorios (ADR 130).
+  if (!usuarioId || (!avisoObligatorio(tipo) && estado().avisos.get(`${empresaId}|${usuarioId}|${tipo}`) === false)) return;
   estado().notificaciones.push({
     id: `not-${crypto.randomUUID()}`, empresaId, usuarioId, tipo, titulo: titulo.slice(0, 80), cuerpo: cuerpo.slice(0, 300),
     enlace, leida: false, creadoEn: new Date().toISOString(),

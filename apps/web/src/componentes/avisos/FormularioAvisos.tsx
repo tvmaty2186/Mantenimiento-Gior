@@ -9,7 +9,7 @@ export interface GrupoFormulario {
   id: string;
   titulo: string;
   ayuda: string | null;
-  avisos: Array<{ codigo: string; etiqueta: string; activo: boolean }>;
+  avisos: Array<{ codigo: string; etiqueta: string; activo: boolean; siempre?: boolean }>;
 }
 
 export function FormularioAvisos({ grupos, volver }: { grupos: GrupoFormulario[]; volver: string }) {
@@ -24,7 +24,16 @@ export function FormularioAvisos({ grupos, volver }: { grupos: GrupoFormulario[]
             <legend className="mb-2 font-semibold">{g.titulo}</legend>
             {g.ayuda ? <p className="text-sm text-texto-2">{g.ayuda}</p> : null}
             {g.avisos.map((a) => (
-              <Casilla key={a.codigo} name={a.codigo} value="si" etiqueta={a.etiqueta} defaultChecked={a.activo} />
+              // Los de OT asignada no se pueden apagar (ADR 130): marcados y deshabilitados, con el motivo.
+              <Casilla
+                key={a.codigo}
+                name={a.codigo}
+                value="si"
+                etiqueta={a.etiqueta}
+                defaultChecked={a.siempre || a.activo}
+                disabled={a.siempre}
+                ayuda={a.siempre ? textos.ayudas.avisoSiempre : undefined}
+              />
             ))}
           </fieldset>
         ))}

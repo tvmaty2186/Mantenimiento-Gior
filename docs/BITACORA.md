@@ -371,7 +371,7 @@ y la lista de sus entregas. Migración `20261219001000_entregas_parciales_solici
 `entregar_solicitud`, `solicitudes_para_entregar`, `entregas_de_solicitud`; prueba pgTAP 073), **aplicada en
 producción** el 19/12 con el conector de Supabase. Las entregas viejas quedaron vinculadas con todo lo pedido.
 Después, **Mis pedidos** de la app muestra "Te dieron · Para retirar · Falta" por renglón (migración
-`20261219001100_cantidades_mis_solicitudes.sql`, aplicada en producción; actualización EAS publicada el 19/12).
+`20261219001200_cantidades_mis_solicitudes.sql`, aplicada en producción; actualización EAS publicada el 19/12).
 **Portal de los locales con inicio de botones (19/12, ADR 128):** pedido del dueño ("está horrible y casi sin
 funcionalidad"). Inicio con botones y burbujas, Cambiar local (supervisores), Pedidos (Abiertos / Para firmar),
 Técnicos (referente = Supervisor regional del local, con Llamar y WhatsApp; técnicos del local con cómo están hoy),
@@ -382,6 +382,7 @@ producción** el 19/12 con el conector de Supabase y probada como supervisor. Si
 referentes: achicar los locales de cada uno a su grupo (Personal › ficha › Locales). Todavía **no hay usuarios con rol
 Encargado de local**: crearlos con Invitar › Con contraseña (rol Encargado de local y su local).
 **Agenda como almanaque (19/12, ADR 127):** `/admin/agenda` con vistas Mes, Semana (por día o Por técnico) y Día, estado y marcas Vencida/Atrasada en cada OT, buscador y filtros (local, técnico, tipo de equipo, equipo, estado, prioridad, tipo, especialidad), Atrasadas de antes, Sin fecha programada y **Cambiar día** en el celular. Ya no quedan OT invisibles (OT-000003). Trae solo las OT de esas fechas (`ordenesAgenda`). Sin migraciones; no cambia la app de técnicos (sin EAS).
+**OT asignada con alarma (19/12, ADR 130):** migración `20261219001100_avisos_ot_insistentes.sql` (insiste cada 2 min, avisa a quien asigna a los 5 min, no se puede apagar). **Falta:** (1) APK nueva para el permiso de No molestar; (2) que los técnicos instalen la app y den el permiso de avisos: el 19/12 solo 1 de 25 técnicos tenía el celular registrado; (3) probarlo en un celular real.
 **Ingreso con usuario o mail (19/12):** el pedido del dueño: entrar con usuario y contraseña o con mail y contraseña, "pero seguro usen más el nombre de usuario". Ya funcionaban las dos (ADR 093 y 102); se cambió el campo a **Usuario o mail**, el teclado y los mensajes. Panel publicado y actualización EAS de la app publicada el 19/12.
 **Portal de encargados (19/12, ADR 125):** avisos y Mi legajo dentro del portal, **Técnico y día** en el pedido,
 **Terminados** con buscador, **Avisos en este celular** (Web Push) y **Buscar actualizaciones**. Migración
@@ -390,7 +391,8 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219001100_cantidades_mis_solicitudes.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261219001200_cantidades_mis_solicitudes.sql`, **salvo** `20261219001100_avisos_ot_insistentes.sql` (ADR 130),
+que todavía no se aplicó. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
@@ -678,4 +680,5 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 127: la Agenda pasa a ser un almanaque (Mes, Semana, Día) con estado al día, marcas Vencida/Atrasada, buscador, filtros, Atrasadas de antes, Sin fecha programada y Cambiar día en el celular; arregla las OT invisibles de técnicos fuera de la lista y el ruido de "Sin turno". Sin migraciones. |
 | 2026-12-19 | ADR 128: portal de los locales con inicio de botones (Pedidos, Técnicos con referente y estado de hoy, Mis equipos, Próximas visitas, Avisos, Mi legajo) y Cambiar local. Migración `20261219000900_portal_locales.sql` aplicada en producción. |
 | 2026-12-19 | ADR 129: entregas parciales de solicitudes. Entregas › **Pedidos para entregar** (Falta, En camino, Entregado, Entregar); en la solicitud, Cantidad a entregar por renglón y sus entregas. Migración `20261219001000_entregas_parciales_solicitud.sql` aplicada en producción. |
-| 2026-12-19 | ADR 129 en la app de técnicos: Mis pedidos con "Te dieron · Para retirar · Falta" por renglón. Migración `20261219001100_cantidades_mis_solicitudes.sql` aplicada en producción y actualización EAS publicada. |
+| 2026-12-19 | ADR 129 en la app de técnicos: Mis pedidos con "Te dieron · Para retirar · Falta" por renglón. Migración `20261219001200_cantidades_mis_solicitudes.sql` aplicada en producción y actualización EAS publicada. |
+| 2026-12-19 | ADR 130: la OT asignada suena como alarma (canal `ot-asignada`, prioridad alta), no se puede apagar, insiste cada 2 minutos y a los 5 avisa a quien asigna (`ot.sin_confirmar`). Migración `20261219001100_avisos_ot_insistentes.sql`. Necesita APK nueva para No molestar. |

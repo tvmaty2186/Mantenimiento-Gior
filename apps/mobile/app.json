@@ -15,7 +15,10 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "ar.gior.tecnicos"
+      "package": "ar.gior.tecnicos",
+      "permissions": [
+        "android.permission.ACCESS_NOTIFICATION_POLICY"
+      ]
     },
     "web": {
       "output": "single",

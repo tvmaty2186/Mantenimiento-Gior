@@ -14,6 +14,7 @@ import { misPermisos, resumenApp } from '@/lib/inicio';
 import { marcarOEncolar } from '@/lib/marcar-visita';
 import { miPerfil } from '@/lib/perfil';
 import { usePermisoUbicacionSiempre } from '@/lib/seguimiento';
+import { usePermisoAvisos } from '@/lib/avisos';
 import { useSesion } from '@/lib/sesion';
 import { posicionActual } from '@/lib/ubicacion';
 import { miVisitaAbierta } from '@/lib/visitas';
@@ -51,6 +52,8 @@ export default function Inicio() {
   }, [aviso]);
   // Sin el permiso "Todo el tiempo" la ubicación solo se manda con la app abierta (ADR 090).
   const ubicacion = usePermisoUbicacionSiempre(empresa?.id ?? null);
+  // Sin avisos no se entera de las OT asignadas (ADR 130): va primero y en rojo.
+  const avisos = usePermisoAvisos(empresa?.id ?? null);
 
   const cargar = useCallback(async () => {
     if (!empresa || !sesion) return;
@@ -156,6 +159,19 @@ export default function Inicio() {
       {sesion ? <EstadoCola usuarioId={sesion.user.id} guardadoEn={guardadoEn} /> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       {mensajeVisita ? <Aviso tono="info">{mensajeVisita}</Aviso> : null}
+      {avisos.apagados ? (
+        <>
+          <Aviso tono="peligro">{textos.mensajes.avisosApagadosOt}</Aviso>
+          <Boton onPress={() => void avisos.activar()}>{textos.botones.activarAvisos}</Boton>
+        </>
+      ) : avisos.ofrecerNoMolestar ? (
+        <>
+          <Aviso tono="alerta">{textos.mensajes.alarmaNoMolestar}</Aviso>
+          <Boton variante="secundario" onPress={() => void avisos.permitirNoMolestar()}>
+            {textos.botones.permitirNoMolestar}
+          </Boton>
+        </>
+      ) : null}
       {ubicacion.falta ? (
         <>
           <Aviso tono="alerta">{textos.mensajes.ubicacionSiempre}</Aviso>

@@ -1,4 +1,4 @@
-import { GRUPOS_AVISO, TIPOS_AVISO, avisoActivo, avisosDisponibles, type GrupoAviso } from '@gior/shared';
+import { GRUPOS_AVISO, TIPOS_AVISO, avisoActivo, avisoObligatorio, avisosDisponibles, type GrupoAviso } from '@gior/shared';
 import { Alerta, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -36,7 +36,7 @@ export async function ConfigurarAvisos({
     ayuda: g === 'mi_local' ? textos.ayudas.avisoMiLocal : null,
     avisos: disponibles
       .filter((c) => TIPOS_AVISO[c].grupo === g)
-      .map((c) => ({ codigo: c, etiqueta: TIPOS_AVISO[c].etiqueta, activo: avisoActivo(c, elegidos, permisos) })),
+      .map((c) => ({ codigo: c, etiqueta: TIPOS_AVISO[c].etiqueta, activo: avisoActivo(c, elegidos, permisos), siempre: avisoObligatorio(c) })),
   })).filter((g) => g.avisos.length > 0);
   return (
     <div className="flex w-full flex-col gap-6">
