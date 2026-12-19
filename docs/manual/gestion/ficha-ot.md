@@ -12,6 +12,7 @@ separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. **Guardar OT
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
+| Lo que contó el local | Sección | Lo que contó el local al reportar (ADR 138): cartel rojo **Peligro:**, **Qué pasa**, **¿Funciona?**, **¿Afecta la venta?**, **¿Desde cuándo?**, **Horario para ir** y **Contacto** (el teléfono llama). Es lo mismo que ve el técnico en la app | OT que salió de un pedido del portal (con permiso para ver tickets) |
 | Historial | Sección | Un renglón por cambio de estado, del más nuevo al más viejo | Siempre |
 | Estado anterior → Estado nuevo | Insignias | El cambio | Siempre |
 | Fecha · persona | Texto | Cuándo y quién | Siempre |
@@ -38,4 +39,5 @@ separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. **Guardar OT
 - La distancia se calcula contra la ubicación del local; si el local no tiene ubicación, se muestran las coordenadas.
 
 ## Datos demo
+OT-000001 "Freidora no calienta" salió del pedido TK-000006: muestra **Lo que contó el local** con el peligro "Chispas o humo".
 OT-000003 "Cámara con temperatura alta": todos los pasos de Tomás tienen ubicación y la pausa está "Lejos del local (640 m)". La finalización se hizo sin señal (media hora antes de llegar).

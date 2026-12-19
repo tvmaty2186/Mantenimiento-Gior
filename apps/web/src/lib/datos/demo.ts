@@ -639,6 +639,11 @@ function crearTickets(): Map<string, TicketDemo> {
   ticket('tk-6', 6, {
     localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-3', areaId: 'area-1', titulo: 'La freidora derecha no llega a temperatura',
     urgencia: 'alta', estado: 'convertido_en_ot', otId: 'ot-1', creadoEn: hace(26), version: 3,
+    // ADR 138: la OT-1 muestra "Lo que contó el local" (panel y app).
+    reporte: {
+      sintomas: ['no_calienta'], peligros: ['chispas_humo'], funciona: 'a_medias', afectaVenta: 'paro_sector', desde: 'ayer',
+      horario: 'antes_abrir', horarioDetalle: null, contactoNombre: 'Laura Encargada', contactoTelefono: '11 4567-8901',
+    },
   }, [[null, 'En revisión', 25], [null, 'Se creó la OT', 24]]);
   ticket('tk-7', 7, {
     localId: 'loc-palermo', areaId: 'area-2', titulo: 'No anda el enchufe de la caja', estado: 'cerrado',

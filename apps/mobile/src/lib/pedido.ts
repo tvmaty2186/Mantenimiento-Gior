@@ -8,6 +8,9 @@ export interface PedidoDeOt {
   descripcion: string | null;
   sintomas: Sintoma[];
   peligros: Peligro[];
+  funciona: string | null;
+  afectaVenta: string | null;
+  desde: string | null;
   horario: string | null;
   horarioDetalle: string | null;
   contactoNombre: string | null;
@@ -27,6 +30,9 @@ export async function pedidoDeOt(otId: string): Promise<PedidoDeOt | null> {
     descripcion: d.descripcion ?? null,
     sintomas: d.sintomas ?? [],
     peligros: d.peligros ?? [],
+    funciona: d.funciona ?? null,
+    afectaVenta: d.afecta_venta ?? null,
+    desde: d.desde ?? null,
     horario: d.horario ?? null,
     horarioDetalle: d.horario_detalle ?? null,
     contactoNombre: d.contacto_nombre ?? null,

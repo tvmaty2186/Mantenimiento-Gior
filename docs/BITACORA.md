@@ -364,6 +364,11 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**La misma OT en el panel y en la app, y mensajes con el local (19/12, ADR 138):** la app muestra las mismas
+secciones que el panel (Datos de la OT, Técnicos asignados, Fotos y archivos, Comentarios, Historial, Lo que contó el
+local) con `public.ficha_ot_app`; el panel muestra Lo que contó el local en la OT. El técnico escribe y manda fotos en
+la conversación del pedido (la del portal) y recibe aviso cuando el local contesta. Migración
+`20261219001800_ficha_ot_app.sql` (prueba pgTAP 080), aplicada en producción; app por EAS.
 **El técnico ve lo que mandó el local (19/12, ADR 137):** en el detalle de la OT de la app, **Lo que mandó el local**
 (peligro, qué pasa, horario, contacto con **Llamar**, fotos y **Ver video N**). `public.pedido_de_ot` y
 `privado.ve_ot_del_ticket`: quien ve la OT ve el pedido y los archivos del ticket que la originó, sin `tickets.ver`.
@@ -734,3 +739,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | Aviso "Te asignaron la OT" sin "00:00" en una OT sin hora (ADR 133): migración `20261219001500_aviso_ot_sin_hora.sql`, aplicada en producción con el conector de Supabase. |
 | 2026-12-19 | ADR 134, 135 y 136: el encargado solo entra al portal; Reportar un problema en una sola pantalla con el local elegido y hasta 2 videos cortos subidos directo a Storage (migración `20261219001600_videos_reporte.sql`, prueba pgTAP 078); los técnicos solo entran a la app (`/solo-app`). Terminado el trabajo de la sesión "Alertas de solicitudes en admin" cortada por el límite de uso. Sin EAS. |
 | 2026-12-19 | El técnico ve en la app lo que mandó el local: peligro, contacto con Llamar, fotos y videos (ADR 137). Migración `20261219001700_pedido_de_ot_app.sql`, prueba pgTAP 079; app por EAS. |
+| 2026-12-19 | La misma OT en el panel y en la app (mismas secciones) y mensajes y fotos entre el técnico y el local, con avisos en los dos sentidos (ADR 138). Migración `20261219001800_ficha_ot_app.sql`, prueba pgTAP 080; app por EAS. |

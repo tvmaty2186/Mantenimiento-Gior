@@ -103,7 +103,9 @@ escribís el motivo dice "Contá por qué sigue el problema."). Después de reab
 En cada pedido que mandaste con **Reportar un problema** está **Lo que contó el local**: el peligro (en rojo, si
 marcaste uno), **Qué pasa**, **¿Funciona?**, **¿Afecta la venta?**, **¿Desde cuándo?**, **Horario para ir** y
 **Contacto** (el teléfono se puede tocar para llamar). Es lo mismo que ve el coordinador. No se puede cambiar: si
-falta algo, escribilo en la conversación del pedido.
+falta algo, escribilo en la conversación del pedido. El técnico asignado también escribe ahí desde su app (por ejemplo
+"Voy para allá" o "Quedó funcionando") y te puede mandar fotos, que aparecen en **Fotos y archivos** del pedido (ADR 138).
+Cada mensaje del técnico te llega como aviso "Te respondieron en TK-…"; lo que escribís vos le llega al técnico.
 
 ### Técnico y día
 Cuando tu pedido ya tiene una orden de trabajo, en el pedido aparece **Técnico y día**:

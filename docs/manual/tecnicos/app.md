@@ -183,11 +183,11 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 ### Detalle de la OT
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Título, estado y prioridad | Texto e insignias | Datos de la OT (el código va arriba) | Siempre |
-| Local · Programada para · Descripción · Equipos | Datos | Lo que hay que hacer. **Programada para** muestra fecha y hora, o solo la fecha si la OT es sin hora (ADR 133); en las listas dice "Hoy", "Mañana" o "Mar 22/12" sin hora | Si la OT los tiene |
-| Lo que mandó el local | Sección | Lo que contó el local al reportar (ADR 137). Solo con conexión | OT que nació de un pedido del portal |
+| Título, estado y prioridad | Texto e insignias | Datos de la OT (el código va arriba). Si es para atender ya, también **Inmediata** (roja) | Siempre |
+| Local · Programada para · Vence · Descripción · Equipos | Datos | Lo que hay que hacer. **Programada para** muestra fecha y hora, o solo la fecha si la OT es sin hora (ADR 133); en las listas dice "Hoy", "Mañana" o "Mar 22/12" sin hora | Si la OT los tiene |
+| Lo que contó el local | Sección | Lo que contó el local al reportar (ADR 137). Mismo título y datos que en el panel (ADR 138). Solo con conexión | OT que nació de un pedido del portal |
 | Peligro: (por ejemplo "Agua cerca de la luz") | Cartel rojo | Avisa que hay un peligro: tomá precauciones antes de tocar nada | Si el local marcó un peligro |
-| ¿Qué pasa? · Lo que escribió · Horario para ir · Contacto | Datos | Los síntomas elegidos, lo que escribió el local, a qué hora conviene ir y con quién hablar | Si el local los cargó |
+| Qué pasa · ¿Funciona? · ¿Afecta la venta? · ¿Desde cuándo? · Lo que escribió · Horario para ir · Contacto | Datos | Los síntomas elegidos, si el equipo anda, si les frena la venta, desde cuándo, lo que escribió el local, a qué hora conviene ir y con quién hablar | Si el local los cargó |
 | Llamar | Botón | Llama al teléfono del contacto | Si hay teléfono de contacto |
 | Fotos (miniaturas) | Imágenes | Al tocar una se abre grande | Si el local mandó fotos |
 | Ver video N | Botón | Abre el video en el reproductor del celular | Uno por cada video del local |
@@ -200,6 +200,18 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 | Finalizar | Botón | Pasa la OT a Para validar | OT En curso |
 | Pausar | Botón | Pide el motivo | OT En curso |
 | Por qué la pausás · Confirmar · Volver | Campo y botones | Escribís el motivo y confirmás la pausa, o volvés sin pausar | Después de tocar Pausar |
+| Mensajes con el local | Sección | La conversación del pedido: la misma que el encargado ve en su portal (ADR 138). Ayuda: "Lo ve el encargado en su portal y le llega un aviso. Si responde, te llega a vos." | OT que nació de un pedido del portal |
+| Mensajes (nombre · fecha y hora · texto) | Lista | Lo que escribieron vos, el local y la oficina; los tuyos van en violeta claro y los avisos del sistema en gris. Si no hay: "Todavía no hay mensajes." | Siempre en la sección |
+| Voy para allá · Llego en 30 minutos · Ya llegué · Quedó funcionando | Botones | Mandan ese mensaje al local con un toque | Siempre en la sección |
+| Escribile al local · Enviar mensaje | Campo y botón | Escribís un mensaje y lo mandás | Siempre en la sección |
+| Mandar una foto | Botón | Abre la cámara; la foto queda en **Fotos y archivos** del pedido (en el portal) y se manda el mensaje "Te mandé una foto del trabajo." | Siempre en la sección |
+| Datos de la OT | Sección | Los mismos datos que el panel: **Cuándo se atiende** (Programada o Inmediata), **Especialidad**, **Creada**, **Iniciada** y **Finalizada** (con "—" si todavía no pasó) | Siempre (sin señal, lo último guardado) |
+| Técnicos asignados | Sección | Quiénes trabajan la OT; el responsable dice "(técnico principal)". Si no hay: "Todavía no hay técnicos asignados." | Siempre |
+| Fotos y archivos | Sección | Lo subido a la OT (desde el panel, los formularios o la app), con fecha. Tocá uno para abrirlo. Si no hay: "Todavía no hay archivos subidos." | Siempre |
+| Agregar foto | Botón | Abre la cámara y sube la foto a la OT: "La foto se agregó." | OT no validada ni cancelada |
+| Comentarios | Sección | Los comentarios de la OT (los mismos del panel; los internos de la oficina no se ven). Si no hay: "Todavía no hay comentarios." | Siempre |
+| Comentario · Agregar comentario | Campo y botón | Suma un comentario a la OT: "El comentario se agregó." | OT no validada ni cancelada |
+| Historial | Sección | Cada cambio de estado (anterior → nuevo), fecha, quién y el motivo | Siempre |
 
 ### Completar un formulario
 | Elemento (texto exacto) | Tipo | Qué hace |
@@ -249,12 +261,24 @@ aunque cierres la app. Al tocar **Salir** se deja de mandar.
 del local estabas. Sin señal se guarda y se manda solo.
 **Captura:** `tecnicos/app/llegue-a-un-local`
 
-### Ver lo que mandó el local
+### Ver lo que contó el local
 1. Abrí la OT.
-2. Bajá hasta **Lo que mandó el local**: leé el peligro (si hay), qué pasa y el horario para ir.
+2. Bajá hasta **Lo que contó el local**: leé el peligro (si hay), qué pasa y el horario para ir.
 3. Para hablar con el local, tocá **Llamar**.
 4. Tocá una foto para verla grande, o **Ver video 1** para mirar el video.
 **Resultado:** llegás sabiendo qué pasa. Si no aparece la sección, la OT no viene de un pedido del portal o no hay señal.
+
+### Escribirle al local
+1. En la OT, bajá hasta **Mensajes con el local**.
+2. Tocá una respuesta rápida (por ejemplo **Voy para allá**) o escribí en **Escribile al local** y tocá **Enviar mensaje**.
+3. Para mandar una foto del trabajo, tocá **Mandar una foto** y sacala.
+**Resultado:** "El mensaje se envió." El encargado lo ve en la **Conversación** del pedido en su portal y le llega un
+aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…", que abre la OT. Necesita señal.
+
+### Comentar o sumar una foto a la OT
+1. En la OT, bajá hasta **Comentarios**, escribí en **Comentario** y tocá **Agregar comentario**.
+2. Para una foto, en **Fotos y archivos** tocá **Agregar foto**.
+**Resultado:** queda en la OT y la oficina lo ve en el panel, en las mismas secciones.
 
 ### Ir al local
 1. En la OT, tocá **Cómo llegar**.

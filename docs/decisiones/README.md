@@ -142,3 +142,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [135](135-reporte-una-pantalla-local-y-videos.md) | Reportar un problema en una sola pantalla, con el local elegido y videos cortos directo a Storage | Aceptada |
 | [136](136-tecnicos-solo-app.md) | Los técnicos solo entran a la app: el sistema y el portal los mandan a Entrá desde la app | Aceptada |
 | [137](137-tecnico-ve-pedido-del-local.md) | El técnico ve en la app lo que mandó el local (peligro, contacto con Llamar, fotos y videos), solo de sus OT | Aceptada |
+| [138](138-misma-ot-panel-app-y-mensajes-al-local.md) | La misma OT en el panel y en la app (mismas secciones) y mensajes y fotos entre el técnico y el local | Aceptada |

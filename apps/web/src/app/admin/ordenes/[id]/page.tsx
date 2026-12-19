@@ -24,6 +24,7 @@ import { TicketsDeLaOt } from './TicketsDeLaOt';
 import { puedeEliminarRecorrida } from '@/lib/recorridas';
 import { EliminarRecorrida } from './EliminarRecorrida';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
+import { FichaReporte } from '@/componentes/tickets/FichaReporte';
 
 export const metadata: Metadata = { title: 'Orden de trabajo' };
 
@@ -97,6 +98,9 @@ export default async function PaginaOrden({
           .filter((t) => t.localId === orden.localId && (t.estado === 'abierto' || t.estado === 'en_revision'))
           .map((t) => ({ id: t.id, nombre: `${codigoTicket(t.numero)} · ${t.titulo}` }))
       : [];
+  // ADR 138: lo que contó el local, igual que lo ve el técnico en la app.
+  const idOrigen = orden.ticketId ?? ticketsOt[0]?.id ?? null;
+  const ticketOrigen = veTickets && idOrigen ? await repo.ticket(empresa.id, idOrigen) : null;
   // Repuestos usados (ADR 076): egresos de stock cargados a esta OT.
   const usados = repuestos.filter((m) => m.tipo === 'egreso');
   const cercanos = puedeAsignar ? await tecnicosCercanos(repo, empresa.id, permisos, orden) : null;
@@ -237,6 +241,8 @@ export default async function PaginaOrden({
           editable={!cerrada && coordina('ordenes.crear')}
         />
       </Seccion>
+
+      {ticketOrigen?.reporte ? <FichaReporte reporte={ticketOrigen.reporte} /> : null}
 
       {asignarPrimero ? null : seccionAsignacion}
 

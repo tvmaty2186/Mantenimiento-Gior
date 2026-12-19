@@ -1,4 +1,4 @@
-import { fechaProgramadaLatina } from '@gior/shared';
+import { fechaHoraLatina, fechaProgramadaLatina } from '@gior/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -9,6 +9,9 @@ import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
 import { PedidoLocal } from '@/components/pedido-local';
+import { ArchivosOt, ComentariosOt, DatosOt, HistorialOt, TecnicosOt } from '@/components/ficha-ot';
+import { MensajesLocal } from '@/components/mensajes-local';
+import { fichaOtGuardada, type FichaOt } from '@/lib/ficha';
 import { pedidoDeOt, type PedidoDeOt } from '@/lib/pedido';
 import { posicionActual } from '@/lib/ubicacion';
 import { EstadoCola } from '@/components/estado-cola';
@@ -45,6 +48,7 @@ export default function DetalleOt() {
   const [formularios, setFormularios] = useState<FormularioDeOrden[]>([]);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
   const [pedido, setPedido] = useState<PedidoDeOt | null>(null);
+  const [ficha, setFicha] = useState<FichaOt | null>(null);
   const { sesion, empresa } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
   const { cola, pendientes } = useCola(usuarioId || null);
@@ -57,6 +61,8 @@ export default function DetalleOt() {
       setGuardadoEn(o.guardadoEn ?? f.guardadoEn);
       // Lo que mandó el local (ADR 137): sin conexión no se muestra, y la OT sigue andando igual.
       pedidoDeOt(id).then(setPedido, () => undefined);
+      // Lo mismo que muestra el panel (ADR 138); sin señal, lo último guardado.
+      fichaOtGuardada(id).then((r) => setFicha(r.datos), () => undefined);
     } catch (e) {
       setError(mensajeError(e));
       setOrden((o) => o ?? null);
@@ -151,6 +157,11 @@ export default function DetalleOt() {
   const estado = ESTADO_ORDEN[estadoVisto];
   const prioridad = PRIORIDAD_ORDEN[orden.prioridad];
   const acciones = accionesDisponibles(estadoVisto);
+  const abierta = estadoVisto !== 'validada' && estadoVisto !== 'cancelada';
+  const avisar = (o: string | null, e: string | null) => {
+    setOk(o);
+    setError(e);
+  };
   return (
     <Pantalla>
       <Stack.Screen options={{ title: codigoOrden(orden.numero) }} />
@@ -160,6 +171,7 @@ export default function DetalleOt() {
       <View style={estilos.fila}>
         <Insignia tono={estado.tono} texto={estado.texto} />
         <Insignia tono={prioridad.tono} texto={prioridad.texto} />
+        {ficha?.atencion === 'inmediata' ? <Insignia tono="peligro" texto={textos.estados.inmediata} /> : null}
         {sinEnviar ? <Insignia tono="alerta" texto={textos.estados.sinEnviar} /> : null}
       </View>
       {usuarioId ? <EstadoCola usuarioId={usuarioId} guardadoEn={guardadoEn} /> : null}
@@ -191,6 +203,7 @@ export default function DetalleOt() {
         </View>
       </View>
       {orden.programadaPara ? <Dato etiqueta={textos.etiquetas.programadaPara} valor={fechaProgramadaLatina(orden.programadaPara)} /> : null}
+      {orden.venceEn ? <Dato etiqueta={textos.etiquetas.venceEn} valor={fechaHoraLatina(orden.venceEn)} /> : null}
       {orden.descripcion ? <Dato etiqueta={textos.etiquetas.descripcion} valor={orden.descripcion} /> : null}
       {orden.equipos.length ? (
         <Dato etiqueta={textos.etiquetas.equipos} valor={orden.equipos.map((e) => `${e.codigo} · ${e.nombre}`).join('\n')} />
@@ -256,6 +269,18 @@ export default function DetalleOt() {
           </View>
         ))
       )}
+      {ficha?.ticketId && empresa ? (
+        <MensajesLocal ficha={{ ...ficha, ticketId: ficha.ticketId }} empresaId={empresa.id} alCambiar={() => void cargar()} avisar={avisar} />
+      ) : null}
+      {ficha && empresa ? (
+        <>
+          <DatosOt ficha={ficha} />
+          <TecnicosOt ficha={ficha} />
+          <ArchivosOt ficha={ficha} empresaId={empresa.id} otId={orden.id} puedeSubir={abierta} alCambiar={() => void cargar()} avisar={avisar} />
+          <ComentariosOt ficha={ficha} empresaId={empresa.id} otId={orden.id} puedeComentar={abierta} alCambiar={() => void cargar()} avisar={avisar} />
+          <HistorialOt ficha={ficha} />
+        </>
+      ) : null}
     </Pantalla>
   );
 }

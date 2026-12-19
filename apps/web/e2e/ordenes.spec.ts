@@ -116,6 +116,16 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByRole('button', { name: 'Guardar OT' })).toHaveCount(0);
   });
 
+  test('la OT muestra lo que contó el local, igual que la app del técnico (ADR 138)', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/ordenes/ot-1');
+    const ficha = page.getByRole('region', { name: 'Lo que contó el local' });
+    await expect(ficha.getByText(/Chispas o humo/)).toBeVisible();
+    await expect(ficha.getByText('No calienta')).toBeVisible();
+    await expect(ficha.getByText('Paramos un sector')).toBeVisible();
+    await expect(ficha.getByRole('link', { name: '11 4567-8901' })).toBeVisible();
+  });
+
   test('cancelar una OT nueva con motivo', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/ordenes/ot-4');

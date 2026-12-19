@@ -39,7 +39,7 @@ export async function subirAdjunto(
 /** Igual que subirAdjunto, para otra entidad (por ejemplo, la foto de una herramienta auditada – ADR 063). */
 export async function subirArchivo(
   empresaId: string,
-  entidad: 'orden' | 'auditoria_item',
+  entidad: 'orden' | 'auditoria_item' | 'ticket',
   entidadId: string,
   uri: string,
   nombre: string,

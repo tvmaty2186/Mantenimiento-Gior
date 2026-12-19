@@ -7,7 +7,7 @@ import { enlaceTelefono, textosPedido } from '@/utils/pedido';
 import { colores, espacio, letra } from '@/theme';
 
 /**
- * Lo que mandó el local para la OT (ADR 137): peligro, qué pasa, lo que escribió, horario para ir, contacto con
+ * Lo que contó el local para la OT (ADR 137; mismo título y datos que el panel, ADR 138): peligro, qué pasa, lo que escribió, horario para ir, contacto con
  * Llamar, fotos y videos. Las fotos se ven acá; los videos se abren en el reproductor del celular.
  */
 export function PedidoLocal({ pedido, alFallar }: { pedido: PedidoDeOt; alFallar: (mensaje: string) => void }) {
@@ -37,9 +37,9 @@ export function PedidoLocal({ pedido, alFallar }: { pedido: PedidoDeOt; alFallar
   };
 
   return (
-    <View style={estilos.caja} accessibilityLabel={textos.titulos.loQueMandoElLocal}>
+    <View style={estilos.caja} accessibilityLabel={textos.reporte.loQueConto}>
       <Text accessibilityRole="header" style={estilos.titulo}>
-        {textos.titulos.loQueMandoElLocal}
+        {textos.reporte.loQueConto}
       </Text>
       {t.peligros ? (
         <View style={estilos.peligro}>
@@ -48,7 +48,10 @@ export function PedidoLocal({ pedido, alFallar }: { pedido: PedidoDeOt; alFallar
           </Text>
         </View>
       ) : null}
-      {t.quePasa ? <Dato etiqueta={textos.reporte.quePasa} valor={t.quePasa} /> : null}
+      {t.quePasa ? <Dato etiqueta={textos.reporte.sintomasEtiqueta} valor={t.quePasa} /> : null}
+      {t.funciona ? <Dato etiqueta={textos.reporte.funciona} valor={t.funciona} /> : null}
+      {t.afecta ? <Dato etiqueta={textos.reporte.afectaVenta} valor={t.afecta} /> : null}
+      {t.desde ? <Dato etiqueta={textos.reporte.desde} valor={t.desde} /> : null}
       {pedido.descripcion ? <Dato etiqueta={textos.reporte.loQueEscribio} valor={pedido.descripcion} /> : null}
       {t.horario ? <Dato etiqueta={textos.reporte.horarioEtiqueta} valor={t.horario} /> : null}
       {pedido.contactoNombre || pedido.contactoTelefono ? (
