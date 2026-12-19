@@ -20,7 +20,7 @@ import {
   type TipoCampo,
   type Valores,
 } from '@gior/shared';
-import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, GrupoBotones, Insignia, Selector, cx, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, GrupoBotones, Insignia, Selector, cx, textos } from '@gior/ui';
 import { USOS_FORMULARIO, type Formulario, type UsoFormulario } from '@/lib/datos/tipos';
 import { ESTADO_FORMULARIO, TEXTO_USO } from '@/componentes/estados';
 import { BotonIcono } from '@/componentes/BotonIcono';
@@ -364,29 +364,20 @@ export function Constructor({
               </Selector>
             </Campo>
             {datos.uso === 'equipo' ? (
-              <fieldset className="flex flex-col gap-1">
-                <legend className="mb-1.5 font-semibold">{textos.etiquetas.tiposEquipo}</legend>
-                {erroresDatos.tiposEquipo ? <p className="text-peligro">{erroresDatos.tiposEquipo}</p> : null}
-                {tiposDisponibles.length === 0 ? (
-                  <p className="text-texto-2">{textos.mensajes.sinTiposEquipo}</p>
-                ) : (
-                  <div className="flex flex-wrap gap-x-6 gap-y-1">
-                    {tiposDisponibles.map((t) => (
-                      <Casilla
-                        key={t}
-                        etiqueta={t}
-                        checked={datos.tiposEquipo.includes(t)}
-                        onChange={(e) =>
-                          setDatos({
-                            ...datos,
-                            tiposEquipo: e.target.checked ? [...datos.tiposEquipo, t] : datos.tiposEquipo.filter((x) => x !== t),
-                          })
-                        }
-                      />
-                    ))}
-                  </div>
-                )}
-              </fieldset>
+              tiposDisponibles.length === 0 ? (
+                <p className="text-texto-2">{textos.mensajes.sinTiposEquipo}</p>
+              ) : (
+                // Desplegable con buscador: con 80 tipos, las casillas ocupaban media pantalla.
+                <Campo etiqueta={textos.etiquetas.tiposEquipo} error={erroresDatos.tiposEquipo}>
+                  <Desplegable
+                    name="tiposEquipo"
+                    multiple
+                    opciones={tiposDisponibles.map((t) => ({ id: t, nombre: t }))}
+                    valor={datos.tiposEquipo}
+                    alCambiar={(v) => setDatos({ ...datos, tiposEquipo: v })}
+                  />
+                </Campo>
+              )
             ) : null}
           </section>
 

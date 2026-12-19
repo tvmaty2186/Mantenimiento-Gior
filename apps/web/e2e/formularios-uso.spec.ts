@@ -19,7 +19,9 @@ test.describe('Formularios: para qué se usan', () => {
     // Sin tipo elegido no deja guardar.
     await page.getByRole('button', { name: 'Guardar borrador' }).click();
     await expect(page.getByText('Elegí al menos un tipo de equipo.')).toBeVisible();
-    await page.getByRole('checkbox', { name: 'Freidora', exact: true }).check();
+    await page.getByRole('button', { name: 'Tipos de equipo', exact: true }).click();
+    await page.getByRole('listbox').getByRole('option', { name: 'Freidora', exact: true }).click();
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Agregar pregunta' }).last().click();
     await page.getByRole('button', { name: 'Sí / No', exact: true }).click();
     await page.getByLabel('Pregunta', { exact: true }).fill('¿Se cambió el aceite?');

@@ -19,7 +19,7 @@ menú › Formularios (`/admin/formularios`)
 |---|---|---|---|
 | Para qué se usa | Lista | Cualquier tarea · Tipos de equipo · El local entero | — |
 | Ayuda: "Sirve para sugerirlo al armar una OT o un plan. Los tipos salen de los equipos cargados." | Texto | — | — |
-| Tipos de equipo | Casillas | Un casillero por cada tipo de la lista [Tipos de equipo](tipos-equipo.md) (Freidora, Cámara, Termotanque...) | Si no elegiste "Tipos de equipo" |
+| Tipos de equipo | Lista (varios, con buscador) | Los tipos de la lista [Tipos de equipo](tipos-equipo.md) (Freidora, Cámara, Termotanque...). Los elegidos quedan abajo como etiquetas con ✕ para quitarlos; arriba dice "Elegiste N" | Si no elegiste "Tipos de equipo" |
 
 ### Ficha del formulario (sección Dónde se usa)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -57,7 +57,7 @@ Cómo se completan: ver [Recorridas de local](recorridas.md).
 ### Marcar un formulario para un tipo de equipo
 1. Andá a **Formularios** y abrí el formulario.
 2. En **Para qué se usa** elegí **Tipos de equipo**.
-3. Tildá los tipos, por ejemplo **Freidora**.
+3. Tocá **Tipos de equipo**, escribí para buscar y elegí los tipos, por ejemplo **Freidora**.
 4. Tocá **Guardar borrador**.
 **Resultado:** "El borrador se guardó." y en la lista se ve "Tipos de equipo: Freidora".
 **Captura:** `gestion/formularios/uso`
@@ -97,7 +97,7 @@ se completan solo desde la app.
 ## Mensajes posibles
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|
-| Elegí al menos un tipo de equipo. | Elegiste "Tipos de equipo" sin tildar ninguno | Tildá uno o cambiá "Para qué se usa" |
+| Elegí al menos un tipo de equipo. | Elegiste "Tipos de equipo" sin elegir ninguno | Elegí uno o cambiá "Para qué se usa" |
 | No hay tipos de equipo. Sumalos en Configuración › Tipos de equipo. | La lista de tipos está vacía o toda dada de baja | Creá los tipos en Tipos de equipo |
 | Elegí tipos de equipo de la lista. | Un tipo elegido ya no está en la lista | Elegí otro |
 | El archivo pesa más de 4 MB. | Foto o archivo muy pesado | Achicalo |
