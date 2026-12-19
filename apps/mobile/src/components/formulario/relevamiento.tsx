@@ -43,11 +43,11 @@ export function Tareas({
           />
           <Text style={estilos.subtitulo}>{textos.etiquetas.especialidad}</Text>
           <View style={estilos.opciones}>
-            <Opcion tipo="radio" marcada={t.especialidad_id === null} onPress={() => cambiar(i, { especialidad_id: null })}>
+            <Opcion enLinea tipo="radio" marcada={t.especialidad_id === null} onPress={() => cambiar(i, { especialidad_id: null })}>
               {textos.etiquetas.sinEspecialidad}
             </Opcion>
             {especialidades.map((e) => (
-              <Opcion key={e.id} tipo="radio" marcada={t.especialidad_id === e.id} onPress={() => cambiar(i, { especialidad_id: e.id })}>
+              <Opcion key={e.id} enLinea tipo="radio" marcada={t.especialidad_id === e.id} onPress={() => cambiar(i, { especialidad_id: e.id })}>
                 {e.nombre}
               </Opcion>
             ))}
@@ -55,7 +55,7 @@ export function Tareas({
           <Text style={estilos.subtitulo}>{textos.etiquetas.urgenciaTarea}</Text>
           <View style={estilos.opciones}>
             {URGENCIAS_TAREA.map((u) => (
-              <Opcion key={u} tipo="radio" marcada={t.urgencia === u} onPress={() => cambiar(i, { urgencia: u })}>
+              <Opcion key={u} enLinea tipo="radio" marcada={t.urgencia === u} onPress={() => cambiar(i, { urgencia: u })}>
                 {TEXTO_URGENCIA_TAREA[u]}
               </Opcion>
             ))}
