@@ -7,18 +7,21 @@ en la app. **Lo retira en un pañol:** al llegar, el GPS avisa y firma la recepc
 
 ## Pedidos para entregar (lista de Entregas)
 En **Materiales › Entregas** (`/admin/entregas`), arriba de la lista de entregas, está **Pedidos para entregar**: las
-solicitudes "En el pañol" o "Para retirar" con lo que falta de cada una. Solo con permiso `entregas.registrar` y si hay alguna.
+solicitudes activas — "Nueva" (esperando aprobación), "En el pañol" o "Para retirar" — con todo lo pedido y lo que falta
+de cada una (ADR 141). Ayuda: "Solicitudes activas con todo lo pedido. Aprobá las nuevas y tocá Entregar para darlo
+todo o una parte." Solo con permiso `entregas.registrar` y si hay alguna.
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Número | Columna (enlace) | **SOL-000008**: abre la solicitud | — |
-| Estado | Columna | En el pañol o Para retirar | — |
+| Estado | Columna | Nueva, En el pañol o Para retirar | — |
 | Para quién, Local | Columnas | A quién va y de qué local es | — |
 | Falta | Columna | Lo que todavía no se preparó (ejemplo: `6 u Cinta aisladora`) | — |
 | En camino | Columna | Lo que está en entregas sin firmar | — |
 | Entregado | Columna | Lo ya firmado o confirmado | — |
 | Pedido | Columna | Todo lo que se pidió | — |
-| Entregar | Botón en cada fila | Abre la solicitud en **Preparar entrega** para darlo todo o una parte | Si ya no falta nada (todo en camino) |
+| Aprobar | Botón en las filas "Nueva" | Abre la solicitud en **Acciones**, donde tocás **Aprobar**; después aparece **Entregar** | Si no la podés aprobar: dice "Espera aprobación" |
+| Entregar | Botón en cada fila aprobada | Abre la solicitud en **Preparar entrega** para darlo todo o una parte | Si ya no falta nada (todo en camino) |
 
 ### Entregar todo o una parte de un pedido
 1. En **Pedidos para entregar**, tocá **Entregar** en la fila (ejemplo: `SOL-000008`).

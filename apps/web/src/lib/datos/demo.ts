@@ -4806,14 +4806,18 @@ export const repositorioDemo: Repositorio = {
   },
 
   async solicitudesParaEntregar(empresaId) {
-    // Como public.solicitudes_para_entregar() (ADR 129).
+    // Como public.solicitudes_para_entregar() (ADR 129; con las "Nueva" desde ADR 141).
     if (!(await puedeEn(empresaId, 'entregas.registrar'))) return [];
-    return [...estado().solicitudes.values()]
-      .filter((x) => x.empresaId === empresaId && (x.estado === 'en_panol' || x.estado === 'para_retirar') && x.categoria !== 'herramienta')
-      .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))
+    const lista = [...estado().solicitudes.values()]
+      .filter((x) => x.empresaId === empresaId && ['nueva', 'en_panol', 'para_retirar'].includes(x.estado) && x.categoria !== 'herramienta')
+      .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn));
+    const aprobables = new Set<string>();
+    for (const x of lista) if (await repositorioDemo.puedoAprobarSolicitud(empresaId, x.id)) aprobables.add(x.id);
+    return lista
       .map((x) => {
         const c = cantidadesSolicitudDemo(x);
         return {
+          puedoAprobar: aprobables.has(x.id),
           id: x.id, numero: x.numero, estado: x.estado, paraNombre: nombreDe(x.paraId) || 'Sin nombre',
           localNombre: x.localId ? estado().locales.get(x.localId)?.nombre ?? null : null, creadoEn: x.creadoEn,
           items: x.items.map((i, n) => ({ id: `${x.id}:${n}`, descripcion: i.descripcion, unidad: i.unidad, talle: i.talle,

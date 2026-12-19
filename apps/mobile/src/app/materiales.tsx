@@ -18,7 +18,7 @@ const CATEGORIA: Record<string, string> = Object.fromEntries(CATEGORIAS.map((c) 
 /** Mis pedidos de materiales con su estado, y el botón para pedir (ADR 069). */
 export default function Materiales() {
   const { empresa, sesion } = useSesion();
-  const { creada } = useLocalSearchParams<{ creada?: string }>();
+  const { creada, fotoFallo } = useLocalSearchParams<{ creada?: string; fotoFallo?: string }>();
   const [lista, setLista] = useState<SolicitudApp[] | null>(null);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +45,7 @@ export default function Materiales() {
     <Pantalla>
       <Boton onPress={() => router.push('/pedir')}>{textos.botones.pedirMateriales}</Boton>
       {creada ? <Aviso tono="exito">{textos.mensajes.solicitudCreada}</Aviso> : null}
+      {fotoFallo ? <Aviso tono="alerta">{textos.mensajes.fotoSolicitudNoSubio}</Aviso> : null}
       {guardadoEn ? <Aviso tono="alerta">{textos.mensajes.sinConexion}</Aviso> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       {lista && lista.length === 0 ? <Aviso tono="info">{textos.mensajes.sinPedidosMateriales}</Aviso> : null}

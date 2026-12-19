@@ -2,7 +2,7 @@
 
 import Link from '@/componentes/Enlace';
 import { useCallback, useMemo } from 'react';
-import { HandHelping } from 'lucide-react';
+import { Check, HandHelping } from 'lucide-react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { PedidoParaEntregar } from '@/lib/datos/tipos';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -17,7 +17,8 @@ const lista = (items: Renglon[], cuanto: (i: Renglon) => number) =>
     .map((i) => `${cantidadConUnidad(cuanto(i), i.unidad)} ${i.descripcion}${i.talle ? ` (${textos.etiquetas.talle} ${i.talle})` : ''}`)
     .join(', ');
 
-/** Solicitudes con algo por entregar (ADR 129): qué se pidió, qué salió y qué falta; Entregar lleva a la solicitud. */
+/** Solicitudes con algo por entregar (ADR 129): qué se pidió, qué salió y qué falta; Entregar lleva a la solicitud.
+ * Las "Nueva" también aparecen, con Aprobar si quien mira puede (ADR 141). */
 export function TablaPedidosEntregar({
   filas,
   preferencias,
@@ -61,7 +62,19 @@ export function TablaPedidosEntregar({
         titulo: textos.botones.entregar,
         valor: () => '',
         celda: (x) =>
-          x.items.some((i) => falta(i) > 0) ? (
+          x.estado === 'nueva' ? (
+            x.puedoAprobar ? (
+              <BotonEnlace
+                href={`/admin/solicitudes/${x.id}#acciones`}
+                icono={<Check className="size-5" />}
+                etiquetaAccesible={`${textos.botones.aprobar} ${codigoSolicitud(x.numero)}`}
+              >
+                {textos.botones.aprobar}
+              </BotonEnlace>
+            ) : (
+              <span className="text-sm text-texto-2">{textos.etiquetas.esperaAprobacion}</span>
+            )
+          ) : x.items.some((i) => falta(i) > 0) ? (
             <BotonEnlace
               href={`/admin/solicitudes/${x.id}#preparar`}
               variante="secundario"

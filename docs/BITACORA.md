@@ -364,6 +364,10 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Entregas con todas las solicitudes y fotos del técnico (19/12, ADR 141):** Pedidos para entregar incluye las
+"Nueva" con Aprobar (`solicitudes_para_entregar` devuelve `puedo_aprobar`); la app deja sacar o elegir hasta 4 fotos
+al pedir materiales (`archivos` con entidad `solicitud`). Migración `20261219002200_pedidos_para_entregar_con_nuevas.sql`
+(prueba pgTAP 083), aplicada en producción; app por EAS.
 **Ficha de la solicitud y el admin aprueba la suya (19/12, ADR 140):** lo pedido es una tabla clara (**Lo pedido**:
 ítem, descripción, talle, cantidad, unidad y, con entregas, entregado/en camino/falta), con Acciones justo debajo. Sin
 control de stock (`usa_stock` falso, como Gior) no se muestra nada de stock. `privado.otro_aprueba_solicitud`: si
@@ -746,3 +750,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | El técnico ve en la app lo que mandó el local: peligro, contacto con Llamar, fotos y videos (ADR 137). Migración `20261219001700_pedido_de_ot_app.sql`, prueba pgTAP 079; app por EAS. |
 | 2026-12-19 | La misma OT en el panel y en la app (mismas secciones) y mensajes y fotos entre el técnico y el local, con avisos en los dos sentidos (ADR 138). Migración `20261219001800_ficha_ot_app.sql`, prueba pgTAP 080; app por EAS. |
 | 2026-12-19 | Ficha de la solicitud: tabla **Lo pedido** clara, Acciones arriba, sin avisos de stock cuando la empresa no lo usa; el administrador aprueba su propia solicitud si no hay otro administrador (ADR 140). Migración `20261219002100_admin_aprueba_su_solicitud.sql`, prueba pgTAP 082. Sin EAS. |
+| 2026-12-19 | Entregas › Pedidos para entregar muestra también las solicitudes nuevas con Aprobar; el técnico saca o elige fotos al pedir materiales en la app (ADR 141). Migración `20261219002200_pedidos_para_entregar_con_nuevas.sql`, prueba pgTAP 083; app por EAS. |

@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { Pantalla } from '@/components/pantalla';
+import { achicarFoto, subirArchivo } from '@/lib/archivos';
 import { catalogo, pedirMateriales, type ArticuloApp } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { CATEGORIAS, prepararRenglones, type CategoriaPedido, type RenglonPedido } from '@/utils/materiales';
+
+/** Hasta 4 fotos por pedido (ADR 141): las saca quien pide. */
+const MAX_FOTOS = 4;
 
 const VACIO: RenglonPedido = { articuloId: null, descripcion: '', cantidad: '1' };
 
@@ -39,6 +44,7 @@ export default function Pedir() {
   const [articulos, setArticulos] = useState<ArticuloApp[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [fotos, setFotos] = useState<string[]>([]);
 
   useEffect(() => {
     if (!empresa) return;
@@ -59,12 +65,35 @@ export default function Pedir() {
     setEnviando(true);
     setError(null);
     try {
-      await pedirMateriales(empresa.id, { categoria, otId: ot ?? null, urgente, motivo: motivo.trim() || null, items: p.items });
-      router.replace({ pathname: '/materiales', params: { creada: '1' } });
+      const id = await pedirMateriales(empresa.id, { categoria, otId: ot ?? null, urgente, motivo: motivo.trim() || null, items: p.items });
+      // Las fotos se suben a la solicitud ya creada; si alguna falla, el pedido igual queda hecho.
+      let fallo = false;
+      for (const [n, uri] of fotos.entries()) {
+        try {
+          await subirArchivo(empresa.id, 'solicitud', id, uri, `foto-${n + 1}.jpg`, ['jpg']);
+        } catch {
+          fallo = true;
+        }
+      }
+      router.replace({ pathname: '/materiales', params: { creada: '1', ...(fallo ? { fotoFallo: '1' } : {}) } });
     } catch (e) {
       setError(esSinConexion(e) ? textos.mensajes.sinConexion : mensajeError(e));
       setEnviando(false);
     }
+  };
+
+  const sumarFoto = async (desde: 'camara' | 'galeria') => {
+    const permiso = desde === 'camara' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permiso.granted) {
+      setError(textos.mensajes.sinPermisoCamara);
+      return;
+    }
+    const opciones: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, exif: false };
+    const r = desde === 'camara' ? await ImagePicker.launchCameraAsync(opciones) : await ImagePicker.launchImageLibraryAsync(opciones);
+    const elegida = r.canceled ? null : r.assets[0];
+    if (!elegida) return;
+    const uri = await achicarFoto(elegida.uri, elegida.width);
+    setFotos((fs) => [...fs, uri].slice(0, MAX_FOTOS));
   };
 
   return (
@@ -121,6 +150,26 @@ export default function Pedir() {
           {textos.botones.agregarOtro}
         </Boton>
       ) : null}
+      <Text style={estilos.etiqueta}>{textos.etiquetas.fotosOpcional}</Text>
+      <Text style={estilos.ayuda}>{textos.ayudas.fotosSolicitud}</Text>
+      {fotos.map((uri, n) => (
+        <View key={uri} style={estilos.foto}>
+          <Image source={{ uri }} style={estilos.miniatura} accessibilityLabel={`${textos.etiquetas.fotos} ${n + 1}`} />
+          <Boton variante="secundario" onPress={() => setFotos((fs) => fs.filter((_, j) => j !== n))}>
+            {`${textos.botones.quitarFoto} ${n + 1}`}
+          </Boton>
+        </View>
+      ))}
+      {fotos.length < MAX_FOTOS ? (
+        <View style={estilos.grilla}>
+          <Boton variante="secundario" onPress={() => void sumarFoto('camara')}>
+            {textos.botones.sacarFoto}
+          </Boton>
+          <Boton variante="secundario" onPress={() => void sumarFoto('galeria')}>
+            {textos.botones.elegirFoto}
+          </Boton>
+        </View>
+      ) : null}
       <Opcion texto={textos.etiquetas.esUrgente} elegida={urgente} onPress={() => setUrgente(!urgente)} />
       <Campo etiqueta={textos.etiquetas.motivo} opcional value={motivo} onChangeText={setMotivo} maxLength={500} multiline />
       <Boton onPress={enviar} cargando={enviando}>
@@ -132,6 +181,9 @@ export default function Pedir() {
 
 const estilos = StyleSheet.create({
   etiqueta: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
+  ayuda: { fontSize: letra.chica, color: colores.texto2 },
+  foto: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
+  miniatura: { width: 72, height: 72, borderRadius: 6, backgroundColor: colores.borde },
   grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
   opcion: {
     minHeight: ALTO_TACTIL,

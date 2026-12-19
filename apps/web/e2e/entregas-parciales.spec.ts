@@ -45,4 +45,15 @@ test.describe('Entregas parciales de solicitudes', () => {
     await expect(fila2).toContainText('4 u Cinta aisladora');
     await expect(fila2).toContainText('2 u Cinta aisladora');
   });
+
+  test('en Entregas también aparecen las solicitudes nuevas, con todo lo pedido y Aprobar (ADR 141)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/entregas');
+    const fila = page.getByRole('region', { name: 'Pedidos para entregar' }).first().getByRole('row', { name: /SOL-000001/ });
+    await expect(fila).toContainText('Nueva');
+    await expect(fila).toContainText('Camisa de trabajo');
+    await fila.getByRole('link', { name: 'Aprobar', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/solicitudes\/.+#acciones$/);
+    await expect(page.getByRole('button', { name: 'Aprobar' })).toBeVisible();
+  });
 });

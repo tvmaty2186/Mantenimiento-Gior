@@ -2032,6 +2032,7 @@ export const repositorioSupabase: Repositorio = {
     if (error) throw error;
     return ((data ?? []) as any[]).map((s) => ({
       id: s.id, numero: Number(s.numero), estado: s.estado, paraNombre: s.para ?? '', localNombre: s.local ?? null, creadoEn: s.creado_en,
+      puedoAprobar: s.puedo_aprobar === true,
       items: ((s.items ?? []) as any[]).map((i) => ({
         id: i.id, descripcion: i.descripcion, unidad: i.unidad, talle: i.talle ?? null,
         cantidad: Number(i.cantidad), entregada: Number(i.entregada), enCamino: Number(i.en_camino),

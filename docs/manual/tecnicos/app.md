@@ -290,8 +290,11 @@ cargada, avisa "El local no tiene dirección cargada.".
 2. Elegí la categoría: Repuesto, Insumo, Herramienta, EPP o Ropa de trabajo.
 3. En **¿Qué necesitás?** escribí el nombre: si está en el pañol aparece abajo y lo tocás; si no, queda lo que escribiste.
 4. Poné la **Cantidad**. Para pedir otra cosa, tocá **Agregar otro**.
-5. Si hace falta ya, tocá **Es urgente**. Podés escribir el **Motivo**.
-6. Tocá **Enviar pedido**.
+5. En **Fotos (opcional)** tocá **Sacar foto** o **Elegir de la galería** para mostrar lo que necesitás ("Sacale una
+   foto a lo que necesitás (la pieza rota, la etiqueta). Hasta 4."). Cada foto tiene **Quitar foto N**.
+6. Si hace falta ya, tocá **Es urgente**. Podés escribir el **Motivo**.
+7. Tocá **Enviar pedido**. Las fotos quedan en **Fotos y archivos** de la solicitud (las ve el pañol en el panel). Si
+   alguna no sube: "La solicitud se envió, pero una foto no se pudo subir."
 **Resultado:** en **Mis pedidos** ves cada pedido con su estado: Nueva, En el pañol, En compras, Para retirar,
 Entregada, Rechazada o Cancelada.
 Si el pañol te dio una parte, abajo de cada renglón ves qué te dieron, qué tenés para retirar y qué falta (ejemplo:

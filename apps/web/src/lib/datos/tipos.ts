@@ -122,6 +122,8 @@ export interface PedidoParaEntregar {
   paraNombre: string;
   localNombre: string | null;
   creadoEn: string;
+  /** "Nueva" y quien mira la puede aprobar (ADR 141). */
+  puedoAprobar: boolean;
   items: Array<{ id: string; descripcion: string; unidad: string; talle: string | null; cantidad: number; entregada: number; enCamino: number }>;
 }
 
