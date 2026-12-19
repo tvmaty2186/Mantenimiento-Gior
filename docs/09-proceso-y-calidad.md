@@ -19,6 +19,17 @@
 
 **Regla:** ningún cambio en tablas, permisos o RLS se acepta sin su prueba pgTAP.
 
+### 2.1 Pruebas del panel rápidas (ADR 124)
+- Las e2e están en dos grupos de Playwright: **flujos** (cambian datos de la demo, que vive en la memoria del
+  servidor: van de a uno y en orden) y **diseno** (`diseno.spec.ts`, solo miran pantallas: van de a 4).
+- **Mientras se trabaja:** `pnpm --filter @gior/web e2e:cambios` corre solo lo que tocan los archivos cambiados
+  respecto de `origin/main`: las pruebas que visitan las pantallas tocadas y sus controles de diseño, y las pruebas
+  modificadas. Si cambió algo compartido (componentes, `lib`, `packages/ui` salvo los textos, `packages/shared`,
+  configuración), corre todo. Con `--ver` muestra qué correría sin correrlo. Un arreglo común: ~1 minuto.
+- **Antes de unir a `main`:** `pnpm --filter @gior/web e2e` (todo: ~4 min de flujos + ~5,5 de diseño; antes, 20).
+- **GitHub (CI):** dos trabajos a la vez, flujos y diseño. Es el árbitro final.
+- Una prueba que falla "a veces" se arregla en el momento (no se tapa con reintentos).
+
 ## 3. CI/CD (GitHub Actions)
 
 1. Instalar dependencias con caché.

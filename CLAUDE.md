@@ -33,7 +33,8 @@ una línea en §11 (historial), en el mismo commit que se une a `main`.
   `GIOR_MODO_DEMO=1 pnpm --filter @gior/web start`. Usuarios: `admin@demo.gior`, `coordinador@demo.gior`,
   `tecnico@demo.gior`, `tecnico2@demo.gior`, `encargado@demo.gior` (solo el local Palermo), `supervisor@demo.gior` (supervisor regional de Palermo y Belgrano), contraseña `demo1234`.
   Datos nuevos del panel: agregarlos a la interfaz `Repositorio` y a sus DOS implementaciones (demo y Supabase).
-- `pnpm --filter @gior/web e2e` – flujos y controles de diseño (doc 11 §13) con Playwright, después del build demo.
+- `pnpm --filter @gior/web e2e:cambios` – mientras se trabaja: solo las e2e de lo cambiado (~1 min; doc 09 §2.1).
+- `pnpm --filter @gior/web e2e` – todas: flujos y controles de diseño (doc 11 §13) con Playwright, después del build demo (~10 min).
   En este contenedor: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
 - App de técnicos (`apps/mobile`): `pnpm --filter @gior/mobile typecheck` / `test`; compilar con
   `npx expo export --platform android` (o `web`) dentro de `apps/mobile`. Conexión: `apps/mobile/.env` (ver `.env.example`).

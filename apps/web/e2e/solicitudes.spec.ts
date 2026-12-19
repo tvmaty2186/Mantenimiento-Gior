@@ -75,7 +75,7 @@ test.describe('Solicitudes', () => {
     await page.getByRole('button', { name: 'Aprobar' }).click();
     await expect(page.getByRole('main').getByText('En compras', { exact: true }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Agregar comentario' }).click();
-    await expect(page.getByText('Escribí un comentario.')).toBeVisible();
+    await expect(page.getByText('Escribí un comentario.', { exact: true })).toBeVisible();
     await page.locator('textarea[name="comentario"]').fill('Pedidos al proveedor');
     await page.getByRole('button', { name: 'Agregar comentario' }).click();
     await expect(page.getByText('Pedidos al proveedor')).toBeVisible();

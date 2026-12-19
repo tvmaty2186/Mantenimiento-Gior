@@ -42,8 +42,14 @@ jobs:
         run: bash scripts/test-db.sh
 
   web:
-    name: Panel web (build, flujos y controles de diseño)
+    # Dos trabajos a la vez (doc 09 §2.1): los flujos cambian datos de la demo y van de a uno; los controles de diseño
+    # solo miran pantallas y van de a 4. Antes era uno solo de ~20 minutos.
+    name: Panel web (${{ matrix.grupo == 'flujos' && 'flujos' || 'controles de diseño' }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: [flujos, diseno]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -60,10 +66,10 @@ jobs:
       - name: Instalar Chromium
         run: pnpm --filter @gior/web exec playwright install --with-deps chromium
       - name: Pruebas e2e y de diseño (doc 11 §13)
-        run: pnpm --filter @gior/web e2e
+        run: pnpm --filter @gior/web exec playwright test --project=${{ matrix.grupo }} --workers=${{ matrix.grupo == 'diseno' && 4 || 1 }}
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: reporte-playwright
+          name: reporte-playwright-${{ matrix.grupo }}
           path: apps/web/playwright-report
           retention-days: 7

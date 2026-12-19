@@ -369,6 +369,8 @@ especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la s
 **Repositorio público (19/12):** el dueño lo pasó a público para que GitHub Actions no cobre (el CI se había frenado por
 falta de pago al pasar los 2000 minutos gratis de un repo privado). Revisado antes: sin claves en el código ni en el
 historial; las llaves viven en los secretos de GitHub. Ojo: los issues `error-automatico` también son públicos.
+**Pruebas rápidas (19/12, ADR 124):** mientras se trabaja, `pnpm --filter @gior/web e2e:cambios`; antes de unir a
+`main`, `pnpm --filter @gior/web e2e` (~10 min). Ver doc 09 §2.1.
 **Compartir enlaces (19/12, ADR 123):** Configuración › Compartir enlaces. La APK se baja de `/app`; falta que el
 dueño suba la APK como versión de GitHub (pasos en §2.2, punto 7) para que el enlace no venza el 28/12.
 **App de técnicos – Inicio nuevo (19/12, ADR 121):** inicio con botones por función y burbuja roja de pendientes,
@@ -635,3 +637,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 121: inicio de la app de técnicos con botones y burbujas, Mis turnos y Mis locales. ADR 122: Seleccionar todos en las listas múltiples. Migración aplicada en producción y app actualizada por EAS. |
 | 2026-12-19 | Panel: en Nueva entrega y Nuevo pedido, los carteles rojos de un renglón se borran al corregirlo (parecía trabado con "Elegí un artículo o escribí qué es"). Sin migraciones. |
 | 2026-12-19 | ADR 123: Configuración › Compartir enlaces (app de técnicos, portal de los locales y panel, con WhatsApp, Compartir y Copiar enlace) y `/app`, enlace fijo de la APK. Sin migraciones. |
+| 2026-12-19 | ADR 124: pruebas del panel rápidas. `e2e:cambios` corre solo lo cambiado (~1 min); la tanda completa baja de 20 a ~10 min (diseño de a 4) y en GitHub va en dos trabajos a la vez. Arreglada una prueba de Solicitudes que fallaba de a ratos. |

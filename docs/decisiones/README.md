@@ -128,3 +128,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [121](121-inicio-app-tecnicos.md) | Inicio de la app de técnicos con botones y burbujas de pendientes | Aceptada |
 | [122](122-seleccionar-todos.md) | Seleccionar todos en las listas desplegables de varias opciones | Aceptada |
 | [123](123-compartir-enlaces.md) | Compartir enlaces de la app, el portal y el panel; `/app` fijo para la APK | Aceptada |
+| [124](124-pruebas-rapidas.md) | Pruebas del panel rápidas: solo lo cambiado y diseño en paralelo | Aceptada |

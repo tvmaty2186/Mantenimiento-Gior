@@ -9,10 +9,20 @@ import { defineConfig } from '@playwright/test';
 const PUERTO = Number(process.env.PUERTO_E2E ?? 3210);
 const rutaChromium = process.env.PW_CHROMIUM_PATH;
 
+/**
+ * Dos grupos (doc 09 §2.1):
+ * - `flujos`: cambian datos de la demo (que vive en la memoria del servidor), así que van de a uno y en orden.
+ * - `diseno`: los controles de diseño solo miran pantallas: van en paralelo (`--workers=4`).
+ * `pnpm e2e` corre los dos; `pnpm e2e:cambios` solo lo que tocan los archivos cambiados.
+ */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
-  workers: 1,
+  workers: Number(process.env.E2E_WORKERS ?? 1),
+  projects: [
+    { name: 'flujos', testIgnore: /diseno\.spec\.ts/ },
+    { name: 'diseno', testMatch: /diseno\.spec\.ts/, fullyParallel: true },
+  ],
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
