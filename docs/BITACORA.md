@@ -457,7 +457,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219002000_mail_propio_en_legajo.sql` (ADR 139; revisado el 19/12 en `schema_migrations`). Panel en Vercel con el último `main` (READY). Edge Function
+`20261219002100_admin_aprueba_su_solicitud.sql` (ADR 140; revisado el 19/12 en `schema_migrations`). Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 4 (mail, WhatsApp o con contraseña, "Poner contraseña", cambiar mail y eliminar; ADR 112 y 139).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
