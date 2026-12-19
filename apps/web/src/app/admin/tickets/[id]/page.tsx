@@ -20,6 +20,7 @@ import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { iaDisponible } from '@/lib/ia/agente';
 import { SugerenciaIa } from '../PropuestaIa';
 import { sugerirTecnicos } from '../../ordenes/sugerencias';
+import { FichaReporte, HistorialEquipo } from '@/componentes/tickets/FichaReporte';
 
 export const metadata: Metadata = { title: 'Ticket' };
 
@@ -59,6 +60,13 @@ export default async function PaginaTicket({
     repo.archivos(empresa.id, 'ticket', id),
   ]);
   const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
+  // ADR 131: lo que le pasó antes al equipo (otros pedidos y OT), para ver si el problema se repite.
+  const [pedidosEquipo, ordenesEquipo] = ticket.equipoId
+    ? await Promise.all([
+        gestiona ? Promise.resolve(todos) : repo.tickets(empresa.id),
+        puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { equipoId: ticket.equipoId }) : Promise.resolve([]),
+      ]).then(([ts, os]) => [ts.filter((t) => t.equipoId === ticket.equipoId && t.id !== ticket.id), os] as const)
+    : [[], []];
   const [cercanos, propuestas] = gestiona && abierto
     ? await Promise.all([tecnicosCercanos(repo, empresa.id, permisos, ticket), repo.propuestasIa(empresa.id, id)])
     : [null, []];
@@ -169,6 +177,9 @@ export default async function PaginaTicket({
         </dl>
         {ticket.descripcion ? <p className="mt-4 whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
       </section>
+
+      {ticket.reporte ? <FichaReporte reporte={ticket.reporte} /> : null}
+      {ticket.equipoId ? <HistorialEquipo pedidos={pedidosEquipo} ordenes={ordenesEquipo} /> : null}
 
       {ticket.otId && otConformidad ? (
         <SeccionConformidad

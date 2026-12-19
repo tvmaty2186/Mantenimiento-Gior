@@ -11,6 +11,7 @@ import { fechaHora } from '@/lib/fechas';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { NuevoMensaje } from '@/app/admin/tickets/Conversacion';
+import { FichaReporte } from '@/componentes/tickets/FichaReporte';
 
 export const metadata: Metadata = { title: 'Pedido' };
 
@@ -70,6 +71,8 @@ export default async function PaginaPedido({
         {ticket.descripcion ? <p className="whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
         {ticket.motivo ? <p className="text-texto-2 [overflow-wrap:anywhere]">{ticket.motivo}</p> : null}
       </section>
+
+      {ticket.reporte ? <FichaReporte reporte={ticket.reporte} /> : null}
 
       {visita ? (
         <section aria-labelledby="visita" className="hoja flex flex-col gap-3 p-4">

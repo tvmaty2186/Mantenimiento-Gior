@@ -13,6 +13,7 @@ import {
   type DefinicionFormulario,
   type Valores,
 } from '@gior/shared';
+import type { ReporteLocal } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
@@ -765,6 +766,7 @@ async function conNombres(sb: ClienteSb, empresaId: string, filas: Array<Record<
 const COLUMNAS_TICKET =
   'id, numero, local_id, equipo_id, area_gestion_id, titulo, descripcion, urgencia, atencion, estado, ot_id, unido_a_id, motivo, ' +
   'resuelto_en, version, creado_en, creado_por, locales (nombre), equipos (nombre), areas_gestion (nombre), ' +
+  'sintomas, peligros, funciona, afecta_venta, desde, horario, horario_detalle, contacto_nombre, contacto_telefono, ' +
   'ot:ordenes_trabajo!tickets_ot_id_fkey (numero)';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
@@ -793,6 +795,19 @@ function aTicket(f: any, nombresPorId: Map<string, string>, numeros: Map<string,
     unidoANumero: f.unido_a_id ? (numeros.get(f.unido_a_id) ?? null) : null,
     resueltoEn: f.resuelto_en,
     version: f.version,
+    reporte: aReporte(f),
+  };
+}
+
+/** Lo que contó el local (ADR 131); null en los pedidos viejos o armados desde el panel. */
+function aReporte(f: any): ReporteLocal | null {
+  const sintomas = (f.sintomas ?? []) as ReporteLocal['sintomas'];
+  const peligros = (f.peligros ?? []) as ReporteLocal['peligros'];
+  if (!sintomas.length && !peligros.length && !f.funciona && !f.afecta_venta && !f.horario && !f.contacto_nombre) return null;
+  return {
+    sintomas, peligros, funciona: f.funciona ?? null, afectaVenta: f.afecta_venta ?? null, desde: f.desde ?? null,
+    horario: f.horario ?? null, horarioDetalle: f.horario_detalle ?? null, contactoNombre: f.contacto_nombre ?? null,
+    contactoTelefono: f.contacto_telefono ?? null,
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -3360,6 +3375,12 @@ export const repositorioSupabase: Repositorio = {
       .insert({
         empresa_id: empresaId, local_id: datos.localId, equipo_id: datos.equipoId, area_gestion_id: datos.areaId,
         titulo: datos.titulo, descripcion: datos.descripcion, urgencia: datos.urgencia, atencion: datos.atencion ?? 'programada',
+        ...(datos.reporte ? {
+          sintomas: datos.reporte.sintomas, peligros: datos.reporte.peligros, funciona: datos.reporte.funciona,
+          afecta_venta: datos.reporte.afectaVenta, desde: datos.reporte.desde, horario: datos.reporte.horario,
+          horario_detalle: datos.reporte.horarioDetalle, contacto_nombre: datos.reporte.contactoNombre,
+          contacto_telefono: datos.reporte.contactoTelefono,
+        } : {}),
       })
       .select('id')
       .single();

@@ -364,6 +364,13 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Reporte guiado del portal (19/12, ADR 131):** pedido del dueño ("Reportar un problema no sirve; pensá en la info que
+necesita el coordinador para saber qué pasó y a quién mandar"). **Reportar un problema** en 5 pasos con toques: dónde
+(equipo, o tipo = especialidad), qué pasa (síntomas) y **peligro** (con qué hacer ya), cómo los afecta (funciona,
+venta, desde cuándo → **urgencia calculada**), fotos, horario para ir y contacto, y revisar. En el ticket del panel:
+**Lo que contó el local** e **Historial del equipo**. Migración `20261219001300_reporte_guiado.sql` (columnas nuevas
+en `tickets`, solo INSERT; con peligro queda Urgente e inmediata; prueba pgTAP 075), **aplicada en producción** el
+19/12 con el conector de Supabase. Sin cambios en la app de técnicos (sin EAS).
 **Entregas parciales de solicitudes (19/12, ADR 129):** pedido del dueño (desde Entregas ver lo pendiente y entregar
 todo o una parte, con lo entregado y lo que falta de cada solicitud). En **Entregas**, sección **Pedidos para
 entregar** con Falta / En camino / Entregado y botón **Entregar**; en la solicitud, **Cantidad a entregar** por renglón
@@ -391,8 +398,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219001200_cantidades_mis_solicitudes.sql`, **salvo** `20261219001100_avisos_ot_insistentes.sql` (ADR 130),
-que todavía no se aplicó. Panel en Vercel con el último `main` (READY). Edge Function
+`20261219001300_reporte_guiado.sql` (ADR 131). Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
@@ -682,3 +688,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 129: entregas parciales de solicitudes. Entregas › **Pedidos para entregar** (Falta, En camino, Entregado, Entregar); en la solicitud, Cantidad a entregar por renglón y sus entregas. Migración `20261219001000_entregas_parciales_solicitud.sql` aplicada en producción. |
 | 2026-12-19 | ADR 129 en la app de técnicos: Mis pedidos con "Te dieron · Para retirar · Falta" por renglón. Migración `20261219001200_cantidades_mis_solicitudes.sql` aplicada en producción y actualización EAS publicada. |
 | 2026-12-19 | ADR 130: la OT asignada suena como alarma (canal `ot-asignada`, prioridad alta), no se puede apagar, insiste cada 2 minutos y a los 5 avisa a quien asigna (`ot.sin_confirmar`). Migración `20261219001100_avisos_ot_insistentes.sql`. Necesita APK nueva para No molestar. |
+| 2026-12-19 | ADR 131: reporte guiado del portal (dónde, qué pasa, peligro con qué hacer ya, cómo los afecta con urgencia calculada, fotos, horario y contacto) y, en el ticket, **Lo que contó el local** e **Historial del equipo**. Migración `20261219001300_reporte_guiado.sql` aplicada en producción. |
