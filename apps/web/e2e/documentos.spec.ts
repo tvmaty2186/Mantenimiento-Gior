@@ -6,17 +6,13 @@ test.describe('Documentos', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
-  test('el encargado ve solo los documentos de su local y no carga', async ({ page }) => {
+  test('el encargado no entra a Documentos del panel: vuelve a su portal (ADR 134)', async ({ page }) => {
+    // Qué documentos ve cada local lo sigue cuidando la base (pgTAP de documentos).
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/documentos');
-    const tabla = page.getByRole('table');
-    await expect(tabla.getByRole('link', { name: 'Habilitación municipal' })).toBeVisible();
-    await expect(tabla.getByText('Por vencer')).toBeVisible();
-    await expect(tabla.getByRole('link', { name: 'Seguro de responsabilidad civil' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Nuevo documento' })).toHaveCount(0);
-    await tabla.getByRole('link', { name: 'Habilitación municipal' }).click();
-    await expect(page.getByText('HAB-2231/22')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Guardar documento' })).toHaveCount(0);
+    await expect(page).toHaveURL(/\/local$/);
+    await page.goto('/admin/documentos/doc-hab-palermo');
+    await expect(page).toHaveURL(/\/local$/);
   });
 
   test('el técnico no ve documentos', async ({ page }) => {

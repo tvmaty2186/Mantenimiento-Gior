@@ -1,43 +1,48 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu, elegirEnDesplegable } from './ayudas';
+import { ingresar, elegirEnDesplegable } from './ayudas';
 
 test.describe('Tickets de los locales', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
-  test('el encargado crea un ticket eligiendo la especialidad y escribe en el hilo', async ({ page }) => {
+  test('el encargado crea un ticket desde su portal, con la especialidad del equipo, y escribe en el hilo', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
-    await page.goto('/admin');
-    await irAlMenu(page, 'Operación', 'Tickets');
-    // Solo ve los tickets de su local.
+    // Solo ve los pedidos de su local.
+    await page.goto('/local/pedidos');
     await expect(page.getByText('Pierde agua la bacha de la cocina')).toBeVisible();
     await expect(page.getByText('Salta la térmica del tablero')).toHaveCount(0);
 
-    await page.getByRole('link', { name: 'Nuevo ticket' }).click();
-    await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Palermo Soho');
-    await elegirEnDesplegable(page, /^Equipo/, 'Cámara frigorífica');
-    await page.getByLabel('Qué pasa').fill('La cámara no enfría');
-    await elegirEnDesplegable(page, /Especialidad que necesitás/, 'Refrigeración');
-    await page.getByLabel('Prioridad').selectOption({ label: 'Urgente' });
-    await page.getByRole('button', { name: 'Enviar ticket' }).click();
+    // Los tickets se crean desde el portal (ADR 134 y 135); el panel lo devuelve ahí.
+    await page.goto('/admin/tickets/nuevo');
+    await expect(page).toHaveURL(/\/local$/);
+    await page.goto('/local/nuevo');
+    await page.getByLabel(/¿Qué equipo\?/).selectOption({ label: 'Cámara frigorífica' });
+    const noEnfria = page.getByRole('checkbox', { name: 'No enfría', exact: true });
+    await noEnfria.locator('xpath=ancestor::label[1]').click();
+    await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('El ticket se envió.', { exact: false })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('La cámara no enfría');
-    const datos = page.getByRole('region', { name: 'Datos del ticket' });
-    await expect(datos).toContainText('Refrigeración');
-    await expect(datos).toContainText('Cámara frigorífica');
-    await expect(datos).toContainText('Abierto');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Cámara frigorífica – No enfría');
+    const pedido = new URL(page.url()).pathname.split('/').pop()!;
 
     await page.getByLabel('Mensaje').fill('Está a 12 grados.');
     await page.getByRole('button', { name: 'Enviar mensaje' }).click();
     await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Está a 12 grados.');
-    await expect(page.getByLabel('Mensaje')).toHaveValue('');
     // El local no gestiona: no ve "Crear OT".
     await expect(page.getByRole('button', { name: 'Crear OT' })).toHaveCount(0);
+
+    // Administración lo ve con la especialidad del equipo.
+    await ingresar(page);
+    await page.goto(`/admin/tickets/${pedido}`);
+    const datos = page.getByRole('region', { name: 'Datos del ticket' });
+    await expect(datos).toContainText('Refrigeración');
+    await expect(datos).toContainText('Cámara frigorífica');
+    await expect(datos).toContainText('Abierto');
   });
 
   test('desde la ficha del equipo se reporta una falla', async ({ page }) => {
-    await ingresar(page, 'encargado@demo.gior');
+    // Administración: Nuevo ticket desde la ficha del equipo viene con el equipo elegido.
+    await ingresar(page);
     await page.goto('/admin/equipos/eq-emp-demo-1-2');
     await page.getByRole('link', { name: 'Nuevo ticket' }).click();
     await expect(page.getByRole('button', { name: /^Equipo/ })).toHaveText('Horno convector');
@@ -168,15 +173,18 @@ test.describe('Tickets de los locales', () => {
   });
 
   test('el encargado reabre un ticket resuelto contando por qué', async ({ page }) => {
+    // Desde su portal (ADR 134): el panel lo manda al mismo pedido del portal.
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/tickets/tk-2');
+    await expect(page).toHaveURL(/\/local\/tickets\/tk-2$/);
     await expect(page.getByText('Si quedó bien, cerralo.', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Reabrir' }).click();
     await page.getByRole('button', { name: 'Reabrir' }).click();
     await expect(page.getByText('Contá por qué sigue el problema.')).toBeVisible();
     await page.getByLabel('Motivo').fill('Volvió a hacer ruido a la noche');
     await page.getByRole('button', { name: 'Reabrir' }).click();
-    await expect(page.getByRole('region', { name: 'Datos del ticket' })).toContainText('En revisión');
+    await expect(page).toHaveURL(/\/local\/tickets\/tk-2\?estado=en_revision$/);
+    await expect(page.getByText('El ticket quedó: En revisión.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Reabierto: Volvió a hacer ruido a la noche');
   });
 });

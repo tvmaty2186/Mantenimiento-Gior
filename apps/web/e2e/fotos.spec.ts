@@ -69,8 +69,9 @@ test.describe('Informe de trabajo', () => {
   });
 
   test('el encargado no ve el informe de una OT de otro local', async ({ page }) => {
+    // El panel lo devuelve a su portal (ADR 134).
     await ingresar(page, 'encargado@demo.gior');
-    const r = await page.goto('/admin/ordenes/ot-2/informe');
-    expect(r?.status()).toBe(404);
+    await page.goto('/admin/ordenes/ot-2/informe');
+    await expect(page).toHaveURL(/\/local$/);
   });
 });

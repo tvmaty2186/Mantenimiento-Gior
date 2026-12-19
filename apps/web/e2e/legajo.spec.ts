@@ -25,8 +25,11 @@ test.describe('Legajo', () => {
     await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\/5491155550000\?text=/);
     await expect(whatsapp).toHaveAttribute('href', new RegExp(`lperez${sufijo}`));
 
-    // Entra con el nombre de usuario y completa su legajo.
+    // Entra con el nombre de usuario: como es técnico, la web lo manda a la app (ADR 136).
     await ingresar(page, `lperez${sufijo}`);
+    await expect(page).toHaveURL(/\/solo-app$/);
+    // Su legajo (en demo, con la cookie de pruebas de la pantalla web del técnico).
+    await ingresar(page, `lperez${sufijo}`, 'demo1234', { tecnicoWeb: true });
     await page.goto('/admin/mi-legajo');
     await expect(page.getByRole('heading', { name: 'Mi legajo', level: 1 })).toBeVisible();
     await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Lucas');
@@ -66,7 +69,7 @@ test.describe('Legajo', () => {
     expect(await aviso.getAttribute('href')).not.toContain('clave-segura-1');
 
     // Entra con su usuario y la contraseña que le pusieron (la de la demo ya no sirve).
-    await ingresar(page, `mgomez${sufijo}`, 'clave-segura-1');
+    await ingresar(page, `mgomez${sufijo}`, 'clave-segura-1', { tecnicoWeb: true });
     await page.goto('/admin/mi-legajo');
     await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Marta');
 

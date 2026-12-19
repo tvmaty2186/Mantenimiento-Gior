@@ -1297,6 +1297,7 @@ export const textos = {
     datosTicket: 'Datos del ticket',
     conversacion: 'Conversación',
     gestionTicket: 'Gestión del ticket',
+    quedoBien: '¿Quedó bien?',
     agenda: 'Agenda de órdenes',
     miAgenda: 'Mi agenda',
     sinFecha: 'Sin fecha programada',

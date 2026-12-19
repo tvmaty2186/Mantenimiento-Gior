@@ -94,12 +94,11 @@ test.describe('Marca del sistema', () => {
     expect(r?.status()).toBe(404);
   });
 
-  test('el encargado ve la imagen de su local pero no la cambia', async ({ page }) => {
+  test('el encargado no cambia la imagen de su local: el panel lo devuelve al portal (ADR 134)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/locales/loc-palermo');
-    const imagen = page.getByRole('region', { name: 'Imagen del local' });
-    await expect(imagen.getByRole('img', { name: 'Imagen del local: Palermo' })).toBeVisible();
-    await expect(imagen.getByRole('button', { name: 'Guardar imagen' })).toHaveCount(0);
+    await expect(page).toHaveURL(/\/local$/);
+    await expect(page.getByRole('button', { name: 'Guardar imagen' })).toHaveCount(0);
   });
 
   test('logo de cada marca de locales y en la lista de locales (ADR 113)', async ({ page }) => {

@@ -36,12 +36,11 @@ test.describe('Usuarios', () => {
     await page.getByRole('button', { name: 'Invitar' }).click();
     await expect(page.getByText('Esa persona ya es parte de la empresa.')).toBeVisible();
 
-    // Ella entra con su rol: ve tickets, no usuarios.
+    // Ella entra con su rol: va a su portal y no al panel (ADR 134).
     await ingresar(page, 'nueva.encargada@demo.gior');
-    await page.goto('/admin/tickets');
-    await expect(page.getByRole('heading', { name: 'Tickets', level: 1 })).toBeVisible();
-    const r = await page.goto('/admin/usuarios');
-    expect(r?.status()).toBe(404);
+    await expect(page).toHaveURL(/\/local$/);
+    await page.goto('/admin/usuarios');
+    await expect(page).toHaveURL(/\/local$/);
 
     // El administrador la ve activa y la desactiva.
     await ingresar(page);

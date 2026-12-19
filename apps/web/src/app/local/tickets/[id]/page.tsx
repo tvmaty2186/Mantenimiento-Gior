@@ -11,6 +11,7 @@ import { fechaHora, fechaProgramada } from '@/lib/fechas';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { NuevoMensaje } from '@/app/admin/tickets/Conversacion';
+import { AccionesTicket } from '@/app/admin/tickets/AccionesTicket';
 import { FichaReporte } from '@/componentes/tickets/FichaReporte';
 
 export const metadata: Metadata = { title: 'Pedido' };
@@ -23,7 +24,7 @@ export default async function PaginaPedido({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; fotos?: string; videos?: string; conformidad?: string; subido?: string; quitado?: string }>;
+  searchParams: Promise<{ creado?: string; fotos?: string; videos?: string; estado?: string; conformidad?: string; subido?: string; quitado?: string }>;
 }) {
   const { id } = await params;
   const q = await searchParams;
@@ -32,6 +33,7 @@ export default async function PaginaPedido({
   const repo = await repositorio();
   const ticket = await repo.ticket(empresa.id, id);
   if (!ticket) notFound();
+  const puedeCerrar = puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId;
   const [mensajes, otConformidad, conformidades, archivos, visita] = await Promise.all([
     repo.mensajesTicket(empresa.id, id),
     ticket.otId ? repo.otParaConformidad(empresa.id, ticket.otId) : Promise.resolve(null),
@@ -51,6 +53,9 @@ export default async function PaginaPedido({
       {q.creado ? <Alerta tono="exito">{textos.mensajes.ticketCreado}</Alerta> : null}
       {q.fotos === '0' ? <Alerta tono="alerta">{textos.mensajes.fotosNoSubidas}</Alerta> : null}
       {q.videos === '0' ? <Alerta tono="alerta">{textos.mensajes.videosNoSubieron}</Alerta> : null}
+      {q.estado && q.estado in ESTADO_TICKET ? (
+        <Alerta tono="exito">{`${textos.mensajes.ticketQuedo} ${ESTADO_TICKET[q.estado as keyof typeof ESTADO_TICKET].texto}.`}</Alerta>
+      ) : null}
       {FLUJO.includes(ticket.estado) ? (
         <BarraEstados
           etiqueta={textos.etiquetas.estadoTicket}
@@ -109,6 +114,14 @@ export default async function PaginaPedido({
           enDispositivoTecnico={false}
           firmada={!!q.conformidad}
         />
+      ) : null}
+
+      {ticket.estado === 'resuelto' && puedeCerrar ? (
+        // El encargado cierra o reabre el pedido resuelto desde su portal (antes lo hacía en el panel; ADR 134).
+        <section aria-labelledby="cerrar-pedido" className="hoja flex flex-col gap-3 p-4">
+          <h2 id="cerrar-pedido" className="text-xl font-semibold">{textos.titulos.quedoBien}</h2>
+          <AccionesTicket ticket={{ id: ticket.id, version: ticket.version, estado: ticket.estado }} gestiona={false} puedeCrearOt={false} puedeCerrar otros={[]} portal />
+        </section>
       ) : null}
 
       <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} quitado={!!q.quitado} portal />

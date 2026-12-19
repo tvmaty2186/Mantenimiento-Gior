@@ -92,16 +92,16 @@ test.describe('Locales y equipos', () => {
   });
 
   test('la encargada ve solo su local y sus equipos', async ({ page }) => {
+    // Lo ve en su portal (ADR 128): Mis equipos solo trae los de Palermo.
     await ingresar(page, 'encargado@demo.gior');
-    await page.goto('/admin/locales');
-    await expect(page.getByRole('link', { name: 'Palermo Soho' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Belgrano' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Nuevo local' })).toHaveCount(0);
-
-    await page.goto('/admin/equipos');
-    await expect(page.getByText('Cámara de congelados')).toHaveCount(0);
-    expect((await page.goto('/admin/locales/loc-belgrano'))?.status()).toBe(404);
-    expect((await page.goto('/admin/areas'))?.status()).toBe(404);
+    await page.goto('/local/equipos');
+    await expect(page.getByRole('main').getByText('Cámara frigorífica')).toBeVisible();
+    await expect(page.getByRole('main').getByText('Cámara de congelados')).toHaveCount(0);
+    // El panel de locales y equipos no lo abre: vuelve a su portal (ADR 134).
+    for (const ruta of ['/admin/locales', '/admin/equipos', '/admin/locales/loc-belgrano', '/admin/areas']) {
+      await page.goto(ruta);
+      await expect(page).toHaveURL(/\/local$/);
+    }
   });
 
   test('crear un área nueva', async ({ page }) => {

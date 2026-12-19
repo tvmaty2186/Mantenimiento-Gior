@@ -85,7 +85,8 @@ export async function cambiarEstadoTicket(_previo: EstadoTicketForm, formulario:
       : { mensaje: resultado.mensaje };
   }
   rutas(id);
-  redirect(`/admin/tickets/${id}?estado=${estado}`);
+  // El encargado cierra o reabre desde su portal (ADR 134): vuelve al pedido del portal.
+  redirect(formulario.get('portal') === '1' ? `/local/tickets/${id}?estado=${estado}` : `/admin/tickets/${id}?estado=${estado}`);
 }
 
 export async function convertirEnOt(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {

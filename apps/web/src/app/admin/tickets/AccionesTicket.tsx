@@ -24,6 +24,7 @@ export function AccionesTicket({
   tecnicos,
   delLocal = [],
   otsDelLocal = [],
+  portal = false,
 }: {
   ticket: { id: string; version: number; estado: EstadoTicket };
   gestiona: boolean;
@@ -36,6 +37,8 @@ export function AccionesTicket({
   delLocal?: Array<{ id: string; nombre: string }>;
   /** OTs del local que todavía no empezaron, para sumarle el ticket. */
   otsDelLocal?: Array<{ id: string; nombre: string }>;
+  /** En el portal del encargado (ADR 134): después de cerrar o reabrir vuelve al pedido del portal. */
+  portal?: boolean;
 }) {
   const estado = useEnvio<EstadoTicketForm>(cambiarEstadoTicket, {});
   const ot = useEnvio<EstadoTicketForm>(convertirEnOt, {});
@@ -52,6 +55,7 @@ export function AccionesTicket({
     <>
       <input type="hidden" name="id" value={ticket.id} />
       <input type="hidden" name="version" value={ticket.version} />
+      {portal ? <input type="hidden" name="portal" value="1" /> : null}
     </>
   );
 

@@ -157,9 +157,10 @@ test.describe('Auditorías de herramientas', () => {
   });
 
   test('sin permiso no se entra', async ({ page }) => {
+    // El encargado ni entra al panel: vuelve a su portal (ADR 134).
     await ingresar(page, 'encargado@demo.gior');
-    const r = await page.goto('/admin/auditorias');
-    expect(r?.status()).toBe(404);
+    await page.goto('/admin/auditorias');
+    await expect(page).toHaveURL(/\/local$/);
     await page.context().clearCookies();
     await ingresar(page, 'tecnico@demo.gior');
     const r2 = await page.goto('/admin/auditorias/nueva');

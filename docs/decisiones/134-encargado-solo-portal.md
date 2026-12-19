@@ -21,5 +21,11 @@ encargado de local solo pueda entrar al portal.
 - El supervisor regional (hace recorridas, ADR 114) sigue entrando al panel.
 
 ## Consecuencias
+- **Cerrar o reabrir un pedido resuelto** pasa al portal: en el pedido, sección **¿Quedó bien?** con **Cerrar ticket**
+  y **Reabrir** (los mismos de antes, `AccionesTicket` con `portal`; después vuelve al pedido del portal).
+- El encargado ya no ve las pantallas del panel que antes le dejaba su permiso (Documentos, Locales, Equipos): lo de su
+  local lo ve en el portal (Mis equipos). Documentos no tiene pantalla en el portal por ahora.
+- Las pruebas e2e que entraban como encargado al panel ahora comprueban que vuelve al portal, o hacen lo mismo desde el
+  portal (crear y reabrir pedidos).
 - Un aviso, enlace viejo o marcador del panel lleva al encargado a su portal sin error.
 - Pruebas: `portal.test.ts` (`rutaDelPortal`) y `e2e/local.spec.ts` (el encargado no entra a `/admin`).

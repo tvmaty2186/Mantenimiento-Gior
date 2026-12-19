@@ -164,7 +164,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     const archivos = page.getByRole('region', { name: 'Fotos y archivos' });
     await expect(archivos.getByRole('img')).toHaveCount(1);
     await expect(archivos.locator('video')).toHaveCount(1);
-    await expect(archivos.getByText('horno.mp4', { exact: true })).toBeVisible();
+    await expect(archivos.locator('span', { hasText: 'horno.mp4' })).toBeVisible();
     // Queda en su lista.
     await page.goto('/local/pedidos');
     await expect(page.getByRole('main').getByText('Horno convector – No calienta, Huele raro')).toBeVisible();

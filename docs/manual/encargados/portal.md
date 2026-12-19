@@ -77,6 +77,12 @@ Atajos: escaneá el QR de la etiqueta del equipo con la cámara del celular, o t
 ficha del equipo (Mis equipos): se abre el pedido con ese equipo ya elegido.
 **Capturas:** `encargados/portal/reportar-pantalla`, `encargados/portal/reportar-video` y `encargados/portal/reportar-peligro`
 
+## ¿Quedó bien? (pedido resuelto)
+Cuando el técnico termina, el pedido queda **Resuelto** y abajo aparece **¿Quedó bien?** con "Si quedó bien, cerralo…"
+y dos botones: **Cerrar ticket** (lo da por terminado) y **Reabrir** (pide **Motivo** y vuelve a **Reabrir**; si no
+escribís el motivo dice "Contá por qué sigue el problema."). Después de reabrir dice "El ticket quedó: En revisión.".
+**Captura:** `encargados/portal/quedo-bien`
+
 ## Pedidos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|

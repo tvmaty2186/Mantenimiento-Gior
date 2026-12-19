@@ -134,8 +134,9 @@ test.describe('Formularios', () => {
   });
 
   test('el encargado no tiene acceso a formularios', async ({ page }) => {
+    // Ni siquiera entra al panel: vuelve a su portal (ADR 134).
     await ingresar(page, 'encargado@demo.gior');
-    const r = await page.goto('/admin/formularios');
-    expect(r?.status()).toBe(404);
+    await page.goto('/admin/formularios');
+    await expect(page).toHaveURL(/\/local$/);
   });
 });
