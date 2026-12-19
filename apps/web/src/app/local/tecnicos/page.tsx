@@ -11,7 +11,7 @@ import { datosPortal } from '../portal';
 export const metadata: Metadata = { title: 'Técnicos' };
 
 /**
- * Técnicos del local (ADR 126): arriba el referente técnico (el Supervisor regional del local) con Llamar y
+ * Técnicos del local (ADR 128): arriba el referente técnico (el Supervisor regional del local) con Llamar y
  * WhatsApp; abajo los técnicos asignados y cómo están hoy (en tu local, en otro, disponible, franco...).
  */
 export default async function PaginaTecnicos() {

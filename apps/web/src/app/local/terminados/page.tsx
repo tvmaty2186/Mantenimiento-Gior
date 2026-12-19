@@ -17,7 +17,7 @@ export default async function PaginaTerminados({ searchParams }: { searchParams:
   const q = await searchParams;
   const busqueda = (q.q ?? '').slice(0, 80);
   const tickets = await repo.tickets(empresa.id);
-  // Del local elegido en el portal (ADR 126).
+  // Del local elegido en el portal (ADR 128).
   const variosLocales = false;
   const terminados = tickets
     .filter((t) => TERMINADOS.includes(t.estado) && (!local || t.localId === local.id))

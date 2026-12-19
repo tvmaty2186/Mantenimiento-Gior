@@ -14,10 +14,14 @@ prueba. GitHub repetía lo mismo en un único trabajo.
   `origin/main` y corre solo las pruebas que visitan esas pantallas, sus controles de diseño y las pruebas
   modificadas; si cambió algo compartido, todo.
 - `pnpm --filter @gior/web e2e`: todo, flujos y después diseño de a 4.
-- CI: el trabajo del panel se reparte en dos que corren a la vez (flujos y diseño).
+- CI: el trabajo del panel se reparte en dos que corren a la vez (flujos y diseño), y corre también al subir una rama
+  `claude/**`, antes de unir a `main` (no además en la sesión). Un primer trabajo, "Qué cambió", decide qué corre:
+  documentos solos, nada; código, tipos y unitarias; `supabase/`, pgTAP; panel, las e2e que elige `e2e:cambios`
+  (todas si cambió algo compartido o un workflow). Al unir a `main`, si ese commit ya pasó en su rama, no se repite.
+- Todas las noches corre todo (y a mano con *Run workflow*), por si la selección dejó algo afuera.
 - Se arregló una prueba de Solicitudes que fallaba de a ratos (buscaba un texto que también estaba en la ayuda).
 
 ## Consecuencias
 - (+) Arreglo común: ~1 minuto en vez de 20. Tanda completa: ~10 minutos. En GitHub, ~8.
 - (−) `e2e:cambios` decide por la ruta de la pantalla: una prueba que llega a una pantalla sin escribir su ruta no se
-  elige. Por eso la tanda completa sigue antes de unir a `main` y en GitHub.
+  elige. Por eso GitHub corre todo cada noche.

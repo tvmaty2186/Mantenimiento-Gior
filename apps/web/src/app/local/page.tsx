@@ -11,11 +11,11 @@ import { datosPortal, pedidosDelLocal } from './portal';
 
 export const metadata: Metadata = { title: 'Mi local' };
 
-/** Disponibles hoy: en un local, trabajando, de turno o de guardia (ADR 126). */
+/** Disponibles hoy: en un local, trabajando, de turno o de guardia (ADR 128). */
 const DISPONIBLE = ['en_este_local', 'en_otro_local', 'trabajando', 'de_turno', 'de_guardia'];
 
 /**
- * Inicio del portal de los locales (ADR 126): el local elegido y un botón por función con lo pendiente.
+ * Inicio del portal de los locales (ADR 128): el local elegido y un botón por función con lo pendiente.
  * Pensado para el celular: dos botones por fila; en pantallas grandes, tres.
  */
 export default async function PaginaLocal() {

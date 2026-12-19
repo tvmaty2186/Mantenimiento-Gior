@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Link from '@/componentes/Enlace';
 
 /**
- * Botón del inicio del portal (ADR 126): ícono de color, nombre, una línea de detalle y burbuja roja con lo
+ * Botón del inicio del portal (ADR 128): ícono de color, nombre, una línea de detalle y burbuja roja con lo
  * pendiente. Grande y fácil de tocar en el celular. Íconos blancos sobre fondos oscuros: contraste ≥ 4,5:1.
  */
 export function BotonPortal({

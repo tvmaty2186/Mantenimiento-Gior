@@ -46,7 +46,7 @@ export function coincideBusqueda(textos: Array<string | null | undefined>, busqu
   return palabras.every((p) => todo.includes(p));
 }
 
-/** Cookie con el local elegido en el portal (ADR 126): quien tiene varios locales ve uno por vez. */
+/** Cookie con el local elegido en el portal (ADR 128): quien tiene varios locales ve uno por vez. */
 export const COOKIE_LOCAL_PORTAL = 'gior_local_portal';
 
 /** El local que muestra el portal: el elegido si sigue siendo suyo; si no, el primero por nombre. */

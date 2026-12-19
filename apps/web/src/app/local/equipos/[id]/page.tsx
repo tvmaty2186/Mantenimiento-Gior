@@ -10,7 +10,7 @@ import { datosPortal } from '../../portal';
 
 export const metadata: Metadata = { title: 'Equipo' };
 
-/** Ficha del equipo en el portal (ADR 126): sus datos, sus pedidos y Reportar un problema con el equipo elegido. */
+/** Ficha del equipo en el portal (ADR 128): sus datos, sus pedidos y Reportar un problema con el equipo elegido. */
 export default async function PaginaEquipoPortal({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { empresa, permisos, repo, locales } = await datosPortal();

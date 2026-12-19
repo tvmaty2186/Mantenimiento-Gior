@@ -41,7 +41,7 @@ describe('coincideBusqueda (ADR 125)', () => {
   });
 });
 
-describe('local del portal (ADR 126)', () => {
+describe('local del portal (ADR 128)', () => {
   const locales = [
     { id: 'p', nombre: 'Palermo', activo: true },
     { id: 'b', nombre: 'Belgrano', activo: true },
@@ -60,7 +60,7 @@ describe('local del portal (ADR 126)', () => {
   });
 });
 
-describe('cantidad (ADR 126)', () => {
+describe('cantidad (ADR 128)', () => {
   it('elige singular o plural y pone el número', () => {
     expect(cantidad(1, '1 abierto', '{n} abiertos')).toBe('1 abierto');
     expect(cantidad(3, '1 abierto', '{n} abiertos')).toBe('3 abiertos');

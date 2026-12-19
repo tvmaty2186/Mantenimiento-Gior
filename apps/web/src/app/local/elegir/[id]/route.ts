@@ -4,7 +4,7 @@ import { contexto } from '@/lib/contexto';
 import { COOKIE_LOCAL_PORTAL } from '@/lib/portal';
 
 /**
- * Elige el local que muestra el portal (ADR 126) y vuelve al inicio. Solo uno de los suyos y activo; si no, no cambia
+ * Elige el local que muestra el portal (ADR 128) y vuelve al inicio. Solo uno de los suyos y activo; si no, no cambia
  * nada. Es una preferencia de este navegador: no cambia datos. La vuelta es relativa para no cambiar de dirección
  * (detrás de un proxy, la dirección que ve el servidor puede no ser la del navegador).
  */

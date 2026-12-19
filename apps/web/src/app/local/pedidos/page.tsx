@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Pedidos' };
 const TERMINADOS_EN_PEDIDOS = 3;
 
 /**
- * Pedidos del local (ADR 126): pestañas Abiertos y Para firmar, el botón para reportar uno nuevo y los últimos
+ * Pedidos del local (ADR 128): pestañas Abiertos y Para firmar, el botón para reportar uno nuevo y los últimos
  * terminados con Ver todos.
  */
 export default async function PaginaPedidos({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {

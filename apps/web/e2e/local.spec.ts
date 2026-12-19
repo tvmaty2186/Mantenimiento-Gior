@@ -16,7 +16,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
   });
 
-  test('entra a su local y ve el inicio con botones (ADR 126)', async ({ page }) => {
+  test('entra a su local y ve el inicio con botones (ADR 128)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await expect(page).toHaveURL(/\/local$/);
     await expect(page.getByRole('heading', { name: 'Palermo Soho', level: 1 })).toBeVisible();
@@ -47,7 +47,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('region', { name: 'Conformidad del trabajo' })).toBeVisible();
   });
 
-  test('ve al referente técnico y a los técnicos del local con cómo están hoy (ADR 126)', async ({ page }) => {
+  test('ve al referente técnico y a los técnicos del local con cómo están hoy (ADR 128)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: /^Técnicos:/ }).click();
     await expect(page).toHaveURL(/\/local\/tecnicos$/);
@@ -63,7 +63,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(tecnicos.getByRole('link', { name: 'Llamar' })).toHaveCount(0);
   });
 
-  test('ve sus equipos, filtra los que tienen problemas y reporta desde la ficha (ADR 126)', async ({ page }) => {
+  test('ve sus equipos, filtra los que tienen problemas y reporta desde la ficha (ADR 128)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: /^Mis equipos:/ }).click();
     await expect(page).toHaveURL(/\/local\/equipos$/);
@@ -80,7 +80,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByLabel('¿Qué pasa?')).toBeVisible();
   });
 
-  test('ve las próximas visitas del local (ADR 126)', async ({ page }) => {
+  test('ve las próximas visitas del local (ADR 128)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: /^Próximas visitas:/ }).click();
     await expect(page).toHaveURL(/\/local\/visitas$/);
@@ -88,7 +88,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('main').getByText('Tomás Técnico').first()).toBeVisible();
   });
 
-  test('el supervisor regional cambia de local (ADR 126)', async ({ page }) => {
+  test('el supervisor regional cambia de local (ADR 128)', async ({ page }) => {
     await ingresar(page, 'supervisor@demo.gior');
     // Hace recorridas en el panel; Mi local lo abre desde la dirección del portal. Arranca en el primero por nombre.
     await page.goto('/local');

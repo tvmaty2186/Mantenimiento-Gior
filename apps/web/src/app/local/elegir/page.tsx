@@ -7,7 +7,7 @@ import { datosPortal } from '../portal';
 
 export const metadata: Metadata = { title: 'Elegir local' };
 
-/** Cambiar el local que muestra el portal (ADR 126), para quien tiene varios (supervisores regionales). */
+/** Cambiar el local que muestra el portal (ADR 128), para quien tiene varios (supervisores regionales). */
 export default async function PaginaElegirLocal({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { locales, local } = await datosPortal();
   const q = await searchParams;

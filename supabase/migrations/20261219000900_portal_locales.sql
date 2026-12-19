@@ -1,5 +1,5 @@
 -- =====================================================================================
--- ADR 126: portal de los locales con inicio de botones.
+-- ADR 128: portal de los locales con inicio de botones.
 -- Dos funciones de solo lectura para quien ve el local (permiso locales.ver con su alcance):
 --   public.tecnicos_del_local(local)       → referente técnico (Supervisor regional del local) y técnicos del
 --                                            local, con cómo están hoy (en el local, en otro, de turno, franco...).

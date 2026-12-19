@@ -1,4 +1,4 @@
-# ADR 126 – Portal de los locales con inicio de botones: pedidos, técnicos, equipos y visitas
+# ADR 128 – Portal de los locales con inicio de botones: pedidos, técnicos, equipos y visitas
 
 **Fecha:** 2026-12-19 · **Estado:** aceptada (pedido del dueño: "está horrible y casi sin funcionalidad"; quiere un
 inicio con botones: técnicos asignados y quién está disponible, referente técnico, mis equipos y panel de tickets,

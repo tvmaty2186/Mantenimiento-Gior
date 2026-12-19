@@ -61,7 +61,7 @@ export function NuevoProblema({
   locales: Opcion[];
   equipos: Array<Opcion & { localId: string }>;
   equipoInicial: string;
-  /** El local elegido en el portal (ADR 126). */
+  /** El local elegido en el portal (ADR 128). */
   localInicial?: string;
 }) {
   const inicial = equipos.find((e) => e.id === equipoInicial);

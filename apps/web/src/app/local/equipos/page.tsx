@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Mis equipos' };
 const CON_PROBLEMAS = ['con_falla', 'fuera_de_servicio'];
 
 /**
- * Equipos del local (ADR 126): los que tienen problemas primero, con buscador y el filtro Con problemas.
+ * Equipos del local (ADR 128): los que tienen problemas primero, con buscador y el filtro Con problemas.
  * Cada uno abre su ficha con sus pedidos y el botón para reportar un problema de ese equipo.
  */
 export default async function PaginaEquipos({ searchParams }: { searchParams: Promise<{ q?: string; ver?: string }> }) {

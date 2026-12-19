@@ -1,20 +1,79 @@
 name: CI
 
+# Corre solo lo que corresponde a lo cambiado (doc 09 §2.1, ADR 124): documentos solos no corren nada; la app de
+# técnicos, sus pruebas; la base, pgTAP; el panel, las e2e de las pantallas tocadas (todas si cambió algo compartido).
+# Todas las noches (y a mano, "Run workflow") corre TODO, por si algo se escapó.
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
+  schedule:
+    - cron: '17 6 * * *' # 03:17 de Argentina
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  cambios:
+    name: Qué cambió
+    runs-on: ubuntu-24.04
+    outputs:
+      codigo: ${{ steps.ver.outputs.codigo }}
+      base: ${{ steps.ver.outputs.base }}
+      web: ${{ steps.ver.outputs.web }}
+      todo: ${{ steps.ver.outputs.todo }}
+      desde: ${{ steps.ver.outputs.desde }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: ver
+        env:
+          EVENTO: ${{ github.event_name }}
+          ANTES: ${{ github.event.before }}
+          RAMA_BASE: ${{ github.base_ref }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENTO" = schedule ] || [ "$EVENTO" = workflow_dispatch ]; then
+            echo "Corrida completa ($EVENTO)."
+            printf 'codigo=true\nbase=true\nweb=true\ntodo=true\ndesde=origin/main\n' >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Unir a main es el mismo commit que ya pasó en la rama: no se repite.
+          if [ "$REF" = refs/heads/main ] && [ "$EVENTO" = push ]; then
+            ya=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(.name == "CI" and .head_branch != "main")] | length')
+            if [ "${ya:-0}" -gt 0 ]; then
+              echo "Este commit ya pasó el CI en su rama: no se repite."
+              printf 'codigo=false\nbase=false\nweb=false\ntodo=false\ndesde=HEAD\n' >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
+          if [ "$EVENTO" = pull_request ]; then desde="origin/$RAMA_BASE"
+          elif [ "$REF" = refs/heads/main ] && [ -n "$ANTES" ] && ! echo "$ANTES" | grep -q '^0*$'; then desde="$ANTES"
+          else desde=origin/main; fi
+          desde=$(git merge-base "$desde" HEAD)
+          git diff --name-only "$desde" HEAD > cambiados.txt
+          echo "Cambiados desde $desde:"; cat cambiados.txt
+          hay() { grep -qE "$1" cambiados.txt && echo true || echo false; }
+          codigo=$(grep -qvE '^docs/|\.md$' cambiados.txt && echo true || echo false)
+          base=$(hay '^(supabase/|scripts/test-db\.sh|\.github/workflows/)')
+          web=$(hay '^(apps/web/|packages/(ui|shared)/|package\.json|pnpm-lock\.yaml|\.nvmrc|\.github/workflows/)')
+          todo=$(hay '^\.github/workflows/')
+          printf 'codigo=%s\nbase=%s\nweb=%s\ntodo=%s\ndesde=%s\n' "$codigo" "$base" "$web" "$todo" "$desde" >> "$GITHUB_OUTPUT"
+          echo "código=$codigo base=$base panel=$web todo=$todo"
+
   codigo:
     name: Tipos y pruebas unitarias
+    needs: cambios
+    if: needs.cambios.outputs.codigo == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +88,8 @@ jobs:
 
   base-de-datos:
     name: Migraciones y seguridad (pgTAP)
+    needs: cambios
+    if: needs.cambios.outputs.base == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +106,8 @@ jobs:
     # Dos trabajos a la vez (doc 09 §2.1): los flujos cambian datos de la demo y van de a uno; los controles de diseño
     # solo miran pantallas y van de a 4. Antes era uno solo de ~20 minutos.
     name: Panel web (${{ matrix.grupo == 'flujos' && 'flujos' || 'controles de diseño' }})
+    needs: cambios
+    if: needs.cambios.outputs.web == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -52,6 +115,8 @@ jobs:
         grupo: [flujos, diseno]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -66,7 +131,10 @@ jobs:
       - name: Instalar Chromium
         run: pnpm --filter @gior/web exec playwright install --with-deps chromium
       - name: Pruebas e2e y de diseño (doc 11 §13)
-        run: pnpm --filter @gior/web exec playwright test --project=${{ matrix.grupo }} --workers=${{ matrix.grupo == 'diseno' && 4 || 1 }}
+        env:
+          DESDE: ${{ needs.cambios.outputs.desde }}
+          TODO: ${{ needs.cambios.outputs.todo }}
+        run: node apps/web/scripts/e2e-cambios.mjs --base "$DESDE" --grupo ${{ matrix.grupo }} $([ "$TODO" = true ] && echo --todo)
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

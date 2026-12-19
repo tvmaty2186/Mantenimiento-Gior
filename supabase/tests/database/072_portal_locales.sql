@@ -2,7 +2,7 @@ begin;
 \ir ../helpers/comunes.psql
 select plan(17);
 
--- ADR 126: técnicos del local (con cómo están hoy) y próximas visitas, para quien ve el local.
+-- ADR 128: técnicos del local (con cómo están hoy) y próximas visitas, para quien ve el local.
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
 select pruebas.crear_usuario('admin.a@a.test') as admin_a \gset
 select pruebas.crear_usuario('admin.b@b.test') as admin_b \gset

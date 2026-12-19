@@ -230,7 +230,7 @@ export const CONFIRMACION_PRESTAMO: Record<'pendiente' | 'confirmada' | 'rechaza
   rechazada: { tono: 'peligro', texto: textos.estados.prestamoRechazado },
 };
 
-/** Cómo está hoy un técnico, visto desde el local (ADR 126). */
+/** Cómo está hoy un técnico, visto desde el local (ADR 128). */
 export const ESTADO_TECNICO_HOY: Record<EstadoTecnicoHoy, { tono: TonoEstado; texto: string }> = {
   en_este_local: { tono: 'exito', texto: textos.estados.tecEnTuLocal },
   en_otro_local: { tono: 'info', texto: textos.estados.tecEnOtroLocal },

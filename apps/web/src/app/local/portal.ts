@@ -9,7 +9,7 @@ import { COOKIE_LOCAL_PORTAL, localDelPortal } from '@/lib/portal';
 const TERMINADOS = ['cerrado', 'rechazado', 'unido'];
 
 /**
- * Lo que necesita cada pantalla del portal (ADR 126): la empresa, el repositorio y el local elegido.
+ * Lo que necesita cada pantalla del portal (ADR 128): la empresa, el repositorio y el local elegido.
  * Quien tiene varios locales ve uno por vez (Cambiar local); con uno solo, siempre ese.
  */
 export async function datosPortal() {

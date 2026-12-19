@@ -183,4 +183,31 @@ test.describe('Desplegables', () => {
     await expect(ventana).toBeHidden();
     await expect(page.getByRole('button', { name: 'Dónde retira', exact: true })).toHaveText('Pañol Norte');
   });
+
+  test('con muchas elegidas se ven las primeras y "+N más", sin llenar la pantalla (ADR 126)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/formularios');
+    await page.getByRole('link', { name: 'Nuevo formulario' }).click();
+    await page.getByLabel('Nombre', { exact: true }).fill('Muchos tipos');
+    await page.getByRole('button', { name: 'Crear formulario' }).click();
+    await page.getByLabel('Para qué se usa').selectOption({ label: 'Tipos de equipo' });
+    const campo = page.getByRole('button', { name: 'Tipos de equipo', exact: true });
+    await campo.click();
+    const total = await page.getByRole('listbox').getByRole('option').count();
+    expect(total).toBeGreaterThan(5);
+    await page.getByRole('button', { name: 'Seleccionar todos' }).click();
+    await page.keyboard.press('Escape');
+    await expect(campo).toHaveText(`Todos (${total})`);
+    const elegidas = elegidasEn(page);
+    await expect(elegidas.getByRole('button', { name: /^Quitar / })).toHaveCount(4);
+    await elegidas.getByRole('button', { name: `+${total - 4} más` }).click();
+    await expect(elegidas.getByRole('button', { name: /^Quitar / })).toHaveCount(total);
+    expect((await elegidas.boundingBox())!.height).toBeLessThanOrEqual(200);
+    // Quitar una desde el cuadro abierto: sigue abierto y el campo ya no dice "Todos".
+    await elegidas.getByRole('button', { name: /^Quitar / }).last().click();
+    await expect(campo).toHaveText(`Elegiste ${total - 1}`);
+    await page.getByRole('button', { name: 'Ver menos' }).click();
+    await expect(elegidas.getByRole('button', { name: /^Quitar / })).toHaveCount(4);
+  });
 });

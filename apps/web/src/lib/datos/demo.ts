@@ -93,6 +93,7 @@ import type {
   Formulario,
   FormularioResumen,
   Orden,
+  OrdenAgenda,
   OrdenResumen,
   PasoHistorialOrden,
   Local,
@@ -1036,7 +1037,7 @@ function crearOrdenes() {
     asignados: [{ id: 'usr-sup', principal: true }], iniciadaEn: '2026-12-05T13:00:00.000Z', pasos: [['en_curso', 'Recorrida iniciada por quien la hace.']],
     origen: 'recorrida', creadoPor: 'usr-sup',
   });
-  // Preventivo de Palermo programado en los próximos días: el portal del local lo muestra en Próximas visitas (ADR 126).
+  // Preventivo de Palermo programado en los próximos días: el portal del local lo muestra en Próximas visitas (ADR 128).
   orden('ot-10', 'emp-demo-1', 'loc-palermo', 'Limpieza de campana y filtros', {
     tipo: 'preventiva', areaId: 'area-3', asignados: tec, origen: 'plan',
     // Dentro de esta semana (la agenda de la semana siguiente queda vacía para su prueba).
@@ -1749,7 +1750,7 @@ function crearSeguimiento() {
     marca('vis-3', 'usr-tec', 'loc-belgrano', 'llegada', ayer - 2 * 3600_000, 35),
     marca('vis-4', 'usr-tec', 'loc-belgrano', 'salida', ayer - 30 * 60_000, 40),
     marca('vis-5', 'usr-tec2', 'loc-recoleta', 'llegada', ahora - 50 * 60_000, 25),
-    // Tomás llegó hoy a Palermo: el portal del local lo muestra "En tu local" (ADR 126).
+    // Tomás llegó hoy a Palermo: el portal del local lo muestra "En tu local" (ADR 128).
     marca('vis-6', 'usr-tec', 'loc-palermo', 'llegada', ahora - 40 * 60_000, 12),
   ];
 
@@ -3073,6 +3074,27 @@ export const repositorioDemo: Repositorio = {
       visibles.push(r);
     }
     return visibles.sort((a, b) => b.numero - a.numero);
+  },
+
+  async ordenesAgenda(empresaId, desde, hasta): Promise<OrdenAgenda[]> {
+    const abiertas: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'];
+    const visibles: OrdenAgenda[] = [];
+    for (const o of estado().ordenes.values()) {
+      if (o.empresaId !== empresaId) continue;
+      const p = o.programadaPara ? Date.parse(o.programadaPara) : null;
+      const enRango = p !== null && p >= Date.parse(desde) && p < Date.parse(hasta);
+      const atrasada = p !== null && p < Date.parse(desde) && abiertas.includes(o.estado);
+      const sinFecha = p === null && abiertas.includes(o.estado);
+      if (!enRango && !atrasada && !sinFecha) continue;
+      if (!(await puedeEnOrden(o, 'ordenes.ver'))) continue;
+      const { formularios: _f, asignados: _a, validadaEn: _v, equipos: _e, ...r } = aOrden(o);
+      const equipos = o.equipos.flatMap((id) => {
+        const e = estado().equipos.get(id);
+        return e ? [{ id, codigo: e.codigo, nombre: e.nombre, tipo: e.tipo }] : [];
+      });
+      visibles.push({ ...r, equipos });
+    }
+    return visibles.sort((a, b) => (a.programadaPara ?? '').localeCompare(b.programadaPara ?? '') || a.numero - b.numero);
   },
 
   async orden(empresaId, id) {

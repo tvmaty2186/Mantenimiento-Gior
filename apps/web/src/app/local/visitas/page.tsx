@@ -8,7 +8,7 @@ import { datosPortal } from '../portal';
 export const metadata: Metadata = { title: 'Próximas visitas' };
 
 /**
- * Próximas visitas al local (ADR 126): lo que se está haciendo ahora y las OT programadas para el próximo mes
+ * Próximas visitas al local (ADR 128): lo que se está haciendo ahora y las OT programadas para el próximo mes
  * (preventivos y arreglos), agrupadas por día, con quién va.
  */
 export default async function PaginaVisitas() {

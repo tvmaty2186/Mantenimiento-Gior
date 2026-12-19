@@ -480,6 +480,11 @@ export interface OrdenResumen extends DatosOrden {
   origen?: string;
 }
 
+/** OT del almanaque (ADR 127): la OT con sus equipos (y su tipo) para filtrar sin abrirla. */
+export interface OrdenAgenda extends OrdenResumen {
+  equipos: Array<{ id: string; codigo: string; nombre: string; tipo: string | null }>;
+}
+
 export interface Orden extends OrdenResumen {
   equipos: Array<{ id: string; codigo: string; nombre: string }>;
   formularios: Array<{ id: string; nombre: string; version: number }>;
@@ -807,7 +812,7 @@ export interface VisitaPedido {
   tecnicos: string[];
 }
 
-/** Cómo está hoy un técnico, visto desde el local (ADR 126). Nunca el motivo de una ausencia. */
+/** Cómo está hoy un técnico, visto desde el local (ADR 128). Nunca el motivo de una ausencia. */
 export type EstadoTecnicoHoy =
   | 'en_este_local'
   | 'en_otro_local'
@@ -818,7 +823,7 @@ export type EstadoTecnicoHoy =
   | 'no_disponible'
   | 'sin_turno';
 
-/** Referente técnico (Supervisor regional) o técnico del local, para el portal (ADR 126). */
+/** Referente técnico (Supervisor regional) o técnico del local, para el portal (ADR 128). */
 export interface TecnicoDelLocal {
   id: string;
   nombre: string;
@@ -834,7 +839,7 @@ export interface TecnicoDelLocal {
   desde: string | null;
 }
 
-/** OT del local en curso o programada para el próximo mes, para el portal (ADR 126). */
+/** OT del local en curso o programada para el próximo mes, para el portal (ADR 128). */
 export interface VisitaProgramada {
   otId: string;
   otNumero: number;
@@ -1476,6 +1481,11 @@ export interface Repositorio {
     empresaId: string,
     filtro?: { localId?: string; equipoId?: string; planId?: string; creadasDesde?: string; creadasHasta?: string },
   ): Promise<OrdenResumen[]>;
+  /**
+   * Almanaque (ADR 127): OT programadas entre `desde` y `hasta` (ISO, cualquier estado), más las abiertas atrasadas
+   * (programadas antes de `desde`) y las abiertas sin fecha. Con sus equipos. No trae toda la historia de la empresa.
+   */
+  ordenesAgenda(empresaId: string, desde: string, hasta: string): Promise<OrdenAgenda[]>;
   /** Planes preventivos que el usuario puede ver. */
   planes(empresaId: string): Promise<Plan[]>;
   plan(empresaId: string, id: string): Promise<Plan | null>;
@@ -1547,9 +1557,9 @@ export interface Repositorio {
   firmarConformidad(empresaId: string, ordenId: string, datos: DatosConformidad): Promise<Resultado<{ id: string }>>;
   /** Portal (ADR 125): técnico y día de la visita del pedido; null si no tiene OT (o está cancelada). */
   visitaDelPedido(empresaId: string, ticketId: string): Promise<VisitaPedido | null>;
-  /** Referente y técnicos del local con cómo están hoy (ADR 126). Vacío si no ve el local. */
+  /** Referente y técnicos del local con cómo están hoy (ADR 128). Vacío si no ve el local. */
   tecnicosDelLocal(empresaId: string, localId: string): Promise<TecnicoDelLocal[]>;
-  /** OT del local en curso o programadas para los próximos 31 días (ADR 126). */
+  /** OT del local en curso o programadas para los próximos 31 días (ADR 128). */
   proximasVisitasLocal(empresaId: string, localId: string): Promise<VisitaProgramada[]>;
   /** Avisos al navegador del celular (ADR 125). La clave pública es null si no están preparados. */
   clavePublicaAvisosWeb(): Promise<string | null>;
