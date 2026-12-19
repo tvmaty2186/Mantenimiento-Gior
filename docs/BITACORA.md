@@ -364,6 +364,10 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**El técnico ve lo que mandó el local (19/12, ADR 137):** en el detalle de la OT de la app, **Lo que mandó el local**
+(peligro, qué pasa, horario, contacto con **Llamar**, fotos y **Ver video N**). `public.pedido_de_ot` y
+`privado.ve_ot_del_ticket`: quien ve la OT ve el pedido y los archivos del ticket que la originó, sin `tickets.ver`.
+Migración `20261219001700_pedido_de_ot_app.sql` (prueba pgTAP 079), aplicada en producción; app por EAS.
 **Portal y accesos (19/12, ADR 134, 135 y 136):** pedidos del dueño en la sesión "Alertas de solicitudes en admin",
 que se cortó por el límite de uso y se terminó desde el canal principal (rama `claude/portal-y-accesos`).
 - **Reportar un problema en una sola pantalla (ADR 135):** todo a la vista; solo hace falta contar qué pasa (un
@@ -729,3 +733,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | Nueva OT: técnico y local arriba, el primero filtra al otro; formulario, fecha y técnico obligatorios; fecha y hora separadas, "sin hora" en toda la interfaz y la app (ADR 133). Sin migración; app por EAS. |
 | 2026-12-19 | Aviso "Te asignaron la OT" sin "00:00" en una OT sin hora (ADR 133): migración `20261219001500_aviso_ot_sin_hora.sql`, aplicada en producción con el conector de Supabase. |
 | 2026-12-19 | ADR 134, 135 y 136: el encargado solo entra al portal; Reportar un problema en una sola pantalla con el local elegido y hasta 2 videos cortos subidos directo a Storage (migración `20261219001600_videos_reporte.sql`, prueba pgTAP 078); los técnicos solo entran a la app (`/solo-app`). Terminado el trabajo de la sesión "Alertas de solicitudes en admin" cortada por el límite de uso. Sin EAS. |
+| 2026-12-19 | El técnico ve en la app lo que mandó el local: peligro, contacto con Llamar, fotos y videos (ADR 137). Migración `20261219001700_pedido_de_ot_app.sql`, prueba pgTAP 079; app por EAS. |

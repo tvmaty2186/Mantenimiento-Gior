@@ -8,6 +8,8 @@ import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
+import { PedidoLocal } from '@/components/pedido-local';
+import { pedidoDeOt, type PedidoDeOt } from '@/lib/pedido';
 import { posicionActual } from '@/lib/ubicacion';
 import { EstadoCola } from '@/components/estado-cola';
 import { encolar, enviarCola, useCola } from '@/lib/cola';
@@ -42,6 +44,7 @@ export default function DetalleOt() {
   const [motivo, setMotivo] = useState('');
   const [formularios, setFormularios] = useState<FormularioDeOrden[]>([]);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
+  const [pedido, setPedido] = useState<PedidoDeOt | null>(null);
   const { sesion, empresa } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
   const { cola, pendientes } = useCola(usuarioId || null);
@@ -52,6 +55,8 @@ export default function DetalleOt() {
       setOrden(o.datos);
       setFormularios(f.datos);
       setGuardadoEn(o.guardadoEn ?? f.guardadoEn);
+      // Lo que mandó el local (ADR 137): sin conexión no se muestra, y la OT sigue andando igual.
+      pedidoDeOt(id).then(setPedido, () => undefined);
     } catch (e) {
       setError(mensajeError(e));
       setOrden((o) => o ?? null);
@@ -190,6 +195,7 @@ export default function DetalleOt() {
       {orden.equipos.length ? (
         <Dato etiqueta={textos.etiquetas.equipos} valor={orden.equipos.map((e) => `${e.codigo} · ${e.nombre}`).join('\n')} />
       ) : null}
+      {pedido ? <PedidoLocal pedido={pedido} alFallar={setError} /> : null}
       {formulariosVistos.length ? (
         <View style={estilos.dato}>
           <Text style={estilos.etiqueta}>{textos.etiquetas.formularios}</Text>
