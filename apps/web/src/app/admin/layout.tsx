@@ -2,7 +2,9 @@ import Link from '@/componentes/Enlace';
 import { Bell, LayoutGrid, LogOut } from 'lucide-react';
 import { Alerta, Boton, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
-import { usaPortalLocal } from '@/lib/portal';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { CABECERA_RUTA, rutaDelPortal, usaPortalLocal } from '@/lib/portal';
 import { repositorio } from '@/lib/datos';
 import { NavegacionBarra } from '@/componentes/Navegacion';
 import { menuVisible } from '@/componentes/menu';
@@ -28,6 +30,8 @@ function iniciales(nombre: string) {
 
 export default async function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const { sesion, empresas, empresa, permisos, modo } = await contexto();
+  // El encargado de local solo entra al portal, nunca al sistema de gestión (ADR 132).
+  if (!sesion.esSuperadmin && usaPortalLocal(permisos)) redirect(rutaDelPortal((await headers()).get(CABECERA_RUTA)));
   const items = menuVisible(permisos, sesion.esSuperadmin, { usaStock: empresa?.usaStock ?? true });
   const [marca, sinLeer] = await Promise.all([
     marcaActual(),

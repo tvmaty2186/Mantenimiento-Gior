@@ -15,6 +15,23 @@ export function usaPortalLocal(permisos: PermisosEfectivos): boolean {
   );
 }
 
+/** Cabecera con la ruta pedida, que escribe `proxy.ts` (ADR 132). */
+export const CABECERA_RUTA = 'x-gior-ruta';
+
+/**
+ * El encargado solo entra al portal (ADR 132): si abre una dirección del panel, va a la misma pantalla del portal
+ * cuando existe (pedido, avisos, mi legajo) y si no, al inicio del portal.
+ */
+export function rutaDelPortal(ruta: string | null | undefined): string {
+  const r = ruta ?? '';
+  const ticket = /^\/admin\/tickets\/([A-Za-z0-9_-]+)\/?$/.exec(r);
+  if (ticket) return `/local/tickets/${ticket[1]}`;
+  if (/^\/admin\/avisos\/configurar\/?$/.test(r)) return '/local/avisos/configurar';
+  if (/^\/admin\/avisos\/?$/.test(r)) return '/local/avisos';
+  if (/^\/admin\/mi-legajo\/?$/.test(r)) return '/local/mi-legajo';
+  return '/local';
+}
+
 /** Pedidos terminados que se muestran por página en el portal (ADR 125). */
 export const TERMINADOS_POR_PAGINA = 20;
 

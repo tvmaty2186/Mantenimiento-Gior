@@ -1,14 +1,17 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { CABECERA_RUTA } from '@/lib/portal';
 
 /**
  * Renueva la sesión de Supabase en cada pedido (escribe las cookies actualizadas).
  * En modo demostración no hace nada.
  */
 export async function proxy(request: NextRequest) {
+  // La ruta pedida, para que el panel mande al encargado a la misma pantalla del portal (ADR 132).
+  request.headers.set(CABECERA_RUTA, request.nextUrl.pathname);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const clave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (process.env.GIOR_MODO_DEMO === '1' || !url || !clave) return NextResponse.next();
+  if (process.env.GIOR_MODO_DEMO === '1' || !url || !clave) return NextResponse.next({ request });
 
   let respuesta = NextResponse.next({ request });
   const sb = createServerClient(url, clave, {

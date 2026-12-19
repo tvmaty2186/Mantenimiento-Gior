@@ -4,6 +4,8 @@
 quién está hoy, vea sus equipos y cuándo vienen a trabajar.
 **Quién la ve:** Encargado de local y Supervisor regional · permiso `tickets.ver` (locales asignados) ·
 **Cómo se llega:** entrando con su usuario (o su mail) y contraseña va directo a **Mi local** (`/local`).
+El encargado de local **no entra al sistema de gestión**: si abre una dirección del panel (`/admin/…`), vuelve solo al
+portal (al mismo pedido, a Avisos o a Mi legajo si es eso lo que abrió; si no, al inicio de Mi local).
 
 Está pensado para el celular. Para tenerlo como una app: en el navegador, menú › **Agregar a la pantalla de inicio**.
 

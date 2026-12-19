@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { crearPermisosEfectivos, type CodigoPermiso, type Alcance } from '@gior/shared';
-import { cantidad, coincideBusqueda, destinoAviso, localDelPortal, usaPortalLocal } from './portal';
+import { cantidad, coincideBusqueda, destinoAviso, localDelPortal, rutaDelPortal, usaPortalLocal } from './portal';
 
 const con = (lista: Array<[CodigoPermiso, Alcance]>) => crearPermisosEfectivos(lista.map(([permiso, alcance]) => ({ permiso, alcance })));
 
@@ -65,5 +65,20 @@ describe('cantidad (ADR 128)', () => {
     expect(cantidad(1, '1 abierto', '{n} abiertos')).toBe('1 abierto');
     expect(cantidad(3, '1 abierto', '{n} abiertos')).toBe('3 abiertos');
     expect(cantidad(0, '1 abierto', '{n} abiertos')).toBe('0 abiertos');
+  });
+});
+
+describe('rutaDelPortal (ADR 132)', () => {
+  it('lleva al encargado a la misma pantalla del portal si existe', () => {
+    expect(rutaDelPortal('/admin/tickets/tk-1')).toBe('/local/tickets/tk-1');
+    expect(rutaDelPortal('/admin/avisos')).toBe('/local/avisos');
+    expect(rutaDelPortal('/admin/avisos/configurar')).toBe('/local/avisos/configurar');
+    expect(rutaDelPortal('/admin/mi-legajo')).toBe('/local/mi-legajo');
+  });
+  it('si no, al inicio del portal', () => {
+    expect(rutaDelPortal('/admin')).toBe('/local');
+    expect(rutaDelPortal('/admin/usuarios')).toBe('/local');
+    expect(rutaDelPortal('/admin/tickets')).toBe('/local');
+    expect(rutaDelPortal(null)).toBe('/local');
   });
 });

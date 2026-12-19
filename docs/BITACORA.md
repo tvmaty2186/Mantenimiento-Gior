@@ -364,6 +364,8 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**El encargado solo entra al portal (19/12, ADR 132):** pedido del dueño. Cualquier `/admin/…` lo manda a `/local` (o a
+la misma pantalla del portal). Solo panel, sin migración.
 **Reportar un problema en una sola pantalla (19/12, ADR 131):** pedido del dueño. En el portal de los locales ya no se
 pide primero el equipo: todo el formulario a la vista y **¿Qué equipo?** opcional ("No sé cuál es" + QR). Solo panel,
 sin migración ni cambio en la app.
@@ -686,3 +688,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 129 en la app de técnicos: Mis pedidos con "Te dieron · Para retirar · Falta" por renglón. Migración `20261219001200_cantidades_mis_solicitudes.sql` aplicada en producción y actualización EAS publicada. |
 | 2026-12-19 | ADR 130: la OT asignada suena como alarma (canal `ot-asignada`, prioridad alta), no se puede apagar, insiste cada 2 minutos y a los 5 avisa a quien asigna (`ot.sin_confirmar`). Migración `20261219001100_avisos_ot_insistentes.sql`. Necesita APK nueva para No molestar. |
 | 2026-12-19 | ADR 131: Reportar un problema del portal en una sola pantalla, con ¿Qué equipo? opcional ("No sé cuál es" y QR). Solo panel, sin migración. |
+| 2026-12-19 | ADR 132: el encargado de local solo entra al portal; las direcciones del panel lo llevan a Mi local. Sin migración. |

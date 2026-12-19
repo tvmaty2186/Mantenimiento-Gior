@@ -196,6 +196,18 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByText('No hay pedidos terminados con esa búsqueda.')).toBeVisible();
   });
 
+  test('el encargado no entra al sistema de gestión: va a su portal (ADR 132)', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/admin');
+    await expect(page).toHaveURL(/\/local$/);
+    await page.goto('/admin/usuarios');
+    await expect(page).toHaveURL(/\/local$/);
+    await page.goto('/admin/tickets/tk-1');
+    await expect(page).toHaveURL(/\/local\/tickets\/tk-1$/);
+    await page.goto('/admin/avisos');
+    await expect(page).toHaveURL(/\/local\/avisos$/);
+  });
+
   test('el administrador sigue entrando al panel', async ({ page }) => {
     await ingresar(page);
     await expect(page).toHaveURL(/\/admin/);

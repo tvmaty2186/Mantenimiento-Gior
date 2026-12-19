@@ -136,3 +136,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [129](129-entregas-parciales-solicitudes.md) | Entregas parciales de solicitudes: lo entregado y lo que falta de cada pedido | Aceptada |
 | [130](130-aviso-ot-que-no-se-pasa-por-alto.md) | El aviso de OT asignada no se puede pasar por alto: alarma, insiste y avisa a quien asigna | Aceptada |
 | [131](131-reportar-problema-una-pantalla.md) | Reportar un problema desde el portal en una sola pantalla, con el equipo opcional | Aceptada |
+| [132](132-encargado-solo-portal.md) | El encargado de local solo entra al portal, nunca al sistema de gestión | Aceptada |
