@@ -408,8 +408,8 @@ Tipos de equipo: 98 en la lista (80 sumados el 18/12, sin crear equipos).
 (el ícono) y Capochetta, bajados de sus sitios oficiales, con la Edge Function temporal `cargar-logos-marcas`
 (ya desactivada: responde 410; se puede borrar desde el panel de Supabase). Dandy (y Dandy Deli,
 Dandy Grill, Dandy / Sunny), Puny, Sunny y Guerrin se cargaron el 18/12 con las imágenes que mandó la dueña. El entorno de Claude en la nube ahora tiene **acceso completo a internet** (lo aprobó la
-dueña de la cuenta el 18/12). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
-(revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
+dueña de la cuenta el 18/12). App de técnicos: APK 1.1.0 + actualización EAS del 19/12 (§2.2). Las ramas de trabajo de Claude son `claude/...` y se unen a `main`. Sin issues `error-automatico` abiertos
+(revisado el 19/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
 estado `nuevo`) y los issues con `gh api`.
 
@@ -651,4 +651,5 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 124: pruebas del panel rápidas. `e2e:cambios` corre solo lo cambiado (~1 min); la tanda completa baja de 20 a ~10 min (diseño de a 4) y en GitHub va en dos trabajos a la vez. Arreglada una prueba de Solicitudes que fallaba de a ratos. |
 | 2026-12-19 | CI también en las ramas `claude/**` y solo con lo que corresponde a lo cambiado (documentos solos: nada); al unir no se repite; todas las noches corre todo. |
 | 2026-12-19 | ADR 125: portal de encargados (avisos y legajo adentro, técnico y día, terminados con buscador, avisos al celular, Buscar actualizaciones). Migración `20261219000800_portal_encargados.sql` y Edge Function `avisos-web` en producción. |
-| 2026-12-19 | Ingreso: **Usuario o mail** (el usuario primero), teclado común en el celular y mensajes que hablan de usuario. Se sigue pudiendo entrar con el mail. Sin migraciones; la app lo recibe en la próxima actualización EAS. |
+| 2026-12-19 | Ingreso: **Usuario o mail** (el usuario primero), teclado común en el celular y mensajes que hablan de usuario. Se sigue pudiendo entrar con el mail. Sin migraciones; actualización EAS de la app publicada el 19/12 (11:48). |
+| 2026-12-19 | Revisión del repositorio, el manual y la bitácora: `main` al día, CI en verde, base de producción con todas las migraciones, sin errores automáticos nuevos ni issues abiertos, todas las fichas nombradas en NOVEDADES existen. Corregidos datos viejos de la bitácora. |
