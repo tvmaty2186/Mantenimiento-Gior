@@ -400,7 +400,7 @@ Migración `20261219001400_tecnicos_a_cargo.sql` (tabla `membresia_tecnicos`, `t
 `p_tecnicos`, `usuarios_empresa` con `tecnicos`, `agenda.ver` al Supervisor regional; prueba pgTAP 076). Sin cambios en
 la app de técnicos (sin EAS).
 **Reporte guiado del portal (19/12, ADR 131):** pedido del dueño ("Reportar un problema no sirve; pensá en la info que
-necesita el coordinador para saber qué pasó y a quién mandar"). **Reportar un problema** en 5 pasos con toques: dónde
+necesita el coordinador para saber qué pasó y a quién mandar"). **Reportar un problema** en 5 pasos con toques (después, ADR 135 lo pasó a una sola pantalla con las mismas preguntas): dónde
 (equipo, o tipo = especialidad), qué pasa (síntomas) y **peligro** (con qué hacer ya), cómo los afecta (funciona,
 venta, desde cuándo → **urgencia calculada**), fotos, horario para ir y contacto, y revisar. En el ticket del panel:
 **Lo que contó el local** e **Historial del equipo**. Migración `20261219001300_reporte_guiado.sql` (columnas nuevas
@@ -433,7 +433,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219001500_aviso_ot_sin_hora.sql` (ADR 133). Panel en Vercel con el último `main` (READY). Edge Function
+`20261219001600_videos_reporte.sql` (ADR 135; revisado el 19/12 en `schema_migrations`). Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
