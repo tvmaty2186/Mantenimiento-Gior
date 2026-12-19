@@ -62,13 +62,12 @@ Sirve para quien se olvidó la contraseña o para darle una a quien se cargó si
 **Reglas:** lo puede hacer quien invita personas, y solo para personas con igual o menos permisos (nunca a un superadministrador ni a alguien que también está en otra empresa). Si no se puede: "No podés pedir un enlace para esta persona: tiene permisos que vos no tenés."
 **Captura:** `gestion/usuarios/poner-contrasena`
 
-### Cambiar el mail de una persona (ADR 139)
-1. Tocá el **nombre** de la persona (no aparece para vos mismo ni para alguien de tu nivel o de uno mayor).
-2. Tocá **Cambiar mail**.
-3. En **Cambiar mail**, escribí el **Mail nuevo**. Ayuda: "Vacío: queda sin mail y entra con su usuario."
-4. Tocá **Guardar mail** (o **Cancelar**).
-**Resultado:** "Listo. Se cambió el mail." Desde ese momento entra con el mail nuevo (o con su nombre de usuario). La contraseña no cambia.
-**Reglas:** lo puede hacer quien edita usuarios. Si la persona también está en otra empresa, lo cambia un superadministrador.
+### Agregar o cambiar el mail de una persona (ADR 139)
+1. Tocá el **nombre** de la persona.
+2. En **Legajo › Contacto**, escribí el **Email** (vacío: "Vacío: queda sin mail y entra con su usuario.").
+3. Tocá **Guardar legajo**.
+**Resultado:** "Listo. Se guardó el legajo." Desde ese momento entra con el mail nuevo (o con su nombre de usuario). La contraseña no cambia.
+**Reglas:** lo pueden hacer el administrador y el coordinador (quien edita o invita usuarios) con personas de un rol menor, en cualquier momento, aunque estén dadas de baja. Cada persona cambia el suyo en **Mi legajo** (o en la app, **Editar mis datos**). Si la persona también está en otra empresa, lo cambia un superadministrador. Si otra cuenta lo usa: "Ya hay otra cuenta con ese mail." y no se guarda nada.
 **Captura:** `gestion/usuarios/cambiar-mail`
 
 ### Eliminar a una persona para siempre (ADR 139)

@@ -2236,7 +2236,11 @@ function describirCambioDemo(x: Cambio): Cambio {
   };
 }
 
-const nombreDe = (usuarioId: string) => estado().usuarios.find((u) => u.usuarioId === usuarioId)?.nombre ?? '';
+/** Nombre y apellido, como en la base (los usuarios demo tienen todo en el nombre). */
+const nombreDe = (usuarioId: string) => {
+  const u = estado().usuarios.find((x) => x.usuarioId === usuarioId);
+  return u ? `${u.nombre} ${u.apellido ?? ''}`.trim() : '';
+};
 
 /** Igual que privado.items_entrega + resumen_items de la base. */
 function itemsVista(items: ItemEntrega[]) {
@@ -5289,14 +5293,18 @@ export const repositorioDemo: Repositorio = {
   },
 
   async cambiarMail(empresaId, usuarioId, email) {
-    if (!(await puedeEn(empresaId, 'usuarios.editar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    // Como public.mail_para_cambiar: el propio lo cambia cada uno; el de otros, quien gestiona usuarios (rol menor).
     const yo = await usuarioActual();
     const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
     if (!u) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no es de la empresa.' };
-    if (usuarioId === yo?.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés hacerlo con tu propio usuario.' };
-    if (!yo?.esSuperadmin && !(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
-    if (!yo?.esSuperadmin && Object.keys(u.membresias).length > 1) {
-      return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta persona también está en otra empresa: el mail lo cambia un superadministrador.' };
+    if (usuarioId !== yo?.usuarioId) {
+      if (!(await puedeEn(empresaId, 'usuarios.editar')) && !(await puedeEn(empresaId, 'usuarios.invitar'))) {
+        return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+      }
+      if (!yo?.esSuperadmin && !(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
+      if (!yo?.esSuperadmin && Object.keys(u.membresias).length > 1) {
+        return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta persona también está en otra empresa: el mail lo cambia un superadministrador.' };
+      }
     }
     let nuevo = email.trim().toLowerCase();
     if (!nuevo) nuevo = `${nombreUsuarioDe(u)}${SIN_MAIL}`;

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
@@ -80,7 +80,8 @@ export default function Perfil() {
   const qr = p ? urlCredencial(p.credencial) : null;
   const datos: Array<[string, string]> = p
     ? [
-        [textos.etiquetas.email, sesion?.user.email ?? ''],
+        // Sin mail (entra con su usuario): no se muestra el interno.
+        [textos.etiquetas.email, sesion?.user.email?.endsWith('@sin-mail.invalid') ? '' : (sesion?.user.email ?? '')],
         [textos.etiquetas.telefono, p.telefono ?? ''],
         [textos.etiquetas.empresa, p.empresa],
         [textos.etiquetas.rol, p.rol],
@@ -128,6 +129,11 @@ export default function Perfil() {
       {p ? (
         <Boton variante={foto ? 'secundario' : 'principal'} onPress={sacarFoto} cargando={subiendo}>
           {foto ? textos.botones.cambiarFoto : textos.botones.sacarFoto}
+        </Boton>
+      ) : null}
+      {p ? (
+        <Boton variante="secundario" onPress={() => router.push('/mi-legajo')}>
+          {textos.botones.editarMisDatos}
         </Boton>
       ) : null}
       {datos.map(([etiqueta, valor]) =>

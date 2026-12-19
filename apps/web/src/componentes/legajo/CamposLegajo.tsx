@@ -120,8 +120,13 @@ export function CamposLegajo({
             <Entrada name="email" type="email" inputMode="email" autoComplete="off" />
           </Campo>
         ) : (
-          <Campo etiqueta={textos.etiquetas.emailOpcional} ayuda={modo === 'propio' ? textos.ayudas.loCambiaElAdmin : undefined}>
-            <Entrada value={v.email || '—'} readOnly disabled />
+          // ADR 139: el mail se cambia o se agrega acá, la persona en el suyo y quien gestiona en el de otros.
+          <Campo
+            etiqueta={textos.etiquetas.emailOpcional}
+            ayuda={modo === 'propio' ? textos.ayudas.mailPropio : textos.ayudas.mailVacio}
+            error={e.email}
+          >
+            <Entrada name="email" type="email" inputMode="email" autoComplete="off" maxLength={254} defaultValue={v.email ?? ''} />
           </Campo>
         )}
       </Seccion>

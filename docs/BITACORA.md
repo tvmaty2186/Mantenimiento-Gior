@@ -374,14 +374,16 @@ secciones que el panel (Datos de la OT, Técnicos asignados, Fotos y archivos, C
 local) con `public.ficha_ot_app`; el panel muestra Lo que contó el local en la OT. El técnico escribe y manda fotos en
 la conversación del pedido (la del portal) y recibe aviso cuando el local contesta. Migración
 `20261219001800_ficha_ot_app.sql` (prueba pgTAP 080), aplicada en producción; app por EAS.
-**Eliminar para siempre y cambiar mail (19/12, ADR 139):** pedido del dueño (gestionar del todo a los perfiles menores).
-En la ficha de la persona: **Cambiar mail** (vacío = sin mail, entra con su usuario) y **Eliminar para siempre** (sale
-de la empresa, no deja con OT abiertas o herramientas a cargo; si no está en otra empresa se cierra la cuenta y quedan
-libres el mail y el usuario; el historial no cambia). Migración `20261219001900_eliminar_usuario_y_cambiar_mail.sql`
-(prueba pgTAP 081) y Edge Function `invitar` versión 4 (acciones `mail` y `eliminar`): **falta aplicarlas en
-producción** (el modo automático de la sesión no dejó; necesitan el visto bueno del dueño) y recién después unir a
-`main`, porque el panel nuevo las usa. También: `__pycache__` fuera de git. Estamos **en modo de prueba**: el dueño
-avisa cuándo se instala la app con la gente (no recordárselo).
+**Eliminar para siempre y mail en el legajo (19/12, ADR 139):** pedidos del dueño (gestionar del todo a los perfiles
+menores; "cada usuario puede editar los datos de su legajo; admin o coordinador editan o agregan el mail cuando quieran").
+**Eliminar para siempre** en la ficha (sale de la empresa; no deja con OT abiertas o herramientas a cargo; sin otra
+empresa se cierra la cuenta y quedan libres mail y usuario; el historial no cambia). **Email** editable en el Legajo
+(panel: Mi legajo y ficha) y en la app: Mi credencial › **Editar mis datos** (Mi legajo). Nombre y apellido en el mapa
+de Seguimiento y en otras listas que mostraban solo el nombre. Migraciones `20261219001900_eliminar_usuario_y_cambiar_mail.sql`
+y `20261219002000_mail_propio_en_legajo.sql` (prueba pgTAP 081) y Edge Function `invitar` versión 4 (acciones `mail`
+y `eliminar`), **aplicadas en producción** el 19/12 con el conector de Supabase (aprobado por el dueño); app por EAS.
+`__pycache__` fuera de git. Estamos **en modo de prueba**: el dueño avisa cuándo se instala la app con la gente
+(no recordárselo).
 **El técnico ve lo que mandó el local (19/12, ADR 137):** en el detalle de la OT de la app, **Lo que mandó el local**
 (peligro, qué pasa, horario, contacto con **Llamar**, fotos y **Ver video N**). `public.pedido_de_ot` y
 `privado.ve_ot_del_ticket`: quien ve la OT ve el pedido y los archivos del ticket que la originó, sin `tickets.ver`.
@@ -455,8 +457,8 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219001600_videos_reporte.sql` (ADR 135; revisado el 19/12 en `schema_migrations`). Panel en Vercel con el último `main` (READY). Edge Function
-`invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
+`20261219002000_mail_propio_en_legajo.sql` (ADR 139; revisado el 19/12 en `schema_migrations`). Panel en Vercel con el último `main` (READY). Edge Function
+`invitar` versión 4 (mail, WhatsApp o con contraseña, "Poner contraseña", cambiar mail y eliminar; ADR 112 y 139).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
 "Actualizar app de técnicos (preview)" (`mcp__Expo__workflow_run`, `actualizar-preview.yml`, rama `main`): no hace falta llave.
@@ -754,4 +756,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | El técnico ve en la app lo que mandó el local: peligro, contacto con Llamar, fotos y videos (ADR 137). Migración `20261219001700_pedido_de_ot_app.sql`, prueba pgTAP 079; app por EAS. |
 | 2026-12-19 | La misma OT en el panel y en la app (mismas secciones) y mensajes y fotos entre el técnico y el local, con avisos en los dos sentidos (ADR 138). Migración `20261219001800_ficha_ot_app.sql`, prueba pgTAP 080; app por EAS. |
 | 2026-12-19 | Ficha de la solicitud: tabla **Lo pedido** clara, Acciones arriba, sin avisos de stock cuando la empresa no lo usa; el administrador aprueba su propia solicitud si no hay otro administrador (ADR 140). Migración `20261219002100_admin_aprueba_su_solicitud.sql`, prueba pgTAP 082. Sin EAS. |
-| 2026-12-19 | ADR 139: **Cambiar mail** y **Eliminar para siempre** en la ficha de una persona (la cuenta se cierra pero el historial queda). Migración `20261219001900_eliminar_usuario_y_cambiar_mail.sql` y Edge Function `invitar` v4. |
+| 2026-12-19 | ADR 139: **Eliminar para siempre** en la ficha de una persona (cuenta cerrada, historial intacto); **Email** editable en el legajo (también el propio y en la app, **Editar mis datos**); nombre y apellido en el mapa. Migraciones `20261219001900` y `20261219002000`, Edge Function `invitar` v4. |

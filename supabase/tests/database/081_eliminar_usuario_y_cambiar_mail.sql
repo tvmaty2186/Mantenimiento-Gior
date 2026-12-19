@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(19);
+select plan(21);
 
 -- ADR 139: eliminar a una persona de la empresa y cambiarle el mail, con los límites de ADR 116.
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
@@ -60,8 +60,8 @@ select throws_ok(format($$ select public.mail_para_cambiar(%L, %L, 'x@a.test') $
   '42501', null, 'A alguien de su mismo nivel no');
 select throws_ok(format($$ select public.mail_para_cambiar(%L, %L, 'x@a.test') $$, :'emp_a', :'admin_a'),
   '42501', null, 'Ni a alguien de un nivel mayor');
-select throws_ok(format($$ select public.mail_para_cambiar(%L, %L, 'x@a.test') $$, :'emp_a', :'coord'),
-  '42501', null, 'Ni a uno mismo');
+select is(public.mail_para_cambiar(:'emp_a', :'coord', 'yo@a.test'), 'yo@a.test',
+  'Su propio mail lo cambia cada uno (migración 20261219002000)');
 select throws_ok(format($$ select public.mail_para_cambiar(%L, %L, 'x@a.test') $$, :'emp_a', :'doble'),
   '42501', null, 'Si también está en otra empresa, lo cambia un superadministrador');
 select throws_ok(format($$ select public.mail_para_cambiar(%L, %L, 'x@a.test') $$, :'emp_b', :'admin_b'),
@@ -71,6 +71,9 @@ reset role;
 -- Eliminar.
 select pruebas.como(:'tec2');
 set local role authenticated;
+select is(public.mail_para_cambiar(:'emp_a', :'tec2', 'Mio@a.test'), 'mio@a.test', 'El técnico cambia su propio mail');
+select throws_ok(format($$ select public.mail_para_cambiar(%L, %L, 'x@a.test') $$, :'emp_a', :'tec'),
+  '42501', null, 'Pero no el de otro');
 select throws_ok(format($$ select public.eliminar_usuario(%L, %L) $$, :'emp_a', :'tec'),
   '42501', null, 'Un técnico no elimina a nadie');
 reset role;

@@ -168,7 +168,8 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 | Sacar foto | Botón | Abre la cámara de adelante para sacarte la foto de la credencial (no se puede elegir de la galería) | Si todavía no tenés foto |
 | Cambiar foto | Botón | Igual que Sacar foto; la nueva reemplaza a la anterior en la credencial | Si ya tenés foto |
 | Listo. Guardamos tu foto. | Mensaje verde | La foto se guardó | Después de sacar la foto |
-| Email, Teléfono, Empresa, Rol, En la empresa desde, Especialidades, Locales | Datos | Tus datos en la empresa (los carga administración en el panel) | Los que tengan algo cargado |
+| Editar mis datos | Botón | Abre **Mi legajo** para cambiar tus datos (ver "Cambiar mis datos") | Siempre |
+| Email, Teléfono, Empresa, Rol, En la empresa desde, Especialidades, Locales | Datos | Tus datos en la empresa (el mail interno de quien entra sin mail no se muestra) | Los que tengan algo cargado |
 | Sin señal: ves lo último que bajó (hh:mm). | Mensaje | Sin conexión se ve lo último guardado, también la credencial | Sin señal |
 
 ### Verificación de credencial (página web del QR)
@@ -374,6 +375,14 @@ que la abrís. Para hacerlo a mano:
 3. Sacate la foto de frente con la cámara de adelante, ajustá el recorte cuadrado y confirmá.
 **Resultado:** "Listo. Guardamos tu foto." y la foto aparece en la credencial.
 **Captura:** `tecnicos/app/mi-perfil`, `tecnicos/app/mi-perfil-foto`
+
+### Cambiar mis datos (ADR 139)
+1. En el **Inicio** tocá **Mi credencial** y después **Editar mis datos**.
+2. En **Mi legajo** cambiá lo que haga falta: **Datos personales** (Nombre, Apellido), **Contacto** (Teléfono (WhatsApp), **Email**: "Vacío: entrás solo con tu nombre de usuario."), **Trabajo** (Vehículo a cargo), **Ropa de trabajo** (talles) y **Acceso** (Nombre de usuario).
+3. Tocá **Guardar legajo**.
+**Resultado:** "Listo. Se guardó el legajo." Si cambiaste el mail, desde ahora entrás con el nuevo (o con tu usuario).
+Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Escribí el nombre.", "Escribí solo números.", "Escribí un email válido.", "De 3 a 30 letras o números, sin espacios."), "Ya hay otra cuenta con ese mail." y, sin señal, el aviso de sin conexión (hace falta señal para guardar). El rol, los locales y las especialidades los cambia quien te gestiona.
+**Captura:** `tecnicos/app/mi-legajo`
 
 ### Mostrar la credencial
 1. En el **Inicio** tocá **Mi credencial**. Funciona también sin señal.

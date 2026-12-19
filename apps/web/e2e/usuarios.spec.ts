@@ -145,7 +145,7 @@ test.describe('Usuarios', () => {
     }
   });
 
-  test('cambiar el mail de una persona y eliminarla para siempre (ADR 139)', async ({ page }) => {
+  test('el mail se cambia en el legajo y se elimina a la persona para siempre (ADR 139)', async ({ page }) => {
     const sufijo = String(Date.now() % 100000);
     const nombre = `Elena${sufijo}`;
     // Se crea una persona solo para esta prueba (no se tocan los usuarios demo).
@@ -162,20 +162,27 @@ test.describe('Usuarios', () => {
     const usuario = (await page.locator('[data-prueba="usuario-creado"]').textContent())!.trim();
     const editar = page.getByRole('link', { name: `Editar ${nombre} Baja`, exact: true });
 
-    // Cambiar mail: no puede repetir el de otra cuenta.
+    // El mail se cambia en el legajo (ADR 139): no puede repetir el de otra cuenta.
     await page.goto('/admin/personal');
     await editar.click();
-    await page.getByRole('button', { name: 'Cambiar mail' }).click();
-    await page.getByLabel('Mail nuevo').fill('admin@demo.gior');
-    await page.getByRole('button', { name: 'Guardar mail' }).click();
-    await expect(page.getByText('Ya hay otra cuenta con ese mail.')).toBeVisible();
-    await page.getByLabel('Mail nuevo').fill(`Elena.${sufijo}@demo.gior`);
-    await page.getByRole('button', { name: 'Guardar mail' }).click();
-    await expect(page.getByText('Listo. Se cambió el mail.')).toBeVisible();
-    await page.reload();
-    await expect(page.getByText(`elena.${sufijo}@demo.gior`).first()).toBeVisible();
-    // Entra con el mail nuevo.
+    const legajo = page.getByRole('region', { name: 'Legajo' });
+    await expect(legajo.getByLabel('Email', { exact: true })).toHaveValue('');
+    await expect(legajo.getByText('Vacío: queda sin mail y entra con su usuario.')).toBeVisible();
+    await legajo.getByLabel('Email', { exact: true }).fill('admin@demo.gior');
+    await legajo.getByRole('button', { name: 'Guardar legajo' }).click();
+    await expect(legajo.getByText('Ya hay otra cuenta con ese mail.').first()).toBeVisible();
+    await legajo.getByLabel('Email', { exact: true }).fill(`Elena.${sufijo}@demo.gior`);
+    await legajo.getByRole('button', { name: 'Guardar legajo' }).click();
+    await expect(page.getByText('Listo. Se guardó el legajo.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Legajo' }).getByLabel('Email', { exact: true })).toHaveValue(`elena.${sufijo}@demo.gior`);
+    // Entra con el mail nuevo y ella misma lo cambia en Mi legajo.
     await ingresar(page, `elena.${sufijo}@demo.gior`, 'clave-segura-1', { tecnicoWeb: true });
+    await page.goto('/admin/mi-legajo');
+    await expect(page.getByText('Vacío: entrás solo con tu nombre de usuario.')).toBeVisible();
+    await page.getByLabel('Email', { exact: true }).fill(`elena.otra${sufijo}@demo.gior`);
+    await page.getByRole('button', { name: 'Guardar legajo' }).click();
+    await expect(page.getByText('Listo. Se guardó el legajo.')).toBeVisible();
+    await ingresar(page, `elena.otra${sufijo}@demo.gior`, 'clave-segura-1', { tecnicoWeb: true });
 
     // Eliminar para siempre: pide confirmación, sale de la empresa (tampoco en Bajas) y ya no puede entrar.
     await ingresar(page);
@@ -206,10 +213,9 @@ test.describe('Usuarios', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Eliminar', exact: true }).click();
     await expect(page.getByRole('dialog').getByText(/^Tiene \d+ (OT abiertas|herramientas a cargo)/)).toBeVisible();
     await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
-    // En la propia ficha no aparecen Cambiar mail ni Eliminar para siempre.
+    // En la propia ficha no aparece Eliminar para siempre.
     await page.goto('/admin/personal');
     await page.getByRole('link', { name: 'Ana Administradora', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Eliminar para siempre' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Cambiar mail' })).toHaveCount(0);
   });
 });

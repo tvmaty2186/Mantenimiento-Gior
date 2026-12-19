@@ -133,6 +133,12 @@ function traducir(error: ErrorPostgres): { ok: false; codigo: CodigoError; mensa
   }
 }
 
+/** Nombre y apellido de una persona traída con `usuarios (nombre, apellido)` (en el mapa y las listas se ven los dos). */
+function nombreCompleto(u: { nombre?: string | null; apellido?: string | null } | null | undefined): string | null {
+  if (!u) return null;
+  return `${u.nombre ?? ''} ${u.apellido ?? ''}`.trim();
+}
+
 /** Error de la Edge Function "invitar": el cuerpo trae { error, codigo } en español. */
 async function errorDeFuncion(error: unknown): Promise<{ ok: false; codigo: CodigoError; mensaje: string }> {
   const contexto = (error as { context?: Response }).context;
@@ -301,7 +307,7 @@ function aDeposito(f: any): Deposito {
     nombre: f.nombre,
     tipo: f.tipo,
     tecnicoId: f.tecnico_id,
-    tecnicoNombre: f.usuarios?.nombre ?? null,
+    tecnicoNombre: nombreCompleto(f.usuarios),
     sitioId: f.sitio_id ?? null,
     sitioNombre: f.sitios?.nombre ?? null,
     activo: f.activo,
@@ -428,7 +434,7 @@ function aEntrega(f: any, n: Map<string, string>): Entrega & EntregaResumen {
 
 const COLUMNAS_CONFORMIDAD =
   'id, firmante_usuario_id, nombre_firmante, cargo, conforme, calificacion, comentario, firma, firma_escrita, estado_ot, ' +
-  'hora_servidor, hash_contenido, registrado:usuarios!conformidades_registrado_por_fkey (nombre)';
+  'hora_servidor, hash_contenido, registrado:usuarios!conformidades_registrado_por_fkey (nombre, apellido)';
 
 function aConformidad(f: any): Conformidad {
   return {
@@ -444,7 +450,7 @@ function aConformidad(f: any): Conformidad {
     estadoOt: f.estado_ot,
     horaServidor: f.hora_servidor,
     hash: f.hash_contenido,
-    registradoPorNombre: f.registrado?.nombre ?? '',
+    registradoPorNombre: nombreCompleto(f.registrado) ?? '',
   };
 }
 
@@ -490,7 +496,7 @@ const filaDocumento = (d: DatosDocumento) => ({
 const COLUMNAS_PLAN =
   'id, titulo, descripcion, local_id, equipo_id, area_gestion_id, formulario_id, prioridad, frecuencia, cada, fecha_inicio, hora, ' +
   'anticipacion_dias, tolerancia_dias, desde_realizada, activo, generadas, proxima_fecha, version, locales (nombre), equipos (nombre), ' +
-  'areas_gestion (nombre), formularios (nombre), tecnico_id, usuarios (nombre)';
+  'areas_gestion (nombre), formularios (nombre), tecnico_id, usuarios (nombre, apellido)';
 
 function aPlan(f: any): Plan {
   return {
@@ -506,7 +512,7 @@ function aPlan(f: any): Plan {
     formularioId: f.formulario_id,
     formularioNombre: f.formularios?.nombre ?? null,
     tecnicoId: f.tecnico_id ?? null,
-    tecnicoNombre: f.usuarios?.nombre ?? null,
+    tecnicoNombre: nombreCompleto(f.usuarios),
     prioridad: f.prioridad as PrioridadOrden,
     frecuencia: f.frecuencia,
     cada: f.cada,
@@ -1471,7 +1477,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('depositos')
-      .select('id, nombre, tipo, tecnico_id, sitio_id, activo, version, usuarios (nombre), sitios (nombre)')
+      .select('id, nombre, tipo, tecnico_id, sitio_id, activo, version, usuarios (nombre, apellido), sitios (nombre)')
       .eq('empresa_id', empresaId)
       .order('activo', { ascending: false })
       .order('nombre');
@@ -1508,7 +1514,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     let q = sb
       .from('stock_movimientos')
-      .select('id, grupo_id, articulo_id, deposito_id, tipo, cantidad, motivo, creado_en, ot_id, articulos (nombre, unidad), depositos (nombre), usuarios (nombre), ordenes_trabajo (numero)')
+      .select('id, grupo_id, articulo_id, deposito_id, tipo, cantidad, motivo, creado_en, ot_id, articulos (nombre, unidad), depositos (nombre), usuarios (nombre, apellido), ordenes_trabajo (numero)')
       .eq('empresa_id', empresaId);
     if (filtro.articuloId) q = q.eq('articulo_id', filtro.articuloId);
     if (filtro.otId) q = q.eq('ot_id', filtro.otId);
@@ -1525,7 +1531,7 @@ export const repositorioSupabase: Repositorio = {
       tipo: f.tipo,
       cantidad: Number(f.cantidad),
       motivo: f.motivo,
-      registradoPorNombre: f.usuarios?.nombre ?? '',
+      registradoPorNombre: nombreCompleto(f.usuarios) ?? '',
       creadoEn: f.creado_en,
       otId: f.ot_id ?? null,
       otNumero: f.ordenes_trabajo?.numero ?? null,
@@ -1663,7 +1669,7 @@ export const repositorioSupabase: Repositorio = {
     const data = await todas((a, b) => {
       let q = sb
         .from('ubicaciones_tecnico')
-        .select('id, usuario_id, lat, lng, precision_m, origen, simulada, sin_conexion, registrada_en, usuarios (nombre)')
+        .select('id, usuario_id, lat, lng, precision_m, origen, simulada, sin_conexion, registrada_en, usuarios (nombre, apellido)')
         .eq('empresa_id', empresaId)
         .gte('registrada_en', desde)
         .lt('registrada_en', hasta);
@@ -1673,7 +1679,7 @@ export const repositorioSupabase: Repositorio = {
     return data.map((f: any) => ({
       id: f.id,
       usuarioId: f.usuario_id,
-      usuarioNombre: f.usuarios?.nombre ?? '',
+      usuarioNombre: nombreCompleto(f.usuarios) ?? '',
       lat: Number(f.lat),
       lng: Number(f.lng),
       precisionM: f.precision_m === null ? null : Number(f.precision_m),
@@ -1720,7 +1726,7 @@ export const repositorioSupabase: Repositorio = {
       (a, b) =>
         sb
           .from('visitas_local')
-          .select('id, registrada_en, tipo, local_id, usuario_id, distancia_local_m, sin_conexion, locales (nombre), usuarios (nombre)')
+          .select('id, registrada_en, tipo, local_id, usuario_id, distancia_local_m, sin_conexion, locales (nombre), usuarios (nombre, apellido)')
           .eq('empresa_id', empresaId)
           .gte('registrada_en', desde)
           .lt('registrada_en', hasta)
@@ -1736,7 +1742,7 @@ export const repositorioSupabase: Repositorio = {
       localId: v.local_id,
       localNombre: v.locales?.nombre ?? '',
       usuarioId: v.usuario_id,
-      tecnico: v.usuarios?.nombre ?? '',
+      tecnico: nombreCompleto(v.usuarios) ?? '',
       distanciaLocalM: v.distancia_local_m === null ? null : Number(v.distancia_local_m),
       sinConexion: v.sin_conexion,
     }));

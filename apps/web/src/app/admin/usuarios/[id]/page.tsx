@@ -10,7 +10,6 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioUsuario } from '../FormularioUsuario';
 import { EnlaceWhatsapp } from '../EnlaceWhatsapp';
 import { PonerContrasena } from '../PonerContrasena';
-import { CambiarMail } from '../CambiarMail';
 import { EliminarUsuario } from '../EliminarUsuario';
 import { FormularioLegajo } from '@/componentes/legajo/FormularioLegajo';
 import { SIN_MAIL } from '@/lib/datos/tipos';
@@ -52,8 +51,8 @@ export default async function PaginaUsuario({
   // Enlace para elegir clave (ADR 109): para cualquiera activo, haya entrado o no. La base decide si se puede.
   const puedeEnlace = u.activo && !esVos && !soloVer && puede(permisos, 'usuarios.invitar');
   const pendiente = puedeEnlace && !u.ultimoIngreso;
-  // ADR 139: cambiar el mail y eliminar, con los mismos límites (nunca a uno mismo ni a alguien de tu nivel o mayor).
-  const puedeMail = !esVos && !soloVer && puede(permisos, 'usuarios.editar');
+  // ADR 139: eliminar, con los mismos límites (nunca a uno mismo ni a alguien de tu nivel o mayor).
+  // El mail se cambia en el legajo.
   const puedeEliminar = !esVos && !soloVer && puede(permisos, 'usuarios.desactivar');
   // El rol actual siempre aparece en la lista, aunque quien edita no lo pueda dar.
   const roles = rolesAsignables.some((r) => r.id === u.rolId)
@@ -92,7 +91,6 @@ export default async function PaginaUsuario({
       ) : null}
       {puedeEnlace ? <EnlaceWhatsapp usuarioId={u.usuarioId} claveNueva={!pendiente} /> : null}
       {puedeEnlace ? <PonerContrasena usuarioId={u.usuarioId} usuario={u.nombreUsuario ?? u.email} /> : null}
-      {puedeMail ? <CambiarMail usuarioId={u.usuarioId} mail={sinMail ? '' : u.email} /> : null}
       {herramientas > 0 ? (
         <Alerta tono="alerta">
           {(u.activo ? textos.mensajes.tieneHerramientas : textos.mensajes.desactivadoConHerramientas).replace('{n}', String(herramientas))}{' '}

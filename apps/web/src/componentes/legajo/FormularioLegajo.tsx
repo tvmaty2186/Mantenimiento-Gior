@@ -28,6 +28,7 @@ export function FormularioLegajo({
       <input type="hidden" name="usuarioId" value={legajo.usuarioId} />
       <input type="hidden" name="version" value={legajo.version} />
       <input type="hidden" name="volver" value={volver} />
+      <input type="hidden" name="emailAnterior" value={legajo.email} />
       <fieldset disabled={!editable} className="contents">
         <CamposLegajo modo={modo} valores={legajo} errores={estado.errores} sectores={sectores} />
       </fieldset>
