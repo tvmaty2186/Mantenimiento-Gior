@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Alerta, Boton, Campo, Casilla, Desplegable, cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
@@ -252,9 +252,7 @@ export function Almanaque(p: PropsAlmanaque) {
                 <h2 id="atrasadas" className="text-xl font-semibold">{textos.titulos.atrasadasAntes} ({atrasadas.length})</h2>
                 <p className="text-sm text-texto-2">{textos.ayudas.atrasadasAntes}</p>
               </div>
-              <div className="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
-                {atrasadas.map((o) => <TarjetaOt key={o.id} o={o} ahora={p.ahora} conFecha detalle />)}
-              </div>
+              <ListaCorta ordenes={atrasadas} render={(o) => <TarjetaOt key={o.id} o={o} ahora={p.ahora} conFecha detalle />} />
             </section>
           ) : null}
           {sinDia.length ? (
@@ -263,14 +261,30 @@ export function Almanaque(p: PropsAlmanaque) {
                 <h2 id="sin-fecha" className="text-xl font-semibold">{textos.titulos.sinFecha} ({sinDia.length})</h2>
                 {p.mueve ? <p className="text-sm text-texto-2">{textos.ayudas.agendaSinFecha}</p> : null}
               </div>
-              <div className="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
-                {sinDia.map((o) => <TarjetaOt key={o.id} o={o} ahora={p.ahora} detalle />)}
-              </div>
+              <ListaCorta ordenes={sinDia} render={(o) => <TarjetaOt key={o.id} o={o} ahora={p.ahora} detalle />} />
             </section>
           ) : null}
         </div>
       ) : null}
     </ZonaArrastre>
+  );
+}
+
+const PRIMERAS = 8;
+
+/** Las primeras 8 y "Ver todas (N)": una lista larga de atrasadas no tapa el almanaque. */
+function ListaCorta({ ordenes, render }: { ordenes: OrdenAgenda[]; render: (o: OrdenAgenda) => ReactNode }) {
+  const [todas, setTodas] = useState(false);
+  const lista = todas ? ordenes : ordenes.slice(0, PRIMERAS);
+  return (
+    <div className="flex flex-col gap-2">
+      {lista.map(render)}
+      {ordenes.length > PRIMERAS ? (
+        <Boton variante="secundario" className="self-start" onClick={() => setTodas((x) => !x)} aria-expanded={todas}>
+          {todas ? textos.botones.verMenos : `${textos.botones.verTodas} (${ordenes.length})`}
+        </Boton>
+      ) : null}
+    </div>
   );
 }
 

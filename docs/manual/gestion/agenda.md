@@ -25,8 +25,8 @@ de cada OT, y encontrarlas rápido con **filtros** y **búsqueda**. También sir
 | Ayuda: "Arrastrá una OT a otro día para cambiarla. Mantiene la hora y el técnico." | Texto | — | Sin permiso, en el celular o en Mi agenda |
 | "No hay OT programadas en estas fechas." / "No hay OT con estos filtros en estas fechas." | Aviso | No hay nada para mostrar | Si hay OT |
 | Referencias | Desplegable | Muestra el color e ícono de cada estado y las marcas Vencida y Atrasada | — |
-| Atrasadas de antes (N) | Sección | OT sin terminar programadas antes de las fechas que se ven ("OT sin terminar programadas antes de estas fechas.") | Si no hay |
-| Sin fecha programada (N) | Sección | OT abiertas sin fecha. "Si la OT no tenía fecha, queda a las 09:00." | Si no hay |
+| Atrasadas de antes (N) | Sección | OT sin terminar programadas antes de las fechas que se ven ("OT sin terminar programadas antes de estas fechas."). Muestra las primeras 8 y **Ver todas (N)** / **Ver menos** | Si no hay |
+| Sin fecha programada (N) | Sección | OT abiertas sin fecha. "Si la OT no tenía fecha, queda a las 09:00." Las primeras 8 y **Ver todas (N)** | Si no hay |
 
 ### Vista Mes
 - Grilla de lunes a domingo. Los días de otro mes se ven más claros, **hoy** tiene el número en un círculo de color y
