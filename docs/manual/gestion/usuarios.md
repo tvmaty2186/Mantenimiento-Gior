@@ -62,6 +62,27 @@ Sirve para quien se olvidó la contraseña o para darle una a quien se cargó si
 **Reglas:** lo puede hacer quien invita personas, y solo para personas con igual o menos permisos (nunca a un superadministrador ni a alguien que también está en otra empresa). Si no se puede: "No podés pedir un enlace para esta persona: tiene permisos que vos no tenés."
 **Captura:** `gestion/usuarios/poner-contrasena`
 
+### Agregar o cambiar el mail de una persona (ADR 139)
+1. Tocá el **nombre** de la persona.
+2. En **Legajo › Contacto**, escribí el **Email** (vacío: "Vacío: queda sin mail y entra con su usuario.").
+3. Tocá **Guardar legajo**.
+**Resultado:** "Listo. Se guardó el legajo." Desde ese momento entra con el mail nuevo (o con su nombre de usuario). La contraseña no cambia.
+**Reglas:** lo pueden hacer el administrador y el coordinador (quien edita o invita usuarios) con personas de un rol menor, en cualquier momento, aunque estén dadas de baja. Cada persona cambia el suyo en **Mi legajo** (o en la app, **Editar mis datos**). Si la persona también está en otra empresa, lo cambia un superadministrador. Si otra cuenta lo usa: "Ya hay otra cuenta con ese mail." y no se guarda nada.
+**Captura:** `gestion/usuarios/cambiar-mail`
+
+### Eliminar a una persona para siempre (ADR 139)
+Para quien ya no trabaja más y no va a volver. Si solo querés que no entre por un tiempo, desmarcá **Puede entrar** (o usá el tacho de la tabla): eso la da de baja, aparece en **Bajas** y se puede volver a activar.
+1. Tocá el **nombre** de la persona.
+2. Abajo de todo, tocá **Eliminar para siempre** (botón rojo).
+3. Se abre **¿Eliminar a (nombre)?** con el texto "No vuelve a entrar ni aparece en Bajas. Su historial (OT, firmas) queda.".
+4. Tocá **Eliminar** (o **Cancelar**).
+**Resultado:** vuelve a **Personal** con "Listo. Se eliminó a la persona de la empresa.". Ya no aparece en ninguna lista, no puede entrar y su mail y su nombre de usuario quedan libres para dar de alta a otra persona. Las OT, firmas y movimientos que hizo siguen mostrando su nombre.
+**Reglas:**
+- Antes hay que reasignar sus OT abiertas y que devuelva las herramientas; si no, dice "Tiene N OT abiertas: reasignalas antes de eliminarlo." o "Tiene N herramientas a cargo: que las devuelva antes de eliminarlo.".
+- Lo puede hacer quien desactiva usuarios, solo con personas de un rol menor, nunca con uno mismo, y nunca con el último administrador.
+- Si la persona también está en otra empresa, solo sale de esta y sigue entrando a la otra.
+**Captura:** `gestion/usuarios/eliminar`
+
 ### Ver y cambiar el legajo de una persona
 1. Tocá el **nombre** de la persona.
 2. Abajo está **Legajo** con todos sus datos. Las **Especialidades** de los técnicos se ven pero se cambian en la ficha del técnico.
@@ -87,6 +108,10 @@ Sirve para quien se olvidó la contraseña o para darle una a quien se cargó si
 | No podés cambiar a alguien de tu mismo nivel o de uno mayor. | Intentaste cambiar a un par o a un jefe | Pedíselo a un administrador |
 | Guardamos la invitación pero no pudimos mandar el mail. Probá de nuevo en un rato. | Límite de mails o falla del correo | Esperá y volvé a invitar |
 | Esa persona ya entró al sistema. | Reenviar a quien ya eligió contraseña | No hace falta reenviar |
+| Ya hay otra cuenta con ese mail. | Al cambiar el mail, ese mail ya lo usa otra persona | Usá otro mail |
+| Tiene N OT abiertas: reasignalas antes de eliminarlo. | Al eliminar, la persona tiene OT sin terminar | Reasigná sus OT y volvé a probar |
+| Tiene N herramientas a cargo: que las devuelva antes de eliminarlo. | Al eliminar, la persona tiene herramientas sin devolver | Registrá la devolución y volvé a probar |
+| La empresa tiene que tener al menos un administrador activo. | Era el último administrador | Dale el rol a otra persona antes |
 
 ## + Nuevo … en las listas
 

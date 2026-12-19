@@ -1738,6 +1738,10 @@ export interface Repositorio {
   /** Pone una contraseña nueva a una persona de la empresa (ADR 112): mismos límites que el enlace para clave nueva. */
   ponerContrasena(empresaId: string, usuarioId: string, contrasena: string): Promise<Resultado>;
   reenviarInvitacion(empresaId: string, usuarioId: string, urlBienvenida: string, canal?: 'mail' | 'whatsapp'): Promise<Resultado<{ enlace?: string }>>;
+  /** Cambia el mail de una persona (ADR 139). Vacío: queda sin mail y entra con su usuario. */
+  cambiarMail(empresaId: string, usuarioId: string, email: string): Promise<Resultado>;
+  /** Saca a una persona de la empresa (ADR 139): sin OT abiertas ni herramientas a cargo. El historial queda. */
+  eliminarUsuario(empresaId: string, usuarioId: string): Promise<Resultado>;
   /** Legajo de una persona de la empresa (ADR 093): ella misma o quien ve usuarios. */
   legajo(empresaId: string, usuarioId: string): Promise<Legajo | null>;
   guardarLegajo(empresaId: string, usuarioId: string, datos: DatosLegajo, version: number): Promise<Resultado<{ version: number }>>;

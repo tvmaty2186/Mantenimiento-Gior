@@ -143,5 +143,6 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [136](136-tecnicos-solo-app.md) | Los técnicos solo entran a la app: el sistema y el portal los mandan a Entrá desde la app | Aceptada |
 | [137](137-tecnico-ve-pedido-del-local.md) | El técnico ve en la app lo que mandó el local (peligro, contacto con Llamar, fotos y videos), solo de sus OT | Aceptada |
 | [138](138-misma-ot-panel-app-y-mensajes-al-local.md) | La misma OT en el panel y en la app (mismas secciones) y mensajes y fotos entre el técnico y el local | Aceptada |
+| [139](139-eliminar-usuario-y-cambiar-mail.md) | Eliminar a una persona para siempre (cuenta cerrada, historial intacto); el mail como campo del legajo (también el propio y en la app) | Aceptada |
 | [140](140-ficha-solicitud-clara-y-admin-aprueba-la-suya.md) | Ficha de la solicitud con tabla Lo pedido, sin stock si la empresa no lo usa, y el administrador aprueba la suya si no hay otro | Aceptada |
 | [141](141-entregas-con-solicitudes-nuevas-y-fotos-del-tecnico.md) | Entregas muestra todas las solicitudes activas (también las nuevas, con Aprobar) y el técnico manda fotos al pedir | Aceptada |

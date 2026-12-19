@@ -9,6 +9,9 @@
 //      no se manda nada y la persona entra directo con su nombre de usuario.
 // "contrasena" (ADR 112): pone una contraseña nueva a una persona de la empresa, con los mismos controles que el
 //    enlace para clave nueva (public.email_para_reenviar: nunca a uno mismo ni a alguien con más poder).
+// "mail" (ADR 139): cambia el mail de una persona; public.mail_para_cambiar controla permisos y que no se repita.
+// "eliminar" (ADR 139): public.eliminar_usuario la saca de la empresa; si no queda en otra, acá se cierra la cuenta
+//    (bloqueada y con un mail interno, así el mail queda libre). La cuenta no se borra: el historial la nombra.
 // "reenviar": a quien todavía no entró, le manda el mail para elegir contraseña o devuelve un enlace nuevo.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -50,6 +53,27 @@ Deno.serve(async (req) => {
     const r = await servicio.auth.admin.updateUserById(String(d.usuario), { password: d.contrasena, email_confirm: true });
     if (r.error) return responder({ error: 'No pudimos guardar la contraseña. Probá de nuevo en un rato.', codigo: 'contrasena' }, 502);
     return responder({ resultado: 'contrasena' });
+  }
+
+  if (d.accion === 'mail') {
+    const { data: email, error } = await usuario.rpc('mail_para_cambiar', { p_empresa: d.empresa, p_usuario: d.usuario, p_email: d.email ?? '' });
+    if (error) return responder({ error: error.message, codigo: error.code }, 400);
+    const r = await servicio.auth.admin.updateUserById(String(d.usuario), { email: email as string, email_confirm: true });
+    if (r.error) return responder({ error: 'No pudimos cambiar el mail. Probá de nuevo en un rato.', codigo: 'cuenta' }, 502);
+    return responder({ resultado: 'mail', email });
+  }
+
+  if (d.accion === 'eliminar') {
+    const { data, error } = await usuario.rpc('eliminar_usuario', { p_empresa: d.empresa, p_usuario: d.usuario });
+    if (error) return responder({ error: error.message, codigo: error.code }, 400);
+    if ((data as { cerrar_cuenta?: boolean })?.cerrar_cuenta) {
+      const id = String(d.usuario);
+      const r = await servicio.auth.admin.updateUserById(id, {
+        email: `eliminado-${id}${SIN_MAIL}`, email_confirm: true, ban_duration: '876000h',
+      });
+      if (r.error) return responder({ error: 'La sacamos de la empresa, pero no pudimos cerrar su cuenta. Avisá a soporte.', codigo: 'cuenta' }, 502);
+    }
+    return responder({ resultado: 'eliminado' });
   }
 
   if (d.accion === 'reenviar') {

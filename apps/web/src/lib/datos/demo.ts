@@ -2236,7 +2236,11 @@ function describirCambioDemo(x: Cambio): Cambio {
   };
 }
 
-const nombreDe = (usuarioId: string) => estado().usuarios.find((u) => u.usuarioId === usuarioId)?.nombre ?? '';
+/** Nombre y apellido, como en la base (los usuarios demo tienen todo en el nombre). */
+const nombreDe = (usuarioId: string) => {
+  const u = estado().usuarios.find((x) => x.usuarioId === usuarioId);
+  return u ? `${u.nombre} ${u.apellido ?? ''}`.trim() : '';
+};
 
 /** Igual que privado.items_entrega + resumen_items de la base. */
 function itemsVista(items: ItemEntrega[]) {
@@ -5213,7 +5217,7 @@ export const repositorioDemo: Repositorio = {
     for (const u of personas) if (u.usuarioId !== yo && (await puedeGestionar(empresaId, u))) gestionables.add(u.usuarioId);
     return personas
       .map((u) => ({
-        membresiaId: `m-${u.usuarioId}`, usuarioId: u.usuarioId, nombre: u.nombre, apellido: '', email: u.email,
+        membresiaId: `m-${u.usuarioId}`, usuarioId: u.usuarioId, nombre: u.nombre, apellido: u.apellido ?? '', email: u.email,
         rolId: u.membresias[empresaId]!, rolNombre: estado().roles.get(u.membresias[empresaId]!)?.nombre ?? '',
         locales: [...(u.locales?.[empresaId] ?? [])], activo: !u.inactivo?.[empresaId],
         ultimoIngreso: u.ultimoIngreso ?? (u.invitado ? null : '2026-12-01T12:00:00.000Z'), version: u.versiones?.[empresaId] ?? 1,
@@ -5289,6 +5293,66 @@ export const repositorioDemo: Repositorio = {
     if (u.esSuperadmin) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés cambiar la contraseña de esta persona.' };
     if (!(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
     u.contrasena = contrasena;
+    return { ok: true };
+  },
+
+  async cambiarMail(empresaId, usuarioId, email) {
+    // Como public.mail_para_cambiar: el propio lo cambia cada uno; el de otros, quien gestiona usuarios (rol menor).
+    const yo = await usuarioActual();
+    const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
+    if (!u) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no es de la empresa.' };
+    if (usuarioId !== yo?.usuarioId) {
+      if (!(await puedeEn(empresaId, 'usuarios.editar')) && !(await puedeEn(empresaId, 'usuarios.invitar'))) {
+        return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+      }
+      if (!yo?.esSuperadmin && !(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
+      if (!yo?.esSuperadmin && Object.keys(u.membresias).length > 1) {
+        return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta persona también está en otra empresa: el mail lo cambia un superadministrador.' };
+      }
+    }
+    let nuevo = email.trim().toLowerCase();
+    if (!nuevo) nuevo = `${nombreUsuarioDe(u)}${SIN_MAIL}`;
+    else if (nuevo.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nuevo) || nuevo.endsWith(SIN_MAIL)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Escribí un email válido.' };
+    }
+    if (estado().usuarios.some((x) => x.usuarioId !== usuarioId && x.email.toLowerCase() === nuevo)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya hay otra cuenta con ese mail.' };
+    }
+    u.email = nuevo;
+    return { ok: true };
+  },
+
+  async eliminarUsuario(empresaId, usuarioId) {
+    if (!(await puedeEn(empresaId, 'usuarios.desactivar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    const yo = await usuarioActual();
+    const e = estado();
+    const u = e.usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
+    if (!u) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no es de la empresa.' };
+    if (usuarioId === yo?.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés hacerlo con tu propio usuario.' };
+    if (!yo?.esSuperadmin && !(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
+    const abiertas = [...e.ordenes.values()].filter((o) => o.empresaId === empresaId
+      && ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'].includes(o.estado)
+      && o.asignados.some((a) => a.id === usuarioId)).length;
+    if (abiertas > 0) return { ok: false, codigo: 'validacion', mensaje: `Tiene ${abiertas} OT abiertas: reasignalas antes de eliminarlo.` };
+    const herramientas = e.asignacionesHerr.filter((a) => a.empresaId === empresaId && a.tecnicoId === usuarioId && !a.devueltaEn).length;
+    if (herramientas > 0) return { ok: false, codigo: 'validacion', mensaje: `Tiene ${herramientas} herramientas a cargo: que las devuelva antes de eliminarlo.` };
+    const quedaAdmin = e.usuarios.some((x) => x.usuarioId !== usuarioId && !x.inactivo?.[empresaId]
+      && e.roles.get(x.membresias[empresaId] ?? '')?.permisos['roles.administrar'] === 'empresa');
+    if (!quedaAdmin) return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un administrador activo.' };
+    for (const x of e.usuarios) {
+      if (x.tecnicosACargo?.[empresaId]) x.tecnicosACargo[empresaId] = x.tecnicosACargo[empresaId]!.filter((t) => t !== usuarioId);
+    }
+    delete u.membresias[empresaId];
+    delete u.locales?.[empresaId];
+    delete u.tecnicosACargo?.[empresaId];
+    delete u.inactivo?.[empresaId];
+    e.perfiles.delete(`${empresaId}|${usuarioId}`);
+    // Sin otra empresa, la cuenta se cierra: el mail y el usuario quedan libres.
+    if (Object.keys(u.membresias).length === 0 && !u.esSuperadmin) {
+      u.email = `eliminado-${usuarioId}${SIN_MAIL}`;
+      u.nombreUsuario = `eliminado-${usuarioId.replace(/-/g, '').slice(0, 12)}`;
+      u.contrasena = crypto.randomUUID();
+    }
     return { ok: true };
   },
 

@@ -15,7 +15,7 @@ círculo con tus iniciales), o solo al aceptar la invitación (después de elegi
 | Nombre / Apellido | Texto | Nombre es obligatorio | — |
 | **Contacto** | Sección | — | — |
 | Teléfono (WhatsApp) | Teléfono | Al que se mandan los avisos por WhatsApp | — |
-| Email | Solo lectura | El mail con el que entra ("—" si no tiene) | — |
+| Email | Texto (opcional) | El mail con el que entra. Se puede agregar, cambiar o borrar en cualquier momento (ADR 139). Ayuda en Mi legajo: "Vacío: entrás solo con tu nombre de usuario."; en la ficha de otra persona: "Vacío: queda sin mail y entra con su usuario.". Se guarda con **Guardar legajo**; si otra cuenta lo usa: "Ya hay otra cuenta con ese mail." | — |
 | **Trabajo** | Sección | — | — |
 | Rol | Solo lectura | Lo cambia quien administra usuarios | En la ficha de otra persona (está arriba) |
 | Sector | Texto con sugerencias | Ej.: `Mantenimiento`. Sugiere los ya usados en la empresa | — |

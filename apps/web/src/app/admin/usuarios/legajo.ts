@@ -57,12 +57,22 @@ async function subirFoto(empresaId: string, usuarioId: string, formulario: FormD
 /** Guarda el legajo (la persona o quien edita usuarios). Vuelve a la misma pantalla con "guardado". */
 export async function guardarLegajo(_previo: EstadoLegajo, formulario: FormData): Promise<EstadoLegajo> {
   const r = leerLegajo(formulario);
-  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  // ADR 139: el mail es parte del legajo. Vacío: queda sin mail y entra con su nombre de usuario.
+  const email = formulario.has('email') ? String(formulario.get('email') ?? '').trim().toLowerCase() : null;
+  const cambiaMail = email !== null && email !== String(formulario.get('emailAnterior') ?? '').trim().toLowerCase();
+  const errores = r.success ? {} : erroresPorCampo(r.error);
+  if (cambiaMail && email && !z.string().email().safeParse(email).success) errores.email = 'Escribí un email válido.';
+  if (!r.success || Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const usuarioId = String(formulario.get('usuarioId') ?? '');
   const volver = String(formulario.get('volver') ?? '/admin/mi-legajo');
   const repo = await repositorio();
+  // Primero el mail: si no se puede (repetido, sin permiso), no se guarda nada y se corrige en el mismo formulario.
+  if (cambiaMail) {
+    const m = await repo.cambiarMail(empresa.id, usuarioId, email ?? '');
+    if (!m.ok) return { errores: { email: m.mensaje }, mensaje: m.mensaje };
+  }
   const res = await repo.guardarLegajo(empresa.id, usuarioId, r.data as DatosLegajo, Number(formulario.get('version') ?? 0));
   if (!res.ok) return { mensaje: res.mensaje };
   const errorFoto = await subirFoto(empresa.id, usuarioId, formulario);
@@ -176,4 +186,15 @@ export async function ponerContrasena(_previo: EstadoLegajo, formulario: FormDat
   const res = await (await repositorio()).ponerContrasena(empresa.id, usuarioId, String(formulario.get('contrasena')));
   if (!res.ok) return { mensaje: res.mensaje };
   return { contrasenaPuesta: true };
+}
+
+/** Saca a una persona de la empresa (ADR 139) y vuelve a Personal. */
+export async function eliminarUsuario(_previo: EstadoLegajo, formulario: FormData): Promise<EstadoLegajo> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const usuarioId = String(formulario.get('usuarioId') ?? '');
+  const res = await (await repositorio()).eliminarUsuario(empresa.id, usuarioId);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin', 'layout');
+  redirect('/admin/personal?eliminado=1');
 }
