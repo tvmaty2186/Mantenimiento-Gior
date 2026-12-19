@@ -40,9 +40,10 @@ test.describe('Personal', () => {
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link', { name: 'Nueva recorrida' })).toBeVisible();
     await page.goto('/local/nuevo');
-    const locales = page.getByRole('group', { name: /local/i }).first();
-    await expect(locales.getByText(/Palermo/)).toBeVisible();
-    await expect(locales.getByText(/Belgrano/)).toBeVisible();
-    await expect(locales.getByText(/Caballito/)).toHaveCount(0);
+    // Una sola pantalla (ADR 131): el local se elige en la lista ¿En qué local?.
+    const locales = page.getByLabel('¿En qué local?');
+    await expect(locales.locator('option', { hasText: 'Palermo' })).toHaveCount(1);
+    await expect(locales.locator('option', { hasText: 'Belgrano' })).toHaveCount(1);
+    await expect(locales.locator('option', { hasText: 'Caballito' })).toHaveCount(0);
   });
 });
