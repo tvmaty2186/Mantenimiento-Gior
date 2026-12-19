@@ -2360,6 +2360,20 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true };
   },
 
+  async cambiarMail(empresaId, usuarioId, email) {
+    const sb = await clienteServidor();
+    const { error } = await sb.functions.invoke('invitar', { body: { accion: 'mail', empresa: empresaId, usuario: usuarioId, email } });
+    if (error) return errorDeFuncion(error);
+    return { ok: true };
+  },
+
+  async eliminarUsuario(empresaId, usuarioId) {
+    const sb = await clienteServidor();
+    const { error } = await sb.functions.invoke('invitar', { body: { accion: 'eliminar', empresa: empresaId, usuario: usuarioId } });
+    if (error) return errorDeFuncion(error);
+    return { ok: true };
+  },
+
   async reenviarInvitacion(empresaId, usuarioId, urlBienvenida, canal = 'mail') {
     const sb = await clienteServidor();
     const { data, error } = await sb.functions.invoke('invitar', {

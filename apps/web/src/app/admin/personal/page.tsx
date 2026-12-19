@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: 'Personal' };
 
 const CLAVE_PREFERENCIAS = 'tabla:personal';
 
-export type FiltrosPersonal = { rol?: string; baja?: string; invitado?: string; agregado?: string; guardado?: string; cancelada?: string };
+export type FiltrosPersonal = { rol?: string; baja?: string; invitado?: string; agregado?: string; guardado?: string; cancelada?: string; eliminado?: string };
 
 /**
  * Todo el personal por rol (ADR 088): técnicos, coordinadores, suministros, administrativos, encargados de
@@ -46,7 +46,9 @@ export default async function PaginaPersonal({ searchParams }: { searchParams: P
         ? textos.mensajes.usuarioGuardado
         : q.cancelada
           ? textos.mensajes.invitacionCancelada
-          : null;
+          : q.eliminado
+            ? textos.mensajes.usuarioEliminado
+            : null;
   const nombreLocal = new Map(locales.map((l) => [l.id, l.nombre]));
   const nombrePersona = new Map(usuarios.map((u) => [u.usuarioId, `${u.nombre} ${u.apellido}`.trim() || u.nombreUsuario || u.email]));
   const porRol = new Map<string, { nombre: string; cantidad: number }>();

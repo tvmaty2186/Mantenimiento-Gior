@@ -144,4 +144,72 @@ test.describe('Usuarios', () => {
       await expect(elegidasEn(page).getByRole('button', { name: /^Quitar / })).toHaveCount(total);
     }
   });
+
+  test('cambiar el mail de una persona y eliminarla para siempre (ADR 139)', async ({ page }) => {
+    const sufijo = String(Date.now() % 100000);
+    const nombre = `Elena${sufijo}`;
+    // Se crea una persona solo para esta prueba (no se tocan los usuarios demo).
+    await ingresar(page);
+    await page.goto('/admin/usuarios/invitar');
+    await page.getByLabel('Con contraseña').check();
+    await page.getByLabel('Nombre', { exact: true }).fill(nombre);
+    await page.getByLabel(/^Apellido/).fill('Baja');
+    await elegirEnDesplegable(page, 'Rol', 'Técnico');
+    await page.locator('input[name="contrasena"]').fill('clave-segura-1');
+    await page.locator('input[name="repetir"]').fill('clave-segura-1');
+    await page.getByRole('button', { name: 'Crear usuario' }).click();
+    await expect(page.getByRole('heading', { name: 'Usuario creado' })).toBeVisible();
+    const usuario = (await page.locator('[data-prueba="usuario-creado"]').textContent())!.trim();
+    const editar = page.getByRole('link', { name: `Editar ${nombre} Baja`, exact: true });
+
+    // Cambiar mail: no puede repetir el de otra cuenta.
+    await page.goto('/admin/personal');
+    await editar.click();
+    await page.getByRole('button', { name: 'Cambiar mail' }).click();
+    await page.getByLabel('Mail nuevo').fill('admin@demo.gior');
+    await page.getByRole('button', { name: 'Guardar mail' }).click();
+    await expect(page.getByText('Ya hay otra cuenta con ese mail.')).toBeVisible();
+    await page.getByLabel('Mail nuevo').fill(`Elena.${sufijo}@demo.gior`);
+    await page.getByRole('button', { name: 'Guardar mail' }).click();
+    await expect(page.getByText('Listo. Se cambió el mail.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(`elena.${sufijo}@demo.gior`).first()).toBeVisible();
+    // Entra con el mail nuevo.
+    await ingresar(page, `elena.${sufijo}@demo.gior`, 'clave-segura-1', { tecnicoWeb: true });
+
+    // Eliminar para siempre: pide confirmación, sale de la empresa (tampoco en Bajas) y ya no puede entrar.
+    await ingresar(page);
+    await page.goto('/admin/personal');
+    await editar.click();
+    await page.getByRole('button', { name: 'Eliminar para siempre' }).click();
+    const ventana = page.getByRole('dialog', { name: `¿Eliminar a ${nombre} Baja?` });
+    await expect(ventana).toContainText('Su historial (OT, firmas) queda.');
+    await ventana.getByRole('button', { name: 'Eliminar', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/personal\?eliminado=1$/);
+    await expect(page.getByText('Listo. Se eliminó a la persona de la empresa.')).toBeVisible();
+    await expect(editar).toHaveCount(0);
+    await page.goto('/admin/personal?baja=1');
+    await expect(editar).toHaveCount(0);
+    await page.context().clearCookies();
+    await page.goto('/ingresar');
+    await page.locator('input[name="email"]').fill(usuario);
+    await page.locator('input[name="contrasena"]').fill('clave-segura-1');
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByText('Usuario o contraseña incorrectos. Revisalos y probá de nuevo.')).toBeVisible();
+  });
+
+  test('no se elimina a quien tiene trabajo pendiente ni a uno mismo (ADR 139)', async ({ page }) => {
+    await ingresar(page);
+    // El técnico demo tiene OT abiertas y herramientas a cargo: la base no deja y dice qué falta.
+    await page.goto('/admin/usuarios/m-usr-tec');
+    await page.getByRole('button', { name: 'Eliminar para siempre' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Eliminar', exact: true }).click();
+    await expect(page.getByRole('dialog').getByText(/^Tiene \d+ (OT abiertas|herramientas a cargo)/)).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+    // En la propia ficha no aparecen Cambiar mail ni Eliminar para siempre.
+    await page.goto('/admin/personal');
+    await page.getByRole('link', { name: 'Ana Administradora', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Eliminar para siempre' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Cambiar mail' })).toHaveCount(0);
+  });
 });

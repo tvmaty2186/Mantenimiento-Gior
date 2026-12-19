@@ -374,6 +374,14 @@ secciones que el panel (Datos de la OT, Técnicos asignados, Fotos y archivos, C
 local) con `public.ficha_ot_app`; el panel muestra Lo que contó el local en la OT. El técnico escribe y manda fotos en
 la conversación del pedido (la del portal) y recibe aviso cuando el local contesta. Migración
 `20261219001800_ficha_ot_app.sql` (prueba pgTAP 080), aplicada en producción; app por EAS.
+**Eliminar para siempre y cambiar mail (19/12, ADR 139):** pedido del dueño (gestionar del todo a los perfiles menores).
+En la ficha de la persona: **Cambiar mail** (vacío = sin mail, entra con su usuario) y **Eliminar para siempre** (sale
+de la empresa, no deja con OT abiertas o herramientas a cargo; si no está en otra empresa se cierra la cuenta y quedan
+libres el mail y el usuario; el historial no cambia). Migración `20261219001900_eliminar_usuario_y_cambiar_mail.sql`
+(prueba pgTAP 081) y Edge Function `invitar` versión 4 (acciones `mail` y `eliminar`): **falta aplicarlas en
+producción** (el modo automático de la sesión no dejó; necesitan el visto bueno del dueño) y recién después unir a
+`main`, porque el panel nuevo las usa. También: `__pycache__` fuera de git. Estamos **en modo de prueba**: el dueño
+avisa cuándo se instala la app con la gente (no recordárselo).
 **El técnico ve lo que mandó el local (19/12, ADR 137):** en el detalle de la OT de la app, **Lo que mandó el local**
 (peligro, qué pasa, horario, contacto con **Llamar**, fotos y **Ver video N**). `public.pedido_de_ot` y
 `privado.ve_ot_del_ticket`: quien ve la OT ve el pedido y los archivos del ticket que la originó, sin `tickets.ver`.
@@ -461,7 +469,7 @@ todo). Ver doc 09 §2.1.
 **Errores automáticos (19/12):** los 2 abiertos (constructor de formularios, 18/12) eran del panel viejo (`cadff9a`) sin los tipos de pregunta de ADR 114; se arreglaron solos con el despliegue siguiente y quedaron **Resuelto**. En esta sesión `errores_a_github.py` no anduvo (falta la credencial de api.supabase.com en el entorno); se leyó con el conector de Supabase.
 **Etiquetas compactas (19/12, ADR 126):** listas múltiples con más de 5 elegidas muestran 4 y "+N más".
 **Compartir enlaces (19/12, ADR 123):** Configuración › Compartir enlaces. La APK se baja de `/app`; falta que el
-dueño suba la APK como versión de GitHub (pasos en §2.2, punto 7) para que el enlace no venza el 28/12.
+dueño suba la APK como versión de GitHub (pasos en §2.2, punto 7): el enlace de Expo de la APK del 19/12 vence el 02/01/2027.
 **App de técnicos – Inicio nuevo (19/12, ADR 121):** inicio con botones por función y burbuja roja de pendientes,
 Mis OT agrupada, pantallas Mis turnos y Mis locales. Migración `20261219000700_inicio_app_tecnicos.sql`
 (`resumen_app`, `mis_turnos`, `mis_locales`; prueba pgTAP 070), **aplicada en producción** el 19/12 con el conector de
@@ -746,3 +754,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | El técnico ve en la app lo que mandó el local: peligro, contacto con Llamar, fotos y videos (ADR 137). Migración `20261219001700_pedido_de_ot_app.sql`, prueba pgTAP 079; app por EAS. |
 | 2026-12-19 | La misma OT en el panel y en la app (mismas secciones) y mensajes y fotos entre el técnico y el local, con avisos en los dos sentidos (ADR 138). Migración `20261219001800_ficha_ot_app.sql`, prueba pgTAP 080; app por EAS. |
 | 2026-12-19 | Ficha de la solicitud: tabla **Lo pedido** clara, Acciones arriba, sin avisos de stock cuando la empresa no lo usa; el administrador aprueba su propia solicitud si no hay otro administrador (ADR 140). Migración `20261219002100_admin_aprueba_su_solicitud.sql`, prueba pgTAP 082. Sin EAS. |
+| 2026-12-19 | ADR 139: **Cambiar mail** y **Eliminar para siempre** en la ficha de una persona (la cuenta se cierra pero el historial queda). Migración `20261219001900_eliminar_usuario_y_cambiar_mail.sql` y Edge Function `invitar` v4. |

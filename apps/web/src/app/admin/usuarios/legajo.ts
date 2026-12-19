@@ -19,6 +19,8 @@ export interface EstadoLegajo {
   creado?: { nombre: string; telefono: string; usuario: string };
   /** Contraseña puesta desde la ficha de la persona (ADR 112). */
   contrasenaPuesta?: boolean;
+  /** Mail cambiado desde la ficha de la persona (ADR 139). */
+  mailCambiado?: boolean;
 }
 
 const CAMPOS = [
@@ -176,4 +178,31 @@ export async function ponerContrasena(_previo: EstadoLegajo, formulario: FormDat
   const res = await (await repositorio()).ponerContrasena(empresa.id, usuarioId, String(formulario.get('contrasena')));
   if (!res.ok) return { mensaje: res.mensaje };
   return { contrasenaPuesta: true };
+}
+
+/** Cambia el mail de una persona (ADR 139). Vacío: queda sin mail y entra con su nombre de usuario. */
+export async function cambiarMail(_previo: EstadoLegajo, formulario: FormData): Promise<EstadoLegajo> {
+  const email = String(formulario.get('email') ?? '').trim().toLowerCase();
+  if (email && !z.string().email().safeParse(email).success) {
+    return { errores: { email: 'Escribí un email válido.' }, mensaje: 'Revisá los campos marcados.' };
+  }
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const usuarioId = String(formulario.get('usuarioId') ?? '');
+  const res = await (await repositorio()).cambiarMail(empresa.id, usuarioId, email);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/usuarios');
+  revalidatePath('/admin/personal');
+  return { mailCambiado: true };
+}
+
+/** Saca a una persona de la empresa (ADR 139) y vuelve a Personal. */
+export async function eliminarUsuario(_previo: EstadoLegajo, formulario: FormData): Promise<EstadoLegajo> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const usuarioId = String(formulario.get('usuarioId') ?? '');
+  const res = await (await repositorio()).eliminarUsuario(empresa.id, usuarioId);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin', 'layout');
+  redirect('/admin/personal?eliminado=1');
 }
