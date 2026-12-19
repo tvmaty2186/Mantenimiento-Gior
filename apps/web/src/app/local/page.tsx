@@ -1,84 +1,167 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { History, Megaphone } from 'lucide-react';
+import { Bell, CalendarDays, HardHat, Megaphone, PenLine, Repeat, Ticket, UserRound, Wrench } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { textos } from '@gior/ui';
-import { repositorio } from '@/lib/datos';
-import { contexto } from '@/lib/contexto';
+import { Alerta, textos } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
-import { TarjetaPedido } from './TarjetaPedido';
+import { LogoMarcaLocal } from '@/componentes/LogoMarcaLocal';
+import { cuandoCorto } from '@/lib/fechas';
+import { cantidad } from '@/lib/portal';
+import { BotonPortal } from './BotonPortal';
+import { datosPortal, pedidosDelLocal } from './portal';
 
 export const metadata: Metadata = { title: 'Mi local' };
 
-const TERMINADOS = ['cerrado', 'rechazado', 'unido'];
-/** En el inicio, los últimos terminados; el resto en Terminados, con buscador (ADR 125). */
-const TERMINADOS_EN_INICIO = 3;
+/** Disponibles hoy: en un local, trabajando, de turno o de guardia (ADR 128). */
+const DISPONIBLE = ['en_este_local', 'en_otro_local', 'trabajando', 'de_turno', 'de_guardia'];
 
-/** Inicio del encargado (ADR 068): reportar un problema, lo que espera su firma y sus pedidos. */
+/**
+ * Inicio del portal de los locales (ADR 128): el local elegido y un botón por función con lo pendiente.
+ * Pensado para el celular: dos botones por fila; en pantallas grandes, tres.
+ */
 export default async function PaginaLocal() {
-  const { empresa, permisos } = await contexto();
-  if (!empresa || !puede(permisos, 'tickets.ver')) notFound();
-  const repo = await repositorio();
-  const [tickets, locales] = await Promise.all([repo.tickets(empresa.id), repo.locales(empresa.id)]);
-  const variosLocales = locales.filter((l) => l.activo).length > 1;
-  // Tickets con OT terminada que esperan la firma del local (una vez firmada, se puede volver a firmar desde el pedido).
-  const conOt = tickets.filter((t) => t.otId && t.estado === 'convertido_en_ot');
-  const [ots, firmas] = await Promise.all([
-    Promise.all(conOt.map((t) => repo.otParaConformidad(empresa.id, t.otId!))),
-    Promise.all(conOt.map((t) => repo.conformidades(empresa.id, t.otId!))),
-  ]);
-  const paraFirmar = conOt.filter((_, i) => ots[i]?.puedeFirmar && firmas[i]!.length === 0);
-  const firmar = new Set(paraFirmar.map((t) => t.id));
-  const activos = tickets.filter((t) => !firmar.has(t.id) && !TERMINADOS.includes(t.estado));
-  const terminados = tickets.filter((t) => TERMINADOS.includes(t.estado)).sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
+  const { empresa, permisos, sesion, repo, local, variosLocales } = await datosPortal();
   const puedeReportar = puede(permisos, 'tickets.crear', 'locales_asignados');
+  const nombre = sesion.nombre.split(' ')[0] || sesion.nombre;
+
+  if (!local) {
+    return (
+      <>
+        <h1 className="text-2xl font-bold">{textos.portal.hola.replace('{nombre}', nombre)}</h1>
+        <Alerta tono="info">{textos.portal.sinLocal}</Alerta>
+      </>
+    );
+  }
+
+  const [pedidos, tecnicos, equipos, visitas, sinLeer] = await Promise.all([
+    pedidosDelLocal(repo, empresa.id, local.id),
+    repo.tecnicosDelLocal(empresa.id, local.id),
+    puede(permisos, 'equipos.ver') ? repo.equipos(empresa.id, local.id) : Promise.resolve([]),
+    repo.proximasVisitasLocal(empresa.id, local.id),
+    repo.avisosSinLeer(empresa.id),
+  ]);
+  const conProblemas = equipos.filter((e) => e.activo && (e.estado === 'con_falla' || e.estado === 'fuera_de_servicio')).length;
+  const activosEquipos = equipos.filter((e) => e.activo && e.estado !== 'de_baja').length;
+  const delLocal = tecnicos.filter((t) => !t.referente);
+  const enTuLocal = delLocal.filter((t) => t.estado === 'en_este_local').length;
+  const disponibles = delLocal.filter((t) => DISPONIBLE.includes(t.estado)).length;
+  const proxima = visitas.find((v) => v.estado !== 'en_curso' && v.programadaPara);
+  const enCurso = visitas.some((v) => v.estado === 'en_curso');
+
+  const detallePedidos =
+    pedidos.paraFirmar.length > 0
+      ? cantidad(pedidos.paraFirmar.length, textos.portal.firmarUno, textos.portal.firmarVarios)
+      : pedidos.abiertos.length > 0
+        ? cantidad(pedidos.abiertos.length, textos.portal.pedidoAbierto, textos.portal.pedidosAbiertos)
+        : textos.portal.sinPedidosAbiertos;
+  const detalleTecnicos =
+    enTuLocal > 0
+      ? cantidad(enTuLocal, textos.portal.enTuLocalUno, textos.portal.enTuLocalVarios)
+      : disponibles > 0
+        ? cantidad(disponibles, textos.portal.disponibleUno, textos.portal.disponiblesVarios)
+        : textos.portal.nadieDisponible;
+  const detalleVisitas = enCurso
+    ? textos.portal.trabajandoAhora
+    : proxima
+      ? textos.portal.proximaVisita.replace('{cuando}', cuandoCorto(proxima.programadaPara!))
+      : textos.portal.sinVisitas;
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{textos.titulos.miLocal}</h1>
+      <section aria-labelledby="titulo-local" className="flex flex-col gap-3">
+        <p className="text-texto-2">{textos.portal.hola.replace('{nombre}', nombre)}</p>
+        <div className="flex items-center gap-3">
+          <LogoMarcaLocal nombre={local.marca ?? local.nombre} url={local.logoMarcaUrl} />
+          <div className="min-w-0 flex-1">
+            <h1 id="titulo-local" className="text-2xl font-bold leading-tight [overflow-wrap:anywhere]">
+              {local.nombre}
+            </h1>
+            {local.direccion ? <p className="text-sm text-texto-2 [overflow-wrap:anywhere]">{local.direccion}</p> : null}
+          </div>
+        </div>
+        {variosLocales ? (
+          <div>
+            <BotonEnlace href="/local/elegir" variante="secundario" icono={<Repeat className="size-5" />}>
+              {textos.portal.cambiarLocal}
+            </BotonEnlace>
+          </div>
+        ) : null}
+      </section>
+
       {puedeReportar ? (
         <BotonEnlace href="/local/nuevo" tamano="grande" className="w-full" icono={<Megaphone className="size-5" />}>
           {textos.botones.reportarProblema}
         </BotonEnlace>
       ) : null}
 
-      {paraFirmar.length > 0 ? (
-        <section aria-labelledby="para-firmar" className="flex flex-col gap-3">
-          <h2 id="para-firmar" className="text-xl font-semibold">{textos.titulos.paraFirmar}</h2>
-          <p className="text-texto-2">{textos.mensajes.firmarTrabajo}</p>
-          <ul className="flex flex-col gap-3">
-            {paraFirmar.map((t) => (
-              <TarjetaPedido key={t.id} ticket={t} variosLocales={variosLocales} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="mis-pedidos" className="flex flex-col gap-3">
-        <h2 id="mis-pedidos" className="text-xl font-semibold">{textos.titulos.misPedidos}</h2>
-        {activos.length === 0 ? <p className="text-texto-2">{textos.mensajes.sinPedidosLocal}</p> : null}
-        <ul className="flex flex-col gap-3">
-          {activos.map((t) => (
-            <TarjetaPedido key={t.id} ticket={t} variosLocales={variosLocales} />
-          ))}
-        </ul>
-      </section>
-
-      {terminados.length > 0 ? (
-        <section aria-labelledby="terminados" className="flex flex-col gap-3">
-          <h2 id="terminados" className="text-xl font-semibold">{`${textos.titulos.terminados} (${terminados.length})`}</h2>
-          <ul className="flex flex-col gap-3">
-            {terminados.slice(0, TERMINADOS_EN_INICIO).map((t) => (
-              <TarjetaPedido key={t.id} ticket={t} variosLocales={variosLocales} />
-            ))}
-          </ul>
-          <div>
-            <BotonEnlace href="/local/terminados" variante="secundario" icono={<History className="size-5" />}>
-              {textos.botones.verTodos}
+      {pedidos.paraFirmar.length > 0 ? (
+        <Alerta tono="alerta">
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            <span>{textos.portal.firmarAviso}</span>
+            <BotonEnlace href="/local/pedidos?ver=firmar" variante="secundario" icono={<PenLine className="size-5" />}>
+              {textos.portal.verParaFirmar}
             </BotonEnlace>
-          </div>
-        </section>
+          </span>
+        </Alerta>
       ) : null}
+
+      <nav aria-label={textos.titulos.miLocal}>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <BotonPortal
+            href="/local/pedidos"
+            icono={<Ticket className="size-6" />}
+            fondo="#b4234a"
+            titulo={textos.portal.pedidos}
+            detalle={detallePedidos}
+            burbuja={pedidos.paraFirmar.length}
+            etiquetaBurbuja={cantidad(pedidos.paraFirmar.length, textos.portal.firmarUno, textos.portal.firmarVarios)}
+          />
+          <BotonPortal
+            href="/local/tecnicos"
+            icono={<HardHat className="size-6" />}
+            fondo="#a1531a"
+            titulo={textos.portal.tecnicos}
+            detalle={detalleTecnicos}
+          />
+          {puede(permisos, 'equipos.ver') ? (
+            <BotonPortal
+              href="/local/equipos"
+              icono={<Wrench className="size-6" />}
+              fondo="#475569"
+              titulo={textos.portal.equipos}
+              detalle={
+                conProblemas > 0
+                  ? cantidad(conProblemas, textos.portal.conProblemaUno, textos.portal.conProblemasVarios)
+                  : cantidad(activosEquipos, textos.portal.equipoUno, textos.portal.equiposVarios)
+              }
+              burbuja={conProblemas}
+              etiquetaBurbuja={cantidad(conProblemas, textos.portal.conProblemaUno, textos.portal.conProblemasVarios)}
+            />
+          ) : null}
+          <BotonPortal
+            href="/local/visitas"
+            icono={<CalendarDays className="size-6" />}
+            fondo="#1d6fa5"
+            titulo={textos.portal.visitas}
+            detalle={detalleVisitas}
+          />
+          <BotonPortal
+            href="/local/avisos"
+            icono={<Bell className="size-6" />}
+            fondo="#5b4a8a"
+            titulo={textos.portal.avisos}
+            detalle={sinLeer > 0 ? cantidad(sinLeer, textos.inicio.avisosUno, textos.inicio.avisosVarios) : textos.inicio.alDia}
+            burbuja={sinLeer}
+            etiquetaBurbuja={cantidad(sinLeer, textos.inicio.avisosUno, textos.inicio.avisosVarios)}
+          />
+          <BotonPortal
+            href="/local/mi-legajo"
+            icono={<UserRound className="size-6" />}
+            fondo="#2f7a3b"
+            titulo={textos.portal.legajo}
+            detalle={textos.portal.legajoDetalle}
+          />
+        </ul>
+      </nav>
     </>
   );
 }

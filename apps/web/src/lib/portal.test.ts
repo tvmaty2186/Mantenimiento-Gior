@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { crearPermisosEfectivos, type CodigoPermiso, type Alcance } from '@gior/shared';
-import { coincideBusqueda, destinoAviso, usaPortalLocal } from './portal';
+import { cantidad, coincideBusqueda, destinoAviso, localDelPortal, usaPortalLocal } from './portal';
 
 const con = (lista: Array<[CodigoPermiso, Alcance]>) => crearPermisosEfectivos(lista.map(([permiso, alcance]) => ({ permiso, alcance })));
 
@@ -38,5 +38,32 @@ describe('coincideBusqueda (ADR 125)', () => {
     expect(coincideBusqueda(['Cámara de frío', null], 'camara')).toBe(true);
     expect(coincideBusqueda(['Puerta'], 'freidora')).toBe(false);
     expect(coincideBusqueda(['Puerta'], '  ')).toBe(true);
+  });
+});
+
+describe('local del portal (ADR 128)', () => {
+  const locales = [
+    { id: 'p', nombre: 'Palermo', activo: true },
+    { id: 'b', nombre: 'Belgrano', activo: true },
+    { id: 'x', nombre: 'Almagro', activo: false },
+  ];
+  it('usa el elegido si sigue siendo suyo y activo', () => {
+    expect(localDelPortal(locales, 'p')?.id).toBe('p');
+  });
+  it('si no eligió o ya no es suyo, el primero activo por nombre', () => {
+    expect(localDelPortal(locales, undefined)?.id).toBe('b');
+    expect(localDelPortal(locales, 'otro')?.id).toBe('b');
+    expect(localDelPortal(locales, 'x')?.id).toBe('b');
+  });
+  it('sin locales, ninguno', () => {
+    expect(localDelPortal([], 'p')).toBeNull();
+  });
+});
+
+describe('cantidad (ADR 128)', () => {
+  it('elige singular o plural y pone el número', () => {
+    expect(cantidad(1, '1 abierto', '{n} abiertos')).toBe('1 abierto');
+    expect(cantidad(3, '1 abierto', '{n} abiertos')).toBe('3 abiertos');
+    expect(cantidad(0, '1 abierto', '{n} abiertos')).toBe('0 abiertos');
   });
 });

@@ -28,8 +28,9 @@ test.describe('Control de visitas (ADR 071)', () => {
     await ingresar(page);
     await page.goto('/admin/seguimiento/visitas');
     const llegadas = page.getByRole('region', { name: 'Llegadas y salidas' });
-    await expect(llegadas.getByRole('rowheader', { name: 'Tomás Técnico' })).toBeVisible();
-    await expect(llegadas.getByText('En el local', { exact: true })).toBeVisible();
+    await expect(llegadas.getByRole('rowheader', { name: 'Tomás Técnico' }).first()).toBeVisible();
+    // Tamara sigue en Recoleta y Tomás llegó hoy a Palermo (ADR 128): los dos están en el local.
+    await expect(llegadas.getByText('En el local', { exact: true })).toHaveCount(2);
     await expect(llegadas.getByText('520 m')).toBeVisible();
     await expect(llegadas.getByText('Lejos', { exact: true })).toBeVisible();
   });

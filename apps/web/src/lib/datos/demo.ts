@@ -134,6 +134,8 @@ import type {
   GrupoError,
   DatosTicket,
   TicketRelevado,
+  TecnicoDelLocal,
+  EstadoTecnicoHoy,
 } from './tipos';
 
 /**
@@ -583,7 +585,7 @@ function crearEstado(): EstadoDemo {
         locales: { 'emp-demo-1': ['loc-palermo'] },
       },
       {
-        usuarioId: 'usr-sup', nombre: 'Sergio Supervisor', email: 'supervisor@demo.gior',
+        usuarioId: 'usr-sup', nombre: 'Sergio Supervisor', email: 'supervisor@demo.gior', telefono: '11 5555-0101',
         membresias: { 'emp-demo-1': rol('emp-demo-1', 'Supervisor regional') },
         locales: { 'emp-demo-1': ['loc-palermo', 'loc-belgrano'] },
       },
@@ -1048,6 +1050,13 @@ function crearOrdenes() {
     tipo: 'preventiva', descripcion: 'Recorrida general del local.', formularios: [{ id: 'frm-recorrida', version: 1 }],
     asignados: [{ id: 'usr-sup', principal: true }], iniciadaEn: '2026-12-05T13:00:00.000Z', pasos: [['en_curso', 'Recorrida iniciada por quien la hace.']],
     origen: 'recorrida', creadoPor: 'usr-sup',
+  });
+  // Preventivo de Palermo programado en los próximos días: el portal del local lo muestra en Próximas visitas (ADR 128).
+  orden('ot-10', 'emp-demo-1', 'loc-palermo', 'Limpieza de campana y filtros', {
+    tipo: 'preventiva', areaId: 'area-3', asignados: tec, origen: 'plan',
+    // Dentro de esta semana (la agenda de la semana siguiente queda vacía para su prueba).
+    programadaPara: inicioDia([sumarDias(hoy, 3), sumarDias(lunes, 6)].sort()[0]!, '09:00'), venceEn: inicioDia(sumarDias(hoy, 6), '18:00'),
+    pasos: [['asignada', null]],
   });
   orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
   return ordenes;
@@ -1755,6 +1764,8 @@ function crearSeguimiento() {
     marca('vis-3', 'usr-tec', 'loc-belgrano', 'llegada', ayer - 2 * 3600_000, 35),
     marca('vis-4', 'usr-tec', 'loc-belgrano', 'salida', ayer - 30 * 60_000, 40),
     marca('vis-5', 'usr-tec2', 'loc-recoleta', 'llegada', ahora - 50 * 60_000, 25),
+    // Tomás llegó hoy a Palermo: el portal del local lo muestra "En tu local" (ADR 128).
+    marca('vis-6', 'usr-tec', 'loc-palermo', 'llegada', ahora - 40 * 60_000, 12),
   ];
 
   const creadoEn = new Date(ahora - 3 * 3600_000).toISOString();
@@ -5367,6 +5378,89 @@ export const repositorioDemo: Repositorio = {
       otNumero: o.numero, estado: o.estado, programadaPara: o.programadaPara ?? null,
       iniciadaEn: o.iniciadaEn ?? null, finalizadaEn: o.finalizadaEn ?? null, tecnicos,
     };
+  },
+
+  async tecnicosDelLocal(empresaId, localId) {
+    // Como public.tecnicos_del_local(): referentes (Supervisor regional del local) y técnicos del local, con cómo están hoy.
+    const e = estado();
+    const local = e.locales.get(localId);
+    if (!local || local.empresaId !== empresaId || !(await puedeEn(empresaId, 'locales.ver', localId))) return [];
+    const activo = (u: UsuarioDemo) => !!u.membresias[empresaId] && !u.inactivo?.[empresaId];
+    const referentes = e.usuarios.filter(
+      (u) => activo(u) && u.locales?.[empresaId]?.includes(localId) && e.roles.get(u.membresias[empresaId]!)?.nombre === 'Supervisor regional',
+    );
+    const tecnicos = e.usuarios.filter(
+      (u) => activo(u) && !referentes.includes(u) && e.perfiles.get(`${empresaId}|${u.usuarioId}`)?.locales.includes(localId),
+    );
+    const hoy = diaDe(new Date());
+    const inicioHoy = inicioDia(hoy);
+    const fila = (u: UsuarioDemo, referente: boolean): TecnicoDelLocal => {
+      const ultima = e.marcasVisita
+        .filter((m) => m.empresaId === empresaId && m.usuarioId === u.usuarioId && m.fecha >= inicioHoy)
+        .sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+      const turnos = [...e.turnos.values()]
+        .filter((t) => t.empresaId === empresaId && t.usuarioId === u.usuarioId && (t.fecha ?? diaDe(t.inicio)) === hoy)
+        .map((t) => {
+          const f = t.fichaId ? e.fichasTurno.get(t.fichaId) : undefined;
+          return { t, f, tipo: f?.tipo ?? t.tipo };
+        })
+        .sort((a, b) => Number(a.tipo === 'guardia_pasiva') - Number(b.tipo === 'guardia_pasiva') || a.t.inicio.localeCompare(b.t.inicio));
+      const tur = turnos[0];
+      const trabajando = [...e.ordenes.values()].some(
+        (o) => o.empresaId === empresaId && o.estado === 'en_curso' && o.asignados.some((a) => a.id === u.usuarioId),
+      );
+      const enLocal = ultima?.tipo === 'llegada';
+      const estadoHoy: EstadoTecnicoHoy = enLocal
+        ? ultima.localId === localId ? 'en_este_local' : 'en_otro_local'
+        : trabajando ? 'trabajando'
+        : tur?.tipo === 'trabajo' || tur?.tipo === 'guardia_activa' ? 'de_turno'
+        : tur?.tipo === 'guardia_pasiva' ? 'de_guardia'
+        : tur?.tipo === 'franco' ? 'franco'
+        : tur ? 'no_disponible' : 'sin_turno';
+      const trabaja = !!tur && ['trabajo', 'guardia_activa', 'guardia_pasiva'].includes(tur.tipo);
+      const hora = (iso: string) => new Date(new Date(iso).getTime() - 3 * 3600_000).toISOString().slice(11, 16);
+      return {
+        id: u.usuarioId,
+        nombre: [u.nombre, u.apellido].filter(Boolean).join(' '),
+        telefono: referente ? u.telefono ?? null : null,
+        referente,
+        especialidades: (e.perfiles.get(`${empresaId}|${u.usuarioId}`)?.especialidades ?? [])
+          .map((id) => e.areas.get(id)?.nombre ?? '').filter(Boolean).sort((a, b) => a.localeCompare(b, 'es')),
+        estado: estadoHoy,
+        turno: trabaja ? tur!.f?.nombre ?? (tur!.tipo === 'trabajo' ? 'Turno' : 'Guardia') : null,
+        horario: !trabaja ? null
+          : tur!.f ? (tur!.f.horaDesde && tur!.f.horaHasta ? `${tur!.f.horaDesde} a ${tur!.f.horaHasta}` : null)
+          : `${hora(tur!.t.inicio)} a ${hora(tur!.t.fin)}`,
+        desde: enLocal ? ultima.fecha : null,
+      };
+    };
+    const lista = [...referentes.map((u) => fila(u, true)), ...tecnicos.map((u) => fila(u, false))];
+    return lista.sort((a, b) =>
+      Number(b.referente) - Number(a.referente)
+      || Number(b.estado === 'en_este_local') - Number(a.estado === 'en_este_local')
+      || a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async proximasVisitasLocal(empresaId, localId) {
+    // Como public.proximas_visitas_local(): en curso, o programadas desde hoy y por 31 días.
+    const local = estado().locales.get(localId);
+    if (!local || local.empresaId !== empresaId || !(await puedeEn(empresaId, 'locales.ver', localId))) return [];
+    const hoy = diaDe(new Date());
+    const desde = inicioDia(hoy);
+    const hasta = inicioDia(sumarDias(hoy, 32));
+    return [...estado().ordenes.values()]
+      .filter((o) => o.empresaId === empresaId && o.localId === localId)
+      .filter((o) => o.estado === 'en_curso'
+        || (['nueva', 'asignada', 'pausada', 'devuelta'].includes(o.estado)
+          && !!o.programadaPara && o.programadaPara >= desde && o.programadaPara < hasta))
+      .sort((a, b) => Number(a.estado !== 'en_curso') - Number(b.estado !== 'en_curso')
+        || (a.programadaPara ?? '9').localeCompare(b.programadaPara ?? '9') || a.numero - b.numero)
+      .slice(0, 60)
+      .map((o) => ({
+        otId: o.id, otNumero: o.numero, titulo: o.titulo, tipo: o.tipo, estado: o.estado,
+        programadaPara: o.programadaPara ?? null, iniciadaEn: o.iniciadaEn ?? null,
+        tecnicos: [...o.asignados].sort((x, y) => Number(y.principal) - Number(x.principal)).map((x) => nombreDe(x.id)).filter(Boolean),
+      }));
   },
 
   async clavePublicaAvisosWeb() {

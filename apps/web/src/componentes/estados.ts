@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
 import { fechaLatina, type Atencion, type CategoriaDocumento, type EstadoDocumento, type TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, UsoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, UsoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno, EstadoTecnicoHoy } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -228,4 +228,16 @@ export const CONFIRMACION_PRESTAMO: Record<'pendiente' | 'confirmada' | 'rechaza
   pendiente: { tono: 'alerta', texto: textos.estados.prestamoSinConfirmar },
   confirmada: { tono: 'exito', texto: textos.estados.prestamoConfirmado },
   rechazada: { tono: 'peligro', texto: textos.estados.prestamoRechazado },
+};
+
+/** Cómo está hoy un técnico, visto desde el local (ADR 128). */
+export const ESTADO_TECNICO_HOY: Record<EstadoTecnicoHoy, { tono: TonoEstado; texto: string }> = {
+  en_este_local: { tono: 'exito', texto: textos.estados.tecEnTuLocal },
+  en_otro_local: { tono: 'info', texto: textos.estados.tecEnOtroLocal },
+  trabajando: { tono: 'info', texto: textos.estados.tecTrabajando },
+  de_turno: { tono: 'exito', texto: textos.estados.tecDisponible },
+  de_guardia: { tono: 'alerta', texto: textos.estados.tecDeGuardia },
+  franco: { tono: 'neutro', texto: textos.estados.tecFranco },
+  no_disponible: { tono: 'neutro', texto: textos.estados.tecNoDisponible },
+  sin_turno: { tono: 'neutro', texto: textos.estados.tecSinTurno },
 };
