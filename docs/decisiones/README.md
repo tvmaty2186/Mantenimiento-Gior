@@ -135,3 +135,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [128](128-portal-locales-inicio.md) | Portal de los locales con inicio de botones: pedidos, técnicos, equipos y visitas | Aceptada |
 | [129](129-entregas-parciales-solicitudes.md) | Entregas parciales de solicitudes: lo entregado y lo que falta de cada pedido | Aceptada |
 | [130](130-aviso-ot-que-no-se-pasa-por-alto.md) | El aviso de OT asignada no se puede pasar por alto: alarma, insiste y avisa a quien asigna | Aceptada |
+| [131](131-reporte-guiado-portal.md) | Reporte guiado del portal: qué pasa, peligro, cómo los afecta, horario y contacto | Aceptada |

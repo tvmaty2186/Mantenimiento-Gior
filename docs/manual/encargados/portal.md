@@ -35,17 +35,34 @@ Si no hay ninguno con esa búsqueda, dice "No hay locales con esa búsqueda.".
 **Captura:** `encargados/portal/cambiar-local`
 
 ## Reportar un problema
-1. Tocá **Reportar un problema**.
-2. Si tenés más de un local, elegí el local (ya viene elegido el que estás viendo). Elegí el equipo (o **No sé cuál
-   es**) y tocá **Siguiente**. Con **Escanear el equipo** apuntás al QR de la etiqueta y pasa solo al paso siguiente.
-3. Escribí **¿Qué pasa?** en pocas palabras. Si querés, agregá una descripción.
-4. Elegí **¿Qué tan urgente es?**: Baja, Media, Alta o Urgente.
-5. Tocá **Agregar foto** (hasta 3). Para sacar una, tocá la ✕.
-6. Tocá **Enviar pedido**.
+Son 5 pasos. Arriba dice en cuál estás ("Paso 1 de 5 · Dónde") con una barrita. Abajo de cada paso hay **Anterior**
+(vuelve un paso) y **Siguiente** (sigue; si falta algo, avisa qué arriba). Casi todo se contesta tocando.
+
+| Paso | Qué hay (texto exacto) | Qué hacés |
+|---|---|---|
+| 1 · Dónde | **¿En qué local?** (si tenés varios), **¿Qué equipo?** con **Escanear el equipo**, la lista de equipos y **No es un equipo o no sé cuál** | Tocá el equipo. Si no es un equipo o no sabés cuál, tocá esa opción y elegí **¿De qué tipo es?** (Refrigeración, Gas, Electricidad…, u **Otro**) |
+| 2 · Qué pasa | **¿Qué pasa?** "Tocá todo lo que pase.": No prende, No enfría, No calienta, Hace ruido, Pierde agua, Huele raro, Salta la térmica, Se rompió una parte, Otra cosa. **¿Hay peligro?** "Marcalo solo si pasa.": Olor a gas, Chispas o humo, Agua cerca de la luz, Alguien se lastimó. **Contá algo más** (opcional) | Tocá una o varias. Si marcás un peligro aparece en rojo **Mientras tanto, hacé esto:** con qué hacer ya |
+| 3 · Cómo los afecta | **¿Funciona?** Sí, normal / A medias / No funciona. **¿Afecta la venta?** No / Un poco / Paramos un sector. **¿Desde cuándo?** Hoy / Ayer / Hace días | Contestá las tres. Aparece **Urgencia:** con Baja, Media, Alta o Urgente: "Sale de tus respuestas. Si hace falta, la cambia el coordinador." |
+| 4 · Fotos y contacto | **Agregar foto** (hasta 3; la ✕ la saca). **¿A qué hora puede ir el técnico?** Cuando quiera / Antes de abrir / Después de cerrar / Otro horario (con **¿Qué horario?**). **¿Con quién habla el técnico?** **Nombre** y **Teléfono** | El nombre y el teléfono vienen de tu legajo: cambialos si va a atender otra persona. Si elegiste "No es un equipo", te pide "Sumá una foto de la chapita con la marca y el modelo." |
+| 5 · Revisar | **Revisá antes de enviar**: Dónde, Qué pasa, Cómo los afecta, Fotos y contacto, cada uno con **Cambiar** | Revisá y tocá **Enviar pedido** |
+
+**Resultado:** se abre el pedido con "El ticket se envió. Vas a ver acá cada cambio.". El título se arma solo
+(por ejemplo "Horno convector – No calienta, Huele raro") y abajo está **Lo que contó el local**.
+Si marcaste un peligro, el pedido queda **Urgente** sí o sí.
+
+Mensajes si falta algo: "Elegí de qué tipo es.", "Tocá al menos una opción.", "Contestá las tres preguntas.",
+"Elegí a qué hora puede ir.", "Escribí el horario.", "Escribí con quién habla.",
+"Revisá el teléfono: números, espacios o guiones.".
+
+Qué hacer con cada peligro (texto del cartel):
+- Olor a gas: "Cerrá la llave de gas, abrí puertas y ventanas, y no toques las luces ni los enchufes."
+- Chispas o humo: "Cortá la luz desde la térmica si podés hacerlo sin riesgo. Si hay fuego, llamá al 100."
+- Agua cerca de la luz: "No toques nada mojado. Cortá la luz desde la térmica si llegás sin pisar agua."
+- Alguien se lastimó: "Si es grave, llamá al 107 y avisale a tu supervisor."
 
 Atajos: escaneá el QR de la etiqueta del equipo con la cámara del celular, o tocá **Reportar un problema** en la
-ficha del equipo (Mis equipos): se abre el pedido con ese equipo elegido.
-**Captura:** `encargados/portal/reportar`
+ficha del equipo (Mis equipos): se abre el pedido con ese equipo elegido, directo en el paso 2.
+**Capturas:** `encargados/portal/reportar-1-donde` a `encargados/portal/reportar-5-revisar`, y `encargados/portal/reportar-peligro`
 
 ## Pedidos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -62,6 +79,12 @@ ficha del equipo (Mis equipos): se abre el pedido con ese equipo elegido.
 - Si no hay pedidos abiertos, dice "No hay pedidos abiertos.".
 
 **Captura:** `encargados/portal/pedidos`
+
+### Lo que contó el local
+En cada pedido que mandaste con **Reportar un problema** está **Lo que contó el local**: el peligro (en rojo, si
+marcaste uno), **Qué pasa**, **¿Funciona?**, **¿Afecta la venta?**, **¿Desde cuándo?**, **Horario para ir** y
+**Contacto** (el teléfono se puede tocar para llamar). Es lo mismo que ve el coordinador. No se puede cambiar: si
+falta algo, escribilo en la conversación del pedido.
 
 ### Técnico y día
 Cuando tu pedido ya tiene una orden de trabajo, en el pedido aparece **Técnico y día**:
@@ -115,7 +138,7 @@ con esa búsqueda.".
 1. Tocá un equipo.
 2. Ves su estado, **Datos del equipo** (Código, Tipo, Marca, Modelo, Número de serie, Ubicación dentro del local,
    Garantía hasta) y **Pedidos de este equipo**.
-3. Para reportar algo de ese equipo, tocá **Reportar un problema**: el pedido se abre con el equipo elegido.
+3. Para reportar algo de ese equipo, tocá **Reportar un problema**: el pedido se abre con el equipo elegido, en el paso 2.
 Si no tiene pedidos, dice "Este equipo todavía no tiene pedidos.".
 **Captura:** `encargados/portal/equipos` y `encargados/portal/ficha-equipo`
 
@@ -153,7 +176,8 @@ si hay una versión nueva mientras lo usás, aparece **Actualizar ahora**.
 
 ## Datos demo (para los videos)
 Entrá con `encargado@demo.gior` (Palermo Soho) o `supervisor@demo.gior` (Belgrano y Palermo Soho), contraseña `demo1234`.
-- Pedidos: TK-000005 para firmar, abiertos y terminados de Palermo; TK-000006 con técnico y día.
+- Pedidos: TK-000005 para firmar, abiertos y terminados de Palermo; TK-000006 con técnico y día; TK-000011 con
+  **Lo que contó el local** (heladera que no enfría y pierde agua, antes de abrir, contacto Laura Encargada).
 - Técnicos: Sergio Supervisor de referente (con teléfono); Tomás Técnico **En tu local** (llegó hace 40 minutos).
 - Equipos: Freidora doble **Con falla**; los demás operativos.
 - Visitas: Recorrida en curso y **Limpieza de campana y filtros** en los próximos días (dentro de la semana) con Tomás Técnico.

@@ -6,9 +6,16 @@ const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
 
 /** Las opciones son radios ocultos dentro de un label: se toca el label, como hace la persona. */
 async function elegir(page: Page, nombre: string) {
-  const radio = page.getByRole('radio', { name: nombre });
+  const radio = page.getByRole('radio', { name: nombre, exact: true });
   await radio.locator('xpath=ancestor::label[1]').click();
   await expect(radio).toBeChecked();
+}
+
+/** Las casillas de varias opciones (síntomas, peligros) también van ocultas dentro de un label. */
+async function marcar(page: Page, nombre: string) {
+  const casilla = page.getByRole('checkbox', { name: nombre, exact: true });
+  await casilla.locator('xpath=ancestor::label[1]').click();
+  await expect(casilla).toBeChecked();
 }
 
 test.describe('Portal del encargado (ADR 068)', () => {
@@ -77,7 +84,8 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('region', { name: /Pedidos de este equipo/ })).toContainText('La freidora derecha no llega a temperatura');
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
     await expect(page).toHaveURL(/\/local\/nuevo\?equipo=/);
-    await expect(page.getByLabel('¿Qué pasa?')).toBeVisible();
+    // Con el equipo ya elegido, arranca en "Qué pasa" (ADR 131).
+    await expect(page.getByText('Paso 2 de 5 · Qué pasa')).toBeVisible();
   });
 
   test('ve las próximas visitas del local (ADR 128)', async ({ page }) => {
@@ -107,36 +115,95 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('heading', { name: 'Palermo Soho', level: 1 })).toBeVisible();
   });
 
-  test('reporta un problema con el equipo, la urgencia y una foto', async ({ page }) => {
+  test('reporta un problema con el reporte guiado: equipo, síntomas, cómo los afecta, foto y contacto (ADR 131)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
+    await expect(page.getByText('Paso 1 de 5 · Dónde')).toBeVisible();
     await elegir(page, 'Horno convector');
     await page.getByRole('button', { name: 'Siguiente' }).click();
-    await page.getByRole('button', { name: 'Enviar pedido' }).click();
-    await expect(page.getByText('Contá en pocas palabras qué pasa.')).toBeVisible();
-    await page.getByLabel('¿Qué pasa?').fill('El horno no calienta');
-    await elegir(page, 'Urgente');
-    await expect(page.getByRole('radio', { name: 'Urgente' })).toBeChecked();
+    // Qué pasa: sin tocar nada no deja seguir.
+    await expect(page.getByText('Paso 2 de 5 · Qué pasa')).toBeVisible();
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await expect(page.getByText('Tocá al menos una opción.')).toBeVisible();
+    await marcar(page, 'No calienta');
+    await marcar(page, 'Huele raro');
+    await page.getByLabel(/Contá algo más/).fill('Se apaga solo a los 10 minutos.');
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    // Cómo los afecta: la urgencia sale de las respuestas.
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await expect(page.getByText('Contestá las tres preguntas.')).toBeVisible();
+    await elegir(page, 'No funciona');
+    await elegir(page, 'Un poco');
+    await elegir(page, 'Hoy');
+    await expect(page.locator('[data-prueba="urgencia-calculada"]').getByText('Alta', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    // Fotos y contacto: el nombre viene cargado; el teléfono se revisa.
     await page.locator('input[type="file"]').setInputFiles({ name: 'horno.png', mimeType: 'image/png', buffer: FOTO });
     await expect(page.getByRole('button', { name: 'Quitar foto 1' })).toBeVisible();
+    await elegir(page, 'Otro horario');
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await expect(page.getByText('Escribí el horario.').first()).toBeVisible();
+    await page.getByLabel('¿Qué horario?').fill('De 15 a 18');
+    await expect(page.getByLabel('Nombre')).not.toHaveValue('');
+    await page.getByLabel('Teléfono').fill('llamar');
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await expect(page.getByText('Revisá el teléfono: números, espacios o guiones.').first()).toBeVisible();
+    await page.getByLabel('Teléfono').fill('11 5555-1234');
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    // Revisar y enviar.
+    await expect(page.getByRole('heading', { name: 'Revisá antes de enviar' })).toBeVisible();
+    await expect(page.getByText('No calienta, Huele raro')).toBeVisible();
+    await expect(page.getByText('Horario para ir: De 15 a 18')).toBeVisible();
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page).toHaveURL(/\/local\/tickets\/[\w-]+\?creado=1/);
     await expect(page.getByText('El ticket se envió. Vas a ver acá cada cambio.')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'El horno no calienta', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Horno convector – No calienta, Huele raro', level: 1 })).toBeVisible();
+    const ficha = page.getByRole('region', { name: 'Lo que contó el local' });
+    await expect(ficha.getByText('No funciona')).toBeVisible();
+    await expect(ficha.getByRole('link', { name: '11 5555-1234' })).toHaveAttribute('href', 'tel:1155551234');
     await expect(page.getByRole('region', { name: 'Fotos y archivos' }).getByRole('img')).toHaveCount(1);
     // Queda en su lista.
     await page.goto('/local/pedidos');
-    await expect(page.getByRole('main').getByText('El horno no calienta')).toBeVisible();
+    await expect(page.getByRole('main').getByText('Horno convector – No calienta, Huele raro')).toBeVisible();
   });
 
-  test('si no sabe qué equipo es, igual lo puede reportar', async ({ page }) => {
+  test('si no es un equipo elige el tipo, y con peligro sale qué hacer y queda urgente (ADR 131)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
-    await elegir(page, 'No sé cuál es');
+    await elegir(page, 'No es un equipo o no sé cuál');
     await page.getByRole('button', { name: 'Siguiente' }).click();
-    await page.getByLabel('¿Qué pasa?').fill('Hay olor a gas en la cocina');
+    await expect(page.getByText('Elegí de qué tipo es.')).toBeVisible();
+    await elegir(page, 'Gas');
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await marcar(page, 'Olor a gas');
+    await expect(page.getByText('Cerrá la llave de gas, abrí puertas y ventanas, y no toques las luces ni los enchufes.')).toBeVisible();
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await elegir(page, 'Sí, normal');
+    await elegir(page, 'No');
+    await elegir(page, 'Hoy');
+    await expect(page.locator('[data-prueba="urgencia-calculada"]').getByText('Urgente', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await expect(page.getByText('Sumá una foto de la chapita con la marca y el modelo.')).toBeVisible();
+    await elegir(page, 'Cuando quiera');
+    await page.getByLabel('Teléfono').fill('11 5555-1234');
+    await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('El ticket se envió. Vas a ver acá cada cambio.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Gas – Olor a gas', level: 1 })).toBeVisible();
+    await expect(page.getByRole('main').getByText('Urgente').first()).toBeVisible();
+  });
+
+  test('el coordinador ve lo que contó el local y el historial del equipo (ADR 131)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/tickets/tk-11');
+    const ficha = page.getByRole('region', { name: 'Lo que contó el local' });
+    await expect(ficha.getByText('No enfría, Pierde agua')).toBeVisible();
+    await expect(ficha.getByText('Antes de abrir')).toBeVisible();
+    await expect(ficha.getByRole('link', { name: '11 4567-8901' })).toBeVisible();
+    const historial = page.getByRole('region', { name: 'Historial del equipo' });
+    await expect(historial.getByText('La heladera de postres hace ruido')).toBeVisible();
+    await expect(historial.getByText('La heladera de bebidas no enfría')).toBeVisible();
   });
 
   test('avisos y mi legajo se abren sin salir del portal (ADR 125)', async ({ page }) => {

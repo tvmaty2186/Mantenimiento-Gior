@@ -7,14 +7,18 @@ import { NuevoProblema } from './NuevoProblema';
 
 export const metadata: Metadata = { title: 'Reportar un problema' };
 
-/** Reportar un problema en 2 pasos (ADR 068). Si vino del QR del equipo, el equipo ya está elegido. */
+/** Reportar un problema con el reporte guiado (ADR 131). Si vino del QR del equipo, el equipo ya está elegido. */
 export default async function PaginaNuevoProblema({ searchParams }: { searchParams: Promise<{ equipo?: string }> }) {
   const q = await searchParams;
-  const { empresa, permisos, repo, locales: activos, local } = await datosPortal();
+  const { empresa, permisos, sesion, repo, locales: activos, local } = await datosPortal();
   if (!puede(permisos, 'tickets.crear', 'locales_asignados')) notFound();
-  const equipos = await repo.equipos(empresa.id);
+  const [equipos, areas, legajo] = await Promise.all([
+    repo.equipos(empresa.id),
+    repo.areas(empresa.id),
+    repo.legajo(empresa.id, sesion.usuarioId).catch(() => null),
+  ]);
   const ids = new Set(activos.map((l) => l.id));
-  const lista = equipos.filter((e) => e.activo && ids.has(e.localId)).map((e) => ({ id: e.id, nombre: e.nombre, localId: e.localId }));
+  const lista = equipos.filter((e) => e.activo && ids.has(e.localId)).map((e) => ({ id: e.id, nombre: e.nombre, localId: e.localId, areaId: e.areaId }));
   return (
     <>
       <h1 className="text-2xl font-bold">{textos.botones.reportarProblema}</h1>
@@ -24,6 +28,8 @@ export default async function PaginaNuevoProblema({ searchParams }: { searchPara
         <NuevoProblema
           locales={activos.map((l) => ({ id: l.id, nombre: l.nombre }))}
           equipos={lista}
+          areas={areas.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre }))}
+          contactoInicial={{ nombre: sesion.nombre, telefono: legajo?.telefono ?? '' }}
           equipoInicial={lista.find((e) => e.id === q.equipo)?.id ?? ''}
           localInicial={local?.id ?? ''}
         />

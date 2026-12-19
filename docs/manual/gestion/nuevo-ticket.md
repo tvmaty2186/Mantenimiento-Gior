@@ -35,8 +35,25 @@ Quién: gestión con permiso `ordenes.crear`, con el ticket abierto o en revisi�
 
 En el mismo formulario se pueden **sumar otros tickets del local** o mandar el ticket a una OT que ya existe: ver `tickets-en-una-ot.md`.
 
+### Lo que contó el local e Historial del equipo (ADR 131)
+Los pedidos que llegan desde **Mi local** traen, en la ficha del ticket:
+- **Lo que contó el local**: arriba en rojo el **Peligro** si marcó alguno (Olor a gas, Chispas o humo, Agua cerca de
+  la luz, Alguien se lastimó); **Qué pasa** (los síntomas), **¿Funciona?** (Sí, normal / A medias / No funciona),
+  **¿Afecta la venta?** (No / Un poco / Paramos un sector), **¿Desde cuándo?**, **Horario para ir** y **Contacto**
+  (tocá el teléfono para llamar). No se edita: es lo que contó el local.
+- **Historial del equipo** (si el pedido es de un equipo): los últimos pedidos y OT de ese equipo, con fecha, código,
+  título y estado; tocá el código para abrirlo. Sirve para ver si el problema se repite. Si no hay, dice
+  "Este equipo no tiene otros pedidos ni OT.".
+
+Con eso el pedido ya llega con **especialidad** (del equipo o del tipo que eligió el local), **urgencia** (calculada:
+con peligro o un sector parado, Urgente e inmediata) y un título armado ("Heladera exhibidora de postres – No enfría,
+Pierde agua"). Para mandar a alguien, tocá **Crear OT**: los técnicos sugeridos son los de esa especialidad y ese local.
+Si la urgencia no corresponde, cambiala en el formulario del ticket.
+**Captura:** `gestion/tickets/lo-que-conto-el-local`
+
 ## Datos demo
 `encargado@demo.gior` (solo Palermo Soho): el local ya viene elegido; no ve "+ Nuevo equipo".
+`coordinador@demo.gior`: **TK-000011** tiene **Lo que contó el local** y el **Historial del equipo** (TK-000002 y TK-000010).
 
 ## + Nuevo … en las listas
 

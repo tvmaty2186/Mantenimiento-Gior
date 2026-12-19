@@ -649,6 +649,16 @@ function crearTickets(): Map<string, TicketDemo> {
     localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-4', areaId: 'area-0', titulo: 'La heladera de bebidas no enfría', estado: 'cerrado',
     resueltoEn: hace(500), creadoEn: hace(520), version: 5,
   }, [[null, 'Cerrado', 500]]);
+  // Reporte guiado (ADR 131): lo que contó el local, y el equipo ya tuvo pedidos antes (tk-2 y tk-10).
+  ticket('tk-11', 11, {
+    localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-4', areaId: 'area-0',
+    titulo: 'Heladera exhibidora de postres – No enfría, Pierde agua', urgencia: 'alta', creadoEn: hace(1),
+    descripcion: 'La pasamos a la cámara para no perder la mercadería.',
+    reporte: {
+      sintomas: ['no_enfria', 'pierde_agua'], peligros: [], funciona: 'no', afectaVenta: 'un_poco', desde: 'hoy',
+      horario: 'antes_abrir', horarioDetalle: null, contactoNombre: 'Laura Encargada', contactoTelefono: '11 4567-8901',
+    },
+  });
   return tickets;
 }
 
@@ -5820,9 +5830,13 @@ export const repositorioDemo: Repositorio = {
     const u = await usuarioActual();
     const numero = Math.max(0, ...[...e.tickets.values()].filter((t) => t.empresaId === empresaId).map((t) => t.numero)) + 1;
     const id = `tk-${crypto.randomUUID()}`;
+    // Como en la base (ADR 131): con algún peligro el pedido es urgente y de atención inmediata.
+    const peligro = (datos.reporte?.peligros.length ?? 0) > 0;
     e.tickets.set(id, {
       ...datos, id, numero, empresaId, estado: 'abierto', creadoEn: new Date().toISOString(), creadoPor: u?.usuarioId ?? null,
-      atencion: datos.atencion ?? 'programada',
+      urgencia: peligro ? 'urgente' : datos.urgencia,
+      atencion: peligro ? 'inmediata' : (datos.atencion ?? 'programada'),
+      reporte: datos.reporte ?? null,
       otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1, mensajes: [],
     });
     const tk = e.tickets.get(id)!;

@@ -1,3 +1,4 @@
+import type { ReporteLocal } from '@gior/shared';
 import type {
   OrigenError,
   ReporteError,
@@ -1238,6 +1239,8 @@ export interface DatosTicket {
   urgencia: PrioridadOrden;
   /** ¿Necesita que vengan ya? (ADR 029). Sin dato: programada. */
   atencion?: Atencion;
+  /** Lo que contó el local con el reporte guiado (ADR 131). No se edita después. */
+  reporte?: ReporteLocal | null;
 }
 
 export interface TicketResumen extends DatosTicket {

@@ -74,6 +74,8 @@ const PANTALLAS = [
   { ruta: '/local/nuevo?equipo=eq-emp-demo-1-2', nombre: 'Reportar con el equipo del QR', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/tickets/tk-5', nombre: 'Pedido del encargado para firmar', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/tickets/tk-6', nombre: 'Pedido con técnico y día', conSesion: true, email: 'encargado@demo.gior' },
+  { ruta: '/local/tickets/tk-11', nombre: 'Pedido con reporte guiado', conSesion: true, email: 'encargado@demo.gior' },
+  { ruta: '/admin/tickets/tk-11', nombre: 'Ticket con reporte guiado e historial', conSesion: true, email: 'coordinador@demo.gior' },
   { ruta: '/local/terminados', nombre: 'Terminados del encargado', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/avisos', nombre: 'Avisos del encargado', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/avisos/configurar', nombre: 'Mis avisos del encargado', conSesion: true, email: 'encargado@demo.gior' },
