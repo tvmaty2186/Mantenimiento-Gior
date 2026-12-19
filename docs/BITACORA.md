@@ -380,7 +380,8 @@ especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la s
 falta de pago al pasar los 2000 minutos gratis de un repo privado). Revisado antes: sin claves en el código ni en el
 historial; las llaves viven en los secretos de GitHub. Ojo: los issues `error-automatico` también son públicos.
 **Pruebas rápidas (19/12, ADR 124):** mientras se trabaja, `pnpm --filter @gior/web e2e:cambios`; antes de unir a
-`main`, `pnpm --filter @gior/web e2e` (~10 min). Ver doc 09 §2.1.
+`main`, subir la rama y esperar el CI de GitHub en verde (corre solo lo que toca lo cambiado; cada noche,
+todo). Ver doc 09 §2.1.
 **Errores automáticos (19/12):** los 2 abiertos (constructor de formularios, 18/12) eran del panel viejo (`cadff9a`) sin los tipos de pregunta de ADR 114; se arreglaron solos con el despliegue siguiente y quedaron **Resuelto**. En esta sesión `errores_a_github.py` no anduvo (falta la credencial de api.supabase.com en el entorno); se leyó con el conector de Supabase.
 **Etiquetas compactas (19/12, ADR 126):** listas múltiples con más de 5 elegidas muestran 4 y "+N más".
 **Compartir enlaces (19/12, ADR 123):** Configuración › Compartir enlaces. La APK se baja de `/app`; falta que el
@@ -409,8 +410,8 @@ Tipos de equipo: 98 en la lista (80 sumados el 18/12, sin crear equipos).
 (el ícono) y Capochetta, bajados de sus sitios oficiales, con la Edge Function temporal `cargar-logos-marcas`
 (ya desactivada: responde 410; se puede borrar desde el panel de Supabase). Dandy (y Dandy Deli,
 Dandy Grill, Dandy / Sunny), Puny, Sunny y Guerrin se cargaron el 18/12 con las imágenes que mandó la dueña. El entorno de Claude en la nube ahora tiene **acceso completo a internet** (lo aprobó la
-dueña de la cuenta el 18/12). App de técnicos: APK 1.1.0 + actualización EAS del 15/12 (llegué / me fui, ubicación en vivo e ingreso con usuario seguro). Rama de trabajo de Claude: `ccr-3d797079-lplndv` (igual a `main`). Sin issues `error-automatico` abiertos
-(revisado el 15/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
+dueña de la cuenta el 18/12). App de técnicos: APK 1.1.0 + actualización EAS del 19/12 (§2.2). Las ramas de trabajo de Claude son `claude/...` y se unen a `main`. Sin issues `error-automatico` abiertos
+(revisado el 19/12). **Desde Claude en la nube `errores_a_github.py` no llega a `api.supabase.com` (el proxy lo
 bloquea):** en ese caso se leen los errores con el conector de Supabase (`execute_sql` sobre `public.errores_grupos`,
 estado `nuevo`) y los issues con `gh api`.
 
@@ -651,5 +652,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 123: Configuración › Compartir enlaces (app de técnicos, portal de los locales y panel, con WhatsApp, Compartir y Copiar enlace) y `/app`, enlace fijo de la APK. Sin migraciones. |
 | 2026-12-19 | ADR 124: pruebas del panel rápidas. `e2e:cambios` corre solo lo cambiado (~1 min); la tanda completa baja de 20 a ~10 min (diseño de a 4) y en GitHub va en dos trabajos a la vez. Arreglada una prueba de Solicitudes que fallaba de a ratos. |
 | 2026-12-19 | ADR 125: portal de encargados (avisos y legajo adentro, técnico y día, terminados con buscador, avisos al celular, Buscar actualizaciones). Migración `20261219000800_portal_encargados.sql` y Edge Function `avisos-web` en producción. |
-| 2026-12-19 | Ingreso: **Usuario o mail** (el usuario primero), teclado común en el celular y mensajes que hablan de usuario. Se sigue pudiendo entrar con el mail. Sin migraciones; la app lo recibe en la próxima actualización EAS. |
+| 2026-12-19 | Ingreso: **Usuario o mail** (el usuario primero), teclado común en el celular y mensajes que hablan de usuario. Se sigue pudiendo entrar con el mail. Sin migraciones; actualización EAS de la app publicada el 19/12 (11:48). |
+| 2026-12-19 | Revisión del repositorio, el manual y la bitácora: `main` al día, CI en verde, base de producción con todas las migraciones, sin errores automáticos nuevos ni issues abiertos, todas las fichas nombradas en NOVEDADES existen. Corregidos datos viejos de la bitácora. |
+| 2026-12-19 | CI también en las ramas `claude/**` y solo con lo que corresponde a lo cambiado (documentos solos: nada; si cambia el propio CI o algo compartido, todo); al unir a `main` no se repite si ese commit ya pasó en la rama; todas las noches corre todo. Sin migraciones. |
 | 2026-12-19 | ADR 126: listas desplegables múltiples con más de 5 elegidas muestran las primeras 4 y "+N más" (cuadro con desplazamiento y "Ver menos"); "Todos (N)" si están todas. Errores automáticos del 18/12 marcados como resueltos. Sin migraciones. |

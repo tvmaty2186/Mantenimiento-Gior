@@ -4,7 +4,8 @@
  * - Pantalla cambiada (apps/web/src/app/<ruta>/...): las pruebas que la visitan y sus controles de diseño.
  * - Prueba cambiada (e2e/*.spec.ts): esa prueba.
  * - Algo compartido (componentes, lib, packages/ui salvo textos, packages/shared, estilos, configuración): TODO.
- * Uso: pnpm --filter @gior/web e2e:cambios [--base <rama>] [--ver] [--archivos a,b] (--ver: solo muestra qué correría).
+ * Uso: pnpm --filter @gior/web e2e:cambios [--base <rama>] [--ver] [--archivos a,b] [--todo] [--grupo flujos|diseno]
+ *   --ver: solo muestra qué correría. --todo: corre todo. --grupo: solo ese grupo (en GitHub va cada uno en su trabajo).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -13,6 +14,7 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : 'origin/main';
 const soloVer = args.includes('--ver');
+const grupo = args.includes('--grupo') ? args[args.indexOf('--grupo') + 1] : null;
 const raiz = execFileSync('git', ['rev-parse', '--show-toplevel']).toString().trim();
 const web = join(raiz, 'apps/web');
 const git = (...a) => execFileSync('git', a, { cwd: raiz }).toString().split('\n').filter(Boolean);
@@ -33,7 +35,7 @@ const COMPARTIDO = [
   /^packages\/shared\/src\//,
   /^pnpm-lock\.yaml$/,
 ];
-const todo = cambiados.find((f) => COMPARTIDO.some((r) => r.test(f)));
+const todo = args.includes('--todo') ? 'pedido con --todo' : cambiados.find((f) => COMPARTIDO.some((r) => r.test(f)));
 
 const specs = readdirSync(join(web, 'e2e')).filter((f) => f.endsWith('.spec.ts') && f !== 'diseno.spec.ts');
 const textoSpec = Object.fromEntries(specs.map((f) => [f, readFileSync(join(web, 'e2e', f), 'utf8')]));
@@ -65,7 +67,7 @@ for (const f of cambiados) {
 }
 
 const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const corridas = [];
+let corridas = [];
 if (todo) {
   console.log(`Cambió algo compartido (${todo}): corren TODAS las pruebas.`);
   corridas.push(['--project=flujos'], ['--project=diseno', '--workers=4']);
@@ -74,6 +76,7 @@ if (todo) {
   if (disenoEntero) corridas.push(['--project=diseno', '--workers=4']);
   else if (nombresDiseno.size) corridas.push(['--project=diseno', '--workers=4', '-g', `(${[...nombresDiseno].map(escapar).join('|')}) (diseño correcto|texto agrandado|a pantalla completa|accesibilidad)`]);
 }
+if (grupo) corridas = corridas.filter((c) => c[0] === `--project=${grupo}`);
 console.log(`Archivos cambiados respecto de ${base}: ${cambiados.length}.`);
 if (!corridas.length) {
   console.log('Ningún cambio toca el panel: no hay pruebas e2e para correr.');
