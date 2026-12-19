@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { cookies } from 'next/headers';
+import { textos } from '@gior/ui/textos';
 import { MARCA_INICIAL } from './marca';
 import { marcasDeLocales } from './marcas';
 import {
@@ -2555,7 +2556,7 @@ export const repositorioDemo: Repositorio = {
     const buscado = email.trim().toLowerCase();
     const u = estado().usuarios.find((x) => x.email === buscado || (!buscado.includes('@') && nombreUsuarioDe(x) === buscado));
     if (!u || contrasena !== (u.contrasena ?? CONTRASENA_DEMO)) {
-      return { ok: false, codigo: 'credenciales', mensaje: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.' };
+      return { ok: false, codigo: 'credenciales', mensaje: textos.mensajes.credencialesInvalidas };
     }
     (await cookies()).set(COOKIE_SESION, u.usuarioId, { httpOnly: true, sameSite: 'lax', path: '/' });
     u.ultimoIngreso = new Date().toISOString();

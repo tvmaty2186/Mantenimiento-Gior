@@ -1,6 +1,6 @@
 # Mi local (portal del encargado)
 
-Para el celular. Entrá a la dirección del sistema con tu mail y contraseña: vas directo a **Mi local**.
+Para el celular. Entrá a la dirección del sistema con tu **usuario** (o tu mail) y tu contraseña: vas directo a **Mi local**.
 Para tenerlo como una app: en el navegador, menú › **Agregar a la pantalla de inicio**.
 
 ## Reportar un problema

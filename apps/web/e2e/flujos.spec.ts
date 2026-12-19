@@ -6,7 +6,22 @@ test('contraseña incorrecta muestra un mensaje claro', async ({ page }) => {
   await page.locator('input[name="email"]').fill('admin@demo.gior');
   await page.locator('input[name="contrasena"]').fill('equivocada');
   await page.locator('button[type="submit"]').click();
-  await expect(page.getByText('Email o contraseña incorrectos')).toBeVisible();
+  await expect(page.getByText('Usuario o contraseña incorrectos')).toBeVisible();
+});
+
+test('entra con el nombre de usuario o con el mail (ADR 093)', async ({ page }) => {
+  await page.goto('/ingresar');
+  await expect(page.getByLabel('Usuario o mail')).toBeVisible();
+  await page.getByLabel('Usuario o mail').fill('eencargada');
+  await page.locator('input[name="contrasena"]').fill('demo1234');
+  await page.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/local$/);
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await page.goto('/ingresar');
+  await page.getByLabel('Usuario o mail').fill('encargado@demo.gior');
+  await page.locator('input[name="contrasena"]').fill('demo1234');
+  await page.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/local$/);
 });
 
 test('el botón del ojo muestra y oculta la contraseña', async ({ page }) => {

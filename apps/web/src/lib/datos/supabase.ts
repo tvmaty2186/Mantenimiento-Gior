@@ -13,6 +13,7 @@ import {
   type DefinicionFormulario,
   type Valores,
 } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
 import { marcasDeLocales } from './marcas';
@@ -813,7 +814,7 @@ export const repositorioSupabase: Repositorio = {
       mail = typeof data === 'string' ? data : `${mail}@usuario-inexistente.invalid`;
     }
     const { error } = await sb.auth.signInWithPassword({ email: mail, password: contrasena });
-    if (error) return { ok: false, codigo: 'credenciales', mensaje: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.' };
+    if (error) return { ok: false, codigo: 'credenciales', mensaje: textos.mensajes.credencialesInvalidas };
     return { ok: true };
   },
 
