@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { cookies } from 'next/headers';
+import { textos } from '@gior/ui/textos';
 import { MARCA_INICIAL } from './marca';
 import { marcasDeLocales } from './marcas';
 import {
@@ -609,6 +610,27 @@ function crearTickets(): Map<string, TicketDemo> {
     localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-1', areaId: 'area-0', titulo: 'La puerta de la cámara no cierra',
     estado: 'convertido_en_ot', otId: 'ot-9', creadoEn: hace(30), version: 3,
   }, [[null, 'En revisión', 29], [null, 'Se creó la OT', 28]]);
+  // Portal (ADR 125): un pedido con técnico y día, y terminados para el buscador.
+  ticket('tk-6', 6, {
+    localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-3', areaId: 'area-1', titulo: 'La freidora derecha no llega a temperatura',
+    urgencia: 'alta', estado: 'convertido_en_ot', otId: 'ot-1', creadoEn: hace(26), version: 3,
+  }, [[null, 'En revisión', 25], [null, 'Se creó la OT', 24]]);
+  ticket('tk-7', 7, {
+    localId: 'loc-palermo', areaId: 'area-2', titulo: 'No anda el enchufe de la caja', estado: 'cerrado',
+    resueltoEn: hace(200), creadoEn: hace(240), version: 5,
+  }, [[null, 'Cerrado', 200]]);
+  ticket('tk-8', 8, {
+    localId: 'loc-palermo', areaId: 'area-4', titulo: 'Gotea la canilla del baño', estado: 'cerrado',
+    resueltoEn: hace(300), creadoEn: hace(330), version: 5,
+  }, [[null, 'Cerrado', 300]]);
+  ticket('tk-9', 9, {
+    localId: 'loc-palermo', titulo: 'Cartel de la vereda despegado', estado: 'rechazado',
+    motivo: 'Lo arregla el proveedor del cartel.', creadoEn: hace(400), version: 2,
+  }, [[null, 'Rechazado: Lo arregla el proveedor del cartel.', 398]]);
+  ticket('tk-10', 10, {
+    localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-4', areaId: 'area-0', titulo: 'La heladera de bebidas no enfría', estado: 'cerrado',
+    resueltoEn: hace(500), creadoEn: hace(520), version: 5,
+  }, [[null, 'Cerrado', 500]]);
   return tickets;
 }
 
@@ -1785,6 +1807,15 @@ function crearSeguimiento() {
         id: 'not-3', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'herramienta.vencida_panol', titulo: 'Préstamo vencido: Pinza amperométrica',
         cuerpo: 'Tamara Técnica la tenía que devolver ayer.', enlace: '/admin/herramientas/her-pinza', leida: false, creadoEn,
       },
+      // Encargada (ADR 125): abren el pedido dentro del portal.
+      {
+        id: 'not-4', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.tecnico', titulo: 'Asignaron a Tomás Técnico en Palermo',
+        cuerpo: 'Freidora no calienta', enlace: '/admin/ordenes/ot-1', leida: false, creadoEn,
+      },
+      {
+        id: 'not-5', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'ticket.estado', titulo: 'TK-000005: se creó la OT',
+        cuerpo: 'La puerta de la cámara no cierra', enlace: '/admin/tickets/tk-5', leida: true, creadoEn,
+      },
     ] as EstadoDemo['notificaciones'],
   };
 }
@@ -2525,7 +2556,7 @@ export const repositorioDemo: Repositorio = {
     const buscado = email.trim().toLowerCase();
     const u = estado().usuarios.find((x) => x.email === buscado || (!buscado.includes('@') && nombreUsuarioDe(x) === buscado));
     if (!u || contrasena !== (u.contrasena ?? CONTRASENA_DEMO)) {
-      return { ok: false, codigo: 'credenciales', mensaje: 'Email o contraseña incorrectos. Revisalos y probá de nuevo.' };
+      return { ok: false, codigo: 'credenciales', mensaje: textos.mensajes.credencialesInvalidas };
     }
     (await cookies()).set(COOKIE_SESION, u.usuarioId, { httpOnly: true, sameSite: 'lax', path: '/' });
     u.ultimoIngreso = new Date().toISOString();
@@ -5147,6 +5178,34 @@ export const repositorioDemo: Repositorio = {
     const puedeFirmar: OtParaConformidad['puedeFirmar'] =
       (o.estado === 'en_curso' || o.estado === 'finalizada') && (encargado || (tecnico && o.estado === 'en_curso'));
     return { numero: o.numero, titulo: o.titulo, estado: o.estado, puedeFirmar };
+  },
+
+  async visitaDelPedido(empresaId, ticketId) {
+    // Como public.visita_del_pedido(): quien ve el ticket ve el técnico y el día de su OT.
+    const t = estado().tickets.get(ticketId);
+    if (!t || t.empresaId !== empresaId || !t.otId || !(await puedeVerTicket(t))) return null;
+    const o = estado().ordenes.get(t.otId);
+    if (!o || o.empresaId !== empresaId || o.estado === 'cancelada') return null;
+    const tecnicos = [...o.asignados].sort((a, b) => Number(b.principal) - Number(a.principal)).map((a) => nombreDe(a.id)).filter(Boolean);
+    return {
+      otNumero: o.numero, estado: o.estado, programadaPara: o.programadaPara ?? null,
+      iniciadaEn: o.iniciadaEn ?? null, finalizadaEn: o.finalizadaEn ?? null, tecnicos,
+    };
+  },
+
+  async clavePublicaAvisosWeb() {
+    // En la demostración no hay servicio de avisos web.
+    return null;
+  },
+
+  async registrarSuscripcionWeb(empresaId) {
+    const u = await usuarioActual();
+    if (!u?.membresias[empresaId]) return SIN_PERMISO;
+    return { ok: true };
+  },
+
+  async quitarSuscripcionWeb() {
+    return { ok: true };
   },
 
   async firmarConformidad(empresaId, ordenId, datos) {

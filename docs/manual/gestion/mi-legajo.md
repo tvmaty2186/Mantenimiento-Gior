@@ -42,9 +42,10 @@ círculo con tus iniciales), o solo al aceptar la invitación (después de elegi
 3. Tocá **Cambiar contraseña**.
 **Resultado:** "Listo. Tu contraseña cambió." La próxima vez entrás con la nueva.
 
-### Entrar con el nombre de usuario
-1. En el ingreso, en **Email o usuario** escribí tu usuario (ejemplo: `lperez`).
-2. Escribí tu **Contraseña** y tocá **Ingresar**. Lo mismo en la app del celular.
+### Entrar con el nombre de usuario (o con el mail)
+1. En el ingreso, en **Usuario o mail** escribí tu usuario (ejemplo: `lperez`). Si preferís, escribí tu mail.
+2. Escribí tu **Contraseña** y tocá **Ingresar**. Lo mismo en la app del celular y en Mi local.
+Si algo no coincide: "Usuario o contraseña incorrectos. Revisalos y probá de nuevo.".
 
 ## Mensajes
 | Mensaje (texto exacto) | Cuándo | Qué hacer |

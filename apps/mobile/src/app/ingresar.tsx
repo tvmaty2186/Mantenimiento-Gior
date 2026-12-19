@@ -50,8 +50,8 @@ export default function Ingresar() {
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
-        autoComplete="email"
-        keyboardType="email-address"
+        autoCorrect={false}
+        autoComplete="username"
         textContentType="username"
       />
       <Campo

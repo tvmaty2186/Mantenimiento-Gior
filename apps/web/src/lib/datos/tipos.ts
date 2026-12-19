@@ -797,6 +797,23 @@ export interface OtParaConformidad {
   puedeFirmar: boolean;
 }
 
+/** Técnico y día de la OT de un pedido, como lo ve el encargado (ADR 125). */
+export interface VisitaPedido {
+  otNumero: number;
+  estado: EstadoOrden;
+  programadaPara: string | null;
+  iniciadaEn: string | null;
+  finalizadaEn: string | null;
+  tecnicos: string[];
+}
+
+/** Navegador que recibe avisos (Web Push, ADR 125). */
+export interface SuscripcionWeb {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
 export const CATEGORIAS_ARTICULO = ['repuesto', 'insumo', 'herramienta', 'epp', 'ropa', 'otro'] as const;
 export type CategoriaArticulo = (typeof CATEGORIAS_ARTICULO)[number];
 export const TIPOS_DEPOSITO = ['central', 'secundario', 'movil_tecnico'] as const;
@@ -1489,6 +1506,12 @@ export interface Repositorio {
   conformidades(empresaId: string, ordenId: string): Promise<Conformidad[]>;
   otParaConformidad(empresaId: string, ordenId: string): Promise<OtParaConformidad | null>;
   firmarConformidad(empresaId: string, ordenId: string, datos: DatosConformidad): Promise<Resultado<{ id: string }>>;
+  /** Portal (ADR 125): técnico y día de la visita del pedido; null si no tiene OT (o está cancelada). */
+  visitaDelPedido(empresaId: string, ticketId: string): Promise<VisitaPedido | null>;
+  /** Avisos al navegador del celular (ADR 125). La clave pública es null si no están preparados. */
+  clavePublicaAvisosWeb(): Promise<string | null>;
+  registrarSuscripcionWeb(empresaId: string, suscripcion: SuscripcionWeb): Promise<Resultado>;
+  quitarSuscripcionWeb(endpoint: string): Promise<Resultado>;
   /** Stock (ADR 025): catálogo, depósitos, saldos y movimientos. */
   articulos(empresaId: string): Promise<Articulo[]>;
   articulo(empresaId: string, id: string): Promise<Articulo | null>;

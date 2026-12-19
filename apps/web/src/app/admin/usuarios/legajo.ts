@@ -68,6 +68,10 @@ export async function guardarLegajo(_previo: EstadoLegajo, formulario: FormData)
   const errorFoto = await subirFoto(empresa.id, usuarioId, formulario);
   if (errorFoto) return { mensaje: errorFoto };
   revalidatePath('/admin', 'layout');
+  if (volver === '/local/mi-legajo') {
+    revalidatePath('/local', 'layout');
+    redirect('/local/mi-legajo?guardado=1');
+  }
   redirect(`${volver.startsWith('/admin/') ? volver : '/admin/mi-legajo'}?guardado=1`);
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Megaphone } from 'lucide-react';
+import { History, Megaphone } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -11,6 +11,8 @@ import { TarjetaPedido } from './TarjetaPedido';
 export const metadata: Metadata = { title: 'Mi local' };
 
 const TERMINADOS = ['cerrado', 'rechazado', 'unido'];
+/** En el inicio, los últimos terminados; el resto en Terminados, con buscador (ADR 125). */
+const TERMINADOS_EN_INICIO = 3;
 
 /** Inicio del encargado (ADR 068): reportar un problema, lo que espera su firma y sus pedidos. */
 export default async function PaginaLocal() {
@@ -28,7 +30,7 @@ export default async function PaginaLocal() {
   const paraFirmar = conOt.filter((_, i) => ots[i]?.puedeFirmar && firmas[i]!.length === 0);
   const firmar = new Set(paraFirmar.map((t) => t.id));
   const activos = tickets.filter((t) => !firmar.has(t.id) && !TERMINADOS.includes(t.estado));
-  const terminados = tickets.filter((t) => TERMINADOS.includes(t.estado));
+  const terminados = tickets.filter((t) => TERMINADOS.includes(t.estado)).sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
   const puedeReportar = puede(permisos, 'tickets.crear', 'locales_asignados');
 
   return (
@@ -63,14 +65,19 @@ export default async function PaginaLocal() {
       </section>
 
       {terminados.length > 0 ? (
-        <details className="flex flex-col gap-3">
-          <summary className="cursor-pointer text-xl font-semibold">{`${textos.titulos.terminados} (${terminados.length})`}</summary>
-          <ul className="mt-3 flex flex-col gap-3">
-            {terminados.slice(0, 30).map((t) => (
+        <section aria-labelledby="terminados" className="flex flex-col gap-3">
+          <h2 id="terminados" className="text-xl font-semibold">{`${textos.titulos.terminados} (${terminados.length})`}</h2>
+          <ul className="flex flex-col gap-3">
+            {terminados.slice(0, TERMINADOS_EN_INICIO).map((t) => (
               <TarjetaPedido key={t.id} ticket={t} variosLocales={variosLocales} />
             ))}
           </ul>
-        </details>
+          <div>
+            <BotonEnlace href="/local/terminados" variante="secundario" icono={<History className="size-5" />}>
+              {textos.botones.verTodos}
+            </BotonEnlace>
+          </div>
+        </section>
       ) : null}
     </>
   );

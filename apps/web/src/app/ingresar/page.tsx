@@ -22,8 +22,8 @@ export default async function PaginaIngreso() {
         <Alerta tono="info" titulo={textos.titulos.modoDemo}>
           <p>{textos.ayudas.modoDemo}</p>
           <p className="mt-2 [overflow-wrap:anywhere]">
-            Usuarios: <strong>admin@demo.gior</strong>, <strong>coordinador@demo.gior</strong> o{' '}
-            <strong>tecnico@demo.gior</strong>. Contraseña: <strong>demo1234</strong>.
+            Usuarios: <strong>aadministradora</strong>, <strong>ccoordinador</strong>, <strong>ttecnico</strong> o{' '}
+            <strong>eencargada</strong> (o su mail, como <strong>admin@demo.gior</strong>). Contraseña: <strong>demo1234</strong>.
           </p>
         </Alerta>
       ) : null}

@@ -100,3 +100,15 @@ create or replace function net.http_post(
 returns bigint language sql as $$
   insert into net.pedidos_prueba (url, body, headers) values (url, body, headers) returning id;
 $$;
+
+-- Supabase Vault (secretos): acá una tabla común, solo para que las pruebas carguen secretos de mentira.
+create schema if not exists vault;
+create table if not exists vault.decrypted_secrets (
+  id               uuid primary key default gen_random_uuid(),
+  name             text unique,
+  decrypted_secret text
+);
+create or replace function vault.create_secret(new_secret text, new_name text default null)
+returns uuid language sql as $$
+  insert into vault.decrypted_secrets (name, decrypted_secret) values (new_name, new_secret) returning id;
+$$;

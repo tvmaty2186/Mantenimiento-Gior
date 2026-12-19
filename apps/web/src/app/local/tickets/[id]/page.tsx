@@ -31,11 +31,12 @@ export default async function PaginaPedido({
   const repo = await repositorio();
   const ticket = await repo.ticket(empresa.id, id);
   if (!ticket) notFound();
-  const [mensajes, otConformidad, conformidades, archivos] = await Promise.all([
+  const [mensajes, otConformidad, conformidades, archivos, visita] = await Promise.all([
     repo.mensajesTicket(empresa.id, id),
     ticket.otId ? repo.otParaConformidad(empresa.id, ticket.otId) : Promise.resolve(null),
     ticket.otId ? repo.conformidades(empresa.id, ticket.otId) : Promise.resolve([]),
     repo.archivos(empresa.id, 'ticket', id),
+    ticket.otId ? repo.visitaDelPedido(empresa.id, id) : Promise.resolve(null),
   ]);
 
   return (
@@ -69,6 +70,30 @@ export default async function PaginaPedido({
         {ticket.descripcion ? <p className="whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
         {ticket.motivo ? <p className="text-texto-2 [overflow-wrap:anywhere]">{ticket.motivo}</p> : null}
       </section>
+
+      {visita ? (
+        <section aria-labelledby="visita" className="hoja flex flex-col gap-3 p-4">
+          <h2 id="visita" className="text-xl font-semibold">{textos.titulos.visitaPedido}</h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+            <dt className="text-texto-2">{textos.etiquetas.quienVa}</dt>
+            <dd className="[overflow-wrap:anywhere]">{visita.tecnicos.length > 0 ? visita.tecnicos.join(', ') : textos.mensajes.sinTecnicoTodavia}</dd>
+            <dt className="text-texto-2">{textos.etiquetas.cuando}</dt>
+            <dd className="numeros">{visita.programadaPara ? fechaHora(visita.programadaPara) : textos.mensajes.sinDiaTodavia}</dd>
+            {visita.iniciadaEn ? (
+              <>
+                <dt className="text-texto-2">{textos.etiquetas.llego}</dt>
+                <dd className="numeros">{fechaHora(visita.iniciadaEn)}</dd>
+              </>
+            ) : null}
+            {visita.finalizadaEn ? (
+              <>
+                <dt className="text-texto-2">{textos.etiquetas.termino}</dt>
+                <dd className="numeros">{fechaHora(visita.finalizadaEn)}</dd>
+              </>
+            ) : null}
+          </dl>
+        </section>
+      ) : null}
 
       {ticket.otId && otConformidad ? (
         <SeccionConformidad

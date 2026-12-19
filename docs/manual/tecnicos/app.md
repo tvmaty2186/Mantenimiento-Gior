@@ -8,7 +8,7 @@
 ### Ingresar al sistema
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Email o usuario | Campo | Tu email, o tu nombre de usuario (ej.: `lperez`) si te invitaron por WhatsApp | – |
+| Usuario o mail | Campo | Tu nombre de usuario (ej.: `lperez`) o, si preferís, tu mail | – |
 | Contraseña | Campo | Tu contraseña | – |
 | Mostrar contraseña / Ocultar contraseña | Botón (ojo) | Muestra u oculta lo que escribiste en Contraseña | – |
 | Ingresar | Botón | Entra a la app | Deshabilitado si la app no está configurada |
@@ -209,7 +209,7 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 ## Acciones
 ### Entrar por primera vez
 1. Abrí **Gior Técnicos**.
-2. Escribí **Email o usuario** y **Contraseña** (con el ojo podés ver lo que escribiste).
+2. Escribí **Usuario o mail** (lo más fácil: tu usuario, ej.: `lperez`) y **Contraseña** (con el ojo podés ver lo que escribiste).
 3. Tocá **Ingresar**.
 4. Si tenés más de una empresa, tocá la tuya.
 5. Leé los términos y tocá **Acepto**.
@@ -396,7 +396,7 @@ que la abrís. Para hacerlo a mano:
 | Cambios sin enviar (se mandan solos con señal): N | Quedan cosas por mandar | Buscá señal o esperá |
 | No se pudo enviar: … | La base no aceptó lo guardado (dice por qué) | Leelo, tocá **Entendido** y avisale al coordinador si hace falta |
 | La hora del celular no es válida. Revisá la fecha y la hora del teléfono. | El celular tiene mal la fecha | Corregí la fecha del teléfono |
-| Email o contraseña incorrectos. Revisalos y probá de nuevo. | Datos mal escritos o vacíos | Revisalos (usá el ojo) |
+| Usuario o contraseña incorrectos. Revisalos y probá de nuevo. | Datos mal escritos o vacíos | Revisalos (usá el ojo) |
 | No pudimos conectarnos. Revisá la señal y probá de nuevo. | Sin internet | Buscá señal y tocá Probar de nuevo o tirá hacia abajo |
 | Tu usuario no tiene acceso a ninguna empresa activa. | No tenés empresa asignada | Avisale a administración |
 | La app no está configurada. Avisale a administración. | La app se compiló sin los datos de conexión | Avisale a administración |
