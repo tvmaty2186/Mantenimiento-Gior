@@ -15,7 +15,8 @@ test.describe('Personal', () => {
     await expect(roles.getByRole('link', { name: /^Todos/ })).toHaveAttribute('aria-current', 'page');
     await roles.getByRole('link', { name: /^Supervisor regional/ }).click();
     await expect(page.getByRole('row', { name: /Sergio Supervisor/ })).toBeVisible();
-    await expect(page.getByRole('row', { name: /Tamara Técnica/ })).toHaveCount(0);
+    // Sergio tiene a Tamara a cargo (ADR 132): su nombre aparece en la fila de él, pero ella no tiene fila.
+    await expect(page.getByRole('link', { name: 'Tamara Técnica', exact: true })).toHaveCount(0);
   });
 
   test('en la ficha del local se ve y se cambia quién lo tiene a cargo', async ({ page }) => {
@@ -50,7 +51,7 @@ test.describe('Personal', () => {
     await page.goto('/admin/personal');
     // Alguien ya tiene técnicos a cargo: aparece la columna.
     await expect(page.getByRole('columnheader', { name: /Técnicos a cargo/ })).toBeVisible();
-    await page.getByRole('link', { name: 'Sergio Supervisor' }).click();
+    await page.getByRole('link', { name: 'Sergio Supervisor', exact: true }).click();
     const campo = page.getByRole('button', { name: /^Técnicos a cargo/ });
     await expect(campo).toBeVisible();
     await expect(elegidasEn(page).last().getByRole('button', { name: 'Quitar Tamara Técnica' })).toBeVisible();
