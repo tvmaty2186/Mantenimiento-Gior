@@ -1,7 +1,7 @@
 /**
  * Videos cortos en el reporte del portal (ADR 135): tipos permitidos, tamaño máximo y detección del tipo REAL
  * por los primeros bytes (no se confía en la extensión ni en lo que diga el navegador).
- * Tienen que coincidir con el bucket `archivos` y los `check` de `public.archivos` (migración 20261219001500).
+ * Tienen que coincidir con el bucket `archivos` y los `check` de `public.archivos` (migración 20261219001600).
  */
 
 /** Hasta 30 MB por video: alcanza para unos 30 segundos grabados con el celular. */

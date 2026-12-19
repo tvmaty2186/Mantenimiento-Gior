@@ -364,6 +364,27 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Portal y accesos (19/12, ADR 134, 135 y 136):** pedidos del dueño en la sesión "Alertas de solicitudes en admin",
+que se cortó por el límite de uso y se terminó desde el canal principal (rama `claude/portal-y-accesos`).
+- **Reportar un problema en una sola pantalla (ADR 135):** todo a la vista; solo hace falta contar qué pasa (un
+  síntoma, un peligro o el texto). Usa el local elegido en el portal (sin preguntar, con **Cambiar local**); equipo y
+  tipo opcionales en listas. **Videos cortos**: hasta 2, MP4/MOV/WebM, 30 MB; el navegador los sube **directo a
+  Supabase Storage** con la sesión de la persona (Vercel no deja pasar más de 4,5 MB) y el servidor los registra y
+  revisa (`registrarVideo`). Migración `20261219001600_videos_reporte.sql` (bucket `archivos` a 30 MB con videos;
+  `archivos` acepta videos solo en tickets; extensión con números en la ruta; prueba pgTAP 078).
+- **El encargado solo entra al portal (ADR 134):** cualquier `/admin/…` lo manda a su portal (`proxy.ts` pasa la ruta
+  en `x-gior-ruta`). Era trabajo de la sesión cortada (ahí numerado 132).
+- **Los técnicos solo entran a la app (ADR 136):** en la web van a `/solo-app` ("Entrá desde la app", **Bajar la app**
+  y **Salir**). Técnico = ejecuta y ve solo sus OT y no gestiona. En modo demo las e2e entran igual con la cookie
+  `gior_pruebas_tecnico_web` (en producción no hace nada).
+- Las "alertas de solicitudes" no necesitaban código: el aviso de solicitud nueva no le llega a quien la hizo (le llegó
+  a los coordinadores). Para probarlo, pedir con la cuenta de un técnico.
+- Sin cambios en la app de técnicos (sin EAS).
+- Revisión de claves por el repositorio público (19/12): no se encontraron claves ni secretos en el código ni en el
+  historial reciente; solo `.env.example` sin valores.
+- Ramas: se unió todo lo de `claude/optimistic-ramanujan-ybwtim` (sesión cortada). Las ramas `capturas/portal-*`
+  (16/12, capturas del portal viejo, marcadas "descartable") quedan sin unir: el portal se rehízo después y traerían
+  código viejo. Las demás ramas ya estaban dentro de `main`.
 **Nueva OT con técnico y local arriba (19/12, ADR 133):** pedido del dueño por llamada. Primera sección: **Técnicos**
 y **Local** (el primero que se elige filtra al otro: técnico primero → solo sus locales; local primero → sus técnicos
 en Sugeridos y el resto en Otros), enseguida **Formularios a completar** y **Equipos**. Obligatorios al crear: local,
@@ -707,3 +728,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 132: técnicos a cargo del supervisor regional (Personal › ficha y columna; ve OT, pedidos, Agenda y reportes de sus técnicos; el técnico arranca con los locales del supervisor). Migración `20261219001400_tecnicos_a_cargo.sql`. |
 | 2026-12-19 | Nueva OT: técnico y local arriba, el primero filtra al otro; formulario, fecha y técnico obligatorios; fecha y hora separadas, "sin hora" en toda la interfaz y la app (ADR 133). Sin migración; app por EAS. |
 | 2026-12-19 | Aviso "Te asignaron la OT" sin "00:00" en una OT sin hora (ADR 133): migración `20261219001500_aviso_ot_sin_hora.sql`, aplicada en producción con el conector de Supabase. |
+| 2026-12-19 | ADR 134, 135 y 136: el encargado solo entra al portal; Reportar un problema en una sola pantalla con el local elegido y hasta 2 videos cortos subidos directo a Storage (migración `20261219001600_videos_reporte.sql`, prueba pgTAP 078); los técnicos solo entran a la app (`/solo-app`). Terminado el trabajo de la sesión "Alertas de solicitudes en admin" cortada por el límite de uso. Sin EAS. |

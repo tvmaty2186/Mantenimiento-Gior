@@ -27,10 +27,10 @@ se deben poder cargar archivos como videos cortos o fotos."
     registra el archivo si ya está subido y por la misma persona (`privado.archivo_subido`); el servidor relee los
     primeros bytes y el tamaño en Storage, y si no coinciden lo saca (`quitar_archivo`). El SHA-256 lo calcula el
     navegador (en demo lo recalcula el servidor).
-  - Base (migración `20261219001500_videos_reporte.sql`): bucket `archivos` hasta 30 MB y con los 3 tipos de video;
+  - Base (migración `20261219001600_videos_reporte.sql`): bucket `archivos` hasta 30 MB y con los 3 tipos de video;
     `archivos.tipo_mime` acepta videos, tamaño hasta 30 MB solo para videos (4 MB el resto), **videos solo en
     tickets**, y la extensión de la ruta puede tener números (`mp4`) en la tabla y en `puede_subir_ruta`.
-    Prueba pgTAP `077_videos_reporte.sql`.
+    Prueba pgTAP `078_videos_reporte.sql`.
   - Se miran en **Fotos y archivos** del pedido (`<video controls>`); la URL firmada de un video dura 15 minutos
     (se pide por partes mientras se mira), la del resto sigue en 60 segundos.
   - Modo demo: `/api/demo/video` hace de Storage (solo existe en demo).
@@ -40,5 +40,5 @@ se deben poder cargar archivos como videos cortos o fotos."
 - Reportar es más rápido: con escribir una línea ya se manda.
 - Si falla la subida de un video, el pedido igual queda creado y se avisa ("El pedido se envió, pero un video no se
   pudo subir.").
-- Pruebas: `videos.test.ts`, `077_videos_reporte.sql`, `e2e/local.spec.ts` (una pantalla, video, solo texto),
+- Pruebas: `videos.test.ts`, `078_videos_reporte.sql`, `e2e/local.spec.ts` (una pantalla, video, solo texto),
   `e2e/personal.spec.ts` (Cambiar local del supervisor).
