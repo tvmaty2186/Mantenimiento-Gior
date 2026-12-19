@@ -117,4 +117,20 @@ test.describe('Usuarios', () => {
       await marcar(false);
     }
   });
+
+  test('en Locales a cargo se eligen todos de una vez y se quitan todos (ADR 122)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/usuarios/invitar');
+    await elegirEnDesplegable(page, 'Rol', 'Encargado de local');
+    await page.getByRole('button', { name: /^Locales a cargo/ }).click();
+    const total = await page.getByRole('listbox').getByRole('option').count();
+    expect(total).toBeGreaterThan(1);
+    await page.getByRole('button', { name: 'Seleccionar todos' }).click();
+    await expect(page.getByRole('listbox').getByRole('option', { selected: true })).toHaveCount(total);
+    await page.getByRole('button', { name: 'Quitar todos' }).click();
+    await expect(page.getByRole('listbox').getByRole('option', { selected: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Seleccionar todos' }).click();
+    await page.keyboard.press('Escape');
+    await expect(elegidasEn(page).getByRole('listitem')).toHaveCount(total);
+  });
 });

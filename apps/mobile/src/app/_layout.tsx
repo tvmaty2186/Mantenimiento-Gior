@@ -10,7 +10,7 @@ import { useEnvioCola } from '@/lib/cola';
 import { empresaParaErrores, instalarReporteErrores, reportarError } from '@/lib/errores';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { BarraDerecha, BotonVolver, MenuPrincipal } from '@/components/menus';
+import { BarraDerecha, BotonVolver } from '@/components/menus';
 import { useAvisosSinLeer } from '@/lib/notificaciones';
 import { colores, espacio } from '@/theme';
 
@@ -74,19 +74,22 @@ function Navegacion() {
       <Stack.Protected guard={conSesion && !!empresa && terminosOk}>
         <Stack.Screen
           name="index"
-          options={{ title: textos.titulos.misOrdenes, headerLeft: () => <MenuPrincipal />, headerRight: () => <BarraDerecha /> }}
+          options={{ title: textos.titulos.appTecnicos, headerRight: () => <BarraDerecha /> }}
         />
+        <Stack.Screen name="ordenes" options={{ ...barra, title: textos.inicio.misOt }} />
+        <Stack.Screen name="turnos" options={{ ...barra, title: textos.inicio.turnos }} />
+        <Stack.Screen name="locales" options={{ ...barra, title: textos.inicio.locales }} />
         <Stack.Screen name="ot/[id]" options={{ ...barra, title: '' }} />
         <Stack.Screen name="formulario" options={{ ...barra, title: '' }} />
-        <Stack.Screen name="auditorias" options={{ ...barra, title: textos.titulos.auditorias }} />
+        <Stack.Screen name="auditorias" options={{ ...barra, title: textos.inicio.auditorias }} />
         <Stack.Screen name="avisos" options={{ ...barra, title: textos.titulos.avisos }} />
         <Stack.Screen name="aviso/[id]" options={{ ...barra, title: textos.titulos.avisos }} />
         <Stack.Screen name="entrega/[id]" options={{ ...barra, title: textos.titulos.entregasPorConfirmar }} />
-        <Stack.Screen name="perfil" options={{ ...barra, title: textos.titulos.miPerfil }} />
+        <Stack.Screen name="perfil" options={{ ...barra, title: textos.inicio.credencial }} />
         <Stack.Screen name="auditoria/[id]" options={{ ...barra, title: '' }} />
         <Stack.Screen name="materiales" options={{ ...barra, title: textos.titulos.misPedidosMateriales }} />
         <Stack.Screen name="pedir" options={{ ...barra, title: textos.titulos.pedirMateriales }} />
-        <Stack.Screen name="a-cargo" options={{ ...barra, title: textos.titulos.aMiCargo }} />
+        <Stack.Screen name="a-cargo" options={{ ...barra, title: textos.inicio.herramientas }} />
         <Stack.Screen name="visita" options={{ ...barra, title: textos.titulos.llegueAUnLocal }} />
       </Stack.Protected>
     </Stack>

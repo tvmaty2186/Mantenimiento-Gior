@@ -131,6 +131,14 @@ export function Desplegable({
     if (!multiple) cerrar();
   };
 
+  // Múltiple (ADR 122): "Seleccionar todos" suma todas las opciones a la vista (las que deja el buscador);
+  // si ya están todas, el mismo botón dice "Quitar todos" y las saca.
+  const todasElegidas = visibles.length > 0 && visibles.every((o) => valor.includes(o.id));
+  const elegirTodas = () => {
+    const ids = visibles.map((o) => o.id);
+    alCambiar(todasElegidas ? valor.filter((v) => !ids.includes(v)) : [...valor, ...ids.filter((v) => !valor.includes(v))]);
+  };
+
   const tocarCrear = () => {
     const buscado = busqueda.trim();
     cerrar(false);
@@ -263,6 +271,26 @@ export function Desplegable({
               onKeyDown={teclas}
               className="block h-11 w-full min-w-0 rounded border border-borde-campo bg-fondo px-3 text-base text-texto placeholder:text-texto-2 sm:h-10"
             />
+            {multiple && visibles.length > 1 ? (
+              <button
+                type="button"
+                data-todos
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={elegirTodas}
+                className="mt-2 flex min-h-11 items-center gap-2 whitespace-nowrap rounded px-2 font-semibold text-marca hover:bg-superficie sm:min-h-10"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cx(
+                    'flex size-5 shrink-0 items-center justify-center rounded border-2',
+                    todasElegidas ? 'border-marca bg-marca text-sobre-marca' : 'border-borde-campo',
+                  )}
+                >
+                  {todasElegidas ? <Check className="size-3.5" strokeWidth={3} /> : null}
+                </span>
+                {todasElegidas ? textos.botones.quitarTodos : textos.botones.seleccionarTodos}
+              </button>
+            ) : null}
           </div>
           <ul
             id={idLista}

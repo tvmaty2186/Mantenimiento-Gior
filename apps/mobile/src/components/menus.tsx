@@ -53,7 +53,7 @@ export function CampanaAvisos() {
   );
 }
 
-/** Volver a la pantalla anterior; si se abrió directo (por ejemplo desde un aviso push), a Mis OTs (ADR 084). */
+/** Volver a la pantalla anterior; si se abrió directo (por ejemplo desde un aviso push), al inicio (ADR 084). */
 export function BotonVolver() {
   return (
     <BotonBarra
@@ -104,34 +104,6 @@ function Hoja({ visible, cerrar, lado, children }: { visible: boolean; cerrar: (
         </Pressable>
       </Pressable>
     </Modal>
-  );
-}
-
-/** Menú de la izquierda (hamburguesa): las pantallas de la app. */
-export function MenuPrincipal() {
-  const [abierto, setAbierto] = useState(false);
-  const ruta = usePathname();
-  const { empresa } = useSesion();
-  const ir = (destino: '/' | '/avisos' | '/auditorias' | '/perfil' | '/materiales' | '/a-cargo') => {
-    setAbierto(false);
-    if (ruta !== destino) router.navigate(destino);
-  };
-  return (
-    <>
-      <BotonBarra icono="menu" etiqueta={textos.botones.abrirMenu} onPress={() => setAbierto(true)} />
-      <Hoja visible={abierto} cerrar={() => setAbierto(false)} lado="izquierda">
-        <View style={estilos.cabeceraLateral}>
-          <Text style={estilos.tituloLateral}>{textos.titulos.appTecnicos}</Text>
-          {empresa ? <Text style={estilos.subtituloLateral}>{empresa.nombre}</Text> : null}
-        </View>
-        <Opcion texto={textos.titulos.misOrdenes} activa={ruta === '/'} onPress={() => ir('/')} />
-        <Opcion texto={textos.titulos.avisos} activa={ruta === '/avisos'} onPress={() => ir('/avisos')} />
-        <Opcion texto={textos.titulos.misPedidosMateriales} activa={ruta === '/materiales'} onPress={() => ir('/materiales')} />
-        <Opcion texto={textos.titulos.aMiCargo} activa={ruta === '/a-cargo'} onPress={() => ir('/a-cargo')} />
-        <Opcion texto={textos.botones.auditorias} activa={ruta === '/auditorias'} onPress={() => ir('/auditorias')} />
-        <Opcion texto={textos.titulos.miPerfil} activa={ruta === '/perfil'} onPress={() => ir('/perfil')} />
-      </Hoja>
-    </>
   );
 }
 
