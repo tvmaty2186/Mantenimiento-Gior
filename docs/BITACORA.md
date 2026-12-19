@@ -366,7 +366,8 @@ falta de pago al pasar los 2000 minutos gratis de un repo privado). Revisado ant
 historial; las llaves viven en los secretos de GitHub. Ojo: los issues `error-automatico` también son públicos.
 **App de técnicos – Inicio nuevo (19/12, ADR 121):** inicio con botones por función y burbuja roja de pendientes,
 Mis OT agrupada, pantallas Mis turnos y Mis locales. Migración `20261219000700_inicio_app_tecnicos.sql`
-(`resumen_app`, `mis_turnos`, `mis_locales`; prueba pgTAP 070). Auditoría en
+(`resumen_app`, `mis_turnos`, `mis_locales`; prueba pgTAP 070), **aplicada en producción** el 19/12 con el conector de
+Supabase y probada con un técnico real. Actualización EAS publicada desde `main` (30026ae). Auditoría en
 `docs/revisiones/2026-12-19-auditoria-diseno-app-tecnicos.md`. Para ver la app con datos de prueba sin celular:
 `npx expo export --platform web` con `EXPO_PUBLIC_SUPABASE_URL` falso y Playwright respondiendo las llamadas a Supabase.
 **Seleccionar todos (19/12, ADR 122):** en toda lista desplegable de varias opciones del panel.
@@ -624,4 +625,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-17 | ADR 111: tipos de equipo en una lista gestionable (pantalla Tipos de equipo, Tipo del equipo como lista, formularios e importación con la lista). Migración `20261217000100_tipos_equipo.sql`. Sin cambios en la app. |
 | 2026-12-19 | Repositorio público (Actions gratis, CI de nuevo en marcha); app de técnicos actualizada por EAS desde `main`. |
 | 2026-12-19 | ADR 120: zod 3 → zod 4 (arregla la vulnerabilidad alta de la auditoría). |
-| 2026-12-19 | ADR 121: inicio de la app de técnicos con botones y burbujas, Mis turnos y Mis locales. ADR 122: Seleccionar todos en las listas múltiples. |
+| 2026-12-19 | ADR 121: inicio de la app de técnicos con botones y burbujas, Mis turnos y Mis locales. ADR 122: Seleccionar todos en las listas múltiples. Migración aplicada en producción y app actualizada por EAS. |
