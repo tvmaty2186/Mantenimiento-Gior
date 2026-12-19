@@ -49,7 +49,7 @@ test('Configuración agrupa lo que se arma una vez', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Configuración', level: 1 })).toBeVisible();
   const grupos = {
     Empresa: ['Empresas', 'Mi empresa', 'Marca'],
-    Personas: ['Roles y permisos', 'Especialidades'],
+    Personas: ['Roles y permisos', 'Especialidades', 'Compartir enlaces'],
     'Lugares y datos': ['Sitios', 'Importar'],
     Trabajo: ['Tipos de equipo', 'Formularios', 'Despacho'],
     Control: ['Historial', 'Errores'],
