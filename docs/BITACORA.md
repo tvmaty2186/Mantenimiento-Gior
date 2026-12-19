@@ -599,6 +599,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
 | 2026-12-18 | Roles según organigrama: Loubiere y Reggi Coordinador (con Pañol y Compras); Pandolfo, Peroncello y Casco Supervisor regional con todos los locales. Sin cambios de código. |
 | 2026-12-18 | ADR 112: crear un usuario con contraseña (Invitar › Con contraseña) y **Poner contraseña** en la ficha de la persona. Edge Function `invitar` versión 3. Sin migraciones. |
+| 2026-12-19 | Auditoría técnica completa del panel (`docs/revisiones/2026-12-19-auditoria-tecnica.md`): sin errores activos; el CI de GitHub no corre por un pago fallido de la cuenta. |
 | 2026-12-19 | Formularios: "Tipos de equipo" pasa de casillas a lista con buscador (eran 80 casillas). |
 | 2026-12-19 | ADR 118: varios tickets del mismo local en una OT (nueva o una que no empezó), desde el ticket y desde la OT. Migración `20261219000500_tickets_en_una_ot.sql`. App: especialidad y urgencia de Trabajos a programar muestran su texto (EAS Update). Planilla de turnos: el día de hoy se veía blanco sobre gris si caía fin de semana. |
 | 2026-12-19 | App: arreglo del checklist (las opciones Bien / Mal / No aplica no mostraban el texto en Android). Solo JavaScript: llega con EAS Update. |
