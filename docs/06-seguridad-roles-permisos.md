@@ -79,10 +79,13 @@ Cada tabla tiene políticas RLS que la usan. Ejemplo:
 create policy ot_select on ordenes_trabajo for select using (
   tiene_permiso('ordenes.ver', empresa_id, local_id,
     case when exists (select 1 from ot_tecnicos t
-                      where t.ot_id = ordenes_trabajo.id and t.usuario_id = auth.uid())
-         then auth.uid() end)
+                      where t.ot_id = ordenes_trabajo.id and t.usuario_id = (select auth.uid()))
+         then (select auth.uid()) end)
 );
 ```
+
+En las reglas, `auth.uid()` va siempre como `(select auth.uid())`, para que se calcule una vez por consulta y no por
+cada fila (ADR 119; una prueba pgTAP lo controla).
 
 En la interfaz, el mismo catálogo define qué menús y botones se muestran (cargando los permisos del usuario al iniciar sesión).
 

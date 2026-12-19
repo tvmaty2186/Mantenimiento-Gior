@@ -17,7 +17,7 @@ programado ni código viejo molestando".
 | **CI de GitHub** | ❌ **No corre desde el 19/12: problema de pago de la cuenta de GitHub** |
 | Dependencias | ⚠️ 1 vulnerabilidad alta (zod) y 5 moderadas (solo en herramientas de la app) |
 | Código sin uso | ✅ Las 3 funciones sin uso ya se borraron |
-| Rendimiento a futuro | ⚠️ Algunas pantallas traen todo y filtran en el panel; 23 reglas de la base se pueden optimizar |
+| Rendimiento a futuro | ⚠️ Algunas pantallas traen todo y filtran en el panel; las 23 reglas de la base ya se optimizaron |
 
 ## 1. Urgente
 ### 1.1 El CI de GitHub no corre (cuenta de GitHub)
@@ -68,8 +68,8 @@ pago o sube el límite de gasto de Actions.
 Hoy producción tiene muy pocos datos (4 OT y 1 ticket), así que todo responde rápido. Cuando crezca:
 - 14 pantallas traen **todos** los tickets u OT de la empresa y filtran en el panel (ficha del ticket, ficha de la OT,
   tableros, etc.). Con miles de OT se van a poner lentas: conviene filtrar en la base.
-- 23 reglas de seguridad de la base calculan el usuario por cada fila (`auth.uid()` sin `select`): se optimizan
-  envolviéndolas en `(select auth.uid())`.
+- ~~23 reglas de seguridad de la base calculan el usuario por cada fila~~: **hecho el 19/12** (ADR 119), ahora usan
+  `(select auth.uid())` y una prueba impide que vuelva a pasar.
 - 103 relaciones sin índice y 54 índices sin uso: revisar cuando haya volumen real.
 - La tabla `preferencias_usuario` no tiene clave primaria.
 
@@ -84,5 +84,5 @@ Hoy producción tiene muy pocos datos (4 OT y 1 ticket), así que todo responde 
 1. Regularizar el pago de GitHub para que vuelva el CI.
 2. Activar la protección de contraseñas filtradas (si se pasa a Pro).
 3. ~~Limpieza chica~~: hecha el 19/12 (se borraron las 3 funciones sin uso).
-4. Optimizar las 23 reglas de la base.
+4. ~~Optimizar las 23 reglas de la base~~: hecho el 19/12 (ADR 119).
 5. Pasar a zod 4 y filtrar en la base en las pantallas que traen todo (cuando haya más volumen).

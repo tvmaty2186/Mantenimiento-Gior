@@ -356,11 +356,12 @@ desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219000500_tickets_en_una_ot.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261219000600_rls_auth_uid_una_vez.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
 **Pendiente (app):** correr de nuevo el workflow "Actualizar app de técnicos (preview)" en expo.dev (rama `main`) para
 que llegue el arreglo de especialidad y urgencia en **Trabajos a programar** (commit `c172ba3`). La llave de Expo no
 está en el entorno de Claude: lo corre Matías, o se guarda la llave (`api.expo.dev`) para que lo haga Claude.
+**Reglas RLS optimizadas (19/12, ADR 119):** las 23 reglas que usaban `auth.uid()` suelto ahora usan `(select auth.uid())`. Migración `20261219000600_rls_auth_uid_una_vez.sql` (aplicada en producción con el conector de Supabase); prueba pgTAP 069.
 **Varios tickets en una OT (19/12, ADR 118):** `public.sumar_tickets_a_ot`; Crear OT del ticket con "Sumar otros tickets del local" y "¿En qué OT?"; en la OT, "Tickets de esta OT" y "Sumar tickets". Migración `20261219000500_tickets_en_una_ot.sql` (aplicada en producción).
 **Tablero por local e indicadores de técnicos (19/12, ADR 117):** submenús Tablero › General / Tablero por local y Técnicos › Lista / Indicadores de técnicos; tablero de cada local y de cada técnico (hoy y período). Solo panel.
 **Recorridas (18/12, ADR 114):** preguntas nuevas **Tareas a programar** y **Equipos del local**; al enviar, un
@@ -599,6 +600,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
 | 2026-12-18 | Roles según organigrama: Loubiere y Reggi Coordinador (con Pañol y Compras); Pandolfo, Peroncello y Casco Supervisor regional con todos los locales. Sin cambios de código. |
 | 2026-12-18 | ADR 112: crear un usuario con contraseña (Invitar › Con contraseña) y **Poner contraseña** en la ficha de la persona. Edge Function `invitar` versión 3. Sin migraciones. |
+| 2026-12-19 | ADR 119: las 23 reglas RLS que calculaban el usuario por cada fila ahora lo calculan una vez por consulta (`(select auth.uid())`). Migración `20261219000600_rls_auth_uid_una_vez.sql`, aplicada en producción; el aviso de Supabase desapareció. Sin cambios visibles. |
 | 2026-12-19 | Limpieza chica de la auditoría: se borraron 3 funciones sin uso (`resumenTurno`, `MODALIDAD_HERRAMIENTA`, `reiniciarDemo`). Corregidos en el informe dos avisos falsos (dependencias de Tailwind y enlaces de arriba de las fichas). Sin cambios visibles. |
 | 2026-12-19 | Auditoría técnica completa del panel (`docs/revisiones/2026-12-19-auditoria-tecnica.md`): sin errores activos; el CI de GitHub no corre por un pago fallido de la cuenta. |
 | 2026-12-19 | Formularios: "Tipos de equipo" pasa de casillas a lista con buscador (eran 80 casillas). |
