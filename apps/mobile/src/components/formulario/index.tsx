@@ -211,7 +211,7 @@ function Pregunta({
               <Text style={estilos.textoItem}>{i.texto}</Text>
               <View style={estilos.estadosItem}>
                 {estados.map(([e, t]) => (
-                  <Opcion key={e} tipo="radio" marcada={resp[i.id] === e} peligro={e === 'no_ok'} onPress={() => alCambiar({ ...resp, [i.id]: e })}>
+                  <Opcion key={e} tipo="radio" marcada={resp[i.id] === e} peligro={e === 'no_ok'} enLinea onPress={() => alCambiar({ ...resp, [i.id]: e })}>
                     {t}
                   </Opcion>
                 ))}
@@ -275,7 +275,7 @@ const estilos = StyleSheet.create({
   puntoElegido: { backgroundColor: colores.marca, borderColor: colores.marca },
   textoPunto: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
   nota: { fontSize: letra.chica, color: colores.texto2 },
-  item: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.m },
+  item: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, paddingHorizontal: espacio.m, paddingTop: espacio.m, paddingBottom: espacio.s },
   textoItem: { fontSize: letra.base, color: colores.texto, fontWeight: '600' },
   estadosItem: { flexDirection: 'row', flexWrap: 'wrap', columnGap: espacio.l },
 });

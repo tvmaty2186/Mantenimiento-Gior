@@ -20,10 +20,13 @@ export function Grupo({
   );
 }
 
-/** Opción tocable de 48 de alto: círculo (una sola) o casilla (varias). */
+/**
+ * Opción tocable de 48 de alto: círculo (una sola) o casilla (varias).
+ * `enLinea`: varias opciones en la misma fila (checklist); el texto toma su ancho natural.
+ */
 export function Opcion({
-  tipo, marcada, onPress, children, peligro = false,
-}: { tipo: 'radio' | 'checkbox'; marcada: boolean; onPress: () => void; children: string; peligro?: boolean }) {
+  tipo, marcada, onPress, children, peligro = false, enLinea = false,
+}: { tipo: 'radio' | 'checkbox'; marcada: boolean; onPress: () => void; children: string; peligro?: boolean; enLinea?: boolean }) {
   const icono = tipo === 'radio' ? (marcada ? 'radio-button-on' : 'radio-button-off') : marcada ? 'checkbox' : 'square-outline';
   const color = peligro && marcada ? colores.peligro : marcada ? colores.marca : colores.bordeCampo;
   return (
@@ -35,7 +38,7 @@ export function Opcion({
       style={estilos.opcion}
     >
       <Ionicons name={icono} size={24} color={color} />
-      <Text style={[estilos.textoOpcion, peligro && marcada ? { color: colores.peligro, fontWeight: '700' } : null]}>{children}</Text>
+      <Text style={[enLinea ? estilos.textoEnLinea : estilos.textoOpcion, peligro && marcada ? { color: colores.peligro, fontWeight: '700' } : null]}>{children}</Text>
     </Pressable>
   );
 }
@@ -48,4 +51,5 @@ const estilos = StyleSheet.create({
   error: { fontSize: letra.chica, color: colores.peligro, fontWeight: '600' },
   opcion: { minHeight: ALTO_TACTIL, flexDirection: 'row', alignItems: 'center', gap: espacio.m },
   textoOpcion: { flex: 1, fontSize: letra.base, color: colores.texto },
+  textoEnLinea: { fontSize: letra.base, color: colores.texto },
 });

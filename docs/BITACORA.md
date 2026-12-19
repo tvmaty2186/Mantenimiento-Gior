@@ -595,6 +595,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
 | 2026-12-18 | Roles según organigrama: Loubiere y Reggi Coordinador (con Pañol y Compras); Pandolfo, Peroncello y Casco Supervisor regional con todos los locales. Sin cambios de código. |
 | 2026-12-18 | ADR 112: crear un usuario con contraseña (Invitar › Con contraseña) y **Poner contraseña** en la ficha de la persona. Edge Function `invitar` versión 3. Sin migraciones. |
+| 2026-12-19 | App: arreglo del checklist (las opciones Bien / Mal / No aplica no mostraban el texto en Android). Solo JavaScript: llega con EAS Update. |
 | 2026-12-19 | ADR 117: Tablero por local (tabla y tablero de cada local) e indicadores de cada técnico, con submenús en Tablero y Técnicos. Sin migraciones. |
 | 2026-12-18 | ADR 116: jerarquía de roles (cada uno gestiona y da solo roles menores; arregla el cambio de rol desde el panel). Migración `20261219000400_jerarquia_roles.sql`. Coordinador de Gior con permisos de usuarios. |
 | 2026-12-18 | ADR 115: eliminar una recorrida sin terminar (queda cancelada). Migración `20261219000300_eliminar_recorrida.sql`. Rol Coordinador de Gior con recorridas, completar OT y cargar equipos. |
