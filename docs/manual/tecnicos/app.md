@@ -39,6 +39,8 @@ podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
 | "Hoy: (turno) · 08:00 a 17:00" | Etiqueta con un punto del color del turno | Tu turno de hoy según la planilla de turnos. Franco o vacaciones van sin horario | Si podés ver tus turnos. Sin turno cargado dice "Hoy no tenés turno cargado" |
 | Llegué a un local | Botón grande | Abre **Llegué a un local** para marcar que entraste a un local (ADR 094) | Sin una llegada abierta |
 | (Local) · "Estás en (hh:mm)" y **Me fui** | Tarjeta verde y botón | Dónde marcaste que llegaste y a qué hora; **Me fui** marca la salida | Con una llegada abierta |
+| "Los avisos están apagados: no te vas a enterar cuando te asignen una OT." y **Activar avisos** | Aviso rojo y botón | Los avisos del celular están apagados para Gior Técnicos. El botón muestra el cartel del celular o abre los ajustes (Notificaciones › **Permitir**) | Sin permiso de avisos (ADR 130) |
+| "Para que la alarma de OT suene en No molestar, permitilo para Gior Técnicos." y **Sonar en No molestar** | Aviso amarillo y botón | Abre **Acceso a No molestar** del celular: buscá **Gior Técnicos** y activalo. Aparece una sola vez | Android, con los avisos prendidos |
 | "Elegí "Permitir todo el tiempo" así tu ubicación se manda con la app cerrada." y **Permitir ubicación** | Aviso amarillo y botón | Falta el permiso de ubicación "Todo el tiempo". El botón muestra los carteles del celular o abre los ajustes (Permisos › Ubicación › **Permitir todo el tiempo**) | La empresa sigue a los técnicos y el permiso no está dado |
 | "Gior Técnicos – Compartís tu ubicación en el horario de trabajo." | Aviso fijo del celular | Dice que la app manda tu ubicación aunque esté cerrada | Con el permiso "Todo el tiempo" y la sesión abierta |
 | **Lo que sigue** | Tarjeta con borde | La OT en curso o, si no hay, la próxima: cuándo ("Hoy 13:00"), título, local y **Seguir con la OT** (en curso) o **Ver la OT**. Al tocarla abre la OT | Si tenés alguna OT abierta |
@@ -128,7 +130,7 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 | Título del aviso | Texto | Qué pasó (por ejemplo "Te asignaron la OT-000123") | Siempre |
 | Recibido el dd/mm/aaaa hh:mm | Texto | Cuándo llegó el aviso | Siempre |
 | Mensaje | Texto | El detalle del aviso | Si el aviso tiene detalle |
-| Confirmo que lo leí | Botón | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer | Si todavía no lo confirmaste |
+| Confirmo que lo leí | Botón | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer. En una OT asignada, además, frena la alarma: hasta que lo confirmes suena de nuevo cada 2 minutos ("Sin confirmar: …") y a los 5 minutos se avisa a tu coordinador (ADR 130) | Si todavía no lo confirmaste |
 | Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
 | Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
 | Ver OT | Botón | Abre la OT del aviso | Si el aviso es de una OT y ya lo confirmaste |

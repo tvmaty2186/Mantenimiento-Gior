@@ -19,6 +19,8 @@
 **Captura:** `gestion/avisos/mis-avisos`
 
 ## Estados y reglas
+- **Me asignan una OT**, **Me asignan una urgencia** y **Un técnico no confirmó una OT asignada** no se pueden apagar: aparecen marcados y grises con "Siempre activo: no se puede apagar." (ADR 130). En el celular suenan como alarma.
+- Si un técnico no confirma una OT asignada en 5 minutos (o no tiene la app con avisos), a quien asigna técnicos en ese local le llega "(Técnico) no confirmó la OT-000077" con "Llamalo.".
 - Por defecto todos vienen prendidos, salvo "Mi local y sus técnicos" para quien ve toda la empresa (gerencia): vienen apagados y se pueden prender.
 - Nunca te avisamos de algo que hiciste vos.
 - Qué recibe cada perfil: ver doc 07 § 9.

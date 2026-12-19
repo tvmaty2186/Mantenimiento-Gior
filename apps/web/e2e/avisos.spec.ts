@@ -63,5 +63,13 @@ test.describe('Mis avisos', () => {
     await expect(page.getByRole('group', { name: 'Mis tareas' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Herramientas y entregas' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Pañol y stock' })).toHaveCount(0);
+    // La OT asignada no se puede apagar (ADR 130).
+    await expect(page.getByLabel('Me asignan una OT')).toBeChecked();
+    await expect(page.getByLabel('Me asignan una OT')).toBeDisabled();
+    await expect(page.getByLabel('Me asignan una urgencia')).toBeDisabled();
+    await expect(page.getByText('Siempre activo: no se puede apagar.').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Guardamos tus avisos.')).toBeVisible();
+    await expect(page.getByLabel('Me asignan una OT')).toBeChecked();
   });
 });

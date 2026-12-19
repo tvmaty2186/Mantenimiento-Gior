@@ -20,12 +20,14 @@ export interface TipoAviso {
   etiqueta: string;
   permisos: readonly CodigoPermiso[];
   destino: DestinoAviso;
+  /** No se puede apagar (ADR 130): la OT asignada puede ser una urgencia de vida o muerte. */
+  siempre?: true;
 }
 
 export const TIPOS_AVISO = {
   // Técnicos: sus tareas.
-  'ot.asignada': { grupo: 'mis_tareas', etiqueta: 'Me asignan una OT', permisos: ['ordenes.ejecutar'], destino: 'propio' },
-  'ot.asignada_urgente': { grupo: 'mis_tareas', etiqueta: 'Me asignan una urgencia', permisos: ['ordenes.ejecutar'], destino: 'propio' },
+  'ot.asignada': { grupo: 'mis_tareas', etiqueta: 'Me asignan una OT', permisos: ['ordenes.ejecutar'], destino: 'propio', siempre: true },
+  'ot.asignada_urgente': { grupo: 'mis_tareas', etiqueta: 'Me asignan una urgencia', permisos: ['ordenes.ejecutar'], destino: 'propio', siempre: true },
   'ot.devuelta': { grupo: 'mis_tareas', etiqueta: 'Me devuelven una OT para corregir', permisos: ['ordenes.ejecutar'], destino: 'propio' },
   'ot.cancelada': { grupo: 'mis_tareas', etiqueta: 'Cancelan una OT mía', permisos: ['ordenes.ejecutar'], destino: 'propio' },
   'ot.vencida': { grupo: 'mis_tareas', etiqueta: 'Una OT mía venció sin terminar', permisos: ['ordenes.ejecutar'], destino: 'propio' },
@@ -57,6 +59,7 @@ export const TIPOS_AVISO = {
   'ot.inmediata': { grupo: 'gestion', etiqueta: 'Hay una urgencia para asignar', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.sin_tecnico': { grupo: 'gestion', etiqueta: 'El sistema no encontró técnico', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.sin_atender': { grupo: 'gestion', etiqueta: 'Una urgencia no empezó a tiempo', permisos: ['ordenes.asignar'], destino: 'gestion' },
+  'ot.sin_confirmar': { grupo: 'gestion', etiqueta: 'Un técnico no confirmó una OT asignada', permisos: ['ordenes.asignar'], destino: 'gestion', siempre: true },
   'ot.vencida_gestion': { grupo: 'gestion', etiqueta: 'Una OT venció sin terminar', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
   // Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035).
@@ -103,7 +106,13 @@ export function avisoActivoPorDefecto(codigo: CodigoAviso, permisos: PermisosEfe
   return alcanceDe(codigo, permisos) === 'locales_asignados';
 }
 
-/** Valor final: lo que eligió o, si no eligió, el valor por defecto. */
+/** Los avisos que no se pueden apagar (ADR 130; la base usa privado.aviso_critico). */
+export function avisoObligatorio(codigo: string): boolean {
+  return esCodigoAviso(codigo) && (TIPOS_AVISO[codigo] as TipoAviso).siempre === true;
+}
+
+/** Valor final: lo que eligió o, si no eligió, el valor por defecto. Los obligatorios, siempre activos. */
 export function avisoActivo(codigo: CodigoAviso, elegidos: Readonly<Record<string, boolean>>, permisos: PermisosEfectivos): boolean {
+  if (avisoObligatorio(codigo)) return true;
   return elegidos[codigo] ?? avisoActivoPorDefecto(codigo, permisos);
 }
