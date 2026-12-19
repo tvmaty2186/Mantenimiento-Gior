@@ -26,8 +26,10 @@
   respecto de `origin/main`: las pruebas que visitan las pantallas tocadas y sus controles de diseño, y las pruebas
   modificadas. Si cambió algo compartido (componentes, `lib`, `packages/ui` salvo los textos, `packages/shared`,
   configuración), corre todo. Con `--ver` muestra qué correría sin correrlo. Un arreglo común: ~1 minuto.
-- **Antes de unir a `main`:** `pnpm --filter @gior/web e2e` (todo: ~4 min de flujos + ~5,5 de diseño; antes, 20).
-- **GitHub (CI):** dos trabajos a la vez, flujos y diseño. Es el árbitro final.
+- **Antes de unir a `main`:** se sube la rama y **GitHub corre todo** (~6 min, flujos y diseño a la vez). Con el CI
+  de la rama en verde se une a `main`; si falla, se arregla en la rama y nada roto llega a producción. No se corre la
+  tanda completa también en la sesión (sería hacerlo dos veces).
+- `pnpm --filter @gior/web e2e` (todo, ~11 min) queda para cuando GitHub no esté disponible o para investigar una falla.
 - Una prueba que falla "a veces" se arregla en el momento (no se tapa con reintentos).
 
 ## 3. CI/CD (GitHub Actions)

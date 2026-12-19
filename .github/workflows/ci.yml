@@ -3,7 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # main y las ramas de trabajo: la tanda completa corre UNA vez, en la rama, antes de unir (doc 09 §2.1).
+    branches: [main, 'claude/**']
 
 concurrency:
   group: ci-${{ github.ref }}

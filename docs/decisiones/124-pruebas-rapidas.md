@@ -14,7 +14,8 @@ prueba. GitHub repetía lo mismo en un único trabajo.
   `origin/main` y corre solo las pruebas que visitan esas pantallas, sus controles de diseño y las pruebas
   modificadas; si cambió algo compartido, todo.
 - `pnpm --filter @gior/web e2e`: todo, flujos y después diseño de a 4.
-- CI: el trabajo del panel se reparte en dos que corren a la vez (flujos y diseño).
+- CI: el trabajo del panel se reparte en dos que corren a la vez (flujos y diseño), y corre también al subir una rama
+  `claude/**`: la tanda completa se hace una sola vez, en GitHub, antes de unir a `main` (no además en la sesión).
 - Se arregló una prueba de Solicitudes que fallaba de a ratos (buscaba un texto que también estaba en la ayuda).
 
 ## Consecuencias
