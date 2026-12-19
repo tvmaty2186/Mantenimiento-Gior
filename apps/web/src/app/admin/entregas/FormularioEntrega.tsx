@@ -63,7 +63,14 @@ export function FormularioEntrega({
     id: a.id,
     nombre: `${a.codigo} · ${a.nombre}`,
   }));
-  const cambiar = (clave: number, cambios: Partial<Renglon>) => setRenglones((rs) => rs.map((r) => (r.clave === clave ? { ...r, ...cambios } : r)));
+  // Al corregir un renglón se borran sus carteles rojos del último envío (si no, parecía trabado – informe 19/12).
+  const [corregidos, setCorregidos] = useState<{ de: unknown; claves: number[] }>({ de: null, claves: [] });
+  const errorDe = (campo: string, clave: number) =>
+    corregidos.de === estado && corregidos.claves.includes(clave) ? undefined : e[`${campo}-${clave}`];
+  const cambiar = (clave: number, cambios: Partial<Renglon>) => {
+    setCorregidos((c) => ({ de: estado, claves: c.de === estado ? [...c.claves, clave] : [clave] }));
+    setRenglones((rs) => rs.map((r) => (r.clave === clave ? { ...r, ...cambios } : r)));
+  };
 
   return (
     <>
@@ -132,7 +139,7 @@ export function FormularioEntrega({
                 className="grid items-end gap-3 rounded border border-borde p-3 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
               >
                 <input type="hidden" name="renglon" value={r.clave} />
-                <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={e[`articuloId-${r.clave}`]}>
+                <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={errorDe('articuloId', r.clave)}>
                   <DesplegableConAlta alta="articulo"
                     name={`articuloId-${r.clave}`}
                     opcional
@@ -145,7 +152,7 @@ export function FormularioEntrega({
                     }}
                   />
                 </Campo>
-                <Campo etiqueta={textos.etiquetas.descripcion} opcional={!!r.articuloId} error={e[`descripcion-${r.clave}`]}>
+                <Campo etiqueta={textos.etiquetas.descripcion} opcional={!!r.articuloId} error={errorDe('descripcion', r.clave)}>
                   <Entrada
                     name={`descripcion-${r.clave}`}
                     maxLength={120}
@@ -172,7 +179,7 @@ export function FormularioEntrega({
                     ))}
                   </Selector>
                 </Campo>
-                <Campo etiqueta={etiquetaCantidad(articulos.find((a) => a.id === r.articuloId)?.unidad)} error={e[`cantidad-${r.clave}`]}>
+                <Campo etiqueta={etiquetaCantidad(articulos.find((a) => a.id === r.articuloId)?.unidad)} error={errorDe('cantidad', r.clave)}>
                   <Entrada
                     name={`cantidad-${r.clave}`}
                     inputMode="decimal"

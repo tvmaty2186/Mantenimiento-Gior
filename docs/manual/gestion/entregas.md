@@ -61,6 +61,7 @@ la firma. Si el técnico avisó que no le llegó, queda **Cancelada** con lo que
 | Listo. Le avisamos al técnico para que confirme y firme. | Se registró una entrega en mano | Esperá la firma |
 | Esperando que el técnico confirme y firme. | La entrega en mano todavía no se firmó | — |
 | Elegí de qué depósito sale. | Con control de stock, falta el depósito | Elegilo |
+| Elegí un artículo o escribí qué es. | Un renglón con cantidad pero sin artículo ni descripción | Elegí el artículo o escribí qué es: el cartel se borra apenas corregís el renglón. Después tocá de nuevo **Entregar ahora** (o **Crear entrega**) |
 | Contá qué pasó. | El técnico tocó Avisar que no llegó sin escribir | Escribí qué pasó |
 | Una entrega en mano no se modifica: cancelala y cargala de nuevo. | Se quiso editar una entrega en mano | Cancelala y cargala de nuevo |
 

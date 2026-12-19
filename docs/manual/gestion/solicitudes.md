@@ -136,7 +136,7 @@ cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entrega
 |---|---|---|
 | Elegí qué tipo de pedido es. | Falta el tipo | Elegilo |
 | Cargá al menos un renglón. | No hay renglones | Completá uno |
-| Elegí un artículo o escribí qué es. | Renglón sin artículo ni descripción | Completalo |
+| Elegí un artículo o escribí qué es. | Renglón sin artículo ni descripción | Completalo: el cartel se borra apenas corregís el renglón |
 | Poné una cantidad mayor que cero. | Cantidad vacía o cero | Corregila |
 | Escribí un comentario. | Rechazar, pasar a compras o comentar sin texto | Escribí el motivo |
 | Elegí dónde retira. | Preparar entrega sin sitio | Elegí el sitio |

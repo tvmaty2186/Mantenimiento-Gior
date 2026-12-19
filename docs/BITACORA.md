@@ -626,3 +626,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | Repositorio público (Actions gratis, CI de nuevo en marcha); app de técnicos actualizada por EAS desde `main`. |
 | 2026-12-19 | ADR 120: zod 3 → zod 4 (arregla la vulnerabilidad alta de la auditoría). |
 | 2026-12-19 | ADR 121: inicio de la app de técnicos con botones y burbujas, Mis turnos y Mis locales. ADR 122: Seleccionar todos en las listas múltiples. Migración aplicada en producción y app actualizada por EAS. |
+| 2026-12-19 | Panel: en Nueva entrega y Nuevo pedido, los carteles rojos de un renglón se borran al corregirlo (parecía trabado con "Elegí un artículo o escribí qué es"). Sin migraciones. |

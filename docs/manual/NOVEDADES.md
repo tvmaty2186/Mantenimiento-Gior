@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-19 | gestion/entregas.md, gestion/solicitudes.md | Arreglo: en **Nueva entrega** y **Nuevo pedido**, el cartel rojo **Elegí un artículo o escribí qué es.** quedaba a la vista aunque ya se hubiera elegido el artículo y parecía trabado. Ahora se borra apenas se corrige el renglón. |
 | 2026-12-19 | tecnicos/app.md | **App de técnicos con Inicio nuevo** (ADR 121): saludo con la fecha y el turno de hoy, botón grande **Llegué a un local** / **Me fui**, tarjeta **Lo que sigue** y un botón por función con burbuja roja de pendientes (**Mis OT**, **Avisos**, **Herramientas y EPP**, **Auditorías**, **Mis pedidos**, **Pedir materiales**, **Mis turnos**, **Mis locales**, **Mi credencial**). Sin menú ☰. **Mis OT** agrupada (En curso, Para hoy, Próximas, Pausadas) con "Hoy 13:00". Pantallas nuevas **Mis turnos** (calendario del mes) y **Mis locales** (Cómo llegar, Llamar). "A mi cargo" pasa a llamarse **Herramientas y EPP** y "Mi perfil", **Mi credencial**. Rehacer los videos de la app. |
 | 2026-12-19 | gestion/usuarios.md (y toda lista desplegable de varias opciones) | **Seleccionar todos** arriba de la lista (debajo de Buscar); si ya están todas, dice **Quitar todos** (ADR 122). |
 | 2026-12-19 | gestion/formularios.md | **Tipos de equipo** del formulario: ahora es una lista con buscador (antes, un casillero por cada uno de los 80 tipos ocupaba media pantalla). |

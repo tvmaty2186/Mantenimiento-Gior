@@ -84,6 +84,19 @@ test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () =>
     await expect(page.getByText('Elegí de qué depósito sale.')).toBeVisible();
   });
 
+  test('al elegir el artículo se borra el cartel "Elegí un artículo o escribí qué es" (informe 19/12)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/entregas/nueva');
+    await elegirEnDesplegable(page, 'Técnico', 'Tamara Técnica');
+    await page.getByRole('button', { name: 'Entregar ahora' }).click();
+    await expect(page.getByText('Elegí un artículo o escribí qué es.')).toBeVisible();
+    await elegirEnDesplegable(page, /^Artículo 1/, 'BUR-01 · Burlete de cámara');
+    await expect(page.getByText('Elegí un artículo o escribí qué es.')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Entregar ahora' }).click();
+    await expect(page.getByText('Elegí de qué depósito sale.')).toBeVisible();
+    await expect(page.getByText('Elegí un artículo o escribí qué es.')).toHaveCount(0);
+  });
+
   test('sin control de stock la pantalla es la lista de artículos', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/mi-empresa');
