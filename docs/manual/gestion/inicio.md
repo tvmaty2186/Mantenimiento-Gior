@@ -16,7 +16,7 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 
 | # | Botón | Para qué |
 |---|---|---|
-| 1 | Tablero | Indicadores del día. Adentro, el botón **Reportes** (resumen por local y por técnico) |
+| 1 | Tablero | Indicadores del día. Submenú **General** / **Tablero por local** (ver `tablero-por-local.md`) y botón **Reportes** (resumen por local y por técnico) |
 | 2 | Tickets | Pedidos de los locales |
 | 3 | Órdenes de trabajo | Las órdenes de trabajo (OT) |
 | 4 | Agenda | Calendario de trabajos |

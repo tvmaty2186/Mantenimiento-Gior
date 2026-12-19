@@ -354,10 +354,11 @@ herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramient
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-18)
+## 10. Para seguir desde otro chat (al 2026-12-19)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
 `20261219000400_jerarquia_roles.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
+**Tablero por local e indicadores de técnicos (19/12, ADR 117):** submenús Tablero › General / Tablero por local y Técnicos › Lista / Indicadores de técnicos; tablero de cada local y de cada técnico (hoy y período). Solo panel.
 **Recorridas (18/12, ADR 114):** preguntas nuevas **Tareas a programar** y **Equipos del local**; al enviar, un
 ticket por tarea y por equipo (que queda Fuera de servicio y vuelve a Operativo al validar la OT de su ticket).
 **Nueva recorrida** para el Supervisor regional (permiso `recorridas.iniciar`). Migraciones
@@ -594,6 +595,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
 | 2026-12-18 | Roles según organigrama: Loubiere y Reggi Coordinador (con Pañol y Compras); Pandolfo, Peroncello y Casco Supervisor regional con todos los locales. Sin cambios de código. |
 | 2026-12-18 | ADR 112: crear un usuario con contraseña (Invitar › Con contraseña) y **Poner contraseña** en la ficha de la persona. Edge Function `invitar` versión 3. Sin migraciones. |
+| 2026-12-19 | ADR 117: Tablero por local (tabla y tablero de cada local) e indicadores de cada técnico, con submenús en Tablero y Técnicos. Sin migraciones. |
 | 2026-12-18 | ADR 116: jerarquía de roles (cada uno gestiona y da solo roles menores; arregla el cambio de rol desde el panel). Migración `20261219000400_jerarquia_roles.sql`. Coordinador de Gior con permisos de usuarios. |
 | 2026-12-18 | ADR 115: eliminar una recorrida sin terminar (queda cancelada). Migración `20261219000300_eliminar_recorrida.sql`. Rol Coordinador de Gior con recorridas, completar OT y cargar equipos. |
 | 2026-12-18 | ADR 114: recorridas de local (preguntas Tareas a programar y Equipos del local que generan tickets, Nueva recorrida, permiso `recorridas.iniciar`). Migraciones `20261219000100_catalogo_permisos.sql` y `20261219000200_recorridas.sql`. Formularios **Mantenimiento preventivo de equipo** y **Recorrida general del local** publicados en producción. 80 tipos de equipo de gastronomía sumados. Logos de Dandy, Puny, Sunny y Güerrín cargados. |

@@ -10,32 +10,14 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { ESTADO_DOCUMENTO, PRIORIDAD_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
 import { diaDe, fechaHora } from '@/lib/fechas';
+import { Indicador } from '@/componentes/indicadores/Indicador';
+import { SubmenuTablero } from '@/componentes/indicadores/Submenu';
 
 export const metadata: Metadata = { title: 'Tablero' };
 
 const ABIERTAS: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'];
 const HECHAS: EstadoOrden[] = ['finalizada', 'validada'];
 const DIA_MS = 24 * 3600_000;
-
-/** Número grande con su etiqueta (doc dataviz: un valor suelto es un número, no un gráfico). */
-function Indicador({ etiqueta, valor, href, children }: { etiqueta: string; valor: string; href?: string; children?: React.ReactNode }) {
-  const contenido = (
-    <>
-      <span className="text-base font-semibold text-texto-2">{etiqueta}</span>
-      <span className="numeros text-4xl font-semibold leading-none">{valor}</span>
-      {children}
-    </>
-  );
-  // Mismo alto y orden en todos: antes "OT vencidas" quedaba más arriba (informe de prueba del 15/12).
-  const clases = 'hoja flex min-h-32 flex-col justify-start gap-3 p-5';
-  return href ? (
-    <Link href={href} className={`${clases} hover:border-marca`}>
-      {contenido}
-    </Link>
-  ) : (
-    <div className={clases}>{contenido}</div>
-  );
-}
 
 /** Cuenta OT por estado, vencidas y cumplimiento de preventivas a partir de las OT que el usuario puede ver. */
 function calcular(ordenes: OrdenResumen[], ahora: number) {
@@ -95,6 +77,7 @@ export default async function PaginaTablero() {
           </BotonEnlace>
         }
       />
+      <SubmenuTablero activo="general" />
 
       <section aria-label={textos.titulos.tablero} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicador etiqueta={textos.etiquetas.otAbiertas} valor={String(d.abiertas)} href="/admin/ordenes?abiertas=1" />

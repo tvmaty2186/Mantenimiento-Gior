@@ -5,6 +5,7 @@
 **Cómo se llega:** Personal › Técnicos (`/admin/tecnicos`) y tocando el nombre (`/admin/tecnicos/<id>`)
 
 ## Lista de técnicos
+Arriba, el submenú **Lista** / **Indicadores de técnicos** (ver `indicadores-tecnicos.md`; solo con `reportes.ver`). En la ficha del técnico, el botón **Indicadores** abre sus números.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Invitar | Botón (arriba a la derecha) | Abre "Invitar a una persona" (mail, nombre y rol) para dar de alta un técnico o un encargado | Sin permiso `usuarios.invitar` |

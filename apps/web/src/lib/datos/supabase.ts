@@ -256,7 +256,7 @@ const aFormulario = (f: any): Formulario => ({
 const COLUMNAS_ORDEN =
   'id, numero, tipo, local_id, area_gestion_id, prioridad, atencion, titulo, descripcion, estado, programada_para, vence_en, ' +
   'iniciada_en, finalizada_en, validada_en, creado_en, version, plan_id, locales (nombre), areas_gestion (nombre), ' +
-  'ot_tecnicos (usuario_id, principal)';
+  'ot_tecnicos (usuario_id, principal), origen';
 const COLUMNAS_ARTICULO = 'id, codigo, nombre, categoria, unidad, marca, descripcion, stock_minimo, reposicion_dias, activo, version';
 
 function aArticulo(f: any, total: number): Articulo {
@@ -522,7 +522,7 @@ const filaPlan = (d: DatosPlan) => ({
 });
 
 const COLUMNAS_ORDEN_DETALLE =
-  COLUMNAS_ORDEN + ', ticket_id, origen, creado_por, asignacion_automatica, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
+  COLUMNAS_ORDEN + ', ticket_id, creado_por, asignacion_automatica, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 function aOrden(f: any, nombres: Map<string, string>): Orden {

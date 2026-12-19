@@ -476,6 +476,8 @@ export interface OrdenResumen extends DatosOrden {
   planId?: string | null;
   iniciadaEn: string | null;
   finalizadaEn: string | null;
+  /** De dónde salió: manual, programada o recorrida (ADR 114). */
+  origen?: string;
 }
 
 export interface Orden extends OrdenResumen {
@@ -485,8 +487,6 @@ export interface Orden extends OrdenResumen {
   validadaEn: string | null;
   /** Ticket del que salió la OT (si salió de uno). */
   ticketId?: string | null;
-  /** De dónde salió: manual, programada o recorrida (ADR 114). */
-  origen?: string;
   /** Quién la creó (para eliminar una recorrida sin terminar, ADR 115). */
   creadoPor?: string | null;
   /** Si la asignó el sistema (ADR 029): a quién y por qué. */

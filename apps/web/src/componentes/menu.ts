@@ -50,6 +50,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/tipos-equipo', texto: textos.menu.tiposEquipo, icono: 'equipos', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/personal', texto: textos.menu.todoElPersonal, icono: 'usuarios', grupo: 'personal', permiso: 'usuarios.ver' },
   { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', grupo: 'personal', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
+  { href: '/admin/tecnicos/indicadores', texto: textos.menu.indicadoresTecnicos, icono: 'reportes', grupo: 'personal', permiso: 'reportes.ver', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'], inicio: 'adentro' },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
   // Materiales y herramientas
   { href: '/admin/stock', texto: textos.menu.stock, icono: 'stock', grupo: 'materiales', algunPermiso: ['stock.ver', 'articulos.administrar'] },
@@ -109,6 +110,7 @@ export const ORDEN_INICIO = [
   '/admin/documentos',
   '/admin/personal',
   '/admin/tecnicos',
+  '/admin/tecnicos/indicadores',
   '/admin/turnos',
   '/admin/seguimiento',
   '/admin/stock',
@@ -132,6 +134,7 @@ export const GRUPOS_CONFIGURACION: Array<{ titulo: string; hrefs: string[] }> = 
 const MADRE: Record<string, string> = {
   '/admin/reportes': '/admin/tablero',
   '/admin/turnos': '/admin/tecnicos',
+  '/admin/tecnicos/indicadores': '/admin/tecnicos',
   '/admin/auditorias': '/admin/herramientas',
   '/admin/stock/depositos': '/admin/stock',
 };

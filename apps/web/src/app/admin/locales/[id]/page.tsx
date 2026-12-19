@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Plus, QrCode, UserPlus } from 'lucide-react';
+import { BarChart3, Plus, QrCode, UserPlus } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -53,11 +53,18 @@ export default async function PaginaLocal({
         titulo={local.nombre}
         ayuda={[local.direccion, local.localidad, local.razonSocial].filter(Boolean).join(' · ') || undefined}
         acciones={
-          puede(permisos, 'usuarios.invitar') ? (
-            <BotonEnlace href={`/admin/usuarios/invitar?local=${encodeURIComponent(local.id)}`} variante="secundario" icono={<UserPlus className="size-5" />}>
-              {textos.botones.sumarEncargado}
-            </BotonEnlace>
-          ) : null
+          <div className="flex flex-wrap gap-2">
+            {puede(permisos, 'reportes.ver') ? (
+              <BotonEnlace href={`/admin/tablero/locales/${encodeURIComponent(local.id)}`} variante="secundario" icono={<BarChart3 className="size-5" />}>
+                {textos.botones.tableroDelLocal}
+              </BotonEnlace>
+            ) : null}
+            {puede(permisos, 'usuarios.invitar') ? (
+              <BotonEnlace href={`/admin/usuarios/invitar?local=${encodeURIComponent(local.id)}`} variante="secundario" icono={<UserPlus className="size-5" />}>
+                {textos.botones.sumarEncargado}
+              </BotonEnlace>
+            ) : null}
+          </div>
         }
       />
       {creado ? <Alerta tono="exito">{textos.mensajes.localGuardado}</Alerta> : null}

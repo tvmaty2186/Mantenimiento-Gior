@@ -10,6 +10,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { diaDe, inicioDia, sumarDias } from '@/lib/fechas';
 import { resumenTurnoDia } from '@/lib/turnos';
 import { TablaTecnicos } from './TablaTecnicos';
+import { SubmenuTecnicos } from '@/componentes/indicadores/Submenu';
 
 export const metadata: Metadata = { title: 'Técnicos' };
 
@@ -67,6 +68,7 @@ export default async function PaginaTecnicos() {
           </div>
         }
       />
+      {puede(permisos, 'reportes.ver') ? <SubmenuTecnicos activo="lista" /> : null}
       {filas.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinTecnicosEmpresa}</Alerta>
       ) : (

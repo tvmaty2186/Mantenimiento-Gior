@@ -22,8 +22,10 @@ const ABIERTAS: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'pausada', 'de
 /**
  * Filtros que llegan desde el Tablero: antes "Para validar" abría la lista entera (informe de prueba del 15/12).
  * `estado` = un estado; `abiertas=1`; `vencidas=1` (abiertas con fecha límite pasada).
+ * `local` y `tecnico` (ADR 117): solo las de ese local o de ese técnico (desde su tablero de indicadores).
  */
-function filtrar(ordenes: OrdenResumen[], q: { estado?: string; abiertas?: string; vencidas?: string }) {
+type Filtro = { estado?: string; abiertas?: string; vencidas?: string; local?: string; tecnico?: string };
+function filtrarEstado(ordenes: OrdenResumen[], q: Filtro) {
   const ahora = Date.now();
   if (q.vencidas === '1') {
     return { filas: ordenes.filter((o) => ABIERTAS.includes(o.estado) && o.venceEn && new Date(o.venceEn).getTime() < ahora), nombre: textos.titulos.otVencidas };
@@ -35,8 +37,25 @@ function filtrar(ordenes: OrdenResumen[], q: { estado?: string; abiertas?: strin
   }
   return { filas: ordenes, nombre: null };
 }
+function filtrar(ordenes: OrdenResumen[], q: Filtro) {
+  let base = ordenes;
+  const quien: string[] = [];
+  if (q.local) {
+    base = base.filter((o) => o.localId === q.local);
+    quien.push(ordenes.find((o) => o.localId === q.local)?.localNombre ?? '');
+  }
+  if (q.tecnico) {
+    const t = q.tecnico;
+    base = base.filter((o) => o.tecnicoIds.includes(t));
+    const o = ordenes.find((x) => x.tecnicoIds.includes(t));
+    quien.push(o ? (o.tecnicos[o.tecnicoIds.indexOf(t)] ?? '') : '');
+  }
+  const r = filtrarEstado(base, q);
+  const partes = [...quien.filter(Boolean), ...(r.nombre ? [r.nombre] : [])];
+  return { filas: r.filas, nombre: partes.length ? partes.join(' · ') : null };
+}
 
-export default async function PaginaOrdenes({ searchParams }: { searchParams: Promise<{ estado?: string; abiertas?: string; vencidas?: string }> }) {
+export default async function PaginaOrdenes({ searchParams }: { searchParams: Promise<Filtro> }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const repo = await repositorio();

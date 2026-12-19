@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
-import { CalendarClock } from 'lucide-react';
+import { BarChart3, CalendarClock } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -47,11 +47,18 @@ export default async function PaginaTecnico({ params }: { params: Promise<{ id: 
       <Encabezado
         titulo={tecnico.nombre}
         acciones={
-          verTurnos ? (
-            <BotonEnlace href="/admin/turnos" variante="secundario" icono={<CalendarClock className="size-5" />}>
-              {textos.botones.verTurnos}
-            </BotonEnlace>
-          ) : null
+          <div className="flex flex-wrap gap-2">
+            {puede(permisos, 'reportes.ver') ? (
+              <BotonEnlace href={`/admin/tecnicos/${id}/indicadores`} variante="secundario" icono={<BarChart3 className="size-5" />}>
+                {textos.botones.indicadores}
+              </BotonEnlace>
+            ) : null}
+            {verTurnos ? (
+              <BotonEnlace href="/admin/turnos" variante="secundario" icono={<CalendarClock className="size-5" />}>
+                {textos.botones.verTurnos}
+              </BotonEnlace>
+            ) : null}
+          </div>
         }
       />
       <section aria-labelledby="perfil" className="hoja p-5">

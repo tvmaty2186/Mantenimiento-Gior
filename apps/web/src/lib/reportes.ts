@@ -54,7 +54,7 @@ export function fueraDePlazo(o: OrdenResumen, ahora: number) {
   return ABIERTAS.includes(o.estado) && vence < ahora;
 }
 
-function resumir(ordenes: OrdenResumen[], tickets: number, ahora: number): Omit<FilaReporteLocal, 'id' | 'local'> {
+export function resumir(ordenes: OrdenResumen[], tickets: number, ahora: number): Omit<FilaReporteLocal, 'id' | 'local'> {
   const preventivas = ordenes.filter((o) => o.tipo === 'preventiva');
   const vencidasPrev = preventivas.filter((o) => o.programadaPara && Date.parse(o.programadaPara) <= ahora);
   const sinNulos = (v: Array<number | null>) => v.filter((x): x is number => x !== null);
