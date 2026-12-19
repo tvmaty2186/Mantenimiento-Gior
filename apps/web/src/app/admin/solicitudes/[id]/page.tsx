@@ -61,7 +61,7 @@ export default async function PaginaSolicitud({
     compras: puede(permisos, 'solicitudes.gestionar_area'),
     panol: puede(permisos, 'entregas.registrar'),
   };
-  // Sin control de stock (configuración de la empresa) no se habla de stock en la solicitud (ADR 139).
+  // Sin control de stock (configuración de la empresa) no se habla de stock en la solicitud (ADR 140).
   const veStock = empresa.usaStock && puede(permisos, 'stock.ver');
   const prepara = p.panol && s.estado === 'en_panol';
   const deriva = ['en_panol', 'en_compras'].includes(s.estado)
@@ -96,7 +96,7 @@ export default async function PaginaSolicitud({
   const aviso = q.creada ? textos.mensajes.solicitudCreada : q.herramienta ? textos.mensajes.herramientaEntregada : q.preparada ? textos.mensajes.entregaPreparada : q.actualizada ? textos.mensajes.solicitudActualizada : null;
   const e = ESTADO_SOLICITUD[s.estado];
 
-  // Orden de la ficha (ADR 139): qué se pide, la tabla de lo pedido y enseguida lo que hay que hacer.
+  // Orden de la ficha (ADR 140): qué se pide, la tabla de lo pedido y enseguida lo que hay que hacer.
   const seccionAcciones = acciones.length > 0 ? (
     <section aria-labelledby="acciones" className="hoja flex flex-col gap-4 p-5">
       <h2 id="acciones" className="text-xl font-semibold">{textos.titulos.acciones}</h2>

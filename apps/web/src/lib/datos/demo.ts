@@ -2294,7 +2294,7 @@ function usuariosConPermiso(permiso: CodigoPermiso, empresaId: string, localId: 
 interface Aviso { tipo: string; titulo: string; cuerpo: string; enlace: string }
 /**
  * Como privado.otro_aprueba_solicitud(): alguien que no la pidió puede aprobarla (ADR 103). Si quien pide administra
- * roles, solo cuenta otro administrador (ADR 139): el administrador aprueba la suya si es el único.
+ * roles, solo cuenta otro administrador (ADR 140): el administrador aprueba la suya si es el único.
  */
 function otroApruebaDemo(x: { empresaId: string; localId: string | null; solicitanteId: string }) {
   const admins = new Set(usuariosConPermiso('roles.administrar', x.empresaId, null).map((u) => u.usuarioId));

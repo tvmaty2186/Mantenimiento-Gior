@@ -8,7 +8,7 @@ const numero = (n: number) => n.toLocaleString('es-AR', { maximumFractionDigits:
 const unidad = (u: string) => (u === 'u' ? textos.etiquetas.unidadSuelta : u);
 
 /**
- * Lo pedido en una tabla clara (pedido del dueño, 19/12 – ADR 139): ítem, descripción, talle, cantidad y unidad;
+ * Lo pedido en una tabla clara (pedido del dueño, 19/12 – ADR 140): ítem, descripción, talle, cantidad y unidad;
  * con entregas, cuánto se entregó, cuánto está en camino y cuánto falta. Sin stock si la empresa no lo usa.
  */
 export function TablaItemsSolicitud({

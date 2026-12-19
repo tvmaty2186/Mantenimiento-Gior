@@ -2,7 +2,7 @@ begin;
 \ir ../helpers/comunes.psql
 select plan(6);
 
--- ADR 139: el administrador aprueba la suya si no hay otro administrador; el coordinador, no.
+-- ADR 140: el administrador aprueba la suya si no hay otro administrador; el coordinador, no.
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
 select pruebas.crear_usuario('admin.a@a.test') as admin_a \gset
 select pruebas.crear_usuario('coord.a@a.test') as coord \gset

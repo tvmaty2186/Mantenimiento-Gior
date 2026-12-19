@@ -85,7 +85,7 @@ aparece ningún aviso de stock.
 
 **¿Quién aprueba la que pediste vos?** Otra persona que pueda aprobar ("La pediste vos: la aprueba otra persona.").
 Si sos **administrador**, solo cuenta otro administrador: si no hay otro, la aprobás vos mismo con **Aprobar**
-(ADR 139).
+(ADR 140).
 **Captura:** `gestion/solicitudes/aprobar`
 
 ### Conseguir lo que falta (compras)

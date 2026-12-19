@@ -68,7 +68,7 @@ test.describe('Solicitudes', () => {
     await page.getByLabel('Es urgente').check();
     await page.getByRole('button', { name: 'Enviar solicitud' }).click();
     await expect(page.getByText('Listo. Enviamos la solicitud.')).toBeVisible();
-    // Lo pedido en una tabla (ADR 139): descripción y talle en su columna.
+    // Lo pedido en una tabla (ADR 140): descripción y talle en su columna.
     const renglon = page.getByRole('region', { name: 'Lo pedido' }).getByRole('row', { name: /Botines de seguridad/ });
     await expect(renglon.getByRole('cell', { name: '42', exact: true })).toBeVisible();
     const url = page.url();

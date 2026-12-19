@@ -1,5 +1,5 @@
 -- =====================================================================================
--- ADR 139 (pedido del dueño, 19/12): el administrador aprueba sus propias solicitudes cuando no hay otro
+-- ADR 140 (pedido del dueño, 19/12): el administrador aprueba sus propias solicitudes cuando no hay otro
 -- administrador. Antes (ADR 103) la tenía que aprobar "otra persona" con permiso de aprobar, y en la empresa eso
 -- eran los coordinadores, que están por debajo: el administrador no encontraba el botón Aprobar.
 -- Regla: quien pide no se aprueba si hay otra persona de su mismo nivel (o más) que pueda aprobarla.
