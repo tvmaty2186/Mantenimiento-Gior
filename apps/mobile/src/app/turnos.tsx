@@ -14,7 +14,7 @@ import { diasDelMes, nombreMes, sumarMes } from '@/utils/turnos';
 
 const SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-/** Mis turnos (ADR 121): el mes en un calendario con la ficha de cada día y, abajo, la lista con el horario. */
+/** Mis turnos (ADR 121): el mes en un calendario con la ficha de cada día y, abajo, la lista con el horario (en el mes actual, de hoy en adelante). */
 export default function MisTurnos() {
   const { empresa } = useSesion();
   const hoy = hoyArgentina();
@@ -106,7 +106,7 @@ export default function MisTurnos() {
       </View>
 
       {turnos && turnos.length === 0 && !error ? <Aviso tono="info">{textos.inicio.sinTurnos}</Aviso> : null}
-      {(turnos ?? []).map((t) => {
+      {(turnos ?? []).filter((t) => mes !== hoy.slice(0, 7) || t.fecha >= hoy).map((t) => {
         const esHoy = t.fecha === hoy;
         const [, m, d] = t.fecha.split('-');
         const dia = diasDelMes(t.fecha.slice(0, 7)).find((x) => x.fecha === t.fecha)!;

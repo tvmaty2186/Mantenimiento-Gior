@@ -5,7 +5,6 @@ import { useFocusEffect } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { Burbuja } from '@/components/boton-inicio';
 import { misLocales, type LocalMio } from '@/lib/inicio';
 import { useSesion } from '@/lib/sesion';
 import { colores, espacio, letra } from '@/theme';
@@ -54,7 +53,6 @@ export default function MisLocales() {
             <View style={estilos.arriba}>
               <View style={estilos.icono}>
                 <MaterialIcons name="storefront" size={26} color={colores.marca} />
-                <Burbuja cantidad={ot} estilo={estilos.burbuja} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={estilos.nombre}>{l.nombre}</Text>
@@ -96,7 +94,6 @@ const estilos = StyleSheet.create({
   tarjeta: { backgroundColor: colores.fondo, borderRadius: 12, borderWidth: 1, borderColor: colores.borde, padding: espacio.l, gap: espacio.m },
   arriba: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
   icono: { width: 44, height: 44, borderRadius: 12, backgroundColor: colores.marcaSuave, alignItems: 'center', justifyContent: 'center' },
-  burbuja: { position: 'absolute', top: -8, right: -10 },
   nombre: { fontSize: letra.base + 1, fontWeight: '700', color: colores.texto },
   dato: { fontSize: letra.base, color: colores.texto2 },
   ot: { fontSize: letra.chica, fontWeight: '600', color: colores.peligro },

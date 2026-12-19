@@ -26,23 +26,68 @@
 | Aviso "Para usar la app tenés que leer y aceptar estos términos. Queda registrado con fecha y hora." | Aviso | Explica la pantalla |
 | Versión: dd/mm/aaaa | Texto | Fecha de la versión de los términos |
 | Para qué es esta app · Ubicación · Fotos, firmas y registros · Tus datos | Secciones | Texto de los términos |
-| Acepto | Botón | Registra tu aceptación (fecha y hora del servidor, celular) y entra a Mis OTs |
+| Acepto | Botón | Registra tu aceptación (fecha y hora del servidor, celular) y entra al **Inicio** |
 | Salir | Botón | Cierra la sesión sin aceptar |
 
-### Mis OTs
+### Inicio
+Es la primera pantalla después de ingresar (ADR 121). Arriba, el saludo; abajo, un botón grande por cada cosa que
+podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
+
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Tarjeta de OT | Botón | Muestra código (OT-000123), título, local, estado, prioridad y fecha. Al tocarla abre el detalle | Una por OT asignada a vos en Asignada, En curso, Pausada o Devuelta |
+| "Hola, (tu nombre)" y la fecha ("Sábado 19/12/2026") | Texto | Saludo y día de hoy | Siempre |
+| "Hoy: (turno) · 08:00 a 17:00" | Etiqueta con un punto del color del turno | Tu turno de hoy según la planilla de turnos. Franco o vacaciones van sin horario | Si podés ver tus turnos. Sin turno cargado dice "Hoy no tenés turno cargado" |
+| Llegué a un local | Botón grande | Abre **Llegué a un local** para marcar que entraste a un local (ADR 094) | Sin una llegada abierta |
+| (Local) · "Estás en (hh:mm)" y **Me fui** | Tarjeta verde y botón | Dónde marcaste que llegaste y a qué hora; **Me fui** marca la salida | Con una llegada abierta |
+| "Elegí "Permitir todo el tiempo" así tu ubicación se manda con la app cerrada." y **Permitir ubicación** | Aviso amarillo y botón | Falta el permiso de ubicación "Todo el tiempo". El botón muestra los carteles del celular o abre los ajustes (Permisos › Ubicación › **Permitir todo el tiempo**) | La empresa sigue a los técnicos y el permiso no está dado |
+| "Gior Técnicos – Compartís tu ubicación en el horario de trabajo." | Aviso fijo del celular | Dice que la app manda tu ubicación aunque esté cerrada | Con el permiso "Todo el tiempo" y la sesión abierta |
+| **Lo que sigue** | Tarjeta con borde | La OT en curso o, si no hay, la próxima: cuándo ("Hoy 13:00"), título, local y **Seguir con la OT** (en curso) o **Ver la OT**. Al tocarla abre la OT | Si tenés alguna OT abierta |
+| **Mis OT** | Botón | Abre **Mis OT**. Detalle: "4 abiertas" / "Sin OT abiertas" | Con permiso para ver o hacer OT |
+| **Avisos** | Botón | Abre **Avisos**. Detalle: "2 sin leer" / "Al día" | Siempre |
+| **Herramientas y EPP** | Botón | Abre lo que tenés a cargo. Detalle: "2 para revisar" (entregas por confirmar, herramientas vencidas y ropa o EPP para reponer) / "Al día" | Con permiso para ver herramientas |
+| **Auditorías** | Botón | Abre **Auditorías de herramientas**. Detalle: "1 para responder" (también préstamos por confirmar) / "Nada pendiente" | Con permiso para ver herramientas |
+| **Mis pedidos** | Botón | Abre tus pedidos de materiales. Detalle: "1 para retirar" / "Ver cómo van" | Con permiso para ver pedidos |
+| **Pedir materiales** | Botón | Abre **Pedir materiales**. Detalle: "Repuestos, EPP y más" | Con permiso para pedir |
+| **Mis turnos** | Botón | Abre **Mis turnos**. Detalle: "Hoy: (turno)" / "Ver el mes" | Con permiso para ver turnos |
+| **Mis locales** | Botón | Abre **Mis locales**. Detalle: "3 locales" | Si tenés locales a cargo |
+| **Mi credencial** | Botón | Abre tu perfil y la credencial con QR. Detalle: "Perfil y QR" | Siempre |
+| Burbuja roja con número | Marca en el ícono del botón | Cuántas cosas pendientes hay ahí (99+ si son más). Sin pendientes no aparece y el detalle va en gris | Cuando hay algo pendiente |
+| Tirar hacia abajo | Gesto | Actualiza todo (también las burbujas) | Siempre |
+| 🔔 Campanita y ⋮ (arriba a la derecha) | Botones | **Avisos** con su globito y **Más opciones** (ver abajo) | Siempre |
+
+**Captura:** `tecnicos/app/inicio`, `tecnicos/app/inicio-en-local`
+
+### Mis OT
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| **En curso · N**, **Para hoy · N**, **Próximas · N**, **Pausadas · N** | Títulos de grupo | Ordenan tus OT: las que estás haciendo (o devueltas), las de hoy (también las atrasadas y las sin fecha), las de otros días y las pausadas. Un grupo vacío no aparece | Una por grupo con OT |
+| Tarjeta de OT | Botón | Franja del color de la prioridad, código (OT-000123), cuándo ("Hoy 13:00", "Mañana 09:00", "Mar 22/12 11:00"), título, local, estado y prioridad. Al tocarla abre el detalle | Una por OT asignada en Asignada, En curso, Pausada o Devuelta |
+| "No tenés OT asignadas." | Aviso | — | Sin OT abiertas |
 | Tirar hacia abajo | Gesto | Actualiza la lista | Siempre |
 | Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
-| "Elegí "Permitir todo el tiempo" así tu ubicación se manda con la app cerrada." | Aviso amarillo | Falta el permiso de ubicación "Todo el tiempo": sin él, la ubicación solo se manda con la app abierta | La empresa sigue a los técnicos y el permiso no está dado |
-| Permitir ubicación | Botón | Muestra los carteles del celular para la ubicación; si ya los rechazaste, abre los ajustes de la app (Permisos › Ubicación › **Permitir todo el tiempo**) | Junto con el aviso anterior |
-| "Gior Técnicos – Compartís tu ubicación en el horario de trabajo." | Aviso fijo del celular (barra de notificaciones) | Dice que la app está mandando tu ubicación aunque esté cerrada. No se puede quitar mientras la app siga activa | Con el permiso "Todo el tiempo" dado y la sesión abierta |
-| Llegué a un local | Botón | Abre **Llegué a un local** para marcar que entraste a un local (ADR 094) | Sin una llegada abierta |
-| "Estás en (local) (hh:mm)" y **Me fui** | Texto y botón | Dice dónde marcaste que llegaste y a qué hora; **Me fui** marca la salida | Con una llegada abierta |
-| ☰ (arriba a la izquierda) | Botón "Menú" | Abre el menú con las pantallas: **Mis OTs**, **Avisos**, **Auditorías** y **Mi perfil** (la que estás viendo queda marcada) | En Mis OTs |
-| 🔔 Campanita (arriba a la derecha, al lado de ⋮) | Botón "Avisos" | Abre **Avisos**. Un globito rojo con número dice cuántos avisos te faltan leer (99+ si son más). Sin avisos por leer, la campana se ve vacía y sin número | En Mis OTs y Auditorías |
-| ⋮ (arriba a la derecha) | Botón "Más opciones" | Abre: **Buscar actualizaciones** (o **Actualizar ahora**), **Cambiar empresa**, **Salir** y "Versión del sistema: (versión)". Tiene un punto naranja si ya bajó una versión nueva | En Mis OTs y Auditorías |
+
+**Captura:** `tecnicos/app/mis-ot`
+
+### Mis turnos
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| "Diciembre 2026" con ‹ y › | Título y botones **Mes anterior** / **Mes siguiente** | Cambian el mes | Siempre |
+| Calendario (L M M J V S D) | Tabla | Cada día con la sigla y el color del turno (M = Mañana, N = Noche, F = Franco, V = Vacaciones…). Hoy va resaltado | Siempre |
+| Lista de días | Tarjetas | Día ("Hoy 19/12", "Lunes 21/12"), nombre del turno y horario ("08:00 a 17:00" o "Todo el día"). En el mes actual, de hoy en adelante | Con turnos cargados |
+| "Sin turnos cargados este mes" | Aviso | — | Mes sin turnos |
+
+Los turnos los carga el coordinador en la planilla de turnos del panel; en la app solo se miran.
+**Captura:** `tecnicos/app/mis-turnos`
+
+### Mis locales
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| Tarjeta de local | Texto | Nombre, marca, dirección, "Horario de atención: …" y "1 OT tuya abierta" en rojo si tenés OT abiertas ahí | Una por local a cargo (como técnico del local o como personal del local) |
+| Cómo llegar | Botón | Abre el mapa del celular con el camino al local | Si el local tiene ubicación o dirección |
+| Llamar | Botón | Llama al teléfono del local | Si el local tiene teléfono |
+| "No tenés locales a cargo" | Aviso | — | Sin locales |
+
+**Captura:** `tecnicos/app/mis-locales`
 
 #### Menú ⋮ (Más opciones)
 | Elemento (texto exacto) | Qué hace | Cuándo aparece |
@@ -65,8 +110,7 @@
 ### Barra de arriba (todas las pantallas)
 | Elemento | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| ☰ (Abrir menú) | Botón | Abre el menú de pantallas | Solo en Mis OTs |
-| ← (Volver) | Botón | Vuelve a la pantalla anterior; si la abriste desde un aviso, va a Mis OTs | En todas las pantallas menos Mis OTs |
+| ← (Volver) | Botón | Vuelve a la pantalla anterior; si la abriste desde un aviso, va al **Inicio** | En todas las pantallas menos el Inicio |
 | Campanita (Avisos) | Botón | Abre los avisos, con la cantidad sin leer | En todas las pantallas |
 | ⋮ (Más opciones) | Botón | Buscar actualizaciones, Cambiar empresa, Salir | En todas las pantallas |
 
@@ -104,10 +148,10 @@
 | Qué pasó | Texto | Contá por qué no lo recibiste | Después de No lo recibí |
 | Avisar que no llegó | Botón rojo | Cancela la entrega y le avisa al pañol | Después de No lo recibí |
 | Volver | Botón | Vuelve a la firma | Después de No lo recibí |
-| A mi cargo | Botón | Va a A mi cargo | Después de confirmar o avisar |
+| Herramientas y EPP | Botón | Va a Herramientas y EPP | Después de confirmar o avisar |
 | Esta entrega ya no está para confirmar. | Mensaje | Ya la confirmaste o la cancelaron | Si ya está cerrada |
 
-### Mi perfil
+### Mi credencial (perfil)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Credencial digital | Tarjeta | Arriba el nombre de la empresa y "Credencial digital"; en el medio tu foto (o tus iniciales si no hay), tu nombre y apellido y tu rol | Siempre |
@@ -170,11 +214,11 @@
 4. Si tenés más de una empresa, tocá la tuya.
 5. Leé los términos y tocá **Acepto**.
 6. El celular pregunta si la app puede mandarte notificaciones: tocá **Permitir** (así te enterás de las OTs nuevas).
-**Resultado:** ves **Mis OTs**. La aceptación queda registrada; no se vuelve a pedir hasta que cambien los términos.
+**Resultado:** ves el **Inicio**. La aceptación queda registrada; no se vuelve a pedir hasta que cambien los términos.
 **Captura:** `tecnicos/app/ingresar`, `tecnicos/app/terminos`, `tecnicos/app/permiso-avisos`
 
 ### Dejar que la ubicación se mande con la app cerrada
-1. En **Mis OTs**, tocá **Permitir ubicación** (aparece con el aviso amarillo).
+1. En el **Inicio**, tocá **Permitir ubicación** (aparece con el aviso amarillo).
 2. El celular pregunta por la ubicación: tocá **Mientras se usa la app**.
 3. Se abre la pantalla de permisos: elegí **Permitir todo el tiempo** y volvé con ←.
 **Resultado:** el aviso amarillo desaparece y en la barra del celular queda "Compartís tu ubicación en el horario de
@@ -183,7 +227,7 @@ aunque cierres la app. Al tocar **Salir** se deja de mandar.
 **Captura:** `tecnicos/app/permiso-ubicacion-siempre`
 
 ### Marcar que llegué y que me fui
-1. En **Mis OTs** tocá **Llegué a un local**.
+1. En el **Inicio** tocá **Llegué a un local**.
 2. Tocá el local donde estás (el de más arriba es el más cerca).
 **Resultado:** "Listo: marcaste que llegaste." y arriba "Estás en (local) (hh:mm)".
 3. Al irte, tocá **Me fui**.
@@ -197,8 +241,7 @@ del local estabas. Sin señal se guarda y se manda solo.
 cargada, avisa "El local no tiene dirección cargada.".
 
 ### Pedir materiales
-1. Desde la OT tocá **Pedir materiales** (el pedido queda unido a esa OT), o desde el menú ☰ › **Mis pedidos** ›
-   **Pedir materiales**.
+1. Desde la OT tocá **Pedir materiales** (el pedido queda unido a esa OT), o desde el **Inicio** › **Pedir materiales**.
 2. Elegí la categoría: Repuesto, Insumo, Herramienta, EPP o Ropa de trabajo.
 3. En **¿Qué necesitás?** escribí el nombre: si está en el pañol aparece abajo y lo tocás; si no, queda lo que escribiste.
 4. Poné la **Cantidad**. Para pedir otra cosa, tocá **Agregar otro**.
@@ -208,7 +251,7 @@ cargada, avisa "El local no tiene dirección cargada.".
 Entregada, Rechazada o Cancelada.
 
 ### Ver lo que tengo a cargo
-1. Menú ☰ › **A mi cargo**.
+1. En el **Inicio** tocá **Herramientas y EPP** (la burbuja roja dice cuántas cosas hay para revisar).
 **Resultado:** las herramientas que tenés asignadas o prestadas, con la fecha para devolver. Las vencidas se marcan
 **Vencida** en rojo. Arriba, **Entregas por confirmar** (con **Por confirmar** y el botón **Confirmar**) si te dieron algo
 en mano que todavía no firmaste. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
@@ -216,7 +259,7 @@ y **Hay que reponer** o **Reponer pronto** cuando corresponde.
 
 ### Confirmar algo que te entregaron
 1. Te llega el aviso "Juan Pérez te entregó: 1 par Botines de seguridad". Tocalo y tocá **Confirmar**.
-   También está en menú ☰ › **A mi cargo** › **Entregas por confirmar** › **Confirmar**.
+   También está en **Inicio** › **Herramientas y EPP** › **Entregas por confirmar** › **Confirmar**.
 2. Revisá lo que dice, firmá con el dedo en el recuadro y tocá **Confirmar y firmar**.
 **Resultado:** aparece "Listo. Quedó firmado que lo recibiste." y al pañol le llega el aviso.
 Si no te llegó: tocá **No lo recibí**, escribí **Qué pasó** y tocá **Avisar que no llegó**
@@ -233,7 +276,7 @@ registrada con la hora del servidor y no se puede borrar.
 **Captura:** `tecnicos/app/aviso`, `tecnicos/app/avisos`, `tecnicos/app/aviso-confirmado`
 
 ### Empezar una OT
-1. En **Mis OTs**, tocá la OT.
+1. En el **Inicio** tocá **Mis OT** (o la tarjeta **Lo que sigue**) y después la OT.
 2. Tocá **Iniciar**. La primera vez el celular pide permiso de ubicación: tocá **Permitir**.
 **Resultado:** aviso "Empezaste la OT." y el estado pasa a **En curso**. Tu ubicación queda en el historial de la OT.
 **Captura:** `tecnicos/app/iniciar`
@@ -255,14 +298,14 @@ queda **Enviado**.
 
 ### Finalizar una OT
 1. En la OT en curso, tocá **Finalizar**.
-**Resultado:** aviso "Finalizaste la OT."; la OT sale de Mis OTs y queda para que la valide el coordinador.
+**Resultado:** aviso "Finalizaste la OT."; la OT sale de Mis OT y queda para que la valide el coordinador.
 **Captura:** `tecnicos/app/finalizar`
 
 ### Trabajar sin señal
 1. Sin señal, abrí la app como siempre: ves lo último que bajó y arriba el aviso "Sin señal: ves lo último que bajó (hora)."
 2. Iniciá, pausá, completá formularios (con fotos y firma) y finalizá igual que con señal.
 **Resultado:** aviso "Sin señal: lo guardamos y se manda solo cuando vuelva."; la OT muestra **Sin enviar** y en
-Mis OTs aparece "Cambios sin enviar (se mandan solos con señal): N". Cuando vuelve la señal se manda todo solo, en
+el Inicio y en Mis OT aparece "Cambios sin enviar (se mandan solos con señal): N". Cuando vuelve la señal se manda todo solo, en
 el orden en que lo hiciste y con la hora en que lo hiciste.
 3. Si algo no se pudo aplicar (por ejemplo, cancelaron la OT mientras no tenías señal), aparece en rojo
 "No se pudo enviar: …" con el motivo. Leelo y tocá **Entendido**.
@@ -278,21 +321,20 @@ que la abrís. Para hacerlo a mano:
 **Captura:** `tecnicos/app/actualizaciones`
 
 ### Sacar la foto de la credencial
-1. Tocá **☰** (arriba a la izquierda) y después **Mi perfil**.
+1. En el **Inicio** tocá **Mi credencial**.
 2. Tocá **Sacar foto** (o **Cambiar foto**) y dale permiso a la cámara si lo pide.
 3. Sacate la foto de frente con la cámara de adelante, ajustá el recorte cuadrado y confirmá.
 **Resultado:** "Listo. Guardamos tu foto." y la foto aparece en la credencial.
 **Captura:** `tecnicos/app/mi-perfil`, `tecnicos/app/mi-perfil-foto`
 
 ### Mostrar la credencial
-1. Tocá **☰** y después **Mi perfil**. Funciona también sin señal.
+1. En el **Inicio** tocá **Mi credencial**. Funciona también sin señal.
 2. Mostrá la pantalla. Quien quiera comprobarla escanea el QR con la cámara de su celular.
 **Resultado:** en su celular se abre **Verificación de credencial** con tu nombre, empresa, rol y si estás vigente.
 **Captura:** `tecnicos/app/credencial`, `tecnicos/app/verificar-credencial`
 
 ### Responder una auditoría de herramientas
-1. Tocá **☰** (arriba a la izquierda) y después **Auditorías** (si tenés pendientes, arriba aparece "Tenés auditorías de herramientas para
-   responder: N" con el mismo botón).
+1. En el **Inicio** tocá **Auditorías** (la burbuja roja dice cuántas tenés para responder).
 2. Tocá la auditoría (las que dicen **Sin responder** van primero; **Vencida** si ya pasó la fecha).
 3. En cada herramienta: tocá **Sacar foto** (solo con la cámara), elegí **Cómo está** (Bien, Dañada, Incompleta) y
    **Dónde está** (La tengo, Perdida, Prestada). Si la prestaste, elegí **a quién**. Tocá **Guardar herramienta**.

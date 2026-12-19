@@ -125,3 +125,5 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [118](118-varios-tickets-en-una-ot.md) | Varios tickets del mismo local en una sola OT | Aceptada |
 | [119](119-reglas-rls-auth-uid-una-vez.md) | Las reglas RLS calculan auth.uid() una sola vez por consulta | Aceptada |
 | [120](120-zod-4.md) | Validación con zod 4 (arregla la vulnerabilidad alta de zod 3) | Aceptada |
+| [121](121-inicio-app-tecnicos.md) | Inicio de la app de técnicos con botones y burbujas de pendientes | Aceptada |
+| [122](122-seleccionar-todos.md) | Seleccionar todos en las listas desplegables de varias opciones | Aceptada |

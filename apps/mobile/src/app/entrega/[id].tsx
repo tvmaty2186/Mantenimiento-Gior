@@ -84,7 +84,7 @@ export default function ConfirmarEntrega() {
       {listo ? <Aviso tono="exito">{listo}</Aviso> : null}
       {listo ? (
         <Boton variante="secundario" onPress={() => router.replace('/a-cargo')}>
-          {textos.titulos.aMiCargo}
+          {textos.inicio.herramientas}
         </Boton>
       ) : null}
       {!listo && cargado && !e ? <Aviso tono="info">{textos.mensajes.entregaYaCerrada}</Aviso> : null}

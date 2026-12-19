@@ -1,6 +1,6 @@
 # ADR 065 – Menús de la app: ☰ a la izquierda y ⋮ a la derecha
 
-**Fecha:** 2026-12-07 · **Estado:** aceptada (pedido del dueño)
+**Fecha:** 2026-12-07 · **Estado:** aceptada (pedido del dueño); el menú ☰ lo reemplaza el Inicio con botones (ADR 121). El ⋮ sigue igual.
 
 ## Contexto
 Mis OTs tenía abajo de la lista los botones Auditorías, Cambiar empresa, Salir y Buscar actualizaciones: ocupaban
