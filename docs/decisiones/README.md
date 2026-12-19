@@ -133,3 +133,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [126](126-etiquetas-elegidas-compactas.md) | Muchas opciones elegidas: las primeras y "+N más" | Aceptada |
 | [127](127-agenda-almanaque.md) | Agenda como almanaque: mes, semana y día, con estados, filtros y búsqueda | Aceptada |
 | [128](128-portal-locales-inicio.md) | Portal de los locales con inicio de botones: pedidos, técnicos, equipos y visitas | Aceptada |
+| [129](129-entregas-parciales-solicitudes.md) | Entregas parciales de solicitudes: lo entregado y lo que falta de cada pedido | Aceptada |

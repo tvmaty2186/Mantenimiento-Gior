@@ -5,6 +5,28 @@ como una herramienta). **En mano:** se lo diste ahora; al técnico le llega "Jua
 en la app. **Lo retira en un pañol:** al llegar, el GPS avisa y firma la recepción ahí.
 **Quién la ve:** permiso `entregas.registrar` · **Cómo se llega:** Materiales › Entregas › **Nueva entrega** (`/admin/entregas/nueva`)
 
+## Pedidos para entregar (lista de Entregas)
+En **Materiales › Entregas** (`/admin/entregas`), arriba de la lista de entregas, está **Pedidos para entregar**: las
+solicitudes "En el pañol" o "Para retirar" con lo que falta de cada una. Solo con permiso `entregas.registrar` y si hay alguna.
+
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Número | Columna (enlace) | **SOL-000008**: abre la solicitud | — |
+| Estado | Columna | En el pañol o Para retirar | — |
+| Para quién, Local | Columnas | A quién va y de qué local es | — |
+| Falta | Columna | Lo que todavía no se preparó (ejemplo: `6 u Cinta aisladora`) | — |
+| En camino | Columna | Lo que está en entregas sin firmar | — |
+| Entregado | Columna | Lo ya firmado o confirmado | — |
+| Pedido | Columna | Todo lo que se pidió | — |
+| Entregar | Botón en cada fila | Abre la solicitud en **Preparar entrega** para darlo todo o una parte | Si ya no falta nada (todo en camino) |
+
+### Entregar todo o una parte de un pedido
+1. En **Pedidos para entregar**, tocá **Entregar** en la fila (ejemplo: `SOL-000008`).
+2. En la solicitud, en cada renglón, **Cantidad a entregar** viene con lo que falta: dejala para entregar todo o bajala para entregar una parte.
+3. Elegí **Cómo se entrega** y tocá **Preparar entrega** (ver [Solicitudes › Preparar la entrega](solicitudes.md#preparar-la-entrega-pañol-toda-o-una-parte)).
+**Resultado:** el pedido sigue en la lista con lo que falta hasta que sale todo.
+**Captura:** `gestion/entregas/pedidos-para-entregar`
+
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
@@ -64,6 +86,7 @@ la firma. Si el técnico avisó que no le llegó, queda **Cancelada** con lo que
 | Elegí un artículo o escribí qué es. | Un renglón con cantidad pero sin artículo ni descripción | Elegí el artículo o escribí qué es: el cartel se borra apenas corregís el renglón. Después tocá de nuevo **Entregar ahora** (o **Crear entrega**) |
 | Contá qué pasó. | El técnico tocó Avisar que no llegó sin escribir | Escribí qué pasó |
 | Una entrega en mano no se modifica: cancelala y cargala de nuevo. | Se quiso editar una entrega en mano | Cancelala y cargala de nuevo |
+| Esta entrega es de una solicitud: cancelala y prepará otra desde la solicitud. | Se quiso editar lo que sale en una entrega armada desde una solicitud | Cancelala y prepará otra desde la solicitud |
 
 ## Reglas
 - Una entrega en mano no se edita: se cancela (vuelve el stock) y se carga de nuevo.
@@ -73,6 +96,8 @@ la firma. Si el técnico avisó que no le llegó, queda **Cancelada** con lo que
 ## Datos demo
 - Pañoles: Taller y pañol Barracas, Pañol central. Artículo: GUA-NIT · Guantes de nitrilo.
 - Entrega 4: **Linterna recargable** en mano para Tomás Técnico, **Por confirmar** (entrá como `tecnico@demo.gior` para firmarla).
+- Entrega 5: primera parte de SOL-000008 (4 Cinta aisladora y 4 Precintos x100), firmada. En **Pedidos para entregar**
+  aparecen SOL-000002 y SOL-000008 (le faltan 6 Cinta aisladora).
 
 ## + Nuevo … en las listas
 

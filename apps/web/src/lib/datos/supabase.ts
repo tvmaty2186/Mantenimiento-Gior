@@ -361,7 +361,7 @@ function itemsSolicitud(f: any, reservas: Map<string, number> = new Map(), entre
     }));
 }
 
-/** Filas de public.entregas_de_solicitud agrupadas por entrega (ADR 128). */
+/** Filas de public.entregas_de_solicitud agrupadas por entrega (ADR 129). */
 function aEntregasDeSolicitud(filas: any[]): EntregaDeSolicitud[] {
   const m = new Map<string, EntregaDeSolicitud>();
   for (const f of filas) {

@@ -103,7 +103,7 @@ export async function prepararEntrega(id: string, _previo: EstadoSolicitudForm, 
   const errores: Record<string, string> = {};
   if (modo === 'retiro' && !sitioId) errores.sitioId = 'Elegí dónde retira.';
   if (formulario.get('pideDeposito') === 'si' && !depositoId) errores.depositoId = 'Elegí de qué depósito sale.';
-  // Cuánto sale de cada renglón (ADR 128): vacío o 0 = no sale ahora.
+  // Cuánto sale de cada renglón (ADR 129): vacío o 0 = no sale ahora.
   const items: Array<{ itemId: string; cantidad: number }> = [];
   for (const itemId of formulario.getAll('itemId').map(String)) {
     const texto = String(formulario.get(`cantidad-${itemId}`) ?? '').trim().replace(',', '.');

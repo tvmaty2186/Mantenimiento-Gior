@@ -23,7 +23,7 @@ export default async function PaginaEntregas() {
   const [entregas, preferencias, pedidos, prefPedidos] = await Promise.all([
     repo.entregas(empresa.id),
     repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
-    // Solicitudes con cosas por entregar (ADR 128): desde acá se arman entregas totales o parciales.
+    // Solicitudes con cosas por entregar (ADR 129): desde acá se arman entregas totales o parciales.
     registra ? repo.solicitudesParaEntregar(empresa.id) : Promise.resolve([]),
     registra ? repo.preferencia(CLAVE_PEDIDOS, empresa.id) : Promise.resolve(null),
   ]);

@@ -37,8 +37,13 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Qué se pide | Sección | Para quién, quién la pidió, área, local, motivo y renglones | Siempre |
 | Reservado: N | Insignia en cada renglón | Lo apartado en el depósito para esta solicitud | Con control de stock, en un área de entrega |
 | En pañol: N | Texto en cada renglón | Stock en pañol y depósitos (sin cajas de técnicos) | Con permiso `stock.ver` |
-| Ver entrega | Botón | Abre la entrega programada | Cuando el pañol armó la entrega |
+| Entregado: N | Insignia verde en cada renglón | Lo que ya se firmó o confirmó | Cuando la solicitud tiene entregas |
+| En camino: N | Insignia celeste en cada renglón | Lo que está en una entrega sin firmar | Cuando hay entregas pendientes |
+| Falta: N | Insignia amarilla en cada renglón | Lo pedido menos lo entregado y lo que está en camino | Cuando todavía falta algo |
+| Entregas de esta solicitud | Lista | Cada entrega (**ENT-000005**, abre la entrega), su estado (Pendiente, Por confirmar, Entregada, Cancelada), fecha y qué salió en ella | Cuando la solicitud tiene entregas |
+| Ver entrega | Botón | Abre la entrega programada | Solicitudes viejas sin lista de entregas |
 | Historial | Sección | Cada cambio de estado y comentario, con fecha y persona | Siempre |
+| Cantidad a entregar | Número en cada renglón que falta, con "Falta: N" | Cuánto sale ahora de ese renglón. Viene con todo lo que falta; bajalo para entregar una parte, o poné 0 si no sale | Pañol, con la solicitud "En el pañol" |
 | Cómo se entrega | Lista | **Para retirar** (la retira en un sitio y firma) o **En mano** (se la das ahí y confirma en la app) | Pañol, con la solicitud "En el pañol" |
 | Dónde retira | Lista | Sitio donde la retira | Con "Para retirar" |
 | Sale del depósito | Lista | De qué depósito sale | Con control de stock y artículos del catálogo |
@@ -84,13 +89,20 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 **Resultado:** queda "En el pañol" y le avisa al pañol.
 **Captura:** `gestion/solicitudes/compras`
 
-### Preparar la entrega (pañol)
-1. Abrí la solicitud "En el pañol".
-2. Elegí **Cómo se entrega**: **Para retirar** (y **Dónde retira**, ejemplo: `Taller y pañol Barracas`) o **En mano**.
-3. Con control de stock, elegí **Sale del depósito** (ejemplo: `Pañol central`). Si querés, una **Nota**.
-4. Tocá **Preparar entrega**.
-**Resultado:** "Listo. Armamos la entrega y le avisamos para que la retire." Queda "Para retirar". Para retirar: sale
-del depósito cuando el técnico firma. En mano: sale al registrarla y el técnico confirma en la app. Después queda "Entregada".
+### Preparar la entrega (pañol), toda o una parte
+1. Abrí la solicitud "En el pañol" (o desde **Materiales › Entregas › Pedidos para entregar**, tocá **Entregar**).
+2. En cada renglón, **Cantidad a entregar** viene con lo que falta. Para entregar una parte, bajala (ejemplo: de `6` a `2`); si un renglón no sale ahora, poné `0`.
+3. Elegí **Cómo se entrega**: **Para retirar** (y **Dónde retira**, ejemplo: `Taller y pañol Barracas`) o **En mano**.
+4. Con control de stock, elegí **Sale del depósito** (ejemplo: `Pañol central`). Si querés, una **Nota**.
+5. Tocá **Preparar entrega**.
+**Resultado:** "Listo. Armamos la entrega y le avisamos para que la retire." En la ficha, cada renglón muestra
+**Entregado**, **En camino** y **Falta**, y la entrega nueva aparece en **Entregas de esta solicitud**. En el historial
+queda, por ejemplo: "Entrega ENT-000006: Cinta aisladora: 2 u. Falta: Cinta aisladora: 4 u.".
+- Si todavía falta algo, la solicitud sigue "En el pañol" y a quien la pidió le llega "Solicitud SOL-000008: entrega parcial".
+- Si ya salió todo, queda "Para retirar"; cuando se firman todas las entregas, queda "Entregada".
+- Para retirar: sale del depósito cuando el técnico firma. En mano: sale al registrarla y el técnico confirma en la app.
+- Si una entrega se cancela o el técnico dice que no le llegó, lo de esa entrega vuelve a **Falta** (y la solicitud vuelve "En el pañol").
+**Captura:** `gestion/solicitudes/entrega-parcial`
 
 ### Entregar una herramienta con código (pañol)
 Para solicitudes de tipo herramienta "En el pañol". Hace falta poder administrar herramientas.
@@ -141,6 +153,10 @@ cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entrega
 | Escribí un comentario. | Rechazar, pasar a compras o comentar sin texto | Escribí el motivo |
 | Elegí dónde retira. | Preparar entrega sin sitio | Elegí el sitio |
 | Elegí de qué depósito sale. | Con control de stock, sin depósito | Elegí el depósito |
+| De Cinta aisladora falta entregar 6. | La cantidad a entregar es mayor que lo que falta | Bajala |
+| Poné un número (0 si no sale). | La cantidad a entregar no es un número | Corregila |
+| Poné cuánto sale de al menos un renglón. | Todas las cantidades en 0 | Poné cuánto sale |
+| No queda nada para entregar: poné cuánto sale de cada renglón. | Ya está todo entregado o en camino | — |
 | Elegí la herramienta. | Entregar herramienta sin elegirla | Elegila |
 | Dibujá la firma en el recuadro. | Falta la firma | Que firme o marcá Firmo escribiendo mi nombre |
 | No hay herramientas disponibles para entregar. | Todas están prestadas, asignadas o en reparación | Esperá una devolución o usá Preparar entrega |
@@ -154,6 +170,8 @@ cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entrega
 - `tecnico2@demo.gior`: SOL-000002 (En el pañol), SOL-000003 (En compras, urgente), SOL-000005 (Entregada).
 - `coordinador@demo.gior` aprueba; `admin@demo.gior` hace de pañol y compras y configura **Tipos y sectores**.
 - SOL-000002 tiene **Reservado: 2 u** de Desengrasante.
+- SOL-000008 (de `tecnico@demo.gior`, Palermo Soho, "En el pañol"): **entregada en parte**. Salieron 4 de 10 Cinta
+  aisladora y los 4 Precintos x100 en ENT-000005 (firmada); faltan 6 Cinta aisladora.
 
 ## + Nuevo … en las listas
 

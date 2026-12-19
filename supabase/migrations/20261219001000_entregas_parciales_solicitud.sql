@@ -1,5 +1,5 @@
 -- =====================================================================================
--- Entregas parciales de solicitudes (ADR 128)
+-- Entregas parciales de solicitudes (ADR 129)
 --
 -- · Una solicitud se puede entregar en varias veces: el pañol elige cuánto de cada renglón sale en cada entrega.
 -- · public.solicitud_entregas: qué renglón de la solicitud y cuánto salió en cada entrega (solo INSERT).

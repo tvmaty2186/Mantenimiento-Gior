@@ -83,7 +83,7 @@ export interface DatosTipoSolicitud {
 }
 
 export interface ItemSolicitud {
-  /** Renglón de la solicitud (para elegir cuánto sale en cada entrega – ADR 128). */
+  /** Renglón de la solicitud (para elegir cuánto sale en cada entrega – ADR 129). */
   id: string;
   articuloId: string | null;
   descripcion: string;
@@ -92,7 +92,7 @@ export interface ItemSolicitud {
   talle: string | null;
   /** Cuánto quedó apartado en el depósito (ADR 096). */
   reservada: number;
-  /** En entregas firmadas o confirmadas (ADR 128). */
+  /** En entregas firmadas o confirmadas (ADR 129). */
   entregada: number;
   /** En entregas que todavía no se firmaron. */
   enCamino: number;
@@ -102,7 +102,7 @@ export interface ItemSolicitud {
 export const faltaItem = (i: Pick<ItemSolicitud, 'cantidad' | 'entregada' | 'enCamino'>) =>
   Math.max(0, Math.round((i.cantidad - i.entregada - i.enCamino) * 100) / 100);
 
-/** Una entrega armada desde la solicitud y cuánto de cada renglón salió en ella (ADR 128). */
+/** Una entrega armada desde la solicitud y cuánto de cada renglón salió en ella (ADR 129). */
 export interface EntregaDeSolicitud {
   id: string;
   numero: number;
@@ -198,7 +198,7 @@ export interface DatosPrepararSolicitud {
   sitioId: string | null;
   depositoId: string | null;
   nota: string | null;
-  /** Cuánto sale de cada renglón (ADR 128); null = todo lo que falta. */
+  /** Cuánto sale de cada renglón (ADR 129); null = todo lo que falta. */
   items: Array<{ itemId: string; cantidad: number }> | null;
   version: number;
 }
@@ -1671,7 +1671,7 @@ export interface Repositorio {
   ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
   /** El pañol arma la entrega programada con los renglones (ADR 027). */
   prepararEntregaSolicitud(empresaId: string, id: string, datos: DatosPrepararSolicitud): Promise<Resultado<{ entregaId: string }>>;
-  /** Solicitudes con algo para entregar o en camino (ADR 128); quien tiene entregas.registrar. */
+  /** Solicitudes con algo para entregar o en camino (ADR 129); quien tiene entregas.registrar. */
   solicitudesParaEntregar(empresaId: string): Promise<PedidoParaEntregar[]>;
   /** Tipos de pedido y áreas (ADR 096): todos los ven; los cambia quien administra la configuración. */
   tiposSolicitud(empresaId: string): Promise<TipoSolicitud[]>;

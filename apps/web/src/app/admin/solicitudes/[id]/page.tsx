@@ -87,7 +87,7 @@ export default async function PaginaSolicitud({
   const faltaStock = veStock && s.estado === 'nueva' && s.items.some((i) => !i.articuloId || disponible(i.articuloId) < i.cantidad);
   const acciones = accionesPosibles(s, sesion.usuarioId, p);
   const reservado = s.items.some((i) => i.reservada > 0);
-  // Entregas parciales (ADR 128): por renglón, cuánto se entregó, cuánto está en camino y cuánto falta.
+  // Entregas parciales (ADR 129): por renglón, cuánto se entregó, cuánto está en camino y cuánto falta.
   const conEntregas = s.entregas.length > 0;
   const porEntregar = s.items.filter((i) => faltaItem(i) > 0);
   const veEntregas = puede(permisos, 'entregas.ver') || p.panol;

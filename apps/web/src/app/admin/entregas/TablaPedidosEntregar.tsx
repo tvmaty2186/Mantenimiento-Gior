@@ -17,7 +17,7 @@ const lista = (items: Renglon[], cuanto: (i: Renglon) => number) =>
     .map((i) => `${cantidadConUnidad(cuanto(i), i.unidad)} ${i.descripcion}${i.talle ? ` (${textos.etiquetas.talle} ${i.talle})` : ''}`)
     .join(', ');
 
-/** Solicitudes con algo por entregar (ADR 128): qué se pidió, qué salió y qué falta; Entregar lleva a la solicitud. */
+/** Solicitudes con algo por entregar (ADR 129): qué se pidió, qué salió y qué falta; Entregar lleva a la solicitud. */
 export function TablaPedidosEntregar({
   filas,
   preferencias,

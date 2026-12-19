@@ -250,7 +250,7 @@ interface EstadoDemo {
   areasSolicitud: Map<string, AreaSolicitud & { empresaId: string }>;
   /** Stock apartado para solicitudes en un área de entrega (ADR 096). */
   reservas: Array<{ solicitudId: string; item: number; articuloId: string; cantidad: number; liberada: boolean }>;
-  /** Lo que salió de cada solicitud en cada entrega (ADR 128). */
+  /** Lo que salió de cada solicitud en cada entrega (ADR 129). */
   entregasSolicitud: EntregaSolicitudDemo[];
   herramientas: Map<string, HerramientaDemo>;
   asignacionesHerr: AsignacionHerrDemo[];
@@ -296,7 +296,7 @@ type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuario
 
 type ItemSolicitudDemo = Omit<ItemSolicitud, 'id' | 'entregada' | 'enCamino'>;
 
-/** Qué renglón (por posición) y cuánto salió en cada entrega de una solicitud (ADR 128). */
+/** Qué renglón (por posición) y cuánto salió en cada entrega de una solicitud (ADR 129). */
 interface EntregaSolicitudDemo {
   solicitudId: string;
   item: number;
@@ -1804,7 +1804,7 @@ function crearSeguimiento() {
     estado: 'pendiente', items: [{ articuloId: null, descripcion: 'Linterna recargable', categoria: 'herramienta', cantidad: 1 }],
     avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn, creadoPor: 'usr-admin', version: 1,
   });
-  // Primera parte de la solicitud 8, ya firmada (ADR 128).
+  // Primera parte de la solicitud 8, ya firmada (ADR 129).
   entregas.set('ent-5', {
     id: 'ent-5', empresaId: 'emp-demo-1', numero: 5, tecnicoId: 'usr-tec', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: 'SOL-000008', estado: 'entregada',
     items: [
@@ -1929,7 +1929,7 @@ function crearSolicitudes(ahora: number) {
     [['nueva', null, 'usr-tec'], ['rechazada', 'Ya hay una en el local', 'usr-coord']]);
   sol(7, { categoria: 'repuesto', solicitanteId: 'usr-tec', items: [it('Filtro de campana', 1, 'u', 'art-filtro')] },
     [['nueva', null, 'usr-tec'], ['cancelada', null, 'usr-tec']]);
-  // Entregada en parte (ADR 128): queda en el pañol con lo que falta.
+  // Entregada en parte (ADR 129): queda en el pañol con lo que falta.
   sol(8, { categoria: 'insumo', solicitanteId: 'usr-tec', localId: 'loc-palermo', entregaId: 'ent-5',
     items: [it('Cinta aisladora', 10), it('Precintos x100', 4, 'paq')] },
     [['nueva', null, 'usr-tec'], ['en_panol', null, 'usr-coord'],
@@ -2458,7 +2458,7 @@ const usaStockDemo = (empresaId: string) => estado().empresas.find((x) => x.id =
 
 const redondo = (n: number) => Math.round(n * 100) / 100;
 
-/** Como privado.cantidades_solicitud() (ADR 128): entregado, en camino, lo que ya salió del depósito y lo que falta. */
+/** Como privado.cantidades_solicitud() (ADR 129): entregado, en camino, lo que ya salió del depósito y lo que falta. */
 function cantidadesSolicitudDemo(x: SolicitudDemo) {
   return x.items.map((i, item) => {
     let entregada = 0, enCamino = 0, descontada = 0;
@@ -2626,7 +2626,7 @@ function avisosSolicitudDemo(x: SolicitudDemo, comentario: string | null, actor:
   }
 }
 
-/** Como privado.solicitud_sigue_entrega(): al firmarse o cancelarse una entrega, la solicitud se pone al día (ADR 128). */
+/** Como privado.solicitud_sigue_entrega(): al firmarse o cancelarse una entrega, la solicitud se pone al día (ADR 129). */
 function solicitudSigueEntregaDemo(e: EntregaDemo, actor: string | null) {
   if (e.estado === 'pendiente') return;
   const ligadas = estado().entregasSolicitud.filter((l) => l.entregaId === e.id);
@@ -4649,7 +4649,7 @@ export const repositorioDemo: Repositorio = {
   },
 
   async prepararEntregaSolicitud(empresaId, id, d) {
-    // Como public.entregar_solicitud() (ADR 128): todo lo que falta o lo elegido; para retirar (sale al firmar) o en mano (sale ahora).
+    // Como public.entregar_solicitud() (ADR 129): todo lo que falta o lo elegido; para retirar (sale al firmar) o en mano (sale ahora).
     const x = estado().solicitudes.get(id);
     if (!(await puedeEn(empresaId, 'entregas.registrar')) || !x || x.empresaId !== empresaId) {
       return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
@@ -4721,7 +4721,7 @@ export const repositorioDemo: Repositorio = {
   },
 
   async solicitudesParaEntregar(empresaId) {
-    // Como public.solicitudes_para_entregar() (ADR 128).
+    // Como public.solicitudes_para_entregar() (ADR 129).
     if (!(await puedeEn(empresaId, 'entregas.registrar'))) return [];
     return [...estado().solicitudes.values()]
       .filter((x) => x.empresaId === empresaId && (x.estado === 'en_panol' || x.estado === 'para_retirar') && x.categoria !== 'herramienta')

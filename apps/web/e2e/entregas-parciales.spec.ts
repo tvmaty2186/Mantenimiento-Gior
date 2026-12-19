@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ingresar } from './ayudas';
 
-/** Entregas parciales de solicitudes (ADR 128): desde Entregas se ve lo que falta y se entrega todo o una parte. */
+/** Entregas parciales de solicitudes (ADR 129): desde Entregas se ve lo que falta y se entrega todo o una parte. */
 test.describe('Entregas parciales de solicitudes', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });

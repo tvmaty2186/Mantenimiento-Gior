@@ -82,7 +82,7 @@ export function PrepararEntrega({
   sitios: Array<{ id: string; nombre: string }>;
   /** Vacío: la empresa no lleva control de stock o no hay artículos del catálogo. */
   depositos: Array<{ id: string; nombre: string }>;
-  /** Renglones con algo por entregar: cuánto sale de cada uno (ADR 128). */
+  /** Renglones con algo por entregar: cuánto sale de cada uno (ADR 129). */
   items: Array<{ id: string; descripcion: string; unidad: string; falta: number }>;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoSolicitudForm>(prepararEntrega.bind(null, id), {});
