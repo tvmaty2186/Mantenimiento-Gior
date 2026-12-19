@@ -364,6 +364,12 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Nueva OT con técnico y local arriba (19/12, ADR 133):** pedido del dueño por llamada. Primera sección: **Técnicos**
+y **Local** (el primero que se elige filtra al otro: técnico primero → solo sus locales; local primero → sus técnicos
+en Sugeridos y el resto en Otros), enseguida **Formularios a completar** y **Equipos**. Obligatorios al crear: local,
+formulario, fecha y técnico (salvo despacho automático). **Fecha** y **Hora (opcional)** separadas, la hora en una
+lista cada 15 min. "Sin hora" = 00:00 de Argentina (sin migración); Agenda, lista de OT, plan, portal, Excel y app de
+técnicos muestran solo el día. La app cambió solo en JavaScript: actualización EAS (`actualizar-preview.yml`).
 **Técnicos a cargo del supervisor (19/12, ADR 132):** pedido del dueño. En **Personal › ficha**, lista **Técnicos a
 cargo** (roles con locales a cargo) y columna en Personal. El supervisor ve las OT, pedidos, Agenda y reportes de sus
 técnicos aunque trabajen en otros locales (solo ver). Cada técnico sumado arranca con los locales del supervisor.
@@ -697,3 +703,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | APK 1.1.0 nueva (build `8718b682-cc22-4828-840f-2caec3ad6777`, perfil preview) con el permiso de No molestar para la alarma de OT (ADR 130). `/app` apunta a ella. Se instala encima de la anterior. |
 | 2026-12-19 | ADR 131: reporte guiado del portal (dónde, qué pasa, peligro con qué hacer ya, cómo los afecta con urgencia calculada, fotos, horario y contacto) y, en el ticket, **Lo que contó el local** e **Historial del equipo**. Migración `20261219001300_reporte_guiado.sql` aplicada en producción. |
 | 2026-12-19 | ADR 132: técnicos a cargo del supervisor regional (Personal › ficha y columna; ve OT, pedidos, Agenda y reportes de sus técnicos; el técnico arranca con los locales del supervisor). Migración `20261219001400_tecnicos_a_cargo.sql`. |
+| 2026-12-19 | Nueva OT: técnico y local arriba, el primero filtra al otro; formulario, fecha y técnico obligatorios; fecha y hora separadas, "sin hora" en toda la interfaz y la app (ADR 133). Sin migración; app por EAS. |

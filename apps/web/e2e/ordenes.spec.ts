@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, elegirEnDesplegable, elegidasEn } from './ayudas';
+import { completarNuevaOt, ingresar, elegirEnDesplegable, elegidasEn } from './ayudas';
 
 test.describe('Órdenes de trabajo', () => {
   test.beforeEach(async ({ page }) => {
@@ -15,7 +15,8 @@ test.describe('Órdenes de trabajo', () => {
     await expect(elegidasEn(page).first()).toContainText('Horno convector');
     await page.getByLabel('Título', { exact: true }).fill('Horno no enciende');
     await page.getByLabel('Prioridad').selectOption('urgente');
-    await elegirEnDesplegable(page, 'Formularios a completar', 'Control de cámara frigorífica');
+    // Técnico, formulario y fecha son obligatorios (ADR 133).
+    await completarNuevaOt(page);
     await page.getByRole('button', { name: 'Crear OT' }).click();
 
     await expect(page).toHaveURL(/\/admin\/ordenes\/ot-.+\?creada=1/);
@@ -23,7 +24,8 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByText('La OT se creó.')).toBeVisible();
     await expect(page.getByRole('link', { name: /Horno convector/ })).toBeVisible();
 
-    await elegirEnDesplegable(page, 'Técnicos', 'Tomás Técnico');
+    // Tomás quedó asignado al crearla; se suma Tamara como principal.
+    await expect(elegidasEn(page.getByRole('region', { name: 'Técnicos asignados' }))).toContainText('Tomás Técnico');
     await elegirEnDesplegable(page, 'Técnicos', 'Tamara Técnica');
     await page.getByLabel('Técnico principal').selectOption({ label: 'Tamara Técnica' });
     // Se guarda solo al elegir: no hay botón.

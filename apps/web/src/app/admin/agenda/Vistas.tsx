@@ -5,13 +5,13 @@ import {
   AlarmClock, Ban, BadgeCheck, CalendarClock, CheckCircle2, CircleDot, Clock, MapPin, Pause, Undo2, UserCheck, Users,
   Wrench, type LucideIcon,
 } from 'lucide-react';
-import { feriado } from '@gior/shared';
+import { feriado, horaProgramada } from '@gior/shared';
 import { cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
 import type { EstadoOrden, OrdenAgenda } from '@/lib/datos/tipos';
 import { SIN_ASIGNAR, delDia, filasPorTecnico, situacion, type Situacion } from '@/lib/agenda';
-import { diaDe, horaDe } from '@/lib/fechas';
+import { diaDe, horaDe, horaOt } from '@/lib/fechas';
 import { Arrastrable, DiaDestino, useArrastre } from './Arrastre';
 
 /** Color e ícono de cada estado (nunca solo color: siempre ícono y texto en la tarjeta y en las referencias). */
@@ -64,7 +64,7 @@ function Marca({ s, corta = false }: { s: Situacion; corta?: boolean }) {
 /** Una línea por OT (celdas del mes): hora, número y título, con el color del estado. */
 function ChipOt({ o, ahora }: { o: OrdenAgenda; ahora: number }) {
   const s = situacion(o, ahora);
-  const texto = `${o.programadaPara ? horaDe(o.programadaPara) : ''} ${codigoOrden(o.numero)} · ${o.titulo} · ${ESTADO_ORDEN[o.estado].texto}`;
+  const texto = `${o.programadaPara ? horaProgramada(o.programadaPara) : ''} ${codigoOrden(o.numero)} · ${o.titulo} · ${ESTADO_ORDEN[o.estado].texto}`;
   return (
     <Arrastrable id={o.id}>
       <Link
@@ -79,7 +79,7 @@ function ChipOt({ o, ahora }: { o: OrdenAgenda; ahora: number }) {
       >
         <IconoEstado estado={o.estado} className="size-3.5" />
         {s ? <Marca s={s} corta /> : null}
-        <span className="numeros shrink-0 font-semibold">{o.programadaPara ? horaDe(o.programadaPara) : ''}</span>
+        <span className="numeros shrink-0 font-semibold">{o.programadaPara ? horaProgramada(o.programadaPara) : ''}</span>
         <span className="min-w-0 truncate" title={o.titulo}>{o.titulo}</span>
       </Link>
     </Arrastrable>
@@ -91,7 +91,7 @@ export function TarjetaOt({ o, ahora, conFecha = false, detalle = false }: { o: 
   const { activo, cambiar } = useArrastre();
   const s = situacion(o, ahora);
   const e = ESTADO_ORDEN[o.estado];
-  const fecha = o.programadaPara ? `${conFecha ? `${dm(diaDe(o.programadaPara))} ` : ''}${horaDe(o.programadaPara)}` : '';
+  const fecha = o.programadaPara ? `${conFecha ? `${dm(diaDe(o.programadaPara))} ` : ''}${horaOt(o.programadaPara)}` : '';
   return (
     <Arrastrable id={o.id}>
       <article

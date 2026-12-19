@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Insignia, textos } from '@gior/ui';
 import { ESTADO_ORDEN } from '@/componentes/estados';
-import { cuandoCorto, diaDe, diaLargo, horaDe } from '@/lib/fechas';
+import { cuandoCorto, diaDe, diaLargo, horaOt } from '@/lib/fechas';
 import type { VisitaProgramada } from '@/lib/datos';
 import { datosPortal } from '../portal';
 
@@ -63,7 +63,7 @@ function Visita({ visita: v }: { visita: VisitaProgramada }) {
         {v.estado === 'en_curso' && v.iniciadaEn ? (
           <span className="numeros">{textos.portal.empezo.replace('{cuando}', cuandoCorto(v.iniciadaEn))}</span>
         ) : v.programadaPara ? (
-          <span className="numeros">{horaDe(v.programadaPara)}</span>
+          <span className="numeros">{horaOt(v.programadaPara)}</span>
         ) : null}
       </p>
       <p className="text-sm">{v.tecnicos.length > 0 ? v.tecnicos.join(', ') : textos.portal.sinTecnicoTodavia}</p>

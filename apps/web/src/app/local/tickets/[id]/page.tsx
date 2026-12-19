@@ -7,7 +7,7 @@ import { Alerta, BarraEstados, Insignia, cx, textos } from '@gior/ui';
 import { repositorio, type EstadoTicket } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoTicket } from '@/componentes/estados';
-import { fechaHora } from '@/lib/fechas';
+import { fechaHora, fechaProgramada } from '@/lib/fechas';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { NuevoMensaje } from '@/app/admin/tickets/Conversacion';
@@ -81,7 +81,7 @@ export default async function PaginaPedido({
             <dt className="text-texto-2">{textos.etiquetas.quienVa}</dt>
             <dd className="[overflow-wrap:anywhere]">{visita.tecnicos.length > 0 ? visita.tecnicos.join(', ') : textos.mensajes.sinTecnicoTodavia}</dd>
             <dt className="text-texto-2">{textos.etiquetas.cuando}</dt>
-            <dd className="numeros">{visita.programadaPara ? fechaHora(visita.programadaPara) : textos.mensajes.sinDiaTodavia}</dd>
+            <dd className="numeros">{visita.programadaPara ? fechaProgramada(visita.programadaPara) : textos.mensajes.sinDiaTodavia}</dd>
             {visita.iniciadaEn ? (
               <>
                 <dt className="text-texto-2">{textos.etiquetas.llego}</dt>

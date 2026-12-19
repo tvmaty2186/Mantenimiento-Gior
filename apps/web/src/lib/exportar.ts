@@ -1,5 +1,5 @@
 import 'server-only';
-import { estadoDocumento, textoFrecuencia, type CodigoPermiso } from '@gior/shared';
+import { esSinHora, estadoDocumento, textoFrecuencia, type CodigoPermiso } from '@gior/shared';
 import type { Repositorio } from '@/lib/datos';
 import {
   CATEGORIA_ARTICULO,
@@ -34,6 +34,8 @@ interface Exportacion<T> {
 
 const dia = (v: string | null): Celda => (v ? { dia: v } : null);
 const hora = (v: string | null): Celda => (v ? { hora: v } : null);
+/** OT sin hora (ADR 133): va como día, sin las 00:00. */
+const programada = (v: string | null): Celda => (v ? (esSinHora(v) ? { dia: diaDe(v) } : { hora: v }) : null);
 
 function definir<T>(e: Exportacion<T>) {
   return e as unknown as Exportacion<unknown>;
@@ -54,7 +56,7 @@ export const EXPORTACIONES: Record<string, Exportacion<unknown>> = {
       { titulo: 'Local', valor: (o) => o.localNombre, ancho: 22 },
       { titulo: 'Especialidad', valor: (o) => o.areaNombre },
       { titulo: 'Técnicos', valor: (o) => o.tecnicos.join(', '), ancho: 28 },
-      { titulo: 'Programada', valor: (o) => hora(o.programadaPara), ancho: 18 },
+      { titulo: 'Programada', valor: (o) => programada(o.programadaPara), ancho: 18 },
       { titulo: 'Vence', valor: (o) => hora(o.venceEn), ancho: 18 },
       { titulo: 'Creada', valor: (o) => hora(o.creadoEn), ancho: 18 },
     ],

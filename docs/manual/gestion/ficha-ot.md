@@ -6,6 +6,8 @@ dónde estaba.
 (`/admin/ordenes/(id)`), sección **Historial** (al final).
 Las otras partes de la ficha tienen su propia ficha: técnicos (`asignar-tecnicos.md`), fotos y archivos
 (`fotos-y-archivos.md`), informe (`informe-de-trabajo.md`) y **Tickets de esta OT** (`tickets-en-una-ot.md`).
+Los datos de la OT (arriba) usan los mismos campos que `nueva-ot.md`: **Fecha (opcional)** y **Hora (opcional)** van
+separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. **Guardar OT** guarda los cambios.
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |

@@ -4,7 +4,7 @@ import { puede } from '@gior/shared';
 import { Alerta, textos } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { LogoMarcaLocal } from '@/componentes/LogoMarcaLocal';
-import { cuandoCorto } from '@/lib/fechas';
+import { cuandoProgramada } from '@/lib/fechas';
 import { cantidad } from '@/lib/portal';
 import { BotonPortal } from './BotonPortal';
 import { datosPortal, pedidosDelLocal } from './portal';
@@ -62,7 +62,7 @@ export default async function PaginaLocal() {
   const detalleVisitas = enCurso
     ? textos.portal.trabajandoAhora
     : proxima
-      ? textos.portal.proximaVisita.replace('{cuando}', cuandoCorto(proxima.programadaPara!))
+      ? textos.portal.proximaVisita.replace('{cuando}', cuandoProgramada(proxima.programadaPara!))
       : textos.portal.sinVisitas;
 
   return (

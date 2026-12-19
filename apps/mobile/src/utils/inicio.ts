@@ -1,5 +1,5 @@
 import { textos } from '@gior/ui/textos';
-import { horaLatina } from '@gior/shared';
+import { horaLatina, horaProgramada } from '@gior/shared';
 import type { OrdenApp } from './ordenes';
 
 /** Cantidades pendientes que manda la base (public.resumen_app, ADR 121). Las OT se cuentan en el celular. */
@@ -123,13 +123,14 @@ const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 export function cuando(iso: string | null, hoy: string): string {
   if (!iso) return '';
   const dia = diaArgentina(iso);
-  const hora = horaLatina(iso);
+  // OT sin hora (ADR 133): solo el día.
+  const hora = horaProgramada(iso);
   const dif = Math.round((Date.parse(`${dia}T12:00:00Z`) - Date.parse(`${hoy}T12:00:00Z`)) / 86400000);
-  if (dif === 0) return `${t.hoy} ${hora}`;
-  if (dif === 1) return `${t.manana} ${hora}`;
-  if (dif === -1) return `${t.ayer} ${hora}`;
+  if (dif === 0) return `${t.hoy} ${hora}`.trim();
+  if (dif === 1) return `${t.manana} ${hora}`.trim();
+  if (dif === -1) return `${t.ayer} ${hora}`.trim();
   const [, m, d] = dia.split('-');
-  return `${DIAS[new Date(`${dia}T12:00:00Z`).getUTCDay()]} ${d}/${m} ${hora}`;
+  return `${DIAS[new Date(`${dia}T12:00:00Z`).getUTCDay()]} ${d}/${m} ${hora}`.trim();
 }
 
 /** "Sábado 19/12/2026" para el saludo. */

@@ -197,3 +197,16 @@ export async function elegirEnDesplegable(lugar: Page | Locator, etiqueta: strin
 export function elegidasEn(lugar: Page | Locator) {
   return lugar.getByRole('list', { name: 'elegidas' });
 }
+
+/**
+ * Completa lo obligatorio de "Nueva OT" que no es el local (ADR 133): técnico, formulario y fecha (sin hora).
+ * `tecnico: null` lo deja vacío (despacho automático, o para probar el error).
+ */
+export async function completarNuevaOt(
+  page: Page,
+  { tecnico = 'Tomás Técnico', formulario = 'Control de cámara frigorífica', fecha = '21122026' }: { tecnico?: string | null; formulario?: string; fecha?: string } = {},
+) {
+  if (tecnico) await elegirEnDesplegable(page, 'Técnicos', tecnico);
+  await elegirEnDesplegable(page, 'Formularios a completar', formulario);
+  await page.getByLabel('Fecha', { exact: true }).pressSequentially(fecha);
+}

@@ -11,6 +11,7 @@ import {
   detectarTipoArchivo,
   nombreArchivoSeguro,
   puede,
+  unirFechaHora,
   validarRespuesta,
   type Valores,
 } from '@gior/shared';
@@ -45,7 +46,24 @@ const esquemaDatos = z
     }
   });
 
-const CAMPOS = ['titulo', 'descripcion', 'prioridad', 'areaId', 'atencion', 'programadaPara', 'venceEn'] as const;
+const CAMPOS = ['titulo', 'descripcion', 'prioridad', 'areaId', 'atencion', 'venceEn'] as const;
+
+/**
+ * Datos de la OT del formulario. La fecha y la hora programadas vienen en dos campos (ADR 133):
+ * sin hora, la OT queda a las 00:00 de ese día ("sin hora"). Hora sin fecha: error en la hora.
+ */
+function leerDatos(formulario: FormData) {
+  const dia = String(formulario.get('programadaFecha') ?? '');
+  const hora = String(formulario.get('programadaHora') ?? '');
+  const unido = unirFechaHora(dia, hora);
+  const errores: Record<string, string> = {};
+  if (unido === undefined) {
+    if (!dia.trim()) errores.programadaHora = 'Para poner hora, elegí también la fecha.';
+    else errores.programadaPara = 'Ingresá una fecha válida.';
+  }
+  const r = esquemaDatos.safeParse({ ...leer(formulario, CAMPOS), programadaPara: unido ?? '' });
+  return { r, errores: { ...(r.success ? {} : erroresPorCampo(r.error)), ...errores }, conFecha: !!unido };
+}
 
 export interface EstadoAccion {
   ok?: boolean;
@@ -60,16 +78,22 @@ const rutas = (id?: string) => {
 
 export async function crearOrden(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
   const localId = String(formulario.get('localId') ?? '');
-  const r = esquemaDatos.safeParse(leer(formulario, CAMPOS));
-  const errores = r.success ? {} : erroresPorCampo(r.error);
-  if (!localId) errores.localId = 'Elegí el local.';
-  if (!r.success || !localId) return { errores, mensaje: 'Revisá los campos marcados.' };
+  const { r, errores, conFecha } = leerDatos(formulario);
   const { empresa, permisos } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const equipos = formulario.getAll('equipos').map(String).filter(Boolean);
   const formularios = formulario.getAll('formularios').map(String).filter(Boolean);
   const tecnicos = formulario.getAll('tecnicos').map(String).filter(Boolean);
+  // Obligatorios en Nueva OT (ADR 133): local, formulario, fecha y, si quien crea puede asignar, el técnico.
+  if (!localId) errores.localId = 'Elegí el local.';
+  if (formularios.length === 0) errores.formularios = 'Elegí al menos un formulario.';
+  if (!conFecha && !errores.programadaPara && !errores.programadaHora) errores.programadaPara = 'Elegí la fecha.';
   const repo = await repositorio();
+  if (tecnicos.length === 0 && puede(permisos, 'ordenes.asignar', 'locales_asignados')) {
+    // En despacho automático lo elige el sistema (ADR 133).
+    if ((await repo.configDespacho(empresa.id)).modo !== 'automatico') errores.tecnicos = 'Elegí al menos un técnico.';
+  }
+  if (!r.success || Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
   const resultado = await repo.crearOrden(empresa.id, localId, r.data, equipos, formularios);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   const id = resultado.datos.id;
@@ -85,8 +109,8 @@ export async function crearOrden(_previo: EstadoAccion, formulario: FormData): P
 }
 
 export async function guardarOrden(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
-  const r = esquemaDatos.safeParse(leer(formulario, CAMPOS));
-  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  const { r, errores } = leerDatos(formulario);
+  if (!r.success || Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id'));

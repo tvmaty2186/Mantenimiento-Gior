@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ingresar, irAlMenu, elegidasEn, elegirEnDesplegable } from './ayudas';
+import { completarNuevaOt, ingresar, irAlMenu, elegidasEn, elegirEnDesplegable } from './ayudas';
 
 /** Despacho de OTs y tickets (ADR 029). */
 async function modo(page: Page, texto: 'Manual' | 'Automático') {
@@ -35,6 +35,9 @@ test.describe('Despacho de tareas', () => {
     await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría (despacho)');
     await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
     await expect(page.getByLabel('Cuándo se atiende', { exact: true })).toHaveValue('programada');
+    // En automático el técnico no es obligatorio: lo elige el sistema (ADR 133).
+    await expect(page.getByRole('button', { name: 'Técnicos (opcional)', exact: true })).toBeVisible();
+    await completarNuevaOt(page, { tecnico: null });
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Cámara no enfría \(despacho\)/ })).toBeVisible();
     const asignacion = page.getByRole('region', { name: 'Técnicos asignados' });
@@ -61,13 +64,17 @@ test.describe('Despacho de tareas', () => {
   });
 
   test('en manual una OT inmediata queda para asignar y avisa a quien gestiona', async ({ page }) => {
+    // En manual, Nueva OT pide técnico (ADR 133): la OT sin asignar llega desde un ticket inmediato.
     await ingresar(page);
-    await page.goto('/admin/ordenes/nueva');
+    await page.goto('/admin/tickets/nuevo');
     await elegirEnDesplegable(page, 'Local', 'Belgrano');
-    await page.getByLabel('Título', { exact: true }).fill('Pierde gas la hornalla');
+    await page.getByLabel('Qué pasa').fill('Pierde gas la hornalla');
     await page.getByLabel('Cuándo se atiende', { exact: true }).selectOption({ label: 'Inmediata' });
+    await page.getByRole('button', { name: 'Enviar ticket' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Pierde gas la hornalla');
     await page.getByRole('button', { name: 'Crear OT' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ })).toBeVisible();
+    await page.locator('form').filter({ has: page.getByLabel('Programada para (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText('Inmediata').first()).toBeVisible();
     await expect(page.getByText('La asignó el sistema:')).toHaveCount(0);
     const codigo = (await page.getByRole('heading', { level: 1 }).textContent())!.match(/OT-\d{6}/)![0];

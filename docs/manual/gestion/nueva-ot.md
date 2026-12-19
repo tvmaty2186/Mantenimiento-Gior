@@ -7,18 +7,20 @@
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Local | Lista desplegable (una opción) con Buscar | Elige el local | — |
+| Técnicos | Lista desplegable (varias), **primera de arriba** | Quién va. Si la elegís **antes que el local**, en Local ves solo los locales de esos técnicos (ayuda: "Si lo elegís antes que el local, en Local ves solo los suyos."). Con el local ya elegido: grupos **Sugeridos** (los asignados a ese local) y **Otros** (el resto, con el motivo en gris). Ayuda con local: "El primero que elijas queda como principal. Podés cambiarlo después en la OT." **Obligatorio** | Sin permiso `ordenes.asignar`. Con despacho **Automático** dice "Técnicos (opcional)" y "Despacho automático: si no elegís, lo asigna el sistema al crearla." |
+| Local | Lista desplegable (una opción) con Buscar, al lado de Técnicos | Elige el local. Si elegiste primero el técnico: solo sus locales (ayuda "Solo los locales de los técnicos elegidos."); si el técnico no tiene locales asignados, se ven todos ("El técnico no tiene locales asignados: se ven todos."). **Obligatorio** | — |
 | + Nuevo local | Última opción de la lista Local | Abre "Nuevo local"; al tocar **Guardar y volver** regresa con lo cargado y el local nuevo elegido | Sin permiso `locales.crear` |
-| Equipos | Lista desplegable (varias), al lado de Local | **Solo los equipos del local elegido**; lo elegido queda como etiquetas con ✕ | Deshabilitada hasta elegir el local (ayuda: "Elegí el local para ver sus equipos.") |
+| Formularios a completar | Lista desplegable (varias), justo abajo de Técnicos | Grupos **Sugeridos** (los del tipo de equipo elegido, o del local si no hay equipos) y **Otros**. **Obligatorio** (al menos uno) | Deshabilitada si no hay formularios publicados y no podés crearlos |
+| Equipos | Lista desplegable (varias), al lado de Formularios | **Solo los equipos del local elegido**; lo elegido queda como etiquetas con ✕ | Deshabilitada hasta elegir el local (ayuda: "Elegí el local para ver sus equipos.") |
 | + Nuevo equipo | Última opción de Equipos | Abre "Nuevo equipo" con el local de la OT; **Guardar y volver** regresa con todo y el equipo elegido | Sin permiso `equipos.crear` o sin local |
 | Título | Campo | Qué hay que hacer | — |
 | Descripción (opcional) | Texto largo | Detalle | — |
 | Prioridad · Cuándo se atiende | Listas | Prioridad: qué tan grave es. Cuándo se atiende: Programada (cuando se agende) o Inmediata (va a quien está de turno o de guardia) | — |
 | Especialidad (opcional) | Lista desplegable (una opción) | Especialidad de la OT; la ✕ al lado del campo (o tocarla otra vez) la quita | — |
 | + Nueva especialidad | Última opción de Área | Ventana para crearla; queda elegida | Sin permiso `configuracion.administrar` |
-| Programada para · Vence | Fecha y hora | — | — |
-| Técnicos (opcional) | Lista desplegable (varias) | Igual que en la ficha de la OT: grupos **Sugeridos** y **Otros** con el motivo en gris. Ayuda: "El primero que elijas queda como principal. Podés cambiarlo después en la OT." | Sin permiso `ordenes.asignar`; deshabilitada hasta elegir el local ("Elegí el local para ver quién lo atiende.") |
-| Formularios a completar | Lista desplegable (varias) | Grupos **Sugeridos** (los del tipo de equipo elegido, o del local si no hay equipos) y **Otros** | Sin formularios publicados |
+| Fecha | Fecha (dd/mm/aaaa, con calendario) | Día de la OT. **Obligatorio** | — |
+| Hora (opcional) | Lista desplegable con Buscar, cada 15 minutos (00:15 a 23:45) | Hora de la OT. Ayuda: "Dejala vacía si no tiene hora: queda para ese día, sin hora." Escribí "14" para ver de 14:00 a 14:45 | — |
+| Vence (opcional) | Fecha y hora | Hasta cuándo hay tiempo | — |
 | Crear OT | Botón principal | Crea la OT | — |
 
 ## Acciones
@@ -31,10 +33,18 @@
 5. Tocá **Crear OT**.
 **Captura:** `gestion/ordenes/nueva-con-equipo-nuevo`
 
-### Crear la OT y mandar a un técnico de una vez
-1. Elegí el **Local** y la **Especialidad** (ejemplo: `Palermo Soho`, `Refrigeración`).
-2. Tocá **Técnicos** y elegí de **Sugeridos** (ejemplo: `Tamara Técnica`). Si hace falta, elegí de **Otros** mirando el motivo.
-3. Tocá **Crear OT**.
+### Crear la OT empezando por el técnico
+1. Tocá **Técnicos** y elegí quién va (ejemplo: `Tamara Técnica`).
+2. Tocá **Local**: ves solo los locales de Tamara (Belgrano, Caballito y Recoleta). Elegí uno.
+3. Elegí el **Formulario a completar**, completá **Título** y **Fecha** (la **Hora** es opcional).
+4. Tocá **Crear OT**.
+**Resultado:** "La OT se creó." con la técnica ya asignada.
+**Captura:** `gestion/ordenes/nueva-tecnico-primero`
+
+### Crear la OT empezando por el local
+1. Elegí el **Local** (ejemplo: `Palermo Soho`).
+2. Tocá **Técnicos**: arriba, en **Sugeridos**, los asignados a ese local (ejemplo: `Tomás Técnico`); abajo, en **Otros**, el resto con el motivo en gris.
+3. Elegí el técnico, el **Formulario a completar**, el **Título** y la **Fecha**. Tocá **Crear OT**.
 **Resultado:** "La OT se creó." y el técnico ya asignado. Si no se pudo asignar: "La OT se creó, pero no se pudo asignar. Elegí los técnicos abajo."
 **Captura:** `gestion/ordenes/nueva-con-tecnico`
 
@@ -44,18 +54,27 @@
 3. Revisá el título, la descripción (ya trae cada falla) y el técnico. Tocá **Crear OT**.
 **Resultado:** una OT nueva en el mismo local, con prioridad Alta, que nombra la OT de origen en la descripción.
 
-### Cambiar de local
+### Cambiar de local o de técnico
 Si cambiás el **Local**, se sacan los equipos elegidos (son del local anterior) y se eligen de nuevo.
+Si empezaste por el técnico y lo cambiás por otro que no atiende el local elegido, el local se vacía para elegirlo de nuevo.
+Si sacás el técnico y el local, la pantalla vuelve a empezar (cualquiera de los dos puede ir primero).
+
+### Una OT sin hora
+Dejá **Hora (opcional)** vacía. La OT queda para ese día: en la Agenda va primera del día y dice **Sin hora**; en las listas, el portal y la app del técnico se ve solo la fecha.
 
 ## Mensajes posibles
 | Mensaje | Cuándo |
 |---|---|
 | Elegí el local. | Al crear sin local |
+| Elegí al menos un técnico. | Al crear sin técnico (despacho manual) |
+| Elegí al menos un formulario. | Al crear sin formulario |
+| Elegí la fecha. | Al crear sin fecha |
+| Para poner hora, elegí también la fecha. | Hora elegida sin fecha |
 | Contá en pocas palabras qué hay que hacer. | Sin título |
 | No hay opciones con ese nombre. | Lo buscado no está en la lista |
 
 ## Datos demo
-`admin@demo.gior`: Belgrano tiene "Cámara de congelados"; Palermo Soho tiene "Horno convector" y "Freidora doble".
+`admin@demo.gior`: Tomás Técnico atiende Palermo Soho y Belgrano; Tamara Técnica, Belgrano, Caballito y Recoleta. Belgrano tiene "Cámara de congelados"; Palermo Soho tiene "Horno convector" y "Freidora doble".
 
 ## + Nuevo … en las listas
 

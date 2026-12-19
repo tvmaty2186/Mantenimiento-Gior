@@ -56,6 +56,10 @@ describe('Mis OT agrupadas', () => {
     expect(cuando('2026-12-22T17:00:00Z', hoy)).toBe('Mar 22/12 14:00');
     expect(cuando(null, hoy)).toBe('');
   });
+  it('cuándo de una OT sin hora (ADR 133): solo el día', () => {
+    expect(cuando('2026-12-19T03:00:00Z', hoy)).toBe('Hoy');
+    expect(cuando('2026-12-22T03:00:00Z', hoy)).toBe('Mar 22/12');
+  });
   it('fecha larga del saludo', () => {
     expect(fechaLarga('2026-12-19')).toBe('Sábado 19/12/2026');
   });

@@ -1,3 +1,4 @@
+import { esSinHora } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import type { Area, EstadoOrden, Tecnico, TipoTurno } from '@/lib/datos/tipos';
 
@@ -29,6 +30,11 @@ export interface ContextoSugerencia {
   /** OT de la empresa, para contar las abiertas de cada técnico. */
   ordenes: Array<{ id: string; estado: EstadoOrden; tecnicoIds: string[] }>;
   ahora?: Date;
+  /**
+   * Nueva OT (ADR 133): "Sugeridos" = los asignados al local elegido, aunque falte especialidad o turno
+   * (el motivo se ve igual). Sin local elegido no hay grupos: van todos, los menos cargados primero.
+   */
+  preferirLocal?: boolean;
 }
 
 export function textoOtAbiertas(n: number): string {
@@ -42,13 +48,17 @@ export function textoOtAbiertas(n: number): string {
  */
 export function sugerirTecnicos(tecnicos: Tecnico[], c: ContextoSugerencia): Array<Tecnico & TecnicoSugerido> {
   const area = c.areas.find((a) => a.id === c.orden.areaId);
-  const momento = c.orden.programadaPara ? new Date(c.orden.programadaPara) : (c.ahora ?? new Date());
+  // OT sin hora (ADR 133): se mira el mediodía de ese día para saber quién está de turno.
+  const momento = c.orden.programadaPara
+    ? new Date(Date.parse(c.orden.programadaPara) + (esSinHora(c.orden.programadaPara) ? 12 * 3600_000 : 0))
+    : (c.ahora ?? new Date());
   const usaTurnos = !!c.turnos && c.turnos.length > 0;
   return tecnicos
     .map((t) => {
       const motivos: string[] = [];
       if (area && !t.especialidades.includes(area.id)) motivos.push(`${textos.etiquetas.noTiene} ${area.nombre}`);
-      if (!t.locales.includes(c.orden.localId)) motivos.push(textos.etiquetas.noAtiendeLocal);
+      const atiende = !!c.orden.localId && t.locales.includes(c.orden.localId);
+      if (c.orden.localId && !atiende) motivos.push(textos.etiquetas.noAtiendeLocal);
       if (usaTurnos) {
         const ahora = c.turnos!.filter(
           (x) => x.usuarioId === t.id && new Date(x.inicio) <= momento && momento < new Date(x.fin),
@@ -57,7 +67,7 @@ export function sugerirTecnicos(tecnicos: Tecnico[], c: ContextoSugerencia): Arr
         if (ausencia) motivos.push(MOTIVO_AUSENCIA[ausencia.tipo]!);
         else if (!ahora.some((x) => DISPONIBLE.includes(x.tipo))) motivos.push(textos.etiquetas.noEstaDeTurno);
       }
-      const sugerida = motivos.length === 0;
+      const sugerida = c.preferirLocal ? atiende : motivos.length === 0;
       const abiertas = c.ordenes.filter(
         (o) => o.id !== c.orden.id && ABIERTA.includes(o.estado) && o.tecnicoIds.includes(t.id),
       ).length;

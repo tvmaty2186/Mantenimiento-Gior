@@ -1,4 +1,4 @@
-import { fechaHoraLatina, fechaLatina, horaLatina } from '@gior/shared';
+import { fechaHoraLatina, fechaLatina, fechaProgramadaLatina, horaLatina, horaProgramada } from '@gior/shared';
 import { textos } from '@gior/ui';
 
 /**
@@ -78,6 +78,21 @@ export function diaLargo(dia: string): string {
 /** "08:00" en hora de Argentina. */
 export function horaDe(iso: string): string {
   return horaLatina(iso);
+}
+
+/** Fecha programada de una OT: "05/12/2026 14:30", o solo "05/12/2026" si es sin hora (ADR 133). */
+export function fechaProgramada(iso: string | null): string {
+  return fechaProgramadaLatina(iso);
+}
+
+/** Hora programada de una OT ("14:30"), o "Sin hora" (ADR 133). */
+export function horaOt(iso: string): string {
+  return horaProgramada(iso) || textos.etiquetas.sinHora;
+}
+
+/** Como `cuandoCorto`, para la fecha programada de una OT: sin hora, solo el día ("Hoy", "15/12"). */
+export function cuandoProgramada(iso: string, ahora: Date = new Date()): string {
+  return horaProgramada(iso) ? cuandoCorto(iso, ahora) : cuandoCorto(iso, ahora).slice(0, -6);
 }
 
 /** "Hoy 17:59" si es de hoy; si no, "15/12 17:59" (informe de prueba 15/12: la hora sola no decía de qué día). */

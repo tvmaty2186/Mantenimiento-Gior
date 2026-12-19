@@ -35,15 +35,16 @@ export default async function PaginaNuevaOrden({
   // Asignar al crear (pedido de la prueba con usuario inexperto): mismos sugeridos que en la ficha de la OT (ADR 058).
   const asigna = puede(permisos, 'ordenes.asignar', 'locales_asignados');
   const ahora = Date.now();
-  const [tecnicos, turnos, ordenes] = asigna
+  const [tecnicos, turnos, ordenes, despacho] = asigna
     ? await Promise.all([
         repo.tecnicosDetalle(empresa.id),
         puede(permisos, 'turnos.ver', 'empresa')
           ? repo.turnos(empresa.id, new Date(ahora - 86_400_000).toISOString(), new Date(ahora + 31 * 86_400_000).toISOString())
           : Promise.resolve(null),
         repo.ordenes(empresa.id),
+        repo.configDespacho(empresa.id),
       ])
-    : [[], null, []];
+    : [[], null, [], null];
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.nuevaOrden} />
@@ -75,6 +76,8 @@ export default async function PaginaNuevaOrden({
                   tecnicos,
                   turnos: turnos?.map((t) => ({ usuarioId: t.usuarioId, tipo: t.tipo, inicio: t.inicio, fin: t.fin })) ?? null,
                   ordenes: ordenes.map((o) => ({ id: o.id, estado: o.estado, tecnicoIds: o.tecnicoIds })),
+                  // ADR 133: el técnico es obligatorio, salvo en despacho automático (ahí lo elige el sistema).
+                  obligatorio: despacho?.modo !== 'automatico',
                 }
               : undefined
           }

@@ -178,7 +178,7 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Título, estado y prioridad | Texto e insignias | Datos de la OT (el código va arriba) | Siempre |
-| Local · Programada para · Descripción · Equipos | Datos | Lo que hay que hacer | Si la OT los tiene |
+| Local · Programada para · Descripción · Equipos | Datos | Lo que hay que hacer. **Programada para** muestra fecha y hora, o solo la fecha si la OT es sin hora (ADR 133); en las listas dice "Hoy", "Mañana" o "Mar 22/12" sin hora | Si la OT los tiene |
 | Formularios: nombre y estado (Sin empezar, Borrador, Enviado) | Lista | Los formularios de la OT | Si la OT tiene formularios |
 | Completar | Botón | Abre el formulario para completarlo | OT En curso y formulario sin enviar |
 | Ver respuestas | Botón | Abre el formulario guardado | Formulario con borrador o enviado, cuando no se puede completar |

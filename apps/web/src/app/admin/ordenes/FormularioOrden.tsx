@@ -9,12 +9,12 @@ import { PRIORIDADES_ORDEN, type Orden, type PrioridadOrden, type UsoFormulario 
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { sugerirTecnicos, type ContextoSugerencia } from './sugerencias';
 import type { Tecnico } from '@/lib/datos/tipos';
-import { TIPOS_ATENCION } from '@gior/shared';
+import { HORAS_PROGRAMADA, TIPOS_ATENCION, esSinHora } from '@gior/shared';
 import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { guardarBorrador, tomarBorrador, valoresFormulario } from '@/componentes/borrador';
 import { NuevaEspecialidad } from '@/componentes/NuevaEspecialidad';
 import { useEnvio } from '@/componentes/useEnvio';
-import { aEntradaFechaHora } from '@/lib/fechas';
+import { aEntradaFechaHora, inicioDia } from '@/lib/fechas';
 import { rutaCrear } from '@/lib/volver';
 import { crearOrden, guardarOrden, type EstadoAccion } from './acciones';
 
@@ -30,7 +30,10 @@ interface BorradorOrden {
   equipos: string[];
   formularios: string[];
   tecnicos?: string[];
+  primero?: Primero;
 }
+/** Qué se eligió primero en Nueva OT (ADR 133): manda cuál de las dos listas filtra a la otra. */
+type Primero = 'tecnico' | 'local' | null;
 const CLAVE_BORRADOR = 'ot-nueva';
 const VOLVER = '/admin/ordenes/nueva?borrador=1';
 
@@ -38,6 +41,8 @@ const VOLVER = '/admin/ordenes/nueva?borrador=1';
  * Alta (con local, equipos y formularios) o edición de los datos de una OT.
  * Listas con el desplegable de ADR 058: los equipos son solo los del local elegido (filtro estricto), los
  * formularios van en Sugeridos / Otros, y desde cada lista se crea lo que falta sin perder lo cargado.
+ * En Nueva OT, arriba van técnico y local, y enseguida el formulario (ADR 133): si se elige primero el técnico,
+ * el local se elige solo entre los suyos; si se elige primero el local, sus técnicos van en Sugeridos.
  */
 export function FormularioOrden({
   orden,
@@ -80,7 +85,7 @@ export function FormularioOrden({
   puedeCrearFormulario?: boolean;
   formularioNuevo?: string;
   /** Si el usuario puede asignar: técnicos con Sugeridos / Otros ya al crear la OT. */
-  asignacion?: { tecnicos: Tecnico[]; turnos: ContextoSugerencia['turnos']; ordenes: ContextoSugerencia['ordenes'] };
+  asignacion?: { tecnicos: Tecnico[]; turnos: ContextoSugerencia['turnos']; ordenes: ContextoSugerencia['ordenes']; obligatorio?: boolean };
 }) {
   const nueva = !orden;
   const router = useRouter();
@@ -92,7 +97,11 @@ export function FormularioOrden({
   const [equiposElegidos, setEquiposElegidos] = useState<string[]>(equipoInicial ? [equipoInicial] : []);
   const [formulariosElegidos, setFormulariosElegidos] = useState<string[]>([]);
   const [tecnicosElegidos, setTecnicosElegidos] = useState<string[]>([]);
-  const [programada, setProgramada] = useState('');
+  const [primero, setPrimero] = useState<Primero>(null);
+  // Fecha ("aaaa-mm-dd") y hora ("hh:mm", vacía = sin hora) de la OT (ADR 133).
+  const programadaInicial = aEntradaFechaHora(orden?.programadaPara ?? null);
+  const [fecha, setFecha] = useState(programadaInicial.slice(0, 10));
+  const [hora, setHora] = useState(orden?.programadaPara && !esSinHora(orden.programadaPara) ? programadaInicial.slice(11, 16) : '');
   const [campos, setCampos] = useState<Record<string, string | string[]> | null>(null);
   const [vuelta, setVuelta] = useState(0);
   const [creandoArea, setCreandoArea] = useState(false);
@@ -110,8 +119,11 @@ export function FormularioOrden({
     setEquiposElegidos(local === b.localId ? [...new Set([...b.equipos, ...(equipoInicial ? [equipoInicial] : [])])] : []);
     setFormulariosElegidos([...new Set([...b.formularios, ...(formularioNuevo ? [formularioNuevo] : [])])]);
     setTecnicosElegidos(b.tecnicos ?? []);
-    const p = b.campos.programadaPara;
-    if (typeof p === 'string') setProgramada(p);
+    setPrimero(b.primero ?? null);
+    const f = b.campos.programadaFecha;
+    if (typeof f === 'string') setFecha(f);
+    const h = b.campos.programadaHora;
+    if (typeof h === 'string') setHora(h);
     setCampos(b.campos);
     setVuelta((v) => v + 1);
     // Solo al llegar a la pantalla.
@@ -132,6 +144,7 @@ export function FormularioOrden({
         equipos: equiposElegidos,
         formularios: formulariosElegidos,
         tecnicos: tecnicosElegidos,
+        primero,
       } satisfies BorradorOrden);
     }
     router.push(rutaCrear(destino, VOLVER, parametros));
@@ -149,12 +162,52 @@ export function FormularioOrden({
 
   const opcionesTecnicos = asignacion
     ? sugerirTecnicos(asignacion.tecnicos, {
-        orden: { localId, areaId: areaId || null, programadaPara: programada ? new Date(programada).toISOString() : null },
+        // Para ver quién está de turno: si no tiene hora, se mira el mediodía de ese día.
+        orden: { localId, areaId: areaId || null, programadaPara: fecha ? inicioDia(fecha, hora || '12:00') : null },
         areas: opcionesAreas,
         turnos: asignacion.turnos,
         ordenes: asignacion.ordenes,
-      }).map((t) => ({ id: t.id, nombre: t.nombre, sugerida: t.sugerida, motivos: t.motivos }))
+        preferirLocal: true,
+      }).map((t) => ({ id: t.id, nombre: t.nombre, sugerida: localId ? t.sugerida : undefined, motivos: t.motivos }))
     : [];
+
+  const opcionesHora = [...new Set([...HORAS_PROGRAMADA, ...(hora ? [hora] : [])])].sort().map((h) => ({ id: h, nombre: h }));
+
+  // Técnico elegido primero (ADR 133): el local sale de sus locales (de todos los elegidos). Si no tiene
+  // ninguno asignado, se ven todos. El local ya elegido nunca desaparece de la lista.
+  const localesDeTecnicos = new Set(
+    (asignacion?.tecnicos ?? []).filter((t) => tecnicosElegidos.includes(t.id)).flatMap((t) => t.locales),
+  );
+  const filtraLocales = primero === 'tecnico' && localesDeTecnicos.size > 0;
+  const opcionesLocales = filtraLocales ? locales.filter((l) => localesDeTecnicos.has(l.id) || l.id === localId) : locales;
+  const ayudaLocal = filtraLocales
+    ? textos.ayudas.localesDelTecnico
+    : primero === 'tecnico' && tecnicosElegidos.length > 0
+      ? textos.ayudas.tecnicoSinLocales
+      : undefined;
+
+  const cambiarLocal = (nuevo: string) => {
+    // Los equipos son del local: si cambia el local, se eligen de nuevo.
+    if (nuevo !== localId) setEquiposElegidos([]);
+    setLocalId(nuevo);
+    if (!nuevo && tecnicosElegidos.length === 0) setPrimero(null);
+    else if (nuevo && primero === null) setPrimero('local');
+  };
+
+  const cambiarTecnicos = (ids: string[]) => {
+    setTecnicosElegidos(ids);
+    if (ids.length === 0) {
+      setPrimero(localId ? 'local' : null);
+      return;
+    }
+    const ahora: Primero = primero ?? (localId ? 'local' : 'tecnico');
+    setPrimero(ahora);
+    // Si el técnico manda y el local elegido no es de ninguno de los elegidos, el local se elige de nuevo.
+    if (ahora === 'tecnico' && localId) {
+      const suyos = new Set((asignacion?.tecnicos ?? []).filter((t) => ids.includes(t.id)).flatMap((t) => t.locales));
+      if (suyos.size > 0 && !suyos.has(localId)) cambiarLocal('');
+    }
+  };
 
   return (
     <>
@@ -169,21 +222,64 @@ export function FormularioOrden({
         ) : null}
         <fieldset key={vuelta} disabled={!editable} className="flex min-w-0 flex-col gap-5">
           {nueva ? (
-            // Local y sus equipos juntos, arriba (revisión UX): los equipos dependen del local.
+            // Primera sección (ADR 133): técnico y local, y enseguida el formulario; los equipos dependen del local.
             <div className="grid items-start gap-5 md:grid-cols-2">
-              <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
+              {asignacion ? (
+                <Campo
+                  etiqueta={textos.etiquetas.tecnicos}
+                  error={e.tecnicos}
+                  opcional={!asignacion.obligatorio}
+                  ayuda={
+                    !asignacion.obligatorio
+                      ? textos.ayudas.tecnicoAutomatico
+                      : localId
+                        ? textos.ayudas.tecnicosAlCrear
+                        : textos.ayudas.tecnicoPrimero
+                  }
+                >
+                  <DesplegableConAlta
+                    alta="persona"
+                    name="tecnicos"
+                    multiple
+                    opciones={opcionesTecnicos}
+                    valor={tecnicosElegidos}
+                    alCambiar={cambiarTecnicos}
+                  />
+                </Campo>
+              ) : null}
+              <Campo etiqueta={textos.etiquetas.local} error={e.localId} ayuda={ayudaLocal}>
                 <Desplegable
                   name="localId"
-                  opciones={locales}
+                  opciones={opcionesLocales}
                   valor={localId ? [localId] : []}
-                  alCambiar={(ids) => {
-                    const nuevo = ids[0] ?? '';
-                    // Los equipos son del local: si cambia el local, se eligen de nuevo.
-                    if (nuevo !== localId) setEquiposElegidos([]);
-                    setLocalId(nuevo);
-                  }}
+                  alCambiar={(ids) => cambiarLocal(ids[0] ?? '')}
                   textoVacio={textos.etiquetas.elegirUna}
                   crear={puedeCrearLocal ? { texto: textos.botones.nuevoLocal, alTocar: () => irACrear('/admin/locales/nuevo') } : undefined}
+                />
+              </Campo>
+              <Campo
+                etiqueta={textos.titulos.formulariosOrden}
+                error={e.formularios}
+                ayuda={
+                  formularios.length === 0
+                    ? textos.mensajes.sinFormulariosPublicados
+                    : sugeridos.length
+                      ? textos.ayudas.formulariosSugeridos
+                      : undefined
+                }
+              >
+                <Desplegable
+                  name="formularios"
+                  multiple
+                  disabled={formularios.length === 0 && !puedeCrearFormulario}
+                  opciones={opcionesFormularios}
+                  valor={formulariosElegidos}
+                  alCambiar={setFormulariosElegidos}
+                  crear={
+                    puedeCrearFormulario
+                      ? { texto: textos.botones.nuevoFormulario, alTocar: (buscado) => irACrear('/admin/formularios/nuevo', buscado ? { nombre: buscado } : {}) }
+                      : undefined
+                  }
                 />
               </Campo>
               <Campo
@@ -259,12 +355,22 @@ export function FormularioOrden({
             </Campo>
           </div>
           <div className="flex flex-wrap items-start gap-5 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-48">
-            <Campo etiqueta={textos.etiquetas.programadaPara} error={e.programadaPara} opcional>
+            {/* Fecha y hora por separado (ADR 133): en Nueva OT la fecha es obligatoria; la hora, no. */}
+            <Campo etiqueta={textos.etiquetas.fechaProgramada} error={e.programadaPara} opcional={!nueva}>
               <Entrada
-                name="programadaPara"
-                type="datetime-local"
-                defaultValue={valor('programadaPara', aEntradaFechaHora(orden?.programadaPara ?? null))}
-                onChange={(ev) => setProgramada(ev.target.value)}
+                name="programadaFecha"
+                type="date"
+                defaultValue={valor('programadaFecha', programadaInicial.slice(0, 10))}
+                onChange={(ev) => setFecha(ev.target.value)}
+              />
+            </Campo>
+            <Campo etiqueta={textos.etiquetas.horaProgramada} error={e.programadaHora} opcional ayuda={textos.ayudas.horaProgramada}>
+              <Desplegable
+                name="programadaHora"
+                opcional
+                opciones={opcionesHora}
+                valor={hora ? [hora] : []}
+                alCambiar={(ids) => setHora(ids[0] ?? '')}
               />
             </Campo>
             <Campo etiqueta={textos.etiquetas.venceEn} error={e.venceEn} opcional>
@@ -272,50 +378,6 @@ export function FormularioOrden({
             </Campo>
           </div>
 
-          {nueva ? (
-            <div className="grid items-start gap-5 md:grid-cols-2">
-              <Campo
-                etiqueta={textos.titulos.formulariosOrden}
-                ayuda={
-                  formularios.length === 0
-                    ? textos.mensajes.sinFormulariosPublicados
-                    : sugeridos.length
-                      ? textos.ayudas.formulariosSugeridos
-                      : undefined
-                }
-              >
-                <Desplegable
-                  name="formularios"
-                  multiple
-                  disabled={formularios.length === 0 && !puedeCrearFormulario}
-                  opciones={opcionesFormularios}
-                  valor={formulariosElegidos}
-                  alCambiar={setFormulariosElegidos}
-                  crear={
-                    puedeCrearFormulario
-                      ? { texto: textos.botones.nuevoFormulario, alTocar: (buscado) => irACrear('/admin/formularios/nuevo', buscado ? { nombre: buscado } : {}) }
-                      : undefined
-                  }
-                />
-              </Campo>
-              {asignacion ? (
-                <Campo
-                  etiqueta={textos.etiquetas.tecnicos}
-                  opcional
-                  ayuda={!localId ? textos.mensajes.eligeLocalTecnicos : textos.ayudas.tecnicosAlCrear}
-                >
-                  <DesplegableConAlta alta="persona"
-                    name="tecnicos"
-                    multiple
-                    disabled={!localId}
-                    opciones={opcionesTecnicos}
-                    valor={tecnicosElegidos}
-                    alCambiar={setTecnicosElegidos}
-                  />
-                </Campo>
-              ) : null}
-            </div>
-          ) : null}
         </fieldset>
         {editable ? (
           <div>

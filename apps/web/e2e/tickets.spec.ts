@@ -71,7 +71,9 @@ test.describe('Tickets de los locales', () => {
     await expect(page).toHaveURL(/\/admin\/ordenes\/.*creada=1/);
     await expect(page.getByText('Pierde agua la bacha de la cocina').first()).toBeVisible();
     await expect(page.getByRole('region', { name: 'Técnicos asignados' })).toContainText('Tamara Técnica');
-    await expect(page.getByLabel(/^Programada para/)).toHaveValue('15/01/2027 10:00');
+    // En la ficha, fecha y hora van por separado (ADR 133).
+    await expect(page.getByLabel('Fecha', { exact: true })).toHaveValue('15/01/2027');
+    await expect(page.getByRole('button', { name: 'Hora (opcional)', exact: true })).toHaveText('10:00');
     await page.getByRole('link', { name: 'Ver ticket' }).click();
     const datos = page.getByRole('region', { name: 'Datos del ticket' });
     await expect(datos).toContainText('Con OT');

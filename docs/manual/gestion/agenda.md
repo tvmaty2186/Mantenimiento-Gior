@@ -47,6 +47,7 @@ de cada OT, y encontrarlas rápido con **filtros** y **búsqueda**. También sir
 - Las OT del día por hora, con todo: hora, número, estado, marca, título, local, técnicos, equipos, prioridad,
   especialidad, preventiva o correctiva y **Vence:** (en rojo si venció).
 - **Turnos del día:** quién tiene turno y en qué horario. Si nadie: "Nadie tiene turno cargado este día.".
+- **OT sin hora** (ADR 133): van primeras en su día. En el mes no muestran hora; en semana y día dicen **Sin hora**. Si se mueven a otro día, siguen sin hora.
 
 ### Colores y marcas
 | Estado | Color e ícono |

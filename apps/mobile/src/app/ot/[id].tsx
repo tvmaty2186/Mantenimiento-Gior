@@ -1,3 +1,4 @@
+import { fechaProgramadaLatina } from '@gior/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -184,7 +185,7 @@ export default function DetalleOt() {
           </Boton>
         </View>
       </View>
-      {orden.programadaPara ? <Dato etiqueta={textos.etiquetas.programadaPara} valor={fechaCorta(orden.programadaPara)} /> : null}
+      {orden.programadaPara ? <Dato etiqueta={textos.etiquetas.programadaPara} valor={fechaProgramadaLatina(orden.programadaPara)} /> : null}
       {orden.descripcion ? <Dato etiqueta={textos.etiquetas.descripcion} valor={orden.descripcion} /> : null}
       {orden.equipos.length ? (
         <Dato etiqueta={textos.etiquetas.equipos} valor={orden.equipos.map((e) => `${e.codigo} · ${e.nombre}`).join('\n')} />

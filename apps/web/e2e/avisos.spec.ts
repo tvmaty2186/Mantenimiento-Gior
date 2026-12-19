@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ingresar, elegirEnDesplegable } from './ayudas';
+import { completarNuevaOt, ingresar, elegirEnDesplegable } from './ayudas';
 
 /** Cada persona elige sus avisos (ADR 030). */
 async function crearOt(page: Page, titulo: string) {
@@ -7,6 +7,7 @@ async function crearOt(page: Page, titulo: string) {
   await page.goto('/admin/ordenes/nueva');
   await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
   await page.getByLabel('Título', { exact: true }).fill(titulo);
+  await completarNuevaOt(page);
   await page.getByRole('button', { name: 'Crear OT' }).click();
   await expect(page.getByRole('heading', { level: 1, name: new RegExp(titulo) })).toBeVisible();
 }

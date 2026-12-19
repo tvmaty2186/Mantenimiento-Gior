@@ -128,3 +128,44 @@ export function mascaraFecha(texto: string, tipo: TipoFecha): string {
 
 /** Texto de ayuda dentro del campo vacío. */
 export const FORMATO_FECHA: Record<TipoFecha, string> = { fecha: 'dd/mm/aaaa', hora: 'hh:mm', fecha_hora: 'dd/mm/aaaa hh:mm' };
+
+/**
+ * OT con día y sin hora (ADR 133): se guarda a las 00:00 de Argentina. Por eso la lista de horas de
+ * "Nueva OT" no ofrece 00:00, y en pantallas, app y exportaciones se muestra solo el día.
+ */
+export function esSinHora(v: string | Date | null | undefined): boolean {
+  return horaLatina(v) === '00:00';
+}
+
+/** Hora de una OT programada ("14:30"), o "" si es sin hora (ADR 133). */
+export function horaProgramada(v: string | Date | null | undefined): string {
+  return esSinHora(v) ? '' : horaLatina(v);
+}
+
+/** "07/12/2026 14:30", o "07/12/2026" si la OT es sin hora (ADR 133). */
+export function fechaProgramadaLatina(v: string | Date | null | undefined): string {
+  if (!v) return '';
+  return esSinHora(v) ? fechaLatina(v) : fechaHoraLatina(v);
+}
+
+/** Horas para elegir de una lista (cada 15 minutos, de 00:15 a 23:45; 00:00 queda para "sin hora"). */
+export const HORAS_PROGRAMADA: readonly string[] = Array.from({ length: 95 }, (_, i) => {
+  const m = (i + 1) * 15;
+  return `${dos(Math.floor(m / 60))}:${dos(m % 60)}`;
+});
+
+/**
+ * Día ("aaaa-mm-dd") y hora opcional ("hh:mm") → valor "aaaa-mm-ddThh:mm". Sin hora → 00:00 (ADR 133).
+ * Vacío → null; inválido (o hora sin día) → undefined.
+ */
+export function unirFechaHora(dia: string, hora: string): string | null | undefined {
+  const d = dia.trim();
+  const h = hora.trim();
+  if (!d) return h ? undefined : null;
+  const m = RE_DIA.exec(d);
+  if (!m || !diaValido(Number(m[1]), Number(m[2]), Number(m[3]))) return undefined;
+  if (!h) return `${d}T00:00`;
+  const hm = /^(\d{2}):(\d{2})$/.exec(h);
+  if (!hm || Number(hm[1]) > 23 || Number(hm[2]) > 59) return undefined;
+  return `${d}T${h}`;
+}

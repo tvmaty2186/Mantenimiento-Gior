@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ANCHOS, controlarAccesibilidad, elegidasEn, elegirEnDesplegable, esperarSinProblemas, ingresar } from './ayudas';
+import { ANCHOS, completarNuevaOt, controlarAccesibilidad, elegidasEn, elegirEnDesplegable, esperarSinProblemas, ingresar } from './ayudas';
 
 /** Listas desplegables (ADR 058): buscar, elegir varias, crear desde la lista, Sugeridos / Otros con motivo. */
 test.describe('Desplegables', () => {
@@ -59,24 +59,43 @@ test.describe('Desplegables', () => {
     await expect(page.getByLabel('Prioridad')).toHaveValue('alta');
     await expect(page.getByRole('button', { name: 'Especialidad (opcional)', exact: true })).toHaveText('Refrigeración');
     await expect(elegidasEn(page).first()).toContainText('Heladera exhibidora');
+    await completarNuevaOt(page);
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Revisar la heladera nueva/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Heladera exhibidora/ })).toBeVisible();
   });
 
-  test('Nueva OT: asignar técnicos al crearla, con Sugeridos / Otros', async ({ page }) => {
+  test('Nueva OT: técnico y local arriba; el primero que elegís filtra al otro (ADR 133)', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await ingresar(page);
     await page.goto('/admin/ordenes/nueva');
-    // Sin local no se puede elegir: los sugeridos dependen del local.
-    await expect(page.getByRole('button', { name: 'Técnicos (opcional)', exact: true })).toBeDisabled();
-    await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
-    await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría');
-    await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
-    await page.getByRole('button', { name: 'Técnicos (opcional)', exact: true }).click();
-    await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible();
-    await page.getByRole('listbox').getByRole('option', { name: /Tamara Técnica/ }).click();
+    // Técnico primero: en Local solo sus locales (Tamara: Belgrano, Caballito y Recoleta; no Palermo).
+    await elegirEnDesplegable(page, 'Técnicos', 'Tamara Técnica');
+    await page.getByRole('button', { name: 'Local', exact: true }).click();
+    await expect(page.getByRole('listbox').getByRole('option', { name: 'Belgrano' })).toBeVisible();
+    await expect(page.getByRole('listbox').getByRole('option', { name: 'Palermo Soho' })).toHaveCount(0);
     await page.keyboard.press('Escape');
+    await expect(page.getByText('Solo los locales de los técnicos elegidos.')).toBeVisible();
+    await page.getByRole('button', { name: /Quitar .*Tamara Técnica/ }).click();
+
+    // Local primero: sus técnicos van en Sugeridos y el resto en Otros (no se ocultan).
+    await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
+    await page.getByRole('button', { name: 'Técnicos', exact: true }).click();
+    const lista = page.getByRole('listbox');
+    await expect(lista.getByRole('group', { name: 'Sugeridos' }).getByRole('option', { name: /Tomás Técnico/ })).toBeVisible();
+    await expect(lista.getByRole('group', { name: 'Otros' }).getByRole('option', { name: /Tamara Técnica/ })).toBeVisible();
+    await lista.getByRole('option', { name: /Tamara Técnica/ }).click();
+    await page.keyboard.press('Escape');
+    // El local elegido primero no se pierde al elegir un técnico que no lo atiende.
+    await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Palermo Soho');
+
+    // Sin formulario ni fecha no se crea: los dos son obligatorios.
+    await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría');
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByText('Elegí al menos un formulario.')).toBeVisible();
+    await expect(page.getByText('Elegí la fecha.')).toBeVisible();
+
+    await completarNuevaOt(page, { tecnico: null });
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByText('La OT se creó.')).toBeVisible();
     await expect(elegidasEn(page).first()).toContainText('Tamara Técnica');

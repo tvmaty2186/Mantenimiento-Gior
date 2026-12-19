@@ -52,4 +52,20 @@ describe('sugerirTecnicos (ADR 058)', () => {
       ['ana', true, ['2 OT abiertas']],
     ]);
   });
+
+  it('Nueva OT (ADR 133): con local elegido, primero los asignados a ese local aunque falte especialidad', () => {
+    const r = sugerirTecnicos(tecnicos, { orden, areas, turnos: [], ordenes: [], preferirLocal: true });
+    expect(r.map((x) => [x.id, x.sugerida])).toEqual([
+      ['ana', true],
+      ['beto', true],
+      ['caro', true],
+      ['dani', false],
+    ]);
+    expect(r.find((x) => x.id === 'caro')!.motivos).toEqual(['No tiene Gas']);
+  });
+
+  it('Nueva OT sin local elegido: nadie queda como "no atiende este local"', () => {
+    const r = sugerirTecnicos(tecnicos, { orden: { ...orden, localId: '', areaId: null }, areas, turnos: [], ordenes: [], preferirLocal: true });
+    expect(r.every((x) => !x.sugerida && x.motivos.length === 0)).toBe(true);
+  });
 });

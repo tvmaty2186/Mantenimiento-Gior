@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  diaMesHoraLatina, fechaHoraLatina, fechaLatina, horaLatina, latinoAValor, mascaraFecha, valorALatino,
+  diaMesHoraLatina, esSinHora, fechaHoraLatina, fechaLatina, fechaProgramadaLatina, horaLatina, horaProgramada, HORAS_PROGRAMADA,
+  latinoAValor, mascaraFecha, unirFechaHora, valorALatino,
 } from '../src/fechas';
 
 describe('mostrar fechas (dd/mm/aaaa, 24 h, hora de Argentina)', () => {
@@ -53,5 +54,31 @@ describe('editar fechas', () => {
     expect(mascaraFecha('2000', 'hora')).toBe('20:00');
     expect(mascaraFecha('07/12/2026 20:00', 'fecha_hora')).toBe('07/12/2026 20:00');
     expect(mascaraFecha('071220269999', 'fecha')).toBe('07/12/2026');
+  });
+});
+
+describe('OT sin hora (ADR 133)', () => {
+  it('00:00 de Argentina es "sin hora": se muestra solo el día', () => {
+    expect(esSinHora('2026-12-21T03:00:00.000Z')).toBe(true);
+    expect(fechaProgramadaLatina('2026-12-21T03:00:00.000Z')).toBe('21/12/2026');
+    expect(horaProgramada('2026-12-21T03:00:00.000Z')).toBe('');
+    expect(fechaProgramadaLatina('2026-12-21T17:30:00.000Z')).toBe('21/12/2026 14:30');
+    expect(horaProgramada('2026-12-21T17:30:00.000Z')).toBe('14:30');
+  });
+
+  it('une día y hora; sin hora va a las 00:00; hora sin día o valores malos no pasan', () => {
+    expect(unirFechaHora('2026-12-21', '14:30')).toBe('2026-12-21T14:30');
+    expect(unirFechaHora('2026-12-21', '')).toBe('2026-12-21T00:00');
+    expect(unirFechaHora('', '')).toBeNull();
+    expect(unirFechaHora('', '10:00')).toBeUndefined();
+    expect(unirFechaHora('2026-02-30', '')).toBeUndefined();
+    expect(unirFechaHora('2026-12-21', '25:00')).toBeUndefined();
+  });
+
+  it('la lista de horas va cada 15 minutos y no ofrece 00:00', () => {
+    expect(HORAS_PROGRAMADA[0]).toBe('00:15');
+    expect(HORAS_PROGRAMADA.at(-1)).toBe('23:45');
+    expect(HORAS_PROGRAMADA).not.toContain('00:00');
+    expect(HORAS_PROGRAMADA).toHaveLength(95);
   });
 });

@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { OrdenResumen } from '@/lib/datos/tipos';
 import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
-import { fechaHora } from '@/lib/fechas';
+import { fechaHora, fechaProgramada } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
 export function TablaOrdenes({
@@ -60,7 +60,7 @@ export function TablaOrdenes({
         anchoContenido: 120,
       },
       { id: 'tecnicos', titulo: textos.etiquetas.tecnicos, valor: (o) => o.tecnicos.join(', ') },
-      { id: 'programada', titulo: textos.etiquetas.programadaPara, valor: (o) => fechaHora(o.programadaPara) },
+      { id: 'programada', titulo: textos.etiquetas.programadaPara, valor: (o) => fechaProgramada(o.programadaPara) },
       { id: 'vence', titulo: textos.etiquetas.venceEn, valor: (o) => fechaHora(o.venceEn) },
       { id: 'area', titulo: textos.etiquetas.area, valor: (o) => o.areaNombre },
     ];

@@ -7,7 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_ORDEN, codigoOrden, fechaCorta } from '@/componentes/estados';
-import { diaDe, fechaHora } from '@/lib/fechas';
+import { diaDe, fechaProgramada } from '@/lib/fechas';
 import { FormularioPlan } from '../FormularioPlan';
 import { opcionesPlan } from '../datos';
 import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
@@ -74,7 +74,7 @@ export default async function PaginaPlan({
                   {codigoOrden(o.numero)}
                 </Link>
                 <Insignia tono={ESTADO_ORDEN[o.estado].tono}>{ESTADO_ORDEN[o.estado].texto}</Insignia>
-                <span className="numeros text-texto-2">{o.programadaPara ? fechaHora(o.programadaPara) : ''}</span>
+                <span className="numeros text-texto-2">{o.programadaPara ? fechaProgramada(o.programadaPara) : ''}</span>
               </li>
             ))}
           </ul>
