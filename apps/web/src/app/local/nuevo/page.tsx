@@ -7,7 +7,7 @@ import { NuevoProblema } from './NuevoProblema';
 
 export const metadata: Metadata = { title: 'Reportar un problema' };
 
-/** Reportar un problema en 2 pasos (ADR 068). Si vino del QR del equipo, el equipo ya está elegido. */
+/** Reportar un problema en una sola pantalla (ADR 068, ADR 131). Si vino del QR del equipo, el equipo ya está elegido. */
 export default async function PaginaNuevoProblema({ searchParams }: { searchParams: Promise<{ equipo?: string }> }) {
   const q = await searchParams;
   const { empresa, permisos, repo, locales: activos, local } = await datosPortal();

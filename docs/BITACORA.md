@@ -364,6 +364,9 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Reportar un problema en una sola pantalla (19/12, ADR 131):** pedido del dueño. En el portal de los locales ya no se
+pide primero el equipo: todo el formulario a la vista y **¿Qué equipo?** opcional ("No sé cuál es" + QR). Solo panel,
+sin migración ni cambio en la app.
 **Entregas parciales de solicitudes (19/12, ADR 129):** pedido del dueño (desde Entregas ver lo pendiente y entregar
 todo o una parte, con lo entregado y lo que falta de cada solicitud). En **Entregas**, sección **Pedidos para
 entregar** con Falta / En camino / Entregado y botón **Entregar**; en la solicitud, **Cantidad a entregar** por renglón
@@ -682,3 +685,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 129: entregas parciales de solicitudes. Entregas › **Pedidos para entregar** (Falta, En camino, Entregado, Entregar); en la solicitud, Cantidad a entregar por renglón y sus entregas. Migración `20261219001000_entregas_parciales_solicitud.sql` aplicada en producción. |
 | 2026-12-19 | ADR 129 en la app de técnicos: Mis pedidos con "Te dieron · Para retirar · Falta" por renglón. Migración `20261219001200_cantidades_mis_solicitudes.sql` aplicada en producción y actualización EAS publicada. |
 | 2026-12-19 | ADR 130: la OT asignada suena como alarma (canal `ot-asignada`, prioridad alta), no se puede apagar, insiste cada 2 minutos y a los 5 avisa a quien asigna (`ot.sin_confirmar`). Migración `20261219001100_avisos_ot_insistentes.sql`. Necesita APK nueva para No molestar. |
+| 2026-12-19 | ADR 131: Reportar un problema del portal en una sola pantalla, con ¿Qué equipo? opcional ("No sé cuál es" y QR). Solo panel, sin migración. |

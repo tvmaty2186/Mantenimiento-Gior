@@ -78,6 +78,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
     await expect(page).toHaveURL(/\/local\/nuevo\?equipo=/);
     await expect(page.getByLabel('¿Qué pasa?')).toBeVisible();
+    await expect(page.getByLabel('¿Qué equipo?')).toHaveValue(/.+/);
   });
 
   test('ve las próximas visitas del local (ADR 128)', async ({ page }) => {
@@ -110,8 +111,10 @@ test.describe('Portal del encargado (ADR 068)', () => {
   test('reporta un problema con el equipo, la urgencia y una foto', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
-    await elegir(page, 'Horno convector');
-    await page.getByRole('button', { name: 'Siguiente' }).click();
+    // Todo el formulario a la vista, sin pasos (ADR 131): el equipo es opcional.
+    await expect(page.getByLabel('¿Qué pasa?')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Siguiente' })).toHaveCount(0);
+    await page.getByLabel('¿Qué equipo?').selectOption({ label: 'Horno convector' });
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('Contá en pocas palabras qué pasa.')).toBeVisible();
     await page.getByLabel('¿Qué pasa?').fill('El horno no calienta');
@@ -132,8 +135,8 @@ test.describe('Portal del encargado (ADR 068)', () => {
   test('si no sabe qué equipo es, igual lo puede reportar', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
-    await elegir(page, 'No sé cuál es');
-    await page.getByRole('button', { name: 'Siguiente' }).click();
+    // Sin tocar el equipo: queda "No sé cuál es".
+    await expect(page.getByLabel('¿Qué equipo?')).toHaveValue('');
     await page.getByLabel('¿Qué pasa?').fill('Hay olor a gas en la cocina');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('El ticket se envió. Vas a ver acá cada cambio.')).toBeVisible();

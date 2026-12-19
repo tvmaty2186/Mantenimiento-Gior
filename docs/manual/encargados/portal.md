@@ -35,13 +35,17 @@ Si no hay ninguno con esa búsqueda, dice "No hay locales con esa búsqueda.".
 **Captura:** `encargados/portal/cambiar-local`
 
 ## Reportar un problema
+Todo el pedido está en una sola pantalla: completá lo que sepas y enviá. Solo **¿Qué pasa?** es obligatorio.
 1. Tocá **Reportar un problema**.
-2. Si tenés más de un local, elegí el local (ya viene elegido el que estás viendo). Elegí el equipo (o **No sé cuál
-   es**) y tocá **Siguiente**. Con **Escanear el equipo** apuntás al QR de la etiqueta y pasa solo al paso siguiente.
-3. Escribí **¿Qué pasa?** en pocas palabras. Si querés, agregá una descripción.
-4. Elegí **¿Qué tan urgente es?**: Baja, Media, Alta o Urgente.
-5. Tocá **Agregar foto** (hasta 3). Para sacar una, tocá la ✕.
-6. Tocá **Enviar pedido**.
+2. Si tenés más de un local, en **¿En qué local?** ya viene elegido el que estás viendo; cambialo si hace falta.
+3. Escribí **¿Qué pasa?** en pocas palabras.
+4. **¿Qué equipo?** (opcional) viene en **No sé cuál es**. Si sabés cuál es, elegilo de la lista, o tocá
+   **Escanear QR** y apuntá al QR de la etiqueta: se elige solo. Ayuda: "Si no sabés cuál es, dejalo así.
+   También podés escanear el QR del equipo.".
+5. Si querés, agregá una **Descripción**.
+6. Elegí **¿Qué tan urgente es?**: Baja, Media, Alta o Urgente.
+7. Tocá **Agregar foto** (hasta 3). Para sacar una, tocá la ✕.
+8. Tocá **Enviar pedido**.
 
 Atajos: escaneá el QR de la etiqueta del equipo con la cámara del celular, o tocá **Reportar un problema** en la
 ficha del equipo (Mis equipos): se abre el pedido con ese equipo elegido.

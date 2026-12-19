@@ -1706,6 +1706,7 @@ export const textos = {
     entregaEnMano: 'Se la das ahí. Sale del depósito al registrarla y el técnico confirma en la app.',
     entregaParaRetirar: 'La retira en el sitio y firma. Sale del depósito cuando firma.',
     stockReservado: 'Lo reservado queda apartado para esta solicitud hasta que se entregue.',
+    equipoOpcional: 'Si no sabés cuál es, dejalo así. También podés escanear el QR del equipo.',
     pedidosParaEntregar: 'Solicitudes con cosas por entregar. Tocá Entregar para darlo todo o una parte; lo que no sale queda pendiente.',
     entregaParcial: 'Poné cuánto sale ahora de cada renglón. Lo que no sale queda pendiente para otra entrega.',
     tiposYAreas: 'Qué se puede pedir, si necesita aprobación y qué sector lo atiende.',

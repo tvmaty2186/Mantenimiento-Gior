@@ -1,9 +1,9 @@
 'use client';
 
 import { useActionState, useState, useTransition } from 'react';
-import { ArrowLeft, ArrowRight, Camera, Check, HelpCircle, Send, X } from 'lucide-react';
+import { Camera, Check, Send, X } from 'lucide-react';
 import { TAMANO_MAXIMO_ARCHIVO } from '@gior/shared';
-import { Alerta, AreaTexto, Boton, Campo, Entrada, cx, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, cx, textos } from '@gior/ui';
 import { EscanerQr } from '@/componentes/EscanerQr';
 import { PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { achicarFoto } from '@/lib/fotos';
@@ -16,7 +16,6 @@ interface Opcion {
 }
 
 const URGENCIAS = ['baja', 'media', 'alta', 'urgente'] as const;
-const SIN_EQUIPO = '-';
 
 /**
  * Opción grande que se elige (local, equipo, urgencia): un radio con su etiqueta, para que los nombres largos
@@ -49,8 +48,8 @@ function Eleccion({
 }
 
 /**
- * Reportar un problema (ADR 068): 1) en qué local y qué equipo (lista, QR o "no sé"),
- * 2) qué pasa, qué tan urgente y hasta 3 fotos. Se envía todo junto.
+ * Reportar un problema (ADR 068, ADR 131): todo en una sola pantalla para cargar lo que se sepa y enviar rápido.
+ * Solo "¿Qué pasa?" es obligatorio; el equipo es opcional (lista, QR o "No sé cuál es") y el local viene elegido.
  */
 export function NuevoProblema({
   locales,
@@ -67,7 +66,6 @@ export function NuevoProblema({
   const inicial = equipos.find((e) => e.id === equipoInicial);
   const [localId, setLocalId] = useState(inicial?.localId ?? (locales.some((l) => l.id === localInicial) ? localInicial : locales.length === 1 ? locales[0]!.id : ''));
   const [equipoId, setEquipoId] = useState(inicial ? inicial.id : '');
-  const [paso, setPaso] = useState<1 | 2>(inicial ? 2 : 1);
   const [urgencia, setUrgencia] = useState<(typeof URGENCIAS)[number]>('media');
   const [fotos, setFotos] = useState<File[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -76,66 +74,7 @@ export function NuevoProblema({
   const [enviando, iniciar] = useTransition();
 
   const delLocal = equipos.filter((e) => e.localId === localId);
-  const local = locales.find((l) => l.id === localId);
-  const equipo = equipos.find((e) => e.id === equipoId);
   const error = aviso ?? estado.mensaje;
-
-  const elegirEquipo = (id: string, seguir = false) => {
-    setEquipoId(id);
-    setAviso(null);
-    if (seguir) setPaso(2);
-  };
-
-  if (paso === 1) {
-    return (
-      <div className="flex flex-col gap-6">
-        {aviso ? <Alerta tono="peligro">{aviso}</Alerta> : null}
-        {locales.length > 1 ? (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-3 text-lg font-semibold">{textos.etiquetas.enQueLocal}</legend>
-            {locales.map((l) => (
-              <Eleccion key={l.id} grupo="local" elegida={l.id === localId} onElegir={() => { setLocalId(l.id); setEquipoId(''); }}>
-                {l.nombre}
-              </Eleccion>
-            ))}
-          </fieldset>
-        ) : null}
-        {localId ? (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-3 text-lg font-semibold">{textos.etiquetas.queEquipo}</legend>
-            <EscanerQr
-              alLeer={async (texto) => {
-                const r = await buscarEquipoQr(texto);
-                const hallado = equipos.find((e) => e.id === r.equipoId);
-                if (!hallado) {
-                  setAviso(r.mensaje ?? textos.mensajes.equipoNoEncontrado);
-                  return;
-                }
-                setLocalId(hallado.localId);
-                elegirEquipo(hallado.id, true);
-              }}
-            />
-            {delLocal.map((e) => (
-              <Eleccion key={e.id} grupo="equipo" elegida={e.id === equipoId} onElegir={() => elegirEquipo(e.id)}>
-                {e.nombre}
-              </Eleccion>
-            ))}
-            <Eleccion grupo="equipo" elegida={equipoId === SIN_EQUIPO} onElegir={() => elegirEquipo(SIN_EQUIPO)}>
-              <span className="inline-flex items-center gap-2">
-                <HelpCircle aria-hidden="true" className="size-5" />
-                {textos.botones.noSeCualEs}
-              </span>
-            </Eleccion>
-          </fieldset>
-        ) : null}
-        {localId && equipoId ? (
-          <Boton type="button" tamano="grande" className="w-full" icono={<ArrowRight className="size-5" />} onClick={() => setPaso(2)}>
-            {textos.botones.siguiente}
-          </Boton>
-        ) : null}
-      </div>
-    );
-  }
 
   return (
     <form
@@ -145,26 +84,59 @@ export function NuevoProblema({
         ev.preventDefault();
         const datos = new FormData(ev.currentTarget);
         datos.set('localId', localId);
-        datos.set('equipoId', equipoId === SIN_EQUIPO ? '' : equipoId);
+        datos.set('equipoId', equipoId);
         datos.set('urgencia', urgencia);
         for (const f of fotos) datos.append('fotos', f);
         iniciar(() => accion(datos));
       }}
     >
-      <div className="hoja flex flex-wrap items-center gap-3 p-4">
-        <p className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-          <strong>{local?.nombre}</strong>
-          <br />
-          {equipo?.nombre ?? textos.botones.noSeCualEs}
-        </p>
-        <Boton type="button" variante="secundario" icono={<ArrowLeft className="size-5" />} onClick={() => setPaso(1)}>
-          {textos.botones.cambiarEquipo}
-        </Boton>
-      </div>
       {error ? <Alerta tono="peligro">{error}</Alerta> : null}
+      {locales.length > 1 ? (
+        <Campo etiqueta={textos.etiquetas.enQueLocal} error={estado.errores?.localId}>
+          <Selector
+            value={localId}
+            onChange={(ev) => {
+              setLocalId(ev.target.value);
+              setEquipoId('');
+            }}
+          >
+            <option value="">—</option>
+            {locales.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nombre}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+      ) : null}
       <Campo etiqueta={textos.etiquetas.contaQuePasa} error={estado.errores?.titulo}>
         <Entrada name="titulo" maxLength={120} required autoComplete="off" />
       </Campo>
+      <div className="flex flex-col gap-3">
+        <Campo etiqueta={textos.etiquetas.queEquipo} opcional ayuda={textos.ayudas.equipoOpcional}>
+          <Selector value={equipoId} onChange={(ev) => setEquipoId(ev.target.value)} disabled={!localId}>
+            <option value="">{textos.botones.noSeCualEs}</option>
+            {delLocal.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.nombre}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+        <EscanerQr
+          alLeer={async (texto) => {
+            const r = await buscarEquipoQr(texto);
+            const hallado = equipos.find((e) => e.id === r.equipoId);
+            if (!hallado) {
+              setAviso(r.mensaje ?? textos.mensajes.equipoNoEncontrado);
+              return;
+            }
+            setAviso(null);
+            setLocalId(hallado.localId);
+            setEquipoId(hallado.id);
+          }}
+        />
+      </div>
       <Campo etiqueta={textos.etiquetas.descripcion} opcional error={estado.errores?.descripcion}>
         <AreaTexto name="descripcion" maxLength={4000} rows={3} />
       </Campo>
