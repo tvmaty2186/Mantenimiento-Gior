@@ -268,3 +268,18 @@ export async function eliminarRecorrida(ordenId: string, version: number): Promi
   rutas(ordenId);
   redirect(`/admin/ordenes/${ordenId}?recorridaEliminada=1`);
 }
+
+/** Suma tickets abiertos del local a una OT que todavía no empezó (ADR 118). */
+export async function sumarTicketsAOrden(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const tickets = formulario.getAll('tickets').map(String).filter(Boolean);
+  if (tickets.length === 0) return { errores: { tickets: 'Elegí al menos un ticket.' } };
+  const r = await (await repositorio()).sumarTicketsAOt(empresa.id, tickets, id);
+  if (!r.ok) return { mensaje: r.mensaje };
+  rutas(id);
+  revalidatePath('/admin/tickets');
+  for (const t of tickets) revalidatePath(`/admin/tickets/${t}`);
+  redirect(`/admin/ordenes/${id}?sumados=1`);
+}

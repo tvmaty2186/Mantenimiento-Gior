@@ -5,7 +5,7 @@ dónde estaba.
 **Quién la ve:** permiso `ordenes.ver` · **Cómo se llega:** Operación › Órdenes de trabajo › tocá el número de la OT
 (`/admin/ordenes/(id)`), sección **Historial** (al final).
 Las otras partes de la ficha tienen su propia ficha: técnicos (`asignar-tecnicos.md`), fotos y archivos
-(`fotos-y-archivos.md`) e informe (`informe-de-trabajo.md`).
+(`fotos-y-archivos.md`), informe (`informe-de-trabajo.md`) y **Tickets de esta OT** (`tickets-en-una-ot.md`).
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |

@@ -3270,6 +3270,13 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { otId: data as string } };
   },
 
+  async sumarTicketsAOt(_empresaId, ticketIds, otId, titulo) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('sumar_tickets_a_ot', { p_tickets: ticketIds, p_ot: otId, p_titulo: titulo ?? null });
+    if (error) return traducir(error);
+    return { ok: true, datos: { otId: data as string } };
+  },
+
   async mensajesTicket(empresaId, id) {
     const sb = await clienteServidor();
     const { data, error } = await sb

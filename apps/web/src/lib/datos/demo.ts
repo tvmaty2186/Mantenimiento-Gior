@@ -43,6 +43,7 @@ import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
 import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { sumarRepuestos } from './repuestos';
 import type {
+  PrioridadOrden,
   AccionConUbicacion,
   MarcaVisita,
   PedidoUbicacion,
@@ -3171,8 +3172,10 @@ export const repositorioDemo: Repositorio = {
     const delPlan = o.planId ? estado().planes.get(o.planId) : undefined;
     if (delPlan?.desdeRealizada && (nuevo === 'finalizada' || nuevo === 'cancelada')) generarPlan(delPlan);
     // El ticket sigue a su OT (como privado.ot_a_ticket()).
-    const t = [...estado().tickets.values()].find((x) => x.otId === o.id && x.estado === 'convertido_en_ot');
-    if (t && (nuevo === 'validada' || nuevo === 'cancelada')) {
+    const deLaOt = nuevo === 'validada' || nuevo === 'cancelada'
+      ? [...estado().tickets.values()].filter((x) => x.otId === o.id && x.estado === 'convertido_en_ot')
+      : [];
+    for (const t of deLaOt) {
       t.estado = nuevo === 'validada' ? 'resuelto' : 'en_revision';
       t.resueltoEn = nuevo === 'validada' ? ahora : null;
       if (nuevo === 'cancelada') t.otId = null;
@@ -5589,6 +5592,74 @@ export const repositorioDemo: Repositorio = {
     const u = await usuarioActual();
     avisoTicketEstadoDemo(t, u?.usuarioId ?? null);
     mensajeSistema(t, `Se creó la OT-${String(o.numero).padStart(6, '0')}`, u?.usuarioId ?? null);
+    return { ok: true, datos: { otId: o.id } };
+  },
+
+  // Como public.sumar_tickets_a_ot (ADR 118).
+  async sumarTicketsAOt(empresaId, ticketIds, otId, titulo) {
+    const ids = [...new Set(ticketIds)];
+    if (ids.length === 0) return { ok: false, codigo: 'validacion', mensaje: 'Elegí al menos un ticket.' };
+    if (ids.length > 30) return { ok: false, codigo: 'validacion', mensaje: 'Podés juntar hasta 30 tickets en una OT.' };
+    const lista = ids.map((i) => estado().tickets.get(i)).sort((a, b) => (a?.numero ?? 0) - (b?.numero ?? 0));
+    const primero = lista[0];
+    const sinPermiso = { ok: false as const, codigo: 'sin_permiso' as const, mensaje: 'No tenés permiso para crear la OT de este ticket.' };
+    if (!primero || lista.some((t) => !t || t.empresaId !== empresaId)) return sinPermiso;
+    if (!(await puedeEn(empresaId, 'tickets.gestionar', primero.localId)) || !(await puedeEn(empresaId, 'ordenes.crear', primero.localId))) return sinPermiso;
+    const tickets = lista as NonNullable<(typeof lista)[number]>[];
+    if (tickets.some((t) => t.localId !== primero.localId)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Solo se juntan en una OT tickets del mismo local.' };
+    }
+    if (tickets.some((t) => !['abierto', 'en_revision'].includes(t.estado))) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Algún ticket ya no se puede pasar a OT. Volvé a cargar la página.' };
+    }
+    const ORDEN: PrioridadOrden[] = ['baja', 'media', 'alta', 'urgente'];
+    const prioridad = tickets.reduce<PrioridadOrden>((m, t) => (ORDEN.indexOf(t.urgencia) > ORDEN.indexOf(m) ? t.urgencia : m), 'baja');
+    const areas = new Set(tickets.map((t) => t.areaId));
+    const area = areas.size === 1 ? primero.areaId : null;
+    const texto = tickets
+      .map((t) => `• ${codigoTicket(t.numero)}: ${t.titulo}${t.descripcion?.trim() ? ` – ${t.descripcion.trim()}` : ''}`)
+      .join('\n');
+    const equipos = [...new Set(tickets.map((t) => t.equipoId).filter((e): e is string => !!e))];
+    let o: OrdenDemo;
+    if (otId === null) {
+      const n = tickets.length;
+      const r = await this.crearOrden(
+        empresaId, primero.localId,
+        {
+          titulo: titulo?.trim() ? titulo.trim().slice(0, 120) : n === 1 ? primero.titulo : `${primero.titulo.trim().slice(0, 108)} y ${n - 1} más`,
+          descripcion: n === 1 ? primero.descripcion : `Tickets de esta OT:\n${texto}`.slice(0, 4000),
+          prioridad, areaId: area, programadaPara: null, venceEn: null,
+          atencion: tickets.some((t) => t.atencion === 'inmediata') ? 'inmediata' : 'programada',
+        },
+        equipos, [],
+      );
+      if (!r.ok) return r;
+      o = estado().ordenes.get(r.datos.id)!;
+      o.ticketId = primero.id;
+    } else {
+      const x = estado().ordenes.get(otId);
+      if (!x || x.empresaId !== empresaId || !(await puedeEn(empresaId, 'ordenes.crear', x.localId))) {
+        return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar esa OT.' };
+      }
+      if (x.localId !== primero.localId) return { ok: false, codigo: 'validacion', mensaje: 'La OT es de otro local.' };
+      if (!['nueva', 'asignada'].includes(x.estado)) {
+        return { ok: false, codigo: 'validacion', mensaje: 'Solo se suman tickets a una OT que todavía no empezó.' };
+      }
+      o = x;
+      o.descripcion = `${o.descripcion?.trim() ? `${o.descripcion.trim()}\n\n` : ''}Tickets sumados:\n${texto}`.slice(0, 4000);
+      if (ORDEN.indexOf(prioridad) > ORDEN.indexOf(o.prioridad)) o.prioridad = prioridad;
+      o.ticketId = o.ticketId ?? primero.id;
+      o.equipos = [...new Set([...o.equipos, ...equipos])];
+      o.version += 1;
+    }
+    const u = await usuarioActual();
+    for (const t of tickets) {
+      t.estado = 'convertido_en_ot';
+      t.otId = o.id;
+      t.version += 1;
+      avisoTicketEstadoDemo(t, u?.usuarioId ?? null);
+      mensajeSistema(t, `${otId === null ? 'Se creó la OT-' : 'Se sumó a la OT-'}${String(o.numero).padStart(6, '0')}`, u?.usuarioId ?? null);
+    }
     return { ok: true, datos: { otId: o.id } };
   },
 

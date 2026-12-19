@@ -122,3 +122,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [115](115-eliminar-recorrida.md) | Eliminar una recorrida sin terminar (queda cancelada) | Aceptada |
 | [116](116-jerarquia-de-roles.md) | Jerarquía de roles: cada uno gestiona a los de rol menor | Aceptada |
 | [117](117-tablero-por-local-e-indicadores-de-tecnicos.md) | Tablero por local e indicadores de cada técnico | Aceptada |
+| [118](118-varios-tickets-en-una-ot.md) | Varios tickets del mismo local en una sola OT | Aceptada |

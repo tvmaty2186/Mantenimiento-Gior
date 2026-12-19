@@ -10,7 +10,7 @@ import { contexto } from '@/lib/contexto';
 import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, TIPO_TURNO, codigoOrden } from '@/componentes/estados';
+import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, TIPO_TURNO, codigoOrden, codigoTicket } from '@/componentes/estados';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { fechaHora } from '@/lib/fechas';
 import { AccionesOrden } from '../AccionesOrden';
@@ -20,6 +20,7 @@ import { FormularioOrden } from '../FormularioOrden';
 import { NuevoComentario } from '../NuevoComentario';
 import { estadoRespuesta, puedeCompletarFormularios } from '../respuestas';
 import { TicketsGenerados } from '@/componentes/formularios/TicketsGenerados';
+import { TicketsDeLaOt } from './TicketsDeLaOt';
 import { puedeEliminarRecorrida } from '@/lib/recorridas';
 import { EliminarRecorrida } from './EliminarRecorrida';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
@@ -58,12 +59,12 @@ export default async function PaginaOrden({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; quitado?: string; repuesto?: string; recorridaEliminada?: string }>;
+  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; quitado?: string; repuesto?: string; recorridaEliminada?: string; sumados?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const { id } = await params;
-  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, quitado, repuesto, recorridaEliminada } = await searchParams;
+  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, quitado, repuesto, recorridaEliminada, sumados } = await searchParams;
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
@@ -86,6 +87,16 @@ export default async function PaginaOrden({
   ]);
   // Recorrida enviada (ADR 114): tickets que salieron de sus respuestas.
   const relevados = formularios.some((f) => f.respuesta?.estado === 'enviada') ? await repo.ticketsRelevados(empresa.id, id) : [];
+  // ADR 118: tickets que se resuelven en esta OT y, si no empezó, tickets abiertos del local para sumar.
+  const veTickets = puede(permisos, 'tickets.ver');
+  const todosTickets = veTickets ? await repo.tickets(empresa.id) : [];
+  const ticketsOt = todosTickets.filter((t) => t.otId === orden.id).sort((a, b) => a.numero - b.numero);
+  const ticketsParaSumar =
+    (orden.estado === 'nueva' || orden.estado === 'asignada') && coordina('ordenes.crear') && coordina('tickets.gestionar')
+      ? todosTickets
+          .filter((t) => t.localId === orden.localId && (t.estado === 'abierto' || t.estado === 'en_revision'))
+          .map((t) => ({ id: t.id, nombre: `${codigoTicket(t.numero)} · ${t.titulo}` }))
+      : [];
   // Repuestos usados (ADR 076): egresos de stock cargados a esta OT.
   const usados = repuestos.filter((m) => m.tipo === 'egreso');
   const cercanos = puedeAsignar ? await tecnicosCercanos(repo, empresa.id, permisos, orden) : null;
@@ -188,7 +199,15 @@ export default async function PaginaOrden({
       ) : null}
       {formularioEnviado ? <Alerta tono="exito">{textos.mensajes.formularioEnviado}</Alerta> : null}
       {recorridaEliminada ? <Alerta tono="exito">{textos.mensajes.recorridaEliminada}</Alerta> : null}
+      {sumados ? <Alerta tono="exito">{textos.mensajes.ticketsSumados}</Alerta> : null}
       {relevados.length > 0 ? <TicketsGenerados tickets={relevados} /> : null}
+      {ticketsOt.length > 1 || ticketsParaSumar.length > 0 ? (
+        <TicketsDeLaOt
+          ordenId={orden.id}
+          tickets={ticketsOt.map((t) => ({ id: t.id, numero: t.numero, titulo: t.titulo, estado: t.estado }))}
+          paraSumar={ticketsParaSumar}
+        />
+      ) : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}
 
       {asignarPrimero ? seccionAsignacion : null}

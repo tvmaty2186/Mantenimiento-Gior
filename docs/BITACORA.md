@@ -76,7 +76,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  Última: 14/12/2026, grupo `426d05f1` (runtime 1.1.0, ingreso con nombre de usuario).
+  Última: 19/12/2026, la corrió Matías con el workflow desde expo.dev (arreglo del checklist). Antes: 14/12, grupo `426d05f1`.
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
   **Otra forma (desde 2026-12-13):** el workflow `apps/mobile/.eas/workflows/actualizar-preview.yml` hace lo mismo
@@ -358,6 +358,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
 `20261219000400_jerarquia_roles.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
+**Varios tickets en una OT (19/12, ADR 118):** `public.sumar_tickets_a_ot`; Crear OT del ticket con "Sumar otros tickets del local" y "¿En qué OT?"; en la OT, "Tickets de esta OT" y "Sumar tickets". Migración `20261219000500_tickets_en_una_ot.sql` (aplicada en producción).
 **Tablero por local e indicadores de técnicos (19/12, ADR 117):** submenús Tablero › General / Tablero por local y Técnicos › Lista / Indicadores de técnicos; tablero de cada local y de cada técnico (hoy y período). Solo panel.
 **Recorridas (18/12, ADR 114):** preguntas nuevas **Tareas a programar** y **Equipos del local**; al enviar, un
 ticket por tarea y por equipo (que queda Fuera de servicio y vuelve a Operativo al validar la OT de su ticket).
@@ -595,6 +596,7 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-17 | Personal del organigrama cargado en producción: 30 personas (Loubiere y Reggi Administrador; Pandolfo, Peroncello y Casco Coordinador; 25 técnicos con locales por grupo y especialidades). Sin cambios de código. |
 | 2026-12-18 | Roles según organigrama: Loubiere y Reggi Coordinador (con Pañol y Compras); Pandolfo, Peroncello y Casco Supervisor regional con todos los locales. Sin cambios de código. |
 | 2026-12-18 | ADR 112: crear un usuario con contraseña (Invitar › Con contraseña) y **Poner contraseña** en la ficha de la persona. Edge Function `invitar` versión 3. Sin migraciones. |
+| 2026-12-19 | ADR 118: varios tickets del mismo local en una OT (nueva o una que no empezó), desde el ticket y desde la OT. Migración `20261219000500_tickets_en_una_ot.sql`. App: especialidad y urgencia de Trabajos a programar muestran su texto (EAS Update). Planilla de turnos: el día de hoy se veía blanco sobre gris si caía fin de semana. |
 | 2026-12-19 | App: arreglo del checklist (las opciones Bien / Mal / No aplica no mostraban el texto en Android). Solo JavaScript: llega con EAS Update. |
 | 2026-12-19 | ADR 117: Tablero por local (tabla y tablero de cada local) e indicadores de cada técnico, con submenús en Tablero y Técnicos. Sin migraciones. |
 | 2026-12-18 | ADR 116: jerarquía de roles (cada uno gestiona y da solo roles menores; arregla el cambio de rol desde el panel). Migración `20261219000400_jerarquia_roles.sql`. Coordinador de Gior con permisos de usuarios. |

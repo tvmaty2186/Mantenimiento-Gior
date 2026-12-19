@@ -96,8 +96,21 @@ export async function convertirEnOt(_previo: EstadoTicketForm, formulario: FormD
   const programadaPara = desdeEntradaFechaHora(String(formulario.get('programadaPara') ?? ''));
   if (programadaPara === undefined) return { errores: { programadaPara: 'Ingresá una fecha y hora válidas.' } };
   const tecnicos = formulario.getAll('tecnicos').map(String).filter(Boolean);
-  const resultado = await repo.convertirTicketEnOt(empresa.id, id, Number(formulario.get('version')));
+  // ADR 118: otros tickets del local en la misma OT, o el ticket a una OT que todavía no empezó.
+  const sumados = formulario.getAll('tickets').map(String).filter((t) => t && t !== id);
+  const destino = String(formulario.get('ot') ?? '') || null;
+  if (destino) {
+    const r = await repo.sumarTicketsAOt(empresa.id, [id, ...sumados], destino);
+    if (!r.ok) return { mensaje: r.mensaje };
+    for (const t of [id, ...sumados]) rutas(t);
+    revalidatePath('/admin/ordenes');
+    redirect(`/admin/ordenes/${destino}?sumados=1`);
+  }
+  const resultado = sumados.length
+    ? await repo.sumarTicketsAOt(empresa.id, [id, ...sumados], null, String(formulario.get('titulo') ?? '').trim() || null)
+    : await repo.convertirTicketEnOt(empresa.id, id, Number(formulario.get('version')));
   if (!resultado.ok) return { mensaje: resultado.mensaje };
+  for (const t of sumados) rutas(t);
   const otId = resultado.datos.otId;
   // Fecha y técnicos del formulario corto. Si algo falla, la OT queda creada igual y se avisa en la ficha.
   let completa = true;

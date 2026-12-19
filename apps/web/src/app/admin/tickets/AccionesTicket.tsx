@@ -22,6 +22,8 @@ export function AccionesTicket({
   puedeCerrar,
   otros,
   tecnicos,
+  delLocal = [],
+  otsDelLocal = [],
 }: {
   ticket: { id: string; version: number; estado: EstadoTicket };
   gestiona: boolean;
@@ -30,11 +32,18 @@ export function AccionesTicket({
   otros: Array<{ id: string; texto: string }>;
   /** Técnicos para asignar al crear la OT (sin permiso para asignar: no se muestra). */
   tecnicos?: OpcionTecnico[];
+  /** Otros tickets abiertos del mismo local, para juntarlos en la misma OT (ADR 118). */
+  delLocal?: Array<{ id: string; nombre: string }>;
+  /** OTs del local que todavía no empezaron, para sumarle el ticket. */
+  otsDelLocal?: Array<{ id: string; nombre: string }>;
 }) {
   const estado = useEnvio<EstadoTicketForm>(cambiarEstadoTicket, {});
   const ot = useEnvio<EstadoTicketForm>(convertirEnOt, {});
   const [paso, setPaso] = useState<Paso>(null);
   const [elegidos, setElegidos] = useState<string[]>([]);
+  const [sumar, setSumar] = useState<string[]>([]);
+  const [destino, setDestino] = useState<string[]>([]);
+  const aExistente = destino.length > 0;
   const abierto = ticket.estado === 'abierto' || ticket.estado === 'en_revision';
   const e = estado.estado.errores ?? {};
   const mensaje = estado.estado.mensaje ?? ot.estado.mensaje;
@@ -53,18 +62,35 @@ export function AccionesTicket({
       <form onSubmit={ot.enviar} noValidate className="flex flex-col gap-4">
         {ot.estado.mensaje ? <Alerta tono="peligro">{ot.estado.mensaje}</Alerta> : null}
         {ocultos}
-        <p className="text-texto-2">{textos.ayudas.otDesdeTicket}</p>
-        {tecnicos ? (
+        {delLocal.length > 0 ? (
+          <Campo etiqueta={textos.etiquetas.sumarTickets} opcional ayuda={textos.ayudas.sumarTickets} className="max-w-xl">
+            <Desplegable name="tickets" multiple opciones={delLocal} valor={sumar} alCambiar={setSumar} />
+          </Campo>
+        ) : null}
+        {otsDelLocal.length > 0 ? (
+          <Campo etiqueta={textos.etiquetas.otDestino} opcional ayuda={textos.ayudas.otDestino} className="max-w-xl">
+            <Desplegable name="ot" opcional textoVacio={textos.etiquetas.otNueva} opciones={otsDelLocal} valor={destino} alCambiar={setDestino} />
+          </Campo>
+        ) : null}
+        {!aExistente && sumar.length > 0 ? (
+          <Campo etiqueta={textos.etiquetas.tituloOt} opcional ayuda={textos.ayudas.tituloOt} className="max-w-xl">
+            <Entrada name="titulo" maxLength={120} />
+          </Campo>
+        ) : null}
+        {aExistente ? null : <p className="text-texto-2">{textos.ayudas.otDesdeTicket}</p>}
+        {aExistente ? null : tecnicos ? (
           <Campo etiqueta={textos.etiquetas.tecnicos} opcional ayuda={textos.ayudas.tecnicosAlCrear} className="max-w-xl">
             <Desplegable name="tecnicos" multiple opciones={tecnicos} valor={elegidos} alCambiar={setElegidos} />
           </Campo>
         ) : null}
-        <Campo etiqueta={textos.etiquetas.programadaPara} opcional error={eo.programadaPara} className="max-w-xl">
-          <Entrada name="programadaPara" type="datetime-local" />
-        </Campo>
+        {aExistente ? null : (
+          <Campo etiqueta={textos.etiquetas.programadaPara} opcional error={eo.programadaPara} className="max-w-xl">
+            <Entrada name="programadaPara" type="datetime-local" />
+          </Campo>
+        )}
         <GrupoBotones alinear="inicio">
           <Boton type="submit" icono={<ClipboardPlus className="size-5" />} cargando={ot.enviando}>
-            {textos.botones.crearOt}
+            {aExistente ? textos.botones.sumarAOt : textos.botones.crearOt}
           </Boton>
           <Boton variante="terciario" onClick={() => setPaso(null)} disabled={ot.enviando}>
             {textos.botones.volver}

@@ -33,6 +33,8 @@ Quién: gestión con permiso `ordenes.crear`, con el ticket abierto o en revisi�
 3. Tocá **Crear OT** (o **Volver** para no crearla).
 **Resultado:** se abre la OT con el técnico y la fecha elegidos y "La OT se creó.". Si no se pudo asignar, avisa y lo elegís en la OT.
 
+En el mismo formulario se pueden **sumar otros tickets del local** o mandar el ticket a una OT que ya existe: ver `tickets-en-una-ot.md`.
+
 ## Datos demo
 `encargado@demo.gior` (solo Palermo Soho): el local ya viene elegido; no ve "+ Nuevo equipo".
 

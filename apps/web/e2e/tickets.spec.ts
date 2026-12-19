@@ -79,6 +79,57 @@ test.describe('Tickets de los locales', () => {
     await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Se creó la OT-');
   });
 
+  test('varios tickets del mismo local van en una sola OT (ADR 118)', async ({ page }) => {
+    await ingresar(page);
+    const crearTicket = async (titulo: string) => {
+      await page.goto('/admin/tickets/nuevo');
+      await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
+      await page.getByLabel('Qué pasa').fill(titulo);
+      await page.getByRole('button', { name: 'Enviar ticket' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(titulo);
+      return page.url().split('?')[0]!;
+    };
+    await crearTicket('Junta 1: azulejo flojo');
+    const t3 = await crearTicket('Junta 3: zócalo roto');
+    await crearTicket('Junta 4: luz del pasillo');
+    await crearTicket('Junta 2: canilla gotea');
+
+    // Desde el ticket 2: Crear OT sumando el 1, con título propio.
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await page.getByRole('button', { name: 'Sumar otros tickets del local (opcional)', exact: true }).click();
+    await page.getByRole('listbox').getByRole('option', { name: /Junta 1: azulejo flojo/ }).click();
+    await page.keyboard.press('Escape');
+    await page.getByLabel('Título de la OT (opcional)').fill('Arreglos del martes');
+    await page.locator('form').filter({ has: page.getByLabel('Título de la OT (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /^OT-\d{6} · Arreglos del martes/ })).toBeVisible({ timeout: 20_000 });
+    const ot = page.url().split('?')[0]!;
+    const lista = page.getByRole('region', { name: 'Tickets de esta OT' });
+    await expect(lista).toContainText('Junta 1: azulejo flojo');
+    await expect(lista).toContainText('Junta 2: canilla gotea');
+
+    // Desde el ticket 3: sumarlo a esa OT, que todavía no empezó.
+    await page.goto(t3);
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await elegirEnDesplegable(page, '¿En qué OT? (opcional)', 'Arreglos del martes');
+    await expect(page.getByLabel(/^Programada para/)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Sumar a la OT' }).click();
+    await expect(page.getByText('Los tickets quedaron en esta OT.')).toBeVisible({ timeout: 20_000 });
+    await expect(lista).toContainText('Junta 3: zócalo roto');
+
+    // Desde la OT: "Sumar tickets" con el 4.
+    await page.getByRole('button', { name: 'Sumar tickets' }).click();
+    await page.getByRole('button', { name: 'Tickets del local', exact: true }).click();
+    await page.getByRole('listbox').getByRole('option', { name: /Junta 4: luz del pasillo/ }).click();
+    await page.keyboard.press('Escape');
+    await lista.getByRole('button', { name: 'Sumar a la OT' }).click();
+    await expect(page.getByText('Los tickets quedaron en esta OT.')).toBeVisible({ timeout: 20_000 });
+    await expect(lista).toContainText('Junta 4: luz del pasillo');
+    expect(page.url().split('?')[0]).toBe(ot);
+    // El ticket cuenta en su hilo a qué OT se sumó.
+    await lista.getByRole('link', { name: /Junta 4/ }).click();
+    await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Se sumó a la OT-');
+  });
+
   test('la IA sugiere cómo clasificar y una persona la aplica', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/tickets/tk-3');

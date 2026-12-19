@@ -165,9 +165,8 @@ export function PlanillaMes({
                     title={feriado ? `${textos.etiquetas.feriado}: ${feriado}` : undefined}
                     className={cx(
                       'numeros min-w-8 border-b border-r border-borde px-0.5 py-1 text-center font-semibold',
-                      finDeSemana && 'bg-superficie',
-                      feriado && 'bg-alerta-suave',
-                      d === hoy && 'bg-marca text-fondo',
+                      // Un solo fondo: cx no resuelve choques y "hoy" un sábado quedaba blanco sobre gris.
+                      d === hoy ? 'bg-marca text-fondo' : feriado ? 'bg-alerta-suave' : finDeSemana && 'bg-superficie',
                     )}
                   >
                     <span className="block">{Number(d.slice(8))}</span>

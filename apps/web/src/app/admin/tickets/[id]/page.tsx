@@ -84,6 +84,18 @@ export default async function PaginaTicket({
         ordenes,
       }).map((t) => ({ id: t.id, nombre: t.nombre, sugerida: t.sugerida, motivos: t.motivos }))
     : undefined;
+  // ADR 118: tickets abiertos del mismo local y OTs del local que no empezaron, para juntar en una OT.
+  const juntar = gestiona && abierto && puedeCrearOt;
+  const delLocal = juntar
+    ? todos
+        .filter((t) => t.id !== ticket.id && t.localId === ticket.localId && (t.estado === 'abierto' || t.estado === 'en_revision'))
+        .map((t) => ({ id: t.id, nombre: `${codigoTicket(t.numero)} · ${t.titulo}` }))
+    : [];
+  const otsDelLocal = juntar
+    ? (ordenes.length ? ordenes : await repo.ordenes(empresa.id))
+        .filter((o) => o.localId === ticket.localId && (o.estado === 'nueva' || o.estado === 'asignada'))
+        .map((o) => ({ id: o.id, nombre: `${codigoOrden(o.numero)} · ${o.titulo}` }))
+    : [];
   const otros = todos
     .filter((t) => t.id !== ticket.id && !['rechazado', 'unido', 'cerrado'].includes(t.estado))
     .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
@@ -182,6 +194,8 @@ export default async function PaginaTicket({
           puedeCerrar={puedeCerrar}
           otros={otros}
           tecnicos={opcionesTecnicos}
+          delLocal={delLocal}
+          otsDelLocal={otsDelLocal}
         />
         {cercanos ? (
           <div className="mt-6 border-t border-borde pt-6">

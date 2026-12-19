@@ -1706,6 +1706,11 @@ export interface Repositorio {
     unidoA?: string | null,
   ): Promise<Resultado>;
   convertirTicketEnOt(empresaId: string, id: string, version: number): Promise<Resultado<{ otId: string }>>;
+  /**
+   * Junta tickets del mismo local en una OT (ADR 118): nueva (`otId` null, con `titulo` opcional) o una que
+   * todavía no empezó. Devuelve la OT.
+   */
+  sumarTicketsAOt(empresaId: string, ticketIds: string[], otId: string | null, titulo?: string | null): Promise<Resultado<{ otId: string }>>;
   mensajesTicket(empresaId: string, id: string): Promise<MensajeTicket[]>;
   enviarMensajeTicket(empresaId: string, id: string, texto: string): Promise<Resultado>;
   /** Sugerencias de la IA para un ticket, la más nueva primero (solo quien gestiona tickets). */
