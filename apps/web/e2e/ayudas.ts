@@ -210,3 +210,9 @@ export async function completarNuevaOt(
   await elegirEnDesplegable(page, 'Formularios a completar', formulario);
   await page.getByLabel('Fecha', { exact: true }).pressSequentially(fecha);
 }
+
+/** Hoy en Argentina como se tipea en una fecha: "ddmmaaaa". */
+export function hoyEnArgentina(): string {
+  const d = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+  return `${d.slice(8, 10)}${d.slice(5, 7)}${d.slice(0, 4)}`;
+}

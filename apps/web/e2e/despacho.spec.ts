@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { completarNuevaOt, ingresar, irAlMenu, elegidasEn, elegirEnDesplegable } from './ayudas';
+import { completarNuevaOt, hoyEnArgentina, ingresar, irAlMenu, elegidasEn, elegirEnDesplegable } from './ayudas';
 
 /** Despacho de OTs y tickets (ADR 029). */
 async function modo(page: Page, texto: 'Manual' | 'Automático') {
@@ -37,7 +37,8 @@ test.describe('Despacho de tareas', () => {
     await expect(page.getByLabel('Cuándo se atiende', { exact: true })).toHaveValue('programada');
     // En automático el técnico no es obligatorio: lo elige el sistema (ADR 133).
     await expect(page.getByRole('button', { name: 'Técnicos (opcional)', exact: true })).toBeVisible();
-    await completarNuevaOt(page, { tecnico: null });
+    // Hoy, sin hora: el técnico está disponible (otro día de los datos demo puede caer en sus vacaciones).
+    await completarNuevaOt(page, { tecnico: null, fecha: hoyEnArgentina() });
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Cámara no enfría \(despacho\)/ })).toBeVisible();
     const asignacion = page.getByRole('region', { name: 'Técnicos asignados' });
@@ -74,10 +75,10 @@ test.describe('Despacho de tareas', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Pierde gas la hornalla');
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await page.locator('form').filter({ has: page.getByLabel('Programada para (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { level: 1, name: /^OT-\d{6} · Pierde gas la hornalla/ })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText('Inmediata').first()).toBeVisible();
     await expect(page.getByText('La asignó el sistema:')).toHaveCount(0);
-    const codigo = (await page.getByRole('heading', { level: 1 }).textContent())!.match(/OT-\d{6}/)![0];
+    const codigo = (await page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ }).textContent())!.match(/OT-\d{6}/)![0];
     await page.getByRole('link', { name: /^Avisos/ }).click();
     await expect(page.getByRole('link', { name: `Urgente para asignar: ${codigo}` })).toBeVisible();
   });

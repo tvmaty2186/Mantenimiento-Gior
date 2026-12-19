@@ -42,14 +42,15 @@ test.describe('Mis avisos', () => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/avisos');
     await expect(page.getByRole('link', { name: /^OT nueva en Palermo Soho: OT-\d{6}$/ }).first()).toBeVisible();
-    await expect(page.getByText('Aviso al encargado')).toBeVisible();
+    // Al crearla con técnico también llega "va a Palermo": se mira el aviso de la OT nueva.
+    await expect(page.getByRole('listitem').filter({ hasText: 'OT nueva en Palermo Soho' }).getByText('Aviso al encargado').first()).toBeVisible();
 
     // La apaga: ya no le llega.
     await elegir(page, 'OT nueva en mi local', false);
     await crearOt(page, 'Sin aviso al encargado');
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/avisos');
-    await expect(page.getByText('Sin aviso al encargado')).toHaveCount(0);
+    await expect(page.getByRole('listitem').filter({ hasText: 'OT nueva en Palermo Soho' }).filter({ hasText: 'Sin aviso al encargado' })).toHaveCount(0);
     await elegir(page, 'OT nueva en mi local', true);
 
     // Gerencia: ve toda la empresa, "mi local" viene apagado y lo puede prender.

@@ -33,6 +33,9 @@ seleccionar").
   - App de técnicos: "Hoy" / "Mar 22/12" sin hora; en la ficha, "Programada para" muestra fecha y hora (o solo
     fecha). Cambio solo de JavaScript: va por actualización EAS.
   - Sugerencia de técnicos por turno: con OT sin hora se mira el mediodía de ese día.
+  - Despacho automático (sin cambios en la base): una OT programada sin hora se evalúa a las 00:00 de ese día
+    (solo cuenta si el técnico está de vacaciones, licencia o franco); una inmediata, en el momento. Detalle
+    pendiente: el aviso de asignación automática dice "· 21/12 00:00" en una OT sin hora (texto armado en la base).
 
 ## Alternativas descartadas
 - Columna nueva `programada_con_hora`: más correcta en teoría, pero obliga a tocar la base, las funciones que crean
