@@ -135,7 +135,7 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 |---|---|---|---|
 | Título del aviso | Texto | Qué pasó (por ejemplo "Te asignaron la OT-000123") | Siempre |
 | Recibido el dd/mm/aaaa hh:mm | Texto | Cuándo llegó el aviso | Siempre |
-| Mensaje | Texto | El detalle del aviso | Si el aviso tiene detalle |
+| Mensaje | Texto | El detalle del aviso. En una OT asignada: título, local y cuándo ("Cámara sin frío · Palermo · 21/12 14:30"); si la OT es sin hora, solo el día ("· 21/12", ADR 133) | Si el aviso tiene detalle |
 | Confirmo que lo leí | Botón | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer. En una OT asignada, además, frena la alarma: hasta que lo confirmes suena de nuevo cada 2 minutos ("Sin confirmar: …") y a los 5 minutos se avisa a tu coordinador (ADR 130) | Si todavía no lo confirmaste |
 | Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
 | Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
