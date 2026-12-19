@@ -24,7 +24,7 @@ seleccionar").
 - **Fecha y hora separadas** (también al editar la OT): **Fecha** con el calendario de siempre y **Hora (opcional)**
   en la lista desplegable del panel, cada 15 minutos (00:15 a 23:45), con Buscar (se escribe "14" y salen 14:00 a
   14:45). Reemplaza al selector de fecha y hora del navegador, que se desplazaba mal.
-- **"Sin hora" sin cambiar la base:** la OT sin hora se guarda a las **00:00 de Argentina** de ese día. Por eso la
+- **"Sin hora" sin columna nueva:** la OT sin hora se guarda a las **00:00 de Argentina** de ese día. Por eso la
   lista no ofrece 00:00 (una OT de medianoche va a 23:45 o 00:15). Helpers en `@gior/shared` (`esSinHora`,
   `horaProgramada`, `fechaProgramadaLatina`, `unirFechaHora`, `HORAS_PROGRAMADA`):
   - Agenda: queda primera en su día (orden por hora); en el mes no muestra hora y en semana/día dice **Sin hora**.
@@ -34,8 +34,9 @@ seleccionar").
     fecha). Cambio solo de JavaScript: va por actualización EAS.
   - Sugerencia de técnicos por turno: con OT sin hora se mira el mediodía de ese día.
   - Despacho automático (sin cambios en la base): una OT programada sin hora se evalúa a las 00:00 de ese día
-    (solo cuenta si el técnico está de vacaciones, licencia o franco); una inmediata, en el momento. Detalle
-    pendiente: el aviso de asignación automática dice "· 21/12 00:00" en una OT sin hora (texto armado en la base).
+    (solo cuenta si el técnico está de vacaciones, licencia o franco); una inmediata, en el momento.
+  - Aviso "Te asignaron la OT-…" (manual o automático): sin hora dice solo el día ("· 21/12"). Migración
+    `20261219001500_aviso_ot_sin_hora.sql` (`privado.avisar_tecnico_asignado`; prueba pgTAP 077).
 
 ## Alternativas descartadas
 - Columna nueva `programada_con_hora`: más correcta en teoría, pero obliga a tocar la base, las funciones que crean

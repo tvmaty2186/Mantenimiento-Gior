@@ -32,6 +32,7 @@ import {
   LIMITES_ERROR,
   type ReporteError,
   diaMesHoraLatina,
+  esSinHora,
   fechaHoraLatina,
   type TareaRelevada,
   type EquipoRelevado,
@@ -2337,7 +2338,7 @@ function avisarTecnicoDemo(o: OrdenDemo, usuarioId: string) {
   const local = estado().locales.get(o.localId)?.nombre ?? '';
   const urgente = o.atencion === 'inmediata';
   const cuando = !urgente && o.programadaPara
-    ? ` · ${diaMesHoraLatina(o.programadaPara)}`
+    ? ` · ${esSinHora(o.programadaPara) ? diaMesHoraLatina(o.programadaPara).slice(0, 5) : diaMesHoraLatina(o.programadaPara)}`
     : '';
   notificarDemo(o.empresaId, usuarioId, urgente ? 'ot.asignada_urgente' : 'ot.asignada',
     urgente ? `Urgente: ${codigoOt(o.numero)} en ${local}` : `Te asignaron la ${codigoOt(o.numero)}`,

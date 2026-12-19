@@ -370,6 +370,8 @@ en Sugeridos y el resto en Otros), enseguida **Formularios a completar** y **Equ
 formulario, fecha y técnico (salvo despacho automático). **Fecha** y **Hora (opcional)** separadas, la hora en una
 lista cada 15 min. "Sin hora" = 00:00 de Argentina (sin migración); Agenda, lista de OT, plan, portal, Excel y app de
 técnicos muestran solo el día. La app cambió solo en JavaScript: actualización EAS (`actualizar-preview.yml`).
+El aviso "Te asignaron la OT" de una OT sin hora dice solo el día: migración `20261219001500_aviso_ot_sin_hora.sql`
+(prueba pgTAP 077).
 **Técnicos a cargo del supervisor (19/12, ADR 132):** pedido del dueño. En **Personal › ficha**, lista **Técnicos a
 cargo** (roles con locales a cargo) y columna en Personal. El supervisor ve las OT, pedidos, Agenda y reportes de sus
 técnicos aunque trabajen en otros locales (solo ver). Cada técnico sumado arranca con los locales del supervisor.
@@ -410,7 +412,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219001400_tecnicos_a_cargo.sql` (ADR 132). Panel en Vercel con el último `main` (READY). Edge Function
+`20261219001500_aviso_ot_sin_hora.sql` (ADR 133). Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
@@ -704,3 +706,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 131: reporte guiado del portal (dónde, qué pasa, peligro con qué hacer ya, cómo los afecta con urgencia calculada, fotos, horario y contacto) y, en el ticket, **Lo que contó el local** e **Historial del equipo**. Migración `20261219001300_reporte_guiado.sql` aplicada en producción. |
 | 2026-12-19 | ADR 132: técnicos a cargo del supervisor regional (Personal › ficha y columna; ve OT, pedidos, Agenda y reportes de sus técnicos; el técnico arranca con los locales del supervisor). Migración `20261219001400_tecnicos_a_cargo.sql`. |
 | 2026-12-19 | Nueva OT: técnico y local arriba, el primero filtra al otro; formulario, fecha y técnico obligatorios; fecha y hora separadas, "sin hora" en toda la interfaz y la app (ADR 133). Sin migración; app por EAS. |
+| 2026-12-19 | Aviso "Te asignaron la OT" sin "00:00" en una OT sin hora (ADR 133): migración `20261219001500_aviso_ot_sin_hora.sql`, aplicada en producción con el conector de Supabase. |
