@@ -4,7 +4,7 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'errores' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'errores' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion' | 'enlaces';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
   /**
@@ -45,6 +45,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/importar', texto: textos.menu.importar, icono: 'importar', grupo: 'configuracion', algunPermiso: ['locales.crear', 'equipos.crear', 'articulos.administrar'], inicio: 'configuracion' },
   { href: '/admin/documentos', texto: textos.menu.documentos, icono: 'documentos', grupo: 'activos', algunPermiso: ['documentos.ver', 'documentos.administrar'] },
   // Personas
+  { href: '/admin/enlaces', texto: textos.menu.enlaces, icono: 'enlaces', grupo: 'configuracion', permiso: 'usuarios.invitar', inicio: 'configuracion' },
   { href: '/admin/roles', texto: textos.menu.roles, icono: 'roles', grupo: 'configuracion', permiso: 'roles.ver', inicio: 'configuracion' },
   { href: '/admin/areas', texto: textos.menu.areas, icono: 'areas', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/tipos-equipo', texto: textos.menu.tiposEquipo, icono: 'equipos', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
@@ -124,7 +125,7 @@ export const ORDEN_INICIO = [
 /** Grupos de la pantalla Configuración (ADR 059), con los ítems en este orden. */
 export const GRUPOS_CONFIGURACION: Array<{ titulo: string; hrefs: string[] }> = [
   { titulo: textos.titulos.grupoEmpresa, hrefs: ['/admin/empresas', '/admin/mi-empresa', '/admin/marca'] },
-  { titulo: textos.titulos.grupoPersonas, hrefs: ['/admin/roles', '/admin/areas'] },
+  { titulo: textos.titulos.grupoPersonas, hrefs: ['/admin/roles', '/admin/areas', '/admin/enlaces'] },
   { titulo: textos.titulos.grupoLugares, hrefs: ['/admin/sitios', '/admin/importar'] },
   { titulo: textos.titulos.grupoTrabajo, hrefs: ['/admin/tipos-equipo', '/admin/formularios', '/admin/despacho'] },
   { titulo: textos.titulos.grupoControl, hrefs: ['/admin/historial', '/admin/errores'] },

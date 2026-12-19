@@ -138,6 +138,11 @@ que Claude maneje el navegador con las cuentas abiertas. Desde el celular no hay
    Android al proyecto de Firebase `gior-tecnicos`, subió `google-services.json` como variable `GOOGLE_SERVICES_JSON`,
    creó la clave FCM V1 y la cargó en las credenciales de Expo, y armó un APK nuevo.
 6. De ahí en más: arreglos con `eas update` (llegan solos); APK nuevo solo si cambia algo nativo.
+7. **Enlace fijo para bajar la APK (ADR 123):** `https://mantenimiento-gior.vercel.app/app`. Lleva a la última versión
+   de GitHub que tenga el archivo `gior-tecnicos.apk`; si no hay ninguna, al archivo de Expo de
+   `apps/web/src/lib/enlaces.ts` (`APK_EXPO`, vence a los 14 días). Para publicar una APK en GitHub (lo hace el dueño:
+   Claude no puede crear versiones): GitHub › repositorio › *Releases* › *Draft a new release* › etiqueta `app-1.1.0`
+   › adjuntar el APK renombrado **gior-tecnicos.apk** › *Publish release*. Cada APK nueva: una versión nueva igual.
 
 ### 2.3 Proceso de trabajo y cómo replicar el proyecto (para dentro de años)
 **Resumen en una línea:** la base de datos es **PostgreSQL en Supabase** (proyecto "mantenimiento gior", región
@@ -364,6 +369,8 @@ especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la s
 **Repositorio público (19/12):** el dueño lo pasó a público para que GitHub Actions no cobre (el CI se había frenado por
 falta de pago al pasar los 2000 minutos gratis de un repo privado). Revisado antes: sin claves en el código ni en el
 historial; las llaves viven en los secretos de GitHub. Ojo: los issues `error-automatico` también son públicos.
+**Compartir enlaces (19/12, ADR 123):** Configuración › Compartir enlaces. La APK se baja de `/app`; falta que el
+dueño suba la APK como versión de GitHub (pasos en §2.2, punto 7) para que el enlace no venza el 28/12.
 **App de técnicos – Inicio nuevo (19/12, ADR 121):** inicio con botones por función y burbuja roja de pendientes,
 Mis OT agrupada, pantallas Mis turnos y Mis locales. Migración `20261219000700_inicio_app_tecnicos.sql`
 (`resumen_app`, `mis_turnos`, `mis_locales`; prueba pgTAP 070), **aplicada en producción** el 19/12 con el conector de
@@ -627,3 +634,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 120: zod 3 → zod 4 (arregla la vulnerabilidad alta de la auditoría). |
 | 2026-12-19 | ADR 121: inicio de la app de técnicos con botones y burbujas, Mis turnos y Mis locales. ADR 122: Seleccionar todos en las listas múltiples. Migración aplicada en producción y app actualizada por EAS. |
 | 2026-12-19 | Panel: en Nueva entrega y Nuevo pedido, los carteles rojos de un renglón se borran al corregirlo (parecía trabado con "Elegí un artículo o escribí qué es"). Sin migraciones. |
+| 2026-12-19 | ADR 123: Configuración › Compartir enlaces (app de técnicos, portal de los locales y panel, con WhatsApp, Compartir y Copiar enlace) y `/app`, enlace fijo de la APK. Sin migraciones. |

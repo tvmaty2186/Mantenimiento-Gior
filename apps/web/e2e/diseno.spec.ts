@@ -87,6 +87,7 @@ const PANTALLAS = [
   { ruta: '/admin/sitios/sit-taller', nombre: 'Editar sitio', conSesion: true },
   { ruta: '/admin/entregas', nombre: 'Entregas a técnicos', conSesion: true },
   { ruta: '/admin/entregas/nueva', nombre: 'Nueva entrega', conSesion: true },
+  { ruta: '/admin/enlaces', nombre: 'Enlaces para compartir', conSesion: true },
   { ruta: '/admin/entregas/ent-1', nombre: 'Entrega pendiente', conSesion: true },
   { ruta: '/admin/entregas/ent-2', nombre: 'Entrega firmada', conSesion: true },
   { ruta: '/admin/entregas/ent-4', nombre: 'Entrega en mano por confirmar', conSesion: true },

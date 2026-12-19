@@ -10,7 +10,7 @@ reglas del trabajo), para que Inicio quede con lo de todos los días (ADR 059).
 |---|---|---|---|
 | Configuración | Título | Con la ayuda "Lo que se arma una vez: la empresa, quién entra y con qué permisos, lugares y reglas del trabajo." | — |
 | Empresa: Empresas, Mi empresa, Marca | Grupo de botones | Empresas y Marca: todas las empresas y cómo se ve el sistema. Mi empresa: logo y datos de la tuya | Empresas y Marca: solo superadministrador de Gior |
-| Personas: Usuarios, Roles y permisos, Especialidades | Grupo de botones | Quién entra, qué puede hacer cada rol y los rubros de los técnicos | Cada uno según su permiso |
+| Personas: Usuarios, Roles y permisos, Especialidades, Compartir enlaces | Grupo de botones | Quién entra, qué puede hacer cada rol, los rubros de los técnicos y los enlaces para mandar ([Compartir enlaces](enlaces.md)) | Cada uno según su permiso |
 | Lugares y datos: Sitios, Importar | Grupo de botones | Depósitos y oficinas propios; carga masiva desde Excel | Según permiso |
 | Trabajo: Tipos de equipo, Formularios, Despacho | Grupo de botones | La lista de tipos de equipo ([Tipos de equipo](tipos-equipo.md)); planillas que se completan en los trabajos; reparto automático de tareas | Según permiso |
 | Control: Historial, Errores | Grupo de botones | Quién cambió qué; errores del sistema para arreglar ([Errores](errores.md)) | Historial según permiso; Errores solo el superadministrador |

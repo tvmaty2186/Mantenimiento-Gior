@@ -17,6 +17,8 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    compartir: 'Compartir',
+    whatsapp: 'WhatsApp',
     seleccionarTodos: 'Seleccionar todos',
     quitarTodos: 'Quitar todos',
     agregarTarea: 'Agregar tarea',
@@ -817,6 +819,7 @@ export const textos = {
     paraLaOt: 'Para la OT',
   },
   menu: {
+    enlaces: 'Compartir enlaces',
     indicadoresTecnicos: 'KPI de técnicos',
     nuevaRecorrida: 'Nueva recorrida',
     todoElPersonal: 'Todo el personal',
@@ -1019,6 +1022,10 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    enlaces: 'Enlaces para compartir',
+    enlaceApp: 'App de técnicos',
+    enlacePortal: 'Portal de los locales',
+    enlacePanel: 'Panel',
     ticketsDeLaOt: 'Tickets de esta OT',
     nuevaRecorrida: 'Nueva recorrida',
     ticketsGenerados: 'Tickets generados',
@@ -1608,6 +1615,10 @@ export const textos = {
     sinUbicacionLocal: 'El local no tiene dirección cargada.',
   },
   ayudas: {
+    enlaces: 'Mandá por WhatsApp, compartí o copiá el enlace que necesita cada persona.',
+    enlaceApp: 'Para los técnicos: bajan la app al celular (Android). Después se actualiza sola.',
+    enlacePortal: 'Para los encargados de cada local: piden arreglos y ven cómo van.',
+    enlacePanel: 'Para quien gestiona: coordinadores, pañol, compras y administración.',
     campoTareas: 'Cada tarea lleva especialidad y urgencia. Al enviar, cada una es un ticket del local para que el coordinador la asigne.',
     campoEquiposLocal: 'Muestra los equipos del local de la OT para elegir. Si un equipo no está, se puede cargar desde la misma pregunta.',
     tareasAlEnviar: 'Cada tarea se vuelve un ticket del local cuando enviás el formulario.',
