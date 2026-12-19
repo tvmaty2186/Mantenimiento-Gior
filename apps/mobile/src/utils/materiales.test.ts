@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codigoSolicitud, diaConAnio, estadoReposicion, hoyArgentina, prepararRenglones, urlComoLlegar } from './materiales';
+import { codigoSolicitud, progresoRenglon, textoRenglon, diaConAnio, estadoReposicion, hoyArgentina, prepararRenglones, urlComoLlegar } from './materiales';
 
 describe('pedido de materiales', () => {
   it('arma los renglones: artículo del catálogo o texto libre', () => {
@@ -46,5 +46,18 @@ describe('reposición de ropa y EPP', () => {
   it('usa la fecha argentina y la muestra con año', () => {
     expect(hoyArgentina(new Date('2026-12-14T01:00:00Z'))).toBe('2026-12-13');
     expect(diaConAnio('2027-06-01')).toBe('1/6/2027');
+  });
+});
+
+describe('lo entregado de cada renglón (ADR 129)', () => {
+  const r = { descripcion: 'Cinta aisladora', unidad: 'u', cantidad: 10, entregada: 0, enCamino: 0 };
+  it('no dice nada si todavía no salió nada o ya le dieron todo', () => {
+    expect(progresoRenglon(r)).toBeNull();
+    expect(progresoRenglon({ ...r, entregada: 10 })).toBeNull();
+  });
+  it('cuenta lo que le dieron, lo que tiene para retirar y lo que falta', () => {
+    expect(progresoRenglon({ ...r, entregada: 4, enCamino: 2 })).toBe('Te dieron 4 · Para retirar 2 · Falta 4');
+    expect(progresoRenglon({ ...r, entregada: 4.5 })).toBe('Te dieron 4,5 · Falta 5,5');
+    expect(textoRenglon(r)).toBe('10 u · Cinta aisladora');
   });
 });

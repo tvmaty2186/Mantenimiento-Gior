@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import { conCache, type ConCache } from './almacen';
 import { fallo } from './datos';
-import type { CategoriaPedido, EstadoSolicitud } from '@/utils/materiales';
+import type { CategoriaPedido, EstadoSolicitud, RenglonSolicitudApp } from '@/utils/materiales';
 
 export interface ArticuloApp {
   id: string;
@@ -18,7 +18,7 @@ export interface SolicitudApp {
   estado: EstadoSolicitud;
   urgente: boolean;
   creadoEn: string;
-  items: string[];
+  items: RenglonSolicitudApp[];
 }
 
 export interface HerramientaACargo {
@@ -39,19 +39,28 @@ export function catalogo(empresaId: string): Promise<ConCache<ArticuloApp[]>> {
   });
 }
 
-/** Lo que pidió el técnico, lo más nuevo primero. */
+/** Lo que pidió el técnico, lo más nuevo primero, con lo entregado y lo que falta de cada renglón (ADR 129). */
 export function misSolicitudes(empresaId: string, usuarioId: string): Promise<ConCache<SolicitudApp[]>> {
-  return conCache(`solicitudes:${empresaId}:${usuarioId}`, async () => {
+  return conCache(`solicitudes2:${empresaId}:${usuarioId}`, async () => {
     const { data, error } = await supabase
       .from('solicitudes')
-      .select('id, numero, categoria, estado, urgente, creado_en, solicitud_items (descripcion, cantidad, unidad, orden)')
+      .select('id, numero, categoria, estado, urgente, creado_en, solicitud_items (id, descripcion, cantidad, unidad, orden)')
       .eq('empresa_id', empresaId)
       .eq('solicitante_id', usuarioId)
       .order('numero', { ascending: false })
       .limit(100);
     if (error) fallo(error);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return ((data ?? []) as any[]).map((f) => ({
+    const filas = (data ?? []) as any[];
+    const cantidades = new Map<string, { entregada: number; enCamino: number }>();
+    if (filas.length > 0) {
+      const { data: c, error: e2 } = await supabase.rpc('cantidades_de_solicitudes', { p_ids: filas.map((f) => f.id) });
+      if (e2) fallo(e2);
+      for (const x of (c ?? []) as Array<{ item_id: string; entregada: number; en_camino: number }>) {
+        cantidades.set(x.item_id, { entregada: Number(x.entregada), enCamino: Number(x.en_camino) });
+      }
+    }
+    return filas.map((f) => ({
       id: f.id,
       numero: f.numero,
       categoria: f.categoria,
@@ -60,7 +69,13 @@ export function misSolicitudes(empresaId: string, usuarioId: string): Promise<Co
       creadoEn: f.creado_en,
       items: [...(f.solicitud_items ?? [])]
         .sort((a: { orden: number }, b: { orden: number }) => a.orden - b.orden)
-        .map((i: { descripcion: string; cantidad: number; unidad: string }) => `${Number(i.cantidad)} ${i.unidad} · ${i.descripcion}`),
+        .map((i: { id: string; descripcion: string; cantidad: number; unidad: string }) => ({
+          descripcion: i.descripcion,
+          unidad: i.unidad,
+          cantidad: Number(i.cantidad),
+          entregada: cantidades.get(i.id)?.entregada ?? 0,
+          enCamino: cantidades.get(i.id)?.enCamino ?? 0,
+        })),
     }));
   });
 }

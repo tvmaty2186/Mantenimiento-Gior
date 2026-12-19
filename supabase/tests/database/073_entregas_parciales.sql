@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(27);
+select plan(29);
 
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
 select pruebas.crear_usuario('admin.a@a.test') as admin_a \gset
@@ -111,6 +111,17 @@ reset role;
 select is((select estado::text from public.solicitudes where id = :'sol'), 'entregada', 'Todo firmado: entregada');
 select is((select count(*)::int from public.stock_reservas where solicitud_id = :'sol' and liberada_en is null), 0, 'Sin reservas');
 select is(privado.saldo_stock(:'guantes', :'central'), 0.00, 'Salió todo lo pedido');
+
+-- La app del técnico ve sus cantidades; otra empresa no.
+select pruebas.como(:'tecnico');
+set local role authenticated;
+select is((select entregada::text || '/' || falta::text from public.cantidades_de_solicitudes(array[:'sol']::uuid[]) where item_id = :'i_gua'),
+  '10.00/0.00', 'El técnico ve lo entregado de su pedido');
+reset role;
+select pruebas.como(:'admin_b');
+set local role authenticated;
+select is((select count(*)::int from public.cantidades_de_solicitudes(array[:'sol']::uuid[])), 0, 'Otra empresa no ve las cantidades');
+reset role;
 
 -- Inmutable y aislado.
 select throws_ok(format($$ delete from public.solicitud_entregas where entrega_id = %L $$, :'ent1'), null, 'No se borra');

@@ -370,7 +370,8 @@ entregar** con Falta / En camino / Entregado y botón **Entregar**; en la solici
 y la lista de sus entregas. Migración `20261219001000_entregas_parciales_solicitud.sql` (tabla `solicitud_entregas`,
 `entregar_solicitud`, `solicitudes_para_entregar`, `entregas_de_solicitud`; prueba pgTAP 073), **aplicada en
 producción** el 19/12 con el conector de Supabase. Las entregas viejas quedaron vinculadas con todo lo pedido.
-La app de técnicos no cambia (sus pedidos siguen mostrando el estado).
+Después, **Mis pedidos** de la app muestra "Te dieron · Para retirar · Falta" por renglón (migración
+`20261219001100_cantidades_mis_solicitudes.sql`, aplicada en producción; actualización EAS publicada el 19/12).
 **Portal de los locales con inicio de botones (19/12, ADR 128):** pedido del dueño ("está horrible y casi sin
 funcionalidad"). Inicio con botones y burbujas, Cambiar local (supervisores), Pedidos (Abiertos / Para firmar),
 Técnicos (referente = Supervisor regional del local, con Llamar y WhatsApp; técnicos del local con cómo están hoy),
@@ -389,7 +390,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219001000_entregas_parciales_solicitud.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261219001100_cantidades_mis_solicitudes.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
@@ -677,3 +678,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 127: la Agenda pasa a ser un almanaque (Mes, Semana, Día) con estado al día, marcas Vencida/Atrasada, buscador, filtros, Atrasadas de antes, Sin fecha programada y Cambiar día en el celular; arregla las OT invisibles de técnicos fuera de la lista y el ruido de "Sin turno". Sin migraciones. |
 | 2026-12-19 | ADR 128: portal de los locales con inicio de botones (Pedidos, Técnicos con referente y estado de hoy, Mis equipos, Próximas visitas, Avisos, Mi legajo) y Cambiar local. Migración `20261219000900_portal_locales.sql` aplicada en producción. |
 | 2026-12-19 | ADR 129: entregas parciales de solicitudes. Entregas › **Pedidos para entregar** (Falta, En camino, Entregado, Entregar); en la solicitud, Cantidad a entregar por renglón y sus entregas. Migración `20261219001000_entregas_parciales_solicitud.sql` aplicada en producción. |
+| 2026-12-19 | ADR 129 en la app de técnicos: Mis pedidos con "Te dieron · Para retirar · Falta" por renglón. Migración `20261219001100_cantidades_mis_solicitudes.sql` aplicada en producción y actualización EAS publicada. |

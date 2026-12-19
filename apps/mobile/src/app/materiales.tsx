@@ -11,7 +11,7 @@ import { useSesion } from '@/lib/sesion';
 import { colores, espacio, letra } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { fechaHora } from '@/utils/fechas';
-import { CATEGORIAS, ESTADO_SOLICITUD, codigoSolicitud } from '@/utils/materiales';
+import { CATEGORIAS, ESTADO_SOLICITUD, codigoSolicitud, progresoRenglon, textoRenglon } from '@/utils/materiales';
 
 const CATEGORIA: Record<string, string> = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.texto]));
 
@@ -58,11 +58,15 @@ export default function Materiales() {
               {s.urgente ? <Insignia tono="peligro" texto={textos.estados.urgente} /> : null}
             </View>
             <Text style={estilos.texto}>{CATEGORIA[s.categoria] ?? s.categoria}</Text>
-            {s.items.map((i, n) => (
-              <Text key={n} style={estilos.texto}>
-                {i}
-              </Text>
-            ))}
+            {s.items.map((i, n) => {
+              const progreso = progresoRenglon(i);
+              return (
+                <View key={n}>
+                  <Text style={estilos.texto}>{textoRenglon(i)}</Text>
+                  {progreso ? <Text style={estilos.progreso}>{progreso}</Text> : null}
+                </View>
+              );
+            })}
             <Text style={estilos.fecha}>{fechaHora(s.creadoEn)}</Text>
           </View>
         );
@@ -77,4 +81,5 @@ const estilos = StyleSheet.create({
   codigo: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
   texto: { fontSize: letra.base, color: colores.texto },
   fecha: { fontSize: letra.chica, color: colores.texto2 },
+  progreso: { fontSize: letra.chica, color: colores.texto2, fontWeight: '600' },
 });

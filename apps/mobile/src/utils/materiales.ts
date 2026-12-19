@@ -23,6 +23,37 @@ export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { tono: Tono; texto: stri
   cancelada: { tono: 'neutro', texto: textos.estados.cancelada },
 };
 
+/** Renglón de un pedido con lo que ya le dieron (ADR 129). */
+export interface RenglonSolicitudApp {
+  descripcion: string;
+  unidad: string;
+  cantidad: number;
+  entregada: number;
+  enCamino: number;
+}
+
+const num = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
+
+/** "2 u · Cinta aisladora" */
+export function textoRenglon(i: RenglonSolicitudApp): string {
+  return `${num(i.cantidad)} ${i.unidad} · ${i.descripcion}`;
+}
+
+/**
+ * Lo entregado, lo que está en camino y lo que falta, solo si ya empezaron a entregarlo y no está todo:
+ * "Te dieron 4 · Para retirar 2 · Falta 4". null si no hay nada que contar.
+ */
+export function progresoRenglon(i: RenglonSolicitudApp): string | null {
+  if (i.entregada + i.enCamino <= 0) return null;
+  const falta = Math.max(0, Math.round((i.cantidad - i.entregada - i.enCamino) * 100) / 100);
+  if (falta === 0 && i.enCamino === 0) return null;
+  const partes: string[] = [];
+  if (i.entregada > 0) partes.push(`${textos.estados.teDieron} ${num(i.entregada)}`);
+  if (i.enCamino > 0) partes.push(`${textos.estados.enCaminoApp} ${num(i.enCamino)}`);
+  if (falta > 0) partes.push(`${textos.estados.faltaApp} ${num(falta)}`);
+  return partes.join(' · ');
+}
+
 /** SOL-000001, igual que el panel. */
 export function codigoSolicitud(numero: number): string {
   return `SOL-${String(numero).padStart(6, '0')}`;

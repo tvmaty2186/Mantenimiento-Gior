@@ -27,6 +27,9 @@ pedidos esperando.
   camino y Entregado, y el botón **Entregar** que abre la solicitud. En la solicitud, **Cantidad a entregar** por
   renglón, insignias Entregado / En camino / Falta y la lista **Entregas de esta solicitud**
   (`public.entregas_de_solicitud`).
+- App de técnicos: en **Mis pedidos**, abajo de cada renglón entregado en parte, "Te dieron N · Para retirar N ·
+  Falta N", con `public.cantidades_de_solicitudes` (migración `20261219001100`; el técnico no necesita ver las
+  entregas). Se publica como actualización EAS, sin APK nueva.
 - Entrega parcial: a quien la pidió le llega "Solicitud SOL-…: entrega parcial" con lo que sale y lo que falta.
 - Las entregas que ya existían se vinculan con todo lo pedido (migración `20261219001000`).
 

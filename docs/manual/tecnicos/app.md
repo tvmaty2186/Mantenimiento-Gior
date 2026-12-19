@@ -249,6 +249,9 @@ cargada, avisa "El local no tiene dirección cargada.".
 6. Tocá **Enviar pedido**.
 **Resultado:** en **Mis pedidos** ves cada pedido con su estado: Nueva, En el pañol, En compras, Para retirar,
 Entregada, Rechazada o Cancelada.
+Si el pañol te dio una parte, abajo de cada renglón ves qué te dieron, qué tenés para retirar y qué falta (ejemplo:
+"Te dieron 4 · Para retirar 2 · Falta 4"). Cuando te dieron todo, esa línea desaparece. Datos demo: SOL-000008 de
+`tecnico@demo.gior` ("Te dieron 4 · Falta 6" en Cinta aisladora).
 
 ### Ver lo que tengo a cargo
 1. En el **Inicio** tocá **Herramientas y EPP** (la burbuja roja dice cuántas cosas hay para revisar).

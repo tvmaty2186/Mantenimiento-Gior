@@ -895,6 +895,10 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    // Mis pedidos en la app (ADR 129): lo que ya le dieron, lo que tiene para retirar y lo que falta.
+    teDieron: 'Te dieron',
+    enCaminoApp: 'Para retirar',
+    faltaApp: 'Falta',
     // Cómo está hoy un técnico, visto desde el local (ADR 128).
     tecEnTuLocal: 'En tu local',
     tecEnOtroLocal: 'En otro local',
