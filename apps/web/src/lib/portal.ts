@@ -45,3 +45,18 @@ export function coincideBusqueda(textos: Array<string | null | undefined>, busqu
   const todo = normal(textos.filter(Boolean).join(' '));
   return palabras.every((p) => todo.includes(p));
 }
+
+/** Cookie con el local elegido en el portal (ADR 126): quien tiene varios locales ve uno por vez. */
+export const COOKIE_LOCAL_PORTAL = 'gior_local_portal';
+
+/** El local que muestra el portal: el elegido si sigue siendo suyo; si no, el primero por nombre. */
+export function localDelPortal<T extends { id: string; nombre: string; activo: boolean }>(locales: T[], elegido: string | undefined): T | null {
+  const activos = locales.filter((l) => l.activo).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  return activos.find((l) => l.id === elegido) ?? activos[0] ?? null;
+}
+
+/** "1 abierto" / "3 abiertos": elige el texto según la cantidad y pone el número. */
+export function cantidad(n: number, uno: string, varios: string): string {
+  return n === 1 ? uno : varios.replace('{n}', String(n));
+}
+

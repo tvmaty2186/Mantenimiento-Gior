@@ -130,3 +130,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [123](123-compartir-enlaces.md) | Compartir enlaces de la app, el portal y el panel; `/app` fijo para la APK | Aceptada |
 | [124](124-pruebas-rapidas.md) | Pruebas del panel rápidas: solo lo cambiado y diseño en paralelo | Aceptada |
 | [125](125-portal-encargados.md) | Portal de encargados: todo adentro, técnico y día, terminados con buscador y avisos al celular | Aceptada |
+| [126](126-portal-locales-inicio.md) | Portal de los locales con inicio de botones: pedidos, técnicos, equipos y visitas | Aceptada |

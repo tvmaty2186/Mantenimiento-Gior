@@ -14,7 +14,8 @@ El detalle de cada tema está en `docs/` (índice en `docs/README.md`) y cada de
 Sistema de gestión de mantenimiento para locales gastronómicos. Tres partes:
 1. **Panel web** (hecho): administración, órdenes de trabajo, tickets, planes preventivos, stock, GPS, etc.
 2. **App de técnicos** (ADR 054 a 064): celular Android con Expo, en `apps/mobile`. APK interno armado con EAS (§2.2).
-3. **Portal de encargados de local**: hoy entran al mismo panel con un rol que solo ve su local y sus tickets.
+3. **Portal de los locales** (`/local`, ADR 068, 125 y 126): el encargado (o el supervisor regional) entra con usuario y
+   contraseña a un inicio con botones: Pedidos, Técnicos (referente y quién está hoy), Mis equipos, Próximas visitas, Avisos y Mi legajo.
 
 Multi-empresa: cada empresa cliente está aislada de las demás por la base de datos (no por la pantalla).
 
@@ -363,6 +364,14 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Portal de los locales con inicio de botones (19/12, ADR 126):** pedido del dueño ("está horrible y casi sin
+funcionalidad"). Inicio con botones y burbujas, Cambiar local (supervisores), Pedidos (Abiertos / Para firmar),
+Técnicos (referente = Supervisor regional del local, con Llamar y WhatsApp; técnicos del local con cómo están hoy),
+Mis equipos (con problemas primero y ficha con sus pedidos) y Próximas visitas (OT del mes). Migración
+`20261219000900_portal_locales.sql` (`tecnicos_del_local`, `proximas_visitas_local`; prueba pgTAP 072).
+**Ojo en producción:** los 3 supervisores regionales tienen los 66 locales, así que cada local muestra a los 3 como
+referentes: achicar los locales de cada uno a su grupo (Personal › ficha › Locales). Todavía **no hay usuarios con rol
+Encargado de local**: crearlos con Invitar › Con contraseña (rol Encargado de local y su local).
 **Ingreso con usuario o mail (19/12):** el pedido del dueño: entrar con usuario y contraseña o con mail y contraseña, "pero seguro usen más el nombre de usuario". Ya funcionaban las dos (ADR 093 y 102); se cambió el campo a **Usuario o mail**, el teclado y los mensajes. Panel publicado y actualización EAS de la app publicada el 19/12.
 **Portal de encargados (19/12, ADR 125):** avisos y Mi legajo dentro del portal, **Técnico y día** en el pedido,
 **Terminados** con buscador, **Avisos en este celular** (Web Push) y **Buscar actualizaciones**. Migración

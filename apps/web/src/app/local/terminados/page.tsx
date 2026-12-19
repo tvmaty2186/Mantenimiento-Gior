@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { puede } from '@gior/shared';
 import { Boton, Campo, Entrada, textos } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { codigoTicket } from '@/componentes/estados';
-import { repositorio } from '@/lib/datos';
-import { contexto } from '@/lib/contexto';
+import { datosPortal } from '../portal';
 import { TERMINADOS_POR_PAGINA, coincideBusqueda } from '@/lib/portal';
 import { TarjetaPedido } from '../TarjetaPedido';
 
@@ -16,15 +13,14 @@ const TERMINADOS = ['cerrado', 'rechazado', 'unido'];
 
 /** Todos los pedidos terminados del encargado, con buscador y de a 20 (ADR 125). */
 export default async function PaginaTerminados({ searchParams }: { searchParams: Promise<{ q?: string; pagina?: string }> }) {
-  const { empresa, permisos } = await contexto();
-  if (!empresa || !puede(permisos, 'tickets.ver')) notFound();
+  const { empresa, repo, local } = await datosPortal();
   const q = await searchParams;
   const busqueda = (q.q ?? '').slice(0, 80);
-  const repo = await repositorio();
-  const [tickets, locales] = await Promise.all([repo.tickets(empresa.id), repo.locales(empresa.id)]);
-  const variosLocales = locales.filter((l) => l.activo).length > 1;
+  const tickets = await repo.tickets(empresa.id);
+  // Del local elegido en el portal (ADR 126).
+  const variosLocales = false;
   const terminados = tickets
-    .filter((t) => TERMINADOS.includes(t.estado))
+    .filter((t) => TERMINADOS.includes(t.estado) && (!local || t.localId === local.id))
     .filter((t) => coincideBusqueda([t.titulo, codigoTicket(t.numero), t.localNombre, t.equipoNombre, t.descripcion], busqueda))
     .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
   const paginas = Math.max(1, Math.ceil(terminados.length / TERMINADOS_POR_PAGINA));

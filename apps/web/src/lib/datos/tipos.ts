@@ -807,6 +807,45 @@ export interface VisitaPedido {
   tecnicos: string[];
 }
 
+/** Cómo está hoy un técnico, visto desde el local (ADR 126). Nunca el motivo de una ausencia. */
+export type EstadoTecnicoHoy =
+  | 'en_este_local'
+  | 'en_otro_local'
+  | 'trabajando'
+  | 'de_turno'
+  | 'de_guardia'
+  | 'franco'
+  | 'no_disponible'
+  | 'sin_turno';
+
+/** Referente técnico (Supervisor regional) o técnico del local, para el portal (ADR 126). */
+export interface TecnicoDelLocal {
+  id: string;
+  nombre: string;
+  /** Solo del referente: es a quien llama el local. */
+  telefono: string | null;
+  referente: boolean;
+  especialidades: string[];
+  estado: EstadoTecnicoHoy;
+  /** Nombre de la ficha de hoy (Mañana, Noche...) y su horario, si trabaja o está de guardia. */
+  turno: string | null;
+  horario: string | null;
+  /** Hora en que llegó a un local hoy. */
+  desde: string | null;
+}
+
+/** OT del local en curso o programada para el próximo mes, para el portal (ADR 126). */
+export interface VisitaProgramada {
+  otId: string;
+  otNumero: number;
+  titulo: string;
+  tipo: 'preventiva' | 'correctiva';
+  estado: EstadoOrden;
+  programadaPara: string | null;
+  iniciadaEn: string | null;
+  tecnicos: string[];
+}
+
 /** Navegador que recibe avisos (Web Push, ADR 125). */
 export interface SuscripcionWeb {
   endpoint: string;
@@ -1508,6 +1547,10 @@ export interface Repositorio {
   firmarConformidad(empresaId: string, ordenId: string, datos: DatosConformidad): Promise<Resultado<{ id: string }>>;
   /** Portal (ADR 125): técnico y día de la visita del pedido; null si no tiene OT (o está cancelada). */
   visitaDelPedido(empresaId: string, ticketId: string): Promise<VisitaPedido | null>;
+  /** Referente y técnicos del local con cómo están hoy (ADR 126). Vacío si no ve el local. */
+  tecnicosDelLocal(empresaId: string, localId: string): Promise<TecnicoDelLocal[]>;
+  /** OT del local en curso o programadas para los próximos 31 días (ADR 126). */
+  proximasVisitasLocal(empresaId: string, localId: string): Promise<VisitaProgramada[]>;
   /** Avisos al navegador del celular (ADR 125). La clave pública es null si no están preparados. */
   clavePublicaAvisosWeb(): Promise<string | null>;
   registrarSuscripcionWeb(empresaId: string, suscripcion: SuscripcionWeb): Promise<Resultado>;

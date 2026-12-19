@@ -56,13 +56,16 @@ export function NuevoProblema({
   locales,
   equipos,
   equipoInicial,
+  localInicial = '',
 }: {
   locales: Opcion[];
   equipos: Array<Opcion & { localId: string }>;
   equipoInicial: string;
+  /** El local elegido en el portal (ADR 126). */
+  localInicial?: string;
 }) {
   const inicial = equipos.find((e) => e.id === equipoInicial);
-  const [localId, setLocalId] = useState(inicial?.localId ?? (locales.length === 1 ? locales[0]!.id : ''));
+  const [localId, setLocalId] = useState(inicial?.localId ?? (locales.some((l) => l.id === localInicial) ? localInicial : locales.length === 1 ? locales[0]!.id : ''));
   const [equipoId, setEquipoId] = useState(inicial ? inicial.id : '');
   const [paso, setPaso] = useState<1 | 2>(inicial ? 2 : 1);
   const [urgencia, setUrgencia] = useState<(typeof URGENCIAS)[number]>('media');
