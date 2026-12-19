@@ -9,7 +9,7 @@
 | Invitar | Botón | Abre el formulario para invitar a una persona | Sin permiso `usuarios.invitar` |
 | Invitaciones sin enviar | Sección | Invitaciones guardadas cuyo mail no salió | Si no hay ninguna |
 | Cancelar | Botón (en cada invitación sin enviar) | Cancela esa invitación | Sin permiso `usuarios.invitar` |
-| Tabla: Nombre, Email, Rol, Locales a cargo, Estado, Último ingreso | Tabla | Lista de personas. El nombre abre su ficha | — |
+| Tabla: Nombre, Email, Rol, Locales a cargo, Técnicos a cargo, Estado, Último ingreso | Tabla | Lista de personas. El nombre abre su ficha. **Técnicos a cargo** aparece solo si alguien tiene técnicos a cargo | — |
 | Estado "Activo" | Insignia verde | Ya entró alguna vez y puede entrar | — |
 | Estado "No entró" | Insignia amarilla | Se la invitó y todavía no eligió su contraseña | — |
 | Estado "Inactivo" | Insignia gris | No puede entrar a esta empresa | — |
@@ -41,7 +41,7 @@ Para dar de alta a alguien de punta a punta, sin mandarle nada: vos elegís el u
 
 ### Cambiar rol, locales o desactivar
 1. Tocá el **nombre** de la persona.
-2. Cambiá **Rol** o **Locales a cargo** (listas desplegables con Buscar; cada local elegido se quita con su ✕; si hay más de 5, tocá **+N más** para verlos todos; **Seleccionar todos** / **Quitar todos** elige o quita todos los que muestra la lista: si escribiste en Buscar, solo los encontrados), o desmarcá **Puede entrar**. Si sos vos, la lista **Rol** está deshabilitada.
+2. Cambiá **Rol**, **Locales a cargo** o **Técnicos a cargo** (listas desplegables con Buscar; cada local elegido se quita con su ✕; si hay más de 5, tocá **+N más** para verlos todos; **Seleccionar todos** / **Quitar todos** elige o quita todos los que muestra la lista: si escribiste en Buscar, solo los encontrados), o desmarcá **Puede entrar**. Si sos vos, la lista **Rol** está deshabilitada.
 3. Tocá **Guardar**.
 **Resultado:** "Listo. Se guardaron los cambios."
 Si la persona tiene herramientas a cargo, arriba aparece "Tiene N herramienta(s) a cargo. Pedí que las devuelva antes de desactivarlo." (o "Está desactivado y sigue con N herramienta(s) a cargo.") con el enlace **Qué tiene cada uno**. Solo avisa: igual se puede desactivar.
@@ -91,3 +91,20 @@ Sirve para quien se olvidó la contraseña o para darle una a quien se cargó si
 ## + Nuevo … en las listas
 
 En "Rol" y "Locales", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.
+
+## Técnicos a cargo de un supervisor (ADR 132)
+
+Para que un **Supervisor regional** siga a sus técnicos aunque trabajen en locales que no son suyos.
+
+1. En **Personal**, tocá el nombre del supervisor.
+2. En **Técnicos a cargo** (aparece cuando el rol tiene locales a cargo; ayuda: "Para supervisores: ve las OT y
+   pedidos de estos técnicos. Cada técnico nuevo arranca con sus mismos locales."), elegí los técnicos. Es la misma
+   lista con Buscar, ✕ en cada elegido y **+N más** si son más de 5.
+3. Tocá **Guardar**. Vuelve a **Personal** con "Listo. Se guardaron los cambios." y la columna **Técnicos a cargo**.
+
+Qué pasa:
+- Cada técnico que sumás **arranca con los mismos locales que el supervisor** (se suman a los que ya tenía). Después
+  se cambian en **Técnicos › ficha del técnico › Locales**.
+- El supervisor ve las OT de sus técnicos, los pedidos que hicieron o que están en esas OT, sus técnicos en la
+  **Agenda**, y los reportes con ese trabajo. Solo para ver: no ejecuta ni asigna esas OT.
+- Para sacarle un técnico, tocá su ✕ y **Guardar**. Los locales del técnico no se tocan.

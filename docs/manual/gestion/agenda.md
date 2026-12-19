@@ -2,7 +2,7 @@
 
 **Para qué sirve:** ver las OT como un almanaque: el **mes** entero, una **semana** o un **día**, con el estado al día
 de cada OT, y encontrarlas rápido con **filtros** y **búsqueda**. También sirve para pasar una OT a otro día.
-**Quién la ve:** permiso `agenda.ver` (el técnico ve **Mi agenda**, solo lo suyo) · **Cómo se llega:** Operación ›
+**Quién la ve:** permiso `agenda.ver` (el técnico ve **Mi agenda**, solo lo suyo; el **Supervisor regional** ve las OT de sus locales y de sus **técnicos a cargo**, con sus técnicos como filas – ADR 132) · **Cómo se llega:** Operación ›
 **Agenda** (`/admin/agenda`). Se abre en la última vista que usaste (la primera vez, **Mes**).
 
 ## Qué hay en la pantalla

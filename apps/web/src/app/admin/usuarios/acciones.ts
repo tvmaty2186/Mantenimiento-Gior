@@ -50,7 +50,11 @@ export async function guardarUsuario(_previo: EstadoUsuario, formulario: FormDat
   if (!rolId) return { errores: { rolId: 'Elegí un rol.' }, mensaje: 'Revisá los campos marcados.' };
   const res = await (await repositorio()).guardarMembresia(
     empresa.id, id,
-    { rolId, locales: formulario.getAll('locales').map(String), activo: formulario.get('activo') === 'si' },
+    {
+      rolId, locales: formulario.getAll('locales').map(String), activo: formulario.get('activo') === 'si',
+      // Técnicos a cargo (ADR 132): solo si el campo estaba en la ficha.
+      ...(formulario.get('conTecnicos') === 'si' ? { tecnicos: formulario.getAll('tecnicos').map(String) } : {}),
+    },
     Number(formulario.get('version')),
   );
   if (!res.ok) return { mensaje: res.mensaje };

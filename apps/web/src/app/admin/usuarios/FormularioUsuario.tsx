@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Save, Send } from 'lucide-react';
-import { Alerta, Boton, Campo, Casilla, Entrada, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Casilla, Desplegable, Entrada, textos } from '@gior/ui';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { RolAsignable } from '@/lib/datos/tipos';
 import { useEnvio } from '@/componentes/useEnvio';
@@ -12,7 +12,9 @@ interface Props {
   modo: 'invitar' | 'editar';
   roles: RolAsignable[];
   locales: Array<{ id: string; nombre: string }>;
-  valores?: { membresiaId: string; version: number; rolId: string; locales: string[]; activo: boolean };
+  /** Técnicos que se le pueden poner a cargo (ADR 132). Solo al editar. */
+  tecnicos?: Array<{ id: string; nombre: string }>;
+  valores?: { membresiaId: string; version: number; rolId: string; locales: string[]; activo: boolean; tecnicos?: string[] };
   /** Al invitar desde la ficha de un local: rol y locales ya elegidos. */
   inicial?: { rolId: string; locales: string[] } | undefined;
   /** Editarse a uno mismo: no se cambia el rol ni se desactiva. */
@@ -21,12 +23,16 @@ interface Props {
   puedeDesactivar?: boolean;
 }
 
-export function FormularioUsuario({ modo, roles, locales, valores, inicial, esVos = false, puedeEditar = true, puedeDesactivar = true }: Props) {
+export function FormularioUsuario({ modo, roles, locales, tecnicos = [], valores, inicial, esVos = false, puedeEditar = true, puedeDesactivar = true }: Props) {
   const { estado, enviar, enviando } = useEnvio<EstadoUsuario>(modo === 'invitar' ? invitar : guardarUsuario, {});
   const e = estado.errores ?? {};
   // Rol y locales con el desplegable (ADR 058). Deshabilitado igual manda lo elegido (campos ocultos).
   const [rolId, setRolId] = useState(valores?.rolId ?? inicial?.rolId ?? '');
   const [localesElegidos, setLocalesElegidos] = useState(valores?.locales ?? inicial?.locales ?? []);
+  const [tecnicosElegidos, setTecnicosElegidos] = useState(valores?.tecnicos ?? []);
+  // Técnicos a cargo (ADR 132): para roles con locales a cargo (supervisor), o si ya tiene técnicos elegidos.
+  const conTecnicos = modo === 'editar' && tecnicos.length > 0
+    && (roles.some((r) => r.id === rolId && r.usaLocales) || tecnicosElegidos.length > 0);
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
@@ -46,7 +52,7 @@ export function FormularioUsuario({ modo, roles, locales, valores, inicial, esVo
           </Campo>
         </div>
       ) : null}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className={`grid gap-5 md:grid-cols-2 ${conTecnicos ? 'xl:grid-cols-3' : ''}`}>
         <Campo etiqueta={textos.etiquetas.rol} ayuda={textos.ayudas.rolInvitacion} error={e.rolId}>
           <DesplegableConAlta alta="rol"
             name="rolId"
@@ -61,6 +67,12 @@ export function FormularioUsuario({ modo, roles, locales, valores, inicial, esVo
             <DesplegableConAlta alta="local" name="locales" multiple opciones={locales} valor={localesElegidos} alCambiar={setLocalesElegidos} disabled={!puedeEditar} />
           </Campo>
         ) : null}
+        {conTecnicos ? (
+          <Campo etiqueta={textos.etiquetas.tecnicosACargo} ayuda={textos.ayudas.tecnicosACargo} error={e.tecnicos}>
+            <Desplegable name="tecnicos" multiple opciones={tecnicos} valor={tecnicosElegidos} alCambiar={setTecnicosElegidos} disabled={!puedeEditar} />
+          </Campo>
+        ) : null}
+        {conTecnicos ? <input type="hidden" name="conTecnicos" value="si" /> : null}
       </div>
       {modo === 'editar' ? (
         <>

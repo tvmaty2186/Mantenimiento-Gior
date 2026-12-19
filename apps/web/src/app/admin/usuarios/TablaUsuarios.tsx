@@ -9,7 +9,7 @@ import { SIN_MAIL, type UsuarioEmpresa } from '@/lib/datos/tipos';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
-type Fila = UsuarioEmpresa & { localesTexto: string };
+type Fila = UsuarioEmpresa & { localesTexto: string; tecnicosTexto?: string };
 
 function estado(u: UsuarioEmpresa) {
   if (!u.activo) return { tono: 'neutro' as const, texto: textos.estados.inactivo };
@@ -30,6 +30,7 @@ export function TablaUsuarios({
   clavePreferencias: string;
 }) {
   const puedeEditar = usePuede('usuarios.desactivar');
+  const conTecnicos = usuarios.some((u) => !!u.tecnicosTexto);
   const columnas = useMemo<Columna<Fila>[]>(
     () => [
       {
@@ -49,6 +50,8 @@ export function TablaUsuarios({
       { id: 'rol', titulo: textos.etiquetas.rol, valor: (u) => u.rolNombre },
       // Sin locales elegidos ve todos los de la empresa.
       { id: 'locales', titulo: textos.etiquetas.localesACargo, valor: (u) => u.localesTexto || textos.etiquetas.todos },
+      // ADR 132: solo aparece si alguien tiene técnicos a cargo (no ocupa lugar si nadie tiene).
+      ...(conTecnicos ? [{ id: 'tecnicos', titulo: textos.etiquetas.tecnicosACargo, valor: (u: Fila) => u.tecnicosTexto ?? '' }] : []),
       {
         id: 'estado',
         titulo: textos.etiquetas.estado,
@@ -69,7 +72,7 @@ export function TablaUsuarios({
       },
       ...(puedeEditar ? [columnaAcciones<Fila>('persona', (u) => ({ id: u.usuarioId, nombre: `${u.nombre} ${u.apellido}`.trim(), editar: `/admin/usuarios/${encodeURIComponent(u.membresiaId)}`, activo: u.activo, eliminable: u.usuarioId !== yoId && u.gestionable !== false }))] : []),
     ],
-    [puedeEditar, yoId],
+    [puedeEditar, yoId, conTecnicos],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

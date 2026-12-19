@@ -70,7 +70,7 @@ tiene_permiso(p_permiso text, p_empresa uuid, p_local uuid default null, p_propi
 ```
 
 - Busca la membresía activa del usuario en la empresa, su rol y el alcance del permiso.
-- `empresa` → true; `locales_asignados` → true si `p_local` está entre sus locales; `propio` → true si `p_propietario = auth.uid()`.
+- `empresa` → true; `locales_asignados` → true si `p_local` está entre sus locales, o si `p_propietario` es él o uno de sus **técnicos a cargo** (`membresia_tecnicos`, ADR 132; en OT y pedidos solo para ver); `propio` → true si `p_propietario = auth.uid()`.
 - Se marca `STABLE` y `SECURITY DEFINER` con `search_path` fijo; los permisos del usuario se cachean por transacción.
 
 Cada tabla tiene políticas RLS que la usan. Ejemplo:

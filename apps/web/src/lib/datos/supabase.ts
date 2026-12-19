@@ -2299,6 +2299,7 @@ export const repositorioSupabase: Repositorio = {
       membresiaId: f.membresia_id, usuarioId: f.usuario_id, nombre: f.nombre, apellido: f.apellido, email: f.email ?? '',
       rolId: f.rol_id, rolNombre: f.rol_nombre, locales: f.locales ?? [], activo: f.activo, ultimoIngreso: f.ultimo_ingreso,
       version: f.version, nombreUsuario: f.nombre_usuario ?? null, telefono: f.telefono ?? null, gestionable: !!f.gestionable,
+      tecnicos: f.tecnicos ?? [],
     }));
   },
 
@@ -2438,6 +2439,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('guardar_membresia', {
       p_membresia: membresiaId, p_rol: d.rolId, p_locales: d.locales, p_activo: d.activo, p_version: version,
+      ...(d.tecnicos ? { p_tecnicos: d.tecnicos } : {}),
     });
     if (error) return traducir(error);
     return { ok: true, datos: { version: data as number } };

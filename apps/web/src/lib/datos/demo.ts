@@ -161,6 +161,8 @@ const contrasenaValida = (v: unknown): v is string => typeof v === 'string' && v
 interface UsuarioDemo extends Sesion {
   membresias: Record<string, string>; // empresaId -> rolId
   locales?: Record<string, string[]>; // empresaId -> locales asignados
+  /** Técnicos a cargo (ADR 132): empresaId -> ids. */
+  tecnicosACargo?: Record<string, string[]>;
   /** Empresas donde está desactivado (ADR 032). */
   inactivo?: Record<string, boolean>;
   versiones?: Record<string, number>;
@@ -460,7 +462,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'locales.ver': 'locales_asignados', 'equipos.ver': 'locales_asignados', 'tickets.ver': 'locales_asignados',
       'tickets.crear': 'locales_asignados', 'tickets.firmar_conformidad': 'locales_asignados',
       'documentos.ver': 'locales_asignados', 'ordenes.ver': 'locales_asignados', 'planes.ver': 'locales_asignados',
-      'reportes.ver': 'locales_asignados',
+      'reportes.ver': 'locales_asignados', 'agenda.ver': 'locales_asignados',
       // ADR 114: hace recorridas, carga equipos y completa sus OT.
       'recorridas.iniciar': 'locales_asignados', 'ordenes.ejecutar': 'locales_asignados', 'equipos.crear': 'locales_asignados',
     },
@@ -589,6 +591,7 @@ function crearEstado(): EstadoDemo {
         usuarioId: 'usr-sup', nombre: 'Sergio Supervisor', email: 'supervisor@demo.gior', telefono: '11 5555-0101',
         membresias: { 'emp-demo-1': rol('emp-demo-1', 'Supervisor regional') },
         locales: { 'emp-demo-1': ['loc-palermo', 'loc-belgrano'] },
+        tecnicosACargo: { 'emp-demo-1': ['usr-tec2'] },
       },
     ],
   };
@@ -1673,7 +1676,15 @@ function aTicket(t: TicketDemo): Ticket {
 async function puedeVerTicket(t: TicketDemo): Promise<boolean> {
   if (await puedeEn(t.empresaId, 'tickets.ver', t.localId)) return true;
   const u = await usuarioActual();
-  return !!(await permisosDe(t.empresaId))['tickets.ver'] && t.creadoPor === u?.usuarioId;
+  const alcance = (await permisosDe(t.empresaId))['tickets.ver'];
+  if (!!alcance && t.creadoPor === u?.usuarioId) return true;
+  // ADR 132: los que hizo un técnico a cargo y los de una OT de sus técnicos.
+  if (alcance !== 'locales_asignados') return false;
+  const mios = aCargoDe(u, t.empresaId);
+  if (mios.length === 0) return false;
+  if (t.creadoPor && mios.includes(t.creadoPor)) return true;
+  const ot = t.otId ? estado().ordenes.get(t.otId) : undefined;
+  return !!ot && ot.asignados.some((a) => mios.includes(a.id));
 }
 
 const TEXTO_ESTADO_TICKET: Record<EstadoTicket, string> = {
@@ -1700,7 +1711,14 @@ async function puedeEnOrden(o: OrdenDemo, permiso: CodigoPermiso): Promise<boole
   if (await puedeEn(o.empresaId, permiso, o.localId)) return true;
   const u = await usuarioActual();
   const alcance = (await permisosDe(o.empresaId))[permiso];
-  return !!alcance && !!u && o.asignados.some((a) => a.id === u.usuarioId);
+  if (!!alcance && !!u && o.asignados.some((a) => a.id === u.usuarioId)) return true;
+  // ADR 132: para ver, también las OT de sus técnicos a cargo (como privado.propietario_ot).
+  return alcance === 'locales_asignados' && permiso.endsWith('.ver') && o.asignados.some((a) => aCargoDe(u, o.empresaId).includes(a.id));
+}
+
+/** Técnicos a cargo de esa persona en la empresa (ADR 132). */
+function aCargoDe(u: UsuarioDemo | null | undefined, empresaId: string): string[] {
+  return u && !u.inactivo?.[empresaId] ? (u.tecnicosACargo?.[empresaId] ?? []) : [];
 }
 
 /** Como privado.es_tecnico(): miembro con un rol que ejecuta OTs y no administra roles (ADR 105). */
@@ -5140,6 +5158,7 @@ export const repositorioDemo: Repositorio = {
         locales: [...(u.locales?.[empresaId] ?? [])], activo: !u.inactivo?.[empresaId],
         ultimoIngreso: u.ultimoIngreso ?? (u.invitado ? null : '2026-12-01T12:00:00.000Z'), version: u.versiones?.[empresaId] ?? 1,
         nombreUsuario: nombreUsuarioDe(u), telefono: u.telefono ?? null, gestionable: gestionables.has(u.usuarioId),
+        tecnicos: [...(u.tecnicosACargo?.[empresaId] ?? [])].sort(),
       }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   },
@@ -5320,6 +5339,22 @@ export const repositorioDemo: Repositorio = {
     if (d.locales.some((l) => estado().locales.get(l)?.empresaId !== empresaId)) {
       return { ok: false, codigo: 'validacion', mensaje: 'Uno de los locales no es de la empresa.' };
     }
+    // ADR 132: técnicos a cargo (sin pasar = no se tocan).
+    const antes = u.tecnicosACargo?.[empresaId] ?? [];
+    const tecnicos = d.tecnicos ? [...new Set(d.tecnicos)] : antes;
+    if (d.tecnicos && [...antes].sort().join() !== [...tecnicos].sort().join()) {
+      if (!(await puedeEn(empresaId, 'usuarios.editar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para cambiar los técnicos a cargo.' };
+      if (!(await puedeGestionar(empresaId, u))) return NO_GESTIONA;
+      if (tecnicos.includes(u.usuarioId)) return { ok: false, codigo: 'validacion', mensaje: 'Nadie puede tenerse a cargo a sí mismo.' };
+      if (tecnicos.some((t) => !esTecnico(t, empresaId))) return { ok: false, codigo: 'validacion', mensaje: 'Uno de los técnicos no es técnico activo de la empresa.' };
+    }
+    // Cada técnico nuevo arranca con los locales de su supervisor (se suman a los suyos).
+    for (const t of tecnicos.filter((x) => !antes.includes(x))) {
+      const clave = `${empresaId}|${t}`;
+      const perfil = estado().perfiles.get(clave) ?? { especialidades: [], locales: [] };
+      estado().perfiles.set(clave, { ...perfil, locales: [...new Set([...perfil.locales, ...d.locales])] });
+    }
+    u.tecnicosACargo = { ...(u.tecnicosACargo ?? {}), [empresaId]: tecnicos };
     u.membresias[empresaId] = d.rolId;
     u.locales = { ...(u.locales ?? {}), [empresaId]: [...new Set(d.locales)] };
     u.inactivo = { ...(u.inactivo ?? {}), [empresaId]: !d.activo };
@@ -5651,9 +5686,12 @@ export const repositorioDemo: Repositorio = {
   },
 
   async tecnicos(empresaId) {
-    if (!(await permisosDe(empresaId))['ordenes.ver']) return [];
+    const alcance = (await permisosDe(empresaId))['ordenes.ver'];
+    if (!alcance) return [];
+    // ADR 132: quien no ve toda la empresa y tiene técnicos a cargo, ve los suyos.
+    const mios = alcance === 'empresa' ? [] : aCargoDe(await usuarioActual(), empresaId);
     return estado()
-      .usuarios.filter((u) => esTecnico(u.usuarioId, empresaId))
+      .usuarios.filter((u) => esTecnico(u.usuarioId, empresaId) && (mios.length === 0 || mios.includes(u.usuarioId)))
       .map((u) => ({ id: u.usuarioId, nombre: u.nombre }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   },

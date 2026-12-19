@@ -48,6 +48,7 @@ export default async function PaginaPersonal({ searchParams }: { searchParams: P
           ? textos.mensajes.invitacionCancelada
           : null;
   const nombreLocal = new Map(locales.map((l) => [l.id, l.nombre]));
+  const nombrePersona = new Map(usuarios.map((u) => [u.usuarioId, `${u.nombre} ${u.apellido}`.trim() || u.nombreUsuario || u.email]));
   const porRol = new Map<string, { nombre: string; cantidad: number }>();
   for (const u of usuarios.filter((x) => x.activo)) {
     const r = porRol.get(u.rolId) ?? { nombre: u.rolNombre, cantidad: 0 };
@@ -57,7 +58,11 @@ export default async function PaginaPersonal({ searchParams }: { searchParams: P
   const roles = [...porRol.entries()].sort((a, b) => a[1].nombre.localeCompare(b[1].nombre, 'es'));
   const filas = usuarios
     .filter((u) => (verBajas ? !u.activo : u.activo && (!rol || u.rolId === rol)))
-    .map((u) => ({ ...u, localesTexto: u.locales.map((l) => nombreLocal.get(l) ?? '').filter(Boolean).join(', ') }));
+    .map((u) => ({
+      ...u,
+      localesTexto: u.locales.map((l) => nombreLocal.get(l) ?? '').filter(Boolean).join(', '),
+      tecnicosTexto: (u.tecnicos ?? []).map((t) => nombrePersona.get(t) ?? '').filter(Boolean).join(', '),
+    }));
   const chip = (activo: boolean) =>
     `inline-flex min-h-11 items-center gap-2 rounded-full border px-4 font-semibold whitespace-nowrap ${
       activo ? 'border-marca bg-marca text-sobre-marca' : 'border-borde bg-superficie text-texto hover:bg-marca-suave'

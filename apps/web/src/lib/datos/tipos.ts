@@ -1364,6 +1364,8 @@ export interface UsuarioEmpresa {
   telefono?: string | null;
   /** Quien mira la lista lo puede cambiar: tiene un rol menor que el suyo (ADR 116). */
   gestionable?: boolean;
+  /** Técnicos a cargo (ADR 132): el supervisor ve sus OT y pedidos aunque trabajen en otros locales. */
+  tecnicos?: string[];
 }
 
 /** Mail interno de quien no tiene mail (ADR 093): no se muestra. */
@@ -1727,8 +1729,9 @@ export interface Repositorio {
   proponerNombreUsuario(nombre: string, apellido: string): Promise<string>;
   sectoresLegajo(empresaId: string): Promise<string[]>;
   cancelarInvitacion(empresaId: string, id: string, version: number): Promise<Resultado>;
+  /** `tecnicos` sin pasar: no se tocan. Cada técnico nuevo arranca con los locales de la persona (ADR 132). */
   guardarMembresia(
-    empresaId: string, membresiaId: string, datos: { rolId: string; locales: string[]; activo: boolean }, version: number,
+    empresaId: string, membresiaId: string, datos: { rolId: string; locales: string[]; activo: boolean; tecnicos?: string[] }, version: number,
   ): Promise<Resultado<{ version: number }>>;
   /** Primera contraseña de quien llega por el mail de invitación (solo Supabase). */
   definirContrasena(accessToken: string, refreshToken: string, contrasena: string): Promise<Resultado>;

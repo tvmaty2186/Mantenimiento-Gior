@@ -28,10 +28,11 @@ export default async function PaginaUsuario({
   const id = decodeURIComponent((await params).id);
   const q = await searchParams;
   const repo = await repositorio();
-  const [usuarios, rolesAsignables, locales] = await Promise.all([
+  const [usuarios, rolesAsignables, locales, tecnicosEmpresa] = await Promise.all([
     repo.usuariosEmpresa(empresa.id),
     repo.rolesAsignables(empresa.id),
     repo.locales(empresa.id),
+    repo.tecnicos(empresa.id),
   ]);
   const u = usuarios.find((x) => x.membresiaId === id);
   if (!u) notFound();
@@ -54,6 +55,12 @@ export default async function PaginaUsuario({
     ? rolesAsignables
     : [{ id: u.rolId, nombre: u.rolNombre, usaLocales: false }, ...rolesAsignables];
   const nombre = `${u.nombre} ${u.apellido}`.trim() || u.nombreUsuario || u.email;
+  // Técnicos a cargo (ADR 132): los técnicos de la empresa menos la misma persona; los ya elegidos siempre aparecen.
+  const nombrePersona = new Map(usuarios.map((x) => [x.usuarioId, `${x.nombre} ${x.apellido}`.trim() || x.nombreUsuario || x.email]));
+  const tecnicos = [
+    ...tecnicosEmpresa.filter((t) => t.id !== u.usuarioId),
+    ...(u.tecnicos ?? []).filter((id) => !tecnicosEmpresa.some((t) => t.id === id)).map((id) => ({ id, nombre: nombrePersona.get(id) ?? id })),
+  ];
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
@@ -93,7 +100,8 @@ export default async function PaginaUsuario({
           modo="editar"
           roles={roles}
           locales={locales.filter((l) => l.activo || u.locales.includes(l.id)).map((l) => ({ id: l.id, nombre: l.nombre }))}
-          valores={{ membresiaId: u.membresiaId, version: u.version, rolId: u.rolId, locales: u.locales, activo: u.activo }}
+          tecnicos={tecnicos}
+          valores={{ membresiaId: u.membresiaId, version: u.version, rolId: u.rolId, locales: u.locales, activo: u.activo, tecnicos: u.tecnicos ?? [] }}
           esVos={esVos}
           puedeEditar={!soloVer && puede(permisos, 'usuarios.editar')}
           puedeDesactivar={!soloVer && puede(permisos, 'usuarios.desactivar')}

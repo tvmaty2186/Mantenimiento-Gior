@@ -46,6 +46,7 @@ empresas ─┬─< locales ─┬─< equipos ─┬─< ordenes_trabajo >─�
 | `usuarios` | id (= auth.users.id), nombre, apellido, telefono, foto, es_superadmin |
 | `membresias` | usuario_id, empresa_id, rol_id, activo |
 | `membresia_locales` | membresia_id, local_id (locales asignados para alcance "solo locales asignados") |
+| `membresia_tecnicos` | empresa_id, membresia_id, tecnico_id (técnicos a cargo de un supervisor: con alcance "locales asignados" ve lo de esos técnicos – ADR 132) |
 | `permisos` | codigo (ej. `ordenes.asignar`), modulo, descripcion, alcances_posibles — **catálogo definido en código** y sincronizado por migración |
 | `roles` | empresa_id (null = plantilla global), nombre, descripcion, es_plantilla, activo |
 | `rol_permisos` | rol_id, permiso_codigo, alcance (`empresa`/`locales_asignados`/`propio`) |

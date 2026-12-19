@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { elegidasEn, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** Todo el personal por rol y el personal de cada local (ADR 088). */
 test.describe('Personal', () => {
@@ -44,5 +44,30 @@ test.describe('Personal', () => {
     await expect(locales.getByText(/Palermo/)).toBeVisible();
     await expect(locales.getByText(/Belgrano/)).toBeVisible();
     await expect(locales.getByText(/Caballito/)).toHaveCount(0);
+  });
+  test('al supervisor se le eligen técnicos a cargo y ve lo de ellos (ADR 132)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/personal');
+    // Alguien ya tiene técnicos a cargo: aparece la columna.
+    await expect(page.getByRole('columnheader', { name: /Técnicos a cargo/ })).toBeVisible();
+    await page.getByRole('link', { name: 'Sergio Supervisor' }).click();
+    const campo = page.getByRole('button', { name: /^Técnicos a cargo/ });
+    await expect(campo).toBeVisible();
+    await expect(elegidasEn(page).last().getByRole('button', { name: 'Quitar Tamara Técnica' })).toBeVisible();
+    await elegirEnDesplegable(page, /^Técnicos a cargo/, 'Tomás Técnico');
+    await page.getByRole('button', { name: 'Guardar' }).first().click();
+    await expect(page).toHaveURL(/guardado=1/);
+    await expect(page.getByRole('row', { name: /Sergio Supervisor/ })).toContainText('Tomás Técnico');
+    // Tomás arranca con los locales de Sergio.
+    await page.goto('/admin/tecnicos/usr-tec');
+    await expect(page.getByText('Palermo').first()).toBeVisible();
+
+    // El supervisor ve la OT de su técnica en un local que no es suyo, y su Agenda.
+    await page.context().clearCookies();
+    await ingresar(page, 'supervisor@demo.gior');
+    await page.goto('/admin/ordenes');
+    await expect(page.getByText('Plancha con encendido intermitente')).toBeVisible();
+    await page.goto('/admin/agenda');
+    await expect(page.getByRole('heading', { name: 'Agenda', level: 1 })).toBeVisible();
   });
 });
