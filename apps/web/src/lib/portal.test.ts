@@ -74,6 +74,7 @@ describe('rutaDelPortal (ADR 134)', () => {
     expect(rutaDelPortal('/admin/avisos')).toBe('/local/avisos');
     expect(rutaDelPortal('/admin/avisos/configurar')).toBe('/local/avisos/configurar');
     expect(rutaDelPortal('/admin/mi-legajo')).toBe('/local/mi-legajo');
+    expect(rutaDelPortal('/admin/tickets/nuevo')).toBe('/local/nuevo');
   });
   it('si no, al inicio del portal', () => {
     expect(rutaDelPortal('/admin')).toBe('/local');

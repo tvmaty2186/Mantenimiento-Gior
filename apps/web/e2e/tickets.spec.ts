@@ -15,8 +15,7 @@ test.describe('Tickets de los locales', () => {
 
     // Los tickets se crean desde el portal (ADR 134 y 135); el panel lo devuelve ahí.
     await page.goto('/admin/tickets/nuevo');
-    await expect(page).toHaveURL(/\/local$/);
-    await page.goto('/local/nuevo');
+    await expect(page).toHaveURL(/\/local\/nuevo$/);
     await page.getByLabel(/¿Qué equipo\?/).selectOption({ label: 'Cámara frigorífica' });
     const noEnfria = page.getByRole('checkbox', { name: 'No enfría', exact: true });
     await noEnfria.locator('xpath=ancestor::label[1]').click();
@@ -41,8 +40,8 @@ test.describe('Tickets de los locales', () => {
   });
 
   test('desde la ficha del equipo se reporta una falla', async ({ page }) => {
-    // Administración: Nuevo ticket desde la ficha del equipo viene con el equipo elegido.
-    await ingresar(page);
+    // El supervisor regional (crea pedidos en el panel, no OT): Nuevo ticket desde la ficha viene con el equipo elegido.
+    await ingresar(page, 'supervisor@demo.gior');
     await page.goto('/admin/equipos/eq-emp-demo-1-2');
     await page.getByRole('link', { name: 'Nuevo ticket' }).click();
     await expect(page.getByRole('button', { name: /^Equipo/ })).toHaveText('Horno convector');

@@ -86,7 +86,7 @@ test.describe('Legajo', () => {
     await page.locator('input[name="repetir"]').fill('nueva-clave-33');
     await page.getByRole('button', { name: 'Guardar contraseña' }).click();
     await expect(page.getByText(/ya entra con la contraseña nueva/)).toBeVisible();
-    await ingresar(page, `mgomez${sufijo}`, 'nueva-clave-33');
+    await ingresar(page, `mgomez${sufijo}`, 'nueva-clave-33', { tecnicoWeb: true });
     await expect(page).toHaveURL(/\/admin/);
   });
 

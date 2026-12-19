@@ -45,6 +45,7 @@ export const CABECERA_RUTA = 'x-gior-ruta';
  */
 export function rutaDelPortal(ruta: string | null | undefined): string {
   const r = ruta ?? '';
+  if (/^\/admin\/tickets\/nuevo\/?$/.test(r)) return '/local/nuevo';
   const ticket = /^\/admin\/tickets\/([A-Za-z0-9_-]+)\/?$/.exec(r);
   if (ticket) return `/local/tickets/${ticket[1]}`;
   if (/^\/admin\/avisos\/configurar\/?$/.test(r)) return '/local/avisos/configurar';
