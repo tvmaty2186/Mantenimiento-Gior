@@ -368,7 +368,8 @@ desarrollador de Apple (solo para publicar en iPhone).
 funcionalidad"). Inicio con botones y burbujas, Cambiar local (supervisores), Pedidos (Abiertos / Para firmar),
 Técnicos (referente = Supervisor regional del local, con Llamar y WhatsApp; técnicos del local con cómo están hoy),
 Mis equipos (con problemas primero y ficha con sus pedidos) y Próximas visitas (OT del mes). Migración
-`20261219000900_portal_locales.sql` (`tecnicos_del_local`, `proximas_visitas_local`; prueba pgTAP 072).
+`20261219000900_portal_locales.sql` (`tecnicos_del_local`, `proximas_visitas_local`; prueba pgTAP 072), **aplicada en
+producción** el 19/12 con el conector de Supabase y probada como supervisor. Sin cambios en la app de técnicos.
 **Ojo en producción:** los 3 supervisores regionales tienen los 66 locales, así que cada local muestra a los 3 como
 referentes: achicar los locales de cada uno a su grupo (Personal › ficha › Locales). Todavía **no hay usuarios con rol
 Encargado de local**: crearlos con Invitar › Con contraseña (rol Encargado de local y su local).
@@ -660,3 +661,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 125: portal de encargados (avisos y legajo adentro, técnico y día, terminados con buscador, avisos al celular, Buscar actualizaciones). Migración `20261219000800_portal_encargados.sql` y Edge Function `avisos-web` en producción. |
 | 2026-12-19 | Ingreso: **Usuario o mail** (el usuario primero), teclado común en el celular y mensajes que hablan de usuario. Se sigue pudiendo entrar con el mail. Sin migraciones; actualización EAS de la app publicada el 19/12 (11:48). |
 | 2026-12-19 | Revisión del repositorio, el manual y la bitácora: `main` al día, CI en verde, base de producción con todas las migraciones, sin errores automáticos nuevos ni issues abiertos, todas las fichas nombradas en NOVEDADES existen. Corregidos datos viejos de la bitácora. |
+| 2026-12-19 | ADR 126: portal de los locales con inicio de botones (Pedidos, Técnicos con referente y estado de hoy, Mis equipos, Próximas visitas, Avisos, Mi legajo) y Cambiar local. Migración `20261219000900_portal_locales.sql` aplicada en producción. |
