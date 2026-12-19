@@ -2430,6 +2430,43 @@ export const repositorioSupabase: Repositorio = {
     return { numero: f.numero, titulo: f.titulo, estado: f.estado, puedeFirmar: f.puede_firmar };
   },
 
+  async visitaDelPedido(empresaId, ticketId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('visita_del_pedido', { p_ticket: ticketId });
+    if (error) throw error;
+    const f = (data as any[] | null)?.[0];
+    if (!f) return null;
+    return {
+      otNumero: Number(f.ot_numero),
+      estado: f.estado,
+      programadaPara: f.programada_para,
+      iniciadaEn: f.iniciada_en,
+      finalizadaEn: f.finalizada_en,
+      tecnicos: (f.tecnicos as string[] | null)?.filter(Boolean) ?? [],
+    };
+  },
+
+  async clavePublicaAvisosWeb() {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('clave_publica_avisos_web');
+    if (error) return null;
+    return typeof data === 'string' && data ? data : null;
+  },
+
+  async registrarSuscripcionWeb(empresaId, s) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('registrar_suscripcion_web', { p_empresa: empresaId, p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async quitarSuscripcionWeb(endpoint) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('quitar_suscripcion_web', { p_endpoint: endpoint });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
   async firmarConformidad(empresaId, ordenId, datos) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('firmar_conformidad', {

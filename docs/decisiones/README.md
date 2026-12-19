@@ -129,3 +129,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [122](122-seleccionar-todos.md) | Seleccionar todos en las listas desplegables de varias opciones | Aceptada |
 | [123](123-compartir-enlaces.md) | Compartir enlaces de la app, el portal y el panel; `/app` fijo para la APK | Aceptada |
 | [124](124-pruebas-rapidas.md) | Pruebas del panel rápidas: solo lo cambiado y diseño en paralelo | Aceptada |
+| [125](125-portal-encargados.md) | Portal de encargados: todo adentro, técnico y día, terminados con buscador y avisos al celular | Aceptada |

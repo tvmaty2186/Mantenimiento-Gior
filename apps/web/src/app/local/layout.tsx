@@ -8,11 +8,15 @@ import { marcaActual } from '@/lib/marca';
 import { LogoMarca } from '@/componentes/LogoMarca';
 import { salir } from '../admin/acciones';
 import { BotonVolver } from '@/componentes/BotonVolver';
+import { Actualizaciones } from '@/componentes/Actualizaciones';
 import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
 
 export const metadata: Metadata = { title: { template: '%s · Mi local', default: 'Mi local' }, manifest: '/manifest.webmanifest' };
 
-/** Portal del encargado (ADR 068): pensado para el celular, con lo justo para reportar y seguir sus pedidos. */
+/**
+ * Portal del encargado (ADR 068): pensado para el celular, con lo justo para reportar y seguir sus pedidos.
+ * Avisos y Mi legajo se abren dentro del portal; al pie, Buscar actualizaciones (ADR 125).
+ */
 export default async function LayoutLocal({ children }: { children: React.ReactNode }) {
   const { empresa, modo } = await contexto();
   const [marca, sinLeer] = await Promise.all([
@@ -35,7 +39,7 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
           <div className="ml-auto flex items-center gap-2">
             {empresa ? (
               <Link
-                href="/admin/avisos"
+                href="/local/avisos"
                 aria-label={sinLeer > 0 ? `${textos.titulos.avisos}: ${sinLeer} ${textos.estados.sinLeer.toLowerCase()}` : textos.titulos.avisos}
                 title={textos.titulos.avisos}
                 className="relative inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover"
@@ -49,7 +53,7 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
               </Link>
             ) : null}
             <Link
-              href="/admin/mi-legajo"
+              href="/local/mi-legajo"
               aria-label={textos.titulos.miLegajo}
               title={textos.titulos.miLegajo}
               className="inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover"
@@ -68,6 +72,7 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
         <BotonVolver />
         {children}
       </main>
+      <Actualizaciones />
     </div>
   );
 }

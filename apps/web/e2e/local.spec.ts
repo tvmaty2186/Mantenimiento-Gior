@@ -64,6 +64,58 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByText('El ticket se envió. Vas a ver acá cada cambio.')).toBeVisible();
   });
 
+  test('avisos y mi legajo se abren sin salir del portal (ADR 125)', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    await page.getByRole('link', { name: /^Avisos/ }).click();
+    await expect(page).toHaveURL(/\/local\/avisos$/);
+    await expect(page.getByRole('heading', { name: 'Avisos', level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Avisos en este celular' })).toBeVisible();
+    // El aviso de una OT abre el pedido de esa OT, dentro del portal.
+    await page.getByRole('link', { name: 'Asignaron a Tomás Técnico en Palermo' }).click();
+    await expect(page).toHaveURL(/\/local\/tickets\/tk-6$/);
+    await page.goto('/local/avisos');
+    await page.getByRole('link', { name: 'Mis avisos' }).click();
+    await expect(page).toHaveURL(/\/local\/avisos\/configurar$/);
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page).toHaveURL(/\/local\/avisos\/configurar\?guardado=1$/);
+    await page.getByRole('link', { name: 'Mi legajo' }).click();
+    await expect(page).toHaveURL(/\/local\/mi-legajo$/);
+    await expect(page.getByRole('heading', { name: 'Mi legajo', level: 1 })).toBeVisible();
+    // Sigue con la barra del portal y con Buscar actualizaciones al pie.
+    await expect(page.getByRole('button', { name: 'Buscar actualizaciones' })).toBeVisible();
+    // Si entra por la dirección del panel, va a la del portal.
+    await page.goto('/admin/mi-legajo');
+    await expect(page).toHaveURL(/\/local\/mi-legajo$/);
+  });
+
+  test('ve qué técnico va y qué día (ADR 125)', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    await page.getByRole('link', { name: /La freidora derecha no llega a temperatura/ }).click();
+    const visita = page.getByRole('region', { name: 'Técnico y día' });
+    await expect(visita).toContainText('Tomás Técnico');
+    await expect(visita).toContainText(/\d{2}\/\d{2}\/\d{4} 10:00/);
+    // Un pedido sin OT no muestra la sección.
+    await page.goto('/local/tickets/tk-1');
+    await expect(page.getByRole('region', { name: 'Técnico y día' })).toHaveCount(0);
+  });
+
+  test('busca en todos sus pedidos terminados (ADR 125)', async ({ page }) => {
+    await ingresar(page, 'encargado@demo.gior');
+    const terminados = page.getByRole('region', { name: /Terminados/ });
+    await expect(terminados.getByRole('listitem')).toHaveCount(3);
+    await terminados.getByRole('link', { name: 'Ver todos' }).click();
+    await expect(page).toHaveURL(/\/local\/terminados$/);
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(4);
+    await page.getByLabel('Buscar').fill('heladera');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page).toHaveURL(/q=heladera/);
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
+    await expect(page.getByText('La heladera de bebidas no enfría')).toBeVisible();
+    await page.getByLabel('Buscar').fill('ascensor');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page.getByText('No hay pedidos terminados con esa búsqueda.')).toBeVisible();
+  });
+
   test('el administrador sigue entrando al panel', async ({ page }) => {
     await ingresar(page);
     await expect(page).toHaveURL(/\/admin/);

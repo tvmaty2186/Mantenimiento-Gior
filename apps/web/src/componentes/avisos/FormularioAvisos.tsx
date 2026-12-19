@@ -12,12 +12,13 @@ export interface GrupoFormulario {
   avisos: Array<{ codigo: string; etiqueta: string; activo: boolean }>;
 }
 
-export function FormularioAvisos({ grupos }: { grupos: GrupoFormulario[] }) {
+export function FormularioAvisos({ grupos, volver }: { grupos: GrupoFormulario[]; volver: string }) {
   const { estado, enviar, enviando } = useEnvio<EstadoAvisos>(guardarMisAvisos, {});
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
+      <input type="hidden" name="volver" value={volver} />
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className={volver.startsWith('/local') ? 'flex flex-col gap-6' : 'grid gap-6 md:grid-cols-2 xl:grid-cols-3'}>
         {grupos.map((g) => (
           <fieldset key={g.id} className="flex min-w-0 flex-col gap-2">
             <legend className="mb-2 font-semibold">{g.titulo}</legend>

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { KeyRound } from 'lucide-react';
 import { Alerta, Boton, Campo, Entrada, textos } from '@gior/ui';
 import { useEnvio } from '@/componentes/useEnvio';
-import { cambiarContrasena, type EstadoContrasena } from './acciones';
+import { cambiarContrasena, type EstadoContrasena } from './acciones-contrasena';
 
 /** Cambiar contraseña sin salir (antes había que usar "¿Olvidaste tu contraseña?"). */
 export function FormularioContrasena() {

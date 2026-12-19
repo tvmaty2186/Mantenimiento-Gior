@@ -48,6 +48,9 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   - Los mails (invitación, elegir contraseña) salen con el texto en inglés de Supabase: para cambiarlos a español
     hace falta un SMTP propio (ej. Resend). El correo incluido manda **2 mails por hora** como máximo.
 - **Edge Functions:** `invitar` (manda las invitaciones; ADR 032).
+  `avisos-web` (avisos al navegador del celular, Web Push; ADR 125): la llama la base con la clave compartida.
+  Secretos en **Vault**: `avisos_web_url`, `avisos_web_clave`, `avisos_web_vapid_publica`, `avisos_web_vapid_privada`
+  (las VAPID las genera la función; nadie las ve).
   - Contraseñas de 8 caracteres o más.
 - **Extensiones:** `pgcrypto`, `pg_cron` (tareas programadas, ver la tabla más abajo), `pg_net` (avisos push).
 
@@ -360,8 +363,14 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Portal de encargados (19/12, ADR 125):** avisos y Mi legajo dentro del portal, **Técnico y día** en el pedido,
+**Terminados** con buscador, **Avisos en este celular** (Web Push) y **Buscar actualizaciones**. Migración
+`20261219000800_portal_encargados.sql` aplicada en producción (con el conector de Supabase, aprobado por el dueño);
+Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `avisos_web_url`, `avisos_web_clave`
+(generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
+Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219000600_rls_auth_uid_una_vez.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261219000800_portal_encargados.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
@@ -638,3 +647,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | Panel: en Nueva entrega y Nuevo pedido, los carteles rojos de un renglón se borran al corregirlo (parecía trabado con "Elegí un artículo o escribí qué es"). Sin migraciones. |
 | 2026-12-19 | ADR 123: Configuración › Compartir enlaces (app de técnicos, portal de los locales y panel, con WhatsApp, Compartir y Copiar enlace) y `/app`, enlace fijo de la APK. Sin migraciones. |
 | 2026-12-19 | ADR 124: pruebas del panel rápidas. `e2e:cambios` corre solo lo cambiado (~1 min); la tanda completa baja de 20 a ~10 min (diseño de a 4) y en GitHub va en dos trabajos a la vez. Arreglada una prueba de Solicitudes que fallaba de a ratos. |
+| 2026-12-19 | ADR 125: portal de encargados (avisos y legajo adentro, técnico y día, terminados con buscador, avisos al celular, Buscar actualizaciones). Migración `20261219000800_portal_encargados.sql` y Edge Function `avisos-web` en producción. |
