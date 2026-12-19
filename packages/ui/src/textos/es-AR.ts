@@ -147,6 +147,8 @@ export const textos = {
     ocultarCerca: 'Ocultar cercanos',
     verTodos: 'Ver todos',
     verTodas: 'Ver todas',
+    nMas: '+{n} más',
+    verMenos: 'Ver menos',
     deshacer: 'Deshacer',
     activarStock: 'Activar en Mi empresa',
     acercar: 'Acercar',

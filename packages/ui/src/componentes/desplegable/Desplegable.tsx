@@ -65,6 +65,7 @@ export function Desplegable({
   const [activa, setActiva] = useState(0);
   const [haciaArriba, setHaciaArriba] = useState(false);
   const [altoMaximo, setAltoMaximo] = useState<number | undefined>(undefined);
+  const [verElegidas, setVerElegidas] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
@@ -169,8 +170,19 @@ export function Desplegable({
     }
   };
 
-  // En múltiple el campo dice cuántas hay; los nombres van una sola vez, en las etiquetas de abajo.
-  const resumen = multiple ? (elegidas.length === 0 ? null : `${textos.etiquetas.elegiste} ${elegidas.length}`) : (elegidas[0]?.nombre ?? null);
+  // En múltiple el campo dice cuántas hay ("Todos (66)" si están todas); los nombres van en las etiquetas de abajo.
+  const todas = elegidas.length > 1 && elegidas.length === opciones.length;
+  const resumen = multiple
+    ? elegidas.length === 0
+      ? null
+      : todas
+        ? `${textos.etiquetas.todos} (${elegidas.length})`
+        : `${textos.etiquetas.elegiste} ${elegidas.length}`
+    : (elegidas[0]?.nombre ?? null);
+  // ADR 126: con muchas elegidas, las etiquetas llenaban la pantalla. Se ven las primeras y "+N más"; al tocarlo,
+  // todas en un cuadro de alto fijo con desplazamiento, y "Ver menos".
+  const muchas = elegidas.length > MAX_ETIQUETAS;
+  const aLaVista = muchas && !verElegidas ? elegidas.slice(0, MAX_ETIQUETAS - 1) : elegidas;
   const vaciable = !multiple && opcional && elegidas.length > 0 && !disabled;
   const soloOtros = grupos.length > 0 && grupos[0]!.clave === 'otros';
 
@@ -225,25 +237,54 @@ export function Desplegable({
       </div>
 
       {multiple && elegidas.length > 0 ? (
-        <ul aria-label={textos.etiquetas.elegidas} className="flex flex-wrap gap-2">
-          {elegidas.map((o) => (
-            <li key={o.id} className="flex h-11 max-w-full items-center rounded-full bg-marca-suave pl-3 text-sm font-semibold text-texto sm:h-8">
-              <span className="truncate" title={o.nombre}>
-                {o.nombre}
-              </span>
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => alCambiar(valor.filter((x) => x !== o.id))}
-                aria-label={`${textos.botones.quitar} ${o.nombre}`}
-                title={`${textos.botones.quitar} ${o.nombre}`}
-                className="flex size-11 shrink-0 items-center justify-center rounded-full text-texto-2 hover:text-texto sm:size-8"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="flex min-w-0 flex-col gap-2">
+          <ul
+            aria-label={textos.etiquetas.elegidas}
+            className={cx('flex flex-wrap gap-2', muchas && verElegidas && 'max-h-48 overflow-y-auto rounded border border-borde p-2')}
+          >
+            {aLaVista.map((o) => (
+              <li key={o.id} className="flex h-11 max-w-full items-center rounded-full bg-marca-suave pl-3 text-sm font-semibold text-texto sm:h-8">
+                <span className="truncate" title={o.nombre}>
+                  {o.nombre}
+                </span>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => alCambiar(valor.filter((x) => x !== o.id))}
+                  aria-label={`${textos.botones.quitar} ${o.nombre}`}
+                  title={`${textos.botones.quitar} ${o.nombre}`}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-texto-2 hover:text-texto sm:size-8"
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              </li>
+            ))}
+            {muchas && !verElegidas ? (
+              <li className="flex">
+                <button
+                  type="button"
+                  data-ver-elegidas
+                  aria-expanded={false}
+                  onClick={() => setVerElegidas(true)}
+                  className="flex h-11 items-center whitespace-nowrap rounded-full border border-borde px-3 text-sm font-semibold text-marca hover:bg-superficie sm:h-8"
+                >
+                  {textos.botones.nMas.replace('{n}', String(elegidas.length - aLaVista.length))}
+                </button>
+              </li>
+            ) : null}
+          </ul>
+          {muchas && verElegidas ? (
+            <button
+              type="button"
+              data-ver-elegidas
+              aria-expanded
+              onClick={() => setVerElegidas(false)}
+              className="flex min-h-11 items-center self-start whitespace-nowrap rounded px-2 text-sm font-semibold text-marca hover:bg-superficie sm:min-h-8"
+            >
+              {textos.botones.verMenos}
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       {abierto ? (
@@ -402,6 +443,9 @@ export function Desplegable({
     </div>
   );
 }
+
+/** Más de estas elegidas: se ven las primeras y "+N más" (ADR 126). */
+const MAX_ETIQUETAS = 5;
 
 /** Borde inferior de las barras fijas de arriba (`data-barra-fija`), para que la lista no quede debajo. */
 function bordeBarrasFijas(): number {

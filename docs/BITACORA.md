@@ -381,6 +381,8 @@ falta de pago al pasar los 2000 minutos gratis de un repo privado). Revisado ant
 historial; las llaves viven en los secretos de GitHub. Ojo: los issues `error-automatico` también son públicos.
 **Pruebas rápidas (19/12, ADR 124):** mientras se trabaja, `pnpm --filter @gior/web e2e:cambios`; antes de unir a
 `main`, `pnpm --filter @gior/web e2e` (~10 min). Ver doc 09 §2.1.
+**Errores automáticos (19/12):** los 2 abiertos (constructor de formularios, 18/12) eran del panel viejo (`cadff9a`) sin los tipos de pregunta de ADR 114; se arreglaron solos con el despliegue siguiente y quedaron **Resuelto**. En esta sesión `errores_a_github.py` no anduvo (falta la credencial de api.supabase.com en el entorno); se leyó con el conector de Supabase.
+**Etiquetas compactas (19/12, ADR 126):** listas múltiples con más de 5 elegidas muestran 4 y "+N más".
 **Compartir enlaces (19/12, ADR 123):** Configuración › Compartir enlaces. La APK se baja de `/app`; falta que el
 dueño suba la APK como versión de GitHub (pasos en §2.2, punto 7) para que el enlace no venza el 28/12.
 **App de técnicos – Inicio nuevo (19/12, ADR 121):** inicio con botones por función y burbuja roja de pendientes,
@@ -650,3 +652,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 124: pruebas del panel rápidas. `e2e:cambios` corre solo lo cambiado (~1 min); la tanda completa baja de 20 a ~10 min (diseño de a 4) y en GitHub va en dos trabajos a la vez. Arreglada una prueba de Solicitudes que fallaba de a ratos. |
 | 2026-12-19 | ADR 125: portal de encargados (avisos y legajo adentro, técnico y día, terminados con buscador, avisos al celular, Buscar actualizaciones). Migración `20261219000800_portal_encargados.sql` y Edge Function `avisos-web` en producción. |
 | 2026-12-19 | Ingreso: **Usuario o mail** (el usuario primero), teclado común en el celular y mensajes que hablan de usuario. Se sigue pudiendo entrar con el mail. Sin migraciones; la app lo recibe en la próxima actualización EAS. |
+| 2026-12-19 | ADR 126: listas desplegables múltiples con más de 5 elegidas muestran las primeras 4 y "+N más" (cuadro con desplazamiento y "Ver menos"); "Todos (N)" si están todas. Errores automáticos del 18/12 marcados como resueltos. Sin migraciones. |

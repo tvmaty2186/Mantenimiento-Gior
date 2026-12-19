@@ -131,6 +131,18 @@ test.describe('Usuarios', () => {
     await expect(page.getByRole('listbox').getByRole('option', { selected: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Seleccionar todos' }).click();
     await page.keyboard.press('Escape');
-    await expect(elegidasEn(page).getByRole('listitem')).toHaveCount(total);
+    await expect(page.getByRole('button', { name: /^Locales a cargo/ })).toContainText(`Todos (${total})`);
+    // ADR 126: con muchas elegidas no se llena la pantalla de etiquetas: las primeras y "+N más".
+    if (total > 5) {
+      await expect(elegidasEn(page).getByRole('button', { name: /^Quitar / })).toHaveCount(4);
+      await elegidasEn(page).getByRole('button', { name: `+${total - 4} más` }).click();
+      await expect(elegidasEn(page).getByRole('button', { name: /^Quitar / })).toHaveCount(total);
+      const alto = (await elegidasEn(page).boundingBox())!.height;
+      expect(alto).toBeLessThanOrEqual(200);
+      await page.getByRole('button', { name: 'Ver menos' }).click();
+      await expect(elegidasEn(page).getByRole('button', { name: /^Quitar / })).toHaveCount(4);
+    } else {
+      await expect(elegidasEn(page).getByRole('button', { name: /^Quitar / })).toHaveCount(total);
+    }
   });
 });

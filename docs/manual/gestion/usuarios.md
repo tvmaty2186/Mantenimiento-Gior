@@ -21,7 +21,7 @@
 3. Completá el legajo, en este orden (todo es opcional menos el **Nombre**; ver [Mi legajo](mi-legajo.md)):
    - **Datos personales:** **Foto**, **Nombre** (ejemplo: `Lucas`), **Apellido** (`Pérez`).
    - **Contacto:** **Teléfono (WhatsApp)** (`11 5555-0000`), **Email** (obligatorio solo **Por mail**). **Por WhatsApp** el teléfono es obligatorio.
-   - **Trabajo:** **Rol**, **Locales a cargo** (para encargados; arriba de la lista, **Seleccionar todos** elige todos los locales de una vez y, si ya están todos, el mismo botón dice **Quitar todos**), **Sector**, **Vehículo a cargo**.
+   - **Trabajo:** **Rol**, **Locales a cargo** (para encargados; arriba de la lista, **Seleccionar todos** elige todos los locales de una vez y, si ya están todos, el mismo botón dice **Quitar todos**; con todos elegidos el campo dice **Todos (66)**. Con más de 5 locales elegidos se ven los primeros 4 y **+N más**: tocalo para ver todos en un cuadro con desplazamiento y **Ver menos** para achicarlo), **Sector**, **Vehículo a cargo**.
    - **Ropa de trabajo:** **Talle de remera**, **Talle de pantalón**, **Talle de zapatos**, **Talle de campera**.
    - **Acceso al sistema:** **Nombre de usuario** se arma solo con la inicial del nombre y el apellido (`lperez`); se puede cambiar. **Contraseña**: "La elige la persona con el enlace, o se la ponés con Poner contraseña." (con **Con contraseña**, la escribís acá).
 4. Tocá **Invitar**.
@@ -41,7 +41,7 @@ Para dar de alta a alguien de punta a punta, sin mandarle nada: vos elegís el u
 
 ### Cambiar rol, locales o desactivar
 1. Tocá el **nombre** de la persona.
-2. Cambiá **Rol** o **Locales a cargo** (listas desplegables con Buscar; cada local elegido se quita con su ✕; **Seleccionar todos** / **Quitar todos** elige o quita todos los que muestra la lista: si escribiste en Buscar, solo los encontrados), o desmarcá **Puede entrar**. Si sos vos, la lista **Rol** está deshabilitada.
+2. Cambiá **Rol** o **Locales a cargo** (listas desplegables con Buscar; cada local elegido se quita con su ✕; si hay más de 5, tocá **+N más** para verlos todos; **Seleccionar todos** / **Quitar todos** elige o quita todos los que muestra la lista: si escribiste en Buscar, solo los encontrados), o desmarcá **Puede entrar**. Si sos vos, la lista **Rol** está deshabilitada.
 3. Tocá **Guardar**.
 **Resultado:** "Listo. Se guardaron los cambios."
 Si la persona tiene herramientas a cargo, arriba aparece "Tiene N herramienta(s) a cargo. Pedí que las devuelva antes de desactivarlo." (o "Está desactivado y sigue con N herramienta(s) a cargo.") con el enlace **Qué tiene cada uno**. Solo avisa: igual se puede desactivar.
