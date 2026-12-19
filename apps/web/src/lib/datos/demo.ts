@@ -1453,11 +1453,6 @@ function crearErrores(): Map<string, GrupoError & { huella: string; casos: CasoE
   return m;
 }
 
-/** Solo para pruebas automáticas: vuelve los datos al estado inicial. */
-export function reiniciarDemo() {
-  global.__giorDemo = crearEstado();
-}
-
 async function usuarioActual(): Promise<UsuarioDemo | null> {
   const id = (await cookies()).get(COOKIE_SESION)?.value;
   return estado().usuarios.find((u) => u.usuarioId === id) ?? null;

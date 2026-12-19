@@ -16,7 +16,7 @@ programado ni código viejo molestando".
 | Datos | ✅ Sin tickets ni OT en estados inconsistentes |
 | **CI de GitHub** | ❌ **No corre desde el 19/12: problema de pago de la cuenta de GitHub** |
 | Dependencias | ⚠️ 1 vulnerabilidad alta (zod) y 5 moderadas (solo en herramientas de la app) |
-| Código sin uso | ⚠️ Poco: 3 funciones y 2 dependencias sin declarar |
+| Código sin uso | ✅ Las 3 funciones sin uso ya se borraron |
 | Rendimiento a futuro | ⚠️ Algunas pantallas traen todo y filtran en el panel; 23 reglas de la base se pueden optimizar |
 
 ## 1. Urgente
@@ -51,18 +51,18 @@ pago o sube el límite de gasto de Actions.
   está bien así.
 
 ## 4. Código viejo o sin uso
-- Funciones exportadas que nadie usa: `resumenTurno` (`lib/turnos.ts`), `MODALIDAD_HERRAMIENTA`
-  (`componentes/estados.ts`) y `reiniciarDemo` (`lib/datos/demo.ts`). Se pueden borrar.
+- Funciones exportadas que nadie usaba: `resumenTurno` (`lib/turnos.ts`), `MODALIDAD_HERRAMIENTA`
+  (`componentes/estados.ts`) y `reiniciarDemo` (`lib/datos/demo.ts`). **Ya se borraron** (19/12).
 - Unas 20 exportaciones más solo se usan dentro de su propio archivo (no molestan; se puede sacar el `export`).
-- `postcss` y `tailwindcss` se usan pero no están declaradas en el `package.json` de cada paquete (funcionan porque
-  las trae otra dependencia). Conviene declararlas.
+- ~~`postcss` y `tailwindcss` sin declarar~~: falsa alarma de la herramienta. El panel declara `tailwindcss` y
+  `@tailwindcss/postcss`, que es lo que usa `postcss.config.mjs`.
 - No hay `console.log`, `TODO`, `@ts-ignore` ni `any` sueltos. Las reglas del proyecto se cumplen: ningún
   `next/link` directo, ninguna fecha con formato del navegador, ningún campo de contraseña sin ojo.
 - No existe una revisión automática de estilo (lint): el script `lint` no hace nada en ningún paquete.
 
 ## 5. Interfaz
-- 7 pantallas tienen arriba un enlace de "migas" (por ejemplo "Tickets" o "Mi local") además del botón **Volver**,
-  que hacen lo mismo. Se puede sacar el enlace, como ya se hizo en los tableros.
+- Sin problemas. (Corrección: el enlace de arriba de 7 pantallas, por ejemplo "Tickets" o "Mi local", **no** repite
+  al botón **Volver**: Volver va a la pantalla anterior y el enlace va siempre a la lista de la sección. Se dejan.)
 
 ## 6. Rendimiento (para cuando haya más datos)
 Hoy producción tiene muy pocos datos (4 OT y 1 ticket), así que todo responde rápido. Cuando crezca:
@@ -83,6 +83,6 @@ Hoy producción tiene muy pocos datos (4 OT y 1 ticket), así que todo responde 
 ## Recomendación de orden
 1. Regularizar el pago de GitHub para que vuelva el CI.
 2. Activar la protección de contraseñas filtradas (si se pasa a Pro).
-3. Limpieza chica: borrar el código sin uso, declarar dependencias, sacar las migas duplicadas.
+3. ~~Limpieza chica~~: hecha el 19/12 (se borraron las 3 funciones sin uso).
 4. Optimizar las 23 reglas de la base.
 5. Pasar a zod 4 y filtrar en la base en las pantallas que traen todo (cuando haya más volumen).

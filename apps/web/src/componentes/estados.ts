@@ -1,7 +1,7 @@
 import type { TonoEstado } from '@gior/ui';
 import { fechaLatina, type Atencion, type CategoriaDocumento, type EstadoDocumento, type TipoSitio } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, ModalidadHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, UsoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
+import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, UsoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno } from '@/lib/datos/tipos';
 
 /** Estado = color + ícono + texto (doc 11): un solo lugar para que todas las pantallas coincidan. */
 export const ESTADO_UBICACION: Record<EstadoUbicacion, { tono: TonoEstado; texto: string }> = {
@@ -186,11 +186,6 @@ export const ESTADO_HERRAMIENTA: Record<EstadoHerramienta, { tono: TonoEstado; t
   extraviada: { tono: 'peligro', texto: textos.estados.extraviada },
 };
 
-export const MODALIDAD_HERRAMIENTA: Record<ModalidadHerramienta, string> = {
-  ambas: 'Asignación o préstamo',
-  prestamo: 'Solo préstamo',
-  asignacion: 'Solo asignación',
-};
 
 export const TIPO_ENTREGA_HERRAMIENTA: Record<TipoEntregaHerramienta, string> = {
   prestamo: 'Préstamo',

@@ -30,9 +30,6 @@ export function resumenTurnoDia(t: Pick<Turno, 'inicio' | 'fin' | 'tipo'>, nombr
   return `${nombre} ${hi} – ${hf}`;
 }
 
-/** "Trabajo 08:00–16:00" */
-export const resumenTurno = (t: Turno) => `${TIPO_TURNO[t.tipo].texto} ${horarioTurno(t)}`;
-
 /** ¿El turno toca ese día (hora de Argentina)? */
 export function tocaDia(t: Pick<Turno, 'inicio' | 'fin'>, dia: string): boolean {
   return Date.parse(t.inicio) < Date.parse(inicioDia(sumarDias(dia, 1))) && Date.parse(t.fin) > Date.parse(inicioDia(dia));
