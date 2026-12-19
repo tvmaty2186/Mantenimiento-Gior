@@ -24,7 +24,7 @@ export async function ingresar(_previo: EstadoIngreso, datos: FormData): Promise
   const email = String(datos.get('email') ?? '');
   const r = esquema.safeParse({ email, contrasena: datos.get('contrasena') });
   if (!r.success) {
-    const e = r.error.flatten().fieldErrors;
+    const e = z.flattenError(r.error).fieldErrors;
     return { email, errores: { email: e.email?.[0], contrasena: e.contrasena?.[0] } };
   }
   const repo = await repositorio();

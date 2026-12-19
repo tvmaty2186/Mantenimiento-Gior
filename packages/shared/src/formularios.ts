@@ -169,7 +169,7 @@ export const esquemaConfig = {
     /** Al enviar, el equipo pasa a "Fuera de servicio" hasta que se valide la OT que lo repara. */
     marcar_fuera_de_servicio: z.boolean().default(true),
   }),
-} satisfies Record<TipoCampo, z.ZodTypeAny>;
+} satisfies Record<TipoCampo, z.ZodType>;
 
 export type ConfigCampo<T extends TipoCampo> = z.infer<(typeof esquemaConfig)[T]>;
 
@@ -196,10 +196,7 @@ const baseCampo = {
 
 export const esquemaCampo = z.discriminatedUnion(
   'tipo',
-  TIPOS_CAMPO.map((t) => z.object({ ...baseCampo, tipo: z.literal(t), config: esquemaConfig[t] })) as unknown as [
-    z.ZodDiscriminatedUnionOption<'tipo'>,
-    ...z.ZodDiscriminatedUnionOption<'tipo'>[],
-  ],
+  TIPOS_CAMPO.map((t) => z.object({ ...baseCampo, tipo: z.literal(t), config: esquemaConfig[t] })) as unknown as [z.ZodObject, ...z.ZodObject[]],
 );
 
 export type Campo = {
@@ -358,8 +355,11 @@ function problemaCondicion(cond: Condicion, ref: Campo): string | null {
   }
 }
 
-function traducirProblemaZod(i: z.ZodIssue): string {
-  if (i.code === 'custom' || (i.message && !i.message.startsWith('Expected') && !i.message.startsWith('Invalid') && !i.message.startsWith('Required') && !/String must|Number must|Array must/.test(i.message))) {
+/** Mensajes en inglés que pone zod cuando el esquema no trae uno propio (zod 4). */
+const MENSAJE_ZOD_POR_DEFECTO = /^(Invalid|Too (small|big)|Unrecognized|Expected|Required)\b/;
+
+function traducirProblemaZod(i: z.core.$ZodIssue): string {
+  if (i.code === 'custom' || (i.message && !MENSAJE_ZOD_POR_DEFECTO.test(i.message))) {
     return i.message;
   }
   if (i.code === 'too_big') return 'Hay un texto o valor más largo/grande de lo permitido.';
@@ -367,13 +367,13 @@ function traducirProblemaZod(i: z.ZodIssue): string {
   return 'La definición del formulario tiene un dato inválido.';
 }
 
-function refDeRuta(entrada: unknown, ruta: (string | number)[]): string | undefined {
+function refDeRuta(entrada: unknown, ruta: readonly PropertyKey[]): string | undefined {
   // Busca el id del campo o sección más cercano en la ruta del error.
   let actual: unknown = entrada;
   let ref: string | undefined;
   for (const paso of ruta) {
     if (actual && typeof actual === 'object') {
-      actual = (actual as Record<string | number, unknown>)[paso];
+      actual = (actual as Record<PropertyKey, unknown>)[paso];
       if (actual && typeof actual === 'object' && 'id' in actual && typeof (actual as { id: unknown }).id === 'string') {
         ref = (actual as { id: string }).id;
       }

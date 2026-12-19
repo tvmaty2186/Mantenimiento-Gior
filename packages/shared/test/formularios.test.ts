@@ -297,3 +297,22 @@ describe('recorridas: tareas y equipos del local (ADR 114)', () => {
     expect(describirValor(ce, [{ equipo_id: uuid, nombre: 'Horno', detalle: 'No prende' }])).toEqual(['Horno: No prende']);
   });
 });
+
+describe('mensajes de zod en español (ADR 120)', () => {
+  const conCampo = (campo: Record<string, unknown>) => ({
+    version_esquema: 1,
+    secciones: [{ id: 's1', titulo: 'A', campos: [{ id: 'c1', tipo: 'texto_corto', etiqueta: 'P', config: {}, ...campo }] }],
+  });
+  it('nunca muestra el texto en inglés que zod pone por defecto', () => {
+    const casos = [conCampo({ etiqueta: 'x'.repeat(999) }), conCampo({ tipo: 'nada' }), conCampo({ config: { max_largo: 'a' } })];
+    for (const c of casos) {
+      const r = validarDefinicion(c);
+      expect(r.ok).toBe(false);
+      if (!r.ok) for (const p of r.problemas) expect(p.mensaje).not.toMatch(/^(Invalid|Too |Expected|Required|Unrecognized)/);
+    }
+  });
+  it('deja los mensajes propios del esquema', () => {
+    const r = validarDefinicion(conCampo({ etiqueta: '' }));
+    expect(r.ok ? [] : r.problemas.map((p) => p.mensaje)).toContain('Hay un campo sin pregunta.');
+  });
+});

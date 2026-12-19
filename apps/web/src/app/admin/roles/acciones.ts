@@ -47,7 +47,7 @@ export async function crearRol(_previo: EstadoNuevoRol, formulario: FormData): P
     copiarDe: formulario.get('copiarDe') || undefined,
   });
   if (!r.success) {
-    const e = r.error.flatten().fieldErrors;
+    const e = z.flattenError(r.error).fieldErrors;
     return { errores: { nombre: e.nombre?.[0], descripcion: e.descripcion?.[0] } };
   }
   const { empresa } = await contexto();

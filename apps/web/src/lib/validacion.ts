@@ -17,7 +17,7 @@ export const decimalOpcional = (min: number, max: number, mensaje: string) =>
       if (v === '') return null;
       const n = Number(v.replace(',', '.'));
       if (!Number.isFinite(n) || n < min || n > max) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: mensaje });
+        ctx.addIssue({ code: 'custom', message: mensaje });
         return z.NEVER;
       }
       return n;
@@ -37,6 +37,6 @@ export function leer(formulario: FormData, campos: readonly string[]) {
 /** Primer error de cada campo, para mostrar debajo del campo. */
 export function erroresPorCampo(error: z.ZodError): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(error.flatten().fieldErrors).map(([k, v]) => [k, (v as string[] | undefined)?.[0] ?? '']),
+    Object.entries(z.flattenError(error).fieldErrors).map(([k, v]) => [k, (v as string[] | undefined)?.[0] ?? '']),
   );
 }

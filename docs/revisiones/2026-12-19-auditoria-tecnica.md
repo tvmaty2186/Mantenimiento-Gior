@@ -15,7 +15,7 @@ programado ni código viejo molestando".
 | Tareas automáticas | ✅ 9 tareas programadas activas, ninguna falla en 7 días |
 | Datos | ✅ Sin tickets ni OT en estados inconsistentes |
 | **CI de GitHub** | ❌ **No corre desde el 19/12: problema de pago de la cuenta de GitHub** |
-| Dependencias | ⚠️ 1 vulnerabilidad alta (zod) y 5 moderadas (solo en herramientas de la app) |
+| Dependencias | ✅ sin altas desde el 19/12 (zod 4, ADR 120); 5 moderadas (solo en herramientas de la app) |
 | Código sin uso | ✅ Las 3 funciones sin uso ya se borraron |
 | Rendimiento a futuro | ⚠️ Algunas pantallas traen todo y filtran en el panel; las 23 reglas de la base ya se optimizaron |
 
@@ -44,8 +44,8 @@ pago o sube el límite de gasto de Actions.
   puede ejecutar por la API (es un disparador de eventos).
 - ⚠️ **Protección de contraseñas filtradas apagada** (Supabase Auth). Recomendación: Supabase › Authentication ›
   Providers › Email › "Leaked password protection" (necesita plan Pro).
-- ⚠️ `zod` 3.25 tiene una vulnerabilidad alta (validar listas enormes puede agotar la memoria). Riesgo bajo: solo
-  usuarios con sesión mandan formularios. Arreglo: pasar a zod 4 (cambio mayor, hay que probar todos los formularios).
+- ✅ ~~`zod` 3.25 tiene una vulnerabilidad alta (validar listas enormes puede agotar la memoria). Riesgo bajo: solo
+  usuarios con sesión mandan formularios. Arreglo: pasar a zod 4 (cambio mayor, hay que probar todos los formularios).~~ Hecho el 19/12 (ADR 120).
 - ℹ️ Moderadas en `minimatch` y `css-what`: vienen de Expo y de react-native-svg (herramientas de la app), no del panel.
 - ℹ️ 30 tablas con RLS y sin reglas: son las particiones de auditoría y tablas internas; nadie las lee desde la API,
   está bien así.
@@ -81,8 +81,8 @@ Hoy producción tiene muy pocos datos (4 OT y 1 ticket), así que todo responde 
 - `pg_net` instalada en el esquema `public` (así la instala Supabase; sin riesgo).
 
 ## Recomendación de orden
-1. Regularizar el pago de GitHub para que vuelva el CI.
+1. ~~Regularizar el pago de GitHub~~: el repositorio pasó a público el 19/12 y el CI volvió a correr.
 2. Activar la protección de contraseñas filtradas (si se pasa a Pro).
 3. ~~Limpieza chica~~: hecha el 19/12 (se borraron las 3 funciones sin uso).
 4. ~~Optimizar las 23 reglas de la base~~: hecho el 19/12 (ADR 119).
-5. Pasar a zod 4 y filtrar en la base en las pantallas que traen todo (cuando haya más volumen).
+5. ~~Pasar a zod 4~~ (hecho el 19/12, ADR 120) y filtrar en la base en las pantallas que traen todo (cuando haya más volumen).

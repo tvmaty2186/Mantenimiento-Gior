@@ -20,7 +20,7 @@ const esquema = z
     lat: decimalOpcional(-90, 90, 'La latitud va de -90 a 90 (por ejemplo, -34.6037).'),
     lng: decimalOpcional(-180, 180, 'La longitud va de -180 a 180 (por ejemplo, -58.3816).'),
     radioM: z.coerce
-      .number({ invalid_type_error: 'Ingresá un número de metros.' })
+      .number({ error: 'Ingresá un número de metros.' })
       .int('Ingresá un número entero de metros.')
       .min(20, 'El radio mínimo es 20 m.')
       .max(2000, 'El radio máximo es 2000 m.'),

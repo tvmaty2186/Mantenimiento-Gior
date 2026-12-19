@@ -177,7 +177,7 @@ técnicos se compila con **Expo / EAS** (APK Android) y los avisos push salen po
 | Lenguaje | **TypeScript** (estricto) en todo el código; **SQL** (PostgreSQL) en la base |
 | Panel web | **Next.js 16** (App Router, componentes de servidor), **React 19** |
 | Estilos | **Tailwind CSS v4**, tipografía Atkinson Hyperlegible Next, íconos lucide-react |
-| Validación | **zod** (mismas reglas en panel, app y servidor) |
+| Validación | **zod 4** (mismas reglas en panel, app y servidor; ADR 120) |
 | Base de datos | **PostgreSQL** en **Supabase** (Auth, API, RLS) |
 | Conexión a la base | `@supabase/supabase-js` + `@supabase/ssr` (sesión en cookies) |
 | Mapas | **Leaflet** + OpenStreetMap |
@@ -364,6 +364,7 @@ especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la s
 **Repositorio público (19/12):** el dueño lo pasó a público para que GitHub Actions no cobre (el CI se había frenado por
 falta de pago al pasar los 2000 minutos gratis de un repo privado). Revisado antes: sin claves en el código ni en el
 historial; las llaves viven en los secretos de GitHub. Ojo: los issues `error-automatico` también son públicos.
+**zod 4 (19/12, ADR 120):** `zod` ^4.6.7 en shared y panel; sin vulnerabilidades altas en `pnpm audit --prod`. Sin migraciones. La app lo recibe en la próxima actualización EAS (no hace falta APK).
 **Reglas RLS optimizadas (19/12, ADR 119):** las 23 reglas que usaban `auth.uid()` suelto ahora usan `(select auth.uid())`. Migración `20261219000600_rls_auth_uid_una_vez.sql` (aplicada en producción con el conector de Supabase); prueba pgTAP 069.
 **Varios tickets en una OT (19/12, ADR 118):** `public.sumar_tickets_a_ot`; Crear OT del ticket con "Sumar otros tickets del local" y "¿En qué OT?"; en la OT, "Tickets de esta OT" y "Sumar tickets". Migración `20261219000500_tickets_en_una_ot.sql` (aplicada en producción).
 **Tablero por local e indicadores de técnicos (19/12, ADR 117):** submenús Tablero › General / Tablero por local y Técnicos › Lista / Indicadores de técnicos; tablero de cada local y de cada técnico (hoy y período). Solo panel.
@@ -616,3 +617,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-18 | ADR 113: logo de cada marca de locales (Locales › Marcas y logo en la tabla de locales). Migración `20261218000100_logos_marcas.sql`. Logos de Kentucky, Sbarro, Chicken Chill y Capochetta cargados en producción. |
 | 2026-12-17 | ADR 111: tipos de equipo en una lista gestionable (pantalla Tipos de equipo, Tipo del equipo como lista, formularios e importación con la lista). Migración `20261217000100_tipos_equipo.sql`. Sin cambios en la app. |
 | 2026-12-19 | Repositorio público (Actions gratis, CI de nuevo en marcha); app de técnicos actualizada por EAS desde `main`. |
+| 2026-12-19 | ADR 120: zod 3 → zod 4 (arregla la vulnerabilidad alta de la auditoría). |
