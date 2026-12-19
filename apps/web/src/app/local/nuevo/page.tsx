@@ -2,15 +2,17 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { puede } from '@gior/shared';
 import { Alerta, textos } from '@gior/ui';
+import { contexto } from '@/lib/contexto';
 import { datosPortal } from '../portal';
 import { NuevoProblema } from './NuevoProblema';
 
 export const metadata: Metadata = { title: 'Reportar un problema' };
 
-/** Reportar un problema con el reporte guiado (ADR 131). Si vino del QR del equipo, el equipo ya está elegido. */
+/** Reportar un problema en una sola pantalla, con el local elegido (ADR 131 y 135). Si vino del QR del equipo, el equipo ya está elegido. */
 export default async function PaginaNuevoProblema({ searchParams }: { searchParams: Promise<{ equipo?: string }> }) {
   const q = await searchParams;
   const { empresa, permisos, sesion, repo, locales: activos, local } = await datosPortal();
+  const { modo } = await contexto();
   if (!puede(permisos, 'tickets.crear', 'locales_asignados')) notFound();
   const [equipos, areas, legajo] = await Promise.all([
     repo.equipos(empresa.id),
@@ -32,6 +34,7 @@ export default async function PaginaNuevoProblema({ searchParams }: { searchPara
           contactoInicial={{ nombre: sesion.nombre, telefono: legajo?.telefono ?? '' }}
           equipoInicial={lista.find((e) => e.id === q.equipo)?.id ?? ''}
           localInicial={local?.id ?? ''}
+          demo={modo === 'demo'}
         />
       )}
     </>

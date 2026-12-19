@@ -15,6 +15,7 @@ export const LIMITES = {
   inicio: 28,
   portal: 64,
   reporte: 100,
+  soloApp: 100,
 } as const;
 
 export const textos = {
@@ -345,6 +346,8 @@ export const textos = {
     escanearEquipo: 'Escanear el equipo',
     agregarFoto: 'Agregar foto',
     quitarFoto: 'Quitar foto',
+    agregarVideo: 'Agregar video',
+    quitarVideo: 'Quitar video',
     irAlPanel: 'Ir al panel',
     cambiarEquipo: 'Cambiar',
     enviarPedido: 'Enviar pedido',
@@ -846,6 +849,7 @@ export const textos = {
     ticketOrigen: 'Ticket de origen',
     sinAsignar: 'Sin asignar',
     enQueLocal: '¿En qué local?',
+    videos: 'Videos',
     queEquipo: '¿Qué equipo?',
     contaQuePasa: '¿Qué pasa?',
     queTanUrgente: '¿Qué tan urgente es?',
@@ -1590,6 +1594,9 @@ export const textos = {
     archivoSubido: 'Archivo subido.',
     archivoPesado: 'El archivo pesa más de 4 MB. Achicalo o sacá una foto más liviana.',
     archivoNoPermitido: 'Ese tipo no se puede subir. Usá PDF, foto, Word o Excel.',
+    videoNoPermitido: 'Ese video no se puede subir. Usá un video MP4, MOV o WebM de hasta 30 MB.',
+    videoPesado: 'El video pesa más de 30 MB. Grabá uno más corto (unos 30 segundos).',
+    videosNoSubieron: 'El pedido se envió, pero un video no se pudo subir.',
     elegiArchivoSubir: 'Elegí un archivo.',
     sinArchivos: 'Todavía no hay archivos subidos.',
     filasConProblemas: 'Corregí estas filas en el Excel y volvé a subirlo. No se guardó nada.',
@@ -1674,6 +1681,8 @@ export const textos = {
     firmarTrabajo: 'Terminaron el trabajo. Firmá si quedó bien.',
     equipoNoEncontrado: 'Ese código no es de un equipo de tus locales.',
     hastaTresFotos: 'Podés sumar hasta 3 fotos.',
+    hastaDosVideos: 'Y hasta 2 videos cortos (unos 30 segundos, hasta 30 MB cada uno).',
+    subiendoVideo: 'Subiendo el video {n} de {total}…',
     fotosNoSubidas: 'El pedido se envió, pero alguna foto no se pudo subir. Probá de nuevo abajo.',
     nadaACargo: 'No tenés herramientas a tu cargo.',
     sinPedidosMateriales: 'Todavía no pediste materiales.',
@@ -2018,6 +2027,13 @@ export const textos = {
     comoLlegar: 'Cómo llegar',
   },
   /** Reporte guiado del portal del local (ADR 131). */
+  // Técnicos: solo entran a la app (ADR 136).
+  soloApp: {
+    titulo: 'Entrá desde la app',
+    texto: '{nombre}, tu trabajo se hace desde la app de técnicos del celular.',
+    ayuda: 'Ahí tenés tus OT, avisos, pedidos y turnos. Si todavía no la tenés, bajala con este botón.',
+    bajarApp: 'Bajar la app',
+  },
   reporte: {
     paso: 'Paso {n} de {total}',
     paso1: 'Dónde',
@@ -2026,6 +2042,12 @@ export const textos = {
     paso4: 'Fotos y contacto',
     paso5: 'Revisar',
     noEsEquipo: 'No es un equipo o no sé cuál',
+    completaLoQueSepas: 'Completá lo que sepas y enviá. Solo hace falta contar qué pasa.',
+    localDelPedido: 'Local',
+    equipoOpcionalAyuda: 'Si no sabés cuál es, dejalo así. También podés escanear el QR del equipo.',
+    noSeTipo: 'No sé',
+    fotosVideos: 'Fotos y videos',
+    contaQuePasa: 'Contá qué pasa: tocá una opción o escribilo.',
     deQueTipo: '¿De qué tipo es?',
     otroTipo: 'Otro',
     otroProblema: 'Otro problema',

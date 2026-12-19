@@ -4,6 +4,12 @@
 **Quién la ve:** técnicos (permiso `ordenes.ejecutar` para mover las OTs) · **Cómo se llega:** abrí la app
 "Gior Técnicos" en el celular.
 
+**Solo desde la app** (ADR 136): el técnico no entra al sistema de gestión ni al portal de los locales. Si abre
+`mantenimiento-gior.vercel.app` en el navegador, ve **Entrá desde la app** ("{su nombre}, tu trabajo se hace desde la
+app de técnicos del celular." y "Ahí tenés tus OT, avisos, pedidos y turnos. Si todavía no la tenés, bajala con este
+botón."), con los botones **Bajar la app** (baja la APK, `/app`) y **Salir**.
+**Captura:** `tecnicos/solo-app`
+
 ## Qué hay en la pantalla
 ### Ingresar al sistema
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |

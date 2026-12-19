@@ -14,6 +14,7 @@ import type {
   Trazos,
   Valores,
   TipoArchivo,
+  TipoVideo,
 } from '@gior/shared';
 
 export interface Sesion {
@@ -622,6 +623,15 @@ export interface ArchivoNuevo {
   nombre: string;
   tipoMime: TipoArchivo;
   bytes: Uint8Array;
+  sha256: string;
+}
+
+/** Video que el navegador ya subió directo a Storage (ADR 135): falta registrarlo en el pedido. */
+export interface VideoSubido {
+  ruta: string;
+  nombre: string;
+  tipoMime: TipoVideo;
+  tamano: number;
   sha256: string;
 }
 
@@ -1566,6 +1576,11 @@ export interface Repositorio {
   /** Sube el archivo y lo registra. Quién puede subir sale de la entidad. */
   subirArchivo(empresaId: string, entidad: EntidadArchivo, entidadId: string, archivo: ArchivoNuevo): Promise<Resultado<{ id: string }>>;
   abrirArchivo(empresaId: string, id: string): Promise<ArchivoAbierto | null>;
+  /**
+   * Registra en un pedido un video corto que el navegador subió directo a Storage (ADR 135) y revisa que sea de verdad
+   * un video del tipo y tamaño que dice; si no, lo saca.
+   */
+  registrarVideo(empresaId: string, ticketId: string, video: VideoSubido): Promise<Resultado<{ id: string }>>;
   /** Saca un archivo subido por error (ADR 105): documento, o ticket, OT o solicitud abiertos. */
   quitarArchivo(empresaId: string, id: string): Promise<Resultado>;
   /** Borra de verdad algo que nunca se usó (ADR 105). Si ya se usó, avisa que hay que darlo de baja. */

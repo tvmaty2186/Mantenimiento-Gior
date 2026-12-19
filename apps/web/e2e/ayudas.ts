@@ -3,13 +3,22 @@ import AxeBuilder from '@axe-core/playwright';
 
 export const ANCHOS = [320, 390, 768, 1024, 1440] as const;
 
-export async function ingresar(page: Page, email = 'admin@demo.gior', contrasena = 'demo1234') {
+/**
+ * Los técnicos trabajan desde la app y en producción no entran a la web (ADR 136). En modo demo, las pruebas que
+ * recorren sus pantallas web entran con la cookie de pruebas; `sinCookieTecnico` prueba lo que ve un técnico de verdad.
+ */
+export async function ingresar(page: Page, email = 'admin@demo.gior', contrasena = 'demo1234', { sinCookieTecnico = false } = {}) {
+  if (/^tecnico\d*@/.test(email) && !sinCookieTecnico) {
+    await page.context().addCookies([{ name: 'gior_pruebas_tecnico_web', value: '1', domain: '127.0.0.1', path: '/' }]);
+  } else {
+    await page.context().clearCookies({ name: 'gior_pruebas_tecnico_web' });
+  }
   await page.goto('/ingresar');
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="contrasena"]').fill(contrasena);
   await page.locator('button[type="submit"]').click();
-  // El encargado entra a su portal (ADR 068); el resto, al panel.
-  await page.waitForURL(/\/(admin|local)/);
+  // El encargado entra a su portal (ADR 068); el técnico sin la cookie de pruebas, a "Entrá desde la app" (ADR 136); el resto, al panel.
+  await page.waitForURL(/\/(admin|local|solo-app)/);
 }
 
 export interface Problema {

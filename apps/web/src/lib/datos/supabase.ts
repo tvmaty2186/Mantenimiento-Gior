@@ -7,6 +7,10 @@ import {
   esCodigoPermiso,
   normalizarCodigoQr,
   TIPOS_ARCHIVO,
+  TAMANO_MAXIMO_VIDEO,
+  detectarTipoVideo,
+  esVideo,
+  rutaVideoValida,
   todosLosCampos,
   type Alcance,
   type CodigoPermiso,
@@ -2987,12 +2991,50 @@ export const repositorioSupabase: Repositorio = {
 
   async abrirArchivo(empresaId, id) {
     const sb = await clienteServidor();
-    const { data } = await sb.from('archivos').select('ruta, nombre').eq('empresa_id', empresaId).eq('id', id).maybeSingle();
+    const { data } = await sb.from('archivos').select('ruta, nombre, tipo_mime').eq('empresa_id', empresaId).eq('id', id).maybeSingle();
     if (!data) return null;
-    // URL firmada de 60 segundos: alcanza para abrirlo y no sirve para compartirlo.
-    const { data: firmada, error } = await sb.storage.from('archivos').createSignedUrl(data.ruta as string, 60);
+    // URL firmada de 60 segundos: alcanza para abrirlo y no sirve para compartirlo. Un video se pide por partes
+    // mientras se mira (y se adelanta), así que dura 15 minutos (ADR 135).
+    const segundos = esVideo(data.tipo_mime as string) ? 15 * 60 : 60;
+    const { data: firmada, error } = await sb.storage.from('archivos').createSignedUrl(data.ruta as string, segundos);
     if (error || !firmada) return null;
     return { tipo: 'url', url: firmada.signedUrl };
+  },
+
+  async registrarVideo(empresaId, ticketId, video) {
+    if (!rutaVideoValida(video.ruta, empresaId, ticketId, video.tipoMime) || video.tamano < 1 || video.tamano > TAMANO_MAXIMO_VIDEO) {
+      return { ok: false, codigo: 'validacion', mensaje: textos.mensajes.videoNoPermitido };
+    }
+    const sb = await clienteServidor();
+    // La base solo lo registra si el archivo ya está en Storage y lo subió la misma persona (privado.archivo_subido).
+    const { data, error } = await sb
+      .from('archivos')
+      .insert({
+        empresa_id: empresaId, entidad: 'ticket', entidad_id: ticketId, ruta: video.ruta, nombre: video.nombre,
+        tipo_mime: video.tipoMime, tamano: video.tamano, sha256: video.sha256,
+      })
+      .select('id')
+      .single();
+    if (error) return traducir(error);
+    const id = data.id as string;
+    // Revisar lo que quedó en Storage: los primeros bytes dicen el tipo real y Content-Range el tamaño total.
+    let bien = false;
+    const { data: firmada } = await sb.storage.from('archivos').createSignedUrl(video.ruta, 60);
+    if (firmada) {
+      try {
+        const r = await fetch(firmada.signedUrl, { headers: { Range: 'bytes=0-63' }, cache: 'no-store' });
+        const total = Number(/\/(\d+)$/.exec(r.headers.get('content-range') ?? '')?.[1] ?? r.headers.get('content-length'));
+        const inicio = new Uint8Array(await r.arrayBuffer());
+        bien = r.ok && detectarTipoVideo(inicio) === video.tipoMime && total === video.tamano;
+      } catch {
+        bien = false;
+      }
+    }
+    if (!bien) {
+      await sb.rpc('quitar_archivo', { p_archivo: id });
+      return { ok: false, codigo: 'validacion', mensaje: textos.mensajes.videoNoPermitido };
+    }
+    return { ok: true, datos: { id } };
   },
 
   async quitarArchivo(_empresaId, id) {

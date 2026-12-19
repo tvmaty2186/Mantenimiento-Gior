@@ -138,3 +138,6 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [131](131-reporte-guiado-portal.md) | Reporte guiado del portal: qué pasa, peligro, cómo los afecta, horario y contacto | Aceptada |
 | [132](132-tecnicos-a-cargo.md) | Técnicos a cargo del supervisor regional: ve lo de sus técnicos y arrancan con sus locales | Aceptada |
 | [133](133-nueva-ot-tecnico-local-arriba.md) | Nueva OT: técnico y local arriba (el primero filtra al otro), formulario y fecha obligatorios, hora aparte y opcional | Aceptada |
+| [134](134-encargado-solo-portal.md) | El encargado de local solo entra al portal: las direcciones del panel lo llevan a su portal | Aceptada |
+| [135](135-reporte-una-pantalla-local-y-videos.md) | Reportar un problema en una sola pantalla, con el local elegido y videos cortos directo a Storage | Aceptada |
+| [136](136-tecnicos-solo-app.md) | Los técnicos solo entran a la app: el sistema y el portal los mandan a Entrá desde la app | Aceptada |

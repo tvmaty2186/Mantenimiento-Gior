@@ -7,6 +7,9 @@ import { MARCA_INICIAL } from './marca';
 import { marcasDeLocales } from './marcas';
 import {
   CODIGOS_PERMISO,
+  detectarTipoVideo,
+  rutaVideoValida,
+  TAMANO_MAXIMO_VIDEO,
   normalizarCodigoQr,
   PERMISOS,
   todosLosCampos,
@@ -1486,6 +1489,22 @@ function crearRespuestas() {
 // Un solo estado por proceso (sobrevive a recargas en desarrollo).
 const global = globalThis as unknown as { __giorDemo?: EstadoDemo };
 const estado = () => (global.__giorDemo ??= crearEstado());
+
+/**
+ * Videos subidos "directo a Storage" en modo demo (ADR 135): la ruta /api/demo/video los deja acá con quién los subió,
+ * como hace Storage con el dueño del objeto; registrarVideo los pasa al pedido.
+ */
+const videosSubidos: Map<string, { datos: Uint8Array; subidoPor: string }> = ((globalThis as { __giorVideos?: Map<string, { datos: Uint8Array; subidoPor: string }> }).__giorVideos ??= new Map());
+
+/** Guarda un video subido en modo demo (lo usa solo la ruta /api/demo/video). */
+export async function guardarVideoDemo(empresaId: string, ruta: string, datos: Uint8Array): Promise<boolean> {
+  const u = await usuarioActual();
+  const partes = ruta.split('/');
+  if (!u || partes.length !== 4 || partes[0] !== empresaId || partes[1] !== 'ticket' || datos.byteLength > TAMANO_MAXIMO_VIDEO) return false;
+  if (!(await puedeArchivoEn(empresaId, 'ticket', partes[2]!, 'subir'))) return false;
+  videosSubidos.set(ruta, { datos, subidoPor: u.usuarioId });
+  return true;
+}
 
 function huellaDemo(origen: string, mensaje: string, pila: string | null): string {
   return createHash('md5').update(claveHuellaError(origen as ReporteError['origen'], mensaje, pila)).digest('hex');
@@ -3631,6 +3650,30 @@ export const repositorioDemo: Repositorio = {
     const a = estado().archivos.get(id);
     if (!a || a.empresaId !== empresaId || !(await puedeArchivoEn(empresaId, a.entidad, a.entidadId, 'ver'))) return null;
     return { tipo: 'datos', datos: a.datos, mime: a.tipoMime, nombre: a.nombre };
+  },
+
+  async registrarVideo(empresaId, ticketId, video) {
+    const u = await usuarioActual();
+    if (!u || !(await puedeArchivoEn(empresaId, 'ticket', ticketId, 'subir'))) return SIN_PERMISO;
+    const subido = videosSubidos.get(video.ruta);
+    // Como privado.archivo_subido: tiene que estar subido y por la misma persona.
+    if (!subido || subido.subidoPor !== u.usuarioId) return SIN_PERMISO;
+    const sha = createHash('sha256').update(subido.datos).digest('hex');
+    if (
+      !rutaVideoValida(video.ruta, empresaId, ticketId, video.tipoMime) ||
+      detectarTipoVideo(subido.datos) !== video.tipoMime ||
+      subido.datos.byteLength !== video.tamano ||
+      sha !== video.sha256
+    ) {
+      return { ok: false, codigo: 'validacion', mensaje: textos.mensajes.videoNoPermitido };
+    }
+    videosSubidos.delete(video.ruta);
+    const id = `arch-${crypto.randomUUID()}`;
+    estado().archivos.set(id, {
+      id, empresaId, entidad: 'ticket', entidadId: ticketId, nombre: video.nombre, tipoMime: video.tipoMime, datos: subido.datos,
+      sha256: sha, subidoPor: u.usuarioId, creadoEn: new Date().toISOString(),
+    });
+    return { ok: true, datos: { id } };
   },
 
   // ---- Quitar archivos y borrar lo que nunca se usó (ADR 105): como public.quitar_archivo y eliminar_sin_uso.

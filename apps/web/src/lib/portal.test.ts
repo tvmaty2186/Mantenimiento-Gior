@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { crearPermisosEfectivos, type CodigoPermiso, type Alcance } from '@gior/shared';
-import { cantidad, coincideBusqueda, destinoAviso, localDelPortal, usaPortalLocal } from './portal';
+import { cantidad, coincideBusqueda, destinoAviso, localDelPortal, rutaDelPortal, usaPortalLocal, usaSoloApp } from './portal';
 
 const con = (lista: Array<[CodigoPermiso, Alcance]>) => crearPermisosEfectivos(lista.map(([permiso, alcance]) => ({ permiso, alcance })));
 
@@ -65,5 +65,32 @@ describe('cantidad (ADR 128)', () => {
     expect(cantidad(1, '1 abierto', '{n} abiertos')).toBe('1 abierto');
     expect(cantidad(3, '1 abierto', '{n} abiertos')).toBe('3 abiertos');
     expect(cantidad(0, '1 abierto', '{n} abiertos')).toBe('0 abiertos');
+  });
+});
+
+describe('rutaDelPortal (ADR 134)', () => {
+  it('lleva al encargado a la misma pantalla del portal si existe', () => {
+    expect(rutaDelPortal('/admin/tickets/tk-1')).toBe('/local/tickets/tk-1');
+    expect(rutaDelPortal('/admin/avisos')).toBe('/local/avisos');
+    expect(rutaDelPortal('/admin/avisos/configurar')).toBe('/local/avisos/configurar');
+    expect(rutaDelPortal('/admin/mi-legajo')).toBe('/local/mi-legajo');
+  });
+  it('si no, al inicio del portal', () => {
+    expect(rutaDelPortal('/admin')).toBe('/local');
+    expect(rutaDelPortal('/admin/usuarios')).toBe('/local');
+    expect(rutaDelPortal('/admin/tickets')).toBe('/local');
+    expect(rutaDelPortal(null)).toBe('/local');
+  });
+});
+
+describe('usaSoloApp (ADR 136)', () => {
+  it('el técnico (ejecuta y ve solo lo suyo) trabaja desde la app', () => {
+    expect(usaSoloApp(con([['ordenes.ver', 'propio'], ['ordenes.ejecutar', 'propio'], ['solicitudes.crear', 'propio']]))).toBe(true);
+  });
+  it('el supervisor regional, el coordinador, el administrador y el encargado siguen en la web', () => {
+    expect(usaSoloApp(con([['ordenes.ver', 'locales_asignados'], ['ordenes.ejecutar', 'locales_asignados'], ['recorridas.iniciar', 'locales_asignados']]))).toBe(false);
+    expect(usaSoloApp(con([['ordenes.ver', 'empresa'], ['ordenes.ejecutar', 'propio'], ['ordenes.crear', 'empresa'], ['tickets.gestionar', 'empresa']]))).toBe(false);
+    expect(usaSoloApp(con([['ordenes.ejecutar', 'propio'], ['roles.administrar', 'empresa']]))).toBe(false);
+    expect(usaSoloApp(con([['tickets.crear', 'locales_asignados'], ['tickets.ver', 'locales_asignados']]))).toBe(false);
   });
 });

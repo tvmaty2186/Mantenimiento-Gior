@@ -40,11 +40,14 @@ test.describe('Personal', () => {
     await ingresar(page, 'supervisor@demo.gior');
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link', { name: 'Nueva recorrida' })).toBeVisible();
+    // Reporta en el local elegido en el portal (ADR 135) y puede cambiarlo: solo a sus dos locales.
     await page.goto('/local/nuevo');
-    const locales = page.getByRole('group', { name: /local/i }).first();
-    await expect(locales.getByText(/Palermo/)).toBeVisible();
-    await expect(locales.getByText(/Belgrano/)).toBeVisible();
-    await expect(locales.getByText(/Caballito/)).toHaveCount(0);
+    await expect(page.locator('[data-prueba="local-del-pedido"]')).toContainText('Belgrano');
+    await page.locator('[data-prueba="local-del-pedido"]').getByRole('link', { name: 'Cambiar local' }).click();
+    await expect(page).toHaveURL(/\/local\/elegir$/);
+    await expect(page.getByRole('link', { name: /Palermo/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Belgrano/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Caballito/ })).toHaveCount(0);
   });
   test('al supervisor se le eligen técnicos a cargo y ve lo de ellos (ADR 132)', async ({ page }) => {
     await ingresar(page);

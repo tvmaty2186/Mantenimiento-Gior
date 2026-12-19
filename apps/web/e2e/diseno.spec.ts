@@ -72,6 +72,7 @@ const PANTALLAS = [
   { ruta: '/local', nombre: 'Portal del encargado', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/nuevo', nombre: 'Reportar un problema', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/nuevo?equipo=eq-emp-demo-1-2', nombre: 'Reportar con el equipo del QR', conSesion: true, email: 'encargado@demo.gior' },
+  { ruta: '/solo-app', nombre: 'Entrá desde la app (técnico, ADR 136)', conSesion: true, email: 'tecnico@demo.gior' },
   { ruta: '/local/tickets/tk-5', nombre: 'Pedido del encargado para firmar', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/tickets/tk-6', nombre: 'Pedido con técnico y día', conSesion: true, email: 'encargado@demo.gior' },
   { ruta: '/local/tickets/tk-11', nombre: 'Pedido con reporte guiado', conSesion: true, email: 'encargado@demo.gior' },

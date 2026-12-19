@@ -4,6 +4,8 @@
 quién está hoy, vea sus equipos y cuándo vienen a trabajar.
 **Quién la ve:** Encargado de local y Supervisor regional · permiso `tickets.ver` (locales asignados) ·
 **Cómo se llega:** entrando con su usuario (o su mail) y contraseña va directo a **Mi local** (`/local`).
+El encargado de local **no entra al sistema de gestión** (ADR 134): si abre una dirección del panel (`/admin/…`), vuelve
+solo al portal (al mismo pedido, a Avisos o a Mi legajo si es eso lo que abrió; si no, al inicio de Mi local).
 
 Está pensado para el celular. Para tenerlo como una app: en el navegador, menú › **Agregar a la pantalla de inicio**.
 
@@ -35,24 +37,35 @@ Si no hay ninguno con esa búsqueda, dice "No hay locales con esa búsqueda.".
 **Captura:** `encargados/portal/cambiar-local`
 
 ## Reportar un problema
-Son 5 pasos. Arriba dice en cuál estás ("Paso 1 de 5 · Dónde") con una barrita. Abajo de cada paso hay **Anterior**
-(vuelve un paso) y **Siguiente** (sigue; si falta algo, avisa qué arriba). Casi todo se contesta tocando.
+Todo el pedido está **en una sola pantalla** (ADR 135): completá lo que sepas y tocá **Enviar pedido**. Arriba dice
+"Completá lo que sepas y enviá. Solo hace falta contar qué pasa.". Lo único obligatorio es contar qué pasa (una opción
+de **¿Qué pasa?** o **¿Hay peligro?**, o escribirlo en **Contá algo más**). Casi todo se contesta tocando.
 
-| Paso | Qué hay (texto exacto) | Qué hacés |
-|---|---|---|
-| 1 · Dónde | **¿En qué local?** (si tenés varios), **¿Qué equipo?** con **Escanear el equipo**, la lista de equipos y **No es un equipo o no sé cuál** | Tocá el equipo. Si no es un equipo o no sabés cuál, tocá esa opción y elegí **¿De qué tipo es?** (Refrigeración, Gas, Electricidad…, u **Otro**) |
-| 2 · Qué pasa | **¿Qué pasa?** "Tocá todo lo que pase.": No prende, No enfría, No calienta, Hace ruido, Pierde agua, Huele raro, Salta la térmica, Se rompió una parte, Otra cosa. **¿Hay peligro?** "Marcalo solo si pasa.": Olor a gas, Chispas o humo, Agua cerca de la luz, Alguien se lastimó. **Contá algo más** (opcional) | Tocá una o varias. Si marcás un peligro aparece en rojo **Mientras tanto, hacé esto:** con qué hacer ya |
-| 3 · Cómo los afecta | **¿Funciona?** Sí, normal / A medias / No funciona. **¿Afecta la venta?** No / Un poco / Paramos un sector. **¿Desde cuándo?** Hoy / Ayer / Hace días | Contestá las tres. Aparece **Urgencia:** con Baja, Media, Alta o Urgente: "Sale de tus respuestas. Si hace falta, la cambia el coordinador." |
-| 4 · Fotos y contacto | **Agregar foto** (hasta 3; la ✕ la saca). **¿A qué hora puede ir el técnico?** Cuando quiera / Antes de abrir / Después de cerrar / Otro horario (con **¿Qué horario?**). **¿Con quién habla el técnico?** **Nombre** y **Teléfono** | El nombre y el teléfono vienen de tu legajo: cambialos si va a atender otra persona. Si elegiste "No es un equipo", te pide "Sumá una foto de la chapita con la marca y el modelo." |
-| 5 · Revisar | **Revisá antes de enviar**: Dónde, Qué pasa, Cómo los afecta, Fotos y contacto, cada uno con **Cambiar** | Revisá y tocá **Enviar pedido** |
+De arriba hacia abajo:
+
+| Parte (texto exacto) | Qué hacés |
+|---|---|
+| **Local:** el local que estás viendo en el portal | No se pregunta: el pedido va a ese local. Si tenés varios, **Cambiar local** te lleva a elegir otro y volvés a tocar **Reportar un problema** |
+| **¿Qué equipo? (opcional)** — lista que viene en **No es un equipo o no sé cuál**, con **Escanear el equipo** abajo | Si sabés cuál es, elegilo de la lista o escaneá el QR de la etiqueta (se elige solo). Ayuda: "Si no sabés cuál es, dejalo así. También podés escanear el QR del equipo." |
+| **¿De qué tipo es? (opcional)** — solo si no elegiste equipo: No sé, Refrigeración, Gas, Electricidad…, Otro | Elegilo si lo sabés; si no, dejá **No sé** |
+| **¿Qué pasa?** "Tocá todo lo que pase.": No prende, No enfría, No calienta, Hace ruido, Pierde agua, Huele raro, Salta la térmica, Se rompió una parte, Otra cosa | Tocá una o varias |
+| **¿Hay peligro?** "Marcalo solo si pasa.": Olor a gas, Chispas o humo, Agua cerca de la luz, Alguien se lastimó | Si marcás un peligro aparece en rojo **Mientras tanto, hacé esto:** con qué hacer ya |
+| **Contá algo más (opcional)** | Escribí lo que quieras sumar. Con solo esto ya se puede enviar |
+| **¿Funciona?** Sí, normal / A medias / No funciona. **¿Afecta la venta?** No / Un poco / Paramos un sector. **¿Desde cuándo?** Hoy / Ayer / Hace días | Opcionales. **Urgencia:** (Baja, Media, Alta o Urgente) se va calculando: "Sale de tus respuestas. Si hace falta, la cambia el coordinador." |
+| **Fotos y videos** "Podés sumar hasta 3 fotos. Y hasta 2 videos cortos (unos 30 segundos, hasta 30 MB cada uno)." Botones **Agregar foto** y **Agregar video** | Sacá fotos o grabá un video corto (MP4, MOV o WebM). Cada uno se saca con la ✕ (**Quitar foto N**, **Quitar video N**). Sin equipo suma: "Sumá una foto de la chapita con la marca y el modelo." |
+| **¿A qué hora puede ir el técnico?** Cuando quiera / Antes de abrir / Después de cerrar / Otro horario (con **¿Qué horario? (opcional)**) | Opcional |
+| **¿Con quién habla el técnico?** **Nombre (opcional)** y **Teléfono (opcional)** | Vienen de tu legajo: cambialos si va a atender otra persona. Si escribís un teléfono, se revisa |
+| **Enviar pedido** | Manda el pedido. Si sumaste videos, dice "Subiendo el video 1 de 2…" mientras suben |
 
 **Resultado:** se abre el pedido con "El ticket se envió. Vas a ver acá cada cambio.". El título se arma solo
-(por ejemplo "Horno convector – No calienta, Huele raro") y abajo está **Lo que contó el local**.
+(por ejemplo "Horno convector – No calienta, Huele raro"; si solo escribiste, "Otro problema") y abajo está
+**Lo que contó el local**. Las fotos y los videos quedan en **Fotos y archivos** (los videos se miran ahí mismo).
 Si marcaste un peligro, el pedido queda **Urgente** sí o sí.
 
-Mensajes si falta algo: "Elegí de qué tipo es.", "Tocá al menos una opción.", "Contestá las tres preguntas.",
-"Elegí a qué hora puede ir.", "Escribí el horario.", "Escribí con quién habla.",
-"Revisá el teléfono: números, espacios o guiones.".
+Mensajes: "Contá qué pasa: tocá una opción o escribilo.", "Revisá el teléfono: números, espacios o guiones.",
+"Ese video no se puede subir. Usá un video MP4, MOV o WebM de hasta 30 MB.",
+"El video pesa más de 30 MB. Grabá uno más corto (unos 30 segundos).",
+"El pedido se envió, pero un video no se pudo subir." (en el pedido, si falló la subida de un video).
 
 Qué hacer con cada peligro (texto del cartel):
 - Olor a gas: "Cerrá la llave de gas, abrí puertas y ventanas, y no toques las luces ni los enchufes."
@@ -61,8 +74,8 @@ Qué hacer con cada peligro (texto del cartel):
 - Alguien se lastimó: "Si es grave, llamá al 107 y avisale a tu supervisor."
 
 Atajos: escaneá el QR de la etiqueta del equipo con la cámara del celular, o tocá **Reportar un problema** en la
-ficha del equipo (Mis equipos): se abre el pedido con ese equipo elegido, directo en el paso 2.
-**Capturas:** `encargados/portal/reportar-1-donde` a `encargados/portal/reportar-5-revisar`, y `encargados/portal/reportar-peligro`
+ficha del equipo (Mis equipos): se abre el pedido con ese equipo ya elegido.
+**Capturas:** `encargados/portal/reportar-pantalla`, `encargados/portal/reportar-video` y `encargados/portal/reportar-peligro`
 
 ## Pedidos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |

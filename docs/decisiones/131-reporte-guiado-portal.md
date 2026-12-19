@@ -1,5 +1,7 @@
 # ADR 131 – Reporte guiado del portal: lo que el coordinador necesita para saber qué pasó y a quién mandar
 
+**Cambiada por ADR 135:** el reporte pasa a una sola pantalla, con el local elegido y videos. Lo de abajo describe la versión en pasos.
+
 **Fecha:** 2026-12-19 · **Estado:** aceptada (pedido del dueño: "Reportar un problema no sirve para reportar un
 problema. Pensá en la info que necesita el coordinador para saber qué pasó y a quién pueda mandar").
 

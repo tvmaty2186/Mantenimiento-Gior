@@ -18,7 +18,7 @@ export async function GET(_pedido: Request, { params }: { params: Promise<{ id: 
       'Content-Type': archivo.mime,
       'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(archivo.nombre)}`,
       'Cache-Control': 'private, no-store',
-      'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
+      'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'",
     },
   });
 }

@@ -11,8 +11,13 @@ import {
   HORARIO_ACCESO,
   PELIGROS,
   SINTOMAS,
+  MAX_VIDEOS_REPORTE,
   TAMANO_MAXIMO_ARCHIVO,
+  TAMANO_MAXIMO_VIDEO,
+  TIPOS_VIDEO,
   detectarTipoArchivo,
+  rutaVideo,
+  type TipoVideo,
   nombreArchivoSeguro,
   normalizarCodigoQr,
   telefonoValido,
@@ -29,45 +34,62 @@ import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 const lista = <T extends string>(valores: readonly T[]) =>
   z.array(z.enum(valores as unknown as [T, ...T[]])).transform((v) => [...new Set(v)]);
 
+/** Una respuesta de opciones que se puede dejar sin contestar (ADR 135): vacía = null. */
+const opcional = <T extends string>(valores: readonly T[]) =>
+  z.union([z.literal('').transform(() => null), z.enum(valores as unknown as [T, ...T[]])]);
+
 const esquema = z
   .object({
     localId: z.string().min(1, 'Elegí el local.'),
     equipoId: z.string().transform((v) => v || null),
     areaId: z.string().transform((v) => v || null),
-    objeto: z.string().trim().min(1, textos.reporte.elegiTipo).max(100),
+    objeto: z.string().trim().max(100).transform((v) => v || textos.reporte.otroProblema),
     sintomas: lista(SINTOMAS),
     peligros: lista(PELIGROS),
     descripcion: textoOpcional(4000, 'Descripción'),
-    funciona: z.enum(FUNCIONA, { message: textos.reporte.respondeTodo }),
-    afectaVenta: z.enum(AFECTA_VENTA, { message: textos.reporte.respondeTodo }),
-    desde: z.enum(DESDE_CUANDO, { message: textos.reporte.respondeTodo }),
-    horario: z.enum(HORARIO_ACCESO, { message: textos.reporte.elegiHorario }),
+    funciona: opcional(FUNCIONA),
+    afectaVenta: opcional(AFECTA_VENTA),
+    desde: opcional(DESDE_CUANDO),
+    horario: opcional(HORARIO_ACCESO),
     horarioDetalle: z.string().trim().max(120, 'Usá hasta 120 caracteres.').transform((v) => v || null),
-    contactoNombre: z.string().trim().min(1, textos.reporte.escribiNombre).max(120, 'Usá hasta 120 caracteres.'),
-    contactoTelefono: z.string().trim().refine(telefonoValido, textos.reporte.telefonoInvalido),
+    contactoNombre: z.string().trim().max(120, 'Usá hasta 120 caracteres.').transform((v) => v || null),
+    contactoTelefono: z
+      .string()
+      .trim()
+      .refine((v) => !v || telefonoValido(v), textos.reporte.telefonoInvalido)
+      .transform((v) => v || null),
+    videos: z.array(z.enum(Object.keys(TIPOS_VIDEO) as [TipoVideo, ...TipoVideo[]])).max(MAX_VIDEOS_REPORTE, textos.mensajes.hastaDosVideos),
   })
   .superRefine((d, ctx) => {
-    if (!d.sintomas.length && !d.peligros.length) ctx.addIssue({ code: 'custom', path: ['sintomas'], message: textos.reporte.elegiSintoma });
-    if (d.horario === 'otro' && !d.horarioDetalle) ctx.addIssue({ code: 'custom', path: ['horarioDetalle'], message: textos.reporte.escribiHorario });
+    // Lo único obligatorio: contar qué pasa, con una opción o escrito (ADR 135).
+    if (!d.sintomas.length && !d.peligros.length && !d.descripcion) {
+      ctx.addIssue({ code: 'custom', path: ['sintomas'], message: textos.reporte.contaQuePasa });
+    }
   });
 
 export interface EstadoReporte {
   mensaje?: string;
   errores?: Record<string, string>;
+  /** El pedido ya se creó y faltan subir los videos directo a Storage (ADR 135). */
+  creado?: { ticketId: string; rutas: string[]; fotosFallaron: boolean };
 }
 
 const CAMPOS = ['localId', 'equipoId', 'areaId', 'objeto', 'descripcion', 'funciona', 'afectaVenta', 'desde', 'horario',
   'horarioDetalle', 'contactoNombre', 'contactoTelefono'] as const;
 
 /**
- * El encargado reporta un problema con el reporte guiado (ADR 131): dónde, qué pasa, cómo los afecta, fotos y contacto.
+ * El encargado reporta un problema desde el portal, todo en una sola pantalla (ADR 131 y 135): dónde, qué pasa,
+ * cómo los afecta, fotos, videos, horario y contacto. Solo hace falta contar qué pasa.
  * El título y la urgencia salen de las respuestas; la especialidad, del equipo o del tipo que eligió.
+ * Las fotos (achicadas, hasta 4 MB) viajan con el formulario; los videos (hasta 30 MB) los sube después el navegador
+ * directo a Storage, a las rutas que devuelve esta acción, y se registran con `registrarVideoReporte`.
  */
 export async function reportarProblema(_previo: EstadoReporte, formulario: FormData): Promise<EstadoReporte> {
   const r = esquema.safeParse({
     ...leer(formulario, [...CAMPOS]),
     sintomas: formulario.getAll('sintomas').map(String),
     peligros: formulario.getAll('peligros').map(String),
+    videos: formulario.getAll('videos').map(String),
   });
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
   const elegidas = formulario.getAll('fotos').filter((f): f is File => f instanceof File && f.size > 0);
@@ -116,7 +138,30 @@ export async function reportarProblema(_previo: EstadoReporte, formulario: FormD
   }
   revalidatePath('/local');
   revalidatePath('/admin/tickets');
+  if (d.videos.length) {
+    const rutas = d.videos.map((tipo) => rutaVideo(empresa.id, creado.datos.id, tipo, crypto.randomUUID()));
+    return { creado: { ticketId: creado.datos.id, rutas, fotosFallaron: fallaron } };
+  }
   redirect(`/local/tickets/${creado.datos.id}?creado=1${fallaron ? '&fotos=0' : ''}`);
+}
+
+const esquemaVideo = z.object({
+  ruta: z.string().min(1).max(300),
+  nombre: z.string().transform(nombreArchivoSeguro),
+  tipoMime: z.enum(Object.keys(TIPOS_VIDEO) as [TipoVideo, ...TipoVideo[]]),
+  tamano: z.number().int().min(1).max(TAMANO_MAXIMO_VIDEO),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+});
+
+/** Registra en el pedido un video que el navegador ya subió directo a Storage (ADR 135). */
+export async function registrarVideoReporte(ticketId: string, video: z.input<typeof esquemaVideo>): Promise<{ ok: boolean }> {
+  const v = esquemaVideo.safeParse(video);
+  const { empresa } = await contexto();
+  if (!v.success || !empresa) return { ok: false };
+  const r = await (await repositorio()).registrarVideo(empresa.id, ticketId, v.data);
+  revalidatePath(`/local/tickets/${ticketId}`);
+  revalidatePath(`/admin/tickets/${ticketId}`);
+  return { ok: r.ok };
 }
 
 /** Lee el QR pegado en el equipo y devuelve cuál es, si es de la empresa (y la base dice que lo puede ver). */

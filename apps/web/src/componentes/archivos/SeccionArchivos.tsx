@@ -7,7 +7,7 @@ import { fechaHora } from '@/lib/fechas';
 import { SubirArchivoEntidad } from './SubirArchivoEntidad';
 import { BotonQuitarArchivo } from '@/componentes/eliminar/BotonQuitarArchivo';
 
-/** "Fotos y archivos" de un ticket o una OT (ADR 043): fotos en miniatura, el resto en lista, y el botón para subir. */
+/** "Fotos y archivos" de un ticket o una OT (ADR 043): fotos en miniatura, videos para mirar (ADR 135), el resto en lista, y el botón para subir. */
 export function SeccionArchivos({
   entidad,
   entidadId,
@@ -28,7 +28,9 @@ export function SeccionArchivos({
   portal?: boolean;
 }) {
   const fotos = archivos.filter((a) => a.tipoMime.startsWith('image/'));
-  const otros = archivos.filter((a) => !a.tipoMime.startsWith('image/'));
+  // Videos cortos del reporte del local (ADR 135): se miran ahí mismo.
+  const videos = archivos.filter((a) => a.tipoMime.startsWith('video/'));
+  const otros = archivos.filter((a) => !a.tipoMime.startsWith('image/') && !a.tipoMime.startsWith('video/'));
   return (
     <section id="archivos" aria-labelledby="titulo-archivos" className="hoja flex scroll-mt-20 flex-col gap-4 p-5">
       <h2 id="titulo-archivos" className="text-xl font-semibold">{textos.titulos.fotosArchivos}</h2>
@@ -44,6 +46,21 @@ export function SeccionArchivos({
                 <img src={`/admin/archivos/${encodeURIComponent(a.id)}`} alt={a.nombre} className="aspect-square w-full rounded border border-borde bg-superficie-2 object-cover" />
               </a>
               <span className="numeros text-xs text-texto-2">{fechaHora(a.creadoEn)}</span>
+              {a.subidoPorNombre ? <span className="text-xs text-texto-2 [overflow-wrap:anywhere]">{a.subidoPorNombre}</span> : null}
+              {puedeSubir ? <BotonQuitarArchivo entidad={entidad} entidadId={entidadId} archivoId={a.id} nombre={a.nombre} portal={portal} /> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {videos.length > 0 ? (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label={textos.etiquetas.videos}>
+          {videos.map((a) => (
+            <li key={a.id} className="flex min-w-0 flex-col gap-1">
+              <video controls preload="metadata" playsInline src={`/admin/archivos/${encodeURIComponent(a.id)}`} aria-label={a.nombre} className="aspect-video w-full rounded border border-borde bg-superficie-2">
+                <a href={`/admin/archivos/${encodeURIComponent(a.id)}`}>{a.nombre}</a>
+              </video>
+              <span className="text-sm [overflow-wrap:anywhere]">{a.nombre}</span>
+              <span className="numeros text-xs text-texto-2">{fechaHora(a.creadoEn)} · {tamanoLegible(a.tamano)}</span>
               {a.subidoPorNombre ? <span className="text-xs text-texto-2 [overflow-wrap:anywhere]">{a.subidoPorNombre}</span> : null}
               {puedeSubir ? <BotonQuitarArchivo entidad={entidad} entidadId={entidadId} archivoId={a.id} nombre={a.nombre} portal={portal} /> : null}
             </li>

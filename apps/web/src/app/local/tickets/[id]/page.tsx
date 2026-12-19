@@ -23,7 +23,7 @@ export default async function PaginaPedido({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; fotos?: string; conformidad?: string; subido?: string; quitado?: string }>;
+  searchParams: Promise<{ creado?: string; fotos?: string; videos?: string; conformidad?: string; subido?: string; quitado?: string }>;
 }) {
   const { id } = await params;
   const q = await searchParams;
@@ -50,6 +50,7 @@ export default async function PaginaPedido({
       <h1 className="text-2xl font-bold [overflow-wrap:anywhere]">{ticket.titulo}</h1>
       {q.creado ? <Alerta tono="exito">{textos.mensajes.ticketCreado}</Alerta> : null}
       {q.fotos === '0' ? <Alerta tono="alerta">{textos.mensajes.fotosNoSubidas}</Alerta> : null}
+      {q.videos === '0' ? <Alerta tono="alerta">{textos.mensajes.videosNoSubieron}</Alerta> : null}
       {FLUJO.includes(ticket.estado) ? (
         <BarraEstados
           etiqueta={textos.etiquetas.estadoTicket}

@@ -24,6 +24,24 @@ test('entra con el nombre de usuario o con el mail (ADR 093)', async ({ page }) 
   await expect(page).toHaveURL(/\/local$/);
 });
 
+test('el técnico solo entra a la app: el sistema y el portal lo mandan a "Entrá desde la app" (ADR 136)', async ({ page }) => {
+  await ingresar(page, 'tecnico@demo.gior', 'demo1234', { sinCookieTecnico: true });
+  await expect(page).toHaveURL(/\/solo-app$/);
+  await expect(page.getByRole('heading', { name: 'Entrá desde la app', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Bajar la app' })).toHaveAttribute('href', '/app');
+  for (const ruta of ['/admin', '/admin/ordenes', '/local', '/local/nuevo']) {
+    await page.goto(ruta);
+    await expect(page).toHaveURL(/\/solo-app$/);
+  }
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await expect(page).toHaveURL(/\/ingresar/);
+  // El coordinador y el supervisor regional siguen entrando al panel.
+  await ingresar(page, 'supervisor@demo.gior');
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto('/solo-app');
+  await expect(page).toHaveURL(/\/admin$/);
+});
+
 test('el botón del ojo muestra y oculta la contraseña', async ({ page }) => {
   await page.goto('/ingresar');
   const campo = page.locator('input[name="contrasena"]');

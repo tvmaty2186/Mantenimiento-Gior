@@ -3,6 +3,7 @@ import Link from '@/componentes/Enlace';
 import { Bell, LayoutGrid, LogOut, UserRound } from 'lucide-react';
 import { Boton, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
+import { soloDesdeLaApp } from '@/lib/solo-app';
 import { repositorio } from '@/lib/datos';
 import { marcaActual } from '@/lib/marca';
 import { LogoMarca } from '@/componentes/LogoMarca';
@@ -18,7 +19,9 @@ export const metadata: Metadata = { title: { template: '%s · Mi local', default
  * Avisos y Mi legajo se abren dentro del portal; al pie, Buscar actualizaciones (ADR 125).
  */
 export default async function LayoutLocal({ children }: { children: React.ReactNode }) {
-  const { empresa, modo } = await contexto();
+  const { empresa, modo, permisos, sesion } = await contexto();
+  // Los técnicos trabajan desde la app, no desde el portal (ADR 136).
+  await soloDesdeLaApp(permisos, sesion.esSuperadmin);
   const [marca, sinLeer] = await Promise.all([
     marcaActual(),
     empresa ? repositorio().then((r) => r.avisosSinLeer(empresa.id)) : Promise.resolve(0),
