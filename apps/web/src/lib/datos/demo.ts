@@ -2292,9 +2292,16 @@ function usuariosConPermiso(permiso: CodigoPermiso, empresaId: string, localId: 
 
 // ---- Avisos (ADR 030): como privado.avisar_con_permiso() y privado.avisar_local(). Nunca a quien hizo la acción.
 interface Aviso { tipo: string; titulo: string; cuerpo: string; enlace: string }
-/** Como privado.otro_aprueba_solicitud(): alguien que no la pidió puede aprobarla (ADR 103). */
+/**
+ * Como privado.otro_aprueba_solicitud(): alguien que no la pidió puede aprobarla (ADR 103). Si quien pide administra
+ * roles, solo cuenta otro administrador (ADR 139): el administrador aprueba la suya si es el único.
+ */
 function otroApruebaDemo(x: { empresaId: string; localId: string | null; solicitanteId: string }) {
-  return usuariosConPermiso('solicitudes.aprobar', x.empresaId, x.localId).some((p) => p.usuarioId !== x.solicitanteId);
+  const admins = new Set(usuariosConPermiso('roles.administrar', x.empresaId, null).map((u) => u.usuarioId));
+  const pideAdmin = admins.has(x.solicitanteId);
+  return usuariosConPermiso('solicitudes.aprobar', x.empresaId, x.localId).some(
+    (p) => p.usuarioId !== x.solicitanteId && (!pideAdmin || admins.has(p.usuarioId)),
+  );
 }
 function avisarConPermisoDemo(permiso: CodigoPermiso, empresaId: string, localId: string | null, a: Aviso, actor: string | null) {
   for (const u of usuariosConPermiso(permiso, empresaId, localId)) {

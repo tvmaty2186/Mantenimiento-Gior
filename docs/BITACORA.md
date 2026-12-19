@@ -364,6 +364,11 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Ficha de la solicitud y el admin aprueba la suya (19/12, ADR 139):** lo pedido es una tabla clara (**Lo pedido**:
+ítem, descripción, talle, cantidad, unidad y, con entregas, entregado/en camino/falta), con Acciones justo debajo. Sin
+control de stock (`usa_stock` falso, como Gior) no se muestra nada de stock. `privado.otro_aprueba_solicitud`: si
+quien pidió es administrador, solo otro administrador cuenta como "otro"; si no hay, se aprueba él mismo. Migración
+`20261219001900_admin_aprueba_su_solicitud.sql` (prueba pgTAP 081), aplicada en producción.
 **La misma OT en el panel y en la app, y mensajes con el local (19/12, ADR 138):** la app muestra las mismas
 secciones que el panel (Datos de la OT, Técnicos asignados, Fotos y archivos, Comentarios, Historial, Lo que contó el
 local) con `public.ficha_ot_app`; el panel muestra Lo que contó el local en la OT. El técnico escribe y manda fotos en
@@ -740,3 +745,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | ADR 134, 135 y 136: el encargado solo entra al portal; Reportar un problema en una sola pantalla con el local elegido y hasta 2 videos cortos subidos directo a Storage (migración `20261219001600_videos_reporte.sql`, prueba pgTAP 078); los técnicos solo entran a la app (`/solo-app`). Terminado el trabajo de la sesión "Alertas de solicitudes en admin" cortada por el límite de uso. Sin EAS. |
 | 2026-12-19 | El técnico ve en la app lo que mandó el local: peligro, contacto con Llamar, fotos y videos (ADR 137). Migración `20261219001700_pedido_de_ot_app.sql`, prueba pgTAP 079; app por EAS. |
 | 2026-12-19 | La misma OT en el panel y en la app (mismas secciones) y mensajes y fotos entre el técnico y el local, con avisos en los dos sentidos (ADR 138). Migración `20261219001800_ficha_ot_app.sql`, prueba pgTAP 080; app por EAS. |
+| 2026-12-19 | Ficha de la solicitud: tabla **Lo pedido** clara, Acciones arriba, sin avisos de stock cuando la empresa no lo usa; el administrador aprueba su propia solicitud si no hay otro administrador (ADR 139). Migración `20261219001900_admin_aprueba_su_solicitud.sql`, prueba pgTAP 081. Sin EAS. |

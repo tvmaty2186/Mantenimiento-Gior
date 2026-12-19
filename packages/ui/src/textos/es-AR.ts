@@ -760,6 +760,9 @@ export const textos = {
     maximo: 'Máximo',
     decimales: 'Decimales',
     unidad: 'Unidad',
+    unidadSuelta: 'Unidad',
+    unItem: '1 ítem',
+    nItems: '{n} ítems',
     minimoAceptable: 'Mínimo aceptable',
     maximoAceptable: 'Máximo aceptable',
     escala: 'Escala',
@@ -1089,6 +1092,7 @@ export const textos = {
   },
   titulos: {
     mensajesConElLocal: 'Mensajes con el local',
+    loPedido: 'Lo pedido',
     enlaces: 'Enlaces para compartir',
     enlaceApp: 'App de técnicos',
     enlacePortal: 'Portal de los locales',

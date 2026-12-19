@@ -13,12 +13,13 @@ import { CATEGORIA_SOLICITUD, ESTADO_SOLICITUD, TIPO_ENTREGA_HERRAMIENTA, cantid
 import { fechaHora } from '@/lib/fechas';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { AccionesSolicitud, DerivarSolicitud, EntregarHerramientaSolicitud, PrepararEntrega } from '../AccionesSolicitud';
+import { TablaItemsSolicitud } from '../TablaItemsSolicitud';
 
 export const metadata: Metadata = { title: 'Solicitud' };
 
-function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
+function Dato({ etiqueta, children, ancho }: { etiqueta: string; children: React.ReactNode; ancho?: boolean }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className={`flex flex-col gap-0.5${ancho ? ' sm:col-span-2 xl:col-span-4' : ''}`}>
       <dt className="text-sm font-semibold text-texto-2">{etiqueta}</dt>
       <dd className="[overflow-wrap:anywhere]">{children}</dd>
     </div>
@@ -60,7 +61,8 @@ export default async function PaginaSolicitud({
     compras: puede(permisos, 'solicitudes.gestionar_area'),
     panol: puede(permisos, 'entregas.registrar'),
   };
-  const veStock = puede(permisos, 'stock.ver');
+  // Sin control de stock (configuración de la empresa) no se habla de stock en la solicitud (ADR 139).
+  const veStock = empresa.usaStock && puede(permisos, 'stock.ver');
   const prepara = p.panol && s.estado === 'en_panol';
   const deriva = ['en_panol', 'en_compras'].includes(s.estado)
     && (p.aprueba || (s.estado === 'en_panol' && p.panol) || (s.estado === 'en_compras' && p.compras));
@@ -94,6 +96,17 @@ export default async function PaginaSolicitud({
   const aviso = q.creada ? textos.mensajes.solicitudCreada : q.herramienta ? textos.mensajes.herramientaEntregada : q.preparada ? textos.mensajes.entregaPreparada : q.actualizada ? textos.mensajes.solicitudActualizada : null;
   const e = ESTADO_SOLICITUD[s.estado];
 
+  // Orden de la ficha (ADR 139): qué se pide, la tabla de lo pedido y enseguida lo que hay que hacer.
+  const seccionAcciones = acciones.length > 0 ? (
+    <section aria-labelledby="acciones" className="hoja flex flex-col gap-4 p-5">
+      <h2 id="acciones" className="text-xl font-semibold">{textos.titulos.acciones}</h2>
+      {p.aprueba && !p.apruebo && s.estado === 'nueva' && s.solicitanteId === sesion.usuarioId ? (
+        <p className="text-texto-2">{textos.ayudas.apruebaOtro}</p>
+      ) : null}
+      <AccionesSolicitud id={s.id} version={s.version} acciones={acciones} />
+    </section>
+  ) : null;
+
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
@@ -108,47 +121,79 @@ export default async function PaginaSolicitud({
       {aviso ? <Alerta tono="exito">{aviso}</Alerta> : null}
       {faltaStock ? <Alerta tono="alerta">{textos.mensajes.faltaStock}</Alerta> : null}
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <section aria-labelledby="datos" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="datos" className="text-xl font-semibold">{textos.etiquetas.queSePide}</h2>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <Dato etiqueta={textos.etiquetas.paraQuien}>{s.paraNombre}</Dato>
-            <Dato etiqueta={textos.etiquetas.pedidoPor}>
-              {s.solicitanteNombre} · {fechaHora(s.creadoEn)}
+      <section aria-labelledby="datos" className="hoja flex flex-col gap-5 p-5">
+        <h2 id="datos" className="text-xl font-semibold">{textos.etiquetas.queSePide}</h2>
+        <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Dato etiqueta={textos.etiquetas.paraQuien}>{s.paraNombre}</Dato>
+          <Dato etiqueta={textos.etiquetas.pedidoPor}>
+            {s.solicitanteNombre} · <span className="numeros">{fechaHora(s.creadoEn)}</span>
+          </Dato>
+          {s.areaNombre ? <Dato etiqueta={textos.etiquetas.area}>{s.areaNombre}</Dato> : null}
+          {s.localNombre ? <Dato etiqueta={textos.etiquetas.local}>{s.localNombre}</Dato> : null}
+          {s.motivo ? (
+            <Dato etiqueta={textos.etiquetas.motivo} ancho>
+              {s.motivo}
             </Dato>
-            {s.areaNombre ? <Dato etiqueta={textos.etiquetas.area}>{s.areaNombre}</Dato> : null}
-            {s.localNombre ? <Dato etiqueta={textos.etiquetas.local}>{s.localNombre}</Dato> : null}
-            {s.motivo ? <Dato etiqueta={textos.etiquetas.motivo}>{s.motivo}</Dato> : null}
-          </dl>
-          <ul className="flex flex-col divide-y divide-borde">
-            {s.items.map((i, n) => (
-              <li key={n} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
-                <span className="numeros font-semibold">{cantidadConUnidad(i.cantidad, i.unidad)}</span>
-                <span className="min-w-0 flex-1 basis-40">
-                  {i.descripcion}
-                  {i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}
-                </span>
-                {conEntregas && i.entregada > 0 ? (
-                  <Insignia tono="exito">{`${textos.etiquetas.entregado}: ${cantidadConUnidad(i.entregada, i.unidad)}`}</Insignia>
-                ) : null}
-                {conEntregas && i.enCamino > 0 ? (
-                  <Insignia tono="info">{`${textos.etiquetas.enCamino}: ${cantidadConUnidad(i.enCamino, i.unidad)}`}</Insignia>
-                ) : null}
-                {conEntregas && faltaItem(i) > 0 ? (
-                  <Insignia tono="alerta">{`${textos.etiquetas.falta}: ${cantidadConUnidad(faltaItem(i), i.unidad)}`}</Insignia>
-                ) : null}
-                {i.reservada > 0 ? (
-                  <Insignia tono="info">{`${textos.estados.reservado}: ${cantidadConUnidad(i.reservada, i.unidad)}`}</Insignia>
-                ) : null}
-                {veStock && i.articuloId ? (
-                  <span className="numeros text-sm text-texto-2">
-                    {textos.etiquetas.enPanolStock}: {cantidadConUnidad(disponible(i.articuloId), i.unidad)}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          {reservado && s.estado === 'en_panol' ? <p className="text-sm text-texto-2">{textos.ayudas.stockReservado}</p> : null}
+          ) : null}
+        </dl>
+        <div className="flex flex-col gap-2">
+          <h3 className="flex flex-wrap items-baseline gap-2 text-lg font-semibold">
+            {textos.titulos.loPedido}
+            <span className="text-sm font-normal text-texto-2">
+              {s.items.length === 1 ? textos.etiquetas.unItem : textos.etiquetas.nItems.replace('{n}', String(s.items.length))}
+            </span>
+          </h3>
+          <TablaItemsSolicitud
+            items={s.items}
+            conEntregas={conEntregas}
+            conStock={empresa.usaStock}
+            stock={veStock && s.items.some((i) => i.articuloId) ? (i) => (i.articuloId ? disponible(i.articuloId) : null) : undefined}
+          />
+          {empresa.usaStock && reservado && s.estado === 'en_panol' ? <p className="text-sm text-texto-2">{textos.ayudas.stockReservado}</p> : null}
+        </div>
+      </section>
+
+      {seccionAcciones}
+      {daHerramientas ? (
+        <section aria-labelledby="entregar-herramienta" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="entregar-herramienta" className="text-xl font-semibold">{textos.titulos.entregarHerramienta}</h2>
+          {disponibles.length > 0 ? (
+            <EntregarHerramientaSolicitud id={s.id} version={s.version} paraNombre={s.paraNombre} herramientas={disponibles} />
+          ) : (
+            <p className="text-texto-2">{textos.mensajes.sinHerramientasDisponibles}</p>
+          )}
+        </section>
+      ) : null}
+      {p.panol && s.estado === 'en_panol' && porEntregar.length > 0 ? (
+        <section aria-labelledby="preparar" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="preparar" className="text-xl font-semibold">{textos.botones.prepararEntrega}</h2>
+          <PrepararEntrega
+            id={s.id}
+            version={s.version}
+            sitios={sitios.filter((x) => x.activo).map((x) => ({ id: x.id, nombre: x.nombre }))}
+            depositos={depositosEntrega}
+            items={porEntregar.map((i) => ({
+              id: i.id,
+              descripcion: `${i.descripcion}${i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}`,
+              unidad: i.unidad,
+              falta: faltaItem(i),
+            }))}
+          />
+        </section>
+      ) : null}
+      {deriva && areas.some((a) => a.activo && a.id !== s.areaId) ? (
+        <section aria-labelledby="derivar" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="derivar" className="text-xl font-semibold">{textos.botones.pasarAOtraArea}</h2>
+          <DerivarSolicitud
+            id={s.id}
+            version={s.version}
+            areas={areas.filter((a) => a.activo && a.id !== s.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
+          />
+        </section>
+      ) : null}
+      {conEntregas || (s.entregaId && veEntregas) || s.herramientas.length > 0 ? (
+        <section aria-labelledby="entregas-solicitud" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="entregas-solicitud" className="sr-only">{textos.titulos.entregasDeSolicitud}</h2>
           {conEntregas ? (
             <div className="flex flex-col gap-2">
               <h3 className="font-semibold">{textos.titulos.entregasDeSolicitud}</h3>
@@ -199,70 +244,22 @@ export default async function PaginaSolicitud({
             </div>
           ) : null}
         </section>
-
-        <section aria-labelledby="historial" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historial}</h2>
-          <ol className="flex flex-col divide-y divide-borde">
-            {s.historial.map((h, n) => (
-              <li key={n} className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <Insignia tono={ESTADO_SOLICITUD[h.estado].tono}>{ESTADO_SOLICITUD[h.estado].texto}</Insignia>
-                  <span className="numeros text-sm text-texto-2">{fechaHora(h.creadoEn)}</span>
-                  <span className="text-sm text-texto-2">{h.usuarioNombre}</span>
-                </div>
-                {h.comentario ? <p className="[overflow-wrap:anywhere]">{h.comentario}</p> : null}
-              </li>
-            ))}
-          </ol>
-        </section>
-      </div>
-
-      {daHerramientas ? (
-        <section aria-labelledby="entregar-herramienta" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="entregar-herramienta" className="text-xl font-semibold">{textos.titulos.entregarHerramienta}</h2>
-          {disponibles.length > 0 ? (
-            <EntregarHerramientaSolicitud id={s.id} version={s.version} paraNombre={s.paraNombre} herramientas={disponibles} />
-          ) : (
-            <p className="text-texto-2">{textos.mensajes.sinHerramientasDisponibles}</p>
-          )}
-        </section>
       ) : null}
-      {p.panol && s.estado === 'en_panol' && porEntregar.length > 0 ? (
-        <section aria-labelledby="preparar" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="preparar" className="text-xl font-semibold">{textos.botones.prepararEntrega}</h2>
-          <PrepararEntrega
-            id={s.id}
-            version={s.version}
-            sitios={sitios.filter((x) => x.activo).map((x) => ({ id: x.id, nombre: x.nombre }))}
-            depositos={depositosEntrega}
-            items={porEntregar.map((i) => ({
-              id: i.id,
-              descripcion: `${i.descripcion}${i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}`,
-              unidad: i.unidad,
-              falta: faltaItem(i),
-            }))}
-          />
-        </section>
-      ) : null}
-      {deriva && areas.some((a) => a.activo && a.id !== s.areaId) ? (
-        <section aria-labelledby="derivar" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="derivar" className="text-xl font-semibold">{textos.botones.pasarAOtraArea}</h2>
-          <DerivarSolicitud
-            id={s.id}
-            version={s.version}
-            areas={areas.filter((a) => a.activo && a.id !== s.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
-          />
-        </section>
-      ) : null}
-      {acciones.length > 0 ? (
-        <section aria-labelledby="acciones" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="acciones" className="text-xl font-semibold">{textos.titulos.acciones}</h2>
-          {p.aprueba && !p.apruebo && s.estado === 'nueva' && s.solicitanteId === sesion.usuarioId ? (
-            <p className="text-texto-2">{textos.ayudas.apruebaOtro}</p>
-          ) : null}
-          <AccionesSolicitud id={s.id} version={s.version} acciones={acciones} />
-        </section>
-      ) : null}
+      <section aria-labelledby="historial" className="hoja flex flex-col gap-4 p-5">
+        <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historial}</h2>
+        <ol className="flex flex-col divide-y divide-borde">
+          {s.historial.map((h, n) => (
+            <li key={n} className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Insignia tono={ESTADO_SOLICITUD[h.estado].tono}>{ESTADO_SOLICITUD[h.estado].texto}</Insignia>
+                <span className="numeros text-sm text-texto-2">{fechaHora(h.creadoEn)}</span>
+                <span className="text-sm text-texto-2">{h.usuarioNombre}</span>
+              </div>
+              {h.comentario ? <p className="[overflow-wrap:anywhere]">{h.comentario}</p> : null}
+            </li>
+          ))}
+        </ol>
+      </section>
       <SeccionArchivos
         entidad="solicitud"
         entidadId={s.id}

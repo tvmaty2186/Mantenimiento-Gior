@@ -24,7 +24,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Qué tipo de pedido | Lista | Los tipos activos de la empresa (de entrada: Ropa de trabajo, EPP, Herramienta, Repuesto, Insumo, Compra y Servicio externo) | — |
 | Para quién | Lista desplegable con Buscar | Para quién es el pedido (de entrada, vos) | Si solo podés pedir para vos |
 | Local | Lista desplegable con Buscar | Local donde se usa; la ✕ al lado del campo (o tocarlo otra vez) lo quita. Es opcional salvo que el tipo **lleve el local** | Sin permiso para ver locales |
-| Artículo N, Descripción, Cantidad, Talle | Campos por renglón (con artículo elegido, la cantidad muestra su unidad: "Cantidad (caja)") | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre. Con permiso para ver el stock, cada artículo de la lista dice debajo "En stock: 120 par" (suma de todos los depósitos) | — |
+| Artículo N, Descripción, Cantidad, Talle | Campos por renglón (con artículo elegido, la cantidad muestra su unidad: "Cantidad (caja)") | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre. Con control de stock y permiso para verlo, cada artículo de la lista dice debajo "En stock: 120 par" (suma de todos los depósitos) | — |
 | Quitar N | Botón | Saca el renglón | Si queda uno solo |
 | Agregar renglón | Botón | Suma otro renglón (hasta 30) | — |
 | Motivo | Texto (opcional) | Por qué lo pedís | — |
@@ -34,12 +34,12 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 ### Ficha de la solicitud
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Qué se pide | Sección | Para quién, quién la pidió, área, local, motivo y renglones | Siempre |
-| Reservado: N | Insignia en cada renglón | Lo apartado en el depósito para esta solicitud | Con control de stock, en un área de entrega |
-| En pañol: N | Texto en cada renglón | Stock en pañol y depósitos (sin cajas de técnicos) | Con permiso `stock.ver` |
-| Entregado: N | Insignia verde en cada renglón | Lo que ya se firmó o confirmó | Cuando la solicitud tiene entregas |
-| En camino: N | Insignia celeste en cada renglón | Lo que está en una entrega sin firmar | Cuando hay entregas pendientes |
-| Falta: N | Insignia amarilla en cada renglón | Lo pedido menos lo entregado y lo que está en camino | Cuando todavía falta algo |
+| Qué se pide | Sección | Para quién, quién la pidió, especialidad, local y motivo, y debajo la tabla **Lo pedido** | Siempre |
+| Lo pedido (1 ítem / N ítems) | Tabla | Un renglón por cosa pedida: **Ítem** (número), **Descripción**, **Talle** (si alguno lo tiene), **Cantidad** y **Unidad** ("Unidad" si va suelto). En el celular el talle va debajo de la descripción y la unidad debajo de la cantidad | Siempre |
+| Entregado / En camino / Falta | Columnas de Lo pedido | Lo ya firmado o confirmado, lo que está en una entrega sin firmar, y lo pedido menos esas dos (en color cuando no es 0) | Cuando la solicitud tiene entregas |
+| Reservado | Columna de Lo pedido | Lo apartado en el depósito para esta solicitud | Con control de stock, si hay algo reservado |
+| En pañol | Columna de Lo pedido | Stock en pañol y depósitos (sin cajas de técnicos) de los renglones con artículo del catálogo | Con control de stock y permiso `stock.ver` |
+| Acciones | Sección | Comentario y los botones (**Aprobar**, **Agregar comentario**, **Rechazar solicitud**…) justo debajo de lo pedido | Quien puede hacer algo con la solicitud |
 | Entregas de esta solicitud | Lista | Cada entrega (**ENT-000005**, abre la entrega), su estado (Pendiente, Por confirmar, Entregada, Cancelada), fecha y qué salió en ella | Cuando la solicitud tiene entregas |
 | Ver entrega | Botón | Abre la entrega programada | Solicitudes viejas sin lista de entregas |
 | Historial | Sección | Cada cambio de estado y comentario, con fecha y persona | Siempre |
@@ -79,7 +79,13 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 ### Aprobar (coordinación)
 1. Abrí la solicitud.
 2. Tocá **Aprobar**.
-**Resultado:** "Listo. Se actualizó la solicitud." Queda "En el pañol" o "En compras". Si falta stock, antes de aprobar se ve: "No alcanza el stock de algún renglón: al aprobarla va a compras."
+**Resultado:** "Listo. Se actualizó la solicitud." Queda "En el pañol" o "En compras". Con control de stock, si falta,
+antes de aprobar se ve: "No alcanza el stock de algún renglón: al aprobarla va a compras." Sin control de stock no
+aparece ningún aviso de stock.
+
+**¿Quién aprueba la que pediste vos?** Otra persona que pueda aprobar ("La pediste vos: la aprueba otra persona.").
+Si sos **administrador**, solo cuenta otro administrador: si no hay otro, la aprobás vos mismo con **Aprobar**
+(ADR 139).
 **Captura:** `gestion/solicitudes/aprobar`
 
 ### Conseguir lo que falta (compras)
@@ -169,7 +175,7 @@ cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entrega
 - `tecnico@demo.gior`: SOL-000001 (Nueva), SOL-000004 (Para retirar), SOL-000006 (Rechazada), SOL-000007 (Cancelada).
 - `tecnico2@demo.gior`: SOL-000002 (En el pañol), SOL-000003 (En compras, urgente), SOL-000005 (Entregada).
 - `coordinador@demo.gior` aprueba; `admin@demo.gior` hace de pañol y compras y configura **Tipos y sectores**.
-- SOL-000002 tiene **Reservado: 2 u** de Desengrasante.
+- SOL-000002 tiene **Reservado** 2 u de Desengrasante.
 - SOL-000008 (de `tecnico@demo.gior`, Palermo Soho, "En el pañol"): **entregada en parte**. Salieron 4 de 10 Cinta
   aisladora y los 4 Precintos x100 en ENT-000005 (firmada); faltan 6 Cinta aisladora.
 

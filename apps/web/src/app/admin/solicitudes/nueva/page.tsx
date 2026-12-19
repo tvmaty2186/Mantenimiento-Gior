@@ -21,7 +21,8 @@ export default async function PaginaNuevaSolicitud() {
     paraOtros ? repo.tecnicos(empresa.id) : Promise.resolve([]),
     puede(permisos, 'locales.ver') ? repo.locales(empresa.id) : Promise.resolve([]),
     // Quien ve el stock lo ve también al pedir (prueba con usuario inexperto).
-    puede(permisos, 'stock.ver') ? repo.articulos(empresa.id) : Promise.resolve(null),
+    // Sin control de stock no se muestra (ADR 139).
+    empresa.usaStock && puede(permisos, 'stock.ver') ? repo.articulos(empresa.id) : Promise.resolve(null),
   ]);
   const stock = conStock ? Object.fromEntries(conStock.map((a) => [a.id, a.stockTotal])) : undefined;
   const lista = paraOtros && !personas.some((p) => p.id === sesion.usuarioId) ? [{ id: sesion.usuarioId, nombre: sesion.nombre }, ...personas] : personas;

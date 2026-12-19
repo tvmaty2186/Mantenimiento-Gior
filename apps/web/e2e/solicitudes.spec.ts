@@ -25,7 +25,9 @@ test.describe('Solicitudes', () => {
     await page.getByLabel('Motivo').fill(motivo);
     await page.getByRole('button', { name: 'Enviar solicitud' }).click();
     await expect(page.getByText('Listo. Enviamos la solicitud.')).toBeVisible();
-    await expect(page.getByText('2 caja')).toBeVisible();
+    const guantes = page.getByRole('region', { name: 'Lo pedido' }).getByRole('row', { name: /Guantes de nitrilo/ });
+    await expect(guantes.getByRole('cell', { name: '2', exact: true })).toBeVisible();
+    await expect(guantes).toContainText('caja');
     const url = page.url();
 
     // Coordinación aprueba: hay stock, va al pañol.
@@ -35,7 +37,7 @@ test.describe('Solicitudes', () => {
     await expect(page.getByText('Listo. Se actualizó la solicitud.')).toBeVisible();
     await expect(page.getByRole('main').getByText('En el pañol', { exact: true }).first()).toBeVisible();
     // Queda reservado en el depósito (ADR 096).
-    await expect(page.getByText('Reservado: 2 caja')).toBeVisible();
+    await expect(page.getByTitle('Reservado: 2 caja')).toBeVisible();
 
     // El pañol (administración en la demo) arma la entrega y elige de qué depósito sale.
     await ingresar(page);
@@ -66,7 +68,9 @@ test.describe('Solicitudes', () => {
     await page.getByLabel('Es urgente').check();
     await page.getByRole('button', { name: 'Enviar solicitud' }).click();
     await expect(page.getByText('Listo. Enviamos la solicitud.')).toBeVisible();
-    await expect(page.getByText('Botines de seguridad · Talle 42')).toBeVisible();
+    // Lo pedido en una tabla (ADR 139): descripción y talle en su columna.
+    const renglon = page.getByRole('region', { name: 'Lo pedido' }).getByRole('row', { name: /Botines de seguridad/ });
+    await expect(renglon.getByRole('cell', { name: '42', exact: true })).toBeVisible();
     const url = page.url();
 
     await ingresar(page);
