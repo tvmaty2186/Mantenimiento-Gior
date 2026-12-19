@@ -356,8 +356,11 @@ desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219000400_jerarquia_roles.sql`. Panel en Vercel con el último `main` (READY). Edge Function
+`20261219000500_tickets_en_una_ot.sql`. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 3 (mail, WhatsApp o con contraseña, y "Poner contraseña", ADR 112).
+**Pendiente (app):** correr de nuevo el workflow "Actualizar app de técnicos (preview)" en expo.dev (rama `main`) para
+que llegue el arreglo de especialidad y urgencia en **Trabajos a programar** (commit `c172ba3`). La llave de Expo no
+está en el entorno de Claude: lo corre Matías, o se guarda la llave (`api.expo.dev`) para que lo haga Claude.
 **Varios tickets en una OT (19/12, ADR 118):** `public.sumar_tickets_a_ot`; Crear OT del ticket con "Sumar otros tickets del local" y "¿En qué OT?"; en la OT, "Tickets de esta OT" y "Sumar tickets". Migración `20261219000500_tickets_en_una_ot.sql` (aplicada en producción).
 **Tablero por local e indicadores de técnicos (19/12, ADR 117):** submenús Tablero › General / Tablero por local y Técnicos › Lista / Indicadores de técnicos; tablero de cada local y de cada técnico (hoy y período). Solo panel.
 **Recorridas (18/12, ADR 114):** preguntas nuevas **Tareas a programar** y **Equipos del local**; al enviar, un
