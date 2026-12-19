@@ -4,10 +4,12 @@ import { HandHelping } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio, type AccionSolicitud, type Solicitud } from '@/lib/datos';
+import { faltaItem } from '@/lib/datos/tipos';
+import Link from '@/componentes/Enlace';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { CATEGORIA_SOLICITUD, ESTADO_SOLICITUD, TIPO_ENTREGA_HERRAMIENTA, cantidadConUnidad, codigoSolicitud } from '@/componentes/estados';
+import { CATEGORIA_SOLICITUD, ESTADO_SOLICITUD, TIPO_ENTREGA_HERRAMIENTA, cantidadConUnidad, codigoEntrega, codigoSolicitud, estadoDeEntrega } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { AccionesSolicitud, DerivarSolicitud, EntregarHerramientaSolicitud, PrepararEntrega } from '../AccionesSolicitud';
@@ -85,6 +87,10 @@ export default async function PaginaSolicitud({
   const faltaStock = veStock && s.estado === 'nueva' && s.items.some((i) => !i.articuloId || disponible(i.articuloId) < i.cantidad);
   const acciones = accionesPosibles(s, sesion.usuarioId, p);
   const reservado = s.items.some((i) => i.reservada > 0);
+  // Entregas parciales (ADR 128): por renglón, cuánto se entregó, cuánto está en camino y cuánto falta.
+  const conEntregas = s.entregas.length > 0;
+  const porEntregar = s.items.filter((i) => faltaItem(i) > 0);
+  const veEntregas = puede(permisos, 'entregas.ver') || p.panol;
   const aviso = q.creada ? textos.mensajes.solicitudCreada : q.herramienta ? textos.mensajes.herramientaEntregada : q.preparada ? textos.mensajes.entregaPreparada : q.actualizada ? textos.mensajes.solicitudActualizada : null;
   const e = ESTADO_SOLICITUD[s.estado];
 
@@ -122,6 +128,15 @@ export default async function PaginaSolicitud({
                   {i.descripcion}
                   {i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}
                 </span>
+                {conEntregas && i.entregada > 0 ? (
+                  <Insignia tono="exito">{`${textos.etiquetas.entregado}: ${cantidadConUnidad(i.entregada, i.unidad)}`}</Insignia>
+                ) : null}
+                {conEntregas && i.enCamino > 0 ? (
+                  <Insignia tono="info">{`${textos.etiquetas.enCamino}: ${cantidadConUnidad(i.enCamino, i.unidad)}`}</Insignia>
+                ) : null}
+                {conEntregas && faltaItem(i) > 0 ? (
+                  <Insignia tono="alerta">{`${textos.etiquetas.falta}: ${cantidadConUnidad(faltaItem(i), i.unidad)}`}</Insignia>
+                ) : null}
                 {i.reservada > 0 ? (
                   <Insignia tono="info">{`${textos.estados.reservado}: ${cantidadConUnidad(i.reservada, i.unidad)}`}</Insignia>
                 ) : null}
@@ -134,7 +149,35 @@ export default async function PaginaSolicitud({
             ))}
           </ul>
           {reservado && s.estado === 'en_panol' ? <p className="text-sm text-texto-2">{textos.ayudas.stockReservado}</p> : null}
-          {s.entregaId && puede(permisos, 'entregas.ver') ? (
+          {conEntregas ? (
+            <div className="flex flex-col gap-2">
+              <h3 className="font-semibold">{textos.titulos.entregasDeSolicitud}</h3>
+              <ul className="flex flex-col gap-2">
+                {s.entregas.map((en) => (
+                  <li key={en.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {veEntregas ? (
+                      <Link href={`/admin/entregas/${encodeURIComponent(en.id)}`} className="numeros inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4">
+                        {codigoEntrega(en.numero)}
+                      </Link>
+                    ) : (
+                      <span className="numeros font-semibold">{codigoEntrega(en.numero)}</span>
+                    )}
+                    <Insignia tono={estadoDeEntrega(en).tono}>{estadoDeEntrega(en).texto}</Insignia>
+                    <span className="numeros text-sm text-texto-2">{fechaHora(en.creadoEn)}</span>
+                    <span className="min-w-0 flex-1 basis-full [overflow-wrap:anywhere] text-sm">
+                      {en.items
+                        .map((x) => {
+                          const i = s.items.find((y) => y.id === x.itemId);
+                          return i ? `${cantidadConUnidad(x.cantidad, i.unidad)} ${i.descripcion}` : '';
+                        })
+                        .filter(Boolean)
+                        .join(', ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : s.entregaId && veEntregas ? (
             <div>
               <BotonEnlace href={`/admin/entregas/${encodeURIComponent(s.entregaId)}`} variante="secundario" icono={<HandHelping className="size-5" />}>
                 {textos.botones.verEntrega}
@@ -184,7 +227,7 @@ export default async function PaginaSolicitud({
           )}
         </section>
       ) : null}
-      {p.panol && s.estado === 'en_panol' ? (
+      {p.panol && s.estado === 'en_panol' && porEntregar.length > 0 ? (
         <section aria-labelledby="preparar" className="hoja flex flex-col gap-4 p-5">
           <h2 id="preparar" className="text-xl font-semibold">{textos.botones.prepararEntrega}</h2>
           <PrepararEntrega
@@ -192,6 +235,12 @@ export default async function PaginaSolicitud({
             version={s.version}
             sitios={sitios.filter((x) => x.activo).map((x) => ({ id: x.id, nombre: x.nombre }))}
             depositos={depositosEntrega}
+            items={porEntregar.map((i) => ({
+              id: i.id,
+              descripcion: `${i.descripcion}${i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}`,
+              unidad: i.unidad,
+              falta: faltaItem(i),
+            }))}
           />
         </section>
       ) : null}

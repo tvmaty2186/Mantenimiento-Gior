@@ -44,6 +44,7 @@ import type {
   DatosSitio,
   EstadoSolicitud,
   Entrega,
+  EntregaDeSolicitud,
   EntregaResumen,
   Sitio,
   DatosPlan,
@@ -349,13 +350,26 @@ const COLUMNAS_SOLICITUD =
   'tipo_id, area_id, tipos_solicitud (nombre), areas_solicitud (nombre), ' +
   'solicitud_items (id, orden, articulo_id, descripcion, unidad, cantidad, talle)';
 
-function itemsSolicitud(f: any, reservas: Map<string, number> = new Map()) {
+function itemsSolicitud(f: any, reservas: Map<string, number> = new Map(), entregas: EntregaDeSolicitud[] = []) {
+  const suma = (itemId: string, estado: EntregaDeSolicitud['estado']) =>
+    entregas.filter((e) => e.estado === estado).reduce((t, e) => t + (e.items.find((x) => x.itemId === itemId)?.cantidad ?? 0), 0);
   return [...(f.solicitud_items ?? [])]
     .sort((a: any, b: any) => a.orden - b.orden)
     .map((i: any) => ({
-      articuloId: i.articulo_id, descripcion: i.descripcion, unidad: i.unidad, cantidad: Number(i.cantidad), talle: i.talle,
-      reservada: reservas.get(i.id) ?? 0,
+      id: i.id, articuloId: i.articulo_id, descripcion: i.descripcion, unidad: i.unidad, cantidad: Number(i.cantidad), talle: i.talle,
+      reservada: reservas.get(i.id) ?? 0, entregada: suma(i.id, 'entregada'), enCamino: suma(i.id, 'pendiente'),
     }));
+}
+
+/** Filas de public.entregas_de_solicitud agrupadas por entrega (ADR 128). */
+function aEntregasDeSolicitud(filas: any[]): EntregaDeSolicitud[] {
+  const m = new Map<string, EntregaDeSolicitud>();
+  for (const f of filas) {
+    const e: EntregaDeSolicitud = m.get(f.entrega_id) ?? { id: f.entrega_id, numero: Number(f.numero), modo: f.modo, estado: f.estado, creadoEn: f.creado_en, items: [] };
+    e.items.push({ itemId: f.item_id, cantidad: Number(f.cantidad) });
+    m.set(f.entrega_id, e);
+  }
+  return [...m.values()];
 }
 
 function aSolicitudResumen(f: any, n: Map<string, string>) {
@@ -1927,6 +1941,9 @@ export const repositorioSupabase: Repositorio = {
     const { data: res } = await sb.from('stock_reservas').select('item_id, cantidad').eq('solicitud_id', id).is('liberada_en', null);
     const reservas = new Map<string, number>();
     for (const r of (res ?? []) as any[]) reservas.set(r.item_id, (reservas.get(r.item_id) ?? 0) + Number(r.cantidad));
+    const { data: ents, error: errEnt } = await sb.rpc('entregas_de_solicitud', { p_solicitud: id });
+    if (errEnt) throw errEnt;
+    const entregas = aEntregasDeSolicitud((ents ?? []) as any[]);
     const { data: herr } = await sb
       .from('asignaciones_herramienta')
       .select('id, herramienta_id, modalidad, devolucion_prevista_en, devuelta_en, entregada_en, herramientas (codigo, nombre)')
@@ -1937,7 +1954,8 @@ export const repositorioSupabase: Repositorio = {
       motivo: f.motivo,
       otId: f.ot_id,
       entregaId: f.entrega_id,
-      items: itemsSolicitud(f, reservas),
+      items: itemsSolicitud(f, reservas, entregas),
+      entregas,
       herramientas: ((herr ?? []) as any[]).map((a) => ({
         asignacionId: a.id, herramientaId: a.herramienta_id, codigo: a.herramientas?.codigo ?? '', nombre: a.herramientas?.nombre ?? '',
         modalidad: a.modalidad, vence: a.devolucion_prevista_en, devuelta: !!a.devuelta_en,
@@ -1981,11 +1999,25 @@ export const repositorioSupabase: Repositorio = {
 
   async prepararEntregaSolicitud(_empresaId, id, d) {
     const sb = await clienteServidor();
-    const { data, error } = await sb.rpc('preparar_entrega_solicitud', {
-      p_solicitud: id, p_sitio: d.sitioId, p_nota: d.nota, p_version: d.version, p_modo: d.modo, p_deposito: d.depositoId,
+    const { data, error } = await sb.rpc('entregar_solicitud', {
+      p_solicitud: id, p_items: d.items ? d.items.map((i) => ({ item_id: i.itemId, cantidad: i.cantidad })) : null,
+      p_modo: d.modo, p_sitio: d.sitioId, p_deposito: d.depositoId, p_nota: d.nota, p_version: d.version,
     });
     if (error) return traducir(error);
     return { ok: true, datos: { entregaId: data as string } };
+  },
+
+  async solicitudesParaEntregar(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('solicitudes_para_entregar', { p_empresa: empresaId });
+    if (error) throw error;
+    return ((data ?? []) as any[]).map((s) => ({
+      id: s.id, numero: Number(s.numero), estado: s.estado, paraNombre: s.para ?? '', localNombre: s.local ?? null, creadoEn: s.creado_en,
+      items: ((s.items ?? []) as any[]).map((i) => ({
+        id: i.id, descripcion: i.descripcion, unidad: i.unidad, talle: i.talle ?? null,
+        cantidad: Number(i.cantidad), entregada: Number(i.entregada), enCamino: Number(i.en_camino),
+      })),
+    }));
   },
 
   async tiposSolicitud(empresaId) {

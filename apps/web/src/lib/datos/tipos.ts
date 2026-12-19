@@ -83,6 +83,8 @@ export interface DatosTipoSolicitud {
 }
 
 export interface ItemSolicitud {
+  /** Renglón de la solicitud (para elegir cuánto sale en cada entrega – ADR 128). */
+  id: string;
   articuloId: string | null;
   descripcion: string;
   unidad: string;
@@ -90,6 +92,35 @@ export interface ItemSolicitud {
   talle: string | null;
   /** Cuánto quedó apartado en el depósito (ADR 096). */
   reservada: number;
+  /** En entregas firmadas o confirmadas (ADR 128). */
+  entregada: number;
+  /** En entregas que todavía no se firmaron. */
+  enCamino: number;
+}
+
+/** Lo que falta preparar de un renglón: lo pedido menos lo entregado y lo que está en camino. */
+export const faltaItem = (i: Pick<ItemSolicitud, 'cantidad' | 'entregada' | 'enCamino'>) =>
+  Math.max(0, Math.round((i.cantidad - i.entregada - i.enCamino) * 100) / 100);
+
+/** Una entrega armada desde la solicitud y cuánto de cada renglón salió en ella (ADR 128). */
+export interface EntregaDeSolicitud {
+  id: string;
+  numero: number;
+  modo: 'retiro' | 'en_mano';
+  estado: 'pendiente' | 'entregada' | 'cancelada';
+  creadoEn: string;
+  items: Array<{ itemId: string; cantidad: number }>;
+}
+
+/** Solicitud en el pañol o lista para retirar, con lo que falta de cada renglón (Entregas › Pedidos para entregar). */
+export interface PedidoParaEntregar {
+  id: string;
+  numero: number;
+  estado: EstadoSolicitud;
+  paraNombre: string;
+  localNombre: string | null;
+  creadoEn: string;
+  items: Array<{ id: string; descripcion: string; unidad: string; talle: string | null; cantidad: number; entregada: number; enCamino: number }>;
 }
 
 export interface SolicitudResumen {
@@ -145,6 +176,7 @@ export interface Solicitud extends SolicitudResumen {
   otId: string | null;
   entregaId: string | null;
   items: ItemSolicitud[];
+  entregas: EntregaDeSolicitud[];
   herramientas: HerramientaDeSolicitud[];
   historial: MovimientoSolicitud[];
   version: number;
@@ -166,6 +198,8 @@ export interface DatosPrepararSolicitud {
   sitioId: string | null;
   depositoId: string | null;
   nota: string | null;
+  /** Cuánto sale de cada renglón (ADR 128); null = todo lo que falta. */
+  items: Array<{ itemId: string; cantidad: number }> | null;
   version: number;
 }
 
@@ -1594,6 +1628,8 @@ export interface Repositorio {
   ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
   /** El pañol arma la entrega programada con los renglones (ADR 027). */
   prepararEntregaSolicitud(empresaId: string, id: string, datos: DatosPrepararSolicitud): Promise<Resultado<{ entregaId: string }>>;
+  /** Solicitudes con algo para entregar o en camino (ADR 128); quien tiene entregas.registrar. */
+  solicitudesParaEntregar(empresaId: string): Promise<PedidoParaEntregar[]>;
   /** Tipos de pedido y áreas (ADR 096): todos los ven; los cambia quien administra la configuración. */
   tiposSolicitud(empresaId: string): Promise<TipoSolicitud[]>;
   areasSolicitud(empresaId: string): Promise<AreaSolicitud[]>;

@@ -44,7 +44,7 @@ test.describe('Solicitudes', () => {
     await page.getByLabel('Sale del depósito').selectOption({ label: 'Pañol central' });
     await page.getByRole('button', { name: 'Preparar entrega' }).click();
     await expect(page.getByText('Listo. Armamos la entrega y le avisamos para que la retire.')).toBeVisible();
-    await page.getByRole('link', { name: 'Ver entrega' }).click();
+    await page.getByRole('main').getByRole('link', { name: /^ENT-\d+$/ }).last().click();
     await page.getByLabel('Firmo escribiendo mi nombre').check();
     await page.getByRole('button', { name: 'Registrar entrega' }).click();
     await expect(page.getByText('Entregada').first()).toBeVisible();

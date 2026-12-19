@@ -8,17 +8,25 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { TablaEntregas } from './TablaEntregas';
+import { TablaPedidosEntregar } from './TablaPedidosEntregar';
 
 export const metadata: Metadata = { title: 'Entregas' };
 
 const CLAVE_PREFERENCIAS = 'tabla:entregas';
+const CLAVE_PEDIDOS = 'tabla:pedidos-para-entregar';
 
 export default async function PaginaEntregas() {
   const { empresa, permisos } = await contexto();
   const registra = puede(permisos, 'entregas.registrar');
   if (!empresa || !(registra || puede(permisos, 'entregas.ver'))) notFound();
   const repo = await repositorio();
-  const [entregas, preferencias] = await Promise.all([repo.entregas(empresa.id), repo.preferencia(CLAVE_PREFERENCIAS, empresa.id)]);
+  const [entregas, preferencias, pedidos, prefPedidos] = await Promise.all([
+    repo.entregas(empresa.id),
+    repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
+    // Solicitudes con cosas por entregar (ADR 128): desde acá se arman entregas totales o parciales.
+    registra ? repo.solicitudesParaEntregar(empresa.id) : Promise.resolve([]),
+    registra ? repo.preferencia(CLAVE_PEDIDOS, empresa.id) : Promise.resolve(null),
+  ]);
   const pendientes = entregas.filter((x) => x.estado === 'pendiente').length;
   return (
     <div className="flex w-full flex-col gap-6">
@@ -33,6 +41,19 @@ export default async function PaginaEntregas() {
           ) : null
         }
       />
+      {pedidos.length > 0 ? (
+        <section aria-labelledby="pedidos" className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="pedidos" className="text-xl font-semibold">{textos.titulos.pedidosParaEntregar}</h2>
+            <p className="text-texto-2">{textos.ayudas.pedidosParaEntregar}</p>
+          </div>
+          <TablaPedidosEntregar
+            filas={pedidos}
+            preferencias={(prefPedidos as PreferenciasTabla | null) ?? undefined}
+            clavePreferencias={CLAVE_PEDIDOS}
+          />
+        </section>
+      ) : null}
       {pendientes > 0 ? (
         <Alerta tono="info">{pendientes === 1 ? 'Hay 1 entrega pendiente.' : `Hay ${pendientes} entregas pendientes.`}</Alerta>
       ) : null}

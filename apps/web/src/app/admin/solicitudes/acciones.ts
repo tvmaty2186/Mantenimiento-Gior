@@ -103,10 +103,22 @@ export async function prepararEntrega(id: string, _previo: EstadoSolicitudForm, 
   const errores: Record<string, string> = {};
   if (modo === 'retiro' && !sitioId) errores.sitioId = 'Elegí dónde retira.';
   if (formulario.get('pideDeposito') === 'si' && !depositoId) errores.depositoId = 'Elegí de qué depósito sale.';
+  // Cuánto sale de cada renglón (ADR 128): vacío o 0 = no sale ahora.
+  const items: Array<{ itemId: string; cantidad: number }> = [];
+  for (const itemId of formulario.getAll('itemId').map(String)) {
+    const texto = String(formulario.get(`cantidad-${itemId}`) ?? '').trim().replace(',', '.');
+    const cantidad = texto === '' ? 0 : Number(texto);
+    if (!Number.isFinite(cantidad) || cantidad < 0) errores[`cantidad-${itemId}`] = 'Poné un número (0 si no sale).';
+    else if (cantidad > 0) items.push({ itemId, cantidad: Math.round(cantidad * 100) / 100 });
+  }
+  if (Object.keys(errores).length === 0 && formulario.getAll('itemId').length > 0 && items.length === 0) {
+    return { mensaje: 'Poné cuánto sale de al menos un renglón.' };
+  }
   if (Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
   const nota = String(formulario.get('nota') ?? '').trim().slice(0, 500) || null;
   const res = await (await repositorio()).prepararEntregaSolicitud(empresa.id, id, {
     modo, sitioId: modo === 'retiro' ? sitioId : null, depositoId, nota, version: Number(formulario.get('version')),
+    items: formulario.getAll('itemId').length > 0 ? items : null,
   });
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/solicitudes');

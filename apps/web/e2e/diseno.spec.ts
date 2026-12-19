@@ -85,6 +85,7 @@ const PANTALLAS = [
   { ruta: '/admin/solicitudes/configuracion', nombre: 'Tipos de pedido y sectores', conSesion: true },
   { ruta: '/admin/solicitudes/sol-2', nombre: 'Solicitud en el pañol', conSesion: true },
   { ruta: '/admin/solicitudes/sol-3', nombre: 'Solicitud en compras', conSesion: true },
+  { ruta: '/admin/solicitudes/sol-8', nombre: 'Solicitud entregada en parte', conSesion: true },
   { ruta: '/admin/empresas/nueva', nombre: 'Nueva empresa', conSesion: true },
   { ruta: '/admin/empresas/emp-demo-2', nombre: 'Empresa', conSesion: true },
   { ruta: '/bienvenida', nombre: 'Bienvenida', conSesion: false },

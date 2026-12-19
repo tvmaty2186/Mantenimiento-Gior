@@ -17,6 +17,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    entregar: 'Entregar',
     compartir: 'Compartir',
     whatsapp: 'WhatsApp',
     seleccionarTodos: 'Seleccionar todos',
@@ -599,6 +600,11 @@ export const textos = {
     deposito: 'Depósito',
     depositoDestino: 'Depósito de destino',
     cantidad: 'Cantidad',
+    cantidadAEntregar: 'Cantidad a entregar',
+    pedido: 'Pedido',
+    entregado: 'Entregado',
+    enCamino: 'En camino',
+    falta: 'Falta',
     cantidadContada: 'Cantidad contada',
     tipoMovimiento: 'Tipo de movimiento',
     tipoDeposito: 'Tipo de depósito',
@@ -1159,6 +1165,8 @@ export const textos = {
     nuevoSitio: 'Nuevo sitio',
     editarSitio: 'Editar sitio',
     entregas: 'Entregas a técnicos',
+    pedidosParaEntregar: 'Pedidos para entregar',
+    entregasDeSolicitud: 'Entregas de esta solicitud',
     nuevaEntrega: 'Nueva entrega',
     queSeEntrega: 'Qué se entrega',
     recepcion: 'Recepción firmada',
@@ -1680,6 +1688,8 @@ export const textos = {
     entregaEnMano: 'Se la das ahí. Sale del depósito al registrarla y el técnico confirma en la app.',
     entregaParaRetirar: 'La retira en el sitio y firma. Sale del depósito cuando firma.',
     stockReservado: 'Lo reservado queda apartado para esta solicitud hasta que se entregue.',
+    pedidosParaEntregar: 'Solicitudes con cosas por entregar. Tocá Entregar para darlo todo o una parte; lo que no sale queda pendiente.',
+    entregaParcial: 'Poné cuánto sale ahora de cada renglón. Lo que no sale queda pendiente para otra entrega.',
     tiposYAreas: 'Qué se puede pedir, si necesita aprobación y qué sector lo atiende.',
     integrantesArea: 'Las personas del sector reciben los avisos. Sin integrantes, avisa a quien tenga el permiso.',
     ubicacionEnVivo: 'Le pide la ubicación al celular del técnico en este momento. Solo en el horario de seguimiento.',

@@ -248,6 +248,8 @@ interface EstadoDemo {
   areasSolicitud: Map<string, AreaSolicitud & { empresaId: string }>;
   /** Stock apartado para solicitudes en un área de entrega (ADR 096). */
   reservas: Array<{ solicitudId: string; item: number; articuloId: string; cantidad: number; liberada: boolean }>;
+  /** Lo que salió de cada solicitud en cada entrega (ADR 128). */
+  entregasSolicitud: EntregaSolicitudDemo[];
   herramientas: Map<string, HerramientaDemo>;
   asignacionesHerr: AsignacionHerrDemo[];
   movimientosHerr: MovimientoHerrDemo[];
@@ -290,6 +292,18 @@ type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuario
   usuarioId: string;
 };
 
+type ItemSolicitudDemo = Omit<ItemSolicitud, 'id' | 'entregada' | 'enCamino'>;
+
+/** Qué renglón (por posición) y cuánto salió en cada entrega de una solicitud (ADR 128). */
+interface EntregaSolicitudDemo {
+  solicitudId: string;
+  item: number;
+  entregaId: string;
+  cantidad: number;
+  /** Para retirar con control de stock: de dónde sale al firmar. */
+  depositoId: string | null;
+}
+
 interface SolicitudDemo {
   id: string;
   empresaId: string;
@@ -305,7 +319,7 @@ interface SolicitudDemo {
   motivo: string | null;
   estado: EstadoSolicitud;
   entregaId: string | null;
-  items: ItemSolicitud[];
+  items: ItemSolicitudDemo[];
   historial: Array<{ estado: EstadoSolicitud; comentario: string | null; usuarioId: string | null; creadoEn: string }>;
   creadoEn: string;
   version: number;
@@ -1779,11 +1793,30 @@ function crearSeguimiento() {
     estado: 'pendiente', items: [{ articuloId: null, descripcion: 'Linterna recargable', categoria: 'herramienta', cantidad: 1 }],
     avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn, creadoPor: 'usr-admin', version: 1,
   });
+  // Primera parte de la solicitud 8, ya firmada (ADR 128).
+  entregas.set('ent-5', {
+    id: 'ent-5', empresaId: 'emp-demo-1', numero: 5, tecnicoId: 'usr-tec', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: 'SOL-000008', estado: 'entregada',
+    items: [
+      { articuloId: null, descripcion: 'Cinta aisladora', categoria: 'insumo', cantidad: 4 },
+      { articuloId: null, descripcion: 'Precintos x100', categoria: 'insumo', cantidad: 4 },
+    ],
+    avisadoCercaEn: creadoEn, entregadaEn: creadoEn, motivoCancelacion: null,
+    recepcion: { nombreRecibe: 'Tomás Técnico', firma: null, firmaEscrita: true, horaServidor: creadoEn, entregadoPor: 'usr-admin', hash: 'c'.repeat(64) },
+    creadoEn, creadoPor: 'usr-admin', version: 2,
+  });
   return {
     sitios,
     solicitudes: crearSolicitudes(ahora),
     ...configSolicitudesInicial(['emp-demo-1', 'emp-demo-2', 'emp-demo-3']),
     reservas: [{ solicitudId: 'sol-2', item: 0, articuloId: 'art-desengrasante', cantidad: 2, liberada: false }],
+    entregasSolicitud: [
+      { solicitudId: 'sol-4', item: 0, entregaId: 'ent-1', cantidad: 2, depositoId: null },
+      { solicitudId: 'sol-4', item: 1, entregaId: 'ent-1', cantidad: 1, depositoId: null },
+      { solicitudId: 'sol-5', item: 0, entregaId: 'ent-2', cantidad: 2, depositoId: null },
+      // Entrega parcial: salieron 4 de 10 cintas y los 4 paquetes de precintos; faltan 6 cintas.
+      { solicitudId: 'sol-8', item: 0, entregaId: 'ent-5', cantidad: 4, depositoId: null },
+      { solicitudId: 'sol-8', item: 1, entregaId: 'ent-5', cantidad: 4, depositoId: null },
+    ],
     ...crearHerramientas(ahora),
     ...crearAuditorias(ahora),
     historial: crearHistorial(ahora),
@@ -1885,6 +1918,11 @@ function crearSolicitudes(ahora: number) {
     [['nueva', null, 'usr-tec'], ['rechazada', 'Ya hay una en el local', 'usr-coord']]);
   sol(7, { categoria: 'repuesto', solicitanteId: 'usr-tec', items: [it('Filtro de campana', 1, 'u', 'art-filtro')] },
     [['nueva', null, 'usr-tec'], ['cancelada', null, 'usr-tec']]);
+  // Entregada en parte (ADR 128): queda en el pañol con lo que falta.
+  sol(8, { categoria: 'insumo', solicitanteId: 'usr-tec', localId: 'loc-palermo', entregaId: 'ent-5',
+    items: [it('Cinta aisladora', 10), it('Precintos x100', 4, 'paq')] },
+    [['nueva', null, 'usr-tec'], ['en_panol', null, 'usr-coord'],
+     ['en_panol', 'Entrega ENT-000005: Cinta aisladora: 4 u; Precintos x100: 4 paq. Falta: Cinta aisladora: 6 u.', 'usr-admin']]);
   return m;
 }
 
@@ -2407,15 +2445,65 @@ const disponibleDemo = (articuloId: string) =>
 
 const usaStockDemo = (empresaId: string) => estado().empresas.find((x) => x.id === empresaId)?.usaStock ?? false;
 
-/** Como privado.reservar_solicitud(): aparta lo que haya libre de cada renglón con artículo. */
-function reservarSolicitudDemo(x: SolicitudDemo) {
-  if (!usaStockDemo(x.empresaId)) return;
-  x.items.forEach((i, item) => {
-    if (!i.articuloId || estado().reservas.some((r) => r.solicitudId === x.id && r.item === item && !r.liberada)) return;
-    const cantidad = Math.min(i.cantidad, Math.max(0, disponibleDemo(i.articuloId)));
-    if (cantidad > 0) estado().reservas.push({ solicitudId: x.id, item, articuloId: i.articuloId, cantidad, liberada: false });
+const redondo = (n: number) => Math.round(n * 100) / 100;
+
+/** Como privado.cantidades_solicitud() (ADR 128): entregado, en camino, lo que ya salió del depósito y lo que falta. */
+function cantidadesSolicitudDemo(x: SolicitudDemo) {
+  return x.items.map((i, item) => {
+    let entregada = 0, enCamino = 0, descontada = 0;
+    for (const l of estado().entregasSolicitud) {
+      if (l.solicitudId !== x.id || l.item !== item) continue;
+      const e = estado().entregas.get(l.entregaId);
+      if (!e) continue;
+      if (e.estado === 'entregada') entregada += l.cantidad;
+      if (e.estado === 'pendiente') enCamino += l.cantidad;
+      if ((e.modo === 'en_mano' && e.estado !== 'cancelada') || (e.modo === 'retiro' && e.estado === 'entregada')) descontada += l.cantidad;
+    }
+    return { entregada: redondo(entregada), enCamino: redondo(enCamino), descontada: redondo(descontada),
+      falta: Math.max(0, redondo(i.cantidad - entregada - enCamino)) };
   });
 }
+
+const reservadaDemo = (x: SolicitudDemo, item: number) =>
+  estado().reservas.filter((r) => r.solicitudId === x.id && r.item === item && !r.liberada).reduce((t, r) => t + r.cantidad, 0);
+
+/** Como privado.reservar_solicitud(): aparta lo que haya libre de lo que todavía no salió del depósito. */
+function reservarSolicitudDemo(x: SolicitudDemo) {
+  if (!usaStockDemo(x.empresaId)) return;
+  const c = cantidadesSolicitudDemo(x);
+  x.items.forEach((i, item) => {
+    if (!i.articuloId) return;
+    const actual = reservadaDemo(x, item);
+    const hay = Math.max(0, Math.min(i.cantidad - c[item]!.descontada, Math.max(0, disponibleDemo(i.articuloId)) + actual));
+    if (hay === actual) return;
+    for (const r of estado().reservas) if (r.solicitudId === x.id && r.item === item) r.liberada = true;
+    if (hay > 0) estado().reservas.push({ solicitudId: x.id, item, articuloId: i.articuloId, cantidad: hay, liberada: false });
+  });
+}
+
+/** Como privado.recalcular_solicitud(): el estado por lo entregado y lo que está en camino. Devuelve si cambió. */
+function recalcularSolicitudDemo(x: SolicitudDemo) {
+  if (x.estado !== 'en_panol' && x.estado !== 'para_retirar') return false;
+  const c = cantidadesSolicitudDemo(x);
+  const falta = c.reduce((t, i) => t + i.falta, 0);
+  const camino = c.reduce((t, i) => t + i.enCamino, 0);
+  const nuevo: EstadoSolicitud = falta === 0 && camino === 0 ? 'entregada' : falta === 0 ? 'para_retirar' : 'en_panol';
+  const ligadas = estado().entregasSolicitud.filter((l) => l.solicitudId === x.id);
+  const ultima = [...new Set(ligadas.map((l) => l.entregaId))]
+    .map((id) => estado().entregas.get(id)!)
+    .filter((e) => e && e.estado !== 'cancelada')
+    .sort((a, b) => Number(b.estado === 'pendiente') - Number(a.estado === 'pendiente') || b.numero - a.numero)[0];
+  if (nuevo === 'entregada') liberarReservasDemo(x);
+  else reservarSolicitudDemo(x);
+  const cambio = nuevo !== x.estado;
+  Object.assign(x, { estado: nuevo, entregaId: ultima?.id ?? null,
+    depositoId: ligadas.find((l) => l.entregaId === ultima?.id)?.depositoId ?? null, version: x.version + 1 });
+  return cambio;
+}
+
+/** "Cinta aisladora: 4 u; Precintos x100: 4 paq" (como privado.texto_cantidades). */
+const textoCantidades = (items: Array<{ descripcion: string; cantidad: number; unidad: string }>) =>
+  items.map((i) => `${i.descripcion}: ${i.cantidad.toLocaleString('es-AR', { maximumFractionDigits: 2 })} ${i.unidad}`).join('; ');
 
 function liberarReservasDemo(x: SolicitudDemo) {
   for (const r of estado().reservas) if (r.solicitudId === x.id) r.liberada = true;
@@ -2527,26 +2615,35 @@ function avisosSolicitudDemo(x: SolicitudDemo, comentario: string | null, actor:
   }
 }
 
-/** Como privado.solicitud_sigue_entrega(): firmada → entregada; cancelada → vuelve al pañol. */
+/** Como privado.solicitud_sigue_entrega(): al firmarse o cancelarse una entrega, la solicitud se pone al día (ADR 128). */
 function solicitudSigueEntregaDemo(e: EntregaDemo, actor: string | null) {
-  for (const x of estado().solicitudes.values()) {
-    if (x.entregaId !== e.id || x.estado !== 'para_retirar') continue;
-    const entregada = e.estado === 'entregada';
-    if (entregada && x.depositoId) {
+  if (e.estado === 'pendiente') return;
+  const ligadas = estado().entregasSolicitud.filter((l) => l.entregaId === e.id);
+  for (const solicitudId of new Set(ligadas.map((l) => l.solicitudId))) {
+    const x = estado().solicitudes.get(solicitudId);
+    if (!x) continue;
+    if (e.estado === 'entregada' && e.modo === 'retiro') {
       // Para retirar con control de stock: sale del depósito al firmar (ADR 096).
-      const porArticulo = new Map<string, number>();
-      for (const i of x.items) if (i.articuloId) porArticulo.set(i.articuloId, (porArticulo.get(i.articuloId) ?? 0) + i.cantidad);
-      for (const [articuloId, cantidad] of porArticulo) {
+      const porArticulo = new Map<string, { depositoId: string; cantidad: number }>();
+      for (const l of ligadas) {
+        const articuloId = x.items[l.item]?.articuloId;
+        if (l.solicitudId !== x.id || !l.depositoId || !articuloId) continue;
+        const k = `${articuloId}|${l.depositoId}`;
+        porArticulo.set(k, { depositoId: l.depositoId, cantidad: (porArticulo.get(k)?.cantidad ?? 0) + l.cantidad });
+      }
+      for (const [k, v] of porArticulo) {
         estado().movimientos.push({
-          id: `mov-${crypto.randomUUID()}`, grupoId: e.id, empresaId: x.empresaId, articuloId, depositoId: x.depositoId, tipo: 'egreso', cantidad: -cantidad,
+          id: `mov-${crypto.randomUUID()}`, grupoId: e.id, empresaId: x.empresaId, articuloId: k.split('|')[0]!, depositoId: v.depositoId, tipo: 'egreso', cantidad: -v.cantidad,
           motivo: `Entrega ${e.numero} (${codigoSolicitud(x.numero)})`, otId: null, registradoPor: actor ?? e.creadoPor, creadoEn: new Date().toISOString(),
         });
       }
     }
-    if (entregada) liberarReservasDemo(x);
-    Object.assign(x, { estado: entregada ? 'entregada' : 'en_panol', entregaId: entregada ? x.entregaId : null, depositoId: entregada ? x.depositoId : null });
-    x.historial.push({ estado: x.estado, comentario: entregada ? null : `Entrega cancelada: ${e.motivoCancelacion}`, usuarioId: actor, creadoEn: new Date().toISOString() });
-    avisosSolicitudDemo(x, null, actor);
+    if (x.estado !== 'en_panol' && x.estado !== 'para_retirar') continue;
+    const cambio = recalcularSolicitudDemo(x);
+    const cod = codigoNumero('ENT', e.numero);
+    x.historial.push({ estado: x.estado, comentario: e.estado === 'cancelada' ? `Entrega ${cod} cancelada: ${e.motivoCancelacion ?? ''}` : `Entrega ${cod} recibida.`,
+      usuarioId: actor, creadoEn: new Date().toISOString() });
+    if (cambio) avisosSolicitudDemo(x, null, actor);
   }
 }
 
@@ -4232,6 +4329,7 @@ export const repositorioDemo: Repositorio = {
     const e = estado();
     const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
     if (d.items.length < 1 || d.items.length > 50) return error('Cargá entre 1 y 50 cosas para entregar.');
+    if (id && e.entregasSolicitud.some((l) => l.entregaId === id)) return error('Esta entrega es de una solicitud: cancelala y prepará otra desde la solicitud.');
     if (!esTecnico(d.tecnicoId, empresaId)) return error('Elegí un técnico de la empresa.');
     const sitio = e.sitios.get(d.sitioId);
     if (!sitio || sitio.empresaId !== empresaId || !sitio.activo) return error('Elegí un sitio activo de la empresa.');
@@ -4356,6 +4454,7 @@ export const repositorioDemo: Repositorio = {
     const hash = createHash('sha256').update(JSON.stringify([id, x.tecnicoId, nombre, firma, false, x.items])).digest('hex');
     x.recepcion = { nombreRecibe: nombre, firma, firmaEscrita: false, horaServidor: ahora, entregadoPor: x.creadoPor, hash };
     Object.assign(x, { estado: 'entregada', entregadaEn: ahora, version: x.version + 1 });
+    solicitudSigueEntregaDemo(x, u.usuarioId);
     notificarDemo(empresaId, x.creadoPor, 'entrega.recibida', `${nombre} recibió la entrega ${x.numero}`, '', `/admin/entregas/${x.id}`);
     return { ok: true, datos: undefined };
   },
@@ -4370,6 +4469,7 @@ export const repositorioDemo: Repositorio = {
     if (!m) return { ok: false, codigo: 'validacion', mensaje: 'Contá qué pasó.' };
     Object.assign(x, { estado: 'cancelada', motivoCancelacion: `El técnico no la recibió: ${m}`, version: x.version + 1 });
     devolverStockEntregaDemo(x, `Entrega ${x.numero} no recibida`);
+    solicitudSigueEntregaDemo(x, u.usuarioId);
     notificarDemo(empresaId, x.creadoPor, 'entrega.rechazada', `${nombreDe(x.tecnicoId) || 'El técnico'} no recibió la entrega ${x.numero}`, m, `/admin/entregas/${x.id}`);
     return { ok: true, datos: undefined };
   },
@@ -4411,9 +4511,18 @@ export const repositorioDemo: Repositorio = {
     if (!u || !x || x.empresaId !== empresaId || !(await puedeVerSolicitudDemo(x, u.usuarioId))) return null;
     return {
       ...aSolicitudResumenDemo(x), motivo: x.motivo, otId: null, entregaId: x.entregaId,
-      items: x.items.map((i, n) => ({
-        ...i, reservada: estado().reservas.filter((r) => r.solicitudId === x.id && r.item === n && !r.liberada).reduce((t, r) => t + r.cantidad, 0),
-      })),
+      items: (() => {
+        const c = cantidadesSolicitudDemo(x);
+        return x.items.map((i, n) => ({ ...i, id: `${x.id}:${n}`, reservada: reservadaDemo(x, n), entregada: c[n]!.entregada, enCamino: c[n]!.enCamino }));
+      })(),
+      entregas: [...new Set(estado().entregasSolicitud.filter((l) => l.solicitudId === x.id).map((l) => l.entregaId))]
+        .map((id) => estado().entregas.get(id)!)
+        .filter(Boolean)
+        .sort((a, b) => a.numero - b.numero)
+        .map((e) => ({
+          id: e.id, numero: e.numero, modo: e.modo, estado: e.estado, creadoEn: e.creadoEn,
+          items: estado().entregasSolicitud.filter((l) => l.solicitudId === x.id && l.entregaId === e.id).map((l) => ({ itemId: `${x.id}:${l.item}`, cantidad: l.cantidad })),
+        })),
       historial: x.historial.map((h) => ({ estado: h.estado, comentario: h.comentario, usuarioNombre: h.usuarioId ? nombreDe(h.usuarioId) : '', creadoEn: h.creadoEn })),
       herramientas: estado().asignacionesHerr.filter((a) => a.solicitudId === x.id).map((a) => {
         const h = estado().herramientas.get(a.herramientaId);
@@ -4457,7 +4566,7 @@ export const repositorioDemo: Repositorio = {
     if (!e.usuarios.some((x) => x.usuarioId === para && x.membresias[empresaId] && !x.inactivo?.[empresaId])) return error('Elegí una persona de la empresa.');
     if (d.localId && e.locales.get(d.localId)?.empresaId !== empresaId) return error('El local no es de la empresa.');
     if (d.items.length < 1 || d.items.length > 30) return error('Cargá entre 1 y 30 renglones.');
-    const items: ItemSolicitud[] = [];
+    const items: ItemSolicitudDemo[] = [];
     for (const i of d.items) {
       const a = i.articuloId ? e.articulos.get(i.articuloId) : undefined;
       if (i.articuloId && (!a || a.empresaId !== empresaId || !a.activo)) return error('Elegí artículos activos de la empresa.');
@@ -4529,25 +4638,40 @@ export const repositorioDemo: Repositorio = {
   },
 
   async prepararEntregaSolicitud(empresaId, id, d) {
-    // Como public.preparar_entrega_solicitud() (ADR 096): para retirar (sale al firmar) o en mano (sale ahora).
+    // Como public.entregar_solicitud() (ADR 128): todo lo que falta o lo elegido; para retirar (sale al firmar) o en mano (sale ahora).
     const x = estado().solicitudes.get(id);
     if (!(await puedeEn(empresaId, 'entregas.registrar')) || !x || x.empresaId !== empresaId) {
       return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
     }
     if (x.version !== d.version) return CONFLICTO;
-    if (x.estado !== 'en_panol') return { ok: false, codigo: 'validacion', mensaje: 'La solicitud no está en el pañol.' };
+    if (x.estado !== 'en_panol' && x.estado !== 'para_retirar') return { ok: false, codigo: 'validacion', mensaje: 'La solicitud no está en el pañol.' };
     const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
-    const conStock = usaStockDemo(empresaId) && x.items.some((i) => i.articuloId);
+    const indice = (itemId: string) => (itemId.startsWith(`${x.id}:`) ? Number(itemId.slice(x.id.length + 1)) : -1);
+    if (d.items) {
+      if (d.items.some((i) => !x.items[indice(i.itemId)])) return error('Elegí renglones de esta solicitud.');
+      if (new Set(d.items.map((i) => i.itemId)).size !== d.items.length) return error('Cada renglón va una sola vez.');
+    }
+    const c = cantidadesSolicitudDemo(x);
+    const elegidos = x.items.map((i, n) => {
+      const pedido = d.items ? d.items.find((e) => indice(e.itemId) === n)?.cantidad ?? 0 : c[n]!.falta;
+      return { n, i, cantidad: redondo(pedido), falta: c[n]!.falta, descripcion: `${i.descripcion}${i.talle ? ` (talle ${i.talle})` : ''}` };
+    });
+    if (elegidos.some((e) => e.cantidad < 0)) return error('La cantidad no puede ser negativa.');
+    const demas = elegidos.find((e) => e.cantidad > e.falta);
+    if (demas) return error(`De ${demas.descripcion} falta entregar ${demas.falta.toLocaleString('es-AR', { maximumFractionDigits: 2 })}.`);
+    const salen = elegidos.filter((e) => e.cantidad > 0);
+    if (salen.length === 0) return error('No queda nada para entregar: poné cuánto sale de cada renglón.');
+    const conStock = usaStockDemo(empresaId) && salen.some((e) => e.i.articuloId);
     const dep = d.depositoId ? estado().depositos.get(d.depositoId) : undefined;
     if (conStock && (!dep || dep.empresaId !== empresaId || !dep.activo)) return error('Elegí de qué depósito sale.');
     const nota = d.nota?.trim() || codigoSolicitud(x.numero);
-    const items = x.items.map((i) => ({
-      articuloId: i.articuloId, descripcion: i.articuloId ? null : `${i.descripcion}${i.talle ? ` (talle ${i.talle})` : ''}`,
-      categoria: (x.categoria === 'compra' ? 'otro' : x.categoria) as ItemEntrega['categoria'], cantidad: i.cantidad,
+    const items = salen.map((e) => ({
+      articuloId: e.i.articuloId, descripcion: e.i.articuloId ? null : e.descripcion,
+      categoria: (x.categoria === 'compra' ? 'otro' : x.categoria) as ItemEntrega['categoria'], cantidad: e.cantidad,
     }));
     let r: Resultado<{ id: string }>;
     if (d.modo === 'en_mano') {
-      // Libera la reserva antes, así el saldo del depósito alcanza para lo que se entrega.
+      // Libera la reserva antes, así el saldo del depósito alcanza para lo que se entrega (después se vuelve a reservar).
       liberarReservasDemo(x);
       r = await repositorioDemo.registrarEntregaEnMano(empresaId, { tecnicoId: x.paraId, depositoId: conStock ? dep!.id : null, nota, items });
       if (!r.ok) reservarSolicitudDemo(x);
@@ -4555,7 +4679,7 @@ export const repositorioDemo: Repositorio = {
       if (!d.sitioId) return error('Elegí dónde la retira.');
       if (conStock) {
         const porArticulo = new Map<string, number>();
-        for (const i of x.items) if (i.articuloId) porArticulo.set(i.articuloId, (porArticulo.get(i.articuloId) ?? 0) + i.cantidad);
+        for (const e of salen) if (e.i.articuloId) porArticulo.set(e.i.articuloId, (porArticulo.get(e.i.articuloId) ?? 0) + e.cantidad);
         for (const [articuloId, cantidad] of porArticulo) {
           const saldo = saldoDemo(articuloId, dep!.id);
           if (cantidad > saldo) return error(`No hay stock suficiente de ${estado().articulos.get(articuloId)?.nombre ?? ''} en el depósito (hay ${saldo.toLocaleString('es-AR')}).`);
@@ -4564,12 +4688,42 @@ export const repositorioDemo: Repositorio = {
       r = await repositorioDemo.guardarEntrega(empresaId, null, { tecnicoId: x.paraId, sitioId: d.sitioId, nota, items }, null);
     }
     if (!r.ok) return r;
+    for (const e of salen) {
+      estado().entregasSolicitud.push({ solicitudId: x.id, item: e.n, entregaId: r.datos.id, cantidad: e.cantidad,
+        depositoId: conStock && d.modo === 'retiro' && e.i.articuloId ? dep!.id : null });
+    }
     const u = await usuarioActual();
-    const nota2 = d.nota;
-    Object.assign(x, { estado: 'para_retirar', entregaId: r.datos.id, depositoId: d.modo === 'retiro' && conStock ? dep!.id : null, version: x.version + 1 });
-    x.historial.push({ estado: 'para_retirar', comentario: nota2?.trim() || null, usuarioId: u?.usuarioId ?? null, creadoEn: new Date().toISOString() });
-    avisosSolicitudDemo(x, null, u?.usuarioId ?? null);
+    const actor = u?.usuarioId ?? null;
+    const cambio = recalcularSolicitudDemo(x);
+    const faltan = cantidadesSolicitudDemo(x).map((q, n) => ({ descripcion: x.items[n]!.descripcion, cantidad: q.falta, unidad: x.items[n]!.unidad })).filter((q) => q.cantidad > 0);
+    const numero = estado().entregas.get(r.datos.id)?.numero ?? 0;
+    const texto = `Entrega ${codigoNumero('ENT', numero)}: ${textoCantidades(salen.map((e) => ({ descripcion: e.descripcion, cantidad: e.cantidad, unidad: e.i.unidad })))}.`
+      + (faltan.length ? ` Falta: ${textoCantidades(faltan)}.` : '') + (d.nota?.trim() ? ` ${d.nota.trim()}` : '');
+    x.historial.push({ estado: x.estado, comentario: texto.slice(0, 500), usuarioId: actor, creadoEn: new Date().toISOString() });
+    if (cambio) avisosSolicitudDemo(x, null, actor);
+    else {
+      for (const p of new Set([x.solicitanteId, x.paraId])) {
+        if (p !== actor) notificarDemo(x.empresaId, p, 'solicitud.estado', `Solicitud ${codigoSolicitud(x.numero)}: entrega parcial`, texto.slice(0, 300), `/admin/solicitudes/${x.id}`);
+      }
+    }
     return { ok: true, datos: { entregaId: r.datos.id } };
+  },
+
+  async solicitudesParaEntregar(empresaId) {
+    // Como public.solicitudes_para_entregar() (ADR 128).
+    if (!(await puedeEn(empresaId, 'entregas.registrar'))) return [];
+    return [...estado().solicitudes.values()]
+      .filter((x) => x.empresaId === empresaId && (x.estado === 'en_panol' || x.estado === 'para_retirar') && x.categoria !== 'herramienta')
+      .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))
+      .map((x) => {
+        const c = cantidadesSolicitudDemo(x);
+        return {
+          id: x.id, numero: x.numero, estado: x.estado, paraNombre: nombreDe(x.paraId) || 'Sin nombre',
+          localNombre: x.localId ? estado().locales.get(x.localId)?.nombre ?? null : null, creadoEn: x.creadoEn,
+          items: x.items.map((i, n) => ({ id: `${x.id}:${n}`, descripcion: i.descripcion, unidad: i.unidad, talle: i.talle,
+            cantidad: i.cantidad, entregada: c[n]!.entregada, enCamino: c[n]!.enCamino })),
+        };
+      });
   },
 
   async tiposSolicitud(empresaId) {

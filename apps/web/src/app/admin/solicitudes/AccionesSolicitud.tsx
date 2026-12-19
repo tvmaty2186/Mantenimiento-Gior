@@ -75,12 +75,15 @@ export function PrepararEntrega({
   version,
   sitios,
   depositos,
+  items,
 }: {
   id: string;
   version: number;
   sitios: Array<{ id: string; nombre: string }>;
   /** Vacío: la empresa no lleva control de stock o no hay artículos del catálogo. */
   depositos: Array<{ id: string; nombre: string }>;
+  /** Renglones con algo por entregar: cuánto sale de cada uno (ADR 128). */
+  items: Array<{ id: string; descripcion: string; unidad: string; falta: number }>;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoSolicitudForm>(prepararEntrega.bind(null, id), {});
   const [modo, setModo] = useState<'retiro' | 'en_mano'>('retiro');
@@ -89,6 +92,35 @@ export function PrepararEntrega({
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <input type="hidden" name="version" value={version} />
       {depositos.length > 0 ? <input type="hidden" name="pideDeposito" value="si" /> : null}
+      <p className="text-texto-2">{textos.ayudas.entregaParcial}</p>
+      <ul className="flex flex-col divide-y divide-borde">
+        {items.map((i) => (
+          <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 first:pt-0">
+            <input type="hidden" name="itemId" value={i.id} />
+            <span className="min-w-0 flex-1 basis-48 [overflow-wrap:anywhere]">
+              {i.descripcion}
+              <span className="numeros block text-sm text-texto-2">
+                {textos.etiquetas.falta}: {i.falta.toLocaleString('es-AR', { maximumFractionDigits: 2 })} {i.unidad}
+              </span>
+            </span>
+            <div className="w-48">
+              <Campo etiqueta={textos.etiquetas.cantidadAEntregar} error={estado.errores?.[`cantidad-${i.id}`]}>
+                <Entrada
+                  aria-label={`${textos.etiquetas.cantidadAEntregar}: ${i.descripcion}`}
+                  name={`cantidad-${i.id}`}
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  max={i.falta}
+                  step="any"
+                  defaultValue={i.falta}
+                  className="numeros"
+                />
+              </Campo>
+            </div>
+          </li>
+        ))}
+      </ul>
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.comoSeEntrega} ayuda={modo === 'en_mano' ? textos.ayudas.entregaEnMano : textos.ayudas.entregaParaRetirar}>
           <Selector name="modo" value={modo} onChange={(ev) => setModo(ev.target.value === 'en_mano' ? 'en_mano' : 'retiro')}>
