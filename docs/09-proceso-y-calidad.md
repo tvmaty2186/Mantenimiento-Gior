@@ -26,9 +26,20 @@
   respecto de `origin/main`: las pruebas que visitan las pantallas tocadas y sus controles de diseño, y las pruebas
   modificadas. Si cambió algo compartido (componentes, `lib`, `packages/ui` salvo los textos, `packages/shared`,
   configuración), corre todo. Con `--ver` muestra qué correría sin correrlo. Un arreglo común: ~1 minuto.
-- **Antes de unir a `main`:** se sube la rama y **GitHub corre todo** (~6 min, flujos y diseño a la vez). Con el CI
-  de la rama en verde se une a `main`; si falla, se arregla en la rama y nada roto llega a producción. No se corre la
-  tanda completa también en la sesión (sería hacerlo dos veces).
+- **Antes de unir a `main`:** se sube la rama y GitHub corre **solo lo que corresponde a lo cambiado**:
+
+  | Qué cambió | Qué corre en GitHub |
+  |---|---|
+  | Solo `docs/` o archivos `.md` | Nada |
+  | Código (app, panel, paquetes) | Tipos y pruebas unitarias (~1 min) |
+  | `supabase/` (migraciones, pgTAP) | Pruebas de la base |
+  | Una pantalla del panel | Sus e2e y sus controles de diseño (lo que elige `e2e:cambios`) |
+  | Algo compartido del panel o los workflows | Todas las e2e (~6 min, flujos y diseño a la vez) |
+
+  Con el CI de la rama en verde se une a `main`; si falla, se arregla en la rama y nada roto llega a producción.
+  Al unir, el mismo commit no se vuelve a probar en `main`. No se corre la tanda completa también en la sesión.
+- **Todas las noches (03:17)** GitHub corre TODO, por si algo se escapó; si falla, GitHub avisa por mail al dueño
+  y se arregla primero. También se puede correr todo a mano: Actions › CI › *Run workflow*.
 - `pnpm --filter @gior/web e2e` (todo, ~11 min) queda para cuando GitHub no esté disponible o para investigar una falla.
 - Una prueba que falla "a veces" se arregla en el momento (no se tapa con reintentos).
 
