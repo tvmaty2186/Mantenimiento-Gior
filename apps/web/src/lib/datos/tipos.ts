@@ -480,6 +480,11 @@ export interface OrdenResumen extends DatosOrden {
   origen?: string;
 }
 
+/** OT del almanaque (ADR 127): la OT con sus equipos (y su tipo) para filtrar sin abrirla. */
+export interface OrdenAgenda extends OrdenResumen {
+  equipos: Array<{ id: string; codigo: string; nombre: string; tipo: string | null }>;
+}
+
 export interface Orden extends OrdenResumen {
   equipos: Array<{ id: string; codigo: string; nombre: string }>;
   formularios: Array<{ id: string; nombre: string; version: number }>;
@@ -1437,6 +1442,11 @@ export interface Repositorio {
     empresaId: string,
     filtro?: { localId?: string; equipoId?: string; planId?: string; creadasDesde?: string; creadasHasta?: string },
   ): Promise<OrdenResumen[]>;
+  /**
+   * Almanaque (ADR 127): OT programadas entre `desde` y `hasta` (ISO, cualquier estado), más las abiertas atrasadas
+   * (programadas antes de `desde`) y las abiertas sin fecha. Con sus equipos. No trae toda la historia de la empresa.
+   */
+  ordenesAgenda(empresaId: string, desde: string, hasta: string): Promise<OrdenAgenda[]>;
   /** Planes preventivos que el usuario puede ver. */
   planes(empresaId: string): Promise<Plan[]>;
   plan(empresaId: string, id: string): Promise<Plan | null>;

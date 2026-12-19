@@ -363,6 +363,7 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-19)
+**Agenda como almanaque (19/12, ADR 127):** `/admin/agenda` con vistas Mes, Semana (por día o Por técnico) y Día, estado y marcas Vencida/Atrasada en cada OT, buscador y filtros (local, técnico, tipo de equipo, equipo, estado, prioridad, tipo, especialidad), Atrasadas de antes, Sin fecha programada y **Cambiar día** en el celular. Ya no quedan OT invisibles (OT-000003). Trae solo las OT de esas fechas (`ordenesAgenda`). Sin migraciones; no cambia la app de técnicos (sin EAS).
 **Ingreso con usuario o mail (19/12):** el pedido del dueño: entrar con usuario y contraseña o con mail y contraseña, "pero seguro usen más el nombre de usuario". Ya funcionaban las dos (ADR 093 y 102); se cambió el campo a **Usuario o mail**, el teclado y los mensajes. Panel publicado y actualización EAS de la app publicada el 19/12.
 **Portal de encargados (19/12, ADR 125):** avisos y Mi legajo dentro del portal, **Técnico y día** en el pedido,
 **Terminados** con buscador, **Avisos en este celular** (Web Push) y **Buscar actualizaciones**. Migración
@@ -656,3 +657,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | Revisión del repositorio, el manual y la bitácora: `main` al día, CI en verde, base de producción con todas las migraciones, sin errores automáticos nuevos ni issues abiertos, todas las fichas nombradas en NOVEDADES existen. Corregidos datos viejos de la bitácora. |
 | 2026-12-19 | CI también en las ramas `claude/**` y solo con lo que corresponde a lo cambiado (documentos solos: nada; si cambia el propio CI o algo compartido, todo); al unir a `main` no se repite si ese commit ya pasó en la rama; todas las noches corre todo. Sin migraciones. |
 | 2026-12-19 | ADR 126: listas desplegables múltiples con más de 5 elegidas muestran las primeras 4 y "+N más" (cuadro con desplazamiento y "Ver menos"); "Todos (N)" si están todas. Errores automáticos del 18/12 marcados como resueltos. Sin migraciones. |
+| 2026-12-19 | ADR 127: la Agenda pasa a ser un almanaque (Mes, Semana, Día) con estado al día, marcas Vencida/Atrasada, buscador, filtros, Atrasadas de antes, Sin fecha programada y Cambiar día en el celular; arregla las OT invisibles de técnicos fuera de la lista y el ruido de "Sin turno". Sin migraciones. |

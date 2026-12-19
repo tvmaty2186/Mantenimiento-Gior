@@ -1,6 +1,6 @@
 # ADR 079 – Pasar una OT a otro día arrastrándola en la agenda
 
-**Fecha:** 2026-12-13 · **Estado:** aceptada (pendiente del plan: "agenda con arrastrar y soltar")
+**Fecha:** 2026-12-13 · **Estado:** aceptada; ampliada por ADR 127 (almanaque, mover sin fecha y desde el celular)
 
 ## Contexto
 Para reprogramar una OT había que abrirla, editar la fecha y volver a la agenda. Con decenas de OT por semana,

@@ -131,3 +131,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [124](124-pruebas-rapidas.md) | Pruebas del panel rápidas: solo lo cambiado y diseño en paralelo | Aceptada |
 | [125](125-portal-encargados.md) | Portal de encargados: todo adentro, técnico y día, terminados con buscador y avisos al celular | Aceptada |
 | [126](126-etiquetas-elegidas-compactas.md) | Muchas opciones elegidas: las primeras y "+N más" | Aceptada |
+| [127](127-agenda-almanaque.md) | Agenda como almanaque: mes, semana y día, con estados, filtros y búsqueda | Aceptada |

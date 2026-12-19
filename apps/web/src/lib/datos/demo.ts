@@ -93,6 +93,7 @@ import type {
   Formulario,
   FormularioResumen,
   Orden,
+  OrdenAgenda,
   OrdenResumen,
   PasoHistorialOrden,
   Local,
@@ -3062,6 +3063,27 @@ export const repositorioDemo: Repositorio = {
       visibles.push(r);
     }
     return visibles.sort((a, b) => b.numero - a.numero);
+  },
+
+  async ordenesAgenda(empresaId, desde, hasta): Promise<OrdenAgenda[]> {
+    const abiertas: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'];
+    const visibles: OrdenAgenda[] = [];
+    for (const o of estado().ordenes.values()) {
+      if (o.empresaId !== empresaId) continue;
+      const p = o.programadaPara ? Date.parse(o.programadaPara) : null;
+      const enRango = p !== null && p >= Date.parse(desde) && p < Date.parse(hasta);
+      const atrasada = p !== null && p < Date.parse(desde) && abiertas.includes(o.estado);
+      const sinFecha = p === null && abiertas.includes(o.estado);
+      if (!enRango && !atrasada && !sinFecha) continue;
+      if (!(await puedeEnOrden(o, 'ordenes.ver'))) continue;
+      const { formularios: _f, asignados: _a, validadaEn: _v, equipos: _e, ...r } = aOrden(o);
+      const equipos = o.equipos.flatMap((id) => {
+        const e = estado().equipos.get(id);
+        return e ? [{ id, codigo: e.codigo, nombre: e.nombre, tipo: e.tipo }] : [];
+      });
+      visibles.push({ ...r, equipos });
+    }
+    return visibles.sort((a, b) => (a.programadaPara ?? '').localeCompare(b.programadaPara ?? '') || a.numero - b.numero);
   },
 
   async orden(empresaId, id) {

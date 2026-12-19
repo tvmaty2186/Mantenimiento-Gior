@@ -66,7 +66,7 @@ Prioridad: **A** = imprescindible para la fase en que se construye, **B** = impo
 |--------|---------------|------|
 | RF-OT-01 | Crear OT manual: local, equipo(s), área, tipo (preventiva/correctiva), prioridad, descripción, formulario(s), fecha programada. | A |
 | RF-OT-02 | Asignar una OT a uno o más técnicos; reasignar. El técnico recibe **notificación push**. | A |
-| RF-OT-03 | Agenda/calendario por técnico y general (día, semana, mes); arrastrar para reprogramar. | A |
+| RF-OT-03 | Agenda/calendario por técnico y general (día, semana, mes); arrastrar para reprogramar (ADR 127: almanaque con filtros y búsqueda). | A |
 | RF-OT-04 | Estados de la OT (ver doc 07) con historial de cambios. | A |
 | RF-OT-05 | Sugerencia de técnico según área de especialidad, zona y carga de agenda. | B |
 | RF-OT-06 | Tiempos objetivo (SLA) por prioridad; alerta de OT vencida o por vencer. | B |

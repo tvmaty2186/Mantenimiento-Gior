@@ -522,6 +522,9 @@ const filaPlan = (d: DatosPlan) => ({
   activo: d.activo,
 });
 
+/** Estados de una OT que todavía no terminó (para las atrasadas y las sin fecha del almanaque, ADR 127). */
+const ESTADOS_ABIERTOS_AGENDA = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'];
+
 const COLUMNAS_ORDEN_DETALLE =
   COLUMNAS_ORDEN + ', ticket_id, creado_por, asignacion_automatica, ot_equipos (equipos (id, codigo, nombre)), ot_formularios (formulario_id, formularios (nombre), formulario_versiones (numero))';
 
@@ -1254,6 +1257,29 @@ export const repositorioSupabase: Repositorio = {
     return filas.map((f) => {
       const { equipos: _e, formularios: _f, asignados: _a, validadaEn: _v, ...r } = aOrden(f, mapa);
       return r;
+    });
+  },
+
+  async ordenesAgenda(empresaId, desde, hasta) {
+    const sb = await clienteServidor();
+    const columnas = COLUMNAS_ORDEN + ', ot_equipos (equipos (id, codigo, nombre, tipo))';
+    const base = () => sb.from('ordenes_trabajo').select(columnas).eq('empresa_id', empresaId);
+    // Tres consultas chicas en vez de traer todas las OT de la empresa (ADR 127).
+    const [enRango, atrasadas, sinFecha] = await Promise.all([
+      todas((a, b) => base().gte('programada_para', desde).lt('programada_para', hasta).order('programada_para').order('id').range(a, b)),
+      todas((a, b) => base().lt('programada_para', desde).in('estado', ESTADOS_ABIERTOS_AGENDA).order('programada_para').order('id').range(a, b)),
+      todas((a, b) => base().is('programada_para', null).in('estado', ESTADOS_ABIERTOS_AGENDA).order('numero').order('id').range(a, b)),
+    ]);
+    const filas = [...enRango, ...atrasadas, ...sinFecha];
+    const mapa = await nombres(
+      empresaId,
+      filas.flatMap((f) => ((f as { ot_tecnicos?: Array<{ usuario_id: string }> }).ot_tecnicos ?? []).map((t) => t.usuario_id)),
+    );
+    return filas.map((f: any) => {
+      const { equipos: _e, formularios: _f, asignados: _a, validadaEn: _v, ...r } = aOrden(f, mapa);
+      const equipos = ((f.ot_equipos ?? []) as Array<{ equipos: { id: string; codigo: string; nombre: string; tipo: string | null } | null }>)
+        .flatMap((x) => (x.equipos ? [{ id: x.equipos.id, codigo: x.equipos.codigo, nombre: x.equipos.nombre, tipo: x.equipos.tipo ?? null }] : []));
+      return { ...r, equipos };
     });
   },
 
