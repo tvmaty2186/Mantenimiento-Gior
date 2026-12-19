@@ -185,6 +185,12 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 |---|---|---|---|
 | Título, estado y prioridad | Texto e insignias | Datos de la OT (el código va arriba) | Siempre |
 | Local · Programada para · Descripción · Equipos | Datos | Lo que hay que hacer. **Programada para** muestra fecha y hora, o solo la fecha si la OT es sin hora (ADR 133); en las listas dice "Hoy", "Mañana" o "Mar 22/12" sin hora | Si la OT los tiene |
+| Lo que mandó el local | Sección | Lo que contó el local al reportar (ADR 137). Solo con conexión | OT que nació de un pedido del portal |
+| Peligro: (por ejemplo "Agua cerca de la luz") | Cartel rojo | Avisa que hay un peligro: tomá precauciones antes de tocar nada | Si el local marcó un peligro |
+| ¿Qué pasa? · Lo que escribió · Horario para ir · Contacto | Datos | Los síntomas elegidos, lo que escribió el local, a qué hora conviene ir y con quién hablar | Si el local los cargó |
+| Llamar | Botón | Llama al teléfono del contacto | Si hay teléfono de contacto |
+| Fotos (miniaturas) | Imágenes | Al tocar una se abre grande | Si el local mandó fotos |
+| Ver video N | Botón | Abre el video en el reproductor del celular | Uno por cada video del local |
 | Formularios: nombre y estado (Sin empezar, Borrador, Enviado) | Lista | Los formularios de la OT | Si la OT tiene formularios |
 | Completar | Botón | Abre el formulario para completarlo | OT En curso y formulario sin enviar |
 | Ver respuestas | Botón | Abre el formulario guardado | Formulario con borrador o enviado, cuando no se puede completar |
@@ -242,6 +248,13 @@ aunque cierres la app. Al tocar **Salir** se deja de mandar.
 **Resultado:** "Listo: marcaste que te fuiste.". La empresa ve a qué hora llegaste y te fuiste, y a cuántos metros
 del local estabas. Sin señal se guarda y se manda solo.
 **Captura:** `tecnicos/app/llegue-a-un-local`
+
+### Ver lo que mandó el local
+1. Abrí la OT.
+2. Bajá hasta **Lo que mandó el local**: leé el peligro (si hay), qué pasa y el horario para ir.
+3. Para hablar con el local, tocá **Llamar**.
+4. Tocá una foto para verla grande, o **Ver video 1** para mirar el video.
+**Resultado:** llegás sabiendo qué pasa. Si no aparece la sección, la OT no viene de un pedido del portal o no hay señal.
 
 ### Ir al local
 1. En la OT, tocá **Cómo llegar**.
@@ -387,6 +400,7 @@ que la abrís. Para hacerlo a mano:
 ## Errores y mensajes
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
 |---|---|---|
+| No se pudo abrir el archivo. Probá de nuevo con conexión. | Tocaste una foto o **Ver video** sin señal o con el enlace vencido | Buscá señal y tocá de nuevo |
 | Ya marcaste que llegaste a (local). | Tocaste Llegué con una llegada abierta en ese local | Nada, o tocá **Me fui** al irte |
 | Primero marcá que te fuiste de (local). | Tenés una llegada abierta en otro local | Tocá **Me fui** y después **Llegué a un local** |
 | No marcaste que llegaste a este local. | Tocaste Me fui sin llegada | Nada |

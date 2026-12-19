@@ -141,3 +141,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [134](134-encargado-solo-portal.md) | El encargado de local solo entra al portal: las direcciones del panel lo llevan a su portal | Aceptada |
 | [135](135-reporte-una-pantalla-local-y-videos.md) | Reportar un problema en una sola pantalla, con el local elegido y videos cortos directo a Storage | Aceptada |
 | [136](136-tecnicos-solo-app.md) | Los técnicos solo entran a la app: el sistema y el portal los mandan a Entrá desde la app | Aceptada |
+| [137](137-tecnico-ve-pedido-del-local.md) | El técnico ve en la app lo que mandó el local (peligro, contacto con Llamar, fotos y videos), solo de sus OT | Aceptada |

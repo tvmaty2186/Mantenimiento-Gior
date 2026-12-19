@@ -346,6 +346,8 @@ export const textos = {
     escanearEquipo: 'Escanear el equipo',
     agregarFoto: 'Agregar foto',
     quitarFoto: 'Quitar foto',
+    verVideo: 'Ver video {n}',
+    verFoto: 'Ver foto {n}',
     agregarVideo: 'Agregar video',
     quitarVideo: 'Quitar video',
     irAlPanel: 'Ir al panel',
@@ -1080,6 +1082,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    loQueMandoElLocal: 'Lo que mandó el local',
     enlaces: 'Enlaces para compartir',
     enlaceApp: 'App de técnicos',
     enlacePortal: 'Portal de los locales',
@@ -1314,6 +1317,7 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    noSePudoAbrirArchivo: 'No se pudo abrir el archivo. Probá de nuevo con conexión.',
     ticketsSumados: 'Los tickets quedaron en esta OT.',
     sinTareas: 'Todavía no cargaste tareas.',
     escribiNombreEquipo: 'Escribí el nombre del equipo (al menos 2 letras).',
@@ -2113,6 +2117,7 @@ export const textos = {
     sintomasEtiqueta: 'Qué pasa',
     horarioEtiqueta: 'Horario para ir',
     contactoEtiqueta: 'Contacto',
+    loQueEscribio: 'Lo que escribió',
     historialEquipo: 'Historial del equipo',
     sinHistorial: 'Este equipo no tiene otros pedidos ni OT.',
   },
