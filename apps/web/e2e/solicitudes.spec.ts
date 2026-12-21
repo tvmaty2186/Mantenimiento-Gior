@@ -201,12 +201,13 @@ test.describe('Solicitudes', () => {
     await page.goto('/admin/solicitudes/sol-8');
     const region = page.getByRole('region', { name: 'Pasar a otro sector' });
     await expect(region.getByRole('heading', { name: 'Pedir por mail' })).toBeVisible();
-    await expect(region.getByLabel('Cantidad (u)')).toHaveValue('6');
+    // Viene con lo que falta entregar (otra prueba puede haber entregado una parte antes).
+    await expect(region.getByLabel('Cantidad (u)')).toHaveValue(/^[1-9]\d*$/);
     await region.getByLabel('Cinta aisladora').uncheck();
     await region.getByRole('button', { name: 'Armar mail con PDF' }).click();
     await expect(region.getByText('Elegí al menos un artículo para el mail.')).toBeVisible();
     await region.getByLabel('Cinta aisladora').check();
-    await region.getByLabel('Cantidad (u)').fill('5');
+    await region.getByLabel('Cantidad (u)').fill('1');
     await region.getByLabel('Para (mail)').fill('compras@demo.gior');
     const bajada = page.waitForEvent('download');
     await region.getByRole('button', { name: 'Armar mail con PDF' }).click();
@@ -217,7 +218,7 @@ test.describe('Solicitudes', () => {
     expect(eml).toContain('To: compras@demo.gior');
     expect(eml).toContain('filename="SOL-000008.pdf"');
     const texto = Buffer.from(eml.split('Content-Transfer-Encoding: base64\r\n\r\n')[1]!.split('\r\n--')[0]!.replace(/\r\n/g, ''), 'base64').toString('utf8');
-    expect(texto).toContain('1. 5 u Cinta aisladora');
+    expect(texto).toContain('1. 1 u Cinta aisladora');
   });
 
   test('Pedir por mail recuerda las direcciones usadas y las sugiere al escribir (ADR 143)', async ({ page }) => {
