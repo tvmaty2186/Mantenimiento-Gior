@@ -370,7 +370,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 (`borrador.ot.<id>` en `lib/almacen`). Finalizar encola las respuestas y un ítem `estado` con `cierre`
 (`utils/cierre.ts`) que `lib/cola.ts` manda a `finalizar_ot_app`. Base: `cierres_ot`, `ot_materiales_usados`,
 `materiales_entregados_ot()` (migración `20261222000100_cierre_ot.sql`, prueba 088). Panel: `repo.cierreOrden` y la
-sección **Cierre del técnico**. Falta: descontar stock con lo usado cuando el técnico tenga stock propio.
+sección **Cierre del técnico**. Migración aplicada en producción el 21/12 y app publicada por EAS. Falta: descontar stock con lo usado cuando el técnico tenga stock propio.
 **Publicar turnos (21/12, ADR 147):** `turnos` es el borrador (lo ve quien ve los turnos de la empresa);
 `turnos_publicados` es lo que ven los técnicos (`mis_turnos`, `turnos_visibles` en el panel). `publicar_turnos()` copia
 lo que cambió, anota en `publicaciones_turnos` y avisa (`turnos.publicados`) a cada técnico con cambios de hoy en
