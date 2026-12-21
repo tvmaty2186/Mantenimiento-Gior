@@ -34,3 +34,10 @@ panel, dentro de cada técnico puede ver cada día y entrar al informe diario de
   (aislamiento entre empresas, solo propias, solo hoy y ayer, el admin no carga a nombre del técnico, quién ve qué).
 - La app necesita una actualización por EAS para mostrar el botón.
 - No reemplaza a la OT: si la tarea necesita repuestos, formulario o firma, se pide una OT.
+
+## Agregado (21/12, pedido del dueño)
+"¿Desde dónde ven los informes diarios los coordinadores? Sacaría el botón Nueva recorrida del Inicio y pondría
+Informes diarios." Pantalla **Informes diarios** (`/admin/informes`, permiso `informe_diario.ver`): todos los
+técnicos de un día con sus OT, tareas y recorrido, y **Ver informe**. En Inicio ocupa el lugar de **Nueva recorrida**
+para quien ve Técnicos (en `menu.ts`, la recorrida pasa a "adentro" de Técnicos); el supervisor regional, que no ve
+Técnicos, la sigue teniendo en Inicio (ADR 114). En el menú Operación están las dos.

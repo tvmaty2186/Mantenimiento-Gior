@@ -19,18 +19,19 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 | 1 | Tablero | Indicadores del día. Submenú **General** / **Tablero por local** (ver `tablero-por-local.md`) y botón **Reportes** (resumen por local y por técnico) |
 | 2 | Tickets | Pedidos de los locales |
 | 3 | Órdenes de trabajo | Las órdenes de trabajo (OT) |
-| 4 | Agenda | Calendario de trabajos |
-| 5 | Preventivos | Mantenimiento preventivo que se repite |
-| 6 | Locales | Los locales que se mantienen |
-| 7 | Equipos | Los equipos de cada local |
-| 8 | Documentos | Papeles con vencimiento de locales y equipos |
-| 9 | Técnicos | Los técnicos. Adentro, los botones **Turnos y guardias** y **Especialidades** |
-| 10 | Seguimiento GPS | Dónde están los técnicos |
-| 11 | Stock | Repuestos y materiales |
-| 12 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
-| 13 | Solicitudes | Pedidos de materiales y herramientas |
-| 14 | Entregas | Entregas de materiales y herramientas a técnicos |
-| 15 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho, historial y errores (ver [Configuración](configuracion.md)) |
+| 4 | Informes diarios | Todos los técnicos de un día: sus OT, tareas y recorrido; desde cada uno se abre su informe (ver `tecnicos.md`). Ocupa el lugar de **Nueva recorrida**, que sigue en el menú Operación y en Órdenes de trabajo; el supervisor regional (no ve Técnicos) sigue teniendo **Nueva recorrida** en Inicio |
+| 5 | Agenda | Calendario de trabajos |
+| 6 | Preventivos | Mantenimiento preventivo que se repite |
+| 7 | Locales | Los locales que se mantienen |
+| 8 | Equipos | Los equipos de cada local |
+| 9 | Documentos | Papeles con vencimiento de locales y equipos |
+| 10 | Técnicos | Los técnicos. Adentro, los botones **Turnos y guardias** y **Especialidades** |
+| 11 | Seguimiento GPS | Dónde están los técnicos |
+| 12 | Stock | Repuestos y materiales |
+| 13 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
+| 14 | Solicitudes | Pedidos de materiales y herramientas |
+| 15 | Entregas | Entregas de materiales y herramientas a técnicos |
+| 16 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho, historial y errores (ver [Configuración](configuracion.md)) |
 
 El menú de la barra de arriba (Operación, Activos, Personal, Materiales, Configuración) sigue teniendo **todas** las pantallas, en el mismo orden que Inicio. En Configuración, la primera opción, **Ver todo**, abre la pantalla Configuración.
 

@@ -8,7 +8,7 @@ test('Inicio: botones de uso diario y Configuración al final', async ({ page })
   await page.goto('/admin');
   const nombres = await page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link').allInnerTexts();
   expect(nombres.map((n) => n.trim())).toEqual([
-    'Tablero', 'Reportes', 'Tickets', 'Órdenes de trabajo', 'Nueva recorrida', 'Agenda', 'Preventivos',
+    'Tablero', 'Reportes', 'Tickets', 'Órdenes de trabajo', 'Informes diarios', 'Agenda', 'Preventivos',
     'Locales', 'Equipos', 'Documentos',
     'Todo el personal', 'Técnicos', 'Seguimiento GPS',
     'Stock', 'Herramientas', 'Solicitudes', 'Entregas',
@@ -30,7 +30,7 @@ test('el menú de arriba sigue el orden y los grupos de Inicio', async ({ page }
     await page.keyboard.press('Escape');
     return nombres;
   };
-  expect(await abrir('Operación')).toEqual(['Tickets', 'Órdenes de trabajo', 'Nueva recorrida', 'Agenda', 'Preventivos']);
+  expect(await abrir('Operación')).toEqual(['Tickets', 'Órdenes de trabajo', 'Informes diarios', 'Nueva recorrida', 'Agenda', 'Preventivos']);
   expect(await abrir('Materiales')).toEqual(['Stock', 'Depósitos', 'Herramientas', 'Auditorías', 'Solicitudes', 'Entregas']);
   const config = await abrir('Configuración');
   expect(config[0]).toBe('Ver todo');

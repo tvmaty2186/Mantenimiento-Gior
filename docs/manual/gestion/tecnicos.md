@@ -30,8 +30,27 @@ Arriba, el submenú **Lista** / **Indicadores de técnicos** (ver `indicadores-t
 | Crear | Botón principal | Crea la especialidad, cierra la ventana y la deja elegida en la ficha |
 | Cancelar / ✕ ("Cerrar") / tecla Escape | Botones | Cierran la ventana sin crear nada; lo cargado en la ficha queda igual |
 
+## Informes diarios (todos los técnicos)
+**Cómo se llega:** Inicio › **Informes diarios** o menú **Operación** › **Informes diarios** (`/admin/informes`) ·
+**Quién lo ve:** permiso `informe_diario.ver` · pedido del dueño del 21/12.
+Ayuda: "Elegí un día y tocá un técnico para ver su informe: sus OT, sus tareas y su recorrido."
+
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| (Día), por ejemplo "Lunes, 21/12/2026" | Título | El día que se está mirando (hoy al entrar) | Siempre |
+| **Día anterior** / **Día siguiente** / **Hoy** | Botones | Cambian de día | **Día siguiente** no aparece en hoy; **Hoy** solo en otro día |
+| **Ir a otro día** y **Ver día** | Campo de fecha y botón | Van al día escrito (dd/mm/aaaa) | Siempre |
+| Técnico | Columna (enlace) | Nombre; tocarlo abre su informe de ese día | Siempre |
+| OT del día | Columna | Cuántas OT tuvo ese día y cuántas hechas, por ejemplo "1 (0 hechas)" | Siempre |
+| Otras tareas | Columna | Cuántas tareas cargó en la app | Siempre |
+| Recorrido | Columna | Los locales del día con la hora de llegada y salida ("Palermo Soho 13:46 a 15:10"; hoy, si sigue: "(sigue ahí)"). Sin nada: "Sin actividad" | Siempre |
+| **Ver informe** | Botón | Abre el informe diario del técnico en ese día | Siempre |
+
+Primero van los técnicos con actividad y después los demás, por nombre. En el celular, en lugar de la tabla, una lista
+con los mismos datos. Sin técnicos: "No hay técnicos para mostrar.".
+
 ## Informe diario del técnico
-**Cómo se llega:** ficha del técnico › **Informe diario** (`/admin/tecnicos/<id>/informe`) · **Quién lo ve:** permiso
+**Cómo se llega:** **Informes diarios** › el técnico, o ficha del técnico › **Informe diario** (`/admin/tecnicos/<id>/informe`) · **Quién lo ve:** permiso
 `informe_diario.ver` (Administrador, Coordinador, Administrativo y Solo lectura: todos los técnicos; Supervisor
 regional: sus técnicos a cargo) · ADR 144.
 Ayuda: "Elegí un día: sus OT, las otras tareas que cargó y su recorrido por los locales."

@@ -180,3 +180,17 @@ test.describe('Técnicos: informe diario (ADR 144)', () => {
     await expect(page.getByRole('region', { name: 'Días con actividad' }).getByRole('link').first()).toBeVisible();
   });
 });
+
+test.describe('Informes diarios de todos los técnicos (pedido del 21/12)', () => {
+  test('desde Inicio se ven todos los técnicos del día y se entra a cada informe', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin');
+    await page.getByRole('navigation', { name: 'Aplicaciones' }).getByRole('link', { name: 'Informes diarios' }).click();
+    await expect(page.getByRole('heading', { name: 'Informes diarios', level: 1 })).toBeVisible();
+    const fila = page.getByRole('row').filter({ hasText: 'Tomás Técnico' });
+    await expect(fila).toContainText('Palermo');
+    await fila.getByRole('link', { name: 'Ver informe' }).click();
+    await expect(page.getByRole('heading', { name: 'Informe diario: Tomás Técnico' })).toBeVisible();
+  });
+});

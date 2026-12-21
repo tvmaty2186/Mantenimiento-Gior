@@ -4,7 +4,7 @@ import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared'
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'errores' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion' | 'enlaces';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'informes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'errores' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion' | 'enlaces';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
   /**
@@ -68,7 +68,9 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/tickets', texto: textos.menu.tickets, icono: 'tickets', grupo: 'operacion', permiso: 'tickets.ver' },
   { href: '/admin/despacho', texto: textos.menu.despacho, icono: 'despacho', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/ordenes', texto: textos.menu.ordenes, icono: 'ordenes', grupo: 'operacion', permiso: 'ordenes.ver' },
-  { href: '/admin/recorridas/nueva', texto: textos.menu.nuevaRecorrida, icono: 'formularios', grupo: 'operacion', permiso: 'recorridas.iniciar' },
+  // En Inicio, Informes diarios ocupa el lugar de Nueva recorrida (pedido del dueño, 21/12; ver MADRE).
+  { href: '/admin/recorridas/nueva', texto: textos.menu.nuevaRecorrida, icono: 'formularios', grupo: 'operacion', permiso: 'recorridas.iniciar', inicio: 'adentro' },
+  { href: '/admin/informes', texto: textos.menu.informesDiarios, icono: 'informes', grupo: 'operacion', permiso: 'informe_diario.ver' },
   { href: '/admin/seguimiento', texto: textos.menu.seguimiento, icono: 'seguimiento', grupo: 'personal', permiso: 'tecnicos.consultar_ubicacion' },
   // Resultados y control
   { href: '/admin/tablero', texto: textos.menu.tablero, icono: 'tablero', permiso: 'reportes.ver' },
@@ -103,6 +105,7 @@ export const ORDEN_INICIO = [
   '/admin/reportes',
   '/admin/tickets',
   '/admin/ordenes',
+  '/admin/informes',
   '/admin/recorridas/nueva',
   '/admin/agenda',
   '/admin/planes',
@@ -139,6 +142,9 @@ const MADRE: Record<string, string> = {
   '/admin/tecnicos/indicadores': '/admin/tecnicos',
   '/admin/auditorias': '/admin/herramientas',
   '/admin/stock/depositos': '/admin/stock',
+  // Coordinadores y administrador (ven Técnicos) tienen Informes diarios en su lugar; el supervisor regional, que no
+  // ve Técnicos, sigue con Nueva recorrida en Inicio (ADR 114). Igual se empieza desde Órdenes de trabajo.
+  '/admin/recorridas/nueva': '/admin/tecnicos',
 };
 
 /**
