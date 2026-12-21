@@ -365,6 +365,9 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-21)
+**Sensores IoT de ESP Design (21/12, PENDIENTE, nada construido):** todavía no se compraron dispositivos. La API del
+proveedor, lo que pidió el dueño (panel de sensores por local, alertas, Wi-Fi, avisos) y las preguntas abiertas están
+en `docs/integraciones/espdesign-sensores.md`, con la especificación original en `espdesign-openapi.json`.
 **Materiales y solicitudes en el informe diario (21/12, ADR 150):** `tareas_diarias.materiales` (jsonb, controlado
 por `privado.materiales_validos`) y `informe_diario()` con las listas `materiales` (cierres de OT + tareas) y
 `solicitudes` del día (migración `20261222000200_informe_materiales_solicitudes.sql`, prueba 089). App: editor de
@@ -821,3 +824,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | Panel: se sacó el recuadro **De guardia ahora** de Turnos (pedido del dueño). |
 | 2026-12-21 | **La OT se completa en una sola pantalla de la app** (ADR 149): formularios integrados, comentarios, materiales usados, pedido, firma del local (o motivo) y del técnico; Finalizar revisa todo y manda el cierre (`finalizar_ot_app`, tablas `cierres_ot` y `ot_materiales_usados`, migración `20261222000100`). En el panel, **Cierre del técnico**. Miniaturas de fotos y videos. |
 | 2026-12-21 | **Informe diario con Materiales usados y Solicitudes** al final (app y panel) y **materiales y Pedir materiales en las tareas propias** del técnico (ADR 150, migración `20261222000200`, aplicada en producción; app por EAS). |
+| 2026-12-21 | **Sensores IoT de ESP Design: información guardada para más adelante** (`docs/integraciones/`): API del proveedor resumida campo por campo y copiada sin cambios, el panel de sensores que pidió el dueño y las preguntas para el proveedor. No se construyó nada: todavía no se compraron los dispositivos. |

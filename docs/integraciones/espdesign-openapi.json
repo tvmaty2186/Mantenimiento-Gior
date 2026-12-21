@@ -1,0 +1,821 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "ESP Design API v1",
+  "logo": "https://espdesign.com.ar/site/img/logo.png",
+  "description": "API para gestión de dispositivos ESP, estaciones de monitoreo, grupos y zonas",
+  "version": "1.0.0",
+  "contact": {
+   "name": "API Support"
+  }
+ },
+ "servers": [
+  {
+   "url": "/api/v1",
+   "description": "API v1 Base URL"
+  }
+ ],
+ "security": [
+  {
+   "ApiKeyAuth": []
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKeyAuth": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "x-api-key",
+    "description": "API Key para autenticación"
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string",
+      "description": "Mensaje de error"
+     }
+    },
+    "required": [
+     "error"
+    ]
+   },
+   "SuccessResponse": {
+    "type": "object",
+    "properties": {
+     "success": {
+      "type": "boolean",
+      "example": true
+     }
+    },
+    "required": [
+     "success"
+    ]
+   },
+   "DataPoint": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "ID único del punto de datos"
+     },
+     "fecha": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fecha y hora del dato"
+     },
+     "dispositivo": {
+      "type": "string",
+      "description": "Nombre del dispositivo"
+     },
+     "nombre": {
+      "type": "string",
+      "description": "Nombre del sensor (puede ser personalizado)"
+     },
+     "sensor": {
+      "type": "string",
+      "description": "Nombre técnico del sensor"
+     },
+     "valor": {
+      "type": "number",
+      "description": "Valor medido por el sensor"
+     }
+    }
+   },
+   "AlarmPoint": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "ID único de la alarma"
+     },
+     "fecha": {
+      "type": "string",
+      "description": "Fecha y hora de la alarma (formato dd/mm/yyyy HH:MM)"
+     },
+     "dispositivo": {
+      "type": "string",
+      "description": "Nombre del dispositivo"
+     },
+     "nombre": {
+      "type": "string",
+      "description": "Nombre del sensor"
+     },
+     "sensor": {
+      "type": "string",
+      "description": "Nombre técnico del sensor"
+     },
+     "alarma": {
+      "type": "string",
+      "description": "Nombre de la alarma"
+     },
+     "valor": {
+      "type": "string",
+      "description": "Valor que disparó la alarma con unidad"
+     }
+    }
+   },
+   "Group": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "ID único del grupo"
+     },
+     "nombre": {
+      "type": "string",
+      "description": "Nombre del grupo"
+     },
+     "status": {
+      "type": "integer",
+      "description": "Estado del grupo (0 inactivo, 1 activo)"
+     },
+     "estaciones": {
+      "type": "integer",
+      "description": "Cantidad de estaciones en el grupo"
+     }
+    }
+   },
+   "GroupUpdate": {
+    "type": "object",
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "description": "Nuevo nombre del grupo"
+     },
+     "status": {
+      "type": "integer",
+      "description": "Nuevo estado del grupo"
+     }
+    },
+    "required": [
+     "nombre",
+     "status"
+    ]
+   },
+   "Device": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "ID único de la estación"
+     },
+     "serial": {
+      "type": "string",
+      "description": "Serial del dispositivo"
+     },
+     "modelo": {
+      "type": "string",
+      "description": "Modelo del dispositivo"
+     },
+     "zona": {
+      "type": "integer",
+      "description": "ID de la zona"
+     },
+     "grupo": {
+      "type": "integer",
+      "description": "ID del grupo"
+     },
+     "nombre": {
+      "type": "string",
+      "description": "Nombre de la estación"
+     },
+     "status": {
+      "type": "string",
+      "description": "Estado actual del dispositivo"
+     },
+     "sensores": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "nombre": {
+         "type": "string",
+         "description": "Nombre técnico del sensor"
+        },
+        "nombre_visible": {
+         "type": "string",
+         "description": "Nombre visualizable del sensor"
+        },
+        "valor": {
+         "type": "string",
+         "description": "Unidad de medida"
+        }
+       }
+      }
+     }
+    }
+   },
+   "DeviceUpdate": {
+    "type": "object",
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "description": "Nuevo nombre de la estación"
+     },
+     "zona": {
+      "type": "integer",
+      "description": "Nueva zona asignada"
+     },
+     "grupo": {
+      "type": "integer",
+      "description": "Nuevo grupo asignado"
+     },
+     "tipo": {
+      "type": "integer",
+      "description": "Nuevo tipo de dispositivo"
+     }
+    },
+    "required": [
+     "nombre"
+    ]
+   },
+   "Zone": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "description": "ID único de la zona"
+     },
+     "nombre": {
+      "type": "string",
+      "description": "Nombre de la zona"
+     },
+     "direccion": {
+      "type": "string",
+      "description": "Dirección de la zona"
+     },
+     "estaciones": {
+      "type": "integer",
+      "description": "Cantidad de estaciones en la zona"
+     },
+     "status": {
+      "type": "integer",
+      "description": "Estado de la zona (0 inactivo, 1 activo)"
+     }
+    }
+   }
+  }
+ },
+ "paths": {
+  "/data": {
+   "get": {
+    "summary": "Obtener datos de sensores",
+    "description": "Recupera datos de sensores filtrados por fecha, dispositivo y otros criterios",
+    "tags": [
+     "Datos"
+    ],
+    "parameters": [
+     {
+      "name": "from",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Fecha de inicio (YYYY-MM-DD)"
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Fecha de fin (YYYY-MM-DD)"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 100
+      },
+      "description": "Número máximo de resultados"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 1
+      },
+      "description": "Número de página"
+     },
+     {
+      "name": "device",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "ID específico del dispositivo"
+     },
+     {
+      "name": "sensor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Nombre específico del sensor"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Datos recuperados exitosamente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "boolean",
+           "example": true
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/DataPoint"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No autorizado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/data/alarms": {
+   "get": {
+    "summary": "Obtener historial de alarmas",
+    "description": "Recupera el historial de alarmas disparadas por los sensores",
+    "tags": [
+     "Datos"
+    ],
+    "parameters": [
+     {
+      "name": "from",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Fecha de inicio (YYYY-MM-DD)"
+     },
+     {
+      "name": "hasta",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Fecha de fin (YYYY-MM-DD)"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 100
+      },
+      "description": "Número máximo de resultados"
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 1
+      },
+      "description": "Número de página"
+     },
+     {
+      "name": "device",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "ID específico del dispositivo"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Alarmas recuperadas exitosamente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "boolean",
+           "example": true
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/AlarmPoint"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No autorizado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/groups": {
+   "get": {
+    "summary": "Obtener lista de grupos",
+    "description": "Recupera todos los grupos del operador con conteo de estaciones",
+    "tags": [
+     "Grupos"
+    ],
+    "responses": {
+     "200": {
+      "description": "Grupos recuperados exitosamente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "boolean",
+           "example": true
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Group"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No autorizado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/groups/{id}": {
+   "post": {
+    "summary": "Actualizar grupo",
+    "description": "Actualiza los datos de un grupo específico",
+    "tags": [
+     "Grupos"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "ID del grupo a actualizar"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroupUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Grupo actualizado exitosamente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuccessResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Error en la solicitud",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "boolean",
+           "example": false
+          },
+          "error": {
+           "type": "string",
+           "example": "ID is required"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No autorizado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/devices": {
+   "get": {
+    "summary": "Obtener lista de dispositivos/estaciones",
+    "description": "Recupera todas las estaciones del operador con información detallada",
+    "tags": [
+     "Dispositivos"
+    ],
+    "responses": {
+     "200": {
+      "description": "Dispositivos recuperados exitosamente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "boolean",
+           "example": true
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Device"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No autorizado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/devices/{id}": {
+   "post": {
+    "summary": "Actualizar dispositivo/estación",
+    "description": "Actualiza los datos de una estación específica",
+    "tags": [
+     "Dispositivos"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "ID de la estación a actualizar"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Dispositivo actualizado exitosamente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuccessResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No autorizado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Estación no encontrada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/zones": {
+   "get": {
+    "summary": "Obtener lista de zonas",
+    "description": "Recupera todas las zonas del operador con conteo de estaciones",
+    "tags": [
+     "Zonas"
+    ],
+    "responses": {
+     "200": {
+      "description": "Zonas recuperadas exitosamente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "boolean",
+           "example": true
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Zone"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No autorizado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/zones/{id}": {
+   "post": {
+    "summary": "Actualizar zona",
+    "description": "Actualiza los datos de una zona específica",
+    "tags": [
+     "Zonas"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "ID de la zona a actualizar"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "nombre": {
+          "type": "string",
+          "description": "Nuevo nombre de la zona"
+         },
+         "direccion": {
+          "type": "string",
+          "description": "Nueva dirección de la zona"
+         },
+         "status": {
+          "type": "integer",
+          "description": "Nuevo estado de la zona"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Zona actualizada exitosamente",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuccessResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Error en la solicitud",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "boolean",
+           "example": false
+          },
+          "error": {
+           "type": "string",
+           "example": "ID is required"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "No autorizado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "tags": [
+  {
+   "name": "Grupos",
+   "description": "Gestión de grupos de estaciones"
+  },
+  {
+   "name": "Dispositivos",
+   "description": "Gestión de dispositivos y estaciones de monitoreo"
+  },
+  {
+   "name": "Zonas",
+   "description": "Gestión de zonas"
+  },
+  {
+   "name": "Datos",
+   "description": "Endpoints para obtener datos de sensores y alarmas"
+  }
+ ]
+}
