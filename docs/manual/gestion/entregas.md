@@ -30,6 +30,14 @@ todo o una parte." Solo con permiso `entregas.registrar` y si hay alguna.
 **Resultado:** el pedido sigue en la lista con lo que falta hasta que sale todo.
 **Captura:** `gestion/entregas/pedidos-para-entregar`
 
+## Solicitudes activas en Nueva entrega
+Al tocar **Nueva entrega**, si hay solicitudes activas, arriba aparece la misma tabla **Pedidos para entregar** con la
+ayuda "Si es para una de estas solicitudes, tocá Entregar en su fila. Si no, cargala abajo." (ADR 142). Tocá
+**Entregar** (o **Aprobar** si es "Nueva") en la fila de la solicitud. Para algo que nadie pidió, usá el formulario de
+abajo, titulado **Entregar algo sin solicitud**. La lista **Artículo N** del formulario es el catálogo de artículos,
+no las solicitudes.
+**Captura:** `gestion/entregas/nueva-con-solicitudes`
+
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|

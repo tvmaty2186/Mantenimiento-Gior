@@ -146,3 +146,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [139](139-eliminar-usuario-y-cambiar-mail.md) | Eliminar a una persona para siempre (cuenta cerrada, historial intacto); el mail como campo del legajo (también el propio y en la app) | Aceptada |
 | [140](140-ficha-solicitud-clara-y-admin-aprueba-la-suya.md) | Ficha de la solicitud con tabla Lo pedido, sin stock si la empresa no lo usa, y el administrador aprueba la suya si no hay otro | Aceptada |
 | [141](141-entregas-con-solicitudes-nuevas-y-fotos-del-tecnico.md) | Entregas muestra todas las solicitudes activas (también las nuevas, con Aprobar) y el técnico manda fotos al pedir | Aceptada |
+| [142](142-nueva-entrega-con-solicitudes-y-solicitudes-antes.md) | Nueva entrega muestra las solicitudes activas para entregar; Solicitudes va antes que Entregas en Inicio y el menú | Aceptada |

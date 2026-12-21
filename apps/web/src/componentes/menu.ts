@@ -118,8 +118,9 @@ export const ORDEN_INICIO = [
   '/admin/stock/depositos',
   '/admin/herramientas',
   '/admin/auditorias',
-  '/admin/entregas',
+  // Primero se pide y después se entrega (pedido del dueño, 21/12).
   '/admin/solicitudes',
+  '/admin/entregas',
 ];
 
 /** Grupos de la pantalla Configuración (ADR 059), con los ítems en este orden. */

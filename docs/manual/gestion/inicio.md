@@ -28,8 +28,8 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 | 10 | Seguimiento GPS | Dónde están los técnicos |
 | 11 | Stock | Repuestos y materiales |
 | 12 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
-| 13 | Entregas | Entregas de materiales y herramientas a técnicos |
-| 14 | Solicitudes | Pedidos de materiales y herramientas |
+| 13 | Solicitudes | Pedidos de materiales y herramientas |
+| 14 | Entregas | Entregas de materiales y herramientas a técnicos |
 | 15 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho, historial y errores (ver [Configuración](configuracion.md)) |
 
 El menú de la barra de arriba (Operación, Activos, Personal, Materiales, Configuración) sigue teniendo **todas** las pantallas, en el mismo orden que Inicio. En Configuración, la primera opción, **Ver todo**, abre la pantalla Configuración.

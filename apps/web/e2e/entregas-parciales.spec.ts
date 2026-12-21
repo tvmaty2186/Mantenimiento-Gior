@@ -56,4 +56,13 @@ test.describe('Entregas parciales de solicitudes', () => {
     await expect(page).toHaveURL(/\/admin\/solicitudes\/.+#acciones$/);
     await expect(page.getByRole('button', { name: 'Aprobar' })).toBeVisible();
   });
+
+  test('Nueva entrega muestra las solicitudes activas para entregar (ADR 142)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/entregas/nueva');
+    const region = page.getByRole('region', { name: 'Pedidos para entregar' });
+    await expect(region.getByRole('row', { name: /SOL-000001/ })).toBeVisible();
+    await expect(page.getByText('Si es para una de estas solicitudes, tocá Entregar en su fila. Si no, cargala abajo.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Entregar algo sin solicitud' })).toBeVisible();
+  });
 });

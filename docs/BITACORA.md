@@ -363,7 +363,9 @@ herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramient
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-19)
+## 10. Para seguir desde otro chat (al 2026-12-21)
+**Nueva entrega con solicitudes (21/12, ADR 142):** `/admin/entregas/nueva` muestra arriba `TablaPedidosEntregar`
+(misma preferencia `tabla:pedidos-para-entregar`); Solicitudes antes que Entregas en `ORDEN_INICIO`. Solo panel.
 **Entregas con todas las solicitudes y fotos del técnico (19/12, ADR 141):** Pedidos para entregar incluye las
 "Nueva" con Aprobar (`solicitudes_para_entregar` devuelve `puedo_aprobar`); la app deja sacar o elegir hasta 4 fotos
 al pedir materiales (`archivos` con entidad `solicitud`). Migración `20261219002200_pedidos_para_entregar_con_nuevas.sql`
@@ -762,3 +764,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-19 | Ficha de la solicitud: tabla **Lo pedido** clara, Acciones arriba, sin avisos de stock cuando la empresa no lo usa; el administrador aprueba su propia solicitud si no hay otro administrador (ADR 140). Migración `20261219002100_admin_aprueba_su_solicitud.sql`, prueba pgTAP 082. Sin EAS. |
 | 2026-12-19 | ADR 139: **Eliminar para siempre** en la ficha de una persona (cuenta cerrada, historial intacto); **Email** editable en el legajo (también el propio y en la app, **Editar mis datos**); nombre y apellido en el mapa. Migraciones `20261219001900` y `20261219002000`, Edge Function `invitar` v4. |
 | 2026-12-19 | Entregas › Pedidos para entregar muestra también las solicitudes nuevas con Aprobar; el técnico saca o elige fotos al pedir materiales en la app (ADR 141). Migración `20261219002200_pedidos_para_entregar_con_nuevas.sql`, prueba pgTAP 083; app por EAS. |
+| 2026-12-21 | Nueva entrega muestra arriba las solicitudes activas (Pedidos para entregar) y el formulario queda como "Entregar algo sin solicitud"; Solicitudes va antes que Entregas en Inicio y el menú (ADR 142). Sin migraciones ni EAS. |
