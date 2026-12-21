@@ -5,7 +5,7 @@ export { AreaTexto, Campo, Casilla, Entrada, EntradaArchivo, EntradaContrasena, 
 export { EntradaFecha, type TipoNativoFecha } from './componentes/EntradaFecha';
 export { Insignia, type TonoEstado } from './componentes/Insignia';
 export { Alerta } from './componentes/Alerta';
-export { TablaDatos, type Columna, type TablaDatosProps } from './componentes/tabla/TablaDatos';
+export { MenuAutofiltro, TablaDatos, type Columna, type TablaDatosProps } from './componentes/tabla/TablaDatos';
 export * from './componentes/tabla/logica';
 export { textos, LIMITES } from './textos/es-AR';
 export { BarraEstados, type PasoEstado } from './componentes/BarraEstados';

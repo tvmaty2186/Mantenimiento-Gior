@@ -111,3 +111,33 @@ test.describe('Planilla mensual de turnos (ADR 092)', () => {
     await expect(page.getByRole('group', { name: 'Fichas de turno' }).getByRole('button', { name: new RegExp(nombre) })).toBeVisible();
   });
 });
+
+test.describe('Planilla de turnos: inmovilizada y con autofiltro (pedido del 21/12)', () => {
+  test('arriba queda fijo y la columna Técnico se ordena y se filtra', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 560 });
+    await ingresar(page);
+    await page.goto('/admin/turnos');
+    await page.evaluate(() => localStorage.removeItem('gior.turnos.planilla.tecnicos'));
+    await page.reload();
+    const arriba = page.locator('[data-prueba="planilla-arriba"]');
+    await page.mouse.wheel(0, 3000);
+    await expect(arriba.getByRole('heading', { level: 2 })).toBeInViewport();
+    await expect(arriba.getByRole('group', { name: 'Fichas de turno' })).toBeInViewport();
+
+    const filas = page.getByRole('table').getByRole('rowheader');
+    await page.getByRole('button', { name: 'Técnico', exact: true }).click();
+    await page.getByRole('button', { name: 'Técnico', exact: true }).click();
+    await expect(filas.first()).toHaveText('Tomás Técnico');
+
+    await page.getByRole('button', { name: 'Autofiltro de Técnico' }).click();
+    const menu = page.getByRole('dialog', { name: 'Autofiltro de Técnico' });
+    await menu.getByLabel('Contiene').fill('Tamara');
+    await menu.getByRole('button', { name: 'Aplicar' }).click();
+    await expect(filas).toHaveCount(1);
+    await expect(filas.first()).toHaveText('Tamara Técnica');
+    // Queda guardado al volver.
+    await page.reload();
+    await expect(filas).toHaveCount(1);
+    await page.evaluate(() => localStorage.removeItem('gior.turnos.planilla.tecnicos'));
+  });
+});

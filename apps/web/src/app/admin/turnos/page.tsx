@@ -61,6 +61,33 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
     ? personal.filter((p) => p.esTecnico || conTurno.has(p.id)).map((p) => ({ id: p.id, nombre: p.nombre }))
     : [{ id: sesion.usuarioId, nombre: sesion.nombre }];
 
+  const encabezadoMes = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="mes" className="text-xl font-semibold">
+        {nombreMes(mes)}
+      </h2>
+      <nav aria-label="Meses" className="flex flex-wrap gap-2">
+        <BotonEnlace
+          href={`/admin/turnos?mes=${sumarMes(mes, -1)}`}
+          variante="secundario"
+          icono={<ChevronLeft className="size-5" />}
+        >
+          {textos.botones.mesAnterior}
+        </BotonEnlace>
+        <BotonEnlace href="/admin/turnos" variante="secundario">
+          {textos.botones.esteMes}
+        </BotonEnlace>
+        <BotonEnlace
+          href={`/admin/turnos?mes=${sumarMes(mes, 1)}`}
+          variante="secundario"
+          icono={<ChevronRight className="size-5" />}
+        >
+          {textos.botones.mesSiguiente}
+        </BotonEnlace>
+      </nav>
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <Encabezado
@@ -84,22 +111,11 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
       {deEmpresa ? <DeGuardia turnos={ahoraTurnos.filter(esGuardia)} /> : null}
 
       <section aria-labelledby="mes" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="mes" className="text-xl font-semibold">{nombreMes(mes)}</h2>
-          <nav aria-label="Meses" className="flex flex-wrap gap-2">
-            <BotonEnlace href={`/admin/turnos?mes=${sumarMes(mes, -1)}`} variante="secundario" icono={<ChevronLeft className="size-5" />}>
-              {textos.botones.mesAnterior}
-            </BotonEnlace>
-            <BotonEnlace href="/admin/turnos" variante="secundario">
-              {textos.botones.esteMes}
-            </BotonEnlace>
-            <BotonEnlace href={`/admin/turnos?mes=${sumarMes(mes, 1)}`} variante="secundario" icono={<ChevronRight className="size-5" />}>
-              {textos.botones.mesSiguiente}
-            </BotonEnlace>
-          </nav>
-        </div>
         {personas.length === 0 ? (
-          <Alerta tono="info">{textos.mensajes.sinTecnicosTurnos}</Alerta>
+          <>
+            {encabezadoMes}
+            <Alerta tono="info">{textos.mensajes.sinTecnicosTurnos}</Alerta>
+          </>
         ) : (
           <PlanillaMes
             key={mes}
@@ -110,6 +126,7 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
             celdas={celdas}
             otros={otros}
             editable={editable}
+            encabezado={encabezadoMes}
           />
         )}
       </section>

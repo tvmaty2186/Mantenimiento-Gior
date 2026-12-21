@@ -614,7 +614,8 @@ function Encabezado<F>(p: EncabezadoProps<F>) {
   );
 }
 
-function MenuAutofiltro<F>({
+/** Autofiltro estilo Excel (ordenar, contiene, lista de valores). Se exporta para tablas propias (planilla de turnos). */
+export function MenuAutofiltro<F>({
   col,
   ancla,
   valores,
@@ -627,7 +628,7 @@ function MenuAutofiltro<F>({
   ajustarTexto,
   alAjustarTexto,
 }: {
-  col: Columna<F>;
+  col: Pick<Columna<F>, 'titulo' | 'tipo'>;
   ancla: HTMLElement | null;
   valores: string[];
   filtro: FiltroColumna | undefined;
@@ -636,8 +637,9 @@ function MenuAutofiltro<F>({
   alCerrar: () => void;
   alFijarOrden: (dir: 'asc' | 'desc' | null) => void;
   alFiltrar: (f: FiltroColumna | undefined) => void;
-  ajustarTexto: boolean;
-  alAjustarTexto: (si: boolean) => void;
+  /** Sin esto no aparece "Ajustar texto en la columna". */
+  ajustarTexto?: boolean;
+  alAjustarTexto?: (si: boolean) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [busqueda, setBusqueda] = useState('');
@@ -773,9 +775,9 @@ function MenuAutofiltro<F>({
         </ul>
       </div>
 
-      {esTexto ? (
+      {esTexto && alAjustarTexto ? (
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input type="checkbox" className="size-5 shrink-0" checked={ajustarTexto} onChange={(e) => alAjustarTexto(e.target.checked)} />
+          <input type="checkbox" className="size-5 shrink-0" checked={!!ajustarTexto} onChange={(e) => alAjustarTexto(e.target.checked)} />
           <span>Ajustar texto en la columna</span>
         </label>
       ) : null}

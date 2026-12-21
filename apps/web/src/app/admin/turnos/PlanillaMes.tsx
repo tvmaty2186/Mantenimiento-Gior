@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { Eraser, Undo2 } from 'lucide-react';
-import { Alerta, Boton, cx, textos } from '@gior/ui';
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Eraser, Filter, Undo2 } from 'lucide-react';
+import { Alerta, Boton, MenuAutofiltro, cx, filtroActivo, textos, type FiltroColumna } from '@gior/ui';
 import type { FichaTurno } from '@/lib/datos/tipos';
 import { diaConAnio } from '@/lib/fechas';
 import { inicialDia, letraSobre, textoHorarioFicha } from '@/lib/turnos';
@@ -10,6 +10,11 @@ import { asignarFicha } from './acciones';
 
 type Persona = { id: string; nombre: string };
 const BORRAR = '__borrar__';
+/** Orden y autofiltro de la columna Técnico: quedan guardados en este navegador (doc 11, preferencias). */
+const CLAVE_VISTA = 'gior.turnos.planilla.tecnicos';
+type Vista = { dir?: 'asc' | 'desc'; filtro?: FiltroColumna };
+const pasaFiltro = (nombre: string, f: FiltroColumna | undefined) =>
+  !f || ((!f.valores || f.valores.includes(nombre)) && (!f.contiene || nombre.toLowerCase().includes(f.contiene.toLowerCase())));
 const clave = (usuarioId: string, dia: string) => `${usuarioId}|${dia}`;
 const feriadoDe = (dia: string) => {
   const f = inicialDia(dia).feriado;
@@ -42,7 +47,10 @@ export function PlanillaMes({
   celdas: iniciales,
   otros,
   editable,
+  encabezado,
 }: {
+  /** Título del mes y botones de meses: van en la parte de arriba que queda fija al bajar. */
+  encabezado?: ReactNode;
   dias: string[];
   hoy: string;
   personas: Persona[];
@@ -57,9 +65,63 @@ export function PlanillaMes({
   const [celdas, setCeldas] = useState(iniciales);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [ultimo, setUltimo] = useState<{ usuarioId: string; dia: string; antes: string | null; texto: string } | null>(null);
+  const [ultimo, setUltimo] = useState<{
+    usuarioId: string;
+    dia: string;
+    antes: string | null;
+    texto: string;
+  } | null>(null);
   const [, iniciar] = useTransition();
   const nombreDe = (id: string) => personas.find((p) => p.id === id)?.nombre ?? '';
+  const [vista, setVista] = useState<Vista>({});
+  const [filtroAbierto, setFiltroAbierto] = useState(false);
+  const botonFiltro = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(CLAVE_VISTA);
+      if (v) setVista(JSON.parse(v) as Vista);
+    } catch {
+      // Sin preferencias guardadas: la vista de siempre.
+    }
+  }, []);
+  const cambiarVista = (v: Vista) => {
+    setVista(v);
+    try {
+      localStorage.setItem(CLAVE_VISTA, JSON.stringify(v));
+    } catch {
+      // Sin almacenamiento: dura hasta recargar.
+    }
+  };
+  const nombres = useMemo(() => [...new Set(personas.map((p) => p.nombre))].sort((a, b) => a.localeCompare(b, 'es')), [personas]);
+  const visibles = useMemo(() => {
+    const lista = personas.filter((p) => pasaFiltro(p.nombre, vista.filtro));
+    if (vista.dir) lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es') * (vista.dir === 'asc' ? 1 : -1));
+    return lista;
+  }, [personas, vista]);
+  // Lo inmovilizado va justo debajo de la barra de arriba, que en pantallas medianas y grandes también queda fija.
+  const [topeFijo, setTopeFijo] = useState(0);
+  const bloqueFijo = useRef<HTMLDivElement>(null);
+  const [altoBloque, setAltoBloque] = useState(0);
+  useEffect(() => {
+    const barra = document.querySelector<HTMLElement>('[data-barra-fija]');
+    if (!barra) return;
+    const medir = () => {
+      setTopeFijo(getComputedStyle(barra).position === 'sticky' ? barra.offsetHeight : 0);
+      setAltoBloque(bloqueFijo.current?.offsetHeight ?? 0);
+    };
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(barra);
+    if (bloqueFijo.current) obs.observe(bloqueFijo.current);
+    window.addEventListener('resize', medir);
+    return () => {
+      obs.disconnect();
+      window.removeEventListener('resize', medir);
+    };
+  }, []);
+  const filtrado = filtroActivo(vista.filtro);
+  const IconoOrden = vista.dir === 'asc' ? ArrowUp : vista.dir === 'desc' ? ArrowDown : ArrowUpDown;
+  const ordenSiguiente = vista.dir === 'asc' ? 'desc' : vista.dir === 'desc' ? undefined : 'asc';
 
   const poner = (usuarioId: string, dia: string, nueva: string | null, deshaciendo: boolean) => {
     const k = clave(usuarioId, dia);
@@ -67,7 +129,16 @@ export function PlanillaMes({
     if (nueva === antes) return;
     setError(null);
     setAviso(null);
-    setUltimo(deshaciendo ? null : { usuarioId, dia, antes, texto: `${nombreDe(usuarioId)}, ${diaConAnio(dia)}` });
+    setUltimo(
+      deshaciendo
+        ? null
+        : {
+            usuarioId,
+            dia,
+            antes,
+            texto: `${nombreDe(usuarioId)}, ${diaConAnio(dia)}`,
+          },
+    );
     setCeldas((c) => {
       const copia = { ...c };
       if (nueva) copia[k] = nueva;
@@ -100,60 +171,125 @@ export function PlanillaMes({
 
   return (
     <div className="flex flex-col gap-4">
-      {editable ? (
-        activas.length === 0 ? (
-          <Alerta tono="info">{textos.mensajes.sinFichas}</Alerta>
-        ) : (
-          <div role="group" aria-label={textos.titulos.fichasTurno} className="flex flex-wrap gap-2">
-            {activas.map((f) => (
+      {/* Inmovilizado (pedido del dueño, 21/12): el mes, las fichas y el último cambio quedan a la vista al bajar. */}
+      <div
+        ref={bloqueFijo}
+        data-prueba="planilla-arriba"
+        style={{ top: topeFijo }}
+        className="sticky z-30 -mx-4 flex flex-col gap-3 border-b border-borde bg-superficie px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      >
+        {encabezado}
+        {editable ? (
+          activas.length === 0 ? (
+            <Alerta tono="info">{textos.mensajes.sinFichas}</Alerta>
+          ) : (
+            <div
+              role="group"
+              aria-label={textos.titulos.fichasTurno}
+              className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+            >
+              {activas.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={elegida === f.id}
+                  onClick={() => setElegida(f.id)}
+                  className={cx(
+                    'flex min-h-11 items-center gap-2 rounded-md border bg-fondo px-2 py-1 text-left text-sm',
+                    elegida === f.id ? 'border-marca ring-2 ring-marca' : 'border-borde hover:bg-superficie',
+                  )}
+                >
+                  <Ficha f={f} />
+                  <span className="whitespace-nowrap font-semibold">{f.nombre}</span>
+                  <span className="numeros whitespace-nowrap text-texto-2">{textoHorarioFicha(f)}</span>
+                </button>
+              ))}
               <button
-                key={f.id}
                 type="button"
-                aria-pressed={elegida === f.id}
-                onClick={() => setElegida(f.id)}
+                aria-pressed={elegida === BORRAR}
+                onClick={() => setElegida(BORRAR)}
                 className={cx(
-                  'flex min-h-11 items-center gap-2 rounded-md border bg-fondo px-2 py-1 text-left text-sm',
-                  elegida === f.id ? 'border-marca ring-2 ring-marca' : 'border-borde hover:bg-superficie',
+                  'flex min-h-11 items-center gap-2 rounded-md border bg-fondo px-3 py-1 text-sm font-semibold',
+                  elegida === BORRAR ? 'border-marca ring-2 ring-marca' : 'border-borde hover:bg-superficie',
                 )}
               >
-                <Ficha f={f} />
-                <span className="whitespace-nowrap font-semibold">{f.nombre}</span>
-                <span className="numeros whitespace-nowrap text-texto-2">{textoHorarioFicha(f)}</span>
+                <Eraser className="size-5" aria-hidden />
+                {textos.botones.borrarCelda}
               </button>
-            ))}
-            <button
-              type="button"
-              aria-pressed={elegida === BORRAR}
-              onClick={() => setElegida(BORRAR)}
-              className={cx(
-                'flex min-h-11 items-center gap-2 rounded-md border bg-fondo px-3 py-1 text-sm font-semibold',
-                elegida === BORRAR ? 'border-marca ring-2 ring-marca' : 'border-borde hover:bg-superficie',
-              )}
+            </div>
+          )
+        ) : null}
+        {error ? <Alerta tono="peligro">{error}</Alerta> : null}
+        {aviso ? <Alerta tono="info">{aviso}</Alerta> : null}
+        {ultimo ? (
+          <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-borde bg-superficie px-3 py-2">
+            <span>{`${textos.mensajes.turnoCambiado} ${ultimo.texto}.`}</span>
+            <Boton
+              variante="secundario"
+              icono={<Undo2 className="size-5" />}
+              onClick={() => poner(ultimo.usuarioId, ultimo.dia, ultimo.antes, true)}
             >
-              <Eraser className="size-5" aria-hidden />
-              {textos.botones.borrarCelda}
-            </button>
+              {textos.botones.deshacer}
+            </Boton>
           </div>
-        )
-      ) : null}
-      {error ? <Alerta tono="peligro">{error}</Alerta> : null}
-      {aviso ? <Alerta tono="info">{aviso}</Alerta> : null}
-      {ultimo ? (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-borde bg-superficie px-3 py-2">
-          <span>{`${textos.mensajes.turnoCambiado} ${ultimo.texto}.`}</span>
-          <Boton variante="secundario" icono={<Undo2 className="size-5" />} onClick={() => poner(ultimo.usuarioId, ultimo.dia, ultimo.antes, true)}>
-            {textos.botones.deshacer}
-          </Boton>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
-      <div className="relative w-full overflow-x-auto rounded-md border border-borde bg-fondo">
+      {/* La planilla entra justo debajo de lo inmovilizado; adentro se mueve con los días y los nombres fijos. */}
+      <div
+        className="relative w-full overflow-auto rounded-md border border-borde bg-fondo"
+        style={{ maxHeight: `max(16rem, calc(100dvh - ${topeFijo + altoBloque + 16}px))` }}
+      >
         <table className="border-collapse text-sm">
           <caption className="sr-only">{textos.titulos.turnos}</caption>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 min-w-32 border-b border-r border-borde bg-fondo px-2 py-1 text-left">
-                {textos.etiquetas.tecnico}
+              <th
+                scope="col"
+                aria-sort={vista.dir === 'asc' ? 'ascending' : vista.dir === 'desc' ? 'descending' : 'none'}
+                className="sticky left-0 top-0 z-30 min-w-40 border-b border-r border-borde bg-fondo px-1 py-1 text-left"
+              >
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => cambiarVista({ ...vista, dir: ordenSiguiente })}
+                    title={`Ordenar por ${textos.etiquetas.tecnico}`}
+                    className="inline-flex h-11 min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap rounded px-1 text-left sm:h-8"
+                  >
+                    <span>{textos.etiquetas.tecnico}</span>
+                    <IconoOrden aria-hidden className={cx('size-4 shrink-0', vista.dir ? 'text-marca' : 'text-texto-2')} />
+                  </button>
+                  <button
+                    ref={botonFiltro}
+                    type="button"
+                    onClick={() => setFiltroAbierto((a) => !a)}
+                    aria-haspopup="dialog"
+                    aria-expanded={filtroAbierto}
+                    aria-label={`Autofiltro de ${textos.etiquetas.tecnico}${filtrado ? ' (filtrado)' : ''}`}
+                    className={cx(
+                      'inline-flex size-11 shrink-0 items-center justify-center rounded border sm:size-7',
+                      filtrado ? 'border-marca bg-marca text-sobre-marca' : 'border-borde-campo bg-fondo text-texto',
+                    )}
+                  >
+                    {filtrado ? <Filter aria-hidden className="size-4" /> : <ChevronDown aria-hidden className="size-4" />}
+                  </button>
+                </div>
+                {filtroAbierto ? (
+                  <MenuAutofiltro
+                    col={{ titulo: textos.etiquetas.tecnico }}
+                    ancla={botonFiltro.current}
+                    valores={nombres}
+                    filtro={vista.filtro}
+                    ordenable
+                    dir={vista.dir}
+                    alCerrar={() => {
+                      setFiltroAbierto(false);
+                      botonFiltro.current?.focus();
+                    }}
+                    alFijarOrden={(dir) => cambiarVista({ ...vista, dir: dir ?? undefined })}
+                    alFiltrar={(filtro) => cambiarVista({ ...vista, filtro })}
+                  />
+                ) : null}
               </th>
               {dias.map((d) => {
                 const { inicial, finDeSemana, feriado } = inicialDia(d);
@@ -164,29 +300,47 @@ export function PlanillaMes({
                     aria-label={feriado ? `${diaConAnio(d)}, ${textos.etiquetas.feriado}: ${feriado}` : diaConAnio(d)}
                     title={feriado ? `${textos.etiquetas.feriado}: ${feriado}` : undefined}
                     className={cx(
-                      'numeros min-w-8 border-b border-r border-borde px-0.5 py-1 text-center font-semibold',
+                      'numeros sticky top-0 z-20 min-w-8 border-b border-r border-borde px-0.5 py-1 text-center font-semibold',
                       // Un solo fondo: cx no resuelve choques y "hoy" un sábado quedaba blanco sobre gris.
-                      d === hoy ? 'bg-marca text-fondo' : feriado ? 'bg-alerta-suave' : finDeSemana && 'bg-superficie',
+                      d === hoy
+                        ? 'bg-marca text-fondo'
+                        : feriado
+                          ? 'bg-alerta-suave'
+                          : finDeSemana
+                            ? 'bg-superficie'
+                            : 'bg-fondo',
                     )}
                   >
                     <span className="block">{Number(d.slice(8))}</span>
-                    <span className={cx('block text-xs', d === hoy ? 'text-fondo' : 'text-texto-2')}>{feriado ? textos.etiquetas.feriadoCorto : inicial}</span>
+                    <span className={cx('block text-xs', d === hoy ? 'text-fondo' : 'text-texto-2')}>
+                      {feriado ? textos.etiquetas.feriadoCorto : inicial}
+                    </span>
                   </th>
                 );
               })}
             </tr>
           </thead>
           <tbody>
-            {personas.map((p) => (
+            {visibles.length === 0 ? (
+              <tr>
+                <td colSpan={dias.length + 1} className="px-3 py-4 text-texto-2">
+                  {textos.mensajes.sinResultados}
+                </td>
+              </tr>
+            ) : null}
+            {visibles.map((p) => (
               <tr key={p.id}>
-                <th scope="row" className="sticky left-0 z-10 min-w-32 border-b border-r border-borde bg-fondo px-2 py-1 text-left font-semibold">
+                <th
+                  scope="row"
+                  className="sticky left-0 z-10 min-w-32 border-b border-r border-borde bg-fondo px-2 py-1 text-left font-semibold"
+                >
                   {p.nombre}
                 </th>
                 {dias.map((d) => {
                   const k = clave(p.id, d);
                   const f = celdas[k] ? porId.get(celdas[k]) : undefined;
                   const otro = otros[k];
-                  const descripcion = f ? `${f.nombre} (${textoHorarioFicha(f)})` : otro ?? 'vacío';
+                  const descripcion = f ? `${f.nombre} (${textoHorarioFicha(f)})` : (otro ?? 'vacío');
                   const etiqueta = `${p.nombre}, ${diaConAnio(d)}${feriadoDe(d)}: ${descripcion}`;
                   const contenido = f ? (
                     <Ficha f={f} />
@@ -196,7 +350,8 @@ export function PlanillaMes({
                     </span>
                   ) : null;
                   const info = inicialDia(d);
-                  const fondo = d === hoy ? 'bg-marca-suave' : info.feriado ? 'bg-alerta-suave' : info.finDeSemana ? 'bg-superficie' : '';
+                  const fondo =
+                    d === hoy ? 'bg-marca-suave' : info.feriado ? 'bg-alerta-suave' : info.finDeSemana ? 'bg-superficie' : '';
                   return (
                     <td key={d} className={cx('border-b border-r border-borde p-0 text-center', fondo)}>
                       {editable ? (

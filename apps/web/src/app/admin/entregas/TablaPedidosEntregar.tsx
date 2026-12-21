@@ -17,7 +17,7 @@ const lista = (items: Renglon[], cuanto: (i: Renglon) => number) =>
     .map((i) => `${cantidadConUnidad(cuanto(i), i.unidad)} ${i.descripcion}${i.talle ? ` (${textos.etiquetas.talle} ${i.talle})` : ''}`)
     .join(', ');
 
-/** Solicitudes con algo por entregar (ADR 129): qué se pidió, qué salió y qué falta; Entregar lleva a la solicitud.
+/** Solicitudes con algo por entregar (ADR 129): quién, qué falta y Entregar (lleva a la solicitud); lo ya dado al lado.
  * Las "Nueva" también aparecen, con Aprobar si quien mira puede (ADR 141). */
 export function TablaPedidosEntregar({
   filas,
@@ -28,8 +28,11 @@ export function TablaPedidosEntregar({
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
-  const columnas = useMemo<Columna<PedidoParaEntregar>[]>(
-    () => [
+  // Primero lo que importa: quién, qué falta y el botón. Las columnas que no tienen nada en ninguna fila no se muestran
+  // (pedido del dueño del 21/12: "esta pantalla no está de fácil interpretación").
+  const columnas = useMemo<Columna<PedidoParaEntregar>[]>(() => {
+    const hay = (cuanto: (i: Renglon) => number) => filas.some((x) => x.items.some((i) => cuanto(i) > 0));
+    const todas: Array<Columna<PedidoParaEntregar> | null> = [
       {
         id: 'numero',
         titulo: textos.etiquetas.numero,
@@ -42,25 +45,22 @@ export function TablaPedidosEntregar({
         ),
         anchoContenido: 130,
       },
-      {
-        id: 'estado',
-        titulo: textos.etiquetas.estado,
-        tipo: 'estado',
-        valor: (x) => ESTADO_SOLICITUD[x.estado].texto,
-        celda: (x) => <Insignia tono={ESTADO_SOLICITUD[x.estado].tono}>{ESTADO_SOLICITUD[x.estado].texto}</Insignia>,
-        anchoContenido: 150,
-      },
       { id: 'para', titulo: textos.etiquetas.paraQuien, valor: (x) => x.paraNombre, anchoMin: 160 },
-      { id: 'local', titulo: textos.etiquetas.local, valor: (x) => x.localNombre ?? '', anchoMin: 140 },
-      { id: 'falta', titulo: textos.etiquetas.falta, valor: (x) => lista(x.items, falta), anchoMin: 220 },
-      { id: 'camino', titulo: textos.etiquetas.enCamino, valor: (x) => lista(x.items, (i) => i.enCamino), anchoMin: 180 },
-      { id: 'entregado', titulo: textos.etiquetas.entregado, valor: (x) => lista(x.items, (i) => i.entregada), anchoMin: 180 },
-      { id: 'pedido', titulo: textos.etiquetas.pedido, valor: (x) => lista(x.items, (i) => i.cantidad), anchoMin: 220 },
-      { id: 'creada', titulo: textos.etiquetas.creada, valor: (x) => fechaCorta(x.creadoEn) },
+      { id: 'falta', titulo: textos.etiquetas.faltaEntregar, valor: (x) => lista(x.items, falta), anchoMin: 260, anchoMax: 420 },
       {
         id: 'entregar',
         titulo: textos.botones.entregar,
-        valor: () => '',
+        // Con texto, para que también salga en las tarjetas del celular.
+        valor: (x) =>
+          x.estado === 'nueva'
+            ? x.puedoAprobar
+              ? textos.botones.aprobar
+              : textos.etiquetas.esperaAprobacion
+            : x.items.some((i) => falta(i) > 0)
+              ? textos.botones.entregar
+              : '',
+        ordenable: false,
+        filtrable: false,
         celda: (x) =>
           x.estado === 'nueva' ? (
             x.puedoAprobar ? (
@@ -77,7 +77,6 @@ export function TablaPedidosEntregar({
           ) : x.items.some((i) => falta(i) > 0) ? (
             <BotonEnlace
               href={`/admin/solicitudes/${x.id}#preparar`}
-              variante="secundario"
               icono={<HandHelping className="size-5" />}
               etiquetaAccesible={`${textos.botones.entregar} ${codigoSolicitud(x.numero)}`}
             >
@@ -86,9 +85,27 @@ export function TablaPedidosEntregar({
           ) : null,
         anchoContenido: 150,
       },
-    ],
-    [],
-  );
+      {
+        id: 'estado',
+        titulo: textos.etiquetas.estado,
+        tipo: 'estado',
+        valor: (x) => ESTADO_SOLICITUD[x.estado].texto,
+        celda: (x) => <Insignia tono={ESTADO_SOLICITUD[x.estado].tono}>{ESTADO_SOLICITUD[x.estado].texto}</Insignia>,
+        anchoContenido: 150,
+      },
+      hay((i) => i.entregada)
+        ? { id: 'entregado', titulo: textos.etiquetas.yaEntregado, valor: (x) => lista(x.items, (i) => i.entregada), anchoMin: 180 }
+        : null,
+      hay((i) => i.enCamino)
+        ? { id: 'camino', titulo: textos.etiquetas.enCamino, valor: (x) => lista(x.items, (i) => i.enCamino), anchoMin: 180 }
+        : null,
+      filas.some((x) => x.localNombre)
+        ? { id: 'local', titulo: textos.etiquetas.local, valor: (x) => x.localNombre ?? '', anchoMin: 140 }
+        : null,
+      { id: 'creada', titulo: textos.etiquetas.creada, valor: (x) => fechaCorta(x.creadoEn) },
+    ];
+    return todas.filter((c): c is Columna<PedidoParaEntregar> => c !== null);
+  }, [filas]);
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (
     <TablaDatos

@@ -20,7 +20,10 @@ como **Mis turnos**, y solo lo **publicado** – ADR 147) · **Cómo se llega:**
 | Mes anterior / Este mes / Mes siguiente | Botones | Cambian de mes | — |
 | Paleta de fichas (sigla de color, nombre y horario), ej. "M Mañana 08:00 a 17:00" | Botones | La ficha elegida queda marcada con un borde; es la que se carga al tocar un día | Sin `turnos.editar` |
 | Borrar | Botón de la paleta | Con este elegido, tocar un día lo deja vacío | Sin `turnos.editar` |
-| Tabla: Técnico + un número por día (con la inicial del día: L, M, M, J, V, S, D) | Tabla | Una fila por técnico; sábado y domingo sombreados; el día de hoy subrayado. La columna del nombre queda fija al moverse a los costados | — |
+| Tabla: Técnico + un número por día (con la inicial del día: L, M, M, J, V, S, D) | Tabla | Una fila por técnico; sábado y domingo sombreados; el día de hoy subrayado. La columna del nombre queda fija al moverse a los costados y la fila de los días queda fija al bajar | — |
+| Técnico (título de la columna) | Botón | Ordena los nombres: A → Z, Z → A y otra vez como venían | — |
+| Flecha al lado de Técnico ("Autofiltro de Técnico") | Botón | Abre el autofiltro: **Ordenar A → Z**, **Ordenar Z → A**, **Contiene**, **Buscar**, la lista de nombres con **Seleccionar todo**, **Borrar filtros** y **Aplicar**. Filtrado, el botón se pinta. Queda guardado en esa PC. Sin nadie: "No hay resultados con estos filtros." | — |
+| Parte de arriba inmovilizada | Zona | El mes con **Mes anterior** / **Este mes** / **Mes siguiente**, las fichas y el aviso del último cambio quedan fijos debajo de la barra de arriba al bajar la página (pedido del 21/12) | — |
 | Celda | Botón | Muestra la sigla con el color de la ficha. Al tocarla carga la ficha elegida; si ya tenía esa misma, queda vacía. Se guarda sola | Sin `turnos.editar` (solo se ve) |
 | Día feriado (fondo amarillo, letra **F** y el nombre al pasar el mouse, ej. "Navidad") | Marca | Feriado nacional. No incluye los días puente que decide el gobierno | — |
 | Punto gris en una celda | Marca | Ese día hay un turno cargado con **Cargar turno** (al pasar el mouse se ve cuál) | — |

@@ -80,7 +80,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  Última: 21/12/2026 (13:29), workflow corrido por Claude desde `main` (`271de27`, **llegadas automáticas por GPS** y **Almanaque**, ADR 145 y 146). Antes: 21/12/2026 (12:01), `539e71d` (**Informe diario**). Antes: 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**). Antes: 19/12, la corrió Matías desde expo.dev (arreglo del checklist).
+  Última: 21/12/2026 (17:49), workflow corrido por Claude desde `main` (`339a44f`, **publicar turnos**, **id del celular** para llegadas y salidas, ADR 147 y 148). Antes: 21/12/2026 (13:29), `271de27` (llegadas automáticas y Almanaque). Antes: 21/12/2026 (12:01), `539e71d` (**Informe diario**). Antes: 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**). Antes: 19/12, la corrió Matías desde expo.dev (arreglo del checklist).
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
   **Otra forma (desde 2026-12-13):** el workflow `apps/mobile/.eas/workflows/actualizar-preview.yml` hace lo mismo
@@ -805,3 +805,5 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | **Publicar turnos** (ADR 147): el coordinador arma en borrador y toca **Publicar turnos**; los técnicos lo ven en la app y a quien le cambió algo le llega un aviso con los días. Migración `20261221000400` aplicada en producción. |
 | 2026-12-21 | **Arreglo de llegadas y salidas** (ADR 148): con la cuenta abierta en dos celulares el sistema avisaba "se fue" sin que el técnico se moviera; ahora la salida la marca solo el celular con el que llegó y un salto del GPS no cuenta. Migración `20261221000500` aplicada en producción. |
 | 2026-12-21 | Panel: pantalla **Informes diarios** (todos los técnicos de un día, con OT, tareas y recorrido) y botón en Inicio en lugar de **Nueva recorrida** para coordinadores y administrador (ADR 144, agregado). |
+| 2026-12-21 | Migraciones `20261221000400` y `20261221000500` aplicadas en producción; app publicada por EAS (17:49) desde `339a44f` con el id de celular. El dueño autorizó aplicar todo sin preguntar. |
+| 2026-12-21 | Panel: **Entregas** más fácil de leer (columnas en orden de lectura, sin columnas vacías, **Entregas cargadas** con título) y **Turnos** con la parte de arriba inmovilizada y autofiltro/orden en la columna Técnico. |

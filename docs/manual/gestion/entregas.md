@@ -8,20 +8,29 @@ en la app. **Lo retira en un pañol:** al llegar, el GPS avisa y firma la recepc
 ## Pedidos para entregar (lista de Entregas)
 En **Materiales › Entregas** (`/admin/entregas`), arriba de la lista de entregas, está **Pedidos para entregar**: las
 solicitudes activas — "Nueva" (esperando aprobación), "En el pañol" o "Para retirar" — con todo lo pedido y lo que falta
-de cada una (ADR 141). Ayuda: "Solicitudes activas con todo lo pedido. Aprobá las nuevas y tocá Entregar para darlo
-todo o una parte." Solo con permiso `entregas.registrar` y si hay alguna.
+de cada una (ADR 141). Ayuda: "Lo que los técnicos pidieron y todavía no se les dio. Tocá Entregar (o Aprobar si es
+nueva)." Solo con permiso `entregas.registrar` y si hay alguna. Desde el 21/12 las columnas van en el orden en que se
+leen (quién, qué falta y el botón) y las que no tienen nada en ninguna fila no se muestran.
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Número | Columna (enlace) | **SOL-000008**: abre la solicitud | — |
+| Para quién | Columna | A quién va | — |
+| Falta entregar | Columna | Lo que todavía no se le dio (ejemplo: `6 u Cinta aisladora`) | — |
+| Entregar | Columna con el botón **Entregar** (o **Aprobar** en las "Nueva") | **Entregar** abre la solicitud en **Preparar entrega** para darlo todo o una parte; **Aprobar** la abre en **Acciones** | Sin botón si ya no falta nada (todo en camino); "Espera aprobación" si no la podés aprobar |
 | Estado | Columna | Nueva, En el pañol o Para retirar | — |
-| Para quién, Local | Columnas | A quién va y de qué local es | — |
-| Falta | Columna | Lo que todavía no se preparó (ejemplo: `6 u Cinta aisladora`) | — |
-| En camino | Columna | Lo que está en entregas sin firmar | — |
-| Entregado | Columna | Lo ya firmado o confirmado | — |
-| Pedido | Columna | Todo lo que se pidió | — |
-| Aprobar | Botón en las filas "Nueva" | Abre la solicitud en **Acciones**, donde tocás **Aprobar**; después aparece **Entregar** | Si no la podés aprobar: dice "Espera aprobación" |
-| Entregar | Botón en cada fila aprobada | Abre la solicitud en **Preparar entrega** para darlo todo o una parte | Si ya no falta nada (todo en camino) |
+| Ya entregado | Columna | Lo ya firmado o confirmado | Si ninguna tiene algo entregado |
+| En camino | Columna | Lo que está en entregas sin firmar | Si ninguna tiene algo en camino |
+| Local | Columna | De qué local es | Si ninguna tiene local |
+| Creada | Columna | Fecha de la solicitud | — |
+
+En el celular cada solicitud es una tarjeta con los mismos datos y el botón.
+
+## Entregas cargadas (lista de Entregas)
+Abajo, **Entregas cargadas** con la ayuda "Cada entrega ya cargada: las que esperan que el técnico las retire y las que
+ya se dieron." y, si hay, el cartel "Hay N entregas pendientes.". Columnas: **Número** (abre la entrega), **Técnico**,
+**Estado** (Pendiente, Por confirmar, Entregada…), **Artículos** (cuántos), **Dónde retira** ("En mano" o el sitio),
+**Fecha**, **Creado por** y **Aviso de llegada** (solo si alguna se retira en un sitio y el GPS avisó).
 
 ### Entregar todo o una parte de un pedido
 1. En **Pedidos para entregar**, tocá **Entregar** en la fila (ejemplo: `SOL-000008`).

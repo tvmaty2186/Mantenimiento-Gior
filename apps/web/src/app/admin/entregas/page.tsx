@@ -12,8 +12,9 @@ import { TablaPedidosEntregar } from './TablaPedidosEntregar';
 
 export const metadata: Metadata = { title: 'Entregas' };
 
-const CLAVE_PREFERENCIAS = 'tabla:entregas';
-const CLAVE_PEDIDOS = 'tabla:pedidos-para-entregar';
+// v2: columnas reordenadas el 21/12 (lo guardado antes no aplica).
+const CLAVE_PREFERENCIAS = 'tabla:entregas-v2';
+const CLAVE_PEDIDOS = 'tabla:pedidos-para-entregar-v2';
 
 export default async function PaginaEntregas() {
   const { empresa, permisos } = await contexto();
@@ -54,18 +55,24 @@ export default async function PaginaEntregas() {
           />
         </section>
       ) : null}
-      {pendientes > 0 ? (
-        <Alerta tono="info">{pendientes === 1 ? 'Hay 1 entrega pendiente.' : `Hay ${pendientes} entregas pendientes.`}</Alerta>
-      ) : null}
-      {entregas.length === 0 ? (
-        <Alerta tono="info">{textos.mensajes.sinEntregas}</Alerta>
-      ) : (
-        <TablaEntregas
-          filas={entregas}
-          preferencias={(preferencias as PreferenciasTabla | null) ?? undefined}
-          clavePreferencias={CLAVE_PREFERENCIAS}
-        />
-      )}
+      <section aria-labelledby="cargadas" className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 id="cargadas" className="text-xl font-semibold">{textos.titulos.entregasCargadas}</h2>
+          <p className="text-texto-2">{textos.ayudas.entregasCargadas}</p>
+        </div>
+        {pendientes > 0 ? (
+          <Alerta tono="info">{pendientes === 1 ? 'Hay 1 entrega pendiente.' : `Hay ${pendientes} entregas pendientes.`}</Alerta>
+        ) : null}
+        {entregas.length === 0 ? (
+          <Alerta tono="info">{textos.mensajes.sinEntregas}</Alerta>
+        ) : (
+          <TablaEntregas
+            filas={entregas}
+            preferencias={(preferencias as PreferenciasTabla | null) ?? undefined}
+            clavePreferencias={CLAVE_PREFERENCIAS}
+          />
+        )}
+      </section>
     </div>
   );
 }

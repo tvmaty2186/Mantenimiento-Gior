@@ -17,8 +17,9 @@ export function TablaEntregas({
   preferencias: PreferenciasTabla | undefined;
   clavePreferencias: string;
 }) {
-  const columnas = useMemo<Columna<EntregaResumen>[]>(
-    () => [
+  // El aviso de llegada solo sirve para las que se retiran en un sitio: sin ninguna, no se muestra.
+  const columnas = useMemo<Columna<EntregaResumen>[]>(() => {
+    const todas: Array<Columna<EntregaResumen> | null> = [
       {
         id: 'numero',
         titulo: textos.etiquetas.numero,
@@ -31,27 +32,25 @@ export function TablaEntregas({
         ),
         anchoContenido: 130,
       },
+      { id: 'tecnico', titulo: textos.etiquetas.tecnico, valor: (x) => x.tecnicoNombre, anchoMin: 160 },
       {
         id: 'estado',
         titulo: textos.etiquetas.estado,
         tipo: 'estado',
         valor: (x) => estadoDeEntrega(x).texto,
         celda: (x) => <Insignia tono={estadoDeEntrega(x).tono}>{estadoDeEntrega(x).texto}</Insignia>,
-        anchoContenido: 120,
+        anchoContenido: 160,
       },
-      { id: 'tecnico', titulo: textos.etiquetas.tecnico, valor: (x) => x.tecnicoNombre, anchoMin: 160 },
+      { id: 'cosas', titulo: textos.etiquetas.articulos, tipo: 'numero', valor: (x) => x.cantidadItems },
       { id: 'sitio', titulo: textos.etiquetas.retiraEn, valor: (x) => (x.modo === 'en_mano' ? textos.etiquetas.enMano : x.sitioNombre), anchoMin: 160 },
-      { id: 'cosas', titulo: textos.etiquetas.cosas, tipo: 'numero', valor: (x) => x.cantidadItems },
-      {
-        id: 'aviso',
-        titulo: textos.etiquetas.avisoLlegada,
-        valor: (x) => (x.avisadoCercaEn ? fechaHora(x.avisadoCercaEn) : ''),
-      },
-      { id: 'creada', titulo: textos.etiquetas.creada, valor: (x) => fechaCorta(x.creadoEn) },
+      { id: 'creada', titulo: textos.etiquetas.fecha, valor: (x) => fechaCorta(x.creadoEn) },
       { id: 'creadaPor', titulo: textos.etiquetas.creadoPor, valor: (x) => x.creadoPorNombre },
-    ],
-    [],
-  );
+      filas.some((x) => x.avisadoCercaEn)
+        ? { id: 'aviso', titulo: textos.etiquetas.avisoLlegada, valor: (x) => (x.avisadoCercaEn ? fechaHora(x.avisadoCercaEn) : '') }
+        : null,
+    ];
+    return todas.filter((c): c is Columna<EntregaResumen> => c !== null);
+  }, [filas]);
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (
     <TablaDatos
