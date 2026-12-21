@@ -70,14 +70,12 @@ test.describe('Turnos y guardias', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
-  test('ver la semana y quién está de guardia ahora', async ({ page }) => {
+  test('ver la semana (sin el cuadro De guardia ahora)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/turnos');
     await page.getByRole('link', { name: 'Semanal' }).click();
     await expect(page).toHaveURL(/\/admin\/turnos\/semana$/);
-    const guardia = page.getByRole('region', { name: 'De guardia ahora' });
-    await expect(guardia).toContainText('Carlos Coordinador');
-    await expect(guardia).toContainText('Guardia activa');
+    await expect(page.getByRole('region', { name: 'De guardia ahora' })).toHaveCount(0);
     const grilla = page.getByRole('table', { name: 'Turnos y guardias' });
     await expect(grilla.getByRole('row', { name: /Tomás Técnico/ })).toContainText('Trabajo');
     await expect(grilla.getByRole('row', { name: /Tamara Técnica/ })).toContainText('Guardia pasiva');

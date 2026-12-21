@@ -15,7 +15,6 @@ como **Mis turnos**, y solo lo **publicado** – ADR 147) · **Cómo se llega:**
 | "Hay N cambios sin publicar (M personas)." (o "Hay 1 cambio sin publicar.") con la ayuda "Los técnicos no lo ven hasta que publiques. A quien le cambió algo le llega un aviso." | Cartel amarillo | Lo cargado o cambiado que los técnicos todavía no ven (ADR 147) | Sin `turnos.editar` o sin cambios |
 | **Publicar turnos** | Botón (en el cartel) | Publica todo: los técnicos lo ven en la app y a cada uno con cambios de hoy en adelante le llega **un** aviso con los días. Mensaje: "Listo. Se publicaron los turnos y se avisó a N personas." | Sin cambios sin publicar |
 | "Los técnicos ven todos los turnos. Publicado el 21/12/2026 13:52 por (persona)." | Texto | No hay nada por publicar; cuándo y quién publicó la última vez | Con cambios sin publicar |
-| De guardia ahora | Recuadro | Quién está de guardia en este momento | Técnico |
 | (Mes y año), ej. "Diciembre 2026" | Título | Mes que se está mirando | — |
 | Mes anterior / Este mes / Mes siguiente | Botones | Cambian de mes | — |
 | Paleta de fichas (sigla de color, nombre y horario), ej. "M Mañana 08:00 a 17:00" | Botones | La ficha elegida queda marcada con un borde; es la que se carga al tocar un día | Sin `turnos.editar` |

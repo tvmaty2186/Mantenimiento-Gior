@@ -8,8 +8,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { diaCorto, diaDe, esDia, inicioDia, lunesDe, sumarDias } from '@/lib/fechas';
-import { esGuardia } from '@/lib/turnos';
-import { DeGuardia, Semana } from '../Semana';
+import { Semana } from '../Semana';
 import { PublicarTurnos } from '../PublicarTurnos';
 import { VistaTurnos } from '../VistaTurnos';
 
@@ -27,11 +26,9 @@ export default async function PaginaTurnos({
   const editable = puede(permisos, 'turnos.editar');
   const hoy = diaDe(new Date());
   const lunes = lunesDe(q.semana && esDia(q.semana) ? q.semana : hoy);
-  const ahora = new Date();
   const repo = await repositorio();
-  const [turnos, ahoraTurnos, personal, publicacion] = await Promise.all([
+  const [turnos, personal, publicacion] = await Promise.all([
     repo.turnos(empresa.id, inicioDia(lunes), inicioDia(sumarDias(lunes, 7))),
-    deEmpresa ? repo.turnos(empresa.id, ahora.toISOString(), new Date(ahora.getTime() + 1).toISOString()) : [],
     deEmpresa ? repo.personal(empresa.id) : [],
     editable && deEmpresa ? repo.turnosPorPublicar(empresa.id) : null,
   ]);
@@ -58,7 +55,6 @@ export default async function PaginaTurnos({
       {publicacion ? <PublicarTurnos estado={publicacion} /> : null}
       {q.guardado ? <Alerta tono="exito">{textos.mensajes.turnosGuardados}</Alerta> : null}
       {q.borrado ? <Alerta tono="exito">{textos.mensajes.turnoBorrado}</Alerta> : null}
-      {deEmpresa ? <DeGuardia turnos={ahoraTurnos.filter(esGuardia)} /> : null}
 
       <section aria-labelledby="semana" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

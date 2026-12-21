@@ -133,27 +133,3 @@ export function Semana({
     </>
   );
 }
-
-/** Quién está de guardia en este momento. */
-export function DeGuardia({ turnos }: { turnos: Turno[] }) {
-  return (
-    <section aria-labelledby="de-guardia" className="hoja p-5">
-      <h2 id="de-guardia" className="text-xl font-semibold">{textos.titulos.deGuardia}</h2>
-      {turnos.length === 0 ? (
-        <p className="mt-2 text-texto-2">{textos.mensajes.nadieDeGuardia}</p>
-      ) : (
-        <ul className="mt-3 flex flex-col divide-y divide-borde">
-          {turnos.map((t) => (
-            <li key={t.id} className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 py-2">
-              <span className="font-semibold [overflow-wrap:anywhere]">{t.usuarioNombre}</span>
-              <Insignia tono={TIPO_TURNO[t.tipo].tono}>{TIPO_TURNO[t.tipo].texto}</Insignia>
-              <span className="numeros">{horarioTurno(t)}</span>
-              {t.areaNombre ? <span className="text-texto-2">{t.areaNombre}</span> : null}
-              {t.nota ? <span className="min-w-0 basis-full text-sm text-texto-2 [overflow-wrap:anywhere]">{t.nota}</span> : null}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}

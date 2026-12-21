@@ -10,8 +10,7 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { TIPO_TURNO } from '@/componentes/estados';
 import { diaDe, inicioDia } from '@/lib/fechas';
-import { diasDelMes, esGuardia, esMes, horarioTurno, nombreMes, sumarMes, tocaDia } from '@/lib/turnos';
-import { DeGuardia } from './Semana';
+import { diasDelMes, esMes, horarioTurno, nombreMes, sumarMes, tocaDia } from '@/lib/turnos';
 import { PlanillaMes } from './PlanillaMes';
 import { PublicarTurnos } from './PublicarTurnos';
 import { VistaTurnos } from './VistaTurnos';
@@ -31,12 +30,10 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
   const hoy = diaDe(new Date());
   const mes = q.mes && esMes(q.mes) ? q.mes : hoy.slice(0, 7);
   const dias = diasDelMes(mes);
-  const ahora = new Date();
   const repo = await repositorio();
-  const [fichas, turnos, ahoraTurnos, personal, publicacion] = await Promise.all([
+  const [fichas, turnos, personal, publicacion] = await Promise.all([
     repo.fichasTurno(empresa.id),
     repo.turnos(empresa.id, inicioDia(`${mes}-01`), inicioDia(`${sumarMes(mes, 1)}-01`)),
-    deEmpresa ? repo.turnos(empresa.id, ahora.toISOString(), new Date(ahora.getTime() + 1).toISOString()) : [],
     deEmpresa ? repo.personal(empresa.id) : [],
     editable ? repo.turnosPorPublicar(empresa.id) : null,
   ]);
@@ -108,7 +105,6 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
       />
       <VistaTurnos actual="mes" />
       {publicacion ? <PublicarTurnos estado={publicacion} /> : null}
-      {deEmpresa ? <DeGuardia turnos={ahoraTurnos.filter(esGuardia)} /> : null}
 
       <section aria-labelledby="mes" className="flex flex-col gap-4">
         {personas.length === 0 ? (

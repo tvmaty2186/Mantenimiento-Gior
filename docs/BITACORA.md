@@ -807,3 +807,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | Panel: pantalla **Informes diarios** (todos los técnicos de un día, con OT, tareas y recorrido) y botón en Inicio en lugar de **Nueva recorrida** para coordinadores y administrador (ADR 144, agregado). |
 | 2026-12-21 | Migraciones `20261221000400` y `20261221000500` aplicadas en producción; app publicada por EAS (17:49) desde `339a44f` con el id de celular. El dueño autorizó aplicar todo sin preguntar. |
 | 2026-12-21 | Panel: **Entregas** más fácil de leer (columnas en orden de lectura, sin columnas vacías, **Entregas cargadas** con título) y **Turnos** con la parte de arriba inmovilizada y autofiltro/orden en la columna Técnico. |
+| 2026-12-21 | Panel: se sacó el recuadro **De guardia ahora** de Turnos (pedido del dueño). |
