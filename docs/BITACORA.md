@@ -369,14 +369,14 @@ desarrollador de Apple (solo para publicar en iPhone).
 `turnos_publicados` es lo que ven los técnicos (`mis_turnos`, `turnos_visibles` en el panel). `publicar_turnos()` copia
 lo que cambió, anota en `publicaciones_turnos` y avisa (`turnos.publicados`) a cada técnico con cambios de hoy en
 adelante; `turnos_por_publicar()` alimenta el cartel del panel. El despacho y el portal del local siguen leyendo
-`turnos`. Migración `20261221000400_publicar_turnos.sql` (prueba pgTAP 086; 011 y 070 ajustadas), **pendiente de
-aplicar en producción** (espera el OK del dueño); al aplicarla, lo cargado antes queda publicado sin avisos. App por EAS (botón **Mis turnos** en el aviso).
+`turnos`. Migración `20261221000400_publicar_turnos.sql` (prueba pgTAP 086; 011 y 070 ajustadas), aplicada en
+producción el 21/12; lo cargado antes (4 turnos) quedó publicado sin avisos. App por EAS (botón **Mis turnos** en el aviso).
 **Llegadas y salidas por celular (21/12, ADR 148, arreglo de ADR 145):** la cuenta de un técnico abierta en dos
 celulares inventaba salidas. La app manda `p_dispositivo` (id del celular, `src/lib/dispositivo.ts`) a
 `registrar_ubicacion`; se guarda en `ubicaciones_tecnico.dispositivo`. La salida solo la marca el celular con el que
 llegó (`presencia_tecnicos.dispositivo`), un salto a más de 100 km/h no cuenta y "mismo lugar" se mira por celular.
-Migración `20261221000500_presencia_por_celular.sql` (prueba 087), **pendiente de aplicar en producción**; aplicar la
-base ANTES de la actualización de la app (la app nueva manda un dato que la base vieja rechaza).
+Migración `20261221000500_presencia_por_celular.sql` (prueba 087), aplicada en producción el 21/12, antes de la
+actualización de la app (la app nueva manda un dato que la base vieja rechazaba).
 **Llegadas y salidas automáticas (21/12, ADR 145):** la app ya no tiene **Llegué / Me fui**; la base detecta sola con
 cada posición (trigger `presencia` en `ubicaciones_tecnico`, estado en `privado.presencia_tecnicos`, tarea pg_cron
 `gior-presencia` cada minuto con `privado.revisar_presencias`): llegada a 100 m o menos de un local durante 2 min,
@@ -494,7 +494,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261221000300_llegadas_automaticas.sql`; faltan `20261221000400` (ADR 147) y `20261221000500` (ADR 148), que esperan el OK del dueño. Panel en Vercel con el último `main` (READY). Edge Function
+`20261221000500_presencia_por_celular.sql` (ADR 148; aplicada el 21/12). El dueño autorizó aplicar todo en producción sin preguntar. Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 4 (mail, WhatsApp o con contraseña, "Poner contraseña", cambiar mail y eliminar; ADR 112 y 139).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
@@ -802,6 +802,6 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | **Llegadas y salidas automáticas por GPS** (ADR 145): sin botones Llegué / Me fui; la base las detecta (2 min cerca de un local, salida a más de 200 m, sin ubicación a los 45 min), avisa a coordinadores y administrador y las muestra en el **Recorrido** al final del informe diario. **Activar avisos** en el panel. Migración `20261221000300` aplicada en producción y tarea `gior-presencia`. |
 | 2026-12-21 | App: **Almanaque** en lugar de Mis OT (ADR 146): el mes con las OT de cada día, hechas y por hacer. |
 | 2026-12-21 | Actualización de la app publicada por EAS (13:29) con las llegadas automáticas y el Almanaque; tarea `gior-presencia` andando en producción. |
-| 2026-12-21 | **Publicar turnos** (ADR 147): el coordinador arma en borrador y toca **Publicar turnos**; los técnicos lo ven en la app y a quien le cambió algo le llega un aviso con los días. Migración `20261221000400` (pendiente en producción). |
-| 2026-12-21 | **Arreglo de llegadas y salidas** (ADR 148): con la cuenta abierta en dos celulares el sistema avisaba "se fue" sin que el técnico se moviera; ahora la salida la marca solo el celular con el que llegó y un salto del GPS no cuenta. Migración `20261221000500` (pendiente en producción). |
+| 2026-12-21 | **Publicar turnos** (ADR 147): el coordinador arma en borrador y toca **Publicar turnos**; los técnicos lo ven en la app y a quien le cambió algo le llega un aviso con los días. Migración `20261221000400` aplicada en producción. |
+| 2026-12-21 | **Arreglo de llegadas y salidas** (ADR 148): con la cuenta abierta en dos celulares el sistema avisaba "se fue" sin que el técnico se moviera; ahora la salida la marca solo el celular con el que llegó y un salto del GPS no cuenta. Migración `20261221000500` aplicada en producción. |
 | 2026-12-21 | Panel: pantalla **Informes diarios** (todos los técnicos de un día, con OT, tareas y recorrido) y botón en Inicio en lugar de **Nueva recorrida** para coordinadores y administrador (ADR 144, agregado). |
