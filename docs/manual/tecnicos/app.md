@@ -449,6 +449,8 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
   cuenta. Al coordinador y al administrador les llega un aviso ("(Tu nombre) llegó a (local)" y cuando te vas). Si
   el celular deja de mandar la ubicación 45 minutos (apagado, sin batería o la app cerrada con **Forzar detención**),
   la visita se cierra sola y también se avisa. Por eso conviene no forzar el cierre de la app.
+  La salida la marca solo el celular con el que llegaste (ADR 148): si tu cuenta está abierta en otro celular, ese no
+  dice que te fuiste. Igual, cada técnico tiene que usar su propia cuenta.
 - **Ubicación en vivo** (ADR 095): en el horario de trabajo, la empresa puede pedirle tu ubicación al celular en ese
   momento. La app contesta sola, sin mostrar ningún aviso. Fuera de horario no se puede pedir.
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.

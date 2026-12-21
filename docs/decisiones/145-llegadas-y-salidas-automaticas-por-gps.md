@@ -1,6 +1,6 @@
 # ADR 145 – Llegadas y salidas automáticas por GPS, con aviso a la gestión y Recorrido en el informe diario
 
-**Fecha:** 2026-12-21 · **Estado:** aceptada · **Reemplaza en parte:** ADR 094 (Llegué / Me fui a mano) · **Se apoya en:** ADR 047/095 (ubicación), ADR 130 (avisos), ADR 144 (informe diario).
+**Fecha:** 2026-12-21 · **Estado:** aceptada (corregida por ADR 148: la salida la marca el celular con el que llegó) · **Reemplaza en parte:** ADR 094 (Llegué / Me fui a mano) · **Se apoya en:** ADR 047/095 (ubicación), ADR 130 (avisos), ADR 144 (informe diario).
 
 Pedido del dueño (21/12): "No estoy conforme con el botón Llegué / Me fui… Si ya tenemos la ubicación en tiempo
 real, que el sistema se dé cuenta solo cuando ingresó y que le notifique a los coordinadores y al administrador

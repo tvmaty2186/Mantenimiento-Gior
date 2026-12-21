@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { idDispositivo } from './dispositivo';
 import { VERSION_TERMINOS, type ConfigSeguimiento, type DefinicionFormulario, type Valores } from '@gior/shared';
 import type { Posicion } from './ubicacion';
 import { supabase } from './supabase';
@@ -164,6 +165,7 @@ export async function enviarPosicion(empresaId: string, p: Posicion, registradaE
     p_registrada_en: registradaEn.toISOString(),
     p_origen: 'seguimiento',
     p_simulada: p.simulada,
+    p_dispositivo: idDispositivo(),
   });
   if (error) fallo(error);
   return { guardada: (data as { guardada?: boolean } | null)?.guardada === true };
