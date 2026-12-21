@@ -151,3 +151,28 @@ test.describe('Turnos y guardias', () => {
     expect(r?.status()).toBe(404);
   });
 });
+
+test.describe('Técnicos: informe diario (ADR 144)', () => {
+  test('ver el informe de hoy y de ayer desde la ficha del técnico', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/tecnicos/usr-tec');
+    await page.getByRole('link', { name: 'Informe diario' }).click();
+    await expect(page.getByRole('heading', { name: 'Informe diario: Tomás Técnico' })).toBeVisible();
+    const tareas = page.getByRole('region', { name: /Otras tareas/ });
+    await expect(tareas).toContainText('Ajusté la puerta de la cámara de frío');
+    await expect(page.getByRole('link', { name: 'Día siguiente' })).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Día anterior' }).click();
+    await expect(tareas).toContainText('Taller central');
+    await expect(tareas).toContainText('Cambié dos tubos del depósito');
+    await expect(page.getByRole('link', { name: 'Día siguiente' })).toBeVisible();
+
+    // Ir a otro día con la fecha escrita: hoy (dd/mm/aaaa).
+    const hoy = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+    await page.getByLabel('Ir a otro día').fill(`${hoy.slice(8, 10)}/${hoy.slice(5, 7)}/${hoy.slice(0, 4)}`);
+    await page.getByRole('button', { name: 'Ver día' }).click();
+    await expect(tareas).toContainText('Ajusté la puerta de la cámara de frío');
+    await expect(page.getByRole('region', { name: 'Días con actividad' }).getByRole('link').first()).toBeVisible();
+  });
+});

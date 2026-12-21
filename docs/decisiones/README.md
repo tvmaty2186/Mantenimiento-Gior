@@ -148,3 +148,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [141](141-entregas-con-solicitudes-nuevas-y-fotos-del-tecnico.md) | Entregas muestra todas las solicitudes activas (también las nuevas, con Aprobar) y el técnico manda fotos al pedir | Aceptada |
 | [142](142-nueva-entrega-con-solicitudes-y-solicitudes-antes.md) | Nueva entrega muestra las solicitudes activas para entregar; Solicitudes va antes que Entregas en Inicio y el menú | Aceptada |
 | [143](143-pedir-solicitud-por-mail-con-pdf.md) | Pedir por mail lo elegido de una solicitud: borrador para Outlook con el PDF adjunto, mail sin PDF o solo el PDF | Aceptada |
+| [144](144-informe-diario-del-tecnico.md) | Informe diario del técnico: OT del día y llegadas solas, tareas propias (dónde y qué hizo) en la app; en el panel, por técnico y por día | Aceptada |

@@ -364,6 +364,11 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-21)
+**Informe diario del técnico (21/12, ADR 144):** tabla `tareas_diarias` (solo propias, hoy o ayer) y funciones
+`informe_diario` / `informe_diario_dias`; permisos `informe_diario.cargar` / `informe_diario.ver` (Admin y Coordinador
+también con cargar propio, por la jerarquía de roles). App: pantalla `app/informe.tsx` y botón en Inicio. Panel:
+`/admin/tecnicos/[id]/informe` y botón en la ficha. Migraciones `20261221000100_catalogo_permisos.sql` y
+`20261221000200_informe_diario.sql` (prueba pgTAP 084), pendientes de aplicar en producción (necesitan el visto bueno del dueño en el conector de Supabase). La app necesita actualización por EAS para mostrar el botón.
 **Pedir por mail (21/12, ADR 143):** `MailSolicitud.tsx` en la ficha; `lib/mailSolicitud.ts` (asunto, texto, mailto, .eml con `X-Unsent`) y `lib/pdfSolicitud.ts` (`pdf-lib`). No manda mails desde el servidor. Solo panel.
 **Nueva entrega con solicitudes (21/12, ADR 142):** `/admin/entregas/nueva` muestra arriba `TablaPedidosEntregar`
 (misma preferencia `tabla:pedidos-para-entregar`); Solicitudes antes que Entregas en `ORDEN_INICIO`. Solo panel.
@@ -768,3 +773,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | Nueva entrega muestra arriba las solicitudes activas (Pedidos para entregar) y el formulario queda como "Entregar algo sin solicitud"; Solicitudes va antes que Entregas en Inicio y el menú (ADR 142). Sin migraciones ni EAS. |
 | 2026-12-21 | Solicitud › Pasar a otro sector › **Pedir por mail**: se eligen los artículos y cantidades; borrador `.eml` para Outlook con el PDF adjunto, mail sin PDF (`mailto:`) o solo el PDF, todo armado en el navegador con `pdf-lib` (ADR 143). Sin migraciones ni EAS. |
 | 2026-12-21 | Pedir por mail: **Para (mail)** recuerda las direcciones usadas en esa PC y las sugiere al escribir (ADR 143). |
+| 2026-12-21 | **Informe diario** del técnico (ADR 144): en la app, botón en Inicio con las OT y llegadas del día y **Agregar tarea** (dónde y qué hizo, hoy o ayer); en el panel, ficha del técnico › **Informe diario** por día con **Días con actividad**. Migraciones `20261221000100` y `20261221000200`, prueba pgTAP 084; app por EAS. |

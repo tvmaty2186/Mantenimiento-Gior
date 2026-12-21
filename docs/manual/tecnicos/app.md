@@ -51,6 +51,7 @@ podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
 | "Gior Técnicos – Compartís tu ubicación en el horario de trabajo." | Aviso fijo del celular | Dice que la app manda tu ubicación aunque esté cerrada | Con el permiso "Todo el tiempo" y la sesión abierta |
 | **Lo que sigue** | Tarjeta con borde | La OT en curso o, si no hay, la próxima: cuándo ("Hoy 13:00"), título, local y **Seguir con la OT** (en curso) o **Ver la OT**. Al tocarla abre la OT | Si tenés alguna OT abierta |
 | **Mis OT** | Botón | Abre **Mis OT**. Detalle: "4 abiertas" / "Sin OT abiertas" | Con permiso para ver o hacer OT |
+| **Informe diario** | Botón | Abre tu **Informe diario** de hoy. Detalle: "OT y tareas del día" | Con permiso para cargar el informe diario (ADR 144) |
 | **Avisos** | Botón | Abre **Avisos**. Detalle: "2 sin leer" / "Al día" | Siempre |
 | **Herramientas y EPP** | Botón | Abre lo que tenés a cargo. Detalle: "2 para revisar" (entregas por confirmar, herramientas vencidas y ropa o EPP para reponer) / "Al día" | Con permiso para ver herramientas |
 | **Auditorías** | Botón | Abre **Auditorías de herramientas**. Detalle: "1 para responder" (también préstamos por confirmar) / "Nada pendiente" | Con permiso para ver herramientas |
@@ -96,6 +97,23 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 | "No tenés locales a cargo" | Aviso | — | Sin locales |
 
 **Captura:** `tecnicos/app/mis-locales`
+
+### Informe diario
+Lo que hiciste en el día (ADR 144). Las OT y las llegadas salen solas; las tareas que no son OT las sumás vos.
+Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
+
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| ‹ "Hoy · (fecha)" › | Título y botones **Día anterior** / **Día siguiente** | Cambian el día. Ayer dice "Ayer · (fecha)". No pasa de hoy | Siempre (en hoy, › queda gris) |
+| "Lo que hiciste hoy: las OT salen solas; sumá las otras tareas con Agregar tarea." | Ayuda | — | Hoy y ayer |
+| "Las tareas se cargan y corrigen el mismo día o el siguiente." | Ayuda | Ese día ya no se puede cambiar | Días anteriores a ayer |
+| **OT del día** | Sección | Tus OT de ese día: "OT (número) · título", local y "De un pedido" si vino de un local. Al tocar una, se abre | Siempre. Sin OT: "No hay OT de este día." |
+| **Llegadas y salidas** | Sección | "08:10  Llegué a (local)" / "Me fui de (local)" | Siempre. Sin llegadas: "No marcaste llegadas este día." |
+| **Otras tareas** | Sección | Hora, dónde y qué hiciste. Al tocar una (hoy o ayer) se abre para corregirla o borrarla | Siempre. Sin tareas: "No hay tareas cargadas este día." |
+| **Agregar tarea** | Botón | Abre **Nueva tarea** | Hoy y ayer |
+| **Nueva tarea** / **Editar tarea** | Formulario | **Dónde la hiciste** (lista de tus locales con **Buscar local**, o **Otro lugar** para escribirlo; **Cambiar** vuelve a elegir) y **Qué hiciste** (hasta 2000 letras). Botones **Guardar tarea**, **Borrar tarea** (solo al editar) y **Cancelar** | Al tocar Agregar tarea o una tarea |
+
+**Captura:** `tecnicos/app/informe-diario`, `tecnicos/app/informe-nueva-tarea`
 
 #### Menú ⋮ (Más opciones)
 | Elemento (texto exacto) | Qué hace | Cuándo aparece |
@@ -280,6 +298,16 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 1. En la OT, bajá hasta **Comentarios**, escribí en **Comentario** y tocá **Agregar comentario**.
 2. Para una foto, en **Fotos y archivos** tocá **Agregar foto**.
 **Resultado:** queda en la OT y la oficina lo ve en el panel, en las mismas secciones.
+
+### Cargar una tarea en el informe diario
+1. En Inicio tocá **Informe diario**.
+2. Tocá **Agregar tarea**.
+3. En **Dónde la hiciste** elegí el local (si estás en uno, ya viene elegido) o tocá **Otro lugar** y escribilo (ej.: "Taller central").
+4. En **Qué hiciste** contá la tarea (ej.: "Cambié dos tubos del depósito").
+5. Tocá **Guardar tarea**: aparece "Listo. Se guardó la tarea." y queda en **Otras tareas**.
+- Para corregirla, tocala, cambiá lo que haga falta y **Guardar tarea**; para sacarla, **Borrar tarea** ("Se borró la tarea.").
+- Se puede cargar o corregir hoy y ayer. Necesita señal: sin señal dice "Sin señal no se puede guardar la tarea. Probá de nuevo en un rato.".
+- Errores: "Escribí qué hiciste." y "Elegí el local o escribí el lugar.".
 
 ### Ir al local
 1. En la OT, tocá **Cómo llegar**.

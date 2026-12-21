@@ -40,6 +40,8 @@ import {
   type TareaRelevada,
   type EquipoRelevado,
   avisoObligatorio,
+  type DiaConActividad,
+  type InformeDiario,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
@@ -248,6 +250,8 @@ interface EstadoDemo {
   posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
   /** Llegadas y salidas marcadas en la app (ADR 094). */
   marcasVisita: Array<Omit<MarcaVisita, 'localNombre' | 'tecnico'> & { empresaId: string }>;
+  /** Tareas del informe diario que carga el técnico (ADR 144). */
+  tareasDiarias: Array<{ id: string; empresaId: string; usuarioId: string; fecha: string; localId: string | null; lugar: string | null; descripcion: string; creadoEn: string; version: number }>;
   /** Pedidos de ubicación en vivo (ADR 095). */
   pedidosUbicacion: Array<Omit<PedidoUbicacion, 'tecnico' | 'pedidoPor'> & { empresaId: string; pedidoPorId: string }>;
   entregas: Map<string, EntregaDemo>;
@@ -399,8 +403,9 @@ type TicketDemo = Omit<Ticket, 'localNombre' | 'equipoNombre' | 'areaNombre' | '
   mensajes: MensajeDemo[];
 };
 
+// Cada permiso con el alcance pedido o, si no lo admite (informe_diario.cargar: solo propio), el más amplio que tenga.
 const todos = (alcance: Alcance) =>
-  Object.fromEntries(CODIGOS_PERMISO.map((c) => [c, alcance])) as Record<CodigoPermiso, Alcance>;
+  Object.fromEntries(CODIGOS_PERMISO.map((c) => [c, (PERMISOS[c].alcances as readonly Alcance[]).includes(alcance) ? alcance : PERMISOS[c].alcances[0]])) as Record<CodigoPermiso, Alcance>;
 
 const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial<Record<CodigoPermiso, Alcance>> }> = [
   { nombre: 'Administrador', descripcion: 'Acceso completo a la empresa', permisos: todos('empresa') },
@@ -415,6 +420,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'entregas.ver': 'empresa', 'entregas.registrar': 'empresa',
       'turnos.ver': 'empresa', 'turnos.editar': 'empresa',
       'tecnicos.consultar_ubicacion': 'empresa', 'visitas.auditar': 'empresa', 'solicitudes.ver': 'empresa',
+      'informe_diario.ver': 'empresa', 'informe_diario.cargar': 'propio',
       'solicitudes.aprobar': 'empresa', 'documentos.ver': 'empresa', 'reportes.ver': 'empresa', 'reportes.exportar': 'empresa',
     },
   },
@@ -425,6 +431,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'locales.ver': 'empresa', 'equipos.ver': 'empresa', 'formularios.ver': 'empresa', 'ordenes.ver': 'propio',
       'ordenes.ejecutar': 'propio', 'agenda.ver': 'propio', 'solicitudes.ver': 'propio', 'solicitudes.crear': 'propio',
       'herramientas.ver': 'propio', 'entregas.ver': 'propio', 'turnos.ver': 'propio',
+      'informe_diario.cargar': 'propio', 'informe_diario.ver': 'propio',
     },
   },
   {
@@ -469,6 +476,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'reportes.ver': 'locales_asignados', 'agenda.ver': 'locales_asignados',
       // ADR 114: hace recorridas, carga equipos y completa sus OT.
       'recorridas.iniciar': 'locales_asignados', 'ordenes.ejecutar': 'locales_asignados', 'equipos.crear': 'locales_asignados',
+      'informe_diario.ver': 'locales_asignados',
     },
   },
   {
@@ -1732,6 +1740,42 @@ function aTurno(t: TurnoDemo): Turno {
 }
 
 /** Como privado.puede_en_ot(): empresa, local asignado o técnico asignado a la OT. */
+/** Informe diario (ADR 144): empresa, técnicos a cargo (locales asignados) o el propio. */
+async function puedeVerInforme(empresaId: string, usuarioId: string): Promise<boolean> {
+  const u = await usuarioActual();
+  const alcance = (await permisosDe(empresaId))['informe_diario.ver'];
+  if (!u || !alcance) return false;
+  if (alcance === 'empresa' || u.usuarioId === usuarioId) return true;
+  return alcance === 'locales_asignados' && aCargoDe(u, empresaId).includes(usuarioId);
+}
+
+function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): InformeDiario {
+  const e = estado();
+  const nombreLocal = (id: string | null) => (id ? e.locales.get(id)?.nombre ?? null : null);
+  const delDia = (iso: string | null | undefined) => !!iso && diaDe(iso) === fecha;
+  return {
+    fecha,
+    tecnico: nombreDe(usuarioId),
+    tareas: e.tareasDiarias
+      .filter((t) => t.empresaId === empresaId && t.usuarioId === usuarioId && t.fecha === fecha)
+      .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))
+      .map((t) => ({ id: t.id, localId: t.localId, local: nombreLocal(t.localId), lugar: t.lugar, descripcion: t.descripcion, version: t.version, creadoEn: t.creadoEn })),
+    ordenes: [...e.ordenes.values()]
+      .filter((o) => o.empresaId === empresaId && o.asignados.some((a) => a.id === usuarioId)
+        && (delDia(o.programadaPara) || delDia(o.iniciadaEn) || delDia(o.finalizadaEn)))
+      .sort((a, b) => (a.iniciadaEn ?? a.programadaPara ?? a.creadoEn).localeCompare(b.iniciadaEn ?? b.programadaPara ?? b.creadoEn))
+      .map((o) => ({
+        id: o.id, numero: o.numero, titulo: o.titulo, tipo: o.tipo, origen: o.origen ?? 'manual', estado: o.estado,
+        local: nombreLocal(o.localId), deTicket: !!o.ticketId, programadaPara: o.programadaPara,
+        iniciadaEn: o.iniciadaEn, finalizadaEn: o.finalizadaEn,
+      })),
+    visitas: e.marcasVisita
+      .filter((v) => v.empresaId === empresaId && v.usuarioId === usuarioId && diaDe(v.fecha) === fecha)
+      .sort((a, b) => a.fecha.localeCompare(b.fecha))
+      .map((v) => ({ tipo: v.tipo, local: nombreLocal(v.localId), registradaEn: v.fecha })),
+  };
+}
+
 async function puedeEnOrden(o: OrdenDemo, permiso: CodigoPermiso): Promise<boolean> {
   if (await puedeEn(o.empresaId, permiso, o.localId)) return true;
   const u = await usuarioActual();
@@ -1822,6 +1866,16 @@ function crearSeguimiento() {
     marca('vis-6', 'usr-tec', 'loc-palermo', 'llegada', ahora - 40 * 60_000, 12),
   ];
 
+  // Informe diario (ADR 144): Tomás cargó tareas fuera de las OT, ayer y hoy.
+  const tareasDiarias: EstadoDemo['tareasDiarias'] = [
+    { id: 'tar-1', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ayer)), localId: 'loc-palermo', lugar: null,
+      descripcion: 'Cambié dos tubos del depósito que estaban quemados.', creadoEn: new Date(ayer - 4 * 3600_000).toISOString(), version: 1 },
+    { id: 'tar-2', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ayer)), localId: null, lugar: 'Taller central',
+      descripcion: 'Ordené y limpié las herramientas de la camioneta.', creadoEn: new Date(ayer - 60 * 60_000).toISOString(), version: 1 },
+    { id: 'tar-3', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ahora)), localId: 'loc-palermo', lugar: null,
+      descripcion: 'Ajusté la puerta de la cámara de frío que no cerraba.', creadoEn: new Date(ahora - 20 * 60_000).toISOString(), version: 1 },
+  ];
+
   const creadoEn = new Date(ahora - 3 * 3600_000).toISOString();
   const entregas = new Map<string, EntregaDemo>();
   entregas.set('ent-1', {
@@ -1890,6 +1944,7 @@ function crearSeguimiento() {
     avisos: new Map(),
     posiciones,
     marcasVisita,
+    tareasDiarias,
     pedidosUbicacion: [],
     entregas,
     notificaciones: [
@@ -4312,6 +4367,24 @@ export const repositorioDemo: Repositorio = {
       .filter((x) => x.fecha >= desde && x.fecha < hasta)
       .sort((a, b) => a.fecha.localeCompare(b.fecha))
       .map(({ empresaId: _e, ...x }) => ({ ...x, localNombre: e.locales.get(x.localId)?.nombre ?? '', tecnico: nombreDe(x.usuarioId) }));
+  },
+
+  async informeDiario(empresaId, usuarioId, fecha) {
+    // Como public.informe_diario() (ADR 144).
+    if (!(await puedeVerInforme(empresaId, usuarioId))) return null;
+    return armarInformeDemo(empresaId, usuarioId, fecha);
+  },
+
+  async informeDiarioDias(empresaId, usuarioId, desde, hasta) {
+    if (!(await puedeVerInforme(empresaId, usuarioId))) return [];
+    const dias: DiaConActividad[] = [];
+    for (let d = hasta; d >= desde; d = sumarDias(d, -1)) {
+      const i = armarInformeDemo(empresaId, usuarioId, d);
+      if (i.tareas.length + i.ordenes.length + i.visitas.length > 0) {
+        dias.push({ fecha: d, tareas: i.tareas.length, ordenes: i.ordenes.length, visitas: i.visitas.length });
+      }
+    }
+    return dias;
   },
 
   async pedidosUbicacion(empresaId, desde) {

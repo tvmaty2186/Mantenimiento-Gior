@@ -1,3 +1,4 @@
+import type { DiaConActividad, InformeDiario } from '@gior/shared';
 import type { ReporteLocal } from '@gior/shared';
 import type {
   OrigenError,
@@ -1647,6 +1648,10 @@ export interface Repositorio {
   accionesConUbicacion(empresaId: string, desde: string, hasta: string): Promise<AccionConUbicacion[]>;
   /** Llegadas y salidas marcadas en la app entre `desde` y `hasta` (ISO), de más vieja a más nueva (ADR 094). */
   marcasVisita(empresaId: string, desde: string, hasta: string): Promise<MarcaVisita[]>;
+  /** Informe diario de un técnico (ADR 144): sus OT, llegadas y tareas del día. null si no lo puede ver. */
+  informeDiario(empresaId: string, usuarioId: string, fecha: string): Promise<InformeDiario | null>;
+  /** Días con actividad del técnico entre dos fechas (AAAA-MM-DD, hasta 92 días), del más nuevo al más viejo. */
+  informeDiarioDias(empresaId: string, usuarioId: string, desde: string, hasta: string): Promise<DiaConActividad[]>;
   /** Pedidos de ubicación en vivo hechos desde `desde` (ISO), del más nuevo al más viejo (ADR 095). */
   pedidosUbicacion(empresaId: string, desde: string): Promise<PedidoUbicacion[]>;
   /** Le pide la ubicación al celular de una persona (solo en el horario de seguimiento). */

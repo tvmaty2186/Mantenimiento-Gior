@@ -34,11 +34,11 @@ export const RESUMEN_VACIO: ResumenApp = {
   turno_hoy: null,
 };
 
-export type RutaInicio = '/ordenes' | '/avisos' | '/auditorias' | '/a-cargo' | '/materiales' | '/pedir' | '/turnos' | '/locales' | '/perfil';
+export type RutaInicio = '/ordenes' | '/informe' | '/avisos' | '/auditorias' | '/a-cargo' | '/materiales' | '/pedir' | '/turnos' | '/locales' | '/perfil';
 
 export type IconoInicio =
   | 'assignment' | 'notifications' | 'fact-check' | 'handyman' | 'inventory-2' | 'add-shopping-cart'
-  | 'calendar-month' | 'storefront' | 'badge';
+  | 'calendar-month' | 'storefront' | 'badge' | 'today';
 
 /** Un botón del inicio: ícono, nombre, una línea de detalle y la burbuja roja (0 = sin burbuja). */
 export interface BotonInicio {
@@ -66,6 +66,10 @@ export function botonesInicio(permisos: ReadonlySet<string>, r: ResumenApp, otAb
   const b: BotonInicio[] = [];
   if (permisos.has('ordenes.ejecutar') || permisos.has('ordenes.ver')) {
     b.push({ ruta: '/ordenes', titulo: t.misOt, icono: 'assignment', cantidad: otAbiertas, detalle: contar(otAbiertas, t.otUna, t.otVarias, t.otNinguna) });
+  }
+  // Informe diario (ADR 144): las OT del día y las otras tareas que carga el técnico.
+  if (permisos.has('informe_diario.cargar')) {
+    b.push({ ruta: '/informe', titulo: t.informeDiario, icono: 'today', cantidad: 0, detalle: t.informeDetalle });
   }
   b.push({ ruta: '/avisos', titulo: t.avisos, icono: 'notifications', cantidad: r.avisos, detalle: contar(r.avisos, t.avisosUno, t.avisosVarios, t.alDia) });
   if (permisos.has('herramientas.ver')) {

@@ -1,0 +1,212 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { dondeTarea, puede } from '@gior/shared';
+import { Boton, Campo, EntradaFecha, Insignia, cx, textos } from '@gior/ui';
+import Link from '@/componentes/Enlace';
+import { repositorio } from '@/lib/datos';
+import { contexto } from '@/lib/contexto';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { Encabezado } from '@/componentes/Encabezado';
+import { ESTADO_ORDEN, codigoOrden } from '@/componentes/estados';
+import { diaConAnio, diaCorto, diaDe, diaLargo, esDia, horaDe, sumarDias } from '@/lib/fechas';
+import type { EstadoOrden } from '@/lib/datos/tipos';
+
+export const metadata: Metadata = { title: 'Informe diario' };
+
+const SECCION = 'hoja flex flex-col gap-3 p-5';
+const FILA = 'flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 py-2';
+const HORA = 'numeros w-14 shrink-0 font-semibold';
+/** Días hacia atrás en la lista de días con actividad. */
+const DIAS_LISTA = 60;
+
+/** Hora en que el técnico la empezó o terminó ese día; si no, la programada. */
+function horaOt(o: { iniciadaEn: string | null; finalizadaEn: string | null; programadaPara: string | null }, dia: string) {
+  const iso = [o.iniciadaEn, o.finalizadaEn, o.programadaPara].find((x) => x && diaDe(x) === dia);
+  return iso ? horaDe(iso) : '';
+}
+
+/** Informe diario de un técnico (ADR 144): sus OT del día, llegadas y salidas, y las tareas que cargó en la app. */
+export default async function PaginaInformeDiario({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ dia?: string }>;
+}) {
+  const { id } = await params;
+  const { empresa, permisos } = await contexto();
+  if (!empresa || !puede(permisos, 'informe_diario.ver')) notFound();
+  const hoy = diaDe(new Date());
+  const pedido = (await searchParams).dia ?? '';
+  const dia = esDia(pedido) && pedido <= hoy ? pedido : hoy;
+  const repo = await repositorio();
+  const [informe, dias] = await Promise.all([
+    repo.informeDiario(empresa.id, id, dia),
+    repo.informeDiarioDias(empresa.id, id, sumarDias(hoy, -DIAS_LISTA), hoy),
+  ]);
+  if (!informe) notFound();
+  const ruta = `/admin/tecnicos/${id}/informe`;
+  const enlaceDia = (d: string) => (d === hoy ? ruta : `${ruta}?dia=${d}`);
+  const siguiente = sumarDias(dia, 1);
+
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <p>
+        <Link href={`/admin/tecnicos/${id}`} className="text-marca underline underline-offset-4">
+          {informe.tecnico}
+        </Link>
+      </p>
+      <Encabezado titulo={`${textos.titulos.informeDiario}: ${informe.tecnico}`} ayuda={textos.ayudas.informeDiarioPanel} />
+
+      <div className="hoja flex flex-col gap-4 p-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-3">
+          <h2 className="numeros text-xl font-semibold first-letter:uppercase">{`${diaLargo(dia).split(' ')[0]} ${diaConAnio(dia)}`}</h2>
+          <div className="flex flex-wrap gap-2">
+            <BotonEnlace href={enlaceDia(sumarDias(dia, -1))} variante="secundario" icono={<ChevronLeft className="size-5" />}>
+              {textos.botones.diaAnterior}
+            </BotonEnlace>
+            {siguiente <= hoy ? (
+              <BotonEnlace href={enlaceDia(siguiente)} variante="secundario" icono={<ChevronRight className="size-5" />}>
+                {textos.botones.diaSiguiente}
+              </BotonEnlace>
+            ) : null}
+            {dia !== hoy ? (
+              <BotonEnlace href={ruta} variante="secundario">
+                {textos.botones.hoy}
+              </BotonEnlace>
+            ) : null}
+          </div>
+        </div>
+        <form method="get" action={ruta} className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
+          <Campo etiqueta={textos.etiquetas.otroDia} className="min-w-0 flex-1 sm:w-52 sm:flex-none">
+            <EntradaFecha tipoNativo="date" name="dia" defaultValue={dia} max={hoy} required />
+          </Campo>
+          <Boton type="submit" variante="secundario">
+            {textos.botones.verDia}
+          </Boton>
+        </form>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="ot-dia" className={SECCION}>
+            <h2 id="ot-dia" className="text-xl font-semibold">
+              {textos.titulos.otDelDia} <span className="numeros text-texto-2">({informe.ordenes.length})</span>
+            </h2>
+            {informe.ordenes.length === 0 ? (
+              <p className="text-texto-2">{textos.mensajes.sinOtDelDia}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-borde">
+                {informe.ordenes.map((o) => {
+                  const estado = ESTADO_ORDEN[o.estado as EstadoOrden] ?? { tono: 'neutro' as const, texto: o.estado };
+                  return (
+                  <li key={o.id} className="flex gap-4 py-2">
+                    <span className={cx(HORA, 'pt-2.5 sm:pt-0.5')}>{horaOt(o, dia)}</span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <Link
+                          href={`/admin/ordenes/${o.id}`}
+                          className="numeros inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0"
+                        >
+                          {codigoOrden(o.numero)}
+                        </Link>
+                        <Insignia tono={estado.tono}>{estado.texto}</Insignia>
+                        {o.deTicket ? <Insignia tono="alerta">{textos.etiquetas.otDeTicket}</Insignia> : null}
+                      </div>
+                      <p className="[overflow-wrap:anywhere]">
+                        {o.titulo}
+                        {o.local ? <span className="text-texto-2"> · {o.local}</span> : null}
+                      </p>
+                    </div>
+                  </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section aria-labelledby="otras-tareas" className={SECCION}>
+            <h2 id="otras-tareas" className="text-xl font-semibold">
+              {textos.titulos.otrasTareas} <span className="numeros text-texto-2">({informe.tareas.length})</span>
+            </h2>
+            {informe.tareas.length === 0 ? (
+              <p className="text-texto-2">{textos.mensajes.sinTareasDelDia}</p>
+            ) : (
+              <table className="w-full border-collapse text-left">
+                <thead className="text-sm text-texto-2">
+                  <tr className="border-b border-borde">
+                    <th scope="col" className="w-16 py-2 pr-3 font-semibold">{textos.etiquetas.hora}</th>
+                    <th scope="col" className="w-1/4 py-2 pr-3 font-semibold">{textos.etiquetas.lugar}</th>
+                    <th scope="col" className="py-2 font-semibold">{textos.etiquetas.queHiciste}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borde">
+                  {informe.tareas.map((t) => (
+                    <tr key={t.id} className="align-top">
+                      <td className="numeros py-2 pr-3 font-semibold">{horaDe(t.creadoEn)}</td>
+                      <td className="py-2 pr-3 [overflow-wrap:anywhere]">{dondeTarea(t)}</td>
+                      <td className="whitespace-pre-line py-2 [overflow-wrap:anywhere]">{t.descripcion}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+
+          <section aria-labelledby="llegadas" className={SECCION}>
+            <h2 id="llegadas" className="text-xl font-semibold">{textos.etiquetas.llegadasYSalidas}</h2>
+            {informe.visitas.length === 0 ? (
+              <p className="text-texto-2">{textos.mensajes.sinLlegadasDelDia}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-borde">
+                {informe.visitas.map((v, i) => (
+                  <li key={`${v.registradaEn}-${i}`} className={FILA}>
+                    <span className={HORA}>{horaDe(v.registradaEn)}</span>
+                    <span>
+                      {(v.tipo === 'llegada' ? textos.etiquetas.llegoA : textos.etiquetas.salioDe).replace('{local}', v.local ?? '—')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <section aria-labelledby="dias" className={cx(SECCION, 'self-start')}>
+          <h2 id="dias" className="text-xl font-semibold">{textos.titulos.diasConActividad}</h2>
+          {dias.length === 0 ? (
+            <p className="text-texto-2">{textos.mensajes.sinDiasConActividad}</p>
+          ) : (
+            <table className="w-full border-collapse text-left">
+              <thead className="text-sm text-texto-2">
+                <tr className="border-b border-borde">
+                  <th scope="col" className="py-2 pr-2 font-semibold">{textos.etiquetas.dia}</th>
+                  <th scope="col" className="py-2 pr-2 text-right font-semibold">{textos.etiquetas.ots}</th>
+                  <th scope="col" className="py-2 pr-2 text-right font-semibold">{textos.etiquetas.tareas}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-borde">
+                {dias.map((d) => (
+                  <tr key={d.fecha} className={d.fecha === dia ? 'bg-superficie-2' : undefined}>
+                    <td className="py-1 pr-2">
+                      <Link
+                        href={enlaceDia(d.fecha)}
+                        aria-current={d.fecha === dia ? 'date' : undefined}
+                        className="numeros inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4"
+                      >
+                        {diaCorto(d.fecha)}
+                      </Link>
+                    </td>
+                    <td className="numeros py-1 pr-2 text-right">{d.ordenes}</td>
+                    <td className="numeros py-1 pr-2 text-right">{d.tareas}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

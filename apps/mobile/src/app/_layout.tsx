@@ -92,6 +92,7 @@ function Navegacion() {
         <Stack.Screen name="pedir" options={{ ...barra, title: textos.titulos.pedirMateriales }} />
         <Stack.Screen name="a-cargo" options={{ ...barra, title: textos.inicio.herramientas }} />
         <Stack.Screen name="visita" options={{ ...barra, title: textos.titulos.llegueAUnLocal }} />
+        <Stack.Screen name="informe" options={{ ...barra, title: textos.titulos.informeDiario }} />
       </Stack.Protected>
     </Stack>
   );

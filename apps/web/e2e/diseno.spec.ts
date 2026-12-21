@@ -32,6 +32,7 @@ const PANTALLAS = [
   { ruta: '/admin/tablero/locales/loc-palermo', nombre: 'Tablero del local', conSesion: true },
   { ruta: '/admin/tecnicos/indicadores', nombre: 'Indicadores de técnicos', conSesion: true },
   { ruta: '/admin/tecnicos/usr-tec/indicadores', nombre: 'Indicadores del técnico', conSesion: true },
+  { ruta: '/admin/tecnicos/usr-tec/informe', nombre: 'Informe diario del técnico', conSesion: true },
   { ruta: '/admin/equipos/etiquetas?local=loc-palermo', nombre: 'Etiquetas QR de un local', conSesion: true },
   { ruta: '/admin/herramientas/etiquetas', nombre: 'Etiquetas de herramientas', conSesion: true },
   { ruta: '/admin/stock', nombre: 'Stock', conSesion: true },

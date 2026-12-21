@@ -5,7 +5,7 @@
 **Cómo se llega:** Personal › Técnicos (`/admin/tecnicos`) y tocando el nombre (`/admin/tecnicos/<id>`)
 
 ## Lista de técnicos
-Arriba, el submenú **Lista** / **Indicadores de técnicos** (ver `indicadores-tecnicos.md`; solo con `reportes.ver`). En la ficha del técnico, el botón **Indicadores** abre sus números.
+Arriba, el submenú **Lista** / **Indicadores de técnicos** (ver `indicadores-tecnicos.md`; solo con `reportes.ver`). En la ficha del técnico, el botón **Indicadores** abre sus números y **Informe diario** lo que hizo cada día.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Invitar | Botón (arriba a la derecha) | Abre "Invitar a una persona" (mail, nombre y rol) para dar de alta un técnico o un encargado | Sin permiso `usuarios.invitar` |
@@ -29,6 +29,24 @@ Arriba, el submenú **Lista** / **Indicadores de técnicos** (ver `indicadores-t
 | Color | Campo de color | Color con el que se ve la especialidad |
 | Crear | Botón principal | Crea la especialidad, cierra la ventana y la deja elegida en la ficha |
 | Cancelar / ✕ ("Cerrar") / tecla Escape | Botones | Cierran la ventana sin crear nada; lo cargado en la ficha queda igual |
+
+## Informe diario del técnico
+**Cómo se llega:** ficha del técnico › **Informe diario** (`/admin/tecnicos/<id>/informe`) · **Quién lo ve:** permiso
+`informe_diario.ver` (Administrador, Coordinador, Administrativo y Solo lectura: todos los técnicos; Supervisor
+regional: sus técnicos a cargo) · ADR 144.
+Ayuda: "Elegí un día: sus OT, llegadas y salidas y las otras tareas que cargó el técnico."
+
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| "Domingo 20/12/2026" | Título | El día que se está viendo (de entrada, hoy) | — |
+| ‹ Día anterior · › Día siguiente · Hoy | Botones | Cambian el día | **Día siguiente** y **Hoy** no aparecen si ya es hoy |
+| Ir a otro día y **Ver día** | Campo de fecha (dd/mm/aaaa) y botón | Abre ese día | — |
+| **OT del día (N)** | Lista | Hora, código (abre la OT), estado, "De un pedido" si vino de un local, título y local. Son las OT del técnico programadas, empezadas o terminadas ese día, o en las que anotó algo | Sin OT: "No hay OT de este día." |
+| **Otras tareas (N)** | Tabla | **Hora**, **Lugar** y **Qué hiciste**: lo que el técnico cargó en la app | Sin tareas: "No hay tareas cargadas este día." |
+| **Llegadas y salidas** | Lista | "Llegó a (local)" / "Salió de (local)" con la hora | Sin marcas: "No marcó llegadas este día." |
+| **Días con actividad** | Tabla (a la derecha; abajo en celular) | Los últimos 60 días con algo: **Día** (abre ese día), **OT** y **Tareas**. El día abierto va resaltado | Sin actividad: "No hay actividad en estos días." |
+
+Desde el panel no se cargan ni se corrigen tareas: las carga el técnico en la app, el mismo día o el siguiente.
 
 ## Acciones
 ### Agregar especialidades a un técnico
@@ -62,6 +80,7 @@ queda como etiqueta. Falta tocar **Guardar técnico** para guardarla en el técn
 | Ya existe un área con ese nombre. | En la ventana, si el nombre está repetido |
 
 ## Datos demo
+Informe diario: Tomás Técnico (`usr-tec`) tiene tareas hoy y ayer ("Taller central") y OT en otros días (ver **Días con actividad**).
 `admin@demo.gior` ve "+ Nueva especialidad"; `coordinador@demo.gior` puede elegir especialidades pero no crearlas.
 
 ## + Nuevo … en las listas

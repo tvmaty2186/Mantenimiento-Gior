@@ -18,6 +18,7 @@ import {
   type Valores,
 } from '@gior/shared';
 import type { ReporteLocal } from '@gior/shared';
+import { leerDias, leerInforme } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
@@ -2030,6 +2031,26 @@ export const repositorioSupabase: Repositorio = {
     });
     if (error) return traducir(error);
     return { ok: true, datos: { entregaId: data as string } };
+  },
+
+  async informeDiario(empresaId, usuarioId, fecha) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('informe_diario', { p_empresa: empresaId, p_usuario: usuarioId, p_fecha: fecha });
+    if (error) {
+      if (error.code === '42501') return null;
+      throw error;
+    }
+    return leerInforme(data);
+  },
+
+  async informeDiarioDias(empresaId, usuarioId, desde, hasta) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('informe_diario_dias', { p_empresa: empresaId, p_usuario: usuarioId, p_desde: desde, p_hasta: hasta });
+    if (error) {
+      if (error.code === '42501') return [];
+      throw error;
+    }
+    return leerDias(data);
   },
 
   async solicitudesParaEntregar(empresaId) {
