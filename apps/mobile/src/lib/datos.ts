@@ -5,6 +5,7 @@ import type { Posicion } from './ubicacion';
 import { supabase } from './supabase';
 import { conCache } from './almacen';
 import type { AccionGuardada } from '@/utils/cola';
+import type { DatosCierre, MaterialEntregado } from '@/utils/cierre';
 import { rangoMes, type OrdenAlmanaque } from '@/utils/almanaque';
 import { ESTADOS_ABIERTOS, aOrden, ordenarOrdenes, type AccionOrden, type OrdenApp } from '@/utils/ordenes';
 
@@ -274,6 +275,44 @@ export async function sincronizarEstado(item: AccionGuardada): Promise<{ estado:
   if (error) fallo(error);
   return data as { estado: 'aplicada' | 'rechazada'; mensaje?: string };
 }
+
+/**
+ * Finaliza con el cierre (ADR 149). Idempotente: el id de la operación es el de la cola; con señal se usa uno nuevo.
+ * La base revisa formularios, firmas y materiales; si algo falta devuelve "rechazada" con el motivo.
+ */
+export async function finalizarConCierre(
+  operacion: string,
+  otId: string,
+  cierre: DatosCierre,
+  posicion: { lat: number; lng: number; precisionM: number | null; simulada: boolean },
+  hora: string,
+): Promise<{ estado: 'aplicada' | 'rechazada'; mensaje?: string }> {
+  const { data, error } = await supabase.rpc('finalizar_ot_app', {
+    p_operacion: operacion,
+    p_ot: otId,
+    p_cierre: cierre,
+    p_lat: posicion.lat,
+    p_lng: posicion.lng,
+    p_precision: posicion.precisionM,
+    p_simulada: posicion.simulada,
+    p_hora: hora,
+  });
+  if (error) fallo(error);
+  return data as { estado: 'aplicada' | 'rechazada'; mensaje?: string };
+}
+
+/** Lo entregado al técnico para la OT (entregas firmadas de las solicitudes de la OT). */
+async function materialesEntregados(otId: string): Promise<MaterialEntregado[]> {
+  const { data, error } = await supabase.rpc('materiales_entregados_ot', { p_ot: otId });
+  if (error) fallo(error);
+  return ((data ?? []) as { solicitud_item_id: string; descripcion: string; unidad: string; entregado: number }[]).map((m) => ({
+    solicitudItemId: m.solicitud_item_id,
+    descripcion: m.descripcion,
+    unidad: m.unidad,
+    entregado: Number(m.entregado),
+  }));
+}
+export const materialesEntregadosGuardados = (otId: string) => conCache(`entregados.${otId}`, () => materialesEntregados(otId));
 
 /** Manda una respuesta guardada sin señal con la versión que tenga ahora la base. Si ya estaba enviada, no hace nada. */
 export async function guardarRespuestaCola(

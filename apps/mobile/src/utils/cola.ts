@@ -1,4 +1,5 @@
 import type { Adjunto, Valores } from '@gior/shared';
+import type { DatosCierre } from './cierre';
 import type { AccionOrden, EstadoOrden } from './ordenes';
 
 /**
@@ -29,6 +30,8 @@ export interface AccionGuardada extends Base {
   estadoAnterior: EstadoOrden;
   motivo?: string;
   posicion: PosicionGuardada;
+  /** Al finalizar con el cierre (ADR 149): comentario, materiales y firmas. */
+  cierre?: DatosCierre;
 }
 
 export interface RespuestaGuardada extends Base {

@@ -11,10 +11,19 @@ import { sumarPunto } from '@/utils/entregas';
  * Firma con el dedo guardada como trazos en el lienzo de 600 × 200 (ADR 023), la misma que pide la base para
  * las constancias de entrega (ADR 083). No sube imagen: los trazos viajan con la confirmación.
  */
-export function FirmaTrazos({ alCambiar, deshabilitado = false }: { alCambiar: (t: Trazos) => void; deshabilitado?: boolean }) {
-  const [trazos, setTrazos] = useState<Trazos>([]);
+export function FirmaTrazos({
+  alCambiar,
+  deshabilitado = false,
+  inicial,
+}: {
+  alCambiar: (t: Trazos) => void;
+  deshabilitado?: boolean;
+  /** Lo ya firmado (por ejemplo, guardado en el celular). */
+  inicial?: Trazos;
+}) {
+  const [trazos, setTrazos] = useState<Trazos>(inicial ?? []);
   const medida = useRef({ ancho: 1, alto: 1 });
-  const actual = useRef<Trazos>([]);
+  const actual = useRef<Trazos>(inicial ?? []);
   const aviso = useRef(alCambiar);
   aviso.current = alCambiar;
 

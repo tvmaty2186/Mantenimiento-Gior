@@ -106,7 +106,8 @@ export function Adjuntos({
   );
 }
 
-function Miniatura({ adjunto }: { adjunto: Adjunto }) {
+/** Miniatura de una foto: la del celular si todavía no se subió, si no la de la base. */
+export function Miniatura({ adjunto, lado = 88 }: { adjunto: Pick<Adjunto, 'adjunto_id'> & { uri_local?: string }; lado?: number }) {
   const local = esAdjuntoLocal(adjunto) ? adjunto.uri_local : null;
   const id = adjunto.adjunto_id;
   const [remota, setUrl] = useState<string | null>(null);
@@ -121,12 +122,17 @@ function Miniatura({ adjunto }: { adjunto: Adjunto }) {
     };
   }, [id, local]);
   const url = local ?? remota;
-  return url ? <Image source={{ uri: url }} style={estilos.miniatura} accessibilityIgnoresInvertColors /> : <View style={estilos.miniatura} />;
+  const tam = { width: lado, height: lado };
+  return url ? (
+    <Image source={{ uri: url }} style={[estilos.miniatura, tam]} accessibilityIgnoresInvertColors />
+  ) : (
+    <View style={[estilos.miniatura, tam]} />
+  );
 }
 
 const estilos = StyleSheet.create({
   caja: { gap: espacio.m },
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
   nombre: { flex: 1, fontSize: letra.chica, color: colores.texto2 },
-  miniatura: { width: 56, height: 56, borderRadius: 8, backgroundColor: colores.superficie },
+  miniatura: { borderRadius: 8, backgroundColor: colores.superficie },
 });

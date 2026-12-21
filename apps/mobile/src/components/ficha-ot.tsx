@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { fechaHoraLatina } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
@@ -9,6 +10,8 @@ import { Insignia } from '@/components/insignia';
 import { Dato, Seccion, estilosSeccion as e } from '@/components/seccion';
 import { achicarFoto, subirAdjunto, urlAdjunto } from '@/lib/archivos';
 import { comentarOt, type FichaOt } from '@/lib/ficha';
+import { Miniatura } from '@/components/formulario/fotos';
+import { colores, espacio, letra } from '@/theme';
 import { mensajeError } from '@/utils/errores';
 import { ESTADO_ORDEN } from '@/utils/ordenes';
 
@@ -95,12 +98,25 @@ export function ArchivosOt({
   return (
     <Seccion titulo={textos.titulos.fotosArchivos}>
       {ficha.archivos.length === 0 ? <Text style={e.vacio}>{textos.mensajes.sinArchivos}</Text> : null}
-      {ficha.archivos.map((a) => (
-        <Pressable key={a.id} accessibilityRole="link" onPress={() => void abrir(a.id)} style={e.renglon}>
-          <Text style={[e.texto, { textDecorationLine: 'underline' }]}>{a.nombre}</Text>
-          <Text style={e.meta}>{fecha(a.fecha)}</Text>
-        </Pressable>
-      ))}
+      {ficha.archivos.length ? (
+        <View style={m.grilla}>
+          {ficha.archivos.map((a) => (
+            <Pressable key={a.id} accessibilityRole="link" accessibilityLabel={a.nombre} onPress={() => void abrir(a.id)} style={m.celda}>
+              {a.esFoto ? (
+                <Miniatura adjunto={{ adjunto_id: a.id }} lado={96} />
+              ) : (
+                <View style={m.icono}>
+                  <Ionicons name={a.esVideo ? 'play-circle' : 'document-text-outline'} size={40} color={colores.marca} />
+                </View>
+              )}
+              <Text style={m.nombre} numberOfLines={1}>
+                {a.nombre}
+              </Text>
+              <Text style={m.fecha}>{fecha(a.fecha)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       {puedeSubir ? (
         <Boton variante="secundario" cargando={subiendo} onPress={() => void agregar()}>
           {textos.botones.agregarFoto}
@@ -190,3 +206,12 @@ export function HistorialOt({ ficha }: { ficha: FichaOt }) {
     </Seccion>
   );
 }
+
+/** Miniaturas de fotos y videos (ADR 149): se ve qué se subió sin abrir cada archivo. */
+const m = StyleSheet.create({
+  grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
+  celda: { width: 96, gap: 4 },
+  icono: { width: 96, height: 96, borderRadius: 8, backgroundColor: colores.superficie, alignItems: 'center', justifyContent: 'center' },
+  nombre: { fontSize: letra.chica, color: colores.texto },
+  fecha: { fontSize: 12, color: colores.texto2 },
+});

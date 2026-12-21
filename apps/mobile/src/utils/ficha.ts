@@ -12,7 +12,7 @@ export interface FichaOt {
   finalizadaEn: string | null;
   tecnicos: { nombre: string; principal: boolean }[];
   comentarios: { id: string; texto: string; interno: boolean; fecha: string; por: string | null }[];
-  archivos: { id: string; nombre: string; esFoto: boolean; fecha: string }[];
+  archivos: { id: string; nombre: string; esFoto: boolean; esVideo: boolean; fecha: string }[];
   historial: { de: EstadoOrden | null; a: EstadoOrden; motivo: string | null; fecha: string; por: string | null }[];
   /** Pedido del local del que salió la OT (para los mensajes); null si no salió de uno. */
   ticketId: string | null;
@@ -33,6 +33,7 @@ export function aFicha(d: any): FichaOt {
       id: a.id,
       nombre: a.nombre,
       esFoto: String(a.tipo_mime).startsWith('image/'),
+      esVideo: String(a.tipo_mime).startsWith('video/'),
       fecha: a.fecha,
     })),
     historial: d.historial ?? [],

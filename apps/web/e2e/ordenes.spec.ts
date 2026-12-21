@@ -147,4 +147,18 @@ test.describe('Órdenes de trabajo', () => {
     await expect(historial.getByText('Sin señal', { exact: true })).toBeVisible();
     await expect(historial.getByText(/hecho en el celular el \d{2}\/\d{2}\/\d{2}/)).toBeVisible();
   });
+
+  test('el cierre que mandó el técnico desde la app se ve en la OT (ADR 149)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/ordenes/ot-6');
+    const cierre = page.getByRole('region', { name: 'Cierre del técnico' });
+    await expect(cierre).toContainText('Tamara Técnica');
+    await expect(cierre).toContainText('Cambié la térmica de la línea 3');
+    await expect(cierre).toContainText('Térmica bipolar 32 A');
+    await expect(cierre).toContainText('El local estaba cerrado');
+    await expect(cierre.getByRole('img', { name: 'Firma: Tamara Técnica' })).toBeVisible();
+    // Una OT sin cierre no muestra la sección.
+    await page.goto('/admin/ordenes/ot-1');
+    await expect(page.getByRole('region', { name: 'Cierre del técnico' })).toHaveCount(0);
+  });
 });

@@ -23,6 +23,7 @@ separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. **Guardar OT
 | Ver en el mapa | Enlace | Abre la posición en OpenStreetMap, en otra pestaña | Si el paso tiene ubicación |
 
 | Repuestos usados | Sección | Los egresos de stock cargados a la OT: artículo, cantidad, depósito y fecha. Si no hay: "Todavía no se cargó ningún repuesto a esta OT." | Sin permiso `stock.ver` |
+| Cierre del técnico | Sección | Lo que el técnico mandó al finalizar desde la app (ADR 149): quién y cuándo, **Comentarios del trabajo**, **Materiales usados** (cantidad, unidad y nombre; los que salieron de lo entregado llevan la insignia **Entregado**, los demás los escribió a mano), **Sin firma del local** con el motivo si no firmó nadie (si firmó, la firma está en **Conformidad**) y **Firma del técnico** | OT que no se finalizó desde la app nueva |
 | Registrar repuesto | Botón | Abre **Registrar movimiento** con la OT ya elegida (ver la ficha de Stock) | Sin `stock.mover` o con la OT validada o cancelada |
 
 ## Acciones
@@ -39,5 +40,7 @@ separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. **Guardar OT
 - La distancia se calcula contra la ubicación del local; si el local no tiene ubicación, se muestran las coordenadas.
 
 ## Datos demo
+- **OT-000006** (Cambiar térmica del tablero): tiene un **Cierre del técnico** de Tamara Técnica sin firma del local
+  ("El local estaba cerrado…") y dos materiales usados.
 OT-000001 "Freidora no calienta" salió del pedido TK-000006: muestra **Lo que contó el local** con el peligro "Chispas o humo".
 OT-000003 "Cámara con temperatura alta": todos los pasos de Tomás tienen ubicación y la pausa está "Lejos del local (640 m)". La finalización se hizo sin señal (media hora antes de llegar).

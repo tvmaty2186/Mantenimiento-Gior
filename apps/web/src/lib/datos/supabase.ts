@@ -2543,6 +2543,34 @@ export const repositorioSupabase: Repositorio = {
     return (data ?? []).map(aConformidad);
   },
 
+  async cierreOrden(empresaId, ordenId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('cierres_ot')
+      .select(
+        'id, comentario, firma_tecnico, motivo_sin_firma, creado_en, tecnico:usuarios!cierres_ot_tecnico_id_fkey (nombre, apellido), ' +
+          'ot_materiales_usados (descripcion, unidad, cantidad, solicitud_item_id, orden)',
+      )
+      .eq('empresa_id', empresaId)
+      .eq('ot_id', ordenId)
+      .order('creado_en', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const f = data as any;
+    return {
+      tecnicoNombre: nombreCompleto(f.tecnico) ?? '',
+      fecha: f.creado_en,
+      comentario: f.comentario,
+      firmaTecnico: f.firma_tecnico,
+      motivoSinFirma: f.motivo_sin_firma,
+      materiales: ((f.ot_materiales_usados ?? []) as any[])
+        .sort((a, b) => a.orden - b.orden)
+        .map((m) => ({ descripcion: m.descripcion, unidad: m.unidad, cantidad: Number(m.cantidad), deLoEntregado: !!m.solicitud_item_id })),
+    };
+  },
+
   async otParaConformidad(empresaId, ordenId) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('ot_para_conformidad', { p_ot: ordenId });

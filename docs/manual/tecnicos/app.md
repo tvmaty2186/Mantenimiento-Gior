@@ -208,14 +208,20 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Llamar | Botón | Llama al teléfono del contacto | Si hay teléfono de contacto |
 | Fotos (miniaturas) | Imágenes | Al tocar una se abre grande | Si el local mandó fotos |
 | Ver video N | Botón | Abre el video en el reproductor del celular | Uno por cada video del local |
-| Formularios: nombre y estado (Sin empezar, Borrador, Enviado) | Lista | Los formularios de la OT | Si la OT tiene formularios |
-| Completar | Botón | Abre el formulario para completarlo | OT En curso y formulario sin enviar |
-| Ver respuestas | Botón | Abre el formulario guardado | Formulario con borrador o enviado, cuando no se puede completar |
-| "Lo completa el técnico asignado mientras la OT está en curso." | Ayuda | Explica por qué no aparece Completar | OT no en curso y algún formulario sin enviar |
-| Iniciar | Botón | Toma tu ubicación y pasa la OT a En curso | OT Asignada |
+| "Leé todo lo que hay que hacer. Para completar, tocá Iniciar." · Iniciar | Ayuda y botón | Toma tu ubicación y pasa la OT a En curso. Antes de iniciar los formularios se ven en gris, para leer | OT Asignada |
 | Seguir con la OT | Botón | Vuelve a En curso | OT Pausada o Devuelta |
-| Finalizar | Botón | Pasa la OT a Para validar | OT En curso |
-| Pausar | Botón | Pide el motivo | OT En curso |
+| Un formulario por tarjeta: nombre y estado (Sin empezar, Borrador, Enviado) | Tarjetas | Cada formulario de la OT, dentro de la misma pantalla y separado por una tarjeta con una línea violeta a la izquierda. Se completa ahí mismo (ADR 149) | Si la OT tiene formularios |
+| Comentarios del trabajo · Qué hiciste y cómo quedó (opcional) | Tarjeta y campo | Lo que hiciste, para la oficina | OT En curso |
+| Materiales usados | Tarjeta | Ayuda: "Anotá cuánto usaste de lo que te entregaron y agregá lo demás a mano." Por cada cosa que te entregaron para la OT: el nombre, **Entregado: N** y el campo **Usado (u)**. Si no te entregaron nada: "No te entregaron materiales para esta OT." | OT En curso |
+| Agregar material · Descripción · Cantidad · Unidad · Quitar | Botón y campos | Suma un material escrito a mano | OT En curso |
+| Pedido de materiales · Pedir materiales | Tarjeta y botón | "Si te falta algo, pedilo desde acá." Abre Pedir materiales con la OT elegida | OT En curso (antes de iniciar, **Pedir materiales** está arriba, al lado de **Cómo llegar**) |
+| Firma del local | Tarjeta | "Que firme el encargado o quien esté a cargo del local." **Nombre de quien firma**, **¿Quedó conforme?** (**Conforme** / **No conforme**; con No conforme pide **Qué quedó mal**), el recuadro para firmar con el dedo y **Borrar firma** | OT En curso |
+| No hay quien firme · Por qué no firmó nadie · Hay quien firme | Botón, campo y botón | Si no hay nadie, tocás **No hay quien firme** y escribís por qué. **Hay quien firme** vuelve a la firma | OT En curso |
+| Firma del técnico | Tarjeta | "Firmás vos, que finalizás la OT." Tu nombre, el recuadro y **Borrar firma** | OT En curso |
+| "Lo que completás se guarda solo en el celular." | Ayuda | Todo lo que vas escribiendo queda guardado en el celular aunque cierres la app | OT En curso |
+| Para finalizar falta: | Cartel rojo | Aparece al tocar **Finalizar** si falta algo. Un botón por cosa: **Completar** (nombre del formulario), **Revisar los materiales usados**, **La firma del local**, **Tu firma**. Al tocarlo te lleva a esa parte | Al finalizar con algo incompleto |
+| Finalizar | Botón | Revisa todo y manda juntos los formularios, el comentario, los materiales y las firmas. La OT pasa a Para validar | OT En curso |
+| Pausar | Botón | Pide el motivo. Los formularios a medio hacer se guardan como borrador | OT En curso |
 | Por qué la pausás · Confirmar · Volver | Campo y botones | Escribís el motivo y confirmás la pausa, o volvés sin pausar | Después de tocar Pausar |
 | Mensajes con el local | Sección | La conversación del pedido: la misma que el encargado ve en su portal (ADR 138). Ayuda: "Lo ve el encargado en su portal y le llega un aviso. Si responde, te llega a vos." | OT que nació de un pedido del portal |
 | Mensajes (nombre · fecha y hora · texto) | Lista | Lo que escribieron vos, el local y la oficina; los tuyos van en violeta claro y los avisos del sistema en gris. Si no hay: "Todavía no hay mensajes." | Siempre en la sección |
@@ -224,20 +230,22 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Mandar una foto | Botón | Abre la cámara; la foto queda en **Fotos y archivos** del pedido (en el portal) y se manda el mensaje "Te mandé una foto del trabajo." | Siempre en la sección |
 | Datos de la OT | Sección | Los mismos datos que el panel: **Cuándo se atiende** (Programada o Inmediata), **Especialidad**, **Creada**, **Iniciada** y **Finalizada** (con "—" si todavía no pasó) | Siempre (sin señal, lo último guardado) |
 | Técnicos asignados | Sección | Quiénes trabajan la OT; el responsable dice "(técnico principal)". Si no hay: "Todavía no hay técnicos asignados." | Siempre |
-| Fotos y archivos | Sección | Lo subido a la OT (desde el panel, los formularios o la app), con fecha. Tocá uno para abrirlo. Si no hay: "Todavía no hay archivos subidos." | Siempre |
+| Fotos y archivos | Sección | Lo subido a la OT (desde el panel, los formularios o la app) en miniaturas: las fotos se ven chiquitas, los videos con el ícono ▶ y los demás archivos con el ícono de documento; debajo, nombre y fecha. Tocá uno para abrirlo. Si no hay: "Todavía no hay archivos subidos." | Siempre |
 | Agregar foto | Botón | Abre la cámara y sube la foto a la OT: "La foto se agregó." | OT no validada ni cancelada |
 | Comentarios | Sección | Los comentarios de la OT (los mismos del panel; los internos de la oficina no se ven). Si no hay: "Todavía no hay comentarios." | Siempre |
 | Comentario · Agregar comentario | Campo y botón | Suma un comentario a la OT: "El comentario se agregó." | OT no validada ni cancelada |
 | Historial | Sección | Cada cambio de estado (anterior → nuevo), fecha, quién y el motivo | Siempre |
 
-### Completar un formulario
+### Preguntas de los formularios
+Se responden dentro de la OT, en la tarjeta de cada formulario (ADR 149). Ya no hay que entrar a cada formulario aparte.
+
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
 | "Podés guardar un borrador y seguir después. Al enviar, ya no se puede cambiar." | Ayuda | Explica la pantalla |
 | Preguntas de texto, número, medición, escala, opciones, Sí / No y checklist (Bien, Mal, No aplica) | Campos | Se responden tocando o escribiendo. Las que no dicen "(opcional)" son obligatorias |
 | Fuera de rango | Insignia | La medición está fuera de lo aceptable |
 | Elegir fecha · Elegir hora | Botones | Abren el calendario o el reloj del celular (24 h). La fecha queda escrita dd/mm/aaaa y la hora hh:mm |
-| Sacar foto · Elegir de la galería | Botones | Agregan una foto (se achica sola). Según la pregunta aparece uno o los dos |
+| Sacar foto · Elegir de la galería | Botones | Agregan una foto (se achica sola) y la muestran en miniatura. Según la pregunta aparece uno o los dos |
 | Adjuntar archivo | Botón | Agrega un PDF, foto, Word o Excel (hasta 4 MB) |
 | Quitar | Botón | Saca esa foto o archivo de la respuesta |
 | Firmar · Usar esta firma · Borrar firma · Firmar de nuevo | Botones | Firmar abre el recuadro; firmás con el dedo y tocás Usar esta firma. "Firmada" cuando ya está |
@@ -357,18 +365,23 @@ registrada con la hora del servidor y no se puede borrar.
 **Resultado:** aviso "Pausaste la OT." y el estado pasa a **Pausada**. Para retomarla tocá **Seguir con la OT**.
 **Captura:** `tecnicos/app/pausar`
 
-### Completar un formulario
-1. En la OT en curso, tocá **Completar** en el formulario.
-2. Respondé las preguntas. Para fotos tocá **Sacar foto**; para la firma, **Firmar**, firmá y tocá **Usar esta firma**.
-3. Tocá **Guardar borrador** si querés seguir después, o **Enviar formulario**.
-**Resultado:** con borrador, aviso "Guardamos el borrador del formulario."; al enviar volvés a la OT y el formulario
-queda **Enviado**.
-**Captura:** `tecnicos/app/formulario`, `tecnicos/app/formulario-firma`
+### Completar la OT (formularios, comentarios, materiales y firmas)
+1. En la OT en curso, bajá y completá cada formulario en su tarjeta. Para fotos tocá **Sacar foto** o **Elegir de la galería**.
+2. En **Comentarios del trabajo** contá qué hiciste (opcional).
+3. En **Materiales usados** anotá cuánto usaste de lo entregado; con **Agregar material** sumás lo que no estaba.
+4. Si te falta algo, tocá **Pedir materiales**.
+5. Que firme alguien del local: nombre, **Conforme** o **No conforme**, y la firma con el dedo. Si no hay nadie, tocá
+   **No hay quien firme** y escribí por qué.
+6. Firmá vos en **Firma del técnico**.
+**Resultado:** todo queda guardado en el celular mientras trabajás; se manda al finalizar.
+**Captura:** `tecnicos/app/completar-ot`, `tecnicos/app/firmas-ot`
 
 ### Finalizar una OT
-1. En la OT en curso, tocá **Finalizar**.
+1. En la OT en curso, con todo completo, tocá **Finalizar** (abajo de todo).
+2. Si falta algo aparece **Para finalizar falta:**; tocá cada botón para ir a esa parte, completala y volvé a tocar **Finalizar**.
 **Resultado:** aviso "Finalizaste la OT."; en el Almanaque pasa a Finalizada y queda para que la valide el coordinador.
-**Captura:** `tecnicos/app/finalizar`
+En el panel, la OT muestra el **Cierre del técnico**. Sin señal: "Sin señal: lo guardamos y se manda solo cuando vuelva."
+**Captura:** `tecnicos/app/finalizar`, `tecnicos/app/finalizar-falta`
 
 ### Trabajar sin señal
 1. Sin señal, abrí la app como siempre: ves lo último que bajó y arriba el aviso "Sin señal: ves lo último que bajó (hora)."

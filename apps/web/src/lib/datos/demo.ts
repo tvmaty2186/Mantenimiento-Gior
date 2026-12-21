@@ -79,6 +79,7 @@ import type {
   DatosDocumento,
   EntidadArchivo,
   Documento,
+  CierreOrden,
   Conformidad,
   OtParaConformidad,
   Articulo,
@@ -242,6 +243,7 @@ interface EstadoDemo {
   /** Logos de empresas e imágenes de locales. Clave: "empresa:id" o "local:id" (ADR 040). */
   imagenes: Map<string, { datos: Uint8Array; mime: string; version: number }>;
   conformidades: Map<string, ConformidadDemo>;
+  cierres: Map<string, CierreOrden & { empresaId: string }>;
   articulos: Map<string, ArticuloDemo>;
   depositos: Map<string, DepositoDemo>;
   movimientos: MovimientoDemo[];
@@ -580,6 +582,19 @@ function crearEstado(): EstadoDemo {
     marca: { nombre: MARCA_INICIAL, logo: null, version: 1 },
     imagenes: crearImagenes(),
     conformidades: new Map(),
+    // Cierre de ejemplo (ADR 149): la OT-6 se finalizó desde la app nueva y no había nadie para firmar.
+    cierres: new Map([
+      ['ot-6', {
+        empresaId: 'emp-demo-1', tecnicoNombre: 'Tamara Técnica', fecha: '2026-12-02T15:10:00.000Z',
+        comentario: 'Cambié la térmica de la línea 3 y probé todo el tablero. Quedó andando.',
+        firmaTecnico: [[[40, 120], [80, 60], [120, 140], [160, 70], [200, 130], [240, 80], [280, 120], [320, 90], [360, 110], [400, 100]]],
+        motivoSinFirma: 'El local estaba cerrado; avisé por teléfono al encargado.',
+        materiales: [
+          { descripcion: 'Térmica bipolar 32 A', unidad: 'u', cantidad: 1, deLoEntregado: true },
+          { descripcion: 'Precintos', unidad: 'u', cantidad: 6, deLoEntregado: false },
+        ],
+      }],
+    ]),
     ...crearStock(),
     ...crearSeguimiento(),
     usuarios: [
@@ -5614,6 +5629,15 @@ export const repositorioDemo: Repositorio = {
     }
     for (const [tipo, activo] of Object.entries(valores)) estado().avisos.set(`${empresaId}|${u.usuarioId}|${tipo}`, activo);
     return { ok: true, datos: undefined };
+  },
+
+  async cierreOrden(empresaId, ordenId) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return null;
+    const c = estado().cierres.get(ordenId);
+    if (!c) return null;
+    const { empresaId: _e, ...cierre } = c;
+    return cierre;
   },
 
   async conformidades(empresaId, ordenId) {

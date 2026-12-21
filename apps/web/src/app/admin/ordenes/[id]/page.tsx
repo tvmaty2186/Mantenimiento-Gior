@@ -3,7 +3,7 @@ import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
 import { FileText, Package } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { Alerta, BarraEstados, Insignia, textos } from '@gior/ui';
+import { Alerta, BarraEstados, Insignia, VerFirma, textos } from '@gior/ui';
 import { repositorio, type EstadoOrden } from '@/lib/datos';
 import { LEJOS_DEL_LOCAL_M, type AsignacionAutomatica, type PasoHistorialOrden, type TipoTurno } from '@/lib/datos/tipos';
 import { contexto } from '@/lib/contexto';
@@ -75,7 +75,7 @@ export default async function PaginaOrden({
   const cerrada = CERRADAS.includes(orden.estado);
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
   const veStock = puede(permisos, 'stock.ver');
-  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades, archivos, repuestos] = await Promise.all([
+  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades, archivos, repuestos, cierre] = await Promise.all([
     repo.areas(empresa.id),
     puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
@@ -85,6 +85,7 @@ export default async function PaginaOrden({
     repo.conformidades(empresa.id, id),
     repo.archivos(empresa.id, 'orden', id),
     veStock ? repo.movimientosStock(empresa.id, { otId: id }) : Promise.resolve([]),
+    repo.cierreOrden(empresa.id, id),
   ]);
   // Recorrida enviada (ADR 114): tickets que salieron de sus respuestas.
   const relevados = formularios.some((f) => f.respuesta?.estado === 'enviada') ? await repo.ticketsRelevados(empresa.id, id) : [];
@@ -326,6 +327,50 @@ export default async function PaginaOrden({
               </BotonEnlace>
             </div>
           ) : null}
+        </Seccion>
+      ) : null}
+
+      {cierre ? (
+        <Seccion id="cierre" titulo={textos.titulos.cierreOt}>
+          <p className="text-texto-2">
+            {cierre.tecnicoNombre} · <span className="numeros">{fechaHora(cierre.fecha)}</span>
+          </p>
+          {cierre.comentario ? (
+            <div className="flex flex-col gap-1">
+              <h3 className="font-semibold">{textos.titulos.comentariosTrabajo}</h3>
+              <p className="whitespace-pre-line [overflow-wrap:anywhere]">{cierre.comentario}</p>
+            </div>
+          ) : null}
+          <div className="flex flex-col gap-1">
+            <h3 className="font-semibold">{textos.titulos.materialesUsados}</h3>
+            {cierre.materiales.length ? (
+              <ul className="flex flex-col divide-y divide-borde">
+                {cierre.materiales.map((m, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                    <span className="numeros font-semibold">
+                      {String(m.cantidad).replace('.', ',')} {m.unidad}
+                    </span>
+                    <span className="[overflow-wrap:anywhere]">{m.descripcion}</span>
+                    {m.deLoEntregado ? <Insignia tono="neutro">{textos.etiquetas.entregado}</Insignia> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-texto-2">—</p>
+            )}
+          </div>
+          {cierre.motivoSinFirma ? (
+            <div className="flex flex-col gap-1">
+              <h3 className="font-semibold">{textos.etiquetas.sinFirmaLocal}</h3>
+              <p className="[overflow-wrap:anywhere]">{cierre.motivoSinFirma}</p>
+            </div>
+          ) : null}
+          <div className="flex flex-col gap-1">
+            <h3 className="font-semibold">{textos.titulos.firmaTecnico}</h3>
+            <div className="max-w-sm rounded-md border border-borde bg-white p-2">
+              <VerFirma trazos={cierre.firmaTecnico} etiqueta={`${textos.etiquetas.firma}: ${cierre.tecnicoNombre}`} />
+            </div>
+          </div>
         </Seccion>
       ) : null}
 

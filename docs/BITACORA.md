@@ -365,6 +365,12 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-21)
+**Completar la OT en una pantalla (21/12, ADR 149):** `apps/mobile/src/app/ot/[id].tsx` integra los formularios
+(`VistaFormulario` por tarjeta, `components/cierre-ot.tsx`) y el cierre; el borrador vive en el celular
+(`borrador.ot.<id>` en `lib/almacen`). Finalizar encola las respuestas y un ítem `estado` con `cierre`
+(`utils/cierre.ts`) que `lib/cola.ts` manda a `finalizar_ot_app`. Base: `cierres_ot`, `ot_materiales_usados`,
+`materiales_entregados_ot()` (migración `20261222000100_cierre_ot.sql`, prueba 088). Panel: `repo.cierreOrden` y la
+sección **Cierre del técnico**. Falta: descontar stock con lo usado cuando el técnico tenga stock propio.
 **Publicar turnos (21/12, ADR 147):** `turnos` es el borrador (lo ve quien ve los turnos de la empresa);
 `turnos_publicados` es lo que ven los técnicos (`mis_turnos`, `turnos_visibles` en el panel). `publicar_turnos()` copia
 lo que cambió, anota en `publicaciones_turnos` y avisa (`turnos.publicados`) a cada técnico con cambios de hoy en
@@ -808,3 +814,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | Migraciones `20261221000400` y `20261221000500` aplicadas en producción; app publicada por EAS (17:49) desde `339a44f` con el id de celular. El dueño autorizó aplicar todo sin preguntar. |
 | 2026-12-21 | Panel: **Entregas** más fácil de leer (columnas en orden de lectura, sin columnas vacías, **Entregas cargadas** con título) y **Turnos** con la parte de arriba inmovilizada y autofiltro/orden en la columna Técnico. |
 | 2026-12-21 | Panel: se sacó el recuadro **De guardia ahora** de Turnos (pedido del dueño). |
+| 2026-12-21 | **La OT se completa en una sola pantalla de la app** (ADR 149): formularios integrados, comentarios, materiales usados, pedido, firma del local (o motivo) y del técnico; Finalizar revisa todo y manda el cierre (`finalizar_ot_app`, tablas `cierres_ot` y `ot_materiales_usados`, migración `20261222000100`). En el panel, **Cierre del técnico**. Miniaturas de fotos y videos. |

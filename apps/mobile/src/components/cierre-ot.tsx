@@ -1,0 +1,190 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { textos } from '@gior/ui/textos';
+import { Boton } from '@/components/boton';
+import { Campo } from '@/components/campo';
+import { FirmaTrazos } from '@/components/firma-trazos';
+import { Grupo, Opcion } from '@/components/formulario/grupo';
+import { colores, espacio, letra } from '@/theme';
+import type { BorradorCierre, MaterialEntregado } from '@/utils/cierre';
+
+type Cambiar = (cambio: Partial<BorradorCierre>) => void;
+
+/**
+ * Cada parte de la OT (formulario, comentarios, materiales, firmas) en su propia tarjeta con título y una
+ * línea de color a la izquierda: se ve dónde empieza y termina cada una (ADR 149).
+ */
+export function Bloque({ titulo, ayuda, derecha, children }: { titulo: string; ayuda?: string; derecha?: ReactNode; children: ReactNode }) {
+  return (
+    <View style={estilos.bloque} accessibilityLabel={titulo}>
+      <View style={estilos.cabeza}>
+        <Text accessibilityRole="header" style={estilos.titulo}>
+          {titulo}
+        </Text>
+        {derecha}
+      </View>
+      {ayuda ? <Text style={estilos.ayuda}>{ayuda}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+export function Comentarios({ b, cambiar }: { b: BorradorCierre; cambiar: Cambiar }) {
+  return (
+    <Bloque titulo={textos.titulos.comentariosTrabajo}>
+      <Campo
+        etiqueta={textos.etiquetas.comentarioTrabajo}
+        opcional
+        value={b.comentario}
+        onChangeText={(t) => cambiar({ comentario: t })}
+        maxLength={2000}
+        multiline
+      />
+    </Bloque>
+  );
+}
+
+export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre; cambiar: Cambiar; entregados: MaterialEntregado[] }) {
+  const manuales = b.manuales;
+  const ponerManual = (i: number, c: Partial<BorradorCierre['manuales'][number]>) =>
+    cambiar({ manuales: manuales.map((m, j) => (j === i ? { ...m, ...c } : m)) });
+  return (
+    <Bloque titulo={textos.titulos.materialesUsados} ayuda={textos.ayudas.materialesUsadosOt}>
+      {entregados.length === 0 ? <Text style={estilos.ayuda}>{textos.mensajes.sinMaterialesEntregados}</Text> : null}
+      {entregados.map((m) => (
+        <View key={m.solicitudItemId} style={estilos.renglon}>
+          <Text style={estilos.texto}>{m.descripcion}</Text>
+          <Text style={estilos.ayuda}>
+            {textos.etiquetas.entregadoN.replace('{n}', `${String(m.entregado).replace('.', ',')} ${m.unidad}`)}
+          </Text>
+          <Campo
+            etiqueta={`${textos.etiquetas.usado} (${m.unidad})`}
+            opcional
+            keyboardType="decimal-pad"
+            value={b.usados[m.solicitudItemId] ?? ''}
+            onChangeText={(t) => cambiar({ usados: { ...b.usados, [m.solicitudItemId]: t } })}
+            maxLength={12}
+          />
+        </View>
+      ))}
+      {manuales.map((m, i) => (
+        <View key={i} style={estilos.renglon}>
+          <Campo etiqueta={textos.etiquetas.descripcion} value={m.descripcion} onChangeText={(t) => ponerManual(i, { descripcion: t })} maxLength={120} />
+          <View style={estilos.fila}>
+            <View style={{ flex: 2 }}>
+              <Campo
+                etiqueta={textos.etiquetas.cantidad}
+                keyboardType="decimal-pad"
+                value={m.cantidad}
+                onChangeText={(t) => ponerManual(i, { cantidad: t })}
+                maxLength={12}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Campo etiqueta={textos.etiquetas.unidad} value={m.unidad} onChangeText={(t) => ponerManual(i, { unidad: t })} maxLength={12} />
+            </View>
+          </View>
+          <Boton variante="secundario" onPress={() => cambiar({ manuales: manuales.filter((_, j) => j !== i) })}>
+            {textos.botones.quitar}
+          </Boton>
+        </View>
+      ))}
+      {manuales.length < 50 ? (
+        <Boton variante="secundario" onPress={() => cambiar({ manuales: [...manuales, { descripcion: '', cantidad: '', unidad: 'u' }] })}>
+          {textos.botones.agregarMaterial}
+        </Boton>
+      ) : null}
+    </Bloque>
+  );
+}
+
+export function PedidoMateriales({ alPedir }: { alPedir: () => void }) {
+  return (
+    <Bloque titulo={textos.titulos.pedidoMaterialesOt} ayuda={textos.ayudas.pedidoMaterialesOt}>
+      <Boton variante="secundario" onPress={alPedir}>
+        {textos.botones.pedirMateriales}
+      </Boton>
+    </Bloque>
+  );
+}
+
+export function FirmaLocal({ b, cambiar, error }: { b: BorradorCierre; cambiar: Cambiar; error?: string }) {
+  return (
+    <Bloque titulo={textos.titulos.firmaLocal} ayuda={b.sinFirmaLocal ? undefined : textos.ayudas.firmaLocalOt}>
+      {b.sinFirmaLocal ? (
+        <>
+          <Campo
+            etiqueta={textos.etiquetas.motivoSinFirma}
+            value={b.motivoSinFirma}
+            onChangeText={(t) => cambiar({ motivoSinFirma: t })}
+            maxLength={500}
+            multiline
+          />
+          <Boton variante="secundario" onPress={() => cambiar({ sinFirmaLocal: false })}>
+            {textos.botones.hayQuienFirme}
+          </Boton>
+        </>
+      ) : (
+        <>
+          <Campo etiqueta={textos.etiquetas.nombreFirmante} value={b.nombreLocal} onChangeText={(t) => cambiar({ nombreLocal: t })} maxLength={120} />
+          <Grupo etiqueta={textos.etiquetas.quedoConforme} opcional={false}>
+            <View style={estilos.fila}>
+              <Opcion tipo="radio" marcada={b.conforme} onPress={() => cambiar({ conforme: true })} enLinea>
+                {textos.botones.quedoConforme}
+              </Opcion>
+              <Opcion tipo="radio" marcada={!b.conforme} onPress={() => cambiar({ conforme: false })} peligro enLinea>
+                {textos.botones.quedoNoConforme}
+              </Opcion>
+            </View>
+          </Grupo>
+          {b.conforme ? null : (
+            <Campo etiqueta={textos.etiquetas.queQuedoMal} value={b.queQuedoMal} onChangeText={(t) => cambiar({ queQuedoMal: t })} maxLength={1000} multiline />
+          )}
+          <FirmaTrazos inicial={b.firmaLocal} alCambiar={(t) => cambiar({ firmaLocal: t })} />
+          <Boton variante="secundario" onPress={() => cambiar({ sinFirmaLocal: true })}>
+            {textos.botones.noHayQuienFirme}
+          </Boton>
+        </>
+      )}
+      {error ? (
+        <Text accessibilityRole="alert" style={estilos.error}>
+          {error}
+        </Text>
+      ) : null}
+    </Bloque>
+  );
+}
+
+export function FirmaTecnico({ b, cambiar, nombre, error }: { b: BorradorCierre; cambiar: Cambiar; nombre: string; error?: string }) {
+  return (
+    <Bloque titulo={textos.titulos.firmaTecnico} ayuda={textos.ayudas.firmaTecnicoOt}>
+      {nombre ? <Text style={estilos.texto}>{nombre}</Text> : null}
+      <FirmaTrazos inicial={b.firmaTecnico} alCambiar={(t) => cambiar({ firmaTecnico: t })} />
+      {error ? (
+        <Text accessibilityRole="alert" style={estilos.error}>
+          {error}
+        </Text>
+      ) : null}
+    </Bloque>
+  );
+}
+
+const estilos = StyleSheet.create({
+  bloque: {
+    gap: espacio.m,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderLeftWidth: 4,
+    borderLeftColor: colores.marca,
+    borderRadius: 8,
+    padding: espacio.l,
+  },
+  cabeza: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: espacio.s },
+  titulo: { fontSize: letra.titulo - 2, fontWeight: '700', color: colores.texto, flexShrink: 1 },
+  ayuda: { fontSize: letra.chica, color: colores.texto2 },
+  texto: { fontSize: letra.base, color: colores.texto, fontWeight: '600' },
+  renglon: { gap: espacio.s, borderTopWidth: 1, borderTopColor: colores.borde, paddingTop: espacio.m },
+  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
+  error: { fontSize: letra.chica, color: colores.peligro, fontWeight: '600' },
+});

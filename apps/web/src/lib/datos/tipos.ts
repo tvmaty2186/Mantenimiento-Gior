@@ -842,6 +842,17 @@ export interface Conformidad extends DatosConformidad {
   hash: string;
 }
 
+/** Cierre que el técnico manda al finalizar desde la app (ADR 149). Inmutable. */
+export interface CierreOrden {
+  tecnicoNombre: string;
+  fecha: string;
+  comentario: string | null;
+  firmaTecnico: Trazos;
+  /** Si nadie del local firmó, por qué; null si firmó (la firma está en la conformidad). */
+  motivoSinFirma: string | null;
+  materiales: { descripcion: string; unidad: string; cantidad: number; deLoEntregado: boolean }[];
+}
+
 /** Lo mínimo de una OT para firmar su conformidad (el encargado no ve las OT completas). */
 export interface OtParaConformidad {
   numero: number;
@@ -1618,6 +1629,8 @@ export interface Repositorio {
   guardarProgramaAuditoria(empresaId: string, id: string | null, datos: DatosProgramaAuditoria, version: number | null): Promise<Resultado<{ id: string }>>;
   /** Conformidades de la OT, la más nueva primero. */
   conformidades(empresaId: string, ordenId: string): Promise<Conformidad[]>;
+  /** El último cierre del técnico (ADR 149), o null si la OT no se finalizó desde la app nueva. */
+  cierreOrden(empresaId: string, ordenId: string): Promise<CierreOrden | null>;
   otParaConformidad(empresaId: string, ordenId: string): Promise<OtParaConformidad | null>;
   firmarConformidad(empresaId: string, ordenId: string, datos: DatosConformidad): Promise<Resultado<{ id: string }>>;
   /** Portal (ADR 125): técnico y día de la visita del pedido; null si no tiene OT (o está cancelada). */
