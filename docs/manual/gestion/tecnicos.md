@@ -61,8 +61,10 @@ Ayuda: "Elegí un día: sus OT, las otras tareas que cargó y su recorrido por l
 | ‹ Día anterior · › Día siguiente · Hoy | Botones | Cambian el día | **Día siguiente** y **Hoy** no aparecen si ya es hoy |
 | Ir a otro día y **Ver día** | Campo de fecha (dd/mm/aaaa) y botón | Abre ese día | — |
 | **OT del día (N)** | Lista | Hora, código (abre la OT), estado, "De un pedido" si vino de un local, título y local. Son las OT del técnico programadas, empezadas o terminadas ese día, o en las que anotó algo | Sin OT: "No hay OT de este día." |
-| **Otras tareas (N)** | Tabla | **Hora**, **Lugar** y **Qué hiciste**: lo que el técnico cargó en la app | Sin tareas: "No hay tareas cargadas este día." |
+| **Otras tareas (N)** | Tabla | **Hora**, **Lugar** y **Qué hiciste**: lo que el técnico cargó en la app. Si anotó materiales, abajo: "Materiales: 2,5 m Burlete de goma, 8 u Tornillos autoperforantes" (ADR 150) | Sin tareas: "No hay tareas cargadas este día." |
 | **Recorrido (N)** | Tabla (al final; en celular, lista) | Ayuda "Las llegadas y salidas las marca el sistema solo, con el GPS del celular." Columnas **Local**, **Llegó**, **Se fue** y **Tiempo** ("45 min", "1 h 05 min"). **Se fue** puede decir **Sigue ahí** (verde, hoy, todavía está) o **Sin ubicación desde las hh:mm** (amarillo: el celular dejó de mandar la ubicación). "Antes de las 00:00" si llegó el día anterior (ADR 145) | Sin locales: "No estuvo en ningún local este día." |
+| **Materiales usados (N)** | Tabla (debajo de Recorrido; en celular, lista) | Lo que el técnico usó ese día: **Hora**, **Cantidad** ("2,5 m"), **Material** y **Dónde se usó** (el código de la OT, que la abre, o el texto de la tarea, y el local). Sale del cierre de las OT (ADR 149) y de sus tareas (ADR 150) | Sin materiales: "No se anotaron materiales usados este día." |
+| **Solicitudes (N)** | Lista (al final) | Lo que pidió el técnico (o se pidió para él) ese día: hora, código (abre la solicitud), estado, **Urgente**, la OT si es de una, qué pidió y el motivo | Sin solicitudes: "No hubo solicitudes de materiales este día." |
 | **Días con actividad** | Tabla (a la derecha; abajo en celular) | Los últimos 60 días con algo: **Día** (abre ese día), **OT** y **Tareas**. El día abierto va resaltado | Sin actividad: "No hay actividad en estos días." |
 
 Desde el panel no se cargan ni se corrigen tareas: las carga el técnico en la app, el mismo día o el siguiente.
@@ -99,7 +101,7 @@ queda como etiqueta. Falta tocar **Guardar técnico** para guardarla en el técn
 | Ya existe un área con ese nombre. | En la ventana, si el nombre está repetido |
 
 ## Datos demo
-Informe diario: Tomás Técnico (`usr-tec`) tiene tareas hoy y ayer ("Taller central") y OT en otros días (ver **Días con actividad**).
+Informe diario: Tomás Técnico (`usr-tec`) tiene tareas hoy y ayer ("Taller central") y OT en otros días (ver **Días con actividad**). Hoy: la tarea de la cámara de frío con 2,5 m de Burlete de goma y 8 Tornillos, y la solicitud SOL-000009 (Nueva). Tamara (`usr-tec2`) tiene materiales de la OT-000006 el 02/12/2026.
 `admin@demo.gior` ve "+ Nueva especialidad"; `coordinador@demo.gior` puede elegir especialidades pero no crearlas.
 
 ## + Nuevo … en las listas

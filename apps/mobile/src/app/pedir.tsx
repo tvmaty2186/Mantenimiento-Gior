@@ -36,11 +36,11 @@ function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; 
 /** Pedir materiales desde la app (ADR 069): categoría, qué y cuánto, y si es urgente. Desde una OT queda unida a ella. */
 export default function Pedir() {
   const { empresa } = useSesion();
-  const { ot, otCodigo } = useLocalSearchParams<{ ot?: string; otCodigo?: string }>();
+  const { ot, otCodigo, motivo: motivoInicial } = useLocalSearchParams<{ ot?: string; otCodigo?: string; motivo?: string }>();
   const [categoria, setCategoria] = useState<CategoriaPedido>('repuesto');
   const [renglones, setRenglones] = useState<RenglonPedido[]>([{ ...VACIO }]);
   const [urgente, setUrgente] = useState(false);
-  const [motivo, setMotivo] = useState('');
+  const [motivo, setMotivo] = useState(motivoInicial ?? '');
   const [articulos, setArticulos] = useState<ArticuloApp[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);

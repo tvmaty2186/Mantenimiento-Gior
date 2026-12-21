@@ -5,6 +5,8 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-21 | tecnicos/app.md | **Informe diario con materiales y solicitudes** (ADR 150): al final, secciones **Materiales usados** (de las OT y de las tareas) y **Solicitudes** del día. En **Nueva tarea** / **Editar tarea**: **Materiales usados** (Descripción, Cantidad, Unidad, **Agregar material**, **Quitar**) y **Pedido de materiales** con **Pedir materiales** (abre el pedido con el motivo escrito). Rehacer el video del informe diario. |
+| 2026-12-21 | gestion/tecnicos.md | Informe diario del técnico: tablas nuevas al final, **Materiales usados (N)** y **Solicitudes (N)**; en **Otras tareas** se ven los materiales de cada tarea. Demo: Tomás hoy (SOL-000009). |
 | 2026-12-21 | tecnicos/app.md | **La OT se completa en una sola pantalla** (ADR 149): antes de Iniciar se lee todo; en curso, cada formulario va en su tarjeta dentro de la OT (ya no hay botón Completar), y abajo **Comentarios del trabajo**, **Materiales usados** (de lo entregado o **Agregar material**), **Pedido de materiales**, **Firma del local** (o **No hay quien firme** con el motivo) y **Firma del técnico**. **Finalizar** muestra **Para finalizar falta:** con botones que llevan a cada parte. **Fotos y archivos** con miniaturas (videos con ▶). Rehacer los videos de Empezar, Completar y Finalizar una OT. |
 | 2026-12-21 | gestion/ficha-ot.md | Sección nueva **Cierre del técnico** en la OT: comentario, materiales usados, motivo si no firmó el local y firma del técnico. Demo: OT-000006. |
 | 2026-12-21 | gestion/planilla-turnos.md | Se sacó el recuadro **De guardia ahora** de Turnos (planilla y vista semanal), a pedido del dueño. |

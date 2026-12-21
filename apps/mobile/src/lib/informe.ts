@@ -1,4 +1,4 @@
-import { leerInforme, type InformeDiario } from '@gior/shared';
+import { leerInforme, type InformeDiario, type MaterialTarea } from '@gior/shared';
 import { supabase } from './supabase';
 import { conCache, type ConCache } from './almacen';
 import { fallo } from './datos';
@@ -16,6 +16,8 @@ export interface DatosTarea {
   localId: string | null;
   lugar: string;
   descripcion: string;
+  /** Materiales que usó (ADR 150). */
+  materiales: MaterialTarea[];
 }
 
 /** Suma una tarea (la base controla que sea de hoy o de ayer y de quien está conectado). */
@@ -26,6 +28,7 @@ export async function agregarTarea(empresaId: string, fecha: string, d: DatosTar
     local_id: d.localId,
     lugar: d.localId ? null : d.lugar.trim(),
     descripcion: d.descripcion.trim(),
+    materiales: d.materiales,
   });
   if (error) fallo(error);
 }
@@ -33,7 +36,7 @@ export async function agregarTarea(empresaId: string, fecha: string, d: DatosTar
 export async function editarTarea(id: string, version: number, d: DatosTarea): Promise<void> {
   const { data, error } = await supabase
     .from('tareas_diarias')
-    .update({ local_id: d.localId, lugar: d.localId ? null : d.lugar.trim(), descripcion: d.descripcion.trim(), version })
+    .update({ local_id: d.localId, lugar: d.localId ? null : d.lugar.trim(), descripcion: d.descripcion.trim(), materiales: d.materiales, version })
     .eq('id', id)
     .select('id');
   if (error) fallo(error);

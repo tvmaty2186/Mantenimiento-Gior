@@ -115,10 +115,12 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | "Lo que hiciste hoy: las OT salen solas; sumá las otras tareas con Agregar tarea." | Ayuda | — | Hoy y ayer |
 | "Las tareas se cargan y corrigen el mismo día o el siguiente." | Ayuda | Ese día ya no se puede cambiar | Días anteriores a ayer |
 | **OT del día** | Sección | Tus OT de ese día: "OT (número) · título", local y "De un pedido" si vino de un local. Al tocar una, se abre | Siempre. Sin OT: "No hay OT de este día." |
-| **Otras tareas** | Sección | Hora, dónde y qué hiciste. Al tocar una (hoy o ayer) se abre para corregirla o borrarla | Siempre. Sin tareas: "No hay tareas cargadas este día." |
+| **Otras tareas** | Sección | Hora, dónde y qué hiciste; si anotaste materiales, abajo "Materiales: 2,5 m Burlete de goma, 8 u Tornillos". Al tocar una (hoy o ayer) se abre para corregirla o borrarla | Siempre. Sin tareas: "No hay tareas cargadas este día." |
 | **Agregar tarea** | Botón | Abre **Nueva tarea** | Hoy y ayer |
 | **Recorrido** | Sección (al final) | Ayuda "Las llegadas y salidas las marca el sistema solo, con el GPS del celular." y, por cada local, "Llegó 10:05 · Se fue 11:20 · 1 h 15 min". Si seguís ahí: "Sigue ahí"; si el celular dejó de mandar la ubicación: "Sin ubicación desde las hh:mm" (ADR 145) | Siempre. Sin locales: "No estuviste en ningún local este día." |
-| **Nueva tarea** / **Editar tarea** | Formulario | **Dónde la hiciste** (lista de tus locales con **Buscar local**, o **Otro lugar** para escribirlo; **Cambiar** vuelve a elegir) y **Qué hiciste** (hasta 2000 letras). Botones **Guardar tarea**, **Borrar tarea** (solo al editar) y **Cancelar** | Al tocar Agregar tarea o una tarea |
+| **Materiales usados** | Sección (debajo de Recorrido) | Todo lo que usaste ese día: "2,5 m · Burlete de goma" y abajo la hora, la OT ("OT 123") o la tarea, y el local. Sale de las OT que finalizaste (ADR 149) y de tus tareas (ADR 150) | Siempre. Sin nada: "No se anotaron materiales usados este día." |
+| **Solicitudes** | Sección (al final) | Lo que pediste ese día: "SOL 9" (y la OT si es de una), qué pediste, el motivo, el estado (Nueva, En el pañol, En compras, Para retirar, Entregada, Rechazada, Cancelada), **Urgente** si lo marcaste y la hora | Siempre. Sin pedidos: "No hubo solicitudes de materiales este día." |
+| **Nueva tarea** / **Editar tarea** | Formulario | **Dónde la hiciste** (lista de tus locales con **Buscar local**, o **Otro lugar** para escribirlo; **Cambiar** vuelve a elegir) y **Qué hiciste** (hasta 2000 letras). Después **Materiales usados** (ayuda "Si usaste materiales en esta tarea, anotalos acá."; por material **Descripción**, **Cantidad**, **Unidad** y **Quitar**; botón **Agregar material**) y **Pedido de materiales** (ayuda "Si te falta algo, pedilo. La solicitud queda en la lista del día."; botón **Pedir materiales**). Botones **Guardar tarea**, **Borrar tarea** (solo al editar) y **Cancelar** | Al tocar Agregar tarea o una tarea |
 
 **Captura:** `tecnicos/app/informe-diario`, `tecnicos/app/informe-nueva-tarea`
 
@@ -304,7 +306,14 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 5. Tocá **Guardar tarea**: aparece "Listo. Se guardó la tarea." y queda en **Otras tareas**.
 - Para corregirla, tocala, cambiá lo que haga falta y **Guardar tarea**; para sacarla, **Borrar tarea** ("Se borró la tarea.").
 - Se puede cargar o corregir hoy y ayer. Necesita señal: sin señal dice "Sin señal no se puede guardar la tarea. Probá de nuevo en un rato.".
-- Errores: "Escribí qué hiciste." y "Elegí el local o escribí el lugar.".
+- Errores: "Escribí qué hiciste.", "Elegí el local o escribí el lugar." y "Revisá los materiales: a uno le falta el nombre o la cantidad.".
+
+### Anotar materiales o pedir algo en una tarea propia
+1. En el **Informe diario**, tocá **Agregar tarea** (o tocá una tarea de hoy o de ayer).
+2. En **Materiales usados** tocá **Agregar material** y escribí **Descripción** (ej.: "Burlete de goma"), **Cantidad** (ej.: "2,5") y **Unidad** (ej.: "m"). Repetí para cada material; **Quitar** saca uno.
+3. Tocá **Guardar tarea**. Lo anotado aparece en la tarea y en **Materiales usados**, al final del informe.
+4. Si te falta algo, en **Pedido de materiales** tocá **Pedir materiales**: se abre el pedido con el **Motivo** ya escrito (el lugar y lo que hiciste). Completalo y tocá **Enviar pedido** (ver **Pedir materiales**). El pedido aparece en **Solicitudes**, al final del informe de ese día.
+- Por ahora lo que anotás no descuenta stock.
 
 ### Ir al local
 1. En la OT, tocá **Cómo llegar**.

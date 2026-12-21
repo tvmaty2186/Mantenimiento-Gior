@@ -177,6 +177,24 @@ test.describe('Técnicos: informe diario (ADR 144)', () => {
     await expect(tareas).toContainText('Ajusté la puerta de la cámara de frío');
     await expect(page.getByRole('region', { name: 'Días con actividad' }).getByRole('link').first()).toBeVisible();
   });
+
+  test('abajo de todo, los materiales usados y las solicitudes del día (ADR 150)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/tecnicos/usr-tec/informe');
+    // La tarea propia muestra lo que usó.
+    await expect(page.getByRole('region', { name: /Otras tareas/ })).toContainText('Materiales: 2,5 m Burlete de goma, 8 u Tornillos autoperforantes');
+    const materiales = page.getByRole('region', { name: /Materiales usados/ });
+    const fila = materiales.getByRole('row').filter({ hasText: 'Burlete de goma' });
+    await expect(fila).toContainText('2,5 m');
+    await expect(fila).toContainText('Ajusté la puerta de la cámara de frío');
+    await expect(fila).toContainText('Palermo');
+    const solicitudes = page.getByRole('region', { name: /Solicitudes/ });
+    await expect(solicitudes).toContainText('5 m Burlete de goma');
+    await expect(solicitudes).toContainText('Nueva');
+    await solicitudes.getByRole('link', { name: 'SOL-000009' }).click();
+    await expect(page).toHaveURL(/\/admin\/solicitudes\/sol-9$/);
+  });
 });
 
 test.describe('Informes diarios de todos los técnicos (pedido del 21/12)', () => {

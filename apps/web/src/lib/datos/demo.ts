@@ -42,6 +42,7 @@ import {
   avisoObligatorio,
   type DiaConActividad,
   type InformeDiario,
+  type MaterialTarea,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
@@ -256,7 +257,7 @@ interface EstadoDemo {
   /** Llegadas y salidas marcadas en la app (ADR 094). */
   marcasVisita: Array<Omit<MarcaVisita, 'localNombre' | 'tecnico'> & { empresaId: string }>;
   /** Tareas del informe diario que carga el técnico (ADR 144). */
-  tareasDiarias: Array<{ id: string; empresaId: string; usuarioId: string; fecha: string; localId: string | null; lugar: string | null; descripcion: string; creadoEn: string; version: number }>;
+  tareasDiarias: Array<{ id: string; empresaId: string; usuarioId: string; fecha: string; localId: string | null; lugar: string | null; descripcion: string; creadoEn: string; version: number; materiales?: MaterialTarea[] }>;
   /** Pedidos de ubicación en vivo (ADR 095). */
   pedidosUbicacion: Array<Omit<PedidoUbicacion, 'tecnico' | 'pedidoPor'> & { empresaId: string; pedidoPorId: string }>;
   entregas: Map<string, EntregaDemo>;
@@ -1805,7 +1806,7 @@ function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): 
     tareas: e.tareasDiarias
       .filter((t) => t.empresaId === empresaId && t.usuarioId === usuarioId && t.fecha === fecha)
       .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))
-      .map((t) => ({ id: t.id, localId: t.localId, local: nombreLocal(t.localId), lugar: t.lugar, descripcion: t.descripcion, version: t.version, creadoEn: t.creadoEn })),
+      .map((t) => ({ id: t.id, localId: t.localId, local: nombreLocal(t.localId), lugar: t.lugar, descripcion: t.descripcion, version: t.version, creadoEn: t.creadoEn, materiales: t.materiales ?? [] })),
     ordenes: [...e.ordenes.values()]
       .filter((o) => o.empresaId === empresaId && o.asignados.some((a) => a.id === usuarioId)
         && (delDia(o.programadaPara) || delDia(o.iniciadaEn) || delDia(o.finalizadaEn)))
@@ -1819,6 +1820,26 @@ function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): 
       .filter((v) => v.empresaId === empresaId && v.usuarioId === usuarioId && diaDe(v.fecha) === fecha)
       .sort((a, b) => a.fecha.localeCompare(b.fecha))
       .map((v) => ({ tipo: v.tipo, localId: v.localId, local: nombreLocal(v.localId), registradaEn: v.fecha, origen: 'gps' as const })),
+    // ADR 150: lo usado en las OT que cerró ese día y en sus tareas propias, y lo que pidió.
+    materiales: [
+      ...[...e.cierres.entries()]
+        .filter(([, c]) => c.empresaId === empresaId && c.tecnicoNombre === nombreDe(usuarioId) && delDia(c.fecha))
+        .flatMap(([otId, c]) => {
+          const o = e.ordenes.get(otId);
+          return c.materiales.map((m) => ({ descripcion: m.descripcion, unidad: m.unidad, cantidad: m.cantidad, otId, otNumero: o?.numero ?? null, tarea: null, local: nombreLocal(o?.localId ?? null), hora: c.fecha }));
+        }),
+      ...e.tareasDiarias
+        .filter((t) => t.empresaId === empresaId && t.usuarioId === usuarioId && t.fecha === fecha)
+        .flatMap((t) => (t.materiales ?? []).map((m) => ({ ...m, otId: null, otNumero: null, tarea: t.descripcion, local: nombreLocal(t.localId) ?? t.lugar, hora: t.creadoEn }))),
+    ].sort((a, b) => a.hora.localeCompare(b.hora)),
+    solicitudes: [...e.solicitudes.values()]
+      .filter((x) => x.empresaId === empresaId && (x.solicitanteId === usuarioId || x.paraId === usuarioId) && delDia(x.creadoEn))
+      .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))
+      .map((x) => ({
+        id: x.id, numero: x.numero, categoria: x.categoria, estado: x.estado, motivo: x.motivo, urgente: x.urgente, creadoEn: x.creadoEn,
+        otNumero: null,
+        detalle: x.items.map((i) => `${String(i.cantidad).replace('.', ',')} ${i.unidad} ${i.descripcion}`).join(', '),
+      })),
   };
 }
 
@@ -1919,7 +1940,9 @@ function crearSeguimiento() {
     { id: 'tar-2', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ayer)), localId: null, lugar: 'Taller central',
       descripcion: 'Ordené y limpié las herramientas de la camioneta.', creadoEn: new Date(ayer - 60 * 60_000).toISOString(), version: 1 },
     { id: 'tar-3', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ahora)), localId: 'loc-palermo', lugar: null,
-      descripcion: 'Ajusté la puerta de la cámara de frío que no cerraba.', creadoEn: new Date(ahora - 20 * 60_000).toISOString(), version: 1 },
+      descripcion: 'Ajusté la puerta de la cámara de frío que no cerraba.', creadoEn: new Date(ahora - 20 * 60_000).toISOString(), version: 1,
+      // ADR 150: materiales que usó en una tarea propia.
+      materiales: [{ descripcion: 'Burlete de goma', unidad: 'm', cantidad: 2.5 }, { descripcion: 'Tornillos autoperforantes', unidad: 'u', cantidad: 8 }] },
   ];
 
   const creadoEn = new Date(ahora - 3 * 3600_000).toISOString();
@@ -2084,6 +2107,10 @@ function crearSolicitudes(ahora: number) {
     [['nueva', null, 'usr-tec'], ['rechazada', 'Ya hay una en el local', 'usr-coord']]);
   sol(7, { categoria: 'repuesto', solicitanteId: 'usr-tec', items: [it('Filtro de campana', 1, 'u', 'art-filtro')] },
     [['nueva', null, 'usr-tec'], ['cancelada', null, 'usr-tec']]);
+  // Pedida hoy desde una tarea propia (ADR 150): sale en el informe diario de Tomás.
+  sol(9, { categoria: 'insumo', solicitanteId: 'usr-tec', creadoEn: hace(0.25), localId: 'loc-palermo',
+    motivo: 'Palermo: Ajusté la puerta de la cámara de frío que no cerraba.', items: [it('Burlete de goma', 5, 'm')] },
+    [['nueva', null, 'usr-tec']]);
   // Entregada en parte (ADR 129): queda en el pañol con lo que falta.
   sol(8, { categoria: 'insumo', solicitanteId: 'usr-tec', localId: 'loc-palermo', entregaId: 'ent-5',
     items: [it('Cinta aisladora', 10), it('Precintos x100', 4, 'paq')] },

@@ -14,6 +14,38 @@ export interface TareaDiaria {
   descripcion: string;
   version: number;
   creadoEn: string;
+  /** Lo que usó en la tarea (ADR 150). */
+  materiales: MaterialTarea[];
+}
+
+/** Un material usado en una tarea propia (ADR 150): lo mismo que controla privado.materiales_validos. */
+export interface MaterialTarea {
+  descripcion: string;
+  unidad: string;
+  cantidad: number;
+}
+
+/** Un material usado en el día: de una OT (ADR 149) o de una tarea propia. */
+export interface MaterialDelDia extends MaterialTarea {
+  otId: string | null;
+  otNumero: number | null;
+  tarea: string | null;
+  local: string | null;
+  hora: string;
+}
+
+/** Una solicitud del día (la pidió el técnico o se pidió para él). */
+export interface SolicitudDelDia {
+  id: string;
+  numero: number;
+  categoria: string;
+  estado: string;
+  motivo: string | null;
+  urgente: boolean;
+  creadoEn: string;
+  otNumero: number | null;
+  /** "6 u Cinta aisladora, 2,5 m Cable". */
+  detalle: string;
 }
 
 export interface OtDelDia {
@@ -86,6 +118,8 @@ export interface InformeDiario {
   tareas: TareaDiaria[];
   ordenes: OtDelDia[];
   visitas: VisitaDelDia[];
+  materiales: MaterialDelDia[];
+  solicitudes: SolicitudDelDia[];
 }
 
 export interface DiaConActividad {
@@ -113,6 +147,7 @@ export function leerInforme(x: unknown): InformeDiario {
       descripcion: String(t.descripcion ?? ''),
       version: Number(t.version ?? 1),
       creadoEn: String(t.creado_en ?? ''),
+      materiales: lista(t.materiales).map(leerMaterial),
     })),
     ordenes: lista(r.ordenes).map((o) => ({
       id: String(o.id),
@@ -134,7 +169,47 @@ export function leerInforme(x: unknown): InformeDiario {
       registradaEn: String(v.registrada_en ?? ''),
       origen: v.origen === 'gps' || v.origen === 'sin_ubicacion' ? v.origen : 'manual',
     })),
+    materiales: lista(r.materiales).map((m) => ({
+      ...leerMaterial(m),
+      otId: txt(m.ot_id),
+      otNumero: m.ot_numero == null ? null : Number(m.ot_numero),
+      tarea: txt(m.tarea),
+      local: txt(m.local),
+      hora: String(m.hora ?? ''),
+    })),
+    solicitudes: lista(r.solicitudes).map((x) => ({
+      id: String(x.id),
+      numero: Number(x.numero ?? 0),
+      categoria: String(x.categoria ?? ''),
+      estado: String(x.estado ?? ''),
+      motivo: txt(x.motivo),
+      urgente: Boolean(x.urgente),
+      creadoEn: String(x.creado_en ?? ''),
+      otNumero: x.ot_numero == null ? null : Number(x.ot_numero),
+      detalle: String(x.detalle ?? ''),
+    })),
   };
+}
+
+const leerMaterial = (m: Fila): MaterialTarea => ({
+  descripcion: String(m.descripcion ?? ''),
+  unidad: String(m.unidad ?? 'u'),
+  cantidad: Number(m.cantidad ?? 0),
+});
+
+/** "2,5 m" */
+export const cantidadMaterial = (m: Pick<MaterialTarea, 'cantidad' | 'unidad'>) => `${String(m.cantidad).replace('.', ',')} ${m.unidad}`;
+
+/** Lo mismo que privado.materiales_validos: hasta 50, nombre 1 a 120, unidad 1 a 12, cantidad mayor a 0. */
+export function materialesValidos(lista: readonly MaterialTarea[]): boolean {
+  return (
+    lista.length <= 50 &&
+    lista.every((m) => {
+      const d = m.descripcion.trim();
+      const u = m.unidad.trim();
+      return d.length >= 1 && d.length <= 120 && u.length >= 1 && u.length <= 12 && Number.isFinite(m.cantidad) && m.cantidad > 0 && m.cantidad <= 9_999_999;
+    })
+  );
 }
 
 export function leerDias(x: unknown): DiaConActividad[] {

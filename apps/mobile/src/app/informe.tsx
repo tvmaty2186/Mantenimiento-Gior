@@ -2,7 +2,20 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { armarRecorrido, diaEditable, dondeTarea, duracionCorta, horaLatina, sumarDias, validarTarea, type InformeDiario, type TareaDiaria } from '@gior/shared';
+import {
+  armarRecorrido,
+  cantidadMaterial,
+  diaEditable,
+  dondeTarea,
+  duracionCorta,
+  horaLatina,
+  materialesValidos,
+  sumarDias,
+  validarTarea,
+  type InformeDiario,
+  type MaterialTarea,
+  type TareaDiaria,
+} from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
@@ -15,12 +28,35 @@ import { useSesion } from '@/lib/sesion';
 import { localesParaVisita, miVisitaAbierta } from '@/lib/visitas';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 import { mensajeError } from '@/utils/errores';
+import { leerNumero } from '@/utils/numeros';
 import { fechaLarga } from '@/utils/inicio';
-import { hoyArgentina } from '@/utils/materiales';
+import { ESTADO_SOLICITUD, hoyArgentina, type EstadoSolicitud } from '@/utils/materiales';
 import { ESTADO_ORDEN, type EstadoOrden } from '@/utils/ordenes';
 import { filtrarLocales, type LocalParaVisita } from '@/utils/visitas';
 
-type Edicion = { id: string | null; version: number; localId: string | null; lugar: string; descripcion: string; otro: boolean };
+type MaterialEditado = { descripcion: string; cantidad: string; unidad: string };
+type Edicion = {
+  id: string | null;
+  version: number;
+  localId: string | null;
+  lugar: string;
+  descripcion: string;
+  otro: boolean;
+  materiales: MaterialEditado[];
+};
+
+/** Lo que escribió el técnico, listo para la base; null si alguno no vale (ADR 150). */
+function materialesDeEdicion(lista: readonly MaterialEditado[]): MaterialTarea[] | null {
+  const llenos = lista.filter((m) => m.descripcion.trim() || m.cantidad.trim());
+  const salida: MaterialTarea[] = [];
+  for (const m of llenos) {
+    const n = leerNumero(m.cantidad);
+    if (typeof n !== 'number') return null;
+    salida.push({ descripcion: m.descripcion.trim(), unidad: m.unidad.trim() || 'u', cantidad: n });
+  }
+  return materialesValidos(salida) ? salida : null;
+}
+
 
 /**
  * Informe diario (ADR 144): las OT del día salen solas, las llegadas y salidas también; el técnico suma las otras
@@ -37,7 +73,7 @@ export default function Informe() {
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [edicion, setEdicion] = useState<Edicion | null>(null);
-  const [errores, setErrores] = useState<{ descripcion?: string; donde?: string }>({});
+  const [errores, setErrores] = useState<{ descripcion?: string; donde?: string; materiales?: string }>({});
   const [buscar, setBuscar] = useState('');
   const [guardando, setGuardando] = useState(false);
   const editable = diaEditable(fecha, hoy);
@@ -76,21 +112,26 @@ export default function Informe() {
     setBuscar('');
     // Si marcó Llegué, la tarea viene con ese local.
     const v = empresa && sesion ? await miVisitaAbierta(empresa.id, sesion.user.id).catch(() => null) : null;
-    setEdicion({ id: null, version: 1, localId: fecha === hoy ? (v?.datos?.localId ?? null) : null, lugar: '', descripcion: '', otro: false });
+    setEdicion({ id: null, version: 1, localId: fecha === hoy ? (v?.datos?.localId ?? null) : null, lugar: '', descripcion: '', otro: false, materiales: [] });
   };
   const editar = (t: TareaDiaria) => {
     setAviso(null);
     setErrores({});
     setBuscar('');
-    setEdicion({ id: t.id, version: t.version, localId: t.localId, lugar: t.lugar ?? '', descripcion: t.descripcion, otro: !t.localId });
+    setEdicion({ id: t.id, version: t.version, localId: t.localId, lugar: t.lugar ?? '', descripcion: t.descripcion, otro: !t.localId, materiales: t.materiales.map((m) => ({ descripcion: m.descripcion, cantidad: String(m.cantidad).replace('.', ','), unidad: m.unidad })) });
   };
 
   const guardar = async () => {
     if (!empresa || !edicion) return;
-    const d = { localId: edicion.otro ? null : edicion.localId, lugar: edicion.otro ? edicion.lugar : '', descripcion: edicion.descripcion };
+    const materiales = materialesDeEdicion(edicion.materiales);
+    const d = { localId: edicion.otro ? null : edicion.localId, lugar: edicion.otro ? edicion.lugar : '', descripcion: edicion.descripcion, materiales: materiales ?? [] };
     const mal = validarTarea(d);
     if (mal) {
       setErrores(mal === 'descripcion' ? { descripcion: textos.mensajes.escribiQueHiciste } : { donde: textos.mensajes.elegiDonde });
+      return;
+    }
+    if (!materiales) {
+      setErrores({ materiales: textos.mensajes.revisaMaterialesTarea });
       return;
     }
     setGuardando(true);
@@ -121,6 +162,16 @@ export default function Informe() {
     } finally {
       setGuardando(false);
     }
+  };
+
+  const ponerMaterial = (i: number, c: Partial<MaterialEditado>) =>
+    edicion && setEdicion({ ...edicion, materiales: edicion.materiales.map((m, j) => (j === i ? { ...m, ...c } : m)) });
+  // Pedir materiales para una tarea propia: abre el pedido con el motivo ya escrito (la solicitud sale en el informe del día).
+  const pedirParaTarea = () => {
+    if (!edicion) return;
+    const donde = edicion.otro ? edicion.lugar.trim() : (locales.find((l) => l.id === edicion.localId)?.nombre ?? '');
+    const motivo = [donde, edicion.descripcion.trim()].filter(Boolean).join(': ').slice(0, 500);
+    router.push({ pathname: '/pedir', params: motivo ? { motivo } : {} });
   };
 
   const opciones = useMemo(() => filtrarLocales(locales, buscar).slice(0, 6), [locales, buscar]);
@@ -210,6 +261,9 @@ export default function Informe() {
             >
               <Text style={estilosSeccion.meta}>{`${horaLatina(t.creadoEn)} · ${dondeTarea(t)}`}</Text>
               <Text style={estilosSeccion.texto}>{t.descripcion}</Text>
+              {t.materiales.length ? (
+                <Text style={estilosSeccion.meta}>{`${textos.etiquetas.materialesUsadosCorto}: ${t.materiales.map((m) => `${cantidadMaterial(m)} ${m.descripcion}`).join(', ')}`}</Text>
+              ) : null}
             </Pressable>
           ))
         )}
@@ -273,6 +327,46 @@ export default function Informe() {
             error={errores.descripcion}
             onChangeText={(descripcion) => setEdicion({ ...edicion, descripcion })}
           />
+
+          {/* Materiales que usó en esta tarea (ADR 150) */}
+          <View style={estilos.separador} />
+          <Text style={estilos.etiqueta}>{textos.titulos.materialesUsados}</Text>
+          <Text style={estilosSeccion.meta}>{textos.ayudas.materialesTarea}</Text>
+          {errores.materiales ? (
+            <Text accessibilityRole="alert" style={estilos.error}>
+              {errores.materiales}
+            </Text>
+          ) : null}
+          {edicion.materiales.map((m, i) => (
+            <View key={i} style={estilos.material}>
+              <Campo etiqueta={textos.etiquetas.descripcion} value={m.descripcion} onChangeText={(t) => ponerMaterial(i, { descripcion: t })} maxLength={120} />
+              <View style={estilos.fila}>
+                <View style={{ flex: 2 }}>
+                  <Campo etiqueta={textos.etiquetas.cantidad} keyboardType="decimal-pad" value={m.cantidad} onChangeText={(t) => ponerMaterial(i, { cantidad: t })} maxLength={12} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Campo etiqueta={textos.etiquetas.unidad} value={m.unidad} onChangeText={(t) => ponerMaterial(i, { unidad: t })} maxLength={12} />
+                </View>
+              </View>
+              <Boton variante="secundario" onPress={() => setEdicion({ ...edicion, materiales: edicion.materiales.filter((_, j) => j !== i) })}>
+                {textos.botones.quitar}
+              </Boton>
+            </View>
+          ))}
+          {edicion.materiales.length < 50 ? (
+            <Boton variante="secundario" onPress={() => setEdicion({ ...edicion, materiales: [...edicion.materiales, { descripcion: '', cantidad: '', unidad: 'u' }] })}>
+              {textos.botones.agregarMaterial}
+            </Boton>
+          ) : null}
+
+          {/* Pedir materiales desde una tarea propia */}
+          <View style={estilos.separador} />
+          <Text style={estilos.etiqueta}>{textos.titulos.pedidoMaterialesOt}</Text>
+          <Text style={estilosSeccion.meta}>{textos.ayudas.pedidoMaterialesTarea}</Text>
+          <Boton variante="secundario" onPress={pedirParaTarea}>
+            {textos.botones.pedirMateriales}
+          </Boton>
+          <View style={estilos.separador} />
           <Boton cargando={guardando} onPress={() => void guardar()}>
             {textos.botones.guardarTarea}
           </Boton>
@@ -311,6 +405,44 @@ export default function Informe() {
           ))
         )}
       </Seccion>
+
+      {/* Lo que se usó y lo que se pidió en el día (ADR 150) */}
+      <Seccion titulo={textos.titulos.materialesUsados}>
+        {!informe || informe.materiales.length === 0 ? (
+          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinMaterialesDelDia}</Text>
+        ) : (
+          informe.materiales.map((m, n) => (
+            <View key={`${m.hora}-${n}`} style={estilosSeccion.renglon}>
+              <Text style={estilos.titulo}>{`${cantidadMaterial(m)} · ${m.descripcion}`}</Text>
+              <Text style={estilosSeccion.meta}>
+                {[horaLatina(m.hora), m.otNumero ? `OT ${m.otNumero}` : m.tarea, m.local].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+          ))
+        )}
+      </Seccion>
+
+      <Seccion titulo={textos.titulos.solicitudesDelDia}>
+        {!informe || informe.solicitudes.length === 0 ? (
+          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinSolicitudesDelDia}</Text>
+        ) : (
+          informe.solicitudes.map((s) => {
+            const e = ESTADO_SOLICITUD[s.estado as EstadoSolicitud] ?? { tono: 'neutro' as const, texto: s.estado };
+            return (
+              <View key={s.id} style={estilosSeccion.renglon}>
+                <Text style={estilos.titulo}>{`SOL ${s.numero}${s.otNumero ? ` · OT ${s.otNumero}` : ''}`}</Text>
+                <Text style={estilosSeccion.texto}>{s.detalle}</Text>
+                {s.motivo ? <Text style={estilosSeccion.meta}>{s.motivo}</Text> : null}
+                <View style={estilosSeccion.fila}>
+                  <Insignia tono={e.tono} texto={e.texto} />
+                  {s.urgente ? <Insignia tono="peligro" texto={textos.estados.urgente} /> : null}
+                  <Text style={estilosSeccion.meta}>{horaLatina(s.creadoEn)}</Text>
+                </View>
+              </View>
+            );
+          })
+        )}
+      </Seccion>
     </ScrollView>
   );
 }
@@ -335,6 +467,9 @@ const estilos = StyleSheet.create({
     borderRadius: 8,
   },
   opcionElegida: { borderColor: colores.marca, backgroundColor: colores.marcaSuave },
+  separador: { height: 1, backgroundColor: colores.borde, marginVertical: espacio.s },
+  material: { gap: espacio.s, paddingBottom: espacio.m, borderBottomWidth: 1, borderBottomColor: colores.borde },
+  fila: { flexDirection: 'row', gap: espacio.m },
   textoOpcion: { fontSize: letra.base, color: colores.texto },
   enlace: { fontSize: letra.base, color: colores.marca, fontWeight: '600', textDecorationLine: 'underline', paddingVertical: espacio.s },
 });

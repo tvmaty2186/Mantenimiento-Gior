@@ -154,3 +154,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [147](147-publicar-turnos.md) | Publicar turnos: los técnicos ven el cronograma cuando se publica y les llega un aviso de lo que cambió | Aceptada |
 | [148](148-presencia-por-celular.md) | Llegadas y salidas por celular: otro celular con la misma cuenta o un salto del GPS no marcan la salida (corrige ADR 145) | Aceptada |
 | [149](149-completar-la-ot-en-una-pantalla.md) | Completar la OT en una sola pantalla de la app (formularios integrados, comentarios, materiales usados, firmas del local y del técnico) y finalizar con el cierre | Aceptada |
+| [150](150-materiales-y-solicitudes-en-el-informe-diario.md) | Materiales usados y solicitudes del día al final del informe diario; materiales y Pedir materiales en las tareas propias | Aceptada |

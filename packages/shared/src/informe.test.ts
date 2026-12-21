@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { armarRecorrido, diaEditable, dondeTarea, duracionCorta, leerDias, leerInforme, sumarDias, validarTarea } from './informe';
+import { armarRecorrido, cantidadMaterial, diaEditable, dondeTarea, duracionCorta, leerDias, leerInforme, materialesValidos, sumarDias, validarTarea } from './informe';
 
 describe('informe diario (ADR 144)', () => {
   it('lee el JSON de la base', () => {
@@ -14,6 +14,18 @@ describe('informe diario (ADR 144)', () => {
     expect(i.ordenes[0]).toMatchObject({ numero: 12, deTicket: true, programadaPara: null });
     expect(i.visitas[0]!.tipo).toBe('salida');
     expect(leerInforme(null).tareas).toEqual([]);
+    expect(leerInforme(null).materiales).toEqual([]);
+    const j = leerInforme({
+      tareas: [{ id: 't', descripcion: 'x', materiales: [{ descripcion: 'Carbones', unidad: 'u', cantidad: 2 }] }],
+      materiales: [{ descripcion: 'Cable', unidad: 'm', cantidad: 2.5, ot_numero: 12, hora: 'h' }],
+      solicitudes: [{ id: 's', numero: 7, detalle: '6 u Cinta', ot_numero: null }],
+    });
+    expect(j.tareas[0]!.materiales[0]).toEqual({ descripcion: 'Carbones', unidad: 'u', cantidad: 2 });
+    expect(cantidadMaterial(j.materiales[0]!)).toBe('2,5 m');
+    expect(j.materiales[0]!.otNumero).toBe(12);
+    expect(j.solicitudes[0]).toMatchObject({ numero: 7, otNumero: null, detalle: '6 u Cinta' });
+    expect(materialesValidos([{ descripcion: 'x', unidad: 'u', cantidad: 0 }])).toBe(false);
+    expect(materialesValidos([{ descripcion: 'x', unidad: 'u', cantidad: 1 }])).toBe(true);
     expect(leerDias([{ fecha: '2026-12-20', tareas: 1, ordenes: 2, visitas: 0 }])[0]!.ordenes).toBe(2);
   });
   it('valida qué y dónde como la base', () => {

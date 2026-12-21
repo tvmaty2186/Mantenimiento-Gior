@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { armarRecorrido, dondeTarea, duracionCorta, puede } from '@gior/shared';
+import { armarRecorrido, cantidadMaterial, dondeTarea, duracionCorta, puede } from '@gior/shared';
 import { Boton, Campo, EntradaFecha, Insignia, cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { ESTADO_ORDEN, codigoOrden } from '@/componentes/estados';
+import { ESTADO_ORDEN, ESTADO_SOLICITUD, codigoOrden, codigoSolicitud } from '@/componentes/estados';
 import { diaConAnio, diaCorto, diaDe, diaLargo, esDia, horaDe, sumarDias } from '@/lib/fechas';
-import type { EstadoOrden } from '@/lib/datos/tipos';
+import type { EstadoOrden, EstadoSolicitud } from '@/lib/datos/tipos';
 
 export const metadata: Metadata = { title: 'Informe diario' };
 
@@ -156,7 +156,14 @@ export default async function PaginaInformeDiario({
                     <tr key={t.id} className="align-top">
                       <td className="numeros py-2 pr-3 font-semibold">{horaDe(t.creadoEn)}</td>
                       <td className="py-2 pr-3 [overflow-wrap:anywhere]">{dondeTarea(t)}</td>
-                      <td className="whitespace-pre-line py-2 [overflow-wrap:anywhere]">{t.descripcion}</td>
+                      <td className="py-2 [overflow-wrap:anywhere]">
+                        <p className="whitespace-pre-line">{t.descripcion}</p>
+                        {t.materiales.length ? (
+                          <p className="text-sm text-texto-2">
+                            {textos.etiquetas.materialesUsadosCorto}: {t.materiales.map((m) => `${cantidadMaterial(m)} ${m.descripcion}`).join(', ')}
+                          </p>
+                        ) : null}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -217,6 +224,91 @@ export default async function PaginaInformeDiario({
               </>
             )}
           </section>
+
+          {/* ADR 150: lo que se usó y lo que se pidió en el día */}
+          <section aria-labelledby="materiales-dia" className={SECCION}>
+            <h2 id="materiales-dia" className="text-xl font-semibold">
+              {textos.titulos.materialesUsados} <span className="numeros text-texto-2">({informe.materiales.length})</span>
+            </h2>
+            {informe.materiales.length === 0 ? (
+              <p className="text-texto-2">{textos.mensajes.sinMaterialesDelDia}</p>
+            ) : (
+              <>
+                <table className="hidden w-full border-collapse text-left sm:table">
+                  <thead className="text-sm text-texto-2">
+                    <tr className="border-b border-borde">
+                      <th scope="col" className="w-16 py-2 pr-3 font-semibold">{textos.etiquetas.hora}</th>
+                      <th scope="col" className="w-28 py-2 pr-3 text-right font-semibold">{textos.etiquetas.cantidad}</th>
+                      <th scope="col" className="py-2 pr-3 font-semibold">{textos.etiquetas.material}</th>
+                      <th scope="col" className="py-2 font-semibold">{textos.etiquetas.dondeSeUso}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-borde">
+                    {informe.materiales.map((m, i) => (
+                      <tr key={`${m.hora}-${i}`} className="align-top">
+                        <td className="numeros py-2 pr-3 font-semibold">{horaDe(m.hora)}</td>
+                        <td className="numeros py-2 pr-3 text-right">{cantidadMaterial(m)}</td>
+                        <td className="py-2 pr-3 [overflow-wrap:anywhere]">{m.descripcion}</td>
+                        <td className="py-2 [overflow-wrap:anywhere]">
+                          <DondeSeUso m={m} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <ul className="divide-y divide-borde sm:hidden">
+                  {informe.materiales.map((m, i) => (
+                    <li key={`${m.hora}-${i}`} className="flex flex-col gap-1 py-2">
+                      <span className="font-semibold [overflow-wrap:anywhere]">
+                        <span className="numeros">{cantidadMaterial(m)}</span> · {m.descripcion}
+                      </span>
+                      <span className="text-sm [overflow-wrap:anywhere]">
+                        <span className="numeros">{horaDe(m.hora)}</span> · <DondeSeUso m={m} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+
+          <section aria-labelledby="solicitudes-dia" className={SECCION}>
+            <h2 id="solicitudes-dia" className="text-xl font-semibold">
+              {textos.titulos.solicitudesDelDia} <span className="numeros text-texto-2">({informe.solicitudes.length})</span>
+            </h2>
+            {informe.solicitudes.length === 0 ? (
+              <p className="text-texto-2">{textos.mensajes.sinSolicitudesDelDia}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-borde">
+                {informe.solicitudes.map((x) => {
+                  const estado = ESTADO_SOLICITUD[x.estado as EstadoSolicitud] ?? { tono: 'neutro' as const, texto: x.estado };
+                  return (
+                    <li key={x.id} className="flex gap-4 py-2">
+                      <span className={cx(HORA, 'pt-2.5 sm:pt-0.5')}>{horaDe(x.creadoEn)}</span>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <Link
+                            href={`/admin/solicitudes/${x.id}`}
+                            className="numeros inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0"
+                          >
+                            {codigoSolicitud(x.numero)}
+                          </Link>
+                          <Insignia tono={estado.tono}>{estado.texto}</Insignia>
+                          {x.urgente ? <Insignia tono="peligro">{textos.estados.urgente}</Insignia> : null}
+                          {x.otNumero ? <span className="numeros text-sm text-texto-2">{codigoOrden(x.otNumero)}</span> : null}
+                        </div>
+                        <p className="[overflow-wrap:anywhere]">
+                          <span className="sr-only">{textos.etiquetas.queSePidio}: </span>
+                          {x.detalle}
+                        </p>
+                        {x.motivo ? <p className="text-sm text-texto-2 [overflow-wrap:anywhere]">{x.motivo}</p> : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
         </div>
 
         <section aria-labelledby="dias" className={cx(SECCION, 'self-start')}>
@@ -254,5 +346,21 @@ export default async function PaginaInformeDiario({
         </section>
       </div>
     </div>
+  );
+}
+
+/** De qué OT o tarea propia salió un material usado (ADR 150). */
+function DondeSeUso({ m }: { m: { otId: string | null; otNumero: number | null; tarea: string | null; local: string | null } }) {
+  return (
+    <>
+      {m.otId && m.otNumero ? (
+        <Link href={`/admin/ordenes/${m.otId}`} className="numeros font-semibold text-marca underline underline-offset-4">
+          {codigoOrden(m.otNumero)}
+        </Link>
+      ) : (
+        <span>{m.tarea}</span>
+      )}
+      {m.local ? <span className="text-texto-2"> · {m.local}</span> : null}
+    </>
   );
 }

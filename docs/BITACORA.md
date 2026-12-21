@@ -80,7 +80,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  Última: 21/12/2026 (17:49), workflow corrido por Claude desde `main` (`339a44f`, **publicar turnos**, **id del celular** para llegadas y salidas, ADR 147 y 148). Antes: 21/12/2026 (13:29), `271de27` (llegadas automáticas y Almanaque). Antes: 21/12/2026 (12:01), `539e71d` (**Informe diario**). Antes: 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**). Antes: 19/12, la corrió Matías desde expo.dev (arreglo del checklist).
+  Última: 21/12/2026 (17:02), workflow corrido por Claude desde `main` (`7e15709`, **OT en una pantalla**, ADR 149). Antes: 21/12/2026, `339a44f` (publicar turnos e id del celular, ADR 147 y 148). Antes: 21/12/2026 (13:29), `271de27` (llegadas automáticas y Almanaque). Antes: 21/12/2026 (12:01), `539e71d` (**Informe diario**). Antes: 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**). Antes: 19/12, la corrió Matías desde expo.dev (arreglo del checklist).
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
   **Otra forma (desde 2026-12-13):** el workflow `apps/mobile/.eas/workflows/actualizar-preview.yml` hace lo mismo
@@ -365,6 +365,11 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-21)
+**Materiales y solicitudes en el informe diario (21/12, ADR 150):** `tareas_diarias.materiales` (jsonb, controlado
+por `privado.materiales_validos`) y `informe_diario()` con las listas `materiales` (cierres de OT + tareas) y
+`solicitudes` del día (migración `20261222000200_informe_materiales_solicitudes.sql`, prueba 089). App: editor de
+materiales y **Pedir materiales** (abre `/pedir` con `motivo`) en la tarea, y dos secciones al final de `app/informe.tsx`.
+Panel: dos tablas al final de `/admin/tecnicos/<id>/informe`. Migración aplicada en producción el 21/12 y app por EAS.
 **Completar la OT en una pantalla (21/12, ADR 149):** `apps/mobile/src/app/ot/[id].tsx` integra los formularios
 (`VistaFormulario` por tarjeta, `components/cierre-ot.tsx`) y el cierre; el borrador vive en el celular
 (`borrador.ot.<id>` en `lib/almacen`). Finalizar encola las respuestas y un ítem `estado` con `cierre`
@@ -815,3 +820,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | Panel: **Entregas** más fácil de leer (columnas en orden de lectura, sin columnas vacías, **Entregas cargadas** con título) y **Turnos** con la parte de arriba inmovilizada y autofiltro/orden en la columna Técnico. |
 | 2026-12-21 | Panel: se sacó el recuadro **De guardia ahora** de Turnos (pedido del dueño). |
 | 2026-12-21 | **La OT se completa en una sola pantalla de la app** (ADR 149): formularios integrados, comentarios, materiales usados, pedido, firma del local (o motivo) y del técnico; Finalizar revisa todo y manda el cierre (`finalizar_ot_app`, tablas `cierres_ot` y `ot_materiales_usados`, migración `20261222000100`). En el panel, **Cierre del técnico**. Miniaturas de fotos y videos. |
+| 2026-12-21 | **Informe diario con Materiales usados y Solicitudes** al final (app y panel) y **materiales y Pedir materiales en las tareas propias** del técnico (ADR 150, migración `20261222000200`, aplicada en producción; app por EAS). |
