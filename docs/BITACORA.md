@@ -368,7 +368,7 @@ desarrollador de Apple (solo para publicar en iPhone).
 `informe_diario` / `informe_diario_dias`; permisos `informe_diario.cargar` / `informe_diario.ver` (Admin y Coordinador
 también con cargar propio, por la jerarquía de roles). App: pantalla `app/informe.tsx` y botón en Inicio. Panel:
 `/admin/tecnicos/[id]/informe` y botón en la ficha. Migraciones `20261221000100_catalogo_permisos.sql` y
-`20261221000200_informe_diario.sql` (prueba pgTAP 084), pendientes de aplicar en producción (necesitan el visto bueno del dueño en el conector de Supabase). La app necesita actualización por EAS para mostrar el botón.
+`20261221000200_informe_diario.sql` (prueba pgTAP 084), aplicadas en producción el 21/12 con el conector de Supabase (aprobado por el dueño). La app necesita actualización por EAS para mostrar el botón.
 **Pedir por mail (21/12, ADR 143):** `MailSolicitud.tsx` en la ficha; `lib/mailSolicitud.ts` (asunto, texto, mailto, .eml con `X-Unsent`) y `lib/pdfSolicitud.ts` (`pdf-lib`). No manda mails desde el servidor. Solo panel.
 **Nueva entrega con solicitudes (21/12, ADR 142):** `/admin/entregas/nueva` muestra arriba `TablaPedidosEntregar`
 (misma preferencia `tabla:pedidos-para-entregar`); Solicitudes antes que Entregas en `ORDEN_INICIO`. Solo panel.
@@ -469,7 +469,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261219002100_admin_aprueba_su_solicitud.sql` (ADR 140; revisado el 19/12 en `schema_migrations`). Panel en Vercel con el último `main` (READY). Edge Function
+`20261221000200_informe_diario.sql` (ADR 144; aplicada el 21/12). Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 4 (mail, WhatsApp o con contraseña, "Poner contraseña", cambiar mail y eliminar; ADR 112 y 139).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
