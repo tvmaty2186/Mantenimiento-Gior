@@ -178,7 +178,7 @@ test.describe('Técnicos: informe diario (ADR 144)', () => {
     await expect(page.getByRole('region', { name: 'Días con actividad' }).getByRole('link').first()).toBeVisible();
   });
 
-  test('abajo de todo, los materiales usados y las solicitudes del día (ADR 150)', async ({ page }) => {
+  test('abajo de todo, los materiales usados y las solicitudes del día, unidas a su tarea (ADR 150 y 151)', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await ingresar(page);
     await page.goto('/admin/tecnicos/usr-tec/informe');
@@ -192,8 +192,13 @@ test.describe('Técnicos: informe diario (ADR 144)', () => {
     const solicitudes = page.getByRole('region', { name: /Solicitudes/ });
     await expect(solicitudes).toContainText('5 m Burlete de goma');
     await expect(solicitudes).toContainText('Nueva');
+    // ADR 151: el pedido hecho desde la tarea queda unido a ella, en los dos sentidos.
+    await expect(solicitudes).toContainText('De la tarea: Ajusté la puerta de la cámara de frío');
+    await expect(page.getByRole('region', { name: /Otras tareas/ })).toContainText('Pedidos: SOL-000009');
     await solicitudes.getByRole('link', { name: 'SOL-000009' }).click();
     await expect(page).toHaveURL(/\/admin\/solicitudes\/sol-9$/);
+    await page.getByRole('link', { name: /Ajusté la puerta de la cámara de frío/ }).click();
+    await expect(page.getByRole('heading', { name: 'Informe diario: Tomás Técnico' })).toBeVisible();
   });
 });
 

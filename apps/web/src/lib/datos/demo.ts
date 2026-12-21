@@ -338,6 +338,8 @@ interface SolicitudDemo {
   motivo: string | null;
   estado: EstadoSolicitud;
   entregaId: string | null;
+  /** Tarea propia del informe diario de la que salió (ADR 151). */
+  tareaId?: string;
   items: ItemSolicitudDemo[];
   historial: Array<{ estado: EstadoSolicitud; comentario: string | null; usuarioId: string | null; creadoEn: string }>;
   creadoEn: string;
@@ -1833,11 +1835,14 @@ function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): 
         .flatMap((t) => (t.materiales ?? []).map((m) => ({ ...m, otId: null, otNumero: null, tarea: t.descripcion, local: nombreLocal(t.localId) ?? t.lugar, hora: t.creadoEn }))),
     ].sort((a, b) => a.hora.localeCompare(b.hora)),
     solicitudes: [...e.solicitudes.values()]
-      .filter((x) => x.empresaId === empresaId && (x.solicitanteId === usuarioId || x.paraId === usuarioId) && delDia(x.creadoEn))
+      .filter((x) => x.empresaId === empresaId && (x.solicitanteId === usuarioId || x.paraId === usuarioId)
+        && (delDia(x.creadoEn) || e.tareasDiarias.some((t) => t.id === x.tareaId && t.fecha === fecha)))
       .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))
       .map((x) => ({
         id: x.id, numero: x.numero, categoria: x.categoria, estado: x.estado, motivo: x.motivo, urgente: x.urgente, creadoEn: x.creadoEn,
         otNumero: null,
+        tareaId: x.tareaId ?? null,
+        tarea: e.tareasDiarias.find((t) => t.id === x.tareaId)?.descripcion ?? null,
         detalle: x.items.map((i) => `${String(i.cantidad).replace('.', ',')} ${i.unidad} ${i.descripcion}`).join(', '),
       })),
   };
@@ -2107,9 +2112,9 @@ function crearSolicitudes(ahora: number) {
     [['nueva', null, 'usr-tec'], ['rechazada', 'Ya hay una en el local', 'usr-coord']]);
   sol(7, { categoria: 'repuesto', solicitanteId: 'usr-tec', items: [it('Filtro de campana', 1, 'u', 'art-filtro')] },
     [['nueva', null, 'usr-tec'], ['cancelada', null, 'usr-tec']]);
-  // Pedida hoy desde una tarea propia (ADR 150): sale en el informe diario de Tomás.
-  sol(9, { categoria: 'insumo', solicitanteId: 'usr-tec', creadoEn: hace(0.25), localId: 'loc-palermo',
-    motivo: 'Palermo: Ajusté la puerta de la cámara de frío que no cerraba.', items: [it('Burlete de goma', 5, 'm')] },
+  // Pedida hoy desde una tarea propia (ADR 150 y 151): queda unida a la tarea tar-3 y sale en el informe diario de Tomás.
+  sol(9, { categoria: 'insumo', solicitanteId: 'usr-tec', creadoEn: hace(0.25), localId: 'loc-palermo', tareaId: 'tar-3',
+    items: [it('Burlete de goma', 5, 'm')] },
     [['nueva', null, 'usr-tec']]);
   // Entregada en parte (ADR 129): queda en el pañol con lo que falta.
   sol(8, { categoria: 'insumo', solicitanteId: 'usr-tec', localId: 'loc-palermo', entregaId: 'ent-5',
@@ -4757,6 +4762,10 @@ export const repositorioDemo: Repositorio = {
     if (!u || !x || x.empresaId !== empresaId || !(await puedeVerSolicitudDemo(x, u.usuarioId))) return null;
     return {
       ...aSolicitudResumenDemo(x), motivo: x.motivo, otId: null, entregaId: x.entregaId,
+      tarea: (() => {
+        const t = estado().tareasDiarias.find((y) => y.id === x.tareaId);
+        return t ? { id: t.id, fecha: t.fecha, descripcion: t.descripcion, usuarioId: t.usuarioId } : null;
+      })(),
       items: (() => {
         const c = cantidadesSolicitudDemo(x);
         return x.items.map((i, n) => ({ ...i, id: `${x.id}:${n}`, reservada: reservadaDemo(x, n), entregada: c[n]!.entregada, enCamino: c[n]!.enCamino }));

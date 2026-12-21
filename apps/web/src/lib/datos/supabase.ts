@@ -1955,7 +1955,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('solicitudes')
-      .select(`${COLUMNAS_SOLICITUD}, motivo, ot_id, entrega_id, version, solicitud_historial (estado, comentario, usuario_id, creado_en)`)
+      .select(`${COLUMNAS_SOLICITUD}, motivo, ot_id, entrega_id, version, tareas_diarias (id, fecha, descripcion, usuario_id), solicitud_historial (estado, comentario, usuario_id, creado_en)`)
       .eq('empresa_id', empresaId)
       .eq('id', id)
       .maybeSingle();
@@ -1979,6 +1979,9 @@ export const repositorioSupabase: Repositorio = {
       ...aSolicitudResumen(f, n),
       motivo: f.motivo,
       otId: f.ot_id,
+      tarea: f.tareas_diarias
+        ? { id: f.tareas_diarias.id, fecha: f.tareas_diarias.fecha, descripcion: f.tareas_diarias.descripcion, usuarioId: f.tareas_diarias.usuario_id }
+        : null,
       entregaId: f.entrega_id,
       items: itemsSolicitud(f, reservas, entregas),
       entregas,

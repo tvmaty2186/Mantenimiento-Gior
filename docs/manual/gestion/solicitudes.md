@@ -35,6 +35,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Qué se pide | Sección | Para quién, quién la pidió, especialidad, local y motivo, y debajo la tabla **Lo pedido** | Siempre |
+| De la tarea | Dato (enlace) | La tarea del informe diario desde la que el técnico la pidió: "21/12/2026 · Ajusté la puerta…". Abre el informe del técnico de ese día (ADR 151). Demo: SOL-000009 | Solo si se pidió desde una tarea propia |
 | Lo pedido (1 ítem / N ítems) | Tabla | Un renglón por cosa pedida: **Ítem** (número), **Descripción**, **Talle** (si alguno lo tiene), **Cantidad** y **Unidad** ("Unidad" si va suelto). En el celular el talle va debajo de la descripción y la unidad debajo de la cantidad | Siempre |
 | Entregado / En camino / Falta | Columnas de Lo pedido | Lo ya firmado o confirmado, lo que está en una entrega sin firmar, y lo pedido menos esas dos (en color cuando no es 0) | Cuando la solicitud tiene entregas |
 | Reservado | Columna de Lo pedido | Lo apartado en el depósito para esta solicitud | Con control de stock, si hay algo reservado |

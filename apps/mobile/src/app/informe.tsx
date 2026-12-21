@@ -121,7 +121,8 @@ export default function Informe() {
     setEdicion({ id: t.id, version: t.version, localId: t.localId, lugar: t.lugar ?? '', descripcion: t.descripcion, otro: !t.localId, materiales: t.materiales.map((m) => ({ descripcion: m.descripcion, cantidad: String(m.cantidad).replace('.', ','), unidad: m.unidad })) });
   };
 
-  const guardar = async () => {
+  /** Guarda la tarea; devuelve su id (null si no se pudo). Con pedir, después abre el pedido unido a ella (ADR 151). */
+  const guardar = async (pedir = false): Promise<void> => {
     if (!empresa || !edicion) return;
     const materiales = materialesDeEdicion(edicion.materiales);
     const d = { localId: edicion.otro ? null : edicion.localId, lugar: edicion.otro ? edicion.lugar : '', descripcion: edicion.descripcion, materiales: materiales ?? [] };
@@ -136,10 +137,13 @@ export default function Informe() {
     }
     setGuardando(true);
     try {
-      if (edicion.id) await editarTarea(edicion.id, edicion.version, d);
-      else await agregarTarea(empresa.id, fecha, d);
+      let id = edicion.id;
+      if (id) await editarTarea(id, edicion.version, d);
+      else id = await agregarTarea(empresa.id, fecha, d);
       setEdicion(null);
       setAviso(textos.mensajes.tareaGuardada);
+      // El pedido queda unido a la tarea (ADR 151): no hace falta repetirla en el motivo.
+      if (pedir) router.push({ pathname: '/pedir', params: { tarea: id } });
       await cargar();
     } catch (e) {
       const m = mensajeError(e);
@@ -166,13 +170,6 @@ export default function Informe() {
 
   const ponerMaterial = (i: number, c: Partial<MaterialEditado>) =>
     edicion && setEdicion({ ...edicion, materiales: edicion.materiales.map((m, j) => (j === i ? { ...m, ...c } : m)) });
-  // Pedir materiales para una tarea propia: abre el pedido con el motivo ya escrito (la solicitud sale en el informe del día).
-  const pedirParaTarea = () => {
-    if (!edicion) return;
-    const donde = edicion.otro ? edicion.lugar.trim() : (locales.find((l) => l.id === edicion.localId)?.nombre ?? '');
-    const motivo = [donde, edicion.descripcion.trim()].filter(Boolean).join(': ').slice(0, 500);
-    router.push({ pathname: '/pedir', params: motivo ? { motivo } : {} });
-  };
 
   const opciones = useMemo(() => filtrarLocales(locales, buscar).slice(0, 6), [locales, buscar]);
   const elegido = locales.find((l) => l.id === edicion?.localId) ?? null;
@@ -263,6 +260,11 @@ export default function Informe() {
               <Text style={estilosSeccion.texto}>{t.descripcion}</Text>
               {t.materiales.length ? (
                 <Text style={estilosSeccion.meta}>{`${textos.etiquetas.materialesUsadosCorto}: ${t.materiales.map((m) => `${cantidadMaterial(m)} ${m.descripcion}`).join(', ')}`}</Text>
+              ) : null}
+              {informe.solicitudes.some((s) => s.tareaId === t.id) ? (
+                <Text style={estilosSeccion.meta}>
+                  {`${textos.etiquetas.pedidos}: ${informe.solicitudes.filter((s) => s.tareaId === t.id).map((s) => `SOL ${s.numero} (${s.detalle})`).join(', ')}`}
+                </Text>
               ) : null}
             </Pressable>
           ))
@@ -363,7 +365,7 @@ export default function Informe() {
           <View style={estilos.separador} />
           <Text style={estilos.etiqueta}>{textos.titulos.pedidoMaterialesOt}</Text>
           <Text style={estilosSeccion.meta}>{textos.ayudas.pedidoMaterialesTarea}</Text>
-          <Boton variante="secundario" onPress={pedirParaTarea}>
+          <Boton variante="secundario" deshabilitado={guardando} onPress={() => void guardar(true)}>
             {textos.botones.pedirMateriales}
           </Boton>
           <View style={estilos.separador} />
@@ -431,6 +433,7 @@ export default function Informe() {
             return (
               <View key={s.id} style={estilosSeccion.renglon}>
                 <Text style={estilos.titulo}>{`SOL ${s.numero}${s.otNumero ? ` · OT ${s.otNumero}` : ''}`}</Text>
+                {s.tarea ? <Text style={estilosSeccion.meta}>{`${textos.etiquetas.deLaTarea}: ${s.tarea}`}</Text> : null}
                 <Text style={estilosSeccion.texto}>{s.detalle}</Text>
                 {s.motivo ? <Text style={estilosSeccion.meta}>{s.motivo}</Text> : null}
                 <View style={estilosSeccion.fila}>

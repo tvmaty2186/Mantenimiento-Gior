@@ -36,7 +36,7 @@ function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; 
 /** Pedir materiales desde la app (ADR 069): categoría, qué y cuánto, y si es urgente. Desde una OT queda unida a ella. */
 export default function Pedir() {
   const { empresa } = useSesion();
-  const { ot, otCodigo, motivo: motivoInicial } = useLocalSearchParams<{ ot?: string; otCodigo?: string; motivo?: string }>();
+  const { ot, otCodigo, motivo: motivoInicial, tarea } = useLocalSearchParams<{ ot?: string; otCodigo?: string; motivo?: string; tarea?: string }>();
   const [categoria, setCategoria] = useState<CategoriaPedido>('repuesto');
   const [renglones, setRenglones] = useState<RenglonPedido[]>([{ ...VACIO }]);
   const [urgente, setUrgente] = useState(false);
@@ -65,7 +65,7 @@ export default function Pedir() {
     setEnviando(true);
     setError(null);
     try {
-      const id = await pedirMateriales(empresa.id, { categoria, otId: ot ?? null, urgente, motivo: motivo.trim() || null, items: p.items });
+      const id = await pedirMateriales(empresa.id, { categoria, otId: ot ?? null, tareaId: tarea ?? null, urgente, motivo: motivo.trim() || null, items: p.items });
       // Las fotos se suben a la solicitud ya creada; si alguna falla, el pedido igual queda hecho.
       let fallo = false;
       for (const [n, uri] of fotos.entries()) {
@@ -99,6 +99,7 @@ export default function Pedir() {
   return (
     <Pantalla>
       {ot && otCodigo ? <Aviso tono="info">{`${textos.etiquetas.paraLaOt}: ${otCodigo}`}</Aviso> : null}
+      {tarea ? <Aviso tono="info">{textos.mensajes.pedidoDeTarea}</Aviso> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       <Text style={estilos.etiqueta}>{textos.etiquetas.categoria}</Text>
       <View style={estilos.grilla}>

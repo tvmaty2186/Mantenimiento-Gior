@@ -11,9 +11,8 @@ cuenta, ahí también tiene que poder hacer una solicitud o cargar un material u
   hasta 50; lo controla `privado.materiales_validos`, igual que `materialesValidos` de `@gior/shared`). En la app, el
   formulario de la tarea suma **Materiales usados** (Descripción, Cantidad, Unidad, **Agregar material**, **Quitar**).
   Como en la OT, por ahora no descuenta stock.
-- **Pedir desde una tarea:** el formulario de la tarea tiene **Pedir materiales**, que abre el pedido de siempre con el
-  **Motivo** ya escrito ("lugar: qué hizo"). No se agrega una columna nueva en `solicitudes`: la solicitud no queda
-  unida a la tarea, pero aparece en la lista **Solicitudes** del día (es del técnico y de ese día).
+- **Pedir desde una tarea:** el formulario de la tarea tiene **Pedir materiales**, que abre el pedido de siempre.
+  Primero se hizo sin unirla a la tarea (con el motivo escrito); el mismo día el dueño pidió unirla: ver ADR 151.
 - **`informe_diario()`** devuelve dos listas nuevas:
   - `materiales`: lo usado en las OT que el técnico cerró ese día (`cierres_ot` + `ot_materiales_usados`, ADR 149) y
     en sus tareas propias, con la OT o la tarea y el local, ordenado por hora.
@@ -26,5 +25,4 @@ cuenta, ahí también tiene que poder hacer una solicitud o cargar un material u
 ## Consecuencias
 - Migración `20261222000200_informe_materiales_solicitudes.sql`; prueba pgTAP 089.
 - Si más adelante el técnico tiene stock propio, lo usado en tareas y en OT se podrá descontar con el mismo dato.
-- Para unir una solicitud a una tarea (no solo al día) haría falta `solicitudes.tarea_id`; no se hizo porque el dueño
-  pidió verlo por día.
+- La solicitud unida a la tarea quedó en el ADR 151.

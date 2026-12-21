@@ -10,7 +10,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { CATEGORIA_SOLICITUD, ESTADO_SOLICITUD, TIPO_ENTREGA_HERRAMIENTA, cantidadConUnidad, codigoEntrega, codigoSolicitud, estadoDeEntrega } from '@/componentes/estados';
-import { fechaHora } from '@/lib/fechas';
+import { diaConAnio, fechaHora } from '@/lib/fechas';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { AccionesSolicitud, DerivarSolicitud, EntregarHerramientaSolicitud, PrepararEntrega } from '../AccionesSolicitud';
 import { TablaItemsSolicitud } from '../TablaItemsSolicitud';
@@ -135,6 +135,16 @@ export default async function PaginaSolicitud({
           </Dato>
           {s.areaNombre ? <Dato etiqueta={textos.etiquetas.area}>{s.areaNombre}</Dato> : null}
           {s.localNombre ? <Dato etiqueta={textos.etiquetas.local}>{s.localNombre}</Dato> : null}
+          {s.tarea ? (
+            <Dato etiqueta={textos.etiquetas.deLaTarea} ancho>
+              <Link
+                href={`/admin/tecnicos/${s.tarea.usuarioId}/informe?dia=${s.tarea.fecha}`}
+                className="text-marca underline underline-offset-4 [overflow-wrap:anywhere]"
+              >
+                <span className="numeros">{diaConAnio(s.tarea.fecha)}</span> · {s.tarea.descripcion}
+              </Link>
+            </Dato>
+          ) : null}
           {s.motivo ? (
             <Dato etiqueta={textos.etiquetas.motivo} ancho>
               {s.motivo}

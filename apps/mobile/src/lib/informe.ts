@@ -21,16 +21,17 @@ export interface DatosTarea {
 }
 
 /** Suma una tarea (la base controla que sea de hoy o de ayer y de quien está conectado). */
-export async function agregarTarea(empresaId: string, fecha: string, d: DatosTarea): Promise<void> {
-  const { error } = await supabase.from('tareas_diarias').insert({
+export async function agregarTarea(empresaId: string, fecha: string, d: DatosTarea): Promise<string> {
+  const { data, error } = await supabase.from('tareas_diarias').insert({
     empresa_id: empresaId,
     fecha,
     local_id: d.localId,
     lugar: d.localId ? null : d.lugar.trim(),
     descripcion: d.descripcion.trim(),
     materiales: d.materiales,
-  });
+  }).select('id').single();
   if (error) fallo(error);
+  return (data as { id: string }).id;
 }
 
 export async function editarTarea(id: string, version: number, d: DatosTarea): Promise<void> {

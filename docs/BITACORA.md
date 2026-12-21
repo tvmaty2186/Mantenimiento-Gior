@@ -368,6 +368,9 @@ desarrollador de Apple (solo para publicar en iPhone).
 **Sensores IoT de ESP Design (21/12, PENDIENTE, nada construido):** todavía no se compraron dispositivos. La API del
 proveedor, lo que pidió el dueño (panel de sensores por local, alertas, Wi-Fi, avisos) y las preguntas abiertas están
 en `docs/integraciones/espdesign-sensores.md`, con la especificación original en `espdesign-openapi.json`.
+**Solicitud unida a la tarea (21/12, ADR 151):** `solicitudes.tarea_id` y `crear_solicitud_de_tarea()` (migración
+`20261222000300_solicitud_de_tarea.sql`, prueba 090); la app (`app/pedir.tsx` con `tarea`) guarda la tarea y pide con
+ella; el panel muestra **De la tarea** en la ficha de la solicitud y en el informe. Aplicada en producción el 21/12.
 **Materiales y solicitudes en el informe diario (21/12, ADR 150):** `tareas_diarias.materiales` (jsonb, controlado
 por `privado.materiales_validos`) y `informe_diario()` con las listas `materiales` (cierres de OT + tareas) y
 `solicitudes` del día (migración `20261222000200_informe_materiales_solicitudes.sql`, prueba 089). App: editor de
@@ -825,3 +828,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | **La OT se completa en una sola pantalla de la app** (ADR 149): formularios integrados, comentarios, materiales usados, pedido, firma del local (o motivo) y del técnico; Finalizar revisa todo y manda el cierre (`finalizar_ot_app`, tablas `cierres_ot` y `ot_materiales_usados`, migración `20261222000100`). En el panel, **Cierre del técnico**. Miniaturas de fotos y videos. |
 | 2026-12-21 | **Informe diario con Materiales usados y Solicitudes** al final (app y panel) y **materiales y Pedir materiales en las tareas propias** del técnico (ADR 150, migración `20261222000200`, aplicada en producción; app por EAS). |
 | 2026-12-21 | **Sensores IoT de ESP Design: información guardada para más adelante** (`docs/integraciones/`): API del proveedor resumida campo por campo y copiada sin cambios, el panel de sensores que pidió el dueño y las preguntas para el proveedor. No se construyó nada: todavía no se compraron los dispositivos. |
+| 2026-12-21 | **La solicitud pedida desde una tarea propia queda unida a la tarea** (ADR 151, migración `20261222000300`, aplicada en producción; app por EAS). |

@@ -44,6 +44,9 @@ export interface SolicitudDelDia {
   urgente: boolean;
   creadoEn: string;
   otNumero: number | null;
+  /** La tarea propia de la que salió (ADR 151). */
+  tareaId: string | null;
+  tarea: string | null;
   /** "6 u Cinta aisladora, 2,5 m Cable". */
   detalle: string;
 }
@@ -186,6 +189,8 @@ export function leerInforme(x: unknown): InformeDiario {
       urgente: Boolean(x.urgente),
       creadoEn: String(x.creado_en ?? ''),
       otNumero: x.ot_numero == null ? null : Number(x.ot_numero),
+      tareaId: txt(x.tarea_id),
+      tarea: txt(x.tarea),
       detalle: String(x.detalle ?? ''),
     })),
   };

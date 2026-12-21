@@ -163,6 +163,21 @@ export default async function PaginaInformeDiario({
                             {textos.etiquetas.materialesUsadosCorto}: {t.materiales.map((m) => `${cantidadMaterial(m)} ${m.descripcion}`).join(', ')}
                           </p>
                         ) : null}
+                        {informe.solicitudes.some((x) => x.tareaId === t.id) ? (
+                          <p className="text-sm text-texto-2">
+                            {textos.etiquetas.pedidos}:{' '}
+                            {informe.solicitudes
+                              .filter((x) => x.tareaId === t.id)
+                              .map((x, i) => (
+                                <span key={x.id}>
+                                  {i > 0 ? ', ' : null}
+                                  <Link href={`/admin/solicitudes/${x.id}`} className="numeros text-marca underline underline-offset-4">
+                                    {codigoSolicitud(x.numero)}
+                                  </Link>
+                                </span>
+                              ))}
+                          </p>
+                        ) : null}
                       </td>
                     </tr>
                   ))}
@@ -301,6 +316,11 @@ export default async function PaginaInformeDiario({
                           <span className="sr-only">{textos.etiquetas.queSePidio}: </span>
                           {x.detalle}
                         </p>
+                        {x.tarea ? (
+                          <p className="text-sm [overflow-wrap:anywhere]">
+                            <span className="font-semibold">{textos.etiquetas.deLaTarea}:</span> {x.tarea}
+                          </p>
+                        ) : null}
                         {x.motivo ? <p className="text-sm text-texto-2 [overflow-wrap:anywhere]">{x.motivo}</p> : null}
                       </div>
                     </li>

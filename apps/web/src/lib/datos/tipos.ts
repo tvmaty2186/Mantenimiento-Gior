@@ -179,6 +179,8 @@ export interface DatosHerramientaSolicitud {
 export interface Solicitud extends SolicitudResumen {
   motivo: string | null;
   otId: string | null;
+  /** La tarea propia del informe diario de la que salió (ADR 151). */
+  tarea: { id: string; fecha: string; descripcion: string; usuarioId: string } | null;
   entregaId: string | null;
   items: ItemSolicitud[];
   entregas: EntregaDeSolicitud[];

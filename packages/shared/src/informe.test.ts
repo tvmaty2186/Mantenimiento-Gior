@@ -18,12 +18,12 @@ describe('informe diario (ADR 144)', () => {
     const j = leerInforme({
       tareas: [{ id: 't', descripcion: 'x', materiales: [{ descripcion: 'Carbones', unidad: 'u', cantidad: 2 }] }],
       materiales: [{ descripcion: 'Cable', unidad: 'm', cantidad: 2.5, ot_numero: 12, hora: 'h' }],
-      solicitudes: [{ id: 's', numero: 7, detalle: '6 u Cinta', ot_numero: null }],
+      solicitudes: [{ id: 's', numero: 7, detalle: '6 u Cinta', ot_numero: null, tarea_id: 't1', tarea: 'Arreglé la puerta' }],
     });
     expect(j.tareas[0]!.materiales[0]).toEqual({ descripcion: 'Carbones', unidad: 'u', cantidad: 2 });
     expect(cantidadMaterial(j.materiales[0]!)).toBe('2,5 m');
     expect(j.materiales[0]!.otNumero).toBe(12);
-    expect(j.solicitudes[0]).toMatchObject({ numero: 7, otNumero: null, detalle: '6 u Cinta' });
+    expect(j.solicitudes[0]).toMatchObject({ numero: 7, otNumero: null, detalle: '6 u Cinta', tareaId: 't1', tarea: 'Arreglé la puerta' });
     expect(materialesValidos([{ descripcion: 'x', unidad: 'u', cantidad: 0 }])).toBe(false);
     expect(materialesValidos([{ descripcion: 'x', unidad: 'u', cantidad: 1 }])).toBe(true);
     expect(leerDias([{ fecha: '2026-12-20', tareas: 1, ordenes: 2, visitas: 0 }])[0]!.ordenes).toBe(2);
