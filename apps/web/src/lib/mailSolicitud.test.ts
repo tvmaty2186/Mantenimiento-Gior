@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { armarEml, asuntoMail, cuerpoMail, enlaceMailto, type DatosMailSolicitud } from './mailSolicitud';
+import { armarEml, asuntoMail, completarMail, cuerpoMail, enlaceMailto, recordarMails, sugerirMails, type DatosMailSolicitud } from './mailSolicitud';
 import { pdfSolicitud } from './pdfSolicitud';
 
 const d: DatosMailSolicitud = {
@@ -30,5 +30,17 @@ describe('mail de la solicitud (ADR 143)', () => {
     expect(eml).toMatch(/^X-Unsent: 1\r\nTo: compras@x.com\r\nSubject: =\?UTF-8\?B\?/);
     expect(eml).toContain('Content-Disposition: attachment; filename="SOL-000003.pdf"');
     expect(eml.split('\r\n').every((l) => l.length <= 998)).toBe(true);
+  });
+});
+
+describe('direcciones recordadas (ADR 143)', () => {
+  it('guarda las nuevas primero, sin repetir y solo mails válidos', () => {
+    expect(recordarMails(['b@x.com', 'a@x.com'], 'A@x.com; nuevo@y.com, mal')).toEqual(['a@x.com', 'nuevo@y.com', 'b@x.com']);
+  });
+  it('sugiere lo que coincide con la dirección que se escribe y completa', () => {
+    const previos = ['compras@gior.com', 'pañol@gior.com', 'proveedor@z.com'];
+    expect(sugerirMails(previos, 'gior')).toEqual(['compras@gior.com', 'pañol@gior.com']);
+    expect(sugerirMails(previos, 'compras@gior.com, gi')).toEqual(['pañol@gior.com']);
+    expect(completarMail('compras@gior.com, pa', 'pañol@gior.com')).toBe('compras@gior.com, pañol@gior.com, ');
   });
 });

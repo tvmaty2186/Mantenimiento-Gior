@@ -91,3 +91,25 @@ export function armarEml(para: string, d: DatosMailSolicitud, pdf: Uint8Array, n
     '',
   ].join('\r\n');
 }
+
+/** Direcciones usadas (ADR 143): la más nueva primero, sin repetir, hasta 30. */
+export function recordarMails(previos: string[], para: string): string[] {
+  const nuevas = para.split(/[;,\s]+/).map((m) => m.trim().toLowerCase()).filter((m) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m));
+  return [...new Set([...nuevas, ...previos])].slice(0, 30);
+}
+
+/** La dirección que se está escribiendo: lo que va después de la última coma o punto y coma. */
+const ultima = (texto: string) => texto.split(/[;,]/).pop()!.trim().toLowerCase();
+
+/** Sugerencias para lo que se está escribiendo (sin las que ya están puestas). */
+export function sugerirMails(previos: string[], texto: string, max = 6): string[] {
+  const parcial = ultima(texto);
+  const puestas = new Set(texto.split(/[;,]/).slice(0, -1).map((m) => m.trim().toLowerCase()));
+  return previos.filter((m) => !puestas.has(m) && m !== parcial && m.includes(parcial)).slice(0, max);
+}
+
+/** Reemplaza la dirección a medio escribir por la sugerida y deja lista la coma para otra. */
+export function completarMail(texto: string, mail: string): string {
+  const antes = texto.split(/[;,]/).slice(0, -1).map((m) => m.trim()).filter(Boolean);
+  return [...antes, mail].join(', ') + ', ';
+}

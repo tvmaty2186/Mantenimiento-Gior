@@ -3,9 +3,19 @@
 import { useEffect, useState } from 'react';
 import { Download, FileText, Mail } from 'lucide-react';
 import { Alerta, Boton, Campo, Casilla, Entrada, textos } from '@gior/ui';
-import { armarEml, enlaceMailto, type DatosMailSolicitud } from '@/lib/mailSolicitud';
+import { armarEml, completarMail, enlaceMailto, recordarMails, sugerirMails, type DatosMailSolicitud } from '@/lib/mailSolicitud';
 
 const CLAVE_PARA = 'gior:mail-solicitud-para';
+const CLAVE_USADOS = 'gior:mails-usados';
+
+function leerUsados(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(CLAVE_USADOS) ?? '[]');
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export type RenglonParaMail = { id: string; descripcion: string; talle: string | null; unidad: string; pide: number };
 
@@ -20,11 +30,17 @@ export function MailSolicitud({
   const [elegidos, setElegidos] = useState<Record<string, boolean>>(() => Object.fromEntries(renglones.map((r) => [r.id, true])));
   const [cantidades, setCantidades] = useState<Record<string, string>>(() => Object.fromEntries(renglones.map((r) => [r.id, String(r.pide)])));
   const [para, setPara] = useState('');
+  const [usados, setUsados] = useState<string[]>([]);
+  const [escribiendo, setEscribiendo] = useState(false);
   const [comentario, setComentario] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [armando, setArmando] = useState(false);
   // Se recuerda el último destinatario en esta PC (preferencia guardada, doc 11).
-  useEffect(() => setPara(localStorage.getItem(CLAVE_PARA) ?? ''), []);
+  useEffect(() => {
+    setPara(localStorage.getItem(CLAVE_PARA) ?? '');
+    setUsados(leerUsados());
+  }, []);
+  const sugeridos = escribiendo ? sugerirMails(usados, para) : [];
 
   const armar = (): DatosMailSolicitud | null => {
     const lista = renglones
@@ -39,7 +55,11 @@ export function MailSolicitud({
       return null;
     }
     setError(null);
-    localStorage.setItem(CLAVE_PARA, para.trim());
+    localStorage.setItem(CLAVE_PARA, para.trim().replace(/[,;]$/, ''));
+    // Las direcciones usadas quedan para autocompletar la próxima vez (en esta PC).
+    const todos = recordarMails(usados, para);
+    localStorage.setItem(CLAVE_USADOS, JSON.stringify(todos));
+    setUsados(todos);
     return {
       ...datos,
       comentario: comentario.trim() || null,
@@ -120,9 +140,50 @@ export function MailSolicitud({
         </ul>
       </fieldset>
       <div className="grid gap-5 md:grid-cols-2">
-        <Campo etiqueta={textos.etiquetas.mailPara} opcional>
-          <Entrada type="email" multiple value={para} onChange={(e) => setPara(e.target.value)} placeholder="compras@empresa.com" />
-        </Campo>
+        <div className="relative">
+          <Campo etiqueta={textos.etiquetas.mailPara} opcional>
+            <Entrada
+              type="text"
+              inputMode="email"
+              autoComplete="off"
+              value={para}
+              onChange={(e) => {
+                setPara(e.target.value);
+                setEscribiendo(true);
+              }}
+              onFocus={() => setEscribiendo(true)}
+              onBlur={() => setTimeout(() => setEscribiendo(false), 150)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setEscribiendo(false);
+              }}
+              placeholder="compras@empresa.com"
+              aria-describedby={sugeridos.length > 0 ? 'mails-usados' : undefined}
+            />
+          </Campo>
+          {sugeridos.length > 0 ? (
+              <ul
+                id="mails-usados"
+                aria-label={textos.etiquetas.mailsUsados}
+                className="absolute inset-x-0 top-full z-20 mt-1 flex flex-col rounded border border-borde bg-fondo shadow-lg"
+              >
+                {sugeridos.map((m) => (
+                  <li key={m}>
+                    <button
+                      type="button"
+                      className="flex min-h-11 w-full items-center px-3 text-left [overflow-wrap:anywhere] hover:bg-marca/10 focus:bg-marca/10 sm:min-h-10"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setPara(completarMail(para, m));
+                        setEscribiendo(false);
+                      }}
+                    >
+                      {m}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+        </div>
         <Campo etiqueta={textos.etiquetas.textoParaElMail} opcional>
           <Entrada value={comentario} maxLength={500} onChange={(e) => setComentario(e.target.value)} />
         </Campo>

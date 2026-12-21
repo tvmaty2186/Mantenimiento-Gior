@@ -8,7 +8,9 @@ el programa de mail instalado en la PC".
 
 ## Decisión
 - En la ficha, dentro de **Pasar a otro sector**, la parte **Pedir por mail**: una casilla por renglón que falta
-  entregar (tildada, con la cantidad que falta, editable), **Para (mail)** (se recuerda en la PC) y **Texto para el mail**.
+  entregar (tildada, con la cantidad que falta, editable), **Para (mail)** y **Texto para el mail**.
+- **Para (mail)** recuerda en el navegador de esa PC (`localStorage`, hasta 30) cada dirección usada y, al escribir,
+  sugiere las que coinciden con la que se está escribiendo (pedido del dueño, 21/12). No se guardan en la base.
 - Un `mailto:` no puede llevar adjuntos (ningún navegador lo permite). Por eso **Armar mail con PDF** baja un `.eml`
   con la cabecera `X-Unsent: 1`: Outlook de escritorio lo abre como mail nuevo, listo para enviar, con el PDF adjunto.
   **Abrir mail sin PDF** usa `mailto:` (cualquier programa de mail) y **Descargar PDF** baja solo el PDF.

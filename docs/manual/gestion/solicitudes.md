@@ -50,7 +50,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Nota, Preparar entrega | Campo y botón | Arma la entrega | Pañol, con la solicitud "En el pañol" |
 | Sector, Comentario, Pasar a otro sector | Lista, texto y botón | La pasa a otro sector (el estado sigue a lo que hace el sector) | Quien la tiene o quien aprueba, "En el pañol" o "En compras" |
 | Pedir por mail · Qué va en el mail | Casillas y Cantidad (unidad) | Una casilla por artículo que falta entregar, tildada, con lo que falta. Destildá lo que no pedís y cambiá la cantidad si pedís otra | Solicitud abierta con algo por entregar, para quien aprueba, compras o pañol |
-| Para (mail) | Texto (opcional) | A quién va (varios, separados con coma o punto y coma). Se recuerda en esa PC | — |
+| Para (mail) | Texto (opcional) | A quién va (varios, separados con coma o punto y coma). Trae lo de la última vez. Al escribir, abajo aparece la lista **Mails usados antes** con las direcciones ya usadas en esa PC que coinciden: tocá una y queda puesta con una coma para sumar otra | Sin direcciones usadas que coincidan, no aparece la lista |
 | Texto para el mail | Texto (opcional) | Una línea que se agrega al mail y al PDF | — |
 | Armar mail con PDF | Botón | Baja `SOL-000008.eml`: el mail con asunto, texto y el PDF adjunto. Abrilo y se abre en Outlook como mail nuevo, listo para enviar | — |
 | Abrir mail sin PDF | Botón | Abre el programa de mail de la PC con el asunto y el texto (sin adjunto) | — |
@@ -136,7 +136,7 @@ cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entrega
 ### Pedir por mail lo de la solicitud (todo o una parte)
 1. Abrí la solicitud y bajá a **Pasar a otro sector** › **Pedir por mail**.
 2. En **Qué va en el mail**, destildá lo que no pedís (ejemplo: dejá solo `Cinta aisladora`) y corregí la **Cantidad** si hace falta.
-3. Escribí **Para (mail)** (ejemplo: `compras@empresa.com`) y, si querés, un **Texto para el mail**.
+3. Escribí **Para (mail)** (ejemplo: `compras@empresa.com`): si ya lo usaste, escribí unas letras (ejemplo: `comp`) y tocalo en **Mails usados antes**. Si querés, un **Texto para el mail**.
 4. Tocá **Armar mail con PDF**. El navegador baja `SOL-000008.eml`: abrilo (en la barra de descargas) y Outlook muestra
    el mail nuevo con el asunto "Solicitud SOL-000008 · Insumo · Palermo Soho", el detalle y el PDF adjunto. Tocá **Enviar** en Outlook.
 5. Si tu programa de mail no es Outlook, tocá **Abrir mail sin PDF** (abre el mail con el texto) y **Descargar PDF** para adjuntarlo a mano.

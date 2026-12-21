@@ -372,6 +372,7 @@ export const textos = {
   etiquetas: {
     queVaEnElMail: 'Qué va en el mail',
     mailPara: 'Para (mail)',
+    mailsUsados: 'Mails usados antes',
     textoParaElMail: 'Texto para el mail',
     sumarTickets: 'Sumar otros tickets del local',
     otDestino: '¿En qué OT?',

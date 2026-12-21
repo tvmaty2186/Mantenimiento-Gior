@@ -219,4 +219,25 @@ test.describe('Solicitudes', () => {
     const texto = Buffer.from(eml.split('Content-Transfer-Encoding: base64\r\n\r\n')[1]!.split('\r\n--')[0]!.replace(/\r\n/g, ''), 'base64').toString('utf8');
     expect(texto).toContain('1. 5 u Cinta aisladora');
   });
+
+  test('Pedir por mail recuerda las direcciones usadas y las sugiere al escribir (ADR 143)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/solicitudes/sol-8');
+    const region = page.getByRole('region', { name: 'Pasar a otro sector' });
+    await region.getByLabel('Para (mail)').fill('compras@demo.gior, proveedor@otra.com');
+    const bajada = page.waitForEvent('download');
+    await region.getByRole('button', { name: 'Armar mail con PDF' }).click();
+    await bajada;
+    await page.reload();
+    const para = region.getByLabel('Para (mail)');
+    await para.fill('');
+    await para.pressSequentially('prov');
+    const lista = region.getByRole('list', { name: 'Mails usados antes' });
+    await expect(lista.getByRole('button')).toHaveText(['proveedor@otra.com']);
+    await lista.getByRole('button', { name: 'proveedor@otra.com' }).click();
+    await expect(para).toHaveValue('proveedor@otra.com, ');
+    await para.pressSequentially('comp');
+    await lista.getByRole('button', { name: 'compras@demo.gior' }).click();
+    await expect(para).toHaveValue('proveedor@otra.com, compras@demo.gior, ');
+  });
 });
