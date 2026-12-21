@@ -80,7 +80,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  Última: 21/12/2026 (12:01), workflow corrido por Claude desde `main` (`539e71d`, **Informe diario**, ADR 144). Antes: 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**). Antes: 19/12, la corrió Matías desde expo.dev (arreglo del checklist).
+  Última: 21/12/2026 (13:29), workflow corrido por Claude desde `main` (`271de27`, **llegadas automáticas por GPS** y **Almanaque**, ADR 145 y 146). Antes: 21/12/2026 (12:01), `539e71d` (**Informe diario**). Antes: 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**). Antes: 19/12, la corrió Matías desde expo.dev (arreglo del checklist).
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
   **Otra forma (desde 2026-12-13):** el workflow `apps/mobile/.eas/workflows/actualizar-preview.yml` hace lo mismo
@@ -789,3 +789,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | **Informe diario** del técnico (ADR 144): en la app, botón en Inicio con las OT y llegadas del día y **Agregar tarea** (dónde y qué hizo, hoy o ayer); en el panel, ficha del técnico › **Informe diario** por día con **Días con actividad**. Migraciones `20261221000100` y `20261221000200`, prueba pgTAP 084; app por EAS. |
 | 2026-12-21 | **Llegadas y salidas automáticas por GPS** (ADR 145): sin botones Llegué / Me fui; la base las detecta (2 min cerca de un local, salida a más de 200 m, sin ubicación a los 45 min), avisa a coordinadores y administrador y las muestra en el **Recorrido** al final del informe diario. **Activar avisos** en el panel. Migración `20261221000300` aplicada en producción y tarea `gior-presencia`. |
 | 2026-12-21 | App: **Almanaque** en lugar de Mis OT (ADR 146): el mes con las OT de cada día, hechas y por hacer. |
+| 2026-12-21 | Actualización de la app publicada por EAS (13:29) con las llegadas automáticas y el Almanaque; tarea `gior-presencia` andando en producción. |
