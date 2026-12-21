@@ -49,6 +49,12 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Sale del depósito | Lista | De qué depósito sale | Con control de stock y artículos del catálogo |
 | Nota, Preparar entrega | Campo y botón | Arma la entrega | Pañol, con la solicitud "En el pañol" |
 | Sector, Comentario, Pasar a otro sector | Lista, texto y botón | La pasa a otro sector (el estado sigue a lo que hace el sector) | Quien la tiene o quien aprueba, "En el pañol" o "En compras" |
+| Pedir por mail · Qué va en el mail | Casillas y Cantidad (unidad) | Una casilla por artículo que falta entregar, tildada, con lo que falta. Destildá lo que no pedís y cambiá la cantidad si pedís otra | Solicitud abierta con algo por entregar, para quien aprueba, compras o pañol |
+| Para (mail) | Texto (opcional) | A quién va (varios, separados con coma o punto y coma). Se recuerda en esa PC | — |
+| Texto para el mail | Texto (opcional) | Una línea que se agrega al mail y al PDF | — |
+| Armar mail con PDF | Botón | Baja `SOL-000008.eml`: el mail con asunto, texto y el PDF adjunto. Abrilo y se abre en Outlook como mail nuevo, listo para enviar | — |
+| Abrir mail sin PDF | Botón | Abre el programa de mail de la PC con el asunto y el texto (sin adjunto) | — |
+| Descargar PDF | Botón | Baja `SOL-000008.pdf` con el detalle de lo elegido | — |
 | Comentario | Texto | Obligatorio para rechazar, pasar a compras o comentar | Si hay acciones |
 | Aprobar | Botón | Aprueba: va al pañol si hay stock de todo, si no a compras | Quien aprueba, en "Nueva" |
 | Llegó: al pañol | Botón | Compras avisa que ya está | Compras, en "En compras" |
@@ -126,6 +132,17 @@ cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entrega
 2. En **Pasar a otro sector**, elegí el **Sector** (ejemplo: `Compras`) y, si querés, un **Comentario**.
 3. Tocá **Pasar a otro sector**.
 **Resultado:** "Listo. Se actualizó la solicitud." En el historial queda "Pasó a Compras." y avisa a los integrantes.
+
+### Pedir por mail lo de la solicitud (todo o una parte)
+1. Abrí la solicitud y bajá a **Pasar a otro sector** › **Pedir por mail**.
+2. En **Qué va en el mail**, destildá lo que no pedís (ejemplo: dejá solo `Cinta aisladora`) y corregí la **Cantidad** si hace falta.
+3. Escribí **Para (mail)** (ejemplo: `compras@empresa.com`) y, si querés, un **Texto para el mail**.
+4. Tocá **Armar mail con PDF**. El navegador baja `SOL-000008.eml`: abrilo (en la barra de descargas) y Outlook muestra
+   el mail nuevo con el asunto "Solicitud SOL-000008 · Insumo · Palermo Soho", el detalle y el PDF adjunto. Tocá **Enviar** en Outlook.
+5. Si tu programa de mail no es Outlook, tocá **Abrir mail sin PDF** (abre el mail con el texto) y **Descargar PDF** para adjuntarlo a mano.
+Si no tildaste nada: "Elegí al menos un artículo para el mail.". Con cantidad 0 o vacía: "Las cantidades tienen que ser mayores a 0.".
+**Resultado:** el mail sale desde tu programa de mail; la solicitud no cambia (para que la vea otro sector en el sistema, usá **Pasar a otro sector**).
+**Captura:** `gestion/solicitudes/pedir-por-mail`
 
 ### Configurar tipos y áreas (administración)
 1. En Solicitudes tocá **Tipos y sectores**.

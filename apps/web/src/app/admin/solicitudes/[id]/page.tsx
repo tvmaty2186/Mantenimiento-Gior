@@ -14,6 +14,7 @@ import { fechaHora } from '@/lib/fechas';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { AccionesSolicitud, DerivarSolicitud, EntregarHerramientaSolicitud, PrepararEntrega } from '../AccionesSolicitud';
 import { TablaItemsSolicitud } from '../TablaItemsSolicitud';
+import { MailSolicitud } from '../MailSolicitud';
 
 export const metadata: Metadata = { title: 'Solicitud' };
 
@@ -88,6 +89,10 @@ export default async function PaginaSolicitud({
     saldos.filter((x) => x.articuloId === articuloId && enPanol.has(x.depositoId)).reduce((t, x) => t + x.cantidad, 0);
   const faltaStock = veStock && s.estado === 'nueva' && s.items.some((i) => !i.articuloId || disponible(i.articuloId) < i.cantidad);
   const acciones = accionesPosibles(s, sesion.usuarioId, p);
+  const derivaArea = deriva && areas.some((a) => a.activo && a.id !== s.areaId);
+  // Pedir por mail lo que falta, todo o una parte, a otro sector (compras, proveedor – ADR 143).
+  const mandaMail = !['entregada', 'rechazada', 'cancelada'].includes(s.estado) && (p.aprueba || p.compras || p.panol)
+    && s.items.some((i) => faltaItem(i) > 0);
   const reservado = s.items.some((i) => i.reservada > 0);
   // Entregas parciales (ADR 129): por renglón, cuánto se entregó, cuánto está en camino y cuánto falta.
   const conEntregas = s.entregas.length > 0;
@@ -181,14 +186,33 @@ export default async function PaginaSolicitud({
           />
         </section>
       ) : null}
-      {deriva && areas.some((a) => a.activo && a.id !== s.areaId) ? (
-        <section aria-labelledby="derivar" className="hoja flex flex-col gap-4 p-5">
+      {derivaArea || mandaMail ? (
+        <section aria-labelledby="derivar" className="hoja flex flex-col gap-6 p-5">
           <h2 id="derivar" className="text-xl font-semibold">{textos.botones.pasarAOtraArea}</h2>
-          <DerivarSolicitud
-            id={s.id}
-            version={s.version}
-            areas={areas.filter((a) => a.activo && a.id !== s.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
-          />
+          {derivaArea ? (
+            <DerivarSolicitud
+              id={s.id}
+              version={s.version}
+              areas={areas.filter((a) => a.activo && a.id !== s.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
+            />
+          ) : null}
+          {mandaMail ? (
+            <MailSolicitud
+              datos={{
+                codigo: codigoSolicitud(s.numero),
+                tipo: s.tipoNombre ?? CATEGORIA_SOLICITUD[s.categoria],
+                empresa: empresa.nombre,
+                paraNombre: s.paraNombre,
+                pedidoPor: s.solicitanteNombre,
+                fecha: fechaHora(s.creadoEn),
+                area: s.areaNombre,
+                local: s.localNombre,
+                motivo: s.motivo,
+                urgente: s.urgente,
+              }}
+              renglones={porEntregar.map((i) => ({ id: i.id, descripcion: i.descripcion, talle: i.talle, unidad: i.unidad, pide: faltaItem(i) }))}
+            />
+          ) : null}
         </section>
       ) : null}
       {conEntregas || (s.entregaId && veEntregas) || s.herramientas.length > 0 ? (

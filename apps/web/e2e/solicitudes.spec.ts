@@ -195,4 +195,28 @@ test.describe('Solicitudes', () => {
     await expect(page.getByRole('heading', { name: 'Herramientas entregadas' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Prestar o asignar' })).toHaveCount(0);
   });
+
+  test('pasar a otro sector por mail: se eligen los artículos y sale el borrador con el PDF (ADR 143)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/solicitudes/sol-8');
+    const region = page.getByRole('region', { name: 'Pasar a otro sector' });
+    await expect(region.getByRole('heading', { name: 'Pedir por mail' })).toBeVisible();
+    await expect(region.getByLabel('Cantidad (u)')).toHaveValue('6');
+    await region.getByLabel('Cinta aisladora').uncheck();
+    await region.getByRole('button', { name: 'Armar mail con PDF' }).click();
+    await expect(region.getByText('Elegí al menos un artículo para el mail.')).toBeVisible();
+    await region.getByLabel('Cinta aisladora').check();
+    await region.getByLabel('Cantidad (u)').fill('5');
+    await region.getByLabel('Para (mail)').fill('compras@demo.gior');
+    const bajada = page.waitForEvent('download');
+    await region.getByRole('button', { name: 'Armar mail con PDF' }).click();
+    const archivo = await bajada;
+    expect(archivo.suggestedFilename()).toBe('SOL-000008.eml');
+    const eml = (await (await archivo.createReadStream()).toArray()).join('');
+    expect(eml).toContain('X-Unsent: 1');
+    expect(eml).toContain('To: compras@demo.gior');
+    expect(eml).toContain('filename="SOL-000008.pdf"');
+    const texto = Buffer.from(eml.split('Content-Transfer-Encoding: base64\r\n\r\n')[1]!.split('\r\n--')[0]!.replace(/\r\n/g, ''), 'base64').toString('utf8');
+    expect(texto).toContain('1. 5 u Cinta aisladora');
+  });
 });

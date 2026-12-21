@@ -20,6 +20,9 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    mailConPdf: 'Armar mail con PDF',
+    mailSinPdf: 'Abrir mail sin PDF',
+    descargarPdf: 'Descargar PDF',
     entregar: 'Entregar',
     compartir: 'Compartir',
     whatsapp: 'WhatsApp',
@@ -367,6 +370,9 @@ export const textos = {
     desactivarAvisos: 'Desactivar avisos',
   },
   etiquetas: {
+    queVaEnElMail: 'Qué va en el mail',
+    mailPara: 'Para (mail)',
+    textoParaElMail: 'Texto para el mail',
     sumarTickets: 'Sumar otros tickets del local',
     otDestino: '¿En qué OT?',
     otNueva: 'Una OT nueva',
@@ -1095,6 +1101,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    pedirPorMail: 'Pedir por mail',
     mensajesConElLocal: 'Mensajes con el local',
     loPedido: 'Lo pedido',
     enlaces: 'Enlaces para compartir',
@@ -1333,6 +1340,8 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    elegiAlgunRenglon: 'Elegí al menos un artículo para el mail.',
+    cantidadMayorACero: 'Las cantidades tienen que ser mayores a 0.',
     noSePudoAbrirArchivo: 'No se pudo abrir el archivo. Probá de nuevo con conexión.',
     fotoAlLocal: 'Te mandé una foto del trabajo.',
     mensajeEnviado: 'El mensaje se envió.',
@@ -1728,6 +1737,7 @@ export const textos = {
     sinTerminadosBusqueda: 'No hay pedidos terminados con esa búsqueda.',
   },
   ayudas: {
+    pedirPorMail: 'Tildá lo que pedís. Armar mail con PDF baja el mail con el PDF adjunto: abrilo y sale en Outlook listo para enviar.',
     fotosSolicitud: 'Sacale una foto a lo que necesitás (la pieza rota, la etiqueta). Hasta 4.',
     mensajesLocal: 'Lo ve el encargado en su portal y le llega un aviso. Si responde, te llega a vos.',
     mailVacio: 'Vacío: queda sin mail y entra con su usuario.',
