@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { diaEditable, dondeTarea, horaLatina, sumarDias, validarTarea, type InformeDiario, type TareaDiaria } from '@gior/shared';
+import { armarRecorrido, diaEditable, dondeTarea, duracionCorta, horaLatina, sumarDias, validarTarea, type InformeDiario, type TareaDiaria } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
@@ -41,6 +41,7 @@ export default function Informe() {
   const [buscar, setBuscar] = useState('');
   const [guardando, setGuardando] = useState(false);
   const editable = diaEditable(fecha, hoy);
+  const recorrido = useMemo(() => armarRecorrido(informe?.visitas ?? []), [informe]);
 
   const cargar = useCallback(async () => {
     if (!empresa || !sesion) return;
@@ -195,18 +196,6 @@ export default function Informe() {
         )}
       </Seccion>
 
-      <Seccion titulo={textos.etiquetas.llegadasYSalidas}>
-        {!informe || informe.visitas.length === 0 ? (
-          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinMisLlegadas}</Text>
-        ) : (
-          informe.visitas.map((v, n) => (
-            <Text key={`${v.registradaEn}-${n}`} style={estilosSeccion.texto}>
-              {`${horaLatina(v.registradaEn)}  ${(v.tipo === 'llegada' ? textos.etiquetas.llegueA : textos.etiquetas.saliDe).replace('{local}', v.local ?? '')}`}
-            </Text>
-          ))
-        )}
-      </Seccion>
-
       <Seccion titulo={textos.titulos.otrasTareas}>
         {!informe || informe.tareas.length === 0 ? (
           <Text style={estilosSeccion.vacio}>{textos.mensajes.sinTareasDelDia}</Text>
@@ -297,6 +286,31 @@ export default function Informe() {
           </Boton>
         </Seccion>
       ) : null}
+
+      {/* Recorrido (ADR 145): lo marca el sistema con el GPS */}
+      <Seccion titulo={textos.titulos.recorrido}>
+        <Text style={estilosSeccion.meta}>{textos.ayudas.recorrido}</Text>
+        {recorrido.length === 0 ? (
+          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinMiRecorrido}</Text>
+        ) : (
+          recorrido.map((t, n) => (
+            <View key={`${t.llegada ?? t.salida}-${n}`} style={estilosSeccion.renglon}>
+              <Text style={estilos.titulo}>{t.local ?? ''}</Text>
+              <Text style={estilosSeccion.meta}>
+                {[
+                  t.llegada ? `${textos.etiquetas.llego} ${horaLatina(t.llegada)}` : textos.etiquetas.llegoAntes,
+                  t.salida === null
+                    ? fecha === hoy ? textos.etiquetas.sigueAhi : null
+                    : t.sinUbicacion
+                      ? textos.etiquetas.sinUbicacionDesde.replace('{hora}', horaLatina(t.salida))
+                      : `${textos.etiquetas.seFue} ${horaLatina(t.salida)}`,
+                  t.minutos === null ? null : duracionCorta(t.minutos),
+                ].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+          ))
+        )}
+      </Seccion>
     </ScrollView>
   );
 }

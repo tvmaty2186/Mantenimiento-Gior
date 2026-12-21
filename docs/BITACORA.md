@@ -108,6 +108,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 | `gior-auditorias` | minuto 41 de cada hora | Auditorías de herramientas (ADR 041) |
 | `gior-purgar-ubicaciones` | 7:17 | Borra posiciones GPS de más de 15 días (ADR 047) |
 | `gior-purgar-errores` | 6:29 | Borra casos de errores de más de 90 días (ADR 064) |
+| `gior-presencia` | cada minuto | Confirma llegadas y salidas a locales por GPS y cierra las visitas sin ubicación en 45 min (ADR 145) |
 
 ### 2.1 Cómo se construye: Claude Code y sus conexiones
 Todo el código, las pruebas, la base y las publicaciones los hace **Claude Code** en una sesión en la nube
@@ -364,6 +365,18 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-21)
+**Llegadas y salidas automáticas (21/12, ADR 145):** la app ya no tiene **Llegué / Me fui**; la base detecta sola con
+cada posición (trigger `presencia` en `ubicaciones_tecnico`, estado en `privado.presencia_tecnicos`, tarea pg_cron
+`gior-presencia` cada minuto con `privado.revisar_presencias`): llegada a 100 m o menos de un local durante 2 min,
+salida a más de 200 m, "sin ubicación" a los 45 min sin posiciones. `visitas_local.origen` (manual / gps /
+sin_ubicacion). Avisos nuevos `tecnico.llego`, `tecnico.se_fue`, `tecnico.sin_ubicacion` para Administrador y
+Coordinador (permiso `tecnicos.consultar_ubicacion`), que abren el informe diario. El panel suma **Activar avisos**
+(Web Push) arriba de Avisos, porque la gestión no usa la app. **Recorrido** al final del informe diario (panel y app).
+Migración `20261221000300_llegadas_automaticas.sql` (prueba pgTAP 085), aplicada en producción el 21/12 con el conector
+de Supabase (el dueño pidió mandar todo a producción). Para probarlo de verdad: un técnico con la app en un local.
+**Almanaque (21/12, ADR 146):** en el Inicio de la app, **Mis OT** pasa a ser **Almanaque** (`app/almanaque.tsx`,
+`utils/almanaque.ts`, `ordenesDelMes`): el mes con cuántas OT tiene cada día (verde si están todas hechas); al tocar
+un día, sus OT; al final, las abiertas sin fecha. Se borró `app/ordenes.tsx`. Solo app (por EAS).
 **Informe diario del técnico (21/12, ADR 144):** tabla `tareas_diarias` (solo propias, hoy o ayer) y funciones
 `informe_diario` / `informe_diario_dias`; permisos `informe_diario.cargar` / `informe_diario.ver` (Admin y Coordinador
 también con cargar propio, por la jerarquía de roles). App: pantalla `app/informe.tsx` y botón en Inicio. Panel:
@@ -469,7 +482,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261221000200_informe_diario.sql` (ADR 144; aplicada el 21/12). Panel en Vercel con el último `main` (READY). Edge Function
+`20261221000300_llegadas_automaticas.sql` (ADR 145; aplicada el 21/12). Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 4 (mail, WhatsApp o con contraseña, "Poner contraseña", cambiar mail y eliminar; ADR 112 y 139).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
@@ -774,3 +787,5 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | Solicitud › Pasar a otro sector › **Pedir por mail**: se eligen los artículos y cantidades; borrador `.eml` para Outlook con el PDF adjunto, mail sin PDF (`mailto:`) o solo el PDF, todo armado en el navegador con `pdf-lib` (ADR 143). Sin migraciones ni EAS. |
 | 2026-12-21 | Pedir por mail: **Para (mail)** recuerda las direcciones usadas en esa PC y las sugiere al escribir (ADR 143). |
 | 2026-12-21 | **Informe diario** del técnico (ADR 144): en la app, botón en Inicio con las OT y llegadas del día y **Agregar tarea** (dónde y qué hizo, hoy o ayer); en el panel, ficha del técnico › **Informe diario** por día con **Días con actividad**. Migraciones `20261221000100` y `20261221000200`, prueba pgTAP 084; app por EAS. |
+| 2026-12-21 | **Llegadas y salidas automáticas por GPS** (ADR 145): sin botones Llegué / Me fui; la base las detecta (2 min cerca de un local, salida a más de 200 m, sin ubicación a los 45 min), avisa a coordinadores y administrador y las muestra en el **Recorrido** al final del informe diario. **Activar avisos** en el panel. Migración `20261221000300` aplicada en producción y tarea `gior-presencia`. |
+| 2026-12-21 | App: **Almanaque** en lugar de Mis OT (ADR 146): el mes con las OT de cada día, hechas y por hacer. |

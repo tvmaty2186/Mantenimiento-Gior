@@ -4,6 +4,7 @@ import type { Posicion } from './ubicacion';
 import { supabase } from './supabase';
 import { conCache } from './almacen';
 import type { AccionGuardada } from '@/utils/cola';
+import { rangoMes, type OrdenAlmanaque } from '@/utils/almanaque';
 import { ESTADOS_ABIERTOS, aOrden, ordenarOrdenes, type AccionOrden, type OrdenApp } from '@/utils/ordenes';
 
 /**
@@ -71,6 +72,32 @@ export async function misOrdenes(empresaId: string, usuarioId: string): Promise<
   if (error) fallo(error);
   return ordenarOrdenes((data ?? []).map(aOrden));
 }
+
+/**
+ * Almanaque (ADR 146): las OT del técnico de un mes, de cualquier estado: las programadas en el mes y las que
+ * terminó en el mes sin fecha programada. Más las abiertas sin fecha, que van aparte.
+ */
+export async function ordenesDelMes(empresaId: string, usuarioId: string, mes: string): Promise<OrdenAlmanaque[]> {
+  const { desde, hasta } = rangoMes(mes);
+  const { data, error } = await supabase
+    .from('ordenes_trabajo')
+    .select(`${COLUMNAS}, finalizada_en, ot_tecnicos!inner (usuario_id)`)
+    .eq('empresa_id', empresaId)
+    .eq('ot_tecnicos.usuario_id', usuarioId)
+    .neq('estado', 'cancelada')
+    .or(
+      `and(programada_para.gte.${desde},programada_para.lt.${hasta}),` +
+        `and(programada_para.is.null,finalizada_en.gte.${desde},finalizada_en.lt.${hasta}),` +
+        `and(programada_para.is.null,estado.in.(${ESTADOS_ABIERTOS.join(',')}))`,
+    )
+    .order('id')
+    .limit(500);
+  if (error) fallo(error);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (data ?? []).map((f: any) => ({ ...aOrden(f), finalizadaEn: f.finalizada_en ?? null }));
+}
+export const ordenesDelMesGuardadas = (empresaId: string, usuarioId: string, mes: string) =>
+  conCache(`almanaque.${empresaId}.${usuarioId}.${mes}`, () => ordenesDelMes(empresaId, usuarioId, mes));
 
 export async function detalleOrden(id: string): Promise<DetalleOrden | null> {
   const { data, error } = await supabase

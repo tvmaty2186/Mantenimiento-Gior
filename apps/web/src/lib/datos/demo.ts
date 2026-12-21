@@ -1772,7 +1772,7 @@ function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): 
     visitas: e.marcasVisita
       .filter((v) => v.empresaId === empresaId && v.usuarioId === usuarioId && diaDe(v.fecha) === fecha)
       .sort((a, b) => a.fecha.localeCompare(b.fecha))
-      .map((v) => ({ tipo: v.tipo, local: nombreLocal(v.localId), registradaEn: v.fecha })),
+      .map((v) => ({ tipo: v.tipo, localId: v.localId, local: nombreLocal(v.localId), registradaEn: v.fecha, origen: 'gps' as const })),
   };
 }
 

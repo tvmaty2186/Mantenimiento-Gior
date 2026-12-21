@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diaEditable, dondeTarea, leerDias, leerInforme, sumarDias, validarTarea } from './informe';
+import { armarRecorrido, diaEditable, dondeTarea, duracionCorta, leerDias, leerInforme, sumarDias, validarTarea } from './informe';
 
 describe('informe diario (ADR 144)', () => {
   it('lee el JSON de la base', () => {
@@ -25,5 +25,29 @@ describe('informe diario (ADR 144)', () => {
     expect(sumarDias('2026-03-01', -1)).toBe('2026-02-28');
     expect(diaEditable('2026-12-20', '2026-12-21')).toBe(true);
     expect(diaEditable('2026-12-19', '2026-12-21')).toBe(false);
+  });
+});
+
+describe('armarRecorrido (ADR 145)', () => {
+  const v = (tipo: 'llegada' | 'salida', local: string, hora: string, origen: 'gps' | 'sin_ubicacion' | 'manual' = 'gps') =>
+    ({ tipo, localId: local, local, registradaEn: `2026-12-21T${hora}:00.000Z`, origen }) as const;
+
+  it('junta cada llegada con su salida y calcula el tiempo', () => {
+    const r = armarRecorrido([v('salida', 'Palermo', '13:40'), v('llegada', 'Palermo', '12:00'), v('llegada', 'Belgrano', '14:10')]);
+    expect(r).toEqual([
+      { local: 'Palermo', llegada: '2026-12-21T12:00:00.000Z', salida: '2026-12-21T13:40:00.000Z', sinUbicacion: false, minutos: 100 },
+      { local: 'Belgrano', llegada: '2026-12-21T14:10:00.000Z', salida: null, sinUbicacion: false, minutos: null },
+    ]);
+  });
+
+  it('marca la salida que se cerró por falta de ubicación y la que viene del día anterior', () => {
+    const r = armarRecorrido([v('salida', 'Abasto', '11:00'), v('llegada', 'Palermo', '12:00'), v('salida', 'Palermo', '12:30', 'sin_ubicacion')]);
+    expect(r[0]).toMatchObject({ local: 'Abasto', llegada: null, salida: '2026-12-21T11:00:00.000Z' });
+    expect(r[1]).toMatchObject({ local: 'Palermo', sinUbicacion: true, minutos: 30 });
+  });
+
+  it('duracionCorta', () => {
+    expect(duracionCorta(45)).toBe('45 min');
+    expect(duracionCorta(65)).toBe('1 h 05 min');
   });
 });

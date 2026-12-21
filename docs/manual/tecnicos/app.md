@@ -43,14 +43,13 @@ podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
 |---|---|---|---|
 | "Hola, (tu nombre)" y la fecha ("Sábado 19/12/2026") | Texto | Saludo y día de hoy | Siempre |
 | "Hoy: (turno) · 08:00 a 17:00" | Etiqueta con un punto del color del turno | Tu turno de hoy según la planilla de turnos. Franco o vacaciones van sin horario | Si podés ver tus turnos. Sin turno cargado dice "Hoy no tenés turno cargado" |
-| Llegué a un local | Botón grande | Abre **Llegué a un local** para marcar que entraste a un local (ADR 094) | Sin una llegada abierta |
-| (Local) · "Estás en (hh:mm)" y **Me fui** | Tarjeta verde y botón | Dónde marcaste que llegaste y a qué hora; **Me fui** marca la salida | Con una llegada abierta |
+| (Local) · "Estás en (hh:mm)" | Tarjeta verde (solo para leer) | En qué local te detectó el sistema y desde qué hora. Las llegadas y salidas las marca solo, con el GPS (ADR 145): no hay que tocar nada | Mientras estás en un local |
 | "Los avisos están apagados: no te vas a enterar cuando te asignen una OT." y **Activar avisos** | Aviso rojo y botón | Los avisos del celular están apagados para Gior Técnicos. El botón muestra el cartel del celular o abre los ajustes (Notificaciones › **Permitir**) | Sin permiso de avisos (ADR 130) |
 | "Para que la alarma de OT suene en No molestar, permitilo para Gior Técnicos." y **Sonar en No molestar** | Aviso amarillo y botón | Abre **Acceso a No molestar** del celular: buscá **Gior Técnicos** y activalo. Aparece una sola vez | Android, con los avisos prendidos |
 | "Elegí "Permitir todo el tiempo" así tu ubicación se manda con la app cerrada." y **Permitir ubicación** | Aviso amarillo y botón | Falta el permiso de ubicación "Todo el tiempo". El botón muestra los carteles del celular o abre los ajustes (Permisos › Ubicación › **Permitir todo el tiempo**) | La empresa sigue a los técnicos y el permiso no está dado |
 | "Gior Técnicos – Compartís tu ubicación en el horario de trabajo." | Aviso fijo del celular | Dice que la app manda tu ubicación aunque esté cerrada | Con el permiso "Todo el tiempo" y la sesión abierta |
 | **Lo que sigue** | Tarjeta con borde | La OT en curso o, si no hay, la próxima: cuándo ("Hoy 13:00"), título, local y **Seguir con la OT** (en curso) o **Ver la OT**. Al tocarla abre la OT | Si tenés alguna OT abierta |
-| **Mis OT** | Botón | Abre **Mis OT**. Detalle: "4 abiertas" / "Sin OT abiertas" | Con permiso para ver o hacer OT |
+| **Almanaque** | Botón | Abre el **Almanaque** con tus OT de cada día (ADR 146). Detalle: "4 abiertas" / "Sin OT abiertas" | Con permiso para ver o hacer OT |
 | **Informe diario** | Botón | Abre tu **Informe diario** de hoy. Detalle: "OT y tareas del día" | Con permiso para cargar el informe diario (ADR 144) |
 | **Avisos** | Botón | Abre **Avisos**. Detalle: "2 sin leer" / "Al día" | Siempre |
 | **Herramientas y EPP** | Botón | Abre lo que tenés a cargo. Detalle: "2 para revisar" (entregas por confirmar, herramientas vencidas y ropa o EPP para reponer) / "Al día" | Con permiso para ver herramientas |
@@ -66,16 +65,21 @@ podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
 
 **Captura:** `tecnicos/app/inicio`, `tecnicos/app/inicio-en-local`
 
-### Mis OT
+### Almanaque
+Reemplaza a Mis OT (ADR 146): el mes con tus OT de cada día, las que ya hiciste y las que vienen.
+
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| **En curso · N**, **Para hoy · N**, **Próximas · N**, **Pausadas · N** | Títulos de grupo | Ordenan tus OT: las que estás haciendo (o devueltas), las de hoy (también las atrasadas y las sin fecha), las de otros días y las pausadas. Un grupo vacío no aparece | Una por grupo con OT |
-| Tarjeta de OT | Botón | Franja del color de la prioridad, código (OT-000123), cuándo ("Hoy 13:00", "Mañana 09:00", "Mar 22/12 11:00"), título, local, estado y prioridad. Al tocarla abre el detalle | Una por OT asignada en Asignada, En curso, Pausada o Devuelta |
-| "No tenés OT asignadas." | Aviso | — | Sin OT abiertas |
-| Tirar hacia abajo | Gesto | Actualiza la lista | Siempre |
-| Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
+| "Diciembre 2026" con ‹ y › | Título y botones **Mes anterior** / **Mes siguiente** | Cambian el mes | Siempre |
+| Calendario (L M M J V S D) | Días que se tocan | Cada día con OT lleva un número con cuántas tiene: violeta si falta alguna, **verde** si ya están todas hechas. Hoy va resaltado y el día elegido lleva borde | Siempre |
+| "Tocá un día para ver sus OT: las que ya hiciste y las que vienen." | Ayuda | — | Siempre |
+| **OT del (día)** (por ejemplo "OT del hoy 21/12", "OT del martes 22/12") | Título y tarjetas | Las OT de ese día con código, cuándo, título, local, estado y prioridad. Al tocar una se abre | Siempre. Sin OT: "Sin OT para este día." |
+| **Abiertas sin fecha** | Título y tarjetas | Tus OT abiertas que no tienen día programado | Si hay alguna |
+| Tirar hacia abajo | Gesto | Actualiza el mes | Siempre |
 
-**Captura:** `tecnicos/app/mis-ot`
+Qué día lleva cada OT: el programado; si no tiene, el día en que se terminó. Las canceladas no aparecen.
+Sin señal se ve lo último que se cargó de ese mes.
+**Captura:** `tecnicos/app/almanaque`, `tecnicos/app/almanaque-dia`
 
 ### Mis turnos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -99,7 +103,7 @@ Los turnos los carga el coordinador en la planilla de turnos del panel; en la ap
 **Captura:** `tecnicos/app/mis-locales`
 
 ### Informe diario
-Lo que hiciste en el día (ADR 144). Las OT y las llegadas salen solas; las tareas que no son OT las sumás vos.
+Lo que hiciste en el día (ADR 144). Las OT y el recorrido salen solos; las tareas que no son OT las sumás vos.
 Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -108,9 +112,9 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | "Lo que hiciste hoy: las OT salen solas; sumá las otras tareas con Agregar tarea." | Ayuda | — | Hoy y ayer |
 | "Las tareas se cargan y corrigen el mismo día o el siguiente." | Ayuda | Ese día ya no se puede cambiar | Días anteriores a ayer |
 | **OT del día** | Sección | Tus OT de ese día: "OT (número) · título", local y "De un pedido" si vino de un local. Al tocar una, se abre | Siempre. Sin OT: "No hay OT de este día." |
-| **Llegadas y salidas** | Sección | "08:10  Llegué a (local)" / "Me fui de (local)" | Siempre. Sin llegadas: "No marcaste llegadas este día." |
 | **Otras tareas** | Sección | Hora, dónde y qué hiciste. Al tocar una (hoy o ayer) se abre para corregirla o borrarla | Siempre. Sin tareas: "No hay tareas cargadas este día." |
 | **Agregar tarea** | Botón | Abre **Nueva tarea** | Hoy y ayer |
+| **Recorrido** | Sección (al final) | Ayuda "Las llegadas y salidas las marca el sistema solo, con el GPS del celular." y, por cada local, "Llegó 10:05 · Se fue 11:20 · 1 h 15 min". Si seguís ahí: "Sigue ahí"; si el celular dejó de mandar la ubicación: "Sin ubicación desde las hh:mm" (ADR 145) | Siempre. Sin locales: "No estuviste en ningún local este día." |
 | **Nueva tarea** / **Editar tarea** | Formulario | **Dónde la hiciste** (lista de tus locales con **Buscar local**, o **Otro lugar** para escribirlo; **Cambiar** vuelve a elegir) y **Qué hiciste** (hasta 2000 letras). Botones **Guardar tarea**, **Borrar tarea** (solo al editar) y **Cancelar** | Al tocar Agregar tarea o una tarea |
 
 **Captura:** `tecnicos/app/informe-diario`, `tecnicos/app/informe-nueva-tarea`
@@ -123,15 +127,6 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Cambiar empresa | Vuelve a "Elegí la empresa" | Si tenés más de una empresa |
 | Salir | Cierra la sesión | Siempre |
 | Versión del sistema: (versión) | Qué versión de la app tenés | Siempre, abajo |
-
-### Llegué a un local
-| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
-|---|---|---|---|
-| Buscando tu ubicación… | Texto | La app toma tu ubicación para ordenar los locales | Al abrir |
-| Elegí el local donde estás. | Texto | — | Siempre |
-| Buscar | Campo | Filtra los locales por nombre o dirección | Siempre |
-| Lista de locales | Botones | Los más cerca primero, con los metros. Al tocar uno se marca que llegaste | Siempre |
-| No hay locales para elegir. | Aviso | — | No tenés locales o la búsqueda no encuentra ninguno |
 
 ### Barra de arriba (todas las pantallas)
 | Elemento | Tipo | Qué hace | Cuándo aparece |
@@ -271,15 +266,6 @@ trabajo.". Desde ahí la ubicación se manda cada 2 minutos (o lo que diga la em
 aunque cierres la app. Al tocar **Salir** se deja de mandar.
 **Captura:** `tecnicos/app/permiso-ubicacion-siempre`
 
-### Marcar que llegué y que me fui
-1. En el **Inicio** tocá **Llegué a un local**.
-2. Tocá el local donde estás (el de más arriba es el más cerca).
-**Resultado:** "Listo: marcaste que llegaste." y arriba "Estás en (local) (hh:mm)".
-3. Al irte, tocá **Me fui**.
-**Resultado:** "Listo: marcaste que te fuiste.". La empresa ve a qué hora llegaste y te fuiste, y a cuántos metros
-del local estabas. Sin señal se guarda y se manda solo.
-**Captura:** `tecnicos/app/llegue-a-un-local`
-
 ### Ver lo que contó el local
 1. Abrí la OT.
 2. Bajá hasta **Lo que contó el local**: leé el peligro (si hay), qué pasa y el horario para ir.
@@ -356,7 +342,7 @@ registrada con la hora del servidor y no se puede borrar.
 **Captura:** `tecnicos/app/aviso`, `tecnicos/app/avisos`, `tecnicos/app/aviso-confirmado`
 
 ### Empezar una OT
-1. En el **Inicio** tocá **Mis OT** (o la tarjeta **Lo que sigue**) y después la OT.
+1. En el **Inicio** tocá **Almanaque** y el día de la OT (o la tarjeta **Lo que sigue**), y después la OT.
 2. Tocá **Iniciar**. La primera vez el celular pide permiso de ubicación: tocá **Permitir**.
 **Resultado:** aviso "Empezaste la OT." y el estado pasa a **En curso**. Tu ubicación queda en el historial de la OT.
 **Captura:** `tecnicos/app/iniciar`
@@ -378,14 +364,14 @@ queda **Enviado**.
 
 ### Finalizar una OT
 1. En la OT en curso, tocá **Finalizar**.
-**Resultado:** aviso "Finalizaste la OT."; la OT sale de Mis OT y queda para que la valide el coordinador.
+**Resultado:** aviso "Finalizaste la OT."; en el Almanaque pasa a Finalizada y queda para que la valide el coordinador.
 **Captura:** `tecnicos/app/finalizar`
 
 ### Trabajar sin señal
 1. Sin señal, abrí la app como siempre: ves lo último que bajó y arriba el aviso "Sin señal: ves lo último que bajó (hora)."
 2. Iniciá, pausá, completá formularios (con fotos y firma) y finalizá igual que con señal.
 **Resultado:** aviso "Sin señal: lo guardamos y se manda solo cuando vuelva."; la OT muestra **Sin enviar** y en
-el Inicio y en Mis OT aparece "Cambios sin enviar (se mandan solos con señal): N". Cuando vuelve la señal se manda todo solo, en
+el Inicio y en el Almanaque aparece "Cambios sin enviar (se mandan solos con señal): N". Cuando vuelve la señal se manda todo solo, en
 el orden en que lo hiciste y con la hora en que lo hiciste.
 3. Si algo no se pudo aplicar (por ejemplo, cancelaron la OT mientras no tenías señal), aparece en rojo
 "No se pudo enviar: …" con el motivo. Leelo y tocá **Entendido**.
@@ -455,8 +441,11 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
   vigente al instante, aunque tengas la credencial guardada en el celular. Las fotos anteriores quedan guardadas.
 - **Sin señal** (ADR 062) trabajás igual: lo hecho queda en el celular y se manda solo. Al tocar **Salir** se
   borra lo guardado (lo que falta mandar queda y sale cuando vuelvas a entrar).
-- **Llegué / me fui** (ADR 094) va aparte de las OT: no hace falta tener una OT en ese local. No se puede marcar
-  otra llegada sin marcar **Me fui** antes, y la salida tiene que ser del mismo local. Toma tu ubicación.
+- **Llegadas y salidas automáticas** (ADR 145): no hay que marcar nada. Cuando el celular está a 100 m o menos de
+  un local durante 2 minutos, cuenta como llegada; cuando te alejás más de 200 m, como salida. Pasar por la puerta no
+  cuenta. Al coordinador y al administrador les llega un aviso ("(Tu nombre) llegó a (local)" y cuando te vas). Si
+  el celular deja de mandar la ubicación 45 minutos (apagado, sin batería o la app cerrada con **Forzar detención**),
+  la visita se cierra sola y también se avisa. Por eso conviene no forzar el cierre de la app.
 - **Ubicación en vivo** (ADR 095): en el horario de trabajo, la empresa puede pedirle tu ubicación al celular en ese
   momento. La app contesta sola, sin mostrar ningún aviso. Fuera de horario no se puede pedir.
 - Los formularios se completan solo con la OT **En curso**. Las fotos, firmas y archivos quedan guardados en la OT.
@@ -465,9 +454,6 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
 |---|---|---|
 | No se pudo abrir el archivo. Probá de nuevo con conexión. | Tocaste una foto o **Ver video** sin señal o con el enlace vencido | Buscá señal y tocá de nuevo |
-| Ya marcaste que llegaste a (local). | Tocaste Llegué con una llegada abierta en ese local | Nada, o tocá **Me fui** al irte |
-| Primero marcá que te fuiste de (local). | Tenés una llegada abierta en otro local | Tocá **Me fui** y después **Llegué a un local** |
-| No marcaste que llegaste a este local. | Tocaste Me fui sin llegada | Nada |
 | Hace falta tu ubicación para este paso. Prendé el GPS y probá de nuevo. | Sin GPS o sin permiso de ubicación | Prendé el GPS y probá de nuevo |
 | Las auditorías necesitan señal. Buscá señal y probá de nuevo. | Abriste Auditorías sin conexión | Buscá señal y tocá Probar de nuevo |
 | Sacale una foto a la herramienta. | Falta la foto (salvo si está perdida) | Tocá **Sacar foto** |

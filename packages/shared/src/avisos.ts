@@ -61,6 +61,10 @@ export const TIPOS_AVISO = {
   'ot.sin_atender': { grupo: 'gestion', etiqueta: 'Una urgencia no empezó a tiempo', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.sin_confirmar': { grupo: 'gestion', etiqueta: 'Un técnico no confirmó una OT asignada', permisos: ['ordenes.asignar'], destino: 'gestion', siempre: true },
   'ot.vencida_gestion': { grupo: 'gestion', etiqueta: 'Una OT venció sin terminar', permisos: ['ordenes.asignar'], destino: 'gestion' },
+  // Recorrido de los técnicos (ADR 145): lo marca el sistema con el GPS.
+  'tecnico.llego': { grupo: 'gestion', etiqueta: 'Un técnico llegó a un local', permisos: ['tecnicos.consultar_ubicacion'], destino: 'gestion' },
+  'tecnico.se_fue': { grupo: 'gestion', etiqueta: 'Un técnico se fue de un local', permisos: ['tecnicos.consultar_ubicacion'], destino: 'gestion' },
+  'tecnico.sin_ubicacion': { grupo: 'gestion', etiqueta: 'Un técnico dejó de mandar su ubicación', permisos: ['tecnicos.consultar_ubicacion'], destino: 'gestion' },
   'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
   // Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035).
   'solicitud.estado': { grupo: 'solicitudes', etiqueta: 'Cambia el estado de mi solicitud', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },

@@ -48,7 +48,7 @@ const PESO_PRIORIDAD: Record<PrioridadOrden, number> = { urgente: 0, alta: 1, me
 const PESO_ESTADO: Partial<Record<EstadoOrden, number>> = { en_curso: 0, devuelta: 1, pausada: 2, asignada: 3 };
 
 /** Primero lo que está en curso o devuelto, después por prioridad y por fecha (sin fecha al final). */
-export function ordenarOrdenes(lista: OrdenApp[]): OrdenApp[] {
+export function ordenarOrdenes<T extends OrdenApp>(lista: T[]): T[] {
   const fecha = (o: OrdenApp) => o.programadaPara ?? o.venceEn ?? '9999';
   return [...lista].sort(
     (a, b) =>

@@ -14,8 +14,8 @@ const ot = (estado: OrdenApp['estado'], programadaPara: string | null): OrdenApp
 describe('botones del inicio (ADR 121)', () => {
   it('el técnico ve sus funciones con la burbuja de lo pendiente', () => {
     const b = botonesInicio(TECNICO, { ...RESUMEN_VACIO, avisos: 3, entregas: 1, herramientas_vencidas: 1, auditorias: 2, pedidos_para_retirar: 1, locales: 4 }, 5);
-    expect(b.map((x) => x.ruta)).toEqual(['/ordenes', '/informe', '/avisos', '/a-cargo', '/auditorias', '/materiales', '/pedir', '/turnos', '/locales', '/perfil']);
-    expect(b.find((x) => x.ruta === '/ordenes')).toMatchObject({ cantidad: 5, detalle: '5 abiertas' });
+    expect(b.map((x) => x.ruta)).toEqual(['/almanaque', '/informe', '/avisos', '/a-cargo', '/auditorias', '/materiales', '/pedir', '/turnos', '/locales', '/perfil']);
+    expect(b.find((x) => x.ruta === '/almanaque')).toMatchObject({ cantidad: 5, detalle: '5 abiertas' });
     expect(b.find((x) => x.ruta === '/a-cargo')).toMatchObject({ cantidad: 2, detalle: '2 para revisar' });
     expect(b.find((x) => x.ruta === '/auditorias')?.cantidad).toBe(2);
     expect(b.find((x) => x.ruta === '/locales')?.detalle).toBe('4 locales');
@@ -24,12 +24,12 @@ describe('botones del inicio (ADR 121)', () => {
   it('sin pendientes no hay burbuja y el detalle lo dice', () => {
     const b = botonesInicio(TECNICO, RESUMEN_VACIO, 0);
     expect(b.every((x) => x.cantidad === 0)).toBe(true);
-    expect(b.find((x) => x.ruta === '/ordenes')?.detalle).toBe('Sin OT abiertas');
+    expect(b.find((x) => x.ruta === '/almanaque')?.detalle).toBe('Sin OT abiertas');
     expect(b.find((x) => x.ruta === '/locales')).toBeUndefined();
   });
   it('quien no tiene un permiso no ve ese botón', () => {
     const rutas = botonesInicio(SUPERVISOR, { ...RESUMEN_VACIO, locales: 2 }, 0).map((x) => x.ruta);
-    expect(rutas).toEqual(['/ordenes', '/avisos', '/locales', '/perfil']);
+    expect(rutas).toEqual(['/almanaque', '/avisos', '/locales', '/perfil']);
   });
   it('el turno de hoy aparece en el botón de turnos', () => {
     const b = botonesInicio(TECNICO, { ...RESUMEN_VACIO, turno_hoy: { nombre: 'Mañana', sigla: 'M', color: '#000', tipo: 'trabajo', inicio: null, fin: null } }, 0);

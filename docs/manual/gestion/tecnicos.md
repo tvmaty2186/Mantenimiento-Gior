@@ -34,7 +34,7 @@ Arriba, el submenú **Lista** / **Indicadores de técnicos** (ver `indicadores-t
 **Cómo se llega:** ficha del técnico › **Informe diario** (`/admin/tecnicos/<id>/informe`) · **Quién lo ve:** permiso
 `informe_diario.ver` (Administrador, Coordinador, Administrativo y Solo lectura: todos los técnicos; Supervisor
 regional: sus técnicos a cargo) · ADR 144.
-Ayuda: "Elegí un día: sus OT, llegadas y salidas y las otras tareas que cargó el técnico."
+Ayuda: "Elegí un día: sus OT, las otras tareas que cargó y su recorrido por los locales."
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Ayuda: "Elegí un día: sus OT, llegadas y salidas y las otras tareas que cargó
 | Ir a otro día y **Ver día** | Campo de fecha (dd/mm/aaaa) y botón | Abre ese día | — |
 | **OT del día (N)** | Lista | Hora, código (abre la OT), estado, "De un pedido" si vino de un local, título y local. Son las OT del técnico programadas, empezadas o terminadas ese día, o en las que anotó algo | Sin OT: "No hay OT de este día." |
 | **Otras tareas (N)** | Tabla | **Hora**, **Lugar** y **Qué hiciste**: lo que el técnico cargó en la app | Sin tareas: "No hay tareas cargadas este día." |
-| **Llegadas y salidas** | Lista | "Llegó a (local)" / "Salió de (local)" con la hora | Sin marcas: "No marcó llegadas este día." |
+| **Recorrido (N)** | Tabla (al final; en celular, lista) | Ayuda "Las llegadas y salidas las marca el sistema solo, con el GPS del celular." Columnas **Local**, **Llegó**, **Se fue** y **Tiempo** ("45 min", "1 h 05 min"). **Se fue** puede decir **Sigue ahí** (verde, hoy, todavía está) o **Sin ubicación desde las hh:mm** (amarillo: el celular dejó de mandar la ubicación). "Antes de las 00:00" si llegó el día anterior (ADR 145) | Sin locales: "No estuvo en ningún local este día." |
 | **Días con actividad** | Tabla (a la derecha; abajo en celular) | Los últimos 60 días con algo: **Día** (abre ese día), **OT** y **Tareas**. El día abierto va resaltado | Sin actividad: "No hay actividad en estos días." |
 
 Desde el panel no se cargan ni se corrigen tareas: las carga el técnico en la app, el mismo día o el siguiente.

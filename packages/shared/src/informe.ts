@@ -30,10 +30,54 @@ export interface OtDelDia {
   finalizadaEn: string | null;
 }
 
+export type OrigenVisita = 'manual' | 'gps' | 'sin_ubicacion';
+
 export interface VisitaDelDia {
   tipo: 'llegada' | 'salida';
+  localId: string | null;
   local: string | null;
   registradaEn: string;
+  /** gps: la marcó el sistema (ADR 145); sin_ubicacion: salida cerrada porque el celular dejó de mandar. */
+  origen: OrigenVisita;
+}
+
+/** Un tramo del recorrido: un local, cuándo llegó y cuándo se fue (null: sigue ahí o ya no se sabe). */
+export interface TramoRecorrido {
+  local: string | null;
+  llegada: string | null;
+  salida: string | null;
+  /** La salida no se vio: el celular dejó de mandar la ubicación (es la última vez que se lo vio ahí). */
+  sinUbicacion: boolean;
+  /** Minutos en el local (solo con llegada y salida). */
+  minutos: number | null;
+}
+
+/**
+ * Recorrido del día (ADR 145): junta cada llegada con su salida. Una salida sin llegada ese día (llegó el día
+ * anterior) queda con llegada null; una llegada sin salida, con salida null.
+ */
+export function armarRecorrido(visitas: readonly VisitaDelDia[]): TramoRecorrido[] {
+  const tramos: TramoRecorrido[] = [];
+  const ordenadas = [...visitas].sort((a, b) => a.registradaEn.localeCompare(b.registradaEn));
+  for (const v of ordenadas) {
+    const abierto = tramos.at(-1);
+    if (v.tipo === 'llegada') {
+      tramos.push({ local: v.local, llegada: v.registradaEn, salida: null, sinUbicacion: false, minutos: null });
+    } else if (abierto && abierto.salida === null && abierto.llegada !== null && abierto.local === v.local) {
+      abierto.salida = v.registradaEn;
+      abierto.sinUbicacion = v.origen === 'sin_ubicacion';
+      abierto.minutos = Math.max(0, Math.round((Date.parse(v.registradaEn) - Date.parse(abierto.llegada)) / 60_000));
+    } else {
+      tramos.push({ local: v.local, llegada: null, salida: v.registradaEn, sinUbicacion: v.origen === 'sin_ubicacion', minutos: null });
+    }
+  }
+  return tramos;
+}
+
+/** "45 min", "1 h 05 min". */
+export function duracionCorta(minutos: number): string {
+  if (minutos < 60) return `${minutos} min`;
+  return `${Math.floor(minutos / 60)} h ${String(minutos % 60).padStart(2, '0')} min`;
 }
 
 export interface InformeDiario {
@@ -85,8 +129,10 @@ export function leerInforme(x: unknown): InformeDiario {
     })),
     visitas: lista(r.visitas).map((v) => ({
       tipo: v.tipo === 'salida' ? 'salida' : 'llegada',
+      localId: txt(v.local_id),
       local: txt(v.local),
       registradaEn: String(v.registrada_en ?? ''),
+      origen: v.origen === 'gps' || v.origen === 'sin_ubicacion' ? v.origen : 'manual',
     })),
   };
 }

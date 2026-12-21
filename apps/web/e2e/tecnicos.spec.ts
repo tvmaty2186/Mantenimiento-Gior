@@ -162,6 +162,10 @@ test.describe('Técnicos: informe diario (ADR 144)', () => {
     const tareas = page.getByRole('region', { name: /Otras tareas/ });
     await expect(tareas).toContainText('Ajusté la puerta de la cámara de frío');
     await expect(page.getByRole('link', { name: 'Día siguiente' })).toHaveCount(0);
+    // Recorrido (ADR 145): llegó hoy a Palermo y sigue ahí; lo marca el sistema con el GPS.
+    const recorrido = page.getByRole('region', { name: 'Recorrido' });
+    await expect(recorrido).toContainText('Palermo');
+    await expect(recorrido.getByRole('table').getByText('Sigue ahí')).toBeVisible();
 
     await page.getByRole('link', { name: 'Día anterior' }).click();
     await expect(tareas).toContainText('Taller central');

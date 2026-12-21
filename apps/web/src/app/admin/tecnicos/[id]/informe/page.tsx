@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { dondeTarea, puede } from '@gior/shared';
+import { armarRecorrido, dondeTarea, duracionCorta, puede } from '@gior/shared';
 import { Boton, Campo, EntradaFecha, Insignia, cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { repositorio } from '@/lib/datos';
@@ -26,7 +26,7 @@ function horaOt(o: { iniciadaEn: string | null; finalizadaEn: string | null; pro
   return iso ? horaDe(iso) : '';
 }
 
-/** Informe diario de un técnico (ADR 144): sus OT del día, llegadas y salidas, y las tareas que cargó en la app. */
+/** Informe diario de un técnico (ADR 144): sus OT del día, las tareas que cargó en la app y su recorrido (ADR 145). */
 export default async function PaginaInformeDiario({
   params,
   searchParams,
@@ -49,6 +49,16 @@ export default async function PaginaInformeDiario({
   const ruta = `/admin/tecnicos/${id}/informe`;
   const enlaceDia = (d: string) => (d === hoy ? ruta : `${ruta}?dia=${d}`);
   const siguiente = sumarDias(dia, 1);
+  const recorrido = armarRecorrido(informe.visitas);
+  // Cómo se muestra la salida de un tramo: la hora, "Sigue ahí" (hoy, sin salida) o "Sin ubicación desde las…".
+  const salidaDe = (t: (typeof recorrido)[number]) =>
+    t.salida === null ? (
+      dia === hoy ? <Insignia tono="exito">{textos.etiquetas.sigueAhi}</Insignia> : '—'
+    ) : t.sinUbicacion ? (
+      <Insignia tono="alerta">{textos.etiquetas.sinUbicacionDesde.replace('{hora}', horaDe(t.salida))}</Insignia>
+    ) : (
+      horaDe(t.salida)
+    );
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -154,21 +164,57 @@ export default async function PaginaInformeDiario({
             )}
           </section>
 
-          <section aria-labelledby="llegadas" className={SECCION}>
-            <h2 id="llegadas" className="text-xl font-semibold">{textos.etiquetas.llegadasYSalidas}</h2>
-            {informe.visitas.length === 0 ? (
-              <p className="text-texto-2">{textos.mensajes.sinLlegadasDelDia}</p>
+          <section aria-labelledby="recorrido" className={SECCION}>
+            <div>
+              <h2 id="recorrido" className="text-xl font-semibold">
+                {textos.titulos.recorrido} <span className="numeros text-texto-2">({recorrido.length})</span>
+              </h2>
+              <p className="text-sm text-texto-2">{textos.ayudas.recorrido}</p>
+            </div>
+            {recorrido.length === 0 ? (
+              <p className="text-texto-2">{textos.mensajes.sinRecorrido}</p>
             ) : (
-              <ul className="flex flex-col divide-y divide-borde">
-                {informe.visitas.map((v, i) => (
-                  <li key={`${v.registradaEn}-${i}`} className={FILA}>
-                    <span className={HORA}>{horaDe(v.registradaEn)}</span>
-                    <span>
-                      {(v.tipo === 'llegada' ? textos.etiquetas.llegoA : textos.etiquetas.salioDe).replace('{local}', v.local ?? '—')}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <>
+              <table className="hidden w-full border-collapse text-left sm:table">
+                  <thead className="text-sm text-texto-2">
+                    <tr className="border-b border-borde">
+                      <th scope="col" className="py-2 pr-3 font-semibold">{textos.etiquetas.local}</th>
+                      <th scope="col" className="w-20 py-2 pr-3 font-semibold">{textos.etiquetas.llego}</th>
+                      <th scope="col" className="py-2 pr-3 font-semibold">{textos.etiquetas.seFue}</th>
+                      <th scope="col" className="py-2 font-semibold">{textos.etiquetas.tiempoEnLocal}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-borde">
+                    {recorrido.map((t, i) => (
+                      <tr key={`${t.llegada ?? t.salida}-${i}`} className="align-top">
+                        <td className="py-2 pr-3 font-semibold [overflow-wrap:anywhere]">{t.local ?? '—'}</td>
+                        <td className="numeros py-2 pr-3">{t.llegada ? horaDe(t.llegada) : textos.etiquetas.llegoAntes}</td>
+                        <td className="numeros py-2 pr-3">
+                          {salidaDe(t)}
+                        </td>
+                        <td className="numeros py-2">{t.minutos === null ? '—' : duracionCorta(t.minutos)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <ul className="divide-y divide-borde sm:hidden">
+                  {recorrido.map((t, i) => (
+                    <li key={`${t.llegada ?? t.salida}-${i}`} className="flex flex-col gap-1 py-2">
+                      <span className="font-semibold [overflow-wrap:anywhere]">{t.local ?? '—'}</span>
+                      <span className="numeros flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                        <span>
+                          {textos.etiquetas.llego}: {t.llegada ? horaDe(t.llegada) : textos.etiquetas.llegoAntes}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-1">
+                          {t.salida === null || t.sinUbicacion ? null : `${textos.etiquetas.seFue}: `}
+                          {salidaDe(t)}
+                        </span>
+                        {t.minutos === null ? null : <span>{duracionCorta(t.minutos)}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </section>
         </div>

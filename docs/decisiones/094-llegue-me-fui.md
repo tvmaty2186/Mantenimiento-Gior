@@ -1,6 +1,6 @@
 # ADR 094 – Llegué / me fui: entrada y salida del local en la app
 
-**Fecha:** 2026-12-15 · **Estado:** aceptada (pedido del dueño: "Dale hace todo" sobre la lista de faltantes; primer
+**Fecha:** 2026-12-15 · **Estado:** reemplazada en parte por ADR 145 (las llegadas y salidas ahora las detecta el GPS) (pedido del dueño: "Dale hace todo" sobre la lista de faltantes; primer
 punto: el técnico marca entrada y salida del local, aparte de la OT).
 
 ## Contexto

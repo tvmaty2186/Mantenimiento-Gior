@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { horaLatina } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
@@ -11,12 +11,10 @@ import { EstadoCola } from '@/components/estado-cola';
 import { useCola } from '@/lib/cola';
 import { misOrdenesGuardadas } from '@/lib/datos';
 import { misPermisos, resumenApp } from '@/lib/inicio';
-import { marcarOEncolar } from '@/lib/marcar-visita';
 import { miPerfil } from '@/lib/perfil';
 import { usePermisoUbicacionSiempre } from '@/lib/seguimiento';
 import { usePermisoAvisos } from '@/lib/avisos';
 import { useSesion } from '@/lib/sesion';
-import { posicionActual } from '@/lib/ubicacion';
 import { miVisitaAbierta } from '@/lib/visitas';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 import { estadoConCola, visitaConCola, type VisitaAbierta } from '@/utils/cola';
@@ -26,7 +24,7 @@ import { hoyArgentina } from '@/utils/materiales';
 import { ESTADOS_ABIERTOS, ESTADO_ORDEN, ordenarOrdenes, type OrdenApp } from '@/utils/ordenes';
 
 /**
- * Inicio (ADR 121): saludo y turno de hoy, Llegué / Me fui, lo que sigue y un botón por cada función que la persona
+ * Inicio (ADR 121): saludo y turno de hoy, en qué local está (ADR 145), lo que sigue y un botón por cada función que la persona
  * tiene, con una burbuja roja con lo pendiente. Se actualiza al volver y tirando hacia abajo; sin señal muestra lo
  * último guardado.
  */
@@ -40,16 +38,9 @@ export default function Inicio() {
   const [error, setError] = useState<string | null>(null);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
   const { cola, pendientes } = useCola(sesion?.user.id ?? null);
-  // Llegué / me fui (ADR 094): la visita abierta de la base más lo marcado sin señal.
-  const { aviso } = useLocalSearchParams<{ aviso?: string }>();
+  // En qué local está (ADR 145: lo marca el sistema con el GPS; lo marcado a mano sin señal todavía cuenta).
   const [visitaBase, setVisitaBase] = useState<VisitaAbierta | null>(null);
-  const [saliendo, setSaliendo] = useState(false);
-  const [mensajeVisita, setMensajeVisita] = useState<string | null>(null);
   const visita = useMemo(() => visitaConCola(visitaBase, cola), [visitaBase, cola]);
-  useEffect(() => {
-    if (aviso === 'llegada') setMensajeVisita(textos.mensajes.llegadaMarcada);
-    else if (aviso === 'sinSenal') setMensajeVisita(textos.mensajes.guardadoSinSenal);
-  }, [aviso]);
   // Sin el permiso "Todo el tiempo" la ubicación solo se manda con la app abierta (ADR 090).
   const ubicacion = usePermisoUbicacionSiempre(empresa?.id ?? null);
   // Sin avisos no se entera de las OT asignadas (ADR 130): va primero y en rojo.
@@ -96,27 +87,6 @@ export default function Inicio() {
     habia.current = hayPendientes;
   }, [hayPendientes, cargar]);
 
-  const meFui = async () => {
-    if (!empresa || !sesion || !visita) return;
-    setSaliendo(true);
-    setMensajeVisita(null);
-    try {
-      const posicion = await posicionActual();
-      const enCola = await marcarOEncolar(empresa.id, sesion.user.id, {
-        localId: visita.localId,
-        localNombre: visita.localNombre,
-        marca: 'salida',
-        posicion,
-      });
-      if (!enCola) setVisitaBase(null);
-      setMensajeVisita(enCola ? textos.mensajes.guardadoSinSenal : textos.mensajes.salidaMarcada);
-    } catch (e) {
-      setMensajeVisita(mensajeError(e));
-    } finally {
-      setSaliendo(false);
-    }
-  };
-
   // Lo hecho sin señal se ve ya (ADR 062): una OT finalizada sale de la cuenta.
   const abiertas = useMemo(
     () =>
@@ -158,7 +128,6 @@ export default function Inicio() {
 
       {sesion ? <EstadoCola usuarioId={sesion.user.id} guardadoEn={guardadoEn} /> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
-      {mensajeVisita ? <Aviso tono="info">{mensajeVisita}</Aviso> : null}
       {avisos.apagados ? (
         <>
           <Aviso tono="peligro">{textos.mensajes.avisosApagadosOt}</Aviso>
@@ -179,9 +148,9 @@ export default function Inicio() {
         </>
       ) : null}
 
-      {/* Llegué / Me fui: la acción principal del día */}
+      {/* Dónde está ahora: lo marca el sistema solo con el GPS (ADR 145) */}
       {visita ? (
-        <View style={estilos.enLocal}>
+        <View style={estilos.enLocal} accessibilityRole="summary">
           <MaterialIcons name="place" size={28} color={colores.exito} />
           <View style={{ flex: 1 }}>
             <Text style={estilos.enLocalTitulo} numberOfLines={2}>
@@ -189,23 +158,8 @@ export default function Inicio() {
             </Text>
             <Text style={estilos.enLocalDesde}>{`${textos.mensajes.estasEnLocal} (${horaLatina(visita.desde)})`}</Text>
           </View>
-          <Boton variante="secundario" cargando={saliendo} onPress={() => void meFui()}>
-            {textos.botones.meFui}
-          </Boton>
         </View>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={textos.botones.llegue}
-          onPress={() => router.push('/visita')}
-          style={({ pressed }) => [estilos.llegue, pressed && { opacity: 0.85 }]}
-        >
-          <MaterialIcons name="place" size={26} color={colores.sobreMarca} />
-          <Text style={estilos.textoLlegue} numberOfLines={1}>
-            {textos.botones.llegue}
-          </Text>
-        </Pressable>
-      )}
+      ) : null}
 
       {/* Lo que sigue: la OT en curso o la próxima */}
       {ahora ? (
@@ -268,17 +222,6 @@ const estilos = StyleSheet.create({
   },
   puntoTurno: { width: 12, height: 12, borderRadius: 6 },
   textoTurno: { fontSize: letra.chica + 1, fontWeight: '600', color: colores.texto, flexShrink: 1 },
-  llegue: {
-    minHeight: 56,
-    borderRadius: 12,
-    backgroundColor: colores.marca,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: espacio.m,
-    paddingHorizontal: 20,
-  },
-  textoLlegue: { color: colores.sobreMarca, fontSize: letra.grande - 2, fontWeight: '700' },
   enLocal: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -76,7 +76,7 @@ function Navegacion() {
           name="index"
           options={{ title: textos.titulos.appTecnicos, headerRight: () => <BarraDerecha /> }}
         />
-        <Stack.Screen name="ordenes" options={{ ...barra, title: textos.inicio.misOt }} />
+        <Stack.Screen name="almanaque" options={{ ...barra, title: textos.inicio.almanaque }} />
         <Stack.Screen name="turnos" options={{ ...barra, title: textos.inicio.turnos }} />
         <Stack.Screen name="locales" options={{ ...barra, title: textos.inicio.locales }} />
         <Stack.Screen name="ot/[id]" options={{ ...barra, title: '' }} />
@@ -91,7 +91,6 @@ function Navegacion() {
         <Stack.Screen name="materiales" options={{ ...barra, title: textos.titulos.misPedidosMateriales }} />
         <Stack.Screen name="pedir" options={{ ...barra, title: textos.titulos.pedirMateriales }} />
         <Stack.Screen name="a-cargo" options={{ ...barra, title: textos.inicio.herramientas }} />
-        <Stack.Screen name="visita" options={{ ...barra, title: textos.titulos.llegueAUnLocal }} />
         <Stack.Screen name="informe" options={{ ...barra, title: textos.titulos.informeDiario }} />
       </Stack.Protected>
     </Stack>
