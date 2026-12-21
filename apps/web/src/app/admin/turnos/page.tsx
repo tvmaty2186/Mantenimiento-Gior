@@ -13,6 +13,7 @@ import { diaDe, inicioDia } from '@/lib/fechas';
 import { diasDelMes, esGuardia, esMes, horarioTurno, nombreMes, sumarMes, tocaDia } from '@/lib/turnos';
 import { DeGuardia } from './Semana';
 import { PlanillaMes } from './PlanillaMes';
+import { PublicarTurnos } from './PublicarTurnos';
 import { VistaTurnos } from './VistaTurnos';
 
 export const metadata: Metadata = { title: 'Turnos y guardias' };
@@ -32,11 +33,12 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
   const dias = diasDelMes(mes);
   const ahora = new Date();
   const repo = await repositorio();
-  const [fichas, turnos, ahoraTurnos, personal] = await Promise.all([
+  const [fichas, turnos, ahoraTurnos, personal, publicacion] = await Promise.all([
     repo.fichasTurno(empresa.id),
     repo.turnos(empresa.id, inicioDia(`${mes}-01`), inicioDia(`${sumarMes(mes, 1)}-01`)),
     deEmpresa ? repo.turnos(empresa.id, ahora.toISOString(), new Date(ahora.getTime() + 1).toISOString()) : [],
     deEmpresa ? repo.personal(empresa.id) : [],
+    editable ? repo.turnosPorPublicar(empresa.id) : null,
   ]);
 
   // Celdas con ficha ("persona|día" → ficha) y, en gris, los turnos cargados a mano (sin ficha).
@@ -78,6 +80,7 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
         }
       />
       <VistaTurnos actual="mes" />
+      {publicacion ? <PublicarTurnos estado={publicacion} /> : null}
       {deEmpresa ? <DeGuardia turnos={ahoraTurnos.filter(esGuardia)} /> : null}
 
       <section aria-labelledby="mes" className="flex flex-col gap-4">

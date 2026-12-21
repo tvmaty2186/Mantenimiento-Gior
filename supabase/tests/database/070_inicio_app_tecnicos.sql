@@ -32,11 +32,13 @@ select pruebas.como(:'admin_a');
 set local role authenticated;
 select public.asignar_ficha_turno(:'emp_a', :'tec1', privado.hoy_ar(), :'manana');
 select public.asignar_ficha_turno(:'emp_a', :'tec2', privado.hoy_ar() + 1, :'manana');
+-- La app muestra lo publicado (ADR 147): publicar suma un aviso "Ya están tus turnos" a cada uno.
+select public.publicar_turnos(:'emp_a');
 reset role;
 
 select pruebas.como(:'tec1');
 set local role authenticated;
-select is((public.resumen_app(:'emp_a') ->> 'avisos')::int, 2, 'Cuenta solo mis avisos sin leer');
+select is((public.resumen_app(:'emp_a') ->> 'avisos')::int, 3, 'Cuenta solo mis avisos sin leer (también el de turnos publicados)');
 select is((public.resumen_app(:'emp_a') ->> 'locales')::int, 1, 'Cuenta solo mis locales');
 select is(public.resumen_app(:'emp_a') -> 'turno_hoy' ->> 'nombre', 'Mañana', 'Trae mi turno de hoy con el nombre de la ficha');
 select is(public.resumen_app(:'emp_a') -> 'turno_hoy' ->> 'color' is not null, true, 'El turno de hoy trae el color de la ficha');
@@ -53,7 +55,7 @@ reset role;
 
 select pruebas.como(:'tec2');
 set local role authenticated;
-select is((public.resumen_app(:'emp_a') ->> 'avisos')::int, 1, 'El otro técnico ve solo el suyo');
+select is((public.resumen_app(:'emp_a') ->> 'avisos')::int, 2, 'El otro técnico ve solo los suyos');
 select is(public.resumen_app(:'emp_a') -> 'turno_hoy', 'null'::jsonb, 'Sin turno hoy, turno_hoy queda vacío');
 reset role;
 

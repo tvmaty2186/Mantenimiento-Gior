@@ -192,3 +192,19 @@ export async function guardarFicha(_previo: EstadoFicha, formulario: FormData): 
   revalidatePath('/admin/turnos', 'layout');
   redirect('/admin/turnos/fichas?guardado=1');
 }
+
+/** Publicar turnos (ADR 147): los técnicos ven el borrador y, a quien le cambió algo, le llega un aviso. */
+export async function publicarTurnos(): Promise<{ ok: boolean; mensaje: string }> {
+  const { empresa } = await contexto();
+  if (!empresa) return { ok: false, mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const r = await repo.publicarTurnos(empresa.id);
+  if (!r.ok) return { ok: false, mensaje: r.mensaje };
+  revalidatePath('/admin/turnos', 'layout');
+  revalidatePath('/admin/tecnicos');
+  const n = r.datos.personas;
+  return {
+    ok: true,
+    mensaje: n === 0 ? 'Listo. Se publicaron los turnos.' : n === 1 ? 'Listo. Se publicaron los turnos y se avisó a 1 persona.' : `Listo. Se publicaron los turnos y se avisó a ${n} personas.`,
+  };
+}

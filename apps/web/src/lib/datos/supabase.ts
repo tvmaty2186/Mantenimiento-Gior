@@ -3342,11 +3342,16 @@ export const repositorioSupabase: Repositorio = {
 
   async turnos(empresaId, desde, hasta, usuarioId) {
     const sb = await clienteServidor();
-    let consulta = sb.from('turnos').select(COLUMNAS_TURNO).eq('empresa_id', empresaId).lt('inicio', hasta).gt('fin', desde);
-    if (usuarioId) consulta = consulta.eq('usuario_id', usuarioId);
-    const { data, error } = await consulta.order('inicio');
+    // Quien ve toda la empresa ve el borrador; el resto, lo publicado (ADR 147).
+    const { data, error } = await sb.rpc('turnos_visibles', {
+      p_empresa: empresaId, p_desde: desde, p_hasta: hasta, p_usuario: usuarioId ?? null,
+    });
     if (error) throw error;
-    return conNombres(sb, empresaId, data ?? []);
+    const filas = ((data ?? []) as Array<Record<string, unknown>>).map((f) => ({
+      ...f,
+      areas_gestion: f.area_nombre ? { nombre: f.area_nombre } : null,
+    }));
+    return conNombres(sb, empresaId, filas);
   },
 
   async turno(empresaId, id) {
@@ -3429,6 +3434,22 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.rpc('asignar_ficha_turno', { p_empresa: empresaId, p_usuario: usuarioId, p_fecha: fecha, p_ficha: fichaId });
     if (error) return traducir(error);
     return { ok: true };
+  },
+
+  async turnosPorPublicar(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('turnos_por_publicar', { p_empresa: empresaId });
+    if (error) throw error;
+    const d = (data ?? {}) as { cambios?: number; personas?: number; ultima?: string | null; ultima_por?: string | null };
+    return { cambios: d.cambios ?? 0, personas: d.personas ?? 0, ultima: d.ultima ?? null, ultimaPor: d.ultima_por ?? null };
+  },
+
+  async publicarTurnos(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('publicar_turnos', { p_empresa: empresaId });
+    if (error) return traducir(error);
+    const d = (data ?? {}) as { cambios?: number; personas?: number };
+    return { ok: true, datos: { cambios: d.cambios ?? 0, personas: d.personas ?? 0 } };
   },
 
   async tickets(empresaId, filtro = {}) {

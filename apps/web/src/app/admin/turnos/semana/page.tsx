@@ -10,6 +10,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { diaCorto, diaDe, esDia, inicioDia, lunesDe, sumarDias } from '@/lib/fechas';
 import { esGuardia } from '@/lib/turnos';
 import { DeGuardia, Semana } from '../Semana';
+import { PublicarTurnos } from '../PublicarTurnos';
 import { VistaTurnos } from '../VistaTurnos';
 
 export const metadata: Metadata = { title: 'Turnos y guardias' };
@@ -28,10 +29,11 @@ export default async function PaginaTurnos({
   const lunes = lunesDe(q.semana && esDia(q.semana) ? q.semana : hoy);
   const ahora = new Date();
   const repo = await repositorio();
-  const [turnos, ahoraTurnos, personal] = await Promise.all([
+  const [turnos, ahoraTurnos, personal, publicacion] = await Promise.all([
     repo.turnos(empresa.id, inicioDia(lunes), inicioDia(sumarDias(lunes, 7))),
     deEmpresa ? repo.turnos(empresa.id, ahora.toISOString(), new Date(ahora.getTime() + 1).toISOString()) : [],
     deEmpresa ? repo.personal(empresa.id) : [],
+    editable && deEmpresa ? repo.turnosPorPublicar(empresa.id) : null,
   ]);
   // Filas: técnicos y cualquier otra persona con turnos en la semana.
   const conTurno = new Set(turnos.map((t) => t.usuarioId));
@@ -53,6 +55,7 @@ export default async function PaginaTurnos({
         }
       />
       <VistaTurnos actual="semana" />
+      {publicacion ? <PublicarTurnos estado={publicacion} /> : null}
       {q.guardado ? <Alerta tono="exito">{textos.mensajes.turnosGuardados}</Alerta> : null}
       {q.borrado ? <Alerta tono="exito">{textos.mensajes.turnoBorrado}</Alerta> : null}
       {deEmpresa ? <DeGuardia turnos={ahoraTurnos.filter(esGuardia)} /> : null}

@@ -365,6 +365,12 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-21)
+**Publicar turnos (21/12, ADR 147):** `turnos` es el borrador (lo ve quien ve los turnos de la empresa);
+`turnos_publicados` es lo que ven los técnicos (`mis_turnos`, `turnos_visibles` en el panel). `publicar_turnos()` copia
+lo que cambió, anota en `publicaciones_turnos` y avisa (`turnos.publicados`) a cada técnico con cambios de hoy en
+adelante; `turnos_por_publicar()` alimenta el cartel del panel. El despacho y el portal del local siguen leyendo
+`turnos`. Migración `20261221000400_publicar_turnos.sql` (prueba pgTAP 086; 011 y 070 ajustadas), aplicada en producción
+el 21/12; lo cargado antes quedó publicado sin avisos. App por EAS (botón **Mis turnos** en el aviso).
 **Llegadas y salidas automáticas (21/12, ADR 145):** la app ya no tiene **Llegué / Me fui**; la base detecta sola con
 cada posición (trigger `presencia` en `ubicaciones_tecnico`, estado en `privado.presencia_tecnicos`, tarea pg_cron
 `gior-presencia` cada minuto con `privado.revisar_presencias`): llegada a 100 m o menos de un local durante 2 min,
@@ -482,7 +488,7 @@ Edge Function `avisos-web` versión 1 publicada (verify_jwt = false); en Vault `
 (generada en la base) y las claves VAPID (generadas por la función con `{"preparar": true}`; nadie las vio).
 Falta probarlo en un celular real con un encargado: Avisos › **Activar avisos**.
 **Estado:** todo está unido a `main` y publicado. Base de producción con todas las migraciones hasta
-`20261221000300_llegadas_automaticas.sql` (ADR 145; aplicada el 21/12). Panel en Vercel con el último `main` (READY). Edge Function
+`20261221000400_publicar_turnos.sql` (ADR 147; aplicada el 21/12). Panel en Vercel con el último `main` (READY). Edge Function
 `invitar` versión 4 (mail, WhatsApp o con contraseña, "Poner contraseña", cambiar mail y eliminar; ADR 112 y 139).
 **App (19/12):** actualización EAS publicada el 19/12 (00:49) desde `main`, con el checklist Bien / Mal / No aplica y
 especialidad y urgencia en **Trabajos a programar**. El conector de Expo de la sesión de Claude corre el workflow
@@ -790,3 +796,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | **Llegadas y salidas automáticas por GPS** (ADR 145): sin botones Llegué / Me fui; la base las detecta (2 min cerca de un local, salida a más de 200 m, sin ubicación a los 45 min), avisa a coordinadores y administrador y las muestra en el **Recorrido** al final del informe diario. **Activar avisos** en el panel. Migración `20261221000300` aplicada en producción y tarea `gior-presencia`. |
 | 2026-12-21 | App: **Almanaque** en lugar de Mis OT (ADR 146): el mes con las OT de cada día, hechas y por hacer. |
 | 2026-12-21 | Actualización de la app publicada por EAS (13:29) con las llegadas automáticas y el Almanaque; tarea `gior-presencia` andando en producción. |
+| 2026-12-21 | **Publicar turnos** (ADR 147): el coordinador arma en borrador y toca **Publicar turnos**; los técnicos lo ven en la app y a quien le cambió algo le llega un aviso con los días. Migración `20261221000400` aplicada en producción. |

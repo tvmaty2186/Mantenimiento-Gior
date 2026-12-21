@@ -52,6 +52,23 @@ test.describe('Planilla mensual de turnos (ADR 092)', () => {
     await expect(celda('vacío')).toBeVisible();
   });
 
+  test('los cambios quedan en borrador hasta tocar Publicar turnos (ADR 147)', async ({ page }) => {
+    await ingresar(page);
+    const { mes, dia3 } = mesMas(4);
+    await page.goto(`/admin/turnos?mes=${mes}`);
+    await page.getByRole('group', { name: 'Fichas de turno' }).getByRole('button', { name: /Noche/ }).click();
+    await page.getByRole('button', { name: `Tamara Técnica, ${dia3}: vacío` }).click();
+    await expect(page.getByRole('button', { name: `Tamara Técnica, ${dia3}: Noche (17:00 a 01:00)` })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await page.reload();
+    await expect(page.getByText(/Hay \d+ cambios? sin publicar/)).toBeVisible();
+    await expect(page.getByText('Los técnicos no lo ven hasta que publiques. A quien le cambió algo le llega un aviso.')).toBeVisible();
+    await page.getByRole('button', { name: 'Publicar turnos' }).click();
+    await expect(page.getByText(/^Listo\. Se publicaron los turnos/)).toBeVisible();
+    await expect(page.getByText(/Los técnicos ven todos los turnos\. Publicado el .* por Ana/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Publicar turnos' })).toHaveCount(0);
+  });
+
   test('sin ficha elegida un clic no cambia nada, y un cambio se deshace (ADR 103)', async ({ page }) => {
     await ingresar(page);
     const { mes, dia3 } = mesMas(3);

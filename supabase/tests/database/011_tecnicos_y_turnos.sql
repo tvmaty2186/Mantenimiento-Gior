@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(24);
+select plan(25);
 
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
 select pruebas.crear_usuario('admin.a@a.test') as admin_a \gset
@@ -88,7 +88,9 @@ reset role;
 -- El técnico ve solo sus turnos y su perfil.
 select pruebas.como(:'tecnico');
 set local role authenticated;
-select is((select count(*)::int from public.turnos), 2, 'El técnico ve solo sus turnos');
+-- ADR 147: el borrador lo ve quien arma los turnos; el técnico ve lo publicado (sus 2 turnos).
+select is((select count(*)::int from public.turnos), 0, 'El técnico no ve el borrador de turnos');
+select is((select count(*)::int from public.turnos_publicados), 0, 'Sin publicar, el técnico no ve turnos');
 select is((select count(*)::int from public.tecnico_locales), 2, 'El técnico ve sus locales');
 select results_eq(
   format($$ select id from public.personal_empresa(%L) $$, :'emp_a'),

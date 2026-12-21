@@ -2,8 +2,8 @@
 
 **Para qué sirve:** cargar en una sola tabla los turnos, francos y ausencias de todos los técnicos de todo el mes,
 con una ficha de color por cada turno (ADR 092).
-**Quién la ve:** permiso `turnos.ver` (con `turnos.editar` se puede cargar; el técnico ve solo su fila, como
-**Mis turnos**) · **Cómo se llega:** Personal › **Turnos y guardias** (`/admin/turnos`). Es la vista que se abre siempre.
+**Quién la ve:** permiso `turnos.ver` (con `turnos.editar` se puede cargar y publicar; el técnico ve solo su fila,
+como **Mis turnos**, y solo lo **publicado** – ADR 147) · **Cómo se llega:** Personal › **Turnos y guardias** (`/admin/turnos`). Es la vista que se abre siempre.
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
@@ -12,6 +12,9 @@ con una ficha de color por cada turno (ADR 092).
 | Fichas | Botón | Abre **Fichas de turno** para crear o cambiar fichas | Sin `turnos.editar` |
 | Cargar turno | Botón | Carga un turno suelto con fecha y hora (ver [Cargar turno](turnos.md)) | Sin `turnos.editar` |
 | Mensual / Semanal | Botones | Cambian la vista. **Mensual** es la planilla; **Semanal** es la grilla de la semana | — |
+| "Hay N cambios sin publicar (M personas)." (o "Hay 1 cambio sin publicar.") con la ayuda "Los técnicos no lo ven hasta que publiques. A quien le cambió algo le llega un aviso." | Cartel amarillo | Lo cargado o cambiado que los técnicos todavía no ven (ADR 147) | Sin `turnos.editar` o sin cambios |
+| **Publicar turnos** | Botón (en el cartel) | Publica todo: los técnicos lo ven en la app y a cada uno con cambios de hoy en adelante le llega **un** aviso con los días. Mensaje: "Listo. Se publicaron los turnos y se avisó a N personas." | Sin cambios sin publicar |
+| "Los técnicos ven todos los turnos. Publicado el 21/12/2026 13:52 por (persona)." | Texto | No hay nada por publicar; cuándo y quién publicó la última vez | Con cambios sin publicar |
 | De guardia ahora | Recuadro | Quién está de guardia en este momento | Técnico |
 | (Mes y año), ej. "Diciembre 2026" | Título | Mes que se está mirando | — |
 | Mes anterior / Este mes / Mes siguiente | Botones | Cambian de mes | — |
@@ -30,6 +33,15 @@ con una ficha de color por cada turno (ADR 092).
 4. Tocá **Franco** (sigla `F`, verde) y tocá los sábados y domingos.
 5. Para corregir un día, elegí otra ficha y tocalo: la nueva reemplaza a la anterior.
 6. Para vaciar un día, tocalo de nuevo con la misma ficha, o elegí **Borrar** y tocalo.
+
+### Publicar los turnos
+1. Cargá o cambiá los turnos en la planilla (o con **Cargar turno**). Arriba aparece el cartel amarillo
+   "Hay N cambios sin publicar". Mientras tanto los técnicos siguen viendo lo anterior.
+2. Cuando termines, tocá **Publicar turnos**.
+**Resultado:** "Listo. Se publicaron los turnos y se avisó a N personas." y el cartel pasa a "Los técnicos ven todos
+los turnos. Publicado el …". A cada técnico con algún cambio le llega en el celular "Ya están tus turnos" (la primera
+vez) o "Cambiaron tus turnos", con los días: "Mar 23/12: Tarde 14:00 a 22:00; Mié 24/12: Franco y 4 días más.".
+**Captura:** `gestion/turnos/sin-publicar`, `gestion/turnos/publicados`
 
 ### Ver la semana
 1. Tocá **Semanal**. Se ve la semana con los horarios de cada uno (ver [Cargar turno](turnos.md)).

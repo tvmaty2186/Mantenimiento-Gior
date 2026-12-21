@@ -89,7 +89,10 @@ Sin señal se ve lo último que se cargó de ese mes.
 | Lista de días | Tarjetas | Día ("Hoy 19/12", "Lunes 21/12"), nombre del turno y horario ("08:00 a 17:00" o "Todo el día"). En el mes actual, de hoy en adelante | Con turnos cargados |
 | "Sin turnos cargados este mes" | Aviso | — | Mes sin turnos |
 
-Los turnos los carga el coordinador en la planilla de turnos del panel; en la app solo se miran.
+Los turnos los carga el coordinador en la planilla de turnos del panel; en la app solo se miran, y se ven recién
+cuando el coordinador los **publica** (ADR 147). Al publicar, si te cambió algo de hoy en adelante, te llega el aviso
+"Ya están tus turnos" o "Cambiaron tus turnos" con los días que cambiaron; después de **Confirmo que lo leí**, el botón
+**Mis turnos** abre esta pantalla.
 **Captura:** `tecnicos/app/mis-turnos`
 
 ### Mis locales

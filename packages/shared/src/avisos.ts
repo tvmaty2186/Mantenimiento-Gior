@@ -31,6 +31,8 @@ export const TIPOS_AVISO = {
   'ot.devuelta': { grupo: 'mis_tareas', etiqueta: 'Me devuelven una OT para corregir', permisos: ['ordenes.ejecutar'], destino: 'propio' },
   'ot.cancelada': { grupo: 'mis_tareas', etiqueta: 'Cancelan una OT mía', permisos: ['ordenes.ejecutar'], destino: 'propio' },
   'ot.vencida': { grupo: 'mis_tareas', etiqueta: 'Una OT mía venció sin terminar', permisos: ['ordenes.ejecutar'], destino: 'propio' },
+  // Turnos (ADR 147): al publicar, a quien le cambió algo de hoy en adelante.
+  'turnos.publicados': { grupo: 'mis_tareas', etiqueta: 'Publican o cambian mis turnos', permisos: ['turnos.ver'], destino: 'propio' },
   // Técnicos: herramientas, ropa, EPP y repuestos.
   'entrega.asignada': { grupo: 'entregas', etiqueta: 'Tengo cosas para retirar', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cerca': { grupo: 'entregas', etiqueta: 'Estoy (o el técnico está) donde se retira', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },

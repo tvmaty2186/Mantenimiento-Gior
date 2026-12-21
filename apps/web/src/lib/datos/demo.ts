@@ -225,6 +225,9 @@ interface EstadoDemo {
   /** empresaId|usuarioId → especialidades (áreas) y locales del técnico. */
   perfiles: Map<string, { especialidades: string[]; locales: string[] }>;
   turnos: Map<string, TurnoDemo>;
+  /** Lo que ven los técnicos (ADR 147): la copia del borrador al publicar. */
+  turnosPublicados: Map<string, TurnoDemo>;
+  publicacionesTurnos: Array<{ empresaId: string; en: string; por: string | null }>;
   fichasTurno: Map<string, FichaTurno & { empresaId: string }>;
   /** "empresa|usuario" → legajo y su versión; fotos como data URL (ADR 093). */
   legajos: Map<string, { datos: CamposLegajo; version: number }>;
@@ -555,6 +558,8 @@ function crearEstado(): EstadoDemo {
       ['emp-demo-1|usr-tec2', { especialidades: ['area-1', 'area-3', 'area-4'], locales: ['loc-belgrano', 'loc-caballito', 'loc-recoleta'] }],
     ]),
     turnos: crearTurnos(),
+    turnosPublicados: new Map(),
+    publicacionesTurnos: [],
     fichasTurno: crearFichasTurno(),
     legajos: new Map([
       ['emp-demo-1|usr-tec', {
@@ -1728,6 +1733,32 @@ const codigoTicket = (n: number) => `TK-${String(n).padStart(6, '0')}`;
 
 function mensajeSistema(t: TicketDemo, texto: string, autorId: string | null) {
   t.mensajes.push({ id: crypto.randomUUID(), autorId, autorTipo: 'sistema', texto, creadoEn: new Date().toISOString() });
+}
+
+/** Lo publicado (ADR 147). Al arrancar la demo, todo lo cargado ya está publicado. */
+function publicadosDemo(): Map<string, TurnoDemo> {
+  const e = estado();
+  if (e.turnosPublicados.size === 0 && e.publicacionesTurnos.length === 0) {
+    for (const t of e.turnos.values()) e.turnosPublicados.set(t.id, { ...t });
+    e.publicacionesTurnos.push({ empresaId: 'emp-demo-1', en: new Date(Date.now() - 2 * 86_400_000).toISOString(), por: 'usr-coord' });
+  }
+  return e.turnosPublicados;
+}
+
+const claveTurnoDemo = (t: TurnoDemo) => [t.usuarioId, t.inicio, t.fin, t.tipo, t.fichaId ?? '', t.fecha ?? '', t.nota ?? '', t.areaId ?? ''].join('|');
+
+/** Los turnos que difieren entre el borrador y lo publicado (altas y bajas), como en la base. */
+function diferenciaTurnosDemo(empresaId: string): TurnoDemo[] {
+  const borrador = [...estado().turnos.values()].filter((t) => t.empresaId === empresaId);
+  const publicados = [...publicadosDemo().values()].filter((t) => t.empresaId === empresaId);
+  const b = new Set(borrador.map(claveTurnoDemo));
+  const p = new Set(publicados.map(claveTurnoDemo));
+  return [...borrador.filter((t) => !p.has(claveTurnoDemo(t))), ...publicados.filter((t) => !b.has(claveTurnoDemo(t)))];
+}
+
+/** Día argentino AAAA-MM-DD de un instante. */
+function diaDeDemo(iso: string): string {
+  return new Date(Date.parse(iso) - 3 * 3600_000).toISOString().slice(0, 10);
 }
 
 function aTurno(t: TurnoDemo): Turno {
@@ -5936,7 +5967,9 @@ export const repositorioDemo: Repositorio = {
     if (!alcance || !u) return [];
     const ini = Date.parse(desde);
     const fin = Date.parse(hasta);
-    return [...estado().turnos.values()]
+    // Quien ve toda la empresa ve el borrador; el resto, lo publicado (ADR 147).
+    const fuente = alcance === 'empresa' ? estado().turnos : publicadosDemo();
+    return [...fuente.values()]
       .filter((t) => t.empresaId === empresaId && (alcance === 'empresa' || t.usuarioId === u.usuarioId))
       .filter((t) => usuarioId === undefined || t.usuarioId === usuarioId)
       .filter((t) => Date.parse(t.inicio) < fin && Date.parse(t.fin) > ini)
@@ -6031,6 +6064,39 @@ export const repositorioDemo: Repositorio = {
     const id = `celda-${crypto.randomUUID()}`;
     e.turnos.set(id, { id, empresaId, usuarioId, tipo: ficha.tipo, areaId: null, nota: null, version: 1, inicio, fin, fichaId: ficha.id, fecha });
     return { ok: true };
+  },
+
+  async turnosPorPublicar(empresaId) {
+    const e = estado();
+    const d = diferenciaTurnosDemo(empresaId);
+    const ultima = e.publicacionesTurnos.filter((p) => p.empresaId === empresaId).at(-1) ?? null;
+    return {
+      cambios: d.length,
+      personas: new Set(d.map((t) => t.usuarioId)).size,
+      ultima: ultima?.en ?? null,
+      ultimaPor: ultima?.por ? nombreUsuario(ultima.por) : null,
+    };
+  },
+
+  async publicarTurnos(empresaId) {
+    if (!(await puedeEn(empresaId, 'turnos.editar'))) return SIN_PERMISO;
+    const e = estado();
+    const yo = (await usuarioActual())?.usuarioId ?? null;
+    const d = diferenciaTurnosDemo(empresaId);
+    const hoy = diaDeDemo(new Date().toISOString());
+    const personas = new Set(d.map((t) => t.usuarioId));
+    const publicados = publicadosDemo();
+    const teniaFuturos = (u: string) => [...publicados.values()].some((t) => t.empresaId === empresaId && t.usuarioId === u && diaDeDemo(t.inicio) >= hoy);
+    const avisar = [...new Set(d.filter((t) => diaDeDemo(t.inicio) >= hoy).map((t) => t.usuarioId))].filter((u) => u !== yo);
+    const titulos = new Map(avisar.map((u) => [u, teniaFuturos(u) ? 'Cambiaron tus turnos' : 'Ya están tus turnos']));
+    for (const [id, t] of [...publicados]) if (t.empresaId === empresaId) publicados.delete(id);
+    for (const t of e.turnos.values()) if (t.empresaId === empresaId) publicados.set(t.id, { ...t });
+    e.publicacionesTurnos.push({ empresaId, en: new Date().toISOString(), por: yo });
+    for (const u of avisar) {
+      const dias = [...new Set(d.filter((t) => t.usuarioId === u && diaDeDemo(t.inicio) >= hoy).map((t) => diaDeDemo(t.inicio)))].sort();
+      notificarDemo(empresaId, u, 'turnos.publicados', titulos.get(u)!, `Revisá ${dias.length === 1 ? 'el día' : `los ${dias.length} días`} desde el ${dias[0]!.slice(8, 10)}/${dias[0]!.slice(5, 7)} en Mis turnos.`, '/admin/turnos');
+    }
+    return { ok: true, datos: { cambios: d.length, personas: personas.size } };
   },
 
   async tickets(empresaId, filtro = {}) {

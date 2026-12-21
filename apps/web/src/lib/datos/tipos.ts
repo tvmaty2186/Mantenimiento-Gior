@@ -1337,6 +1337,14 @@ export interface Turno extends DatosTurno {
   fecha?: string | null;
 }
 
+/** Lo que falta publicar de los turnos (ADR 147). */
+export interface EstadoPublicacionTurnos {
+  cambios: number;
+  personas: number;
+  ultima: string | null;
+  ultimaPor: string | null;
+}
+
 /** Ficha de color de la planilla de turnos (ADR 092): un turno ("M 08 a 17") o una ausencia (Franco, Vacaciones...). */
 export interface DatosFichaTurno {
   nombre: string;
@@ -1830,6 +1838,10 @@ export interface Repositorio {
   guardarFichaTurno(empresaId: string, id: string | null, datos: DatosFichaTurno, version: number | null): Promise<Resultado<{ id: string }>>;
   /** Pone, cambia o (con fichaId nulo) borra la ficha de un técnico en un día (AAAA-MM-DD). */
   asignarFichaTurno(empresaId: string, usuarioId: string, fecha: string, fichaId: string | null): Promise<Resultado>;
+  /** Publicar turnos (ADR 147): cuántos cambios del borrador faltan publicar y cuándo se publicó la última vez. */
+  turnosPorPublicar(empresaId: string): Promise<EstadoPublicacionTurnos>;
+  /** Publica el borrador: los técnicos ven sus turnos y, a quien le cambió algo, le llega un aviso. */
+  publicarTurnos(empresaId: string): Promise<Resultado<{ cambios: number; personas: number }>>;
   /** Con fechas (ISO), solo los creados en [desde, hasta). */
   tickets(empresaId: string, filtro?: { creadosDesde?: string; creadosHasta?: string }): Promise<TicketResumen[]>;
   ticket(empresaId: string, id: string): Promise<Ticket | null>;

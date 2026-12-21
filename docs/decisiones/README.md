@@ -151,3 +151,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [144](144-informe-diario-del-tecnico.md) | Informe diario del técnico: OT del día y llegadas solas, tareas propias (dónde y qué hizo) en la app; en el panel, por técnico y por día | Aceptada |
 | [145](145-llegadas-y-salidas-automaticas-por-gps.md) | Llegadas y salidas automáticas por GPS (sin botones), aviso a coordinadores y administrador, Activar avisos en el panel y Recorrido al final del informe diario | Aceptada |
 | [146](146-almanaque-de-ot-en-la-app.md) | Almanaque de OT en la app en lugar de Mis OT: el mes con las OT de cada día, hechas y por hacer | Aceptada |
+| [147](147-publicar-turnos.md) | Publicar turnos: los técnicos ven el cronograma cuando se publica y les llega un aviso de lo que cambió | Aceptada |

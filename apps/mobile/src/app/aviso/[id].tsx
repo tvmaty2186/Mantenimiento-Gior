@@ -52,6 +52,8 @@ export default function DetalleAviso() {
 
   const ot = a ? rutaDeAviso(a) : '/';
   const entrega = a ? entregaDeAviso(a) : null;
+  // Turnos publicados o cambiados (ADR 147): después de leerlo, abre Mis turnos.
+  const esDeTurnos = !!a?.enlace?.startsWith('/admin/turnos');
   return (
     <Pantalla>
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
@@ -72,6 +74,11 @@ export default function DetalleAviso() {
       {a && !a.leida_en && !entrega ? (
         <Boton onPress={confirmar} cargando={confirmando}>
           {textos.botones.confirmoLectura}
+        </Boton>
+      ) : null}
+      {a && a.leida_en && esDeTurnos ? (
+        <Boton variante="secundario" onPress={() => router.push('/turnos')}>
+          {textos.inicio.turnos}
         </Boton>
       ) : null}
       {a && a.leida_en && ot !== '/' ? (
