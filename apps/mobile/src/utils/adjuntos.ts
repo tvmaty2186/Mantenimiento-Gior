@@ -25,9 +25,9 @@ export function codigoDesdeQr(texto: string): string | null {
   return m ? m[1]!.toLowerCase() : null;
 }
 
-/** Ancho máximo de las fotos antes de subirlas: alcanza para ver el detalle y pesa poco. */
-export const ANCHO_FOTO = 1600;
-export const CALIDAD_FOTO = 0.7;
+/** Lado mayor de las fotos antes de subirlas (ADR 153): alcanza para ver el detalle y pesa unos 100 KB. */
+export const ANCHO_FOTO = 1280;
+export const CALIDAD_FOTO = 0.6;
 
 /** Hex de un resumen SHA-256. */
 export function aHex(buffer: ArrayBuffer): string {

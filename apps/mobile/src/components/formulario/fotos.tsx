@@ -62,7 +62,7 @@ export function Adjuntos({
     const r = desde === 'camara' ? await ImagePicker.launchCameraAsync(opciones) : await ImagePicker.launchImageLibraryAsync(opciones);
     const elegida = r.canceled ? null : r.assets[0];
     if (!elegida) return;
-    const uri = await achicarFoto(elegida.uri, elegida.width);
+    const uri = await achicarFoto(elegida.uri, elegida.width, elegida.height);
     await agregar(uri, `foto-${Date.now()}.jpg`);
   }
 

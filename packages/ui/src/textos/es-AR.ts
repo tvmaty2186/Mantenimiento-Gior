@@ -2221,6 +2221,7 @@ export const textos = {
     equipoOpcionalAyuda: 'Si no sabés cuál es, dejalo así. También podés escanear el QR del equipo.',
     noSeTipo: 'No sé',
     fotosVideos: 'Fotos y videos',
+    fotos: 'Fotos',
     contaQuePasa: 'Contá qué pasa: tocá una opción o escribilo.',
     deQueTipo: '¿De qué tipo es?',
     otroTipo: 'Otro',

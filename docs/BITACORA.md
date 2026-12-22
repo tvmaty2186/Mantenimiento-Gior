@@ -370,6 +370,9 @@ proveedor, lo que pidió el dueño (panel de sensores por local, alertas, Wi-Fi,
 en `docs/integraciones/espdesign-sensores.md`, con la especificación original en `espdesign-openapi.json`.
 Decisión del dueño (22/12): las alarmas no se toman del proveedor; Gior lee las mediciones y las reglas de alarma se
 configuran en el panel (§4.5 del documento).
+**Sin videos y fotos más livianas (22/12, ADR 153):** `VIDEOS_HABILITADOS = false` (`packages/shared/src/videos.ts`):
+el reporte del local ya no ofrece videos y el bucket `archivos` no los acepta (migración `20261222000500_sin_videos.sql`,
+4 MB). Fotos a 1280 px de lado mayor, JPEG (app 0,6, panel 0,7), unos 100 KB. Los formularios nunca tuvieron videos.
 **Prueba en curso (22/12):** a pedido del dueño, los 30 técnicos activos de Gior tienen **Seguir las 24 horas** tildado en producción, para probar. Después se vuelve a ajustar técnico por técnico.
 **Seguimiento por técnico (22/12, ADR 152):** `membresias.seguir_24h` y `privado.en_horario_seguimiento(empresa,
 usuario, momento)`: llave de la empresa → 24 horas → turnos publicados (trabajo y guardia activa) → horario de la
@@ -837,4 +840,5 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | **Sensores IoT de ESP Design: información guardada para más adelante** (`docs/integraciones/`): API del proveedor resumida campo por campo y copiada sin cambios, el panel de sensores que pidió el dueño y las preguntas para el proveedor. No se construyó nada: todavía no se compraron los dispositivos. |
 | 2026-12-21 | **La solicitud pedida desde una tarea propia queda unida a la tarea** (ADR 151, migración `20261222000300`, aplicada en producción; app por EAS). |
 | 2026-12-22 | **Horario de seguimiento por técnico**: según sus turnos publicados, el de la empresa si no tiene turnos, o las 24 horas con el tilde de su ficha (ADR 152, migración `20261222000400`, aplicada en producción; app por EAS). |
+| 2026-12-22 | **Sin videos por ahora y fotos más livianas** (ADR 153, migración `20261222000500`, aplicada en producción; app por EAS): el reporte del local solo acepta fotos; las fotos pesan la mitad. |
 | 2026-12-22 | Sensores IoT (pendiente): **las alarmas se configuran en Gior** con reglas propias sobre las mediciones, no se toman del proveedor (`docs/integraciones/espdesign-sensores.md` §4.5). |

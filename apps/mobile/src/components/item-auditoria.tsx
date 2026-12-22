@@ -61,7 +61,7 @@ export function ItemAuditoria({
     if (!tomada) return;
     setOcupado('foto');
     try {
-      const uri = await achicarFoto(tomada.uri, tomada.width);
+      const uri = await achicarFoto(tomada.uri, tomada.width, tomada.height);
       const subida = await subirArchivo(empresaId, 'auditoria_item', item.id, uri, `herramienta-${Date.now()}.jpg`, ['jpg']);
       setFoto({ id: subida.adjunto_id, uri });
       setErrores((e) => ({ ...e, foto: undefined }));

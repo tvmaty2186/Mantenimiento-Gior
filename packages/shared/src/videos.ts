@@ -7,8 +7,14 @@
 /** Hasta 30 MB por video: alcanza para unos 30 segundos grabados con el celular. */
 export const TAMANO_MAXIMO_VIDEO = 30 * 1024 * 1024;
 
-/** Videos que se pueden mandar con un pedido desde el portal. */
-export const MAX_VIDEOS_REPORTE = 2;
+/**
+ * Videos apagados por ahora (ADR 153, pedido del dueño): ocupan mucho lugar. Para volver a permitirlos, ponerlo en
+ * true y devolver los tipos video/* al bucket `archivos` con una migración nueva.
+ */
+export const VIDEOS_HABILITADOS = false;
+
+/** Videos que se pueden mandar con un pedido desde el portal (0 mientras estén apagados). */
+export const MAX_VIDEOS_REPORTE = VIDEOS_HABILITADOS ? 2 : 0;
 
 export const TIPOS_VIDEO = {
   'video/mp4': 'mp4',

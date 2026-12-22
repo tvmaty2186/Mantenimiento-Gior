@@ -54,7 +54,7 @@ export function MensajesLocal({
     if (!foto) return;
     setEnviando('foto');
     try {
-      const uri = await achicarFoto(foto.uri, foto.width);
+      const uri = await achicarFoto(foto.uri, foto.width, foto.height);
       await subirArchivo(empresaId, 'ticket', ficha.ticketId, uri, `foto-${Date.now()}.jpg`, ['jpg']);
       await escribirAlLocal(empresaId, ficha.ticketId, textos.mensajes.fotoAlLocal);
       avisar(textos.mensajes.mensajeEnviado, null);

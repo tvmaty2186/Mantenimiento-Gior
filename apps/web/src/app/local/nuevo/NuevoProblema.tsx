@@ -353,10 +353,10 @@ export function NuevoProblema({
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-lg font-semibold">{T.fotosVideos}</legend>
+        <legend className="mb-1 text-lg font-semibold">{MAX_VIDEOS_REPORTE > 0 ? T.fotosVideos : T.fotos}</legend>
         <p className="text-texto-2">
           {sinEquipo ? `${T.fotoChapita} ` : ''}
-          {textos.mensajes.hastaTresFotos} {textos.mensajes.hastaDosVideos}
+          {textos.mensajes.hastaTresFotos}{MAX_VIDEOS_REPORTE > 0 ? ` ${textos.mensajes.hastaDosVideos}` : ''}
         </p>
         {fotos.length > 0 ? (
           <ul className="grid grid-cols-3 gap-3">

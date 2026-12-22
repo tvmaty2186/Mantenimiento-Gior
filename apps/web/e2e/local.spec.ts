@@ -2,9 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { ingresar } from './ayudas';
 
 /** PNG de 1×1 para simular la foto del celular. */
-/** El comienzo de un MP4 (caja ftyp) para simular un video corto del celular. */
-const VIDEO = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.from([0, 0, 2, 0]), Buffer.from('isomiso2'), Buffer.alloc(2048)]);
-
 const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
 
 /** Las opciones son radios ocultos dentro de un label: se toca el label, como hace la persona. */
@@ -119,7 +116,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('heading', { name: 'Palermo Soho', level: 1 })).toBeVisible();
   });
 
-  test('reporta un problema en una sola pantalla: equipo, síntomas, cómo los afecta, foto, video y contacto (ADR 131 y 135)', async ({ page }) => {
+  test('reporta un problema en una sola pantalla: equipo, síntomas, cómo los afecta, foto y contacto, sin videos (ADR 131, 135 y 153)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
     // Todo a la vista, sin pasos; el local es el elegido en el portal y no se pregunta.
@@ -138,13 +135,12 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await elegir(page, 'Un poco');
     await elegir(page, 'Hoy');
     await expect(page.locator('[data-prueba="urgencia-calculada"]').getByText('Alta', { exact: true })).toBeVisible();
-    // Una foto y un video corto.
+    // Una foto. Los videos están apagados por ahora (ADR 153): no hay botón ni se mencionan.
+    await expect(page.getByRole('group', { name: 'Fotos', exact: true })).toBeVisible();
+    await expect(page.locator('[data-prueba="agregar-video"]')).toHaveCount(0);
+    await expect(page.getByText(/videos cortos/)).toHaveCount(0);
     await page.locator('[data-prueba="agregar-foto"]').setInputFiles({ name: 'horno.png', mimeType: 'image/png', buffer: FOTO });
     await expect(page.getByRole('button', { name: 'Quitar foto 1' })).toBeVisible();
-    await page.locator('[data-prueba="agregar-video"]').setInputFiles({ name: 'no-texto.mp4', mimeType: 'video/mp4', buffer: FOTO });
-    await expect(page.getByText('Ese video no se puede subir. Usá un video MP4, MOV o WebM de hasta 30 MB.')).toBeVisible();
-    await page.locator('[data-prueba="agregar-video"]').setInputFiles({ name: 'horno.mp4', mimeType: 'video/mp4', buffer: VIDEO });
-    await expect(page.getByRole('button', { name: 'Quitar video 1' })).toBeVisible();
     await elegir(page, 'Otro horario');
     await page.getByLabel(/¿Qué horario\?/).fill('De 15 a 18');
     // El nombre viene cargado; el teléfono es opcional, pero si se escribe se revisa.
@@ -163,8 +159,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(ficha.getByRole('link', { name: '11 5555-1234' })).toHaveAttribute('href', 'tel:1155551234');
     const archivos = page.getByRole('region', { name: 'Fotos y archivos' });
     await expect(archivos.getByRole('img')).toHaveCount(1);
-    await expect(archivos.locator('video')).toHaveCount(1);
-    await expect(archivos.locator('span', { hasText: 'horno.mp4' })).toBeVisible();
+    await expect(archivos.locator('video')).toHaveCount(0);
     // Queda en su lista.
     await page.goto('/local/pedidos');
     await expect(page.getByRole('main').getByText('Horno convector – No calienta, Huele raro')).toBeVisible();

@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-22 | encargados/portal.md | **Sin videos por ahora** (ADR 153): en **Reportar un problema** la sección se llama **Fotos**, solo con **Agregar foto** ("Podés sumar hasta 3 fotos."). Rehacer el video de Reportar un problema sin la parte del video. Los videos de pedidos viejos se siguen viendo. |
 | 2026-12-22 | gestion/tecnicos.md, gestion/seguimiento-configuracion.md | **Seguimiento por técnico** (ADR 152): en la ficha del técnico, sección nueva **Seguimiento GPS** (Cómo se lo sigue, casilla **Seguir las 24 horas**, botón **Guardar seguimiento**). En Configurar seguimiento, aviso azul: el horario es para quien no tiene turnos. Grabar el video "Seguir a un técnico las 24 horas". |
 | 2026-12-21 | tecnicos/app.md | **El pedido queda unido a la tarea** (ADR 151): **Pedir materiales** dentro de una tarea primero la guarda y abre el pedido con el aviso "El pedido queda unido a tu tarea del informe diario." (ya no escribe el motivo solo). La tarea muestra "Pedidos: SOL 9 (…)" y la solicitud "De la tarea: …". |
 | 2026-12-21 | gestion/solicitudes.md, gestion/tecnicos.md | Ficha de la solicitud: dato **De la tarea** que abre el informe diario de ese día. Informe del técnico: **Pedidos:** en la tarea y **De la tarea:** en la solicitud (ADR 151). Demo: SOL-000009. |

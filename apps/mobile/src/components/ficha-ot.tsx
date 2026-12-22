@@ -85,7 +85,7 @@ export function ArchivosOt({
     if (!foto) return;
     setSubiendo(true);
     try {
-      const uri = await achicarFoto(foto.uri, foto.width);
+      const uri = await achicarFoto(foto.uri, foto.width, foto.height);
       await subirAdjunto(empresaId, otId, uri, `foto-${Date.now()}.jpg`, ['jpg']);
       avisar(textos.mensajes.fotoAgregada, null);
       alCambiar();

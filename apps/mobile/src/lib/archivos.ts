@@ -6,10 +6,14 @@ import { textos } from '@gior/ui/textos';
 import { supabase } from './supabase';
 import { ANCHO_FOTO, CALIDAD_FOTO, aHex, tipoPermitido } from '@/utils/adjuntos';
 
-/** Achica la foto (ancho máximo 1600, JPEG) antes de subirla. Devuelve la ruta local de la copia. */
-export async function achicarFoto(uri: string, ancho: number): Promise<string> {
+/**
+ * Achica la foto (lado mayor 1280, JPEG, ADR 153) antes de subirla. Devuelve la ruta local de la copia.
+ * JPEG y no WebP: los PDF (pdf-lib) solo aceptan JPEG y PNG.
+ */
+export async function achicarFoto(uri: string, ancho: number, alto = 0): Promise<string> {
   const contexto = ImageManipulator.manipulate(uri);
-  if (ancho > ANCHO_FOTO) contexto.resize({ width: ANCHO_FOTO });
+  if (alto > ancho && alto > ANCHO_FOTO) contexto.resize({ height: ANCHO_FOTO });
+  else if (ancho > ANCHO_FOTO) contexto.resize({ width: ANCHO_FOTO });
   const imagen = await contexto.renderAsync();
   const r = await imagen.saveAsync({ compress: CALIDAD_FOTO, format: SaveFormat.JPEG });
   return r.uri;

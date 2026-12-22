@@ -52,20 +52,17 @@ De arriba hacia abajo:
 | **¿Hay peligro?** "Marcalo solo si pasa.": Olor a gas, Chispas o humo, Agua cerca de la luz, Alguien se lastimó | Si marcás un peligro aparece en rojo **Mientras tanto, hacé esto:** con qué hacer ya |
 | **Contá algo más (opcional)** | Escribí lo que quieras sumar. Con solo esto ya se puede enviar |
 | **¿Funciona?** Sí, normal / A medias / No funciona. **¿Afecta la venta?** No / Un poco / Paramos un sector. **¿Desde cuándo?** Hoy / Ayer / Hace días | Opcionales. **Urgencia:** (Baja, Media, Alta o Urgente) se va calculando: "Sale de tus respuestas. Si hace falta, la cambia el coordinador." |
-| **Fotos y videos** "Podés sumar hasta 3 fotos. Y hasta 2 videos cortos (unos 30 segundos, hasta 30 MB cada uno)." Botones **Agregar foto** y **Agregar video** | Sacá fotos o grabá un video corto (MP4, MOV o WebM). Cada uno se saca con la ✕ (**Quitar foto N**, **Quitar video N**). Sin equipo suma: "Sumá una foto de la chapita con la marca y el modelo." |
+| **Fotos** "Podés sumar hasta 3 fotos." Botón **Agregar foto** | Sacá o elegí fotos; cada una se saca con la ✕ (**Quitar foto N**). Sin equipo suma: "Sumá una foto de la chapita con la marca y el modelo." Por ahora no se pueden mandar videos (ADR 153) |
 | **¿A qué hora puede ir el técnico?** Cuando quiera / Antes de abrir / Después de cerrar / Otro horario (con **¿Qué horario? (opcional)**) | Opcional |
 | **¿Con quién habla el técnico?** **Nombre (opcional)** y **Teléfono (opcional)** | Vienen de tu legajo: cambialos si va a atender otra persona. Si escribís un teléfono, se revisa |
-| **Enviar pedido** | Manda el pedido. Si sumaste videos, dice "Subiendo el video 1 de 2…" mientras suben |
+| **Enviar pedido** | Manda el pedido |
 
 **Resultado:** se abre el pedido con "El ticket se envió. Vas a ver acá cada cambio.". El título se arma solo
 (por ejemplo "Horno convector – No calienta, Huele raro"; si solo escribiste, "Otro problema") y abajo está
-**Lo que contó el local**. Las fotos y los videos quedan en **Fotos y archivos** (los videos se miran ahí mismo).
+**Lo que contó el local**. Las fotos quedan en **Fotos y archivos** (los videos de pedidos viejos se siguen mirando ahí mismo).
 Si marcaste un peligro, el pedido queda **Urgente** sí o sí.
 
-Mensajes: "Contá qué pasa: tocá una opción o escribilo.", "Revisá el teléfono: números, espacios o guiones.",
-"Ese video no se puede subir. Usá un video MP4, MOV o WebM de hasta 30 MB.",
-"El video pesa más de 30 MB. Grabá uno más corto (unos 30 segundos).",
-"El pedido se envió, pero un video no se pudo subir." (en el pedido, si falló la subida de un video).
+Mensajes: "Contá qué pasa: tocá una opción o escribilo.", "Revisá el teléfono: números, espacios o guiones."
 
 Qué hacer con cada peligro (texto del cartel):
 - Olor a gas: "Cerrá la llave de gas, abrí puertas y ventanas, y no toques las luces ni los enchufes."
@@ -75,7 +72,7 @@ Qué hacer con cada peligro (texto del cartel):
 
 Atajos: escaneá el QR de la etiqueta del equipo con la cámara del celular, o tocá **Reportar un problema** en la
 ficha del equipo (Mis equipos): se abre el pedido con ese equipo ya elegido.
-**Capturas:** `encargados/portal/reportar-pantalla`, `encargados/portal/reportar-video` y `encargados/portal/reportar-peligro`
+**Capturas:** `encargados/portal/reportar-pantalla` y `encargados/portal/reportar-peligro`
 
 ## ¿Quedó bien? (pedido resuelto)
 Cuando el técnico termina, el pedido queda **Resuelto** y abajo aparece **¿Quedó bien?** con "Si quedó bien, cerralo…"

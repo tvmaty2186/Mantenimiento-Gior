@@ -20,9 +20,11 @@ insert into public.membresia_locales (membresia_id, local_id) values (:'m_enc', 
 select public.crear_orden_trabajo(:'emp_a', :'palermo', 'Freidora no calienta', null, 'alta', null, null, null, null, null) as ot \gset
 reset role;
 
-select is((select file_size_limit from storage.buckets where id = 'archivos'), 31457280::bigint, 'El bucket acepta archivos de hasta 30 MB');
-select ok((select 'video/mp4' = any (allowed_mime_types) and 'video/quicktime' = any (allowed_mime_types) and 'video/webm' = any (allowed_mime_types)
-  from storage.buckets where id = 'archivos'), 'El bucket acepta MP4, MOV y WebM');
+-- ADR 153: los videos están apagados por ahora; el bucket vuelve a 4 MB y sin video/*. Los registros que ya hay
+-- (y estas reglas de public.archivos) siguen, para cuando se vuelvan a prender.
+select is((select file_size_limit from storage.buckets where id = 'archivos'), 4194304::bigint, 'Videos apagados: el bucket acepta hasta 4 MB');
+select ok((select not ('video/mp4' = any (allowed_mime_types) or 'video/quicktime' = any (allowed_mime_types) or 'video/webm' = any (allowed_mime_types))
+  from storage.buckets where id = 'archivos'), 'Videos apagados: el bucket no acepta MP4, MOV ni WebM');
 
 -- El encargado sube un video de 20 MB a su pedido.
 select pruebas.como(:'encargado');

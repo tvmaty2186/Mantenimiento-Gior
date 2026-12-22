@@ -157,3 +157,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [150](150-materiales-y-solicitudes-en-el-informe-diario.md) | Materiales usados y solicitudes del día al final del informe diario; materiales y Pedir materiales en las tareas propias | Aceptada |
 | [151](151-solicitud-unida-a-la-tarea.md) | La solicitud pedida desde una tarea propia queda unida a la tarea (se ve en el informe y en la ficha de la solicitud) | Aceptada |
 | [152](152-seguimiento-por-tecnico.md) | Horario de seguimiento por técnico: según sus turnos publicados (trabajo y guardia activa), el de la empresa si no tiene turnos, o las 24 horas con el tilde de su ficha | Aceptada |
+| [153](153-sin-videos-y-fotos-mas-livianas.md) | Sin videos por ahora (solo fotos en el reporte del local, también bloqueado en Storage) y fotos más livianas (1280 px, unos 100 KB) | Aceptada |
