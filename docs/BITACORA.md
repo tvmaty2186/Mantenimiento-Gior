@@ -368,6 +368,8 @@ desarrollador de Apple (solo para publicar en iPhone).
 **Sensores IoT de ESP Design (21/12, PENDIENTE, nada construido):** todavía no se compraron dispositivos. La API del
 proveedor, lo que pidió el dueño (panel de sensores por local, alertas, Wi-Fi, avisos) y las preguntas abiertas están
 en `docs/integraciones/espdesign-sensores.md`, con la especificación original en `espdesign-openapi.json`.
+Decisión del dueño (22/12): las alarmas no se toman del proveedor; Gior lee las mediciones y las reglas de alarma se
+configuran en el panel (§4.5 del documento).
 **Seguimiento por técnico (22/12, ADR 152):** `membresias.seguir_24h` y `privado.en_horario_seguimiento(empresa,
 usuario, momento)`: llave de la empresa → 24 horas → turnos publicados (trabajo y guardia activa) → horario de la
 empresa si no tiene turnos (migración `20261222000400_seguimiento_por_tecnico.sql`, prueba 091). App: `mi_seguimiento()`
@@ -835,3 +837,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | **Sensores IoT de ESP Design: información guardada para más adelante** (`docs/integraciones/`): API del proveedor resumida campo por campo y copiada sin cambios, el panel de sensores que pidió el dueño y las preguntas para el proveedor. No se construyó nada: todavía no se compraron los dispositivos. |
 | 2026-12-21 | **La solicitud pedida desde una tarea propia queda unida a la tarea** (ADR 151, migración `20261222000300`, aplicada en producción; app por EAS). |
 | 2026-12-22 | **Horario de seguimiento por técnico**: según sus turnos publicados, el de la empresa si no tiene turnos, o las 24 horas con el tilde de su ficha (ADR 152, migración `20261222000400`, aplicada en producción; app por EAS). Términos y aviso del celular quedan para la próxima etapa. |
+| 2026-12-22 | Sensores IoT (pendiente): **las alarmas se configuran en Gior** con reglas propias sobre las mediciones, no se toman del proveedor (`docs/integraciones/espdesign-sensores.md` §4.5). |

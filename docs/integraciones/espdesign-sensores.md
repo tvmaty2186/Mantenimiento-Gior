@@ -125,6 +125,9 @@ alcanza con leer.
 - **Señal de Wi-Fi** de cada dispositivo, si se puede medir (por lo menos si está conectado o no).
 - **Notificaciones de las alertas** a: los **técnicos asignados a ese local**, el **coordinador**, el
   **administrador** y el **supervisor regional** que tiene a cargo esos técnicos y esos locales.
+- **Alarmas propias, no las del dispositivo (22/12/2026):** las alarmas **no se toman del proveedor**
+  (`/data/alarms` no se usa). Gior **solo lee las mediciones** y las reglas de alarma (qué variable importa, desde qué
+  valor, etc.) **se configuran en nuestro panel**, con **nuestras notificaciones**. Ver §4.5.
 
 ## 4. Cómo encajaría en Gior (propuesta técnica, a confirmar al construir)
 
@@ -151,16 +154,21 @@ alcanza con leer.
      o nombre en que se muestran (Temperatura 1, 2, 3...).
    - `sensores_ultimo`: la última lectura de cada sensor y la hora en que se leyó (se pisa en cada consulta; es un
      estado, no una evidencia).
-   - `sensores_alarmas`: cada alarma recibida, **solo agregar** (regla 4), única por `id` del proveedor para no
-     repetirla.
-   - Historial para los gráficos: **no** guardar todas las lecturas (llenarían la base). Pedir `/data` al proveedor
-     cuando se abre el gráfico, o guardar un resumen por hora (mínimo, máximo y promedio) si hace falta más.
+   - `sensores_lecturas`: las lecturas recientes (por ejemplo, las últimas 48 h), únicas por `id` del proveedor.
+     Hacen falta para las reglas "durante X minutos" y para los gráficos. Se borran solas pasado ese plazo, como el
+     GPS (ADR 047). Para mirar más atrás: un resumen por hora (mínimo, máximo y promedio) o pedir `/data` al
+     proveedor en el momento.
+   - `sensores_reglas`: las reglas de alarma configuradas en Gior (§4.5).
+   - `sensores_alertas`: cada alerta que dispara una regla (cuándo empezó, qué valor, qué regla, cuándo se
+     normalizó, quién la vio). El registro de que pasó es evidencia: **solo agregar** (regla 4), y los cambios de
+     estado van como eventos aparte.
 3. **Consulta periódica** cada 5 minutos (pg_cron + pg_net, o un cron de Vercel o una Edge Function): `GET /devices`
-   para el estado, `GET /data` del día por estación para las últimas lecturas y `GET /data/alarms` del día para
-   las alarmas nuevas. Una alarma nueva marca el equipo y el local en alerta y manda el aviso.
-4. **Cuándo hay alerta:** (a) alarma nueva del proveedor; (b) el dispositivo no manda datos hace más de N minutos
-   (sin conexión o sin Wi-Fi); (c) `status` del dispositivo en un valor de error, cuando se sepa cuáles hay. La
-   alerta se termina cuando las lecturas vuelven a estar bien, o cuando alguien la marca como vista (a definir).
+   para el estado y `GET /data` del día por estación para las lecturas nuevas. **No** se pide `/data/alarms`.
+   Con cada lectura nueva se evalúan las reglas.
+4. **Cuándo hay alerta:** (a) una **regla propia** se cumple (§4.5); (b) el dispositivo no manda datos hace más de
+   N minutos (sin conexión o sin Wi-Fi), que es una regla más, configurable; (c) `status` del dispositivo en un
+   valor de error, cuando se sepa cuáles hay. La alerta se termina cuando las lecturas vuelven a estar bien; además
+   alguien puede marcarla como **vista** (a definir).
 5. **Pantallas del panel:**
    - **Sensores** (menú): tarjetas de locales con la cantidad de dispositivos y una **marca de alerta** roja en los
      que tienen algún problema. Arriba, los locales en alerta.
@@ -196,20 +204,62 @@ La documentación **no trae ningún campo de señal Wi-Fi** (RSSI). Opciones:
 Lo más prolijo es que lo decida un permiso (por ejemplo `sensores.ver`) con su alcance, como `privado.avisar_local`,
 en vez de nombres de rol fijos. Cada persona puede apagar el aviso en **Mis avisos** (ADR 030).
 
+### 4.5 Alarmas configuradas en Gior (decisión del dueño, 22/12/2026)
+
+El proveedor solo **mide**. Qué es una alarma lo decide Gior, desde el panel.
+
+**Cómo sería una regla** (pantalla **Sensores › Reglas de alarma**, con el permiso `sensores.configurar`):
+
+| Dato | Ejemplo |
+|---|---|
+| A qué se aplica | Un sensor de un equipo (Cámara 1 de Kentucky Abasto · Temperatura 2), **o todos los equipos de un tipo** (todas las "Cámara frigorífica", usando los tipos de equipo del ADR 111). La regla del equipo pisa la del tipo. |
+| Condición | Mayor que, menor que, fuera de rango (mínimo y máximo), o **sin datos** hace más de N minutos |
+| Valor | Más de 5 °C; tensión fuera de 200–240 V |
+| Durante cuánto | Que siga así **15 minutos** antes de alertar (evita la alerta por abrir la puerta de la cámara un momento) |
+| Gravedad | Aviso o urgente (cambia el color y el texto de la notificación) |
+| Horario (opcional) | No alertar en una franja, por ejemplo durante el descongelamiento |
+| Repetir aviso | Volver a avisar cada X horas si sigue igual, o avisar una sola vez |
+| Activa | Prender o apagar la regla sin borrarla |
+
+**Funcionamiento:** cada lectura nueva se compara con las reglas de su sensor. Si se cumple la condición durante
+el tiempo pedido, se abre una alerta: el dispositivo y el local se marcan en rojo en el panel y sale **una**
+notificación a los destinatarios del §4.4. Mientras siga igual no se repite (salvo "Repetir aviso"). Cuando vuelve
+a lo normal, la alerta se cierra y, si se quiere, sale otro aviso de "normalizado".
+
+**Ventajas:**
+- Todo se configura en un solo lugar y sin entrar a la plataforma del proveedor.
+- Mismas reglas para todos los equipos del mismo tipo, cargadas una vez.
+- Condiciones que el proveedor quizás no tenga: "durante X minutos", horarios, avisos repetidos.
+- Usa nuestras notificaciones: campanita, push al celular y la elección de cada persona en Mis avisos.
+- Si mañana se cambia de proveedor de sensores, las reglas y el historial de alertas quedan en Gior.
+
+**Lo que hay que cuidar:**
+- **Demora:** la alerta llega, como mucho, a los minutos de la consulta (5) más lo que tarde el dispositivo en
+  mandar su lectura. Para una cámara de frío alcanza; si hiciera falta menos, preguntar por webhooks (pregunta 6).
+- **Hay que leer todas las mediciones**, no solo las alarmas: más pedidos a la API. Saber el límite de pedidos
+  (pregunta 4).
+- **Si se corta internet en el local** no llegan lecturas: lo cubre la regla "sin datos".
+- **Si se cae el proveedor o nuestra consulta**, no hay alertas: avisar al administrador cuando la consulta falle
+  varias veces seguidas.
+
 ## 5. Preguntas para el proveedor antes de construir
 
 1. ¿Qué valores toma `status` en `GET /devices`? ¿Cuál indica falla, error o sin conexión?
 2. ¿Se puede ver la **señal de Wi-Fi** (RSSI) de cada dispositivo, por ejemplo como un sensor más?
 3. ¿En qué **zona horaria** vienen las fechas (`fecha` de alarmas sin zona; `fecha` de datos en ISO)?
-4. ¿Cada cuánto manda datos cada dispositivo? ¿Cuál es el máximo de `limit` y hay **límite de pedidos** por minuto?
+4. ¿Cada cuánto manda datos cada dispositivo, y se puede configurar (por ejemplo, cada 1 minuto)? ¿Cuál es el
+   máximo de `limit` y hay **límite de pedidos** por minuto? (Importa más con las alarmas propias: hay que leer
+   todas las mediciones de todas las estaciones cada 5 minutos.)
 5. ¿En qué **orden** vienen `/data` y `/data/alarms`? ¿Se puede filtrar por hora y no solo por día?
-6. ¿Tienen o pueden sumar **webhooks** (que nos avisen ellos de una alarma) para no consultar cada 5 minutos?
-7. ¿Dónde se configuran los **umbrales** de las alarmas (por ejemplo, cámara a más de 5 °C)? ¿Desde su plataforma,
-   o la API permite leerlos o cambiarlos?
+6. ¿Tienen o pueden sumar **webhooks** que nos **manden cada medición** apenas llega, para no consultar cada 5
+   minutos y alertar más rápido?
+7. Como las alarmas las hace Gior: ¿se pueden **apagar las alarmas de su plataforma** (o sus avisos por mail o
+   mensaje) para que nadie reciba avisos dobles?
 8. ¿Qué **sensores** trae cada modelo? (temperatura de cámara y heladera, tensión, corriente, humedad, puerta abierta...)
    ¿Con qué nombre técnico (`sensor`) y con qué unidad?
 9. ¿Una clave por cuenta (operador) alcanza para todos los locales, o hay una por zona o por grupo?
-10. ¿La API distingue una alarma **activa** de una ya **resuelta** (que volvió a lo normal)?
+10. ¿Las lecturas pueden llegar **atrasadas** (por ejemplo, el dispositivo guarda datos sin Wi-Fi y los manda
+    todos juntos al volver)? Si es así, ¿con la `fecha` en que se midieron?
 11. ¿Tienen un entorno de pruebas o una clave de prueba con un dispositivo de muestra?
 
 ## 6. Pasos cuando se decida hacerlo
