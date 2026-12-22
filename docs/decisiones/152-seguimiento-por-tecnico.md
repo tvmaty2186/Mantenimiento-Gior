@@ -31,11 +31,8 @@ El horario de seguimiento se decide **por técnico**, en este orden:
 - **Panel:** en la ficha del técnico, sección **Seguimiento GPS**: **Cómo se lo sigue** (24 horas, según sus turnos
   o con el horario de la empresa), la casilla **Seguir las 24 horas** y **Guardar seguimiento**. En Configurar
   seguimiento, un aviso: el horario es para quien no tiene turnos.
-- **No cambia todavía** (lo pidió el dueño): los términos y condiciones de la app ni el aviso fijo del celular
-  ("Compartís tu ubicación en el horario de trabajo."). Se ajustan en la próxima etapa: con el tilde de 24 horas el
-  aviso al técnico tiene que decirlo (Ley 25.326, ADR 027).
+- **No cambian** los términos y condiciones de la app ni el aviso fijo del celular (lo pidió el dueño).
 
 ## Consecuencias
 - Publicar turnos cambia también cuándo se sigue a cada técnico.
 - Un técnico con turnos y sin turno ese día (ni franco cargado) no se sigue ese día.
-- Pendiente para la próxima etapa: actualizar términos, condiciones y aviso del celular para el seguimiento de 24 horas.
