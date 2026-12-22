@@ -1,4 +1,4 @@
-import { enHorarioSeguimiento, mismoLugar, type ConfigSeguimiento } from '@gior/shared';
+import { enHorarioTecnico, mismoLugar, type ConfigSeguimiento, type SeguimientoPropio } from '@gior/shared';
 
 export interface UltimaEnviada {
   lat: number;
@@ -7,7 +7,8 @@ export interface UltimaEnviada {
 }
 
 /**
- * ¿Hay que mandar esta posición? (ADR 060) Solo en el horario de seguimiento de la empresa y si no es el
+ * ¿Hay que mandar esta posición? (ADR 060) Solo en el horario de seguimiento del técnico (sus turnos, las 24 horas o el
+ * de la empresa, ADR 152) y si no es el
  * "mismo lugar" que la última guardada (misma regla que la base, ADR 056): así no se gastan datos ni batería
  * en algo que la base no va a guardar.
  */
@@ -16,8 +17,9 @@ export function debeEnviar(
   ultima: UltimaEnviada | null,
   nueva: { lat: number; lng: number },
   ahora: Date,
+  propio: SeguimientoPropio | null = null,
 ): boolean {
-  if (!config || !enHorarioSeguimiento(config, ahora)) return false;
+  if (!config || !enHorarioTecnico(config, propio, ahora)) return false;
   return !mismoLugar(ultima, nueva, config.distanciaMinimaM, ahora);
 }
 

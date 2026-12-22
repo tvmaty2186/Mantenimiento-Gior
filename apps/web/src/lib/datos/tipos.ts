@@ -1322,6 +1322,12 @@ export interface PropuestaIa extends DatosPropuestaIa {
 }
 
 /** Persona de la empresa con sus especialidades (áreas) y locales de trabajo (ADR 016). */
+/** Cómo se sigue a un técnico (ADR 152). */
+export interface SeguimientoTecnico {
+  seguir24h: boolean;
+  conTurnos: boolean;
+}
+
 export interface Tecnico extends Persona {
   especialidades: string[];
   locales: string[];
@@ -1842,6 +1848,10 @@ export interface Repositorio {
   tecnicosDetalle(empresaId: string): Promise<Tecnico[]>;
   /** Reemplaza especialidades y locales de un técnico. */
   guardarPerfilTecnico(empresaId: string, usuarioId: string, especialidades: string[], locales: string[]): Promise<Resultado>;
+  /** Cómo se sigue a cada técnico (ADR 152): con el tilde de 24 horas y si tiene turnos publicados cerca. */
+  seguimientoTecnicos(empresaId: string): Promise<Record<string, SeguimientoTecnico>>;
+  /** El tilde "Seguir las 24 horas" (lo cambia quien configura el seguimiento). */
+  guardarSeguimiento24h(empresaId: string, usuarioId: string, valor: boolean): Promise<Resultado>;
   /** Turnos que se cruzan con [desde, hasta). Con alcance propio, solo los de uno. */
   turnos(empresaId: string, desde: string, hasta: string, usuarioId?: string): Promise<Turno[]>;
   turno(empresaId: string, id: string): Promise<Turno | null>;

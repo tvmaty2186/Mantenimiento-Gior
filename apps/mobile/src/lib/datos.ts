@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { idDispositivo } from './dispositivo';
-import { VERSION_TERMINOS, type ConfigSeguimiento, type DefinicionFormulario, type Valores } from '@gior/shared';
+import { VERSION_TERMINOS, leerSeguimientoPropio, type ConfigSeguimiento, type DefinicionFormulario, type SeguimientoPropio, type Valores } from '@gior/shared';
 import type { Posicion } from './ubicacion';
 import { supabase } from './supabase';
 import { conCache } from './almacen';
@@ -154,6 +154,13 @@ export async function configSeguimiento(empresaId: string): Promise<ConfigSeguim
     horaDesde: String(data.hora_desde).slice(0, 5),
     horaHasta: String(data.hora_hasta).slice(0, 5),
   };
+}
+
+/** El tilde de 24 horas y los turnos publicados cercanos del técnico conectado (ADR 152). */
+export async function miSeguimiento(empresaId: string): Promise<SeguimientoPropio> {
+  const { data, error } = await supabase.rpc('mi_seguimiento', { p_empresa: empresaId });
+  if (error) fallo(error);
+  return leerSeguimientoPropio(data);
 }
 
 /** Manda una posición de seguimiento. La base decide si la guarda (horario, mismo lugar). */

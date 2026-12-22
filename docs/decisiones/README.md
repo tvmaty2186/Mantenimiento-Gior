@@ -156,3 +156,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [149](149-completar-la-ot-en-una-pantalla.md) | Completar la OT en una sola pantalla de la app (formularios integrados, comentarios, materiales usados, firmas del local y del técnico) y finalizar con el cierre | Aceptada |
 | [150](150-materiales-y-solicitudes-en-el-informe-diario.md) | Materiales usados y solicitudes del día al final del informe diario; materiales y Pedir materiales en las tareas propias | Aceptada |
 | [151](151-solicitud-unida-a-la-tarea.md) | La solicitud pedida desde una tarea propia queda unida a la tarea (se ve en el informe y en la ficha de la solicitud) | Aceptada |
+| [152](152-seguimiento-por-tecnico.md) | Horario de seguimiento por técnico: según sus turnos publicados (trabajo y guardia activa), el de la empresa si no tiene turnos, o las 24 horas con el tilde de su ficha | Aceptada |

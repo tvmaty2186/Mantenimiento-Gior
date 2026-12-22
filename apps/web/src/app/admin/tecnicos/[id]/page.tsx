@@ -12,6 +12,7 @@ import { TIPO_TURNO } from '@/componentes/estados';
 import { diaDe, diaCorto, inicioDia, sumarDias } from '@/lib/fechas';
 import { horarioTurno } from '@/lib/turnos';
 import { PerfilTecnico } from '../PerfilTecnico';
+import { SeguimientoTecnico } from '../SeguimientoTecnico';
 
 export const metadata: Metadata = { title: 'Técnico' };
 
@@ -22,11 +23,12 @@ export default async function PaginaTecnico({ params }: { params: Promise<{ id: 
   const repo = await repositorio();
   const hoy = diaDe(new Date());
   const verTurnos = puede(permisos, 'turnos.ver', 'empresa');
-  const [tecnicos, areas, locales, turnos] = await Promise.all([
+  const [tecnicos, areas, locales, turnos, seguimiento] = await Promise.all([
     repo.tecnicosDetalle(empresa.id),
     repo.areas(empresa.id),
     repo.locales(empresa.id),
     verTurnos ? repo.turnos(empresa.id, inicioDia(hoy), inicioDia(sumarDias(hoy, 14)), id) : [],
+    repo.seguimientoTecnicos(empresa.id),
   ]);
   const tecnico = tecnicos.find((t) => t.id === id);
   if (!tecnico) notFound();
@@ -87,6 +89,15 @@ export default async function PaginaTecnico({ params }: { params: Promise<{ id: 
             </div>
           </dl>
         )}
+      </section>
+      <section aria-labelledby="seguimiento-gps" className="hoja p-5">
+        <h2 id="seguimiento-gps" className="mb-4 text-xl font-semibold">{textos.titulos.seguimientoGps}</h2>
+        <SeguimientoTecnico
+          tecnicoId={id}
+          seguir24h={seguimiento[id]?.seguir24h ?? false}
+          conTurnos={seguimiento[id]?.conTurnos ?? false}
+          editable={puede(permisos, 'configuracion.administrar')}
+        />
       </section>
       {verTurnos ? (
         <section aria-labelledby="proximos" className="hoja p-5">

@@ -21,6 +21,13 @@ describe('seguimiento de la app (ADR 060)', () => {
     const hace31 = { ...palermo, registradaEn: new Date(lunes11.getTime() - 31 * 60_000).toISOString() };
     expect(debeEnviar(config, hace31, palermo, lunes11)).toBe(true);
   });
+  it('con turnos o con las 24 horas manda según el técnico (ADR 152)', () => {
+    const domingo3 = new Date('2026-12-06T06:00:00Z');
+    expect(debeEnviar(config, null, palermo, domingo3)).toBe(false);
+    expect(debeEnviar(config, null, palermo, domingo3, { seguir24h: true, turnos: [] })).toBe(true);
+    const franco = { seguir24h: false, turnos: [{ fecha: '2026-12-07', inicio: '2026-12-07T03:00:00Z', fin: '2026-12-08T03:00:00Z', tipo: 'franco' }] };
+    expect(debeEnviar(config, null, palermo, lunes11, franco)).toBe(false);
+  });
   it('el intervalo queda entre 30 segundos y 2 minutos', () => {
     expect(intervaloMs({ ...config, intervaloSeg: 10 })).toBe(30_000);
     expect(intervaloMs({ ...config, intervaloSeg: 120 })).toBe(120_000);

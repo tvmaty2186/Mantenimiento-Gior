@@ -364,10 +364,15 @@ herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramient
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-21)
+## 10. Para seguir desde otro chat (al 2026-12-22)
 **Sensores IoT de ESP Design (21/12, PENDIENTE, nada construido):** todavía no se compraron dispositivos. La API del
 proveedor, lo que pidió el dueño (panel de sensores por local, alertas, Wi-Fi, avisos) y las preguntas abiertas están
 en `docs/integraciones/espdesign-sensores.md`, con la especificación original en `espdesign-openapi.json`.
+**Seguimiento por técnico (22/12, ADR 152):** `membresias.seguir_24h` y `privado.en_horario_seguimiento(empresa,
+usuario, momento)`: llave de la empresa → 24 horas → turnos publicados (trabajo y guardia activa) → horario de la
+empresa si no tiene turnos (migración `20261222000400_seguimiento_por_tecnico.sql`, prueba 091). App: `mi_seguimiento()`
+y `enHorarioTecnico()` (shared). Panel: sección **Seguimiento GPS** en la ficha del técnico. **PENDIENTE (lo pidió
+el dueño para la próxima etapa):** cambiar términos, condiciones y el aviso fijo del celular por el seguimiento de 24 horas.
 **Solicitud unida a la tarea (21/12, ADR 151):** `solicitudes.tarea_id` y `crear_solicitud_de_tarea()` (migración
 `20261222000300_solicitud_de_tarea.sql`, prueba 090); la app (`app/pedir.tsx` con `tarea`) guarda la tarea y pide con
 ella; el panel muestra **De la tarea** en la ficha de la solicitud y en el informe. Aplicada en producción el 21/12.
@@ -829,3 +834,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-21 | **Informe diario con Materiales usados y Solicitudes** al final (app y panel) y **materiales y Pedir materiales en las tareas propias** del técnico (ADR 150, migración `20261222000200`, aplicada en producción; app por EAS). |
 | 2026-12-21 | **Sensores IoT de ESP Design: información guardada para más adelante** (`docs/integraciones/`): API del proveedor resumida campo por campo y copiada sin cambios, el panel de sensores que pidió el dueño y las preguntas para el proveedor. No se construyó nada: todavía no se compraron los dispositivos. |
 | 2026-12-21 | **La solicitud pedida desde una tarea propia queda unida a la tarea** (ADR 151, migración `20261222000300`, aplicada en producción; app por EAS). |
+| 2026-12-22 | **Horario de seguimiento por técnico**: según sus turnos publicados, el de la empresa si no tiene turnos, o las 24 horas con el tilde de su ficha (ADR 152, migración `20261222000400`, aplicada en producción; app por EAS). Términos y aviso del celular quedan para la próxima etapa. |

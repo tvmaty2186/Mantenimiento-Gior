@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import { textos } from '@gior/ui/textos';
-import type { ConfigSeguimiento } from '@gior/shared';
-import { configSeguimiento, enviarPosicion } from './datos';
+import type { ConfigSeguimiento, SeguimientoPropio } from '@gior/shared';
+import { configSeguimiento, enviarPosicion, miSeguimiento } from './datos';
 import { conCache, leer } from './almacen';
 import type { Posicion } from './ubicacion';
 import { esSinConexion } from '@/utils/errores';
@@ -64,14 +64,33 @@ async function leerConfig(empresaId: string): Promise<ConfigSeguimiento | null> 
 }
 
 /**
+ * Lo propio del técnico (ADR 152): el tilde de 24 horas y sus turnos publicados cercanos. Se relee junto con la
+ * configuración; sin señal, lo último guardado. Si nunca se pudo leer, null: vale el horario de la empresa.
+ */
+async function leerPropio(empresaId: string): Promise<SeguimientoPropio | null> {
+  const clave = `seguimiento.propio.${empresaId}`;
+  const leida = Number(localStorage.getItem(`${claveLeida(empresaId)}.propio`)) || 0;
+  const guardada = leer<SeguimientoPropio>(clave);
+  if (guardada && Date.now() - leida < RELEER_CONFIG_MS) return guardada.datos;
+  try {
+    const r = await conCache(clave, () => miSeguimiento(empresaId));
+    if (!r.guardadoEn) localStorage.setItem(`${claveLeida(empresaId)}.propio`, String(Date.now()));
+    return r.datos;
+  } catch {
+    return guardada?.datos ?? null;
+  }
+}
+
+/**
  * Manda una posición si corresponde (horario y "no es el mismo lugar", ADR 056 y 060). Sin señal la guarda para
  * después (ADR 062). La usan la tarea de fondo y el turno con la app abierta.
  */
 export async function procesarPosicion(empresaId: string, p: Posicion, ahora: Date) {
   const config = await leerConfig(empresaId);
   if (!config?.activo) return;
+  const propio = await leerPropio(empresaId);
   const ultima = leerJson<UltimaEnviada | null>(claveUltima(empresaId), null);
-  if (!debeEnviar(config, ultima, p, ahora)) return;
+  if (!debeEnviar(config, ultima, p, ahora, propio)) return;
   const nueva: UltimaEnviada = { lat: p.lat, lng: p.lng, registradaEn: ahora.toISOString() };
   try {
     await mandarGuardadas(empresaId);

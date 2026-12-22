@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG_SEGUIMIENTO_INICIAL, distanciaMetros, enHorarioSeguimiento, puntoMasCercano, mismoLugar } from '../src/ubicacion';
+import { CONFIG_SEGUIMIENTO_INICIAL, distanciaMetros, enHorarioSeguimiento, enHorarioTecnico, leerSeguimientoPropio, puntoMasCercano, mismoLugar } from '../src/ubicacion';
 
 describe('distanciaMetros', () => {
   it('mide distancias cortas con precisión de metros', () => {
@@ -63,5 +63,34 @@ describe('mismoLugar (ADR 056)', () => {
   });
   it('la primera siempre se guarda', () => {
     expect(mismoLugar(null, base, 50, ahora)).toBe(false);
+  });
+});
+
+describe('enHorarioTecnico (ADR 152, igual que privado.en_horario_seguimiento con el técnico)', () => {
+  const config = { ...CONFIG_SEGUIMIENTO_INICIAL, activo: true, dias: [1, 2, 3, 4, 5], horaDesde: '08:00', horaHasta: '18:00' };
+  const mie12 = new Date('2026-12-23T12:00:00-03:00');
+  const mie22 = new Date('2026-12-23T22:00:00-03:00');
+  const noche = { fecha: '2026-12-23', inicio: '2026-12-23T23:00:00Z', fin: '2026-12-24T03:00:00Z', tipo: 'trabajo' };
+  it('sin turnos usa el horario de la empresa', () => {
+    const propio = leerSeguimientoPropio({ seguir_24h: false, turnos: [] });
+    expect(enHorarioTecnico(config, propio, mie12)).toBe(true);
+    expect(enHorarioTecnico(config, propio, mie22)).toBe(false);
+    expect(enHorarioTecnico(config, null, mie12)).toBe(true);
+  });
+  it('con turnos, solo dentro de un turno de trabajo o guardia activa', () => {
+    const propio = { seguir24h: false, turnos: [noche] };
+    expect(enHorarioTecnico(config, propio, mie22)).toBe(true);
+    expect(enHorarioTecnico(config, propio, mie12)).toBe(false);
+    const pasiva = { seguir24h: false, turnos: [{ ...noche, tipo: 'guardia_pasiva' }] };
+    expect(enHorarioTecnico(config, pasiva, mie22)).toBe(false);
+  });
+  it('un turno lejano (más de 7 días) no cuenta: vuelve al horario de la empresa', () => {
+    const lejos = { seguir24h: false, turnos: [{ ...noche, fecha: '2027-01-05', inicio: '2027-01-05T23:00:00Z', fin: '2027-01-06T03:00:00Z' }] };
+    expect(enHorarioTecnico(config, lejos, mie12)).toBe(true);
+  });
+  it('24 horas sigue siempre, salvo con el seguimiento apagado', () => {
+    const propio = { seguir24h: true, turnos: [] };
+    expect(enHorarioTecnico(config, propio, new Date('2026-12-27T03:00:00-03:00'))).toBe(true);
+    expect(enHorarioTecnico({ ...config, activo: false }, propio, mie12)).toBe(false);
   });
 });

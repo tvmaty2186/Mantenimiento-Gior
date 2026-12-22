@@ -75,6 +75,49 @@ export function enHorarioSeguimiento(config: ConfigSeguimiento, fecha: Date): bo
   return minutos < hasta && config.dias.includes(anterior);
 }
 
+/** Lo propio de cada técnico para el seguimiento (ADR 152): el tilde de 24 horas y sus turnos publicados cercanos. */
+export interface SeguimientoPropio {
+  seguir24h: boolean;
+  turnos: Array<{ fecha: string; inicio: string; fin: string; tipo: string }>;
+}
+
+/** Turnos en los que se sigue al técnico: trabajo y guardia activa (no franco, vacaciones, licencia ni guardia pasiva). */
+export const TURNOS_CON_SEGUIMIENTO = ['trabajo', 'guardia_activa'];
+
+/** "2026-12-23" en la hora de Argentina. */
+function diaArgentina(fecha: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA_HORARIA, year: 'numeric', month: '2-digit', day: '2-digit' }).format(fecha);
+}
+const diasEntre = (a: string, b: string) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86_400_000);
+
+/**
+ * ¿Se sigue a este técnico en ese momento? (ADR 152) Con el seguimiento de la empresa apagado, no. Con el tilde de
+ * 24 horas, siempre. Si tiene turnos publicados (de 7 días antes a 7 después, o uno corriendo), solo dentro de un
+ * turno de trabajo o guardia activa. Si no tiene turnos, el horario de la empresa.
+ * Igual que privado.en_horario_seguimiento(empresa, usuario, momento).
+ */
+export function enHorarioTecnico(config: ConfigSeguimiento, propio: SeguimientoPropio | null, fecha: Date): boolean {
+  if (!config.activo) return false;
+  if (!propio) return enHorarioSeguimiento(config, fecha);
+  if (propio.seguir24h) return true;
+  const t = fecha.getTime();
+  const corre = (x: { inicio: string; fin: string }) => Date.parse(x.inicio) <= t && t < Date.parse(x.fin);
+  if (propio.turnos.some((x) => TURNOS_CON_SEGUIMIENTO.includes(x.tipo) && corre(x))) return true;
+  const dia = diaArgentina(fecha);
+  if (propio.turnos.some((x) => Math.abs(diasEntre(x.fecha, dia)) <= 7 || corre(x))) return false;
+  return enHorarioSeguimiento(config, fecha);
+}
+
+/** Lee lo que devuelve public.mi_seguimiento(). */
+export function leerSeguimientoPropio(x: unknown): SeguimientoPropio {
+  const r = (x ?? {}) as Record<string, unknown>;
+  const turnos = Array.isArray(r.turnos) ? (r.turnos as Array<Record<string, unknown>>) : [];
+  return {
+    seguir24h: r.seguir_24h === true,
+    turnos: turnos.map((t) => ({ fecha: String(t.fecha ?? ''), inicio: String(t.inicio ?? ''), fin: String(t.fin ?? ''), tipo: String(t.tipo ?? '') })),
+  };
+}
+
 /** Un punto con nombre y radio (sitio de la gestión o local). */
 export interface PuntoConRadio {
   id: string;

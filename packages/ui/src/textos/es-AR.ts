@@ -20,6 +20,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    guardarSeguimiento: 'Guardar seguimiento',
     noHayQuienFirme: 'No hay quien firme',
     hayQuienFirme: 'Hay quien firme',
     agregarMaterial: 'Agregar material',
@@ -384,6 +385,8 @@ export const textos = {
   },
   etiquetas: {
     materialesUsadosCorto: 'Materiales',
+    seguir24h: 'Seguir las 24 horas',
+    comoSeLoSigue: 'Cómo se lo sigue',
     material: 'Material',
     pedidos: 'Pedidos',
     deLaTarea: 'De la tarea',
@@ -1156,6 +1159,7 @@ export const textos = {
     materialesUsados: 'Materiales usados',
     pedidoMaterialesOt: 'Pedido de materiales',
     solicitudesDelDia: 'Solicitudes',
+    seguimientoGps: 'Seguimiento GPS',
     firmaLocal: 'Firma del local',
     firmaTecnico: 'Firma del técnico',
     informeDiario: 'Informe diario',
@@ -1778,6 +1782,7 @@ export const textos = {
     camaraDenegada: 'No se pudo abrir la cámara. Revisá el permiso del navegador.',
     apuntaAlQr: 'Apuntá la cámara al código QR de la etiqueta.',
     tecnicoGuardado: 'Las especialidades y los locales se guardaron.',
+    seguimientoGuardado: 'Listo. Se guardó el seguimiento del técnico.',
     sinTecnicosEmpresa: 'Todavía no hay técnicos en la empresa.',
     sinEspecialidades: 'Sin especialidades',
     turnoGuardado: 'El turno se guardó.',
@@ -1977,6 +1982,11 @@ export const textos = {
     tecnicosCerca: 'Primero los de la especialidad de la tarea; entre ellos, los más cerca según su última posición de hoy.',
     seguimiento: 'Dónde está cada técnico y qué locales piden asistencia o tienen tareas. Filtrá por marca, zona o especialidad.',
     configSeguimiento: 'Fuera de estos días y horas el celular no manda la posición y la base no la guarda.',
+    horarioSinTurnos: 'Es para quien no tiene turnos. Con turnos, se sigue en sus turnos; Seguir las 24 horas está en la ficha del técnico.',
+    seguidoSiempre: 'Se lo sigue siempre, de día y de noche, mientras el seguimiento de la empresa esté prendido.',
+    seguidoPorTurnos: 'Según sus turnos publicados: en trabajo y guardia activa sí; en franco, vacaciones, licencia o guardia pasiva, no.',
+    seguidoHorarioEmpresa: 'No tiene turnos cargados: se lo sigue en el horario de la empresa (Configurar seguimiento).',
+    seguir24hAyuda: 'Tildalo para que la app mande su ubicación todo el día, sin importar turnos ni horario.',
     intervaloSeg: 'Entre 30 y 120 (2 minutos como máximo). Las posiciones se guardan 15 días.',
     sitios: 'Oficinas, talleres, depósitos y pañoles. Si están en el mismo lugar, marcá varios tipos en el mismo sitio.',
     radioSitio: 'Cuando el técnico entra en este radio, se considera que llegó. Entre 20 y 2000 m.',

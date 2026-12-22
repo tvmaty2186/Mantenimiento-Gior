@@ -27,7 +27,8 @@ import {
   candidatosDespacho,
   type ConfigDespacho,
   distanciaMetros,
-  enHorarioSeguimiento,
+  enHorarioTecnico,
+  type SeguimientoPropio,
   HORAS_ENTRE_AVISOS,
   PRECISION_MAXIMA_AVISO,
   type ConfigSeguimiento,
@@ -184,6 +185,8 @@ interface UsuarioDemo extends Sesion {
   nombreUsuario?: string;
   /** Contraseña puesta por un administrador (ADR 112). Sin ella, la de la demo. */
   contrasena?: string;
+  /** "Seguir las 24 horas" (ADR 152): empresaId -> sí. */
+  seguir24h?: Record<string, boolean>;
 }
 
 type CamposLegajo = Omit<DatosLegajo, 'nombre' | 'apellido' | 'telefono' | 'nombreUsuario'>;
@@ -1754,6 +1757,24 @@ function mensajeSistema(t: TicketDemo, texto: string, autorId: string | null) {
 }
 
 /** Lo publicado (ADR 147). Al arrancar la demo, todo lo cargado ya está publicado. */
+/** Lo que la app usa para el seguimiento del técnico (ADR 152), como public.mi_seguimiento(). */
+function propioDemo(empresaId: string, usuarioId: string): SeguimientoPropio {
+  const u = estado().usuarios.find((x) => x.usuarioId === usuarioId);
+  return {
+    seguir24h: !!u?.seguir24h?.[empresaId],
+    turnos: [...publicadosDemo().values()]
+      .filter((t) => t.empresaId === empresaId && t.usuarioId === usuarioId)
+      .map((t) => ({ fecha: t.fecha ?? diaDe(t.inicio), inicio: t.inicio, fin: t.fin, tipo: t.tipo })),
+  };
+}
+
+/** ¿Tiene turnos publicados de 7 días antes a 7 después de hoy, o uno corriendo? (como public.seguimiento_tecnicos). */
+function conTurnosDemo(propio: SeguimientoPropio, ahora = new Date()): boolean {
+  const hoy = diaDe(ahora.toISOString());
+  const dias = (a: string) => Math.abs(Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${hoy}T00:00:00Z`)) / 86_400_000));
+  return propio.turnos.some((t) => dias(t.fecha) <= 7 || (Date.parse(t.inicio) <= ahora.getTime() && ahora.getTime() < Date.parse(t.fin)));
+}
+
 function publicadosDemo(): Map<string, TurnoDemo> {
   const e = estado();
   if (e.turnosPublicados.size === 0 && e.publicacionesTurnos.length === 0) {
@@ -4521,7 +4542,7 @@ export const repositorioDemo: Repositorio = {
     const ahora = new Date();
     if (d.origen === 'seguimiento') {
       const config = e.seguimiento.get(empresaId);
-      if (!config || !enHorarioSeguimiento(config, ahora)) return { ok: true, datos: { guardada: false, avisos: 0, motivo: 'fuera_de_horario' } };
+      if (!config || !enHorarioTecnico(config, propioDemo(empresaId, usuarioId), ahora)) return { ok: true, datos: { guardada: false, avisos: 0, motivo: 'fuera_de_horario' } };
       // Mismo lugar (ADR 056): no se repite la posición si se movió menos de la distancia mínima.
       const ultima = e.posiciones
         .filter((p) => p.empresaId === empresaId && p.usuarioId === usuarioId && p.origen === 'seguimiento')
@@ -6018,6 +6039,27 @@ export const repositorioDemo: Repositorio = {
       return { ok: false, codigo: 'validacion', mensaje: 'Algún local no es de la empresa.' };
     }
     e.perfiles.set(`${empresaId}|${usuarioId}`, { especialidades: [...new Set(especialidades)], locales: [...new Set(locales)] });
+    return { ok: true };
+  },
+
+  async seguimientoTecnicos(empresaId) {
+    const p = await permisosDe(empresaId);
+    if (!(p['tecnicos.ver'] || p['tecnicos.administrar'] || p['configuracion.administrar'])) return {};
+    return Object.fromEntries(
+      estado()
+        .usuarios.filter((x) => x.membresias[empresaId] && !x.inactivo?.[empresaId])
+        .map((x) => {
+          const propio = propioDemo(empresaId, x.usuarioId);
+          return [x.usuarioId, { seguir24h: propio.seguir24h, conTurnos: conTurnosDemo(propio) }];
+        }),
+    );
+  },
+
+  async guardarSeguimiento24h(empresaId, usuarioId, valor) {
+    if (!(await puedeEn(empresaId, 'configuracion.administrar'))) return SIN_PERMISO;
+    const u = estado().usuarios.find((x) => x.usuarioId === usuarioId && x.membresias[empresaId]);
+    if (!u) return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no es de la empresa.' };
+    u.seguir24h = { ...u.seguir24h, [empresaId]: valor };
     return { ok: true };
   },
 

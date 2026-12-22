@@ -16,6 +16,7 @@ export function FormularioConfig({ config }: { config: ConfigSeguimientoGuardada
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <input type="hidden" name="version" value={config.version ?? ''} />
       <Casilla name="activo" value="si" etiqueta={textos.etiquetas.seguirTecnicos} defaultChecked={config.activo} />
+      <Alerta tono="info">{textos.ayudas.horarioSinTurnos}</Alerta>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-base font-semibold">{textos.etiquetas.dias}</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

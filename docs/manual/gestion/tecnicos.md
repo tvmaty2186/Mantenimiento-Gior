@@ -22,6 +22,13 @@ Arriba, el submenú **Lista** / **Indicadores de técnicos** (ver `indicadores-t
 | Locales donde trabaja | Lista desplegable de opción múltiple | Igual que Especialidades, con los locales | — |
 | Guardar técnico | Botón | Guarda especialidades y locales | — |
 
+## Ficha del técnico › "Seguimiento GPS"
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Cómo se lo sigue | Texto | "Se lo sigue siempre, de día y de noche, mientras el seguimiento de la empresa esté prendido." (con el tilde), "Según sus turnos publicados: en trabajo y guardia activa sí; en franco, vacaciones, licencia o guardia pasiva, no." (tiene turnos) o "No tiene turnos cargados: se lo sigue en el horario de la empresa (Configurar seguimiento)." | — |
+| Seguir las 24 horas | Casilla | Con la ayuda "Tildalo para que la app mande su ubicación todo el día, sin importar turnos ni horario." | Sin `configuracion.administrar` se ve gris (no se puede cambiar) |
+| Guardar seguimiento | Botón | Guarda el tilde | Sin `configuracion.administrar` |
+
 ### Ventana "Nueva especialidad"
 | Elemento | Tipo | Qué hace |
 |---|---|---|
@@ -70,6 +77,13 @@ Ayuda: "Elegí un día: sus OT, las otras tareas que cargó y su recorrido por l
 Desde el panel no se cargan ni se corrigen tareas: las carga el técnico en la app, el mismo día o el siguiente.
 
 ## Acciones
+### Seguir a un técnico las 24 horas
+1. Entrá a **Técnicos** y tocá el nombre del técnico.
+2. En **Seguimiento GPS**, tildá **Seguir las 24 horas**.
+3. Tocá **Guardar seguimiento**.
+**Resultado:** el aviso "Listo. Se guardó el seguimiento del técnico." y **Cómo se lo sigue** pasa a "Se lo sigue siempre…".
+**Captura:** `gestion/tecnicos/seguir-24-horas`
+
 ### Agregar especialidades a un técnico
 1. Andá a Personal › **Técnicos** y tocá el nombre.
 2. Tocá **Especialidades**. Se abre la lista.
@@ -96,12 +110,14 @@ queda como etiqueta. Falta tocar **Guardar técnico** para guardarla en el técn
 | Mensaje | Cuándo |
 |---|---|
 | Las especialidades y los locales se guardaron. | Al guardar la ficha |
+| Listo. Se guardó el seguimiento del técnico. | Al tocar **Guardar seguimiento** |
 | Se creó la especialidad y quedó elegida. | Al crear desde la ventana |
 | No hay opciones con ese nombre. | Lo buscado no está en la lista (podés crearlo con "+ Nueva especialidad") |
 | Ya existe un área con ese nombre. | En la ventana, si el nombre está repetido |
 
 ## Datos demo
 Informe diario: Tomás Técnico (`usr-tec`) tiene tareas hoy y ayer ("Taller central") y OT en otros días (ver **Días con actividad**). Hoy: la tarea de la cámara de frío con 2,5 m de Burlete de goma y 8 Tornillos, y la solicitud SOL-000009 (Nueva), unida a esa tarea. Tamara (`usr-tec2`) tiene materiales de la OT-000006 el 02/12/2026.
+Seguimiento GPS: Tomás y Tamara tienen turnos ("Según sus turnos publicados…"); tildá **Seguir las 24 horas** en uno para ver el otro texto.
 `admin@demo.gior` ve "+ Nueva especialidad"; `coordinador@demo.gior` puede elegir especialidades pero no crearlas.
 
 ## + Nuevo … en las listas

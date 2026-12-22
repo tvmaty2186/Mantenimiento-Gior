@@ -22,3 +22,15 @@ export async function guardarPerfil(_previo: EstadoTecnico, formulario: FormData
   revalidatePath(`/admin/tecnicos/${id}`);
   return { ok: true };
 }
+
+/** El tilde "Seguir las 24 horas" del técnico (ADR 152). */
+export async function guardarSeguimiento(_previo: EstadoTecnico, formulario: FormData): Promise<EstadoTecnico> {
+  const id = String(formulario.get('id') ?? '');
+  const { empresa } = await contexto();
+  if (!empresa || !id) return { mensaje: 'Recargá la página y volvé a intentar.' };
+  const repo = await repositorio();
+  const r = await repo.guardarSeguimiento24h(empresa.id, id, formulario.get('seguir24h') === 'si');
+  if (!r.ok) return { mensaje: r.mensaje };
+  revalidatePath(`/admin/tecnicos/${id}`);
+  return { ok: true };
+}

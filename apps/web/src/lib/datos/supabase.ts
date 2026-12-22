@@ -3371,6 +3371,25 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true };
   },
 
+  async seguimientoTecnicos(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('seguimiento_tecnicos', { p_empresa: empresaId });
+    if (error) throw error;
+    return Object.fromEntries(
+      ((data ?? []) as Array<{ usuario_id: string; seguir_24h: boolean; con_turnos: boolean }>).map((f) => [
+        f.usuario_id,
+        { seguir24h: f.seguir_24h, conTurnos: f.con_turnos },
+      ]),
+    );
+  },
+
+  async guardarSeguimiento24h(empresaId, usuarioId, valor) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('guardar_seguimiento_24h', { p_empresa: empresaId, p_usuario: usuarioId, p_valor: valor });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
   async turnos(empresaId, desde, hasta, usuarioId) {
     const sb = await clienteServidor();
     // Quien ve toda la empresa ve el borrador; el resto, lo publicado (ADR 147).

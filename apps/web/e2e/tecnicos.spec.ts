@@ -32,6 +32,24 @@ test.describe('Técnicos: especialidades y locales', () => {
     await expect(elegidasEn(page).last()).toContainText('Palermo Soho');
   });
 
+  test('Seguir las 24 horas y cómo se sigue a cada técnico (ADR 152)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/tecnicos/usr-tec');
+    const seccion = page.getByRole('region', { name: 'Seguimiento GPS' });
+    await expect(seccion.locator('[data-prueba="como-se-lo-sigue"]')).toContainText('Según sus turnos publicados');
+    const casilla = seccion.getByLabel('Seguir las 24 horas');
+    await expect(casilla).not.toBeChecked();
+    await casilla.check();
+    await seccion.getByRole('button', { name: 'Guardar seguimiento' }).click();
+    await expect(seccion.getByText('Listo. Se guardó el seguimiento del técnico.')).toBeVisible();
+    await page.reload();
+    await expect(seccion.getByLabel('Seguir las 24 horas')).toBeChecked();
+    await expect(seccion.locator('[data-prueba="como-se-lo-sigue"]')).toContainText('Se lo sigue siempre');
+    // El horario de la empresa avisa que es para quien no tiene turnos.
+    await page.goto('/admin/seguimiento/configuracion');
+    await expect(page.getByText(/Es para quien no tiene turnos/)).toBeVisible();
+  });
+
   test('editar una especialidad de la lista', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/areas');
