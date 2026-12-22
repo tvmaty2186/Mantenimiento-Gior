@@ -370,6 +370,7 @@ proveedor, lo que pidió el dueño (panel de sensores por local, alertas, Wi-Fi,
 en `docs/integraciones/espdesign-sensores.md`, con la especificación original en `espdesign-openapi.json`.
 Decisión del dueño (22/12): las alarmas no se toman del proveedor; Gior lee las mediciones y las reglas de alarma se
 configuran en el panel (§4.5 del documento).
+**Prueba en curso (22/12):** a pedido del dueño, los 30 técnicos activos de Gior tienen **Seguir las 24 horas** tildado en producción, para probar. Después se vuelve a ajustar técnico por técnico.
 **Seguimiento por técnico (22/12, ADR 152):** `membresias.seguir_24h` y `privado.en_horario_seguimiento(empresa,
 usuario, momento)`: llave de la empresa → 24 horas → turnos publicados (trabajo y guardia activa) → horario de la
 empresa si no tiene turnos (migración `20261222000400_seguimiento_por_tecnico.sql`, prueba 091). App: `mi_seguimiento()`
