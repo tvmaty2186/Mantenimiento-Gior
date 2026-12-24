@@ -121,9 +121,11 @@ export function TableroCuadrillas({ dia, editable }: { dia: CuadrillasDelDia; ed
                 {recibe ? <p className="rounded border-2 border-dashed border-borde p-3 text-center text-sm text-texto-2">{textos.mensajes.soltarAca}</p> : null}
                 {editable ? (
                   <div className="flex flex-wrap gap-2">
-                    <Boton variante="secundario" icono={<Truck className="size-5" />} onClick={() => c.vehiculoDeCuadrilla(x)}>
-                      {x.vehiculo ? textos.botones.cambiarVehiculo : textos.botones.elegirVehiculo}
-                    </Boton>
+                    {c.conVehiculos ? (
+                      <Boton variante="secundario" icono={<Truck className="size-5" />} onClick={() => c.vehiculoDeCuadrilla(x)}>
+                        {x.vehiculo ? textos.botones.cambiarVehiculo : textos.botones.elegirVehiculo}
+                      </Boton>
+                    ) : null}
                     <Boton variante="secundario" icono={<Plus className="size-5" />} onClick={() => c.elegir({ modo: 'sumar', cuadrillaId: x.id, numero: x.numero })}>
                       {textos.botones.sumarAAlguien}
                     </Boton>
@@ -160,7 +162,7 @@ export function TableroCuadrillas({ dia, editable }: { dia: CuadrillasDelDia; ed
                   <GripVertical aria-hidden="true" className="hidden size-5 shrink-0 text-texto-2 lg:block" />
                   <span className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
                     <span className="font-semibold">{s.nombre}</span>
-                    {s.vehiculo ? <span className="text-sm text-texto-2">{s.vehiculo.nombre}</span> : null}
+                    {s.vehiculo ? <span className="text-sm text-texto-2">{s.vehiculo.nombre}{s.vehiculo.pendiente ? ` · ${textos.vehiculos.faltaQueReciba.replace('{quien}', s.nombre)}` : ''}</span> : null}
                   </span>
                   {tresPuntos(s.id, s.nombre)}
                 </li>
@@ -207,7 +209,7 @@ function Cabeza({ c }: { c: Cuadrilla }) {
           <Truck aria-hidden="true" className="size-5 shrink-0 text-texto-2" />
           <span>
             <span className="font-semibold">{c.vehiculo.nombre}</span>
-            {c.vehiculo.conductor ? ` · ${textos.etiquetas.maneja.replace('{quien}', c.vehiculo.conductor)}` : null}
+            {c.vehiculo.conductor ? ` · ${(c.vehiculo.pendiente ? textos.vehiculos.faltaQueReciba : textos.etiquetas.loTiene).replace('{quien}', c.vehiculo.conductor)}` : null}
           </span>
         </p>
       ) : null}

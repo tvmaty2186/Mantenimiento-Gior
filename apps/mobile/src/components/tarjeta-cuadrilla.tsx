@@ -141,7 +141,7 @@ function Una({
           ) : null}
         </View>
       </View>
-      {v.estado === 'juntos' && c.fecha === hoy && conVehiculos ? <VehiculoDeHoy v={c.vehiculo} cuadrilla={c.cuadrillaId} /> : null}
+      {v.estado === 'juntos' && c.fecha === hoy && conVehiculos ? <VehiculoDeHoy v={c.vehiculo} /> : null}
       {v.pedidos.map((p) => (
         <View key={p.integranteId} style={estilos.pedido}>
           <Text style={estilos.tituloPedido}>{p.titulo}</Text>
@@ -161,19 +161,21 @@ function Una({
   );
 }
 
-/** En qué va hoy, y el botón para decirlo o cambiarlo (rotan todos los días, ADR 155). */
-function VehiculoDeHoy({ v, cuadrilla }: { v: VehiculoEnUso | null; cuadrilla?: string }) {
+/** En qué va hoy y quién lo tiene a su nombre; se toma y se entrega en Vehículo asignado (ADR 156). */
+function VehiculoDeHoy({ v }: { v: VehiculoEnUso | null }) {
+  const t = textos.vehiculos;
+  const quien = v?.conductor ? (v.pendiente ? t.faltaQueReciba : textos.etiquetas.loTiene).replace('{quien}', v.conductor) : null;
   return (
     <View style={estilos.vehiculo}>
       <View style={estilos.arriba}>
         <MaterialIcons name="local-shipping" size={28} color={colores.texto2} />
         <View style={estilos.textos}>
           <Text style={estilos.titulo}>{v ? textos.etiquetas.loLlevas.replace('{vehiculo}', v.nombre) : textos.mensajes.sinVehiculoHoy}</Text>
-          {v ? <Text style={estilos.detalle}>{[cuadrilla && v.conductor ? textos.etiquetas.maneja.replace('{quien}', v.conductor) : null, v.patente].filter(Boolean).join(' · ')}</Text> : null}
+          {v ? <Text style={estilos.detalle}>{[quien, v.patente].filter(Boolean).join(' · ')}</Text> : null}
         </View>
       </View>
-      <Boton variante="secundario" onPress={() => router.push({ pathname: '/vehiculo', params: cuadrilla ? { cuadrilla } : {} })}>
-        {v ? (cuadrilla ? textos.botones.salimosConOtro : textos.botones.cambiarVehiculo) : textos.botones.elegirVehiculo}
+      <Boton variante="secundario" onPress={() => router.push('/vehiculo')}>
+        {v ? t.verVehiculoBoton : textos.botones.elegirVehiculo}
       </Boton>
     </View>
   );

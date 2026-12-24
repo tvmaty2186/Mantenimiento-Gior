@@ -12,6 +12,8 @@ export interface ResumenApp {
   pedidos_para_retirar: number;
   locales: number;
   turno_hoy: TurnoApp | null;
+  /** Qué vehículo lleva y cuántas cosas esperan (ADR 156). Null: no lleva vehículos o la empresa no tiene. */
+  vehiculo: { nombre: string | null; pendientes: number } | null;
 }
 
 export interface TurnoApp {
@@ -32,13 +34,14 @@ export const RESUMEN_VACIO: ResumenApp = {
   pedidos_para_retirar: 0,
   locales: 0,
   turno_hoy: null,
+  vehiculo: null,
 };
 
-export type RutaInicio = '/almanaque' | '/informe' | '/avisos' | '/auditorias' | '/a-cargo' | '/materiales' | '/pedir' | '/turnos' | '/locales' | '/perfil';
+export type RutaInicio = '/almanaque' | '/informe' | '/avisos' | '/auditorias' | '/a-cargo' | '/materiales' | '/pedir' | '/turnos' | '/locales' | '/perfil' | '/vehiculo';
 
 export type IconoInicio =
   | 'assignment' | 'notifications' | 'fact-check' | 'handyman' | 'inventory-2' | 'add-shopping-cart'
-  | 'calendar-month' | 'storefront' | 'badge' | 'today' | 'event';
+  | 'calendar-month' | 'storefront' | 'badge' | 'today' | 'event' | 'local-shipping';
 
 /** Un botón del inicio: ícono, nombre, una línea de detalle y la burbuja roja (0 = sin burbuja). */
 export interface BotonInicio {
@@ -71,6 +74,12 @@ export function botonesInicio(permisos: ReadonlySet<string>, r: ResumenApp, otAb
   // Informe diario (ADR 144): las OT del día y las otras tareas que carga el técnico.
   if (permisos.has('informe_diario.cargar')) {
     b.push({ ruta: '/informe', titulo: t.informeDiario, icono: 'today', cantidad: 0, detalle: t.informeDetalle });
+  }
+  // Vehículo asignado (ADR 156): el que lleva, para tomarlo, entregarlo y ver lo pendiente.
+  if (r.vehiculo) {
+    const v = textos.vehiculos;
+    const n = r.vehiculo.pendientes;
+    b.push({ ruta: '/vehiculo', titulo: v.asignado, icono: 'local-shipping', cantidad: n, detalle: r.vehiculo.nombre ?? (n > 0 ? contar(n, v.lePido1, v.lePidoN, '') : v.sinAsignado) });
   }
   b.push({ ruta: '/avisos', titulo: t.avisos, icono: 'notifications', cantidad: r.avisos, detalle: contar(r.avisos, t.avisosUno, t.avisosVarios, t.alDia) });
   if (permisos.has('herramientas.ver')) {
