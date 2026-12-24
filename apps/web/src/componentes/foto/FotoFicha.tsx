@@ -56,7 +56,7 @@ export function FotoFicha({
     });
 
   return (
-    <section aria-labelledby="foto" className="hoja flex items-start gap-4 p-5 sm:items-center sm:gap-5">
+    <section aria-labelledby="foto" className="hoja flex flex-wrap items-start gap-4 p-5 sm:items-center sm:gap-5">
       {fotoId ? (
         <a href={urlFoto(fotoId)} target="_blank" rel="noreferrer" className="block shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- sirve la ruta /admin/archivos, con permiso */}
@@ -65,7 +65,7 @@ export function FotoFicha({
       ) : (
         <Miniatura fotoId={null} className="size-20 sm:size-24" />
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <div className="flex min-w-0 flex-1 basis-44 flex-col gap-3">
         <div>
           <h2 id="foto" className="text-xl font-semibold">{textos.etiquetas.fotoLegajo}</h2>
           {origen ? <p>{origen}</p> : null}
