@@ -34,6 +34,7 @@ import {
   type OrdenColumna,
   type PreferenciasTabla,
   type TipoColumna,
+  columnasVisibles,
 } from './logica';
 
 export interface Columna<F> extends ColumnaLogica<F> {
@@ -47,6 +48,8 @@ export interface Columna<F> extends ColumnaLogica<F> {
   anchoMax?: number;
   /** Fija la columna a la izquierda al desplazarse horizontalmente (solo la primera). */
   fija?: boolean;
+  /** Dato de segunda línea: queda guardado hasta tocar "Ver más columnas" (ADR 158). */
+  secundaria?: boolean;
   ordenable?: boolean;
   filtrable?: boolean;
   alinear?: 'izquierda' | 'derecha' | 'centro';
@@ -231,7 +234,12 @@ export function TablaDatos<F>({
       return { ...p, anchos };
     });
 
-  const anchoTotal = columnas.reduce((s, c) => s + anchoDe(c), 0);
+  // Sin filtros ni búsqueda no se habla de filtros (ADR 158).
+  const textoVacio =
+    filasBase.length > 0 ? textos.mensajes.sinResultados : cantidadInactivas > 0 ? textos.mensajes.soloInactivos : textos.mensajes.listaVacia;
+  const vistas = columnasVisibles(columnas, prefs);
+  const guardadas = columnas.some((c) => c.secundaria);
+  const anchoTotal = vistas.reduce((s, c) => s + anchoDe(c), 0);
   const altoFila = densidad === 'compacta' ? 'h-11 sm:h-10' : 'h-12';
   const ordenManual = orden.length > 0;
 
@@ -287,6 +295,18 @@ export function TablaDatos<F>({
               {verInactivos ? textos.botones.ocultarInactivos : `${textos.botones.verInactivos} (${cantidadInactivas})`}
             </Boton>
           ) : null}
+          {guardadas ? (
+            <Boton
+              variante="terciario"
+              tamano="compacto"
+              aria-pressed={prefs.verTodas ?? false}
+              onClick={() => actualizar((p) => ({ ...p, verTodas: !p.verTodas }))}
+            >
+              {angosto
+                ? prefs.verTodas ? textos.botones.verMenosDatos : textos.botones.verMasDatos
+                : prefs.verTodas ? textos.botones.verMenosColumnas : textos.botones.verMasColumnas}
+            </Boton>
+          ) : null}
           {filtrosActivos.length > 0 ? (
             <Boton variante="terciario" tamano="compacto" onClick={() => actualizar((p) => ({ ...p, filtros: {} }))}>
               {textos.botones.borrarFiltros}
@@ -307,7 +327,7 @@ export function TablaDatos<F>({
       </div>
 
       {angosto ? (
-        <Tarjetas filas={filasVisibles} columnas={columnas} idFila={idFila} inactiva={inactiva} etiqueta={etiqueta} />
+        <Tarjetas filas={filasVisibles} columnas={vistas} idFila={idFila} inactiva={inactiva} etiqueta={etiqueta} textoVacio={textoVacio} />
       ) : (
       <div
         className="relative min-w-0 overflow-auto rounded border border-borde"
@@ -322,13 +342,13 @@ export function TablaDatos<F>({
           style={{ width: anchoTotal, minWidth: '100%' }}
         >
           <colgroup>
-            {columnas.map((c) => (
+            {vistas.map((c) => (
               <col key={c.id} style={{ width: anchoDe(c) }} />
             ))}
           </colgroup>
           <thead>
             <tr>
-              {columnas.map((col, i) => (
+              {vistas.map((col, i) => (
                 <Encabezado
                   key={col.id}
                   col={col}
@@ -361,8 +381,8 @@ export function TablaDatos<F>({
           <tbody>
             {filasVisibles.length === 0 ? (
               <tr>
-                <td colSpan={columnas.length} className="px-3 py-8 text-center text-texto-2">
-                  {textos.mensajes.sinResultados}
+                <td colSpan={vistas.length} className="px-3 py-8 text-center text-texto-2">
+                  {textoVacio}
                 </td>
               </tr>
             ) : null}
@@ -373,7 +393,7 @@ export function TablaDatos<F>({
                 <FilaConGrupo
                   key={idFila(fila)}
                   grupo={g !== undefined && g !== gAnterior ? g : undefined}
-                  columnas={columnas.length}
+                  columnas={vistas.length}
                 >
                   <tr
                     className={cx('group', claseFila?.(fila), inactiva?.(fila) && 'text-texto-2')}
@@ -386,7 +406,7 @@ export function TablaDatos<F>({
                         : undefined
                     }
                   >
-                    {columnas.map((col, i) => {
+                    {vistas.map((col, i) => {
                       const ajustar = prefs.ajustarTexto?.includes(col.id) ?? false;
                       const texto = textoDe(col, fila);
                       return (
@@ -428,14 +448,16 @@ function Tarjetas<F>({
   idFila,
   inactiva,
   etiqueta,
+  textoVacio,
 }: {
   filas: readonly F[];
   columnas: readonly Columna<F>[];
   idFila: (fila: F) => string;
   inactiva: ((fila: F) => boolean) | undefined;
   etiqueta: string;
+  textoVacio: string;
 }) {
-  if (filas.length === 0) return <p className="rounded border border-borde px-3 py-8 text-center text-texto-2">{textos.mensajes.sinResultados}</p>;
+  if (filas.length === 0) return <p className="rounded border border-borde px-3 py-8 text-center text-texto-2">{textoVacio}</p>;
   const [primera, ...resto] = columnas;
   const estados = resto.filter((c) => c.tipo === 'estado');
   const otras = resto.filter((c) => c.tipo !== 'estado' && c.id !== 'acciones');

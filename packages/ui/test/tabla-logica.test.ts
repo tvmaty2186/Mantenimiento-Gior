@@ -4,6 +4,7 @@ import {
   alternarOrden,
   anchoAutomatico,
   anchoMinimo,
+  columnasVisibles,
   EXTRA_ENCABEZADO,
   filtrar,
   ordenar,
@@ -94,5 +95,19 @@ describe('preferencias', () => {
   });
   it('ignora preferencias de versiones desconocidas', () => {
     expect(adaptarPreferencias({ version: 2 } as never, ['a'])).toEqual({ version: 1 });
+  });
+});
+
+describe('columnasVisibles (ADR 158)', () => {
+  const columnas = [{ id: 'numero' }, { id: 'area', secundaria: true }, { id: 'vence' }];
+  const ids = (p: Parameters<typeof columnasVisibles>[1]) => columnasVisibles(columnas, p).map((c) => c.id);
+  it('de entrada guarda las secundarias', () => expect(ids({ version: 1 })).toEqual(['numero', 'vence']));
+  it('"Ver más columnas" las muestra y se recuerda', () => {
+    expect(ids({ version: 1, verTodas: true })).toEqual(['numero', 'area', 'vence']);
+    expect(adaptarPreferencias({ version: 1, verTodas: true }, ['numero']).verTodas).toBe(true);
+  });
+  it('si está filtrando u ordenando por una, se ve', () => {
+    expect(ids({ version: 1, filtros: { area: { contiene: 'gas' } } })).toContain('area');
+    expect(ids({ version: 1, orden: [{ id: 'area', dir: 'asc' }] })).toContain('area');
   });
 });

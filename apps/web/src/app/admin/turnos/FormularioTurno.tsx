@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { CalendarPlus, Save, Trash2 } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, GrupoBotones, Selector, Ventana, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, GrupoBotones, Selector, Ventana, textos } from '@gior/ui';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { NuevaEspecialidad } from '@/componentes/NuevaEspecialidad';
 import { TIPOS_TURNO, type Turno } from '@/lib/datos/tipos';
@@ -85,6 +85,7 @@ export function FormularioTurno({
               <Entrada name="repetirHasta" type="date" />
             </Campo>
           ) : null}
+          {!turno ? <Casilla name="soloSemana" value="si" etiqueta={textos.etiquetas.saltearFinde} ayuda={textos.ayudas.saltearFinde} /> : null}
           <Campo etiqueta={textos.etiquetas.especialidad} opcional error={e.areaId}>
             <Desplegable
               name="areaId"

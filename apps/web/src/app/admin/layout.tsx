@@ -110,8 +110,8 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
             ) : null}
             <form action={salir}>
               <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />} aria-label={textos.botones.salir} title={textos.botones.salir}>
-                {/* En pantallas medianas la barra ocupa menos: Salir queda solo con el ícono (informe 15/12). */}
-                <span className="lg:sr-only 2xl:not-sr-only">{textos.botones.salir}</span>
+                {/* En celulares y pantallas medianas la barra ocupa menos: Salir queda solo con el ícono (informes 15/12 y 24/12). */}
+                <span className="sr-only sm:not-sr-only lg:sr-only 2xl:not-sr-only">{textos.botones.salir}</span>
               </Boton>
             </form>
           </div>

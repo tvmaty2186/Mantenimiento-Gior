@@ -65,6 +65,14 @@ const NOMBRE_FRECUENCIA: Record<FrecuenciaPlan, string> = {
   anual: "Años",
 };
 
+const sinAcentos = (v: string) =>
+  v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Todas las palabras buscadas, en cualquier orden y sin acentos. */
+const coincide = (nombre: string, buscado: string) =>
+  sinAcentos(buscado)
+    .split(/\s+/)
+    .every((p) => sinAcentos(nombre).includes(p));
+
 /**
  * Alta o edición de un plan preventivo. Muestra las próximas fechas mientras se completa.
  * Listas con el desplegable de ADR 058: equipos del local elegido, formularios en Sugeridos / Otros, y
@@ -115,6 +123,7 @@ export function FormularioPlan({
     {},
   );
   const [localesElegidos, setLocalesElegidos] = useState<string[]>([]);
+  const [buscado, setBuscado] = useState("");
   const [tipoEquipo, setTipoEquipo] = useState("");
   const tiposEquipo = [
     ...new Set(
@@ -275,10 +284,27 @@ export function FormularioPlan({
                     )
                   }
                 />
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-6 gap-y-1 border-t border-borde pt-2">
+                <Entrada
+                  type="search"
+                  aria-label={textos.etiquetas.buscarLocal}
+                  placeholder={textos.etiquetas.buscarLocal}
+                  value={buscado}
+                  onChange={(ev) => setBuscado(ev.target.value)}
+                  onKeyDown={(ev) => {
+                    if (ev.key === "Enter") ev.preventDefault();
+                  }}
+                  className="sm:max-w-sm"
+                />
+                <p className="text-sm text-texto-2" aria-live="polite">
+                  {textos.mensajes.localesElegidos
+                    .replace("{n}", String(localesElegidos.length))
+                    .replace("{total}", String(locales.length))}
+                </p>
+                <div className="grid max-h-96 grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-6 gap-y-1 overflow-y-auto border-t border-borde pt-2">
+                  {/* Los que no coinciden se esconden, no se sacan: si estaban elegidos, siguen elegidos. */}
                   {locales.map((l) => (
+                    <div key={l.id} hidden={!coincide(l.nombre, buscado)}>
                     <Casilla
-                      key={l.id}
                       name="locales"
                       value={l.id}
                       etiqueta={l.nombre}
@@ -291,6 +317,7 @@ export function FormularioPlan({
                         )
                       }
                     />
+                    </div>
                   ))}
                 </div>
               </fieldset>
