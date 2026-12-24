@@ -91,7 +91,7 @@ select public.preparar_entrega_solicitud(:'s1', :'sitio', null, 2, 'retiro', :'c
 select is((select estado::text from public.solicitudes where id = :'s1'), 'para_retirar', 'Queda para retirar');
 select is((select count(*)::int from public.entregas_programadas_items where entrega_id = :'ent'), 1, 'La entrega lleva los renglones');
 select throws_ok(format($$ select public.cambiar_estado_solicitud(%L, 'cancelar', null, 3) $$, :'s1'), '42501', null, 'El pañol no cancela lo ajeno');
-select public.entregar_programada(:'ent', 'Técnico Uno', null, true);
+select pruebas.dar_y_firmar(:'ent');
 select is((select estado::text from public.solicitudes where id = :'s1'), 'entregada', 'Al firmar queda entregada');
 -- Cancelar la entrega devuelve la solicitud al pañol.
 select public.preparar_entrega_solicitud(:'s2', :'sitio', 'Retirar mañana', 3, 'retiro', :'central') as ent2 \gset

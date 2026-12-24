@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
   test.beforeEach(async ({ page }) => {
@@ -42,12 +42,14 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(page.getByText('Taladro percutor')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Registrar entrega' })).toHaveCount(0);
 
-    // En el pañol, firma al recibir.
+    // En el pañol se la dan y ella la firma en su app (ADR 159).
     await ingresar(page);
     await page.goto(url);
-    await page.getByLabel('Firmo escribiendo mi nombre').check();
     await page.getByRole('button', { name: 'Registrar entrega' }).click();
-    await expect(page.getByText('Listo. La entrega quedó firmada.')).toBeVisible();
+    await expect(page.getByText('Listo. Le avisamos al técnico para que confirme y firme en su app.')).toBeVisible();
+    await ingresar(page, 'tecnico2@demo.gior');
+    await page.goto(url.replace(/\?.*$/, ''));
+    await confirmarYFirmar(page);
     await expect(page.getByRole('heading', { name: 'Recepción firmada' })).toBeVisible();
     await expect(page.getByText(/SHA-256: [0-9a-f]{64}/)).toBeVisible();
   });

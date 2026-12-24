@@ -7,7 +7,6 @@ import { CATEGORIAS_SOLICITUD, repositorio, type AccionSolicitud, type Categoria
 import { contexto } from '@/lib/contexto';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, textoOpcional } from '@/lib/validacion';
-import { leerFirma } from '../herramientas/firma';
 
 export interface EstadoSolicitudForm {
   mensaje?: string;
@@ -189,10 +188,9 @@ export async function entregarHerramientaSolicitud(id: string, _previo: EstadoSo
   const vence = modalidad === 'prestamo' ? desdeEntradaFechaHora(String(formulario.get('vence') ?? '')) : null;
   if (vence === undefined) errores.vence = 'Ingresá una fecha y hora válidas.';
   else if (vence && new Date(vence).getTime() <= Date.now()) errores.vence = 'Tiene que ser una fecha futura.';
-  const firma = leerFirma(formulario, errores);
-  if (Object.keys(errores).length > 0 || !firma) return { errores, mensaje: 'Revisá los campos marcados.' };
+  if (Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
   const res = await (await repositorio()).entregarHerramientaSolicitud(empresa.id, id, {
-    herramientaId, modalidad: modalidad as 'prestamo' | 'asignacion', vence: vence ?? null, firma, version: Number(formulario.get('version')),
+    herramientaId, modalidad: modalidad as 'prestamo' | 'asignacion', vence: vence ?? null, version: Number(formulario.get('version')),
   });
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/solicitudes');

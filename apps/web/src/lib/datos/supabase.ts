@@ -379,7 +379,7 @@ function itemsSolicitud(f: any, reservas: Map<string, number> = new Map(), entre
 function aEntregasDeSolicitud(filas: any[]): EntregaDeSolicitud[] {
   const m = new Map<string, EntregaDeSolicitud>();
   for (const f of filas) {
-    const e: EntregaDeSolicitud = m.get(f.entrega_id) ?? { id: f.entrega_id, numero: Number(f.numero), modo: f.modo, estado: f.estado, creadoEn: f.creado_en, items: [] };
+    const e: EntregaDeSolicitud = m.get(f.entrega_id) ?? { id: f.entrega_id, numero: Number(f.numero), modo: f.modo, estado: f.estado, esperaFirma: f.espera_firma === true, creadoEn: f.creado_en, items: [] };
     e.items.push({ itemId: f.item_id, cantidad: Number(f.cantidad) });
     m.set(f.entrega_id, e);
   }
@@ -399,7 +399,7 @@ function aSolicitudResumen(f: any, n: Map<string, string>) {
 }
 
 const COLUMNAS_ENTREGA =
-  'id, numero, tecnico_id, modo, sitio_id, nota, estado, avisado_cerca_en, entregada_en, motivo_cancelacion, creado_en, creado_por, version, ' +
+  'id, numero, tecnico_id, modo, sitio_id, nota, estado, avisado_cerca_en, entregada_en, motivo_cancelacion, dada_en, creado_en, creado_por, version, ' +
   'sitios (nombre), entregas_programadas_items (orden, articulo_id, descripcion, categoria, cantidad, articulos (nombre, codigo, unidad, categoria))';
 function aEntrega(f: any, n: Map<string, string>): Entrega & EntregaResumen {
   const items = [...(f.entregas_programadas_items ?? [])]
@@ -422,6 +422,7 @@ function aEntrega(f: any, n: Map<string, string>): Entrega & EntregaResumen {
     sitioId: f.sitio_id,
     sitioNombre: f.sitios?.nombre ?? '',
     estado: f.estado,
+    esperaFirma: f.estado === 'pendiente' && (f.modo === 'en_mano' || !!f.dada_en),
     cantidadItems: items.length,
     avisadoCercaEn: f.avisado_cerca_en,
     creadoEn: f.creado_en,
@@ -610,7 +611,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 const COLUMNAS_HERRAMIENTA =
   'id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, deposito_id, depositos!herramientas_deposito_id_fkey (nombre), ' +
-  'asignaciones_herramienta (id, tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, version)';
+  'asignaciones_herramienta (id, tecnico_id, modalidad, motivo, entregada_en, confirmada_en, devolucion_prevista_en, version)';
 
 function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen {
   const a = (f.asignaciones_herramienta ?? [])[0];
@@ -622,7 +623,7 @@ function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen
     tenencia: a
       ? {
           asignacionId: a.id, tecnicoId: a.tecnico_id, tecnicoNombre: n.get(a.tecnico_id) ?? '', modalidad: a.modalidad, motivo: a.motivo,
-          desde: a.entregada_en, vence: a.devolucion_prevista_en, version: a.version,
+          desde: a.entregada_en, vence: a.devolucion_prevista_en, confirmada: !!a.confirmada_en, version: a.version,
         }
       : null,
   };
@@ -1857,14 +1858,9 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { id: data as string } };
   },
 
-  async entregar(_empresaId, id, d) {
+  async entregar(_empresaId, id) {
     const sb = await clienteServidor();
-    const { error } = await sb.rpc('entregar_programada', {
-      p_entrega: id,
-      p_nombre: d.nombre,
-      p_firma: d.firmaEscrita ? null : d.firma,
-      p_firma_escrita: d.firmaEscrita,
-    });
+    const { error } = await sb.rpc('dar_entrega', { p_entrega: id });
     if (error) return traducir(error);
     return { ok: true, datos: undefined };
   },
@@ -1979,8 +1975,9 @@ export const repositorioSupabase: Repositorio = {
     const entregas = aEntregasDeSolicitud((ents ?? []) as any[]);
     const { data: herr } = await sb
       .from('asignaciones_herramienta')
-      .select('id, herramienta_id, modalidad, devolucion_prevista_en, devuelta_en, entregada_en, herramientas (codigo, nombre)')
+      .select('id, herramienta_id, modalidad, devolucion_prevista_en, confirmada_en, devuelta_en, entregada_en, herramientas (codigo, nombre)')
       .eq('solicitud_id', id)
+      .is('rechazada_en', null)
       .order('entregada_en');
     return {
       ...aSolicitudResumen(f, n),
@@ -1994,7 +1991,7 @@ export const repositorioSupabase: Repositorio = {
       entregas,
       herramientas: ((herr ?? []) as any[]).map((a) => ({
         asignacionId: a.id, herramientaId: a.herramienta_id, codigo: a.herramientas?.codigo ?? '', nombre: a.herramientas?.nombre ?? '',
-        modalidad: a.modalidad, vence: a.devolucion_prevista_en, devuelta: !!a.devuelta_en,
+        modalidad: a.modalidad, vence: a.devolucion_prevista_en, confirmada: !!a.confirmada_en, devuelta: !!a.devuelta_en,
       })),
       historial: hist.map((h: any) => ({ estado: h.estado, comentario: h.comentario, usuarioNombre: n.get(h.usuario_id) ?? '', creadoEn: h.creado_en })),
       version: f.version,
@@ -2278,7 +2275,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { error } = await sb.rpc('entregar_herramienta_solicitud', {
       p_solicitud: id, p_herramienta: d.herramientaId, p_modalidad: d.modalidad, p_vence: d.vence,
-      p_nombre: d.firma.nombre, p_firma: d.firma.firma, p_firma_escrita: d.firma.firmaEscrita, p_version: d.version,
+      p_version: d.version,
     });
     if (error) return traducir(error);
     const { data } = await sb.from('solicitudes').select('estado').eq('id', id).maybeSingle();
@@ -2347,7 +2344,6 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { error } = await sb.rpc('entregar_herramienta', {
       p_herramienta: id, p_tecnico: d.tecnicoId, p_modalidad: d.modalidad, p_vence: d.vence, p_motivo: d.motivo, p_ot: null, p_local: null,
-      p_nombre: d.firma.nombre, p_firma: d.firma.firma, p_firma_escrita: d.firma.firmaEscrita,
     });
     if (error) return traducir(error);
     return { ok: true, datos: undefined };
@@ -2389,7 +2385,7 @@ export const repositorioSupabase: Repositorio = {
     const [herr, recib] = await Promise.all([
       sb
         .from('asignaciones_herramienta')
-        .select('herramientas!inner (id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, deposito_id, depositos!herramientas_deposito_id_fkey (nombre)), id, tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, version')
+        .select('herramientas!inner (id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, deposito_id, depositos!herramientas_deposito_id_fkey (nombre)), id, tecnico_id, modalidad, motivo, entregada_en, confirmada_en, devolucion_prevista_en, version')
         .eq('empresa_id', empresaId)
         .is('devuelta_en', null)
         .limit(2000),

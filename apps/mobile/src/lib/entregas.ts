@@ -8,9 +8,12 @@ export interface ItemEntrega {
   unidad: string;
 }
 
-/** Entrega en mano que el técnico tiene que confirmar con su firma (ADR 083). */
+/** Lo que le dieron al técnico y tiene que confirmar con su firma: una entrega o una herramienta (ADR 083 y 159). */
 export interface EntregaPorConfirmar {
   id: string;
+  tipo: 'articulos' | 'prestamo' | 'asignacion';
+  /** Herramienta prestada: hasta cuándo la tiene. */
+  devolverAntes: string | null;
   numero: number;
   nota: string | null;
   creadoEn: string;
@@ -18,13 +21,15 @@ export interface EntregaPorConfirmar {
   items: ItemEntrega[];
 }
 
-/** Lo que me entregaron en mano y todavía no confirmé. */
+/** Todo lo que me entregaron (EPP, insumos, herramientas) y todavía no confirmé. */
 export async function entregasPorConfirmar(empresaId: string): Promise<EntregaPorConfirmar[]> {
   const { data, error } = await supabase.rpc('entregas_para_confirmar', { p_empresa: empresaId });
   if (error) fallo(error);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return ((data ?? []) as any[]).map((e) => ({
     id: e.id,
+    tipo: e.tipo ?? 'articulos',
+    devolverAntes: e.devolver_antes ?? null,
     numero: Number(e.numero),
     nota: e.nota ?? null,
     creadoEn: e.creado_en,

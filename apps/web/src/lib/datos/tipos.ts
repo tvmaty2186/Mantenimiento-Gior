@@ -111,6 +111,8 @@ export interface EntregaDeSolicitud {
   numero: number;
   modo: 'retiro' | 'en_mano';
   estado: 'pendiente' | 'entregada' | 'cancelada';
+  /** Ya se la dieron: falta que el técnico la firme en su app (ADR 159). */
+  esperaFirma: boolean;
   creadoEn: string;
   items: Array<{ itemId: string; cantidad: number }>;
 }
@@ -164,6 +166,8 @@ export interface HerramientaDeSolicitud {
   nombre: string;
   modalidad: TipoEntregaHerramienta;
   vence: string | null;
+  /** El técnico la firmó en su app (ADR 159). */
+  confirmada: boolean;
   devuelta: boolean;
 }
 
@@ -172,7 +176,6 @@ export interface DatosHerramientaSolicitud {
   modalidad: TipoEntregaHerramienta;
   /** ISO; null = el plazo de la herramienta (solo préstamos). */
   vence: string | null;
-  firma: DatosRecepcion;
   version: number;
 }
 
@@ -237,6 +240,8 @@ export interface TenenciaHerramienta {
   desde: string;
   /** Solo préstamos: hasta cuándo. */
   vence: string | null;
+  /** Falso: todavía no la firmó en su app (ADR 159). */
+  confirmada: boolean;
   version: number;
 }
 
@@ -256,7 +261,7 @@ export interface HerramientaResumen {
 }
 
 export interface MovimientoHerramienta {
-  tipo: 'entrega' | 'devolucion' | 'extension' | 'estado' | 'traslado';
+  tipo: 'entrega' | 'recepcion' | 'rechazo' | 'devolucion' | 'extension' | 'estado' | 'traslado';
   estado: EstadoHerramienta;
   depositoNombre: string | null;
   tecnicoNombre: string | null;
@@ -292,7 +297,6 @@ export interface DatosEntregaHerramienta {
   /** ISO; null = el plazo de la herramienta (solo préstamos). */
   vence: string | null;
   motivo: string | null;
-  firma: DatosRecepcion;
 }
 
 export interface DatosDevolucion {
@@ -1108,7 +1112,7 @@ export interface DatosEntrega {
   items: ItemEntrega[];
 }
 
-/** 'retiro': el técnico retira en un sitio y firma en el pañol. 'en_mano': se la dieron y él confirma con su firma (ADR 083). */
+/** 'retiro': la retira en un sitio. 'en_mano': se la dan en el momento. En los dos casos el técnico firma en su app (ADR 083 y 159). */
 export type ModoEntrega = 'retiro' | 'en_mano';
 
 /** Entrega en mano: sin sitio; con control de stock, sale del depósito elegido. */
@@ -1128,6 +1132,8 @@ export interface EntregaResumen {
   sitioId: string | null;
   sitioNombre: string;
   estado: EstadoEntrega;
+  /** Ya se la dieron: falta que el técnico la firme en su app (ADR 159). */
+  esperaFirma: boolean;
   cantidadItems: number;
   avisadoCercaEn: string | null;
   creadoEn: string;
@@ -1767,7 +1773,8 @@ export interface Repositorio {
   entregas(empresaId: string): Promise<EntregaResumen[]>;
   entrega(empresaId: string, id: string): Promise<Entrega | null>;
   guardarEntrega(empresaId: string, id: string | null, datos: DatosEntrega, version: number | null): Promise<Resultado<{ id: string }>>;
-  entregar(empresaId: string, id: string, datos: DatosRecepcion): Promise<Resultado>;
+  /** Se la dan al técnico (retiro): le llega a su app para firmarla (ADR 159). */
+  entregar(empresaId: string, id: string): Promise<Resultado>;
   cancelarEntrega(empresaId: string, id: string, motivo: string, version: number): Promise<Resultado>;
   /** Entrega en mano: avisa al técnico para que confirme y firme (ADR 083). */
   registrarEntregaEnMano(empresaId: string, datos: DatosEntregaEnMano): Promise<Resultado<{ id: string }>>;

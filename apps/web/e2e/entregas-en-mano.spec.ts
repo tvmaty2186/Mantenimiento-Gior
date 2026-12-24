@@ -1,28 +1,17 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { elegirEnDesplegable, ingresar } from './ayudas';
-
-/** Dibuja una firma en zigzag dentro del recuadro. */
-async function firmar(page: Page, recuadro: Locator) {
-  const caja = (await recuadro.boundingBox())!;
-  await page.mouse.move(caja.x + caja.width * 0.1, caja.y + caja.height * 0.6);
-  await page.mouse.down();
-  for (let i = 1; i <= 12; i += 1) {
-    await page.mouse.move(caja.x + caja.width * (0.1 + i * 0.06), caja.y + caja.height * (i % 2 ? 0.3 : 0.7), { steps: 2 });
-  }
-  await page.mouse.up();
-}
+import { expect, test, type Page } from '@playwright/test';
+import { elegirEnDesplegable, firmar, ingresar } from './ayudas';
 
 /** El pañol registra una entrega en mano a Tomás y devuelve su dirección. */
 async function entregarEnMano(page: Page, que: string) {
   await ingresar(page);
   await page.goto('/admin/entregas/nueva');
-  await expect(page.getByLabel('En mano: confirma con su firma')).toBeChecked();
+  await expect(page.getByLabel('En mano: firma en su app')).toBeChecked();
   await expect(page.getByRole('button', { name: 'Dónde retira', exact: true })).toHaveCount(0);
   await elegirEnDesplegable(page, 'Técnico', 'Tomás Técnico');
   await page.getByLabel(/^Descripción/).fill(que);
   await page.getByLabel('Categoría').selectOption({ label: 'EPP' });
   await page.getByRole('button', { name: 'Entregar ahora' }).click();
-  await expect(page.getByText('Listo. Le avisamos al técnico para que confirme y firme.')).toBeVisible();
+  await expect(page.getByText('Listo. Le avisamos al técnico para que confirme y firme en su app.')).toBeVisible();
   await expect(page.getByText('Por confirmar')).toBeVisible();
   await expect(page.getByText('En mano', { exact: true })).toBeVisible();
   return page.url().replace(/\?.*$/, '');
@@ -60,9 +49,9 @@ test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () =>
   test('si no lo recibió, lo dice y la entrega se cancela', async ({ page }) => {
     const url = await entregarEnMano(page, 'Guantes de cuero');
     // Quien entrega no puede firmar por el técnico: espera su confirmación.
-    await expect(page.getByText('Esperando que el técnico confirme y firme.')).toHaveCount(0);
+    await expect(page.getByText('Esperando que el técnico confirme y firme en su app.')).toHaveCount(0);
     await page.goto(url);
-    await expect(page.getByText('Esperando que el técnico confirme y firme.')).toBeVisible();
+    await expect(page.getByText('Esperando que el técnico confirme y firme en su app.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Confirmar y firmar' })).toHaveCount(0);
 
     await ingresar(page, 'tecnico@demo.gior');

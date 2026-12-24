@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035). */
 test.describe('Solicitudes', () => {
@@ -47,14 +47,19 @@ test.describe('Solicitudes', () => {
     await page.getByRole('button', { name: 'Preparar entrega' }).click();
     await expect(page.getByText('Listo. Armamos la entrega y le avisamos para que la retire.')).toBeVisible();
     await page.getByRole('main').getByRole('link', { name: /^ENT-\d+$/ }).last().click();
-    await page.getByLabel('Firmo escribiendo mi nombre').check();
     await page.getByRole('button', { name: 'Registrar entrega' }).click();
-    await expect(page.getByText('Entregada').first()).toBeVisible();
+    await expect(page.getByText('Listo. Le avisamos al técnico para que confirme y firme en su app.')).toBeVisible();
+    const entrega = page.url().replace(/\?.*$/, '');
+    await expect(page.getByText('Por confirmar').first()).toBeVisible();
+
+    // El técnico la firma y recién ahí queda entregada (ADR 159).
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.goto(entrega);
+    await confirmarYFirmar(page);
     await page.goto(url);
     await expect(page.getByRole('main').getByText('Entregada', { exact: true }).first()).toBeVisible();
 
-    // El técnico recibió los avisos.
-    await ingresar(page, 'tecnico@demo.gior');
+    // Recibió los avisos.
     await page.goto('/admin/avisos');
     await expect(page.getByText(/lista para retirar/).first()).toBeVisible();
   });
@@ -184,13 +189,11 @@ test.describe('Solicitudes', () => {
     await page.getByRole('button', { name: 'Llegó: al pañol' }).click();
     await expect(page.getByRole('main').getByText('En el pañol', { exact: true }).first()).toBeVisible();
     const entregar = page.getByRole('region', { name: 'Prestar o asignar' });
-    await expect(entregar.getByLabel('Nombre de quien recibe')).toHaveValue('Tamara Técnica');
-    await entregar.getByRole('button', { name: 'Entregar y firmar' }).click();
+    await entregar.getByRole('button', { name: 'Entregar herramienta' }).click();
     await expect(page.getByText('Elegí la herramienta.')).toBeVisible();
     await entregar.getByLabel('Herramienta', { exact: true }).selectOption({ index: 1 });
-    await entregar.getByLabel('Firmo escribiendo mi nombre').check();
-    await entregar.getByRole('button', { name: 'Entregar y firmar' }).click();
-    await expect(page.getByText('Listo. La herramienta quedó a cargo del técnico.')).toBeVisible();
+    await entregar.getByRole('button', { name: 'Entregar herramienta' }).click();
+    await expect(page.getByText('Listo. Le avisamos al técnico para que la confirme y firme en su app.')).toBeVisible();
     await expect(page.getByRole('main').getByText('Entregada', { exact: true }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Herramientas entregadas' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Prestar o asignar' })).toHaveCount(0);

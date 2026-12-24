@@ -48,7 +48,7 @@ select is((select deposito_id from public.herramienta_movimientos where herramie
 select throws_ok(format($$ select public.mover_herramienta(%L, %L, null, 2) $$, :'taladro', :'taller'), '22023', null, 'Elegí otro lugar');
 
 -- Prestada no se mueve; al devolver queda en su lugar.
-select public.entregar_herramienta(:'taladro', :'tecnico', 'prestamo', null, null, null, null, 'Técnico', null, true) as prest \gset
+select public.entregar_herramienta(:'taladro', :'tecnico', 'prestamo', null, null, null, null) as prest \gset
 select throws_ok(format($$ select public.mover_herramienta(%L, %L, null, 3) $$, :'taladro', :'panol_central'), '22023', null, 'Lo que alguien tiene no se mueve');
 select public.devolver_herramienta(:'prest', 'ok', null, 'Técnico', null, true);
 select is((select deposito_id from public.herramientas where id = :'taladro'), :'taller'::uuid, 'Al devolverla vuelve a su lugar');

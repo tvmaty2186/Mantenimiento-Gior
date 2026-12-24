@@ -99,7 +99,7 @@ set local role authenticated;
 select is((select titulo from public.notificaciones where tipo = 'entrega.cerca'), 'tecnico está en Taller Barracas',
   'Quien cargó la entrega recibe "está en el taller"');
 select is((select count(*)::int from public.ubicaciones_tecnico), 0, 'El pañol no ve las ubicaciones');
-select isnt(public.entregar_programada(:'entrega', 'Tomás', '[[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,9],[10,10]]]'), null,
+select isnt(pruebas.dar_y_firmar(:'entrega'), null,
   'Entrega con la firma del técnico');
 select is((select estado::text from public.entregas_programadas where id = :'entrega'), 'entregada', 'La entrega queda cerrada');
 reset role;

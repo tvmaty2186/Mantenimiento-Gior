@@ -126,7 +126,7 @@ reset role;
 select is(privado.saldo_stock(:'guantes', :'central'), 14.00, 'Para retirar: todavía no sale');
 select pruebas.como(:'panol');
 set local role authenticated;
-select public.entregar_programada(:'ent4', 'Técnico Dos', null, true);
+select pruebas.dar_y_firmar(:'ent4');
 reset role;
 select is(privado.saldo_stock(:'guantes', :'central'), 8.00, 'Al firmar sale del depósito');
 

@@ -1,6 +1,7 @@
 # ADR 083 – Entregas en mano con confirmación del técnico y control de stock opcional
 
 **Fecha:** 2026-12-13 · **Estado:** aceptada (pedido del dueño)
+**Cambio (ADR 159):** todo lo que recibe el técnico, también herramientas y retiros, lo firma en su app.
 
 ## Contexto
 El dueño va a empezar sin cargar el inventario (lleva mucho tiempo), pero igual quiere dejar registrado qué se le

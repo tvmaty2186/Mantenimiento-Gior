@@ -230,3 +230,22 @@ export function hoyEnArgentina(): string {
   const d = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
   return `${d.slice(8, 10)}${d.slice(5, 7)}${d.slice(0, 4)}`;
 }
+
+/** Dibuja una firma en zigzag dentro del recuadro. */
+export async function firmar(page: Page, recuadro: Locator) {
+  const caja = (await recuadro.boundingBox())!;
+  await page.mouse.move(caja.x + caja.width * 0.1, caja.y + caja.height * 0.6);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i += 1) {
+    await page.mouse.move(caja.x + caja.width * (0.1 + i * 0.06), caja.y + caja.height * (i % 2 ? 0.3 : 0.7), { steps: 2 });
+  }
+  await page.mouse.up();
+}
+
+/** El técnico confirma con su firma lo que le entregaron (ADR 159). La página ya está abierta con su cuenta. */
+export async function confirmarYFirmar(page: Page) {
+  const confirmar = page.getByRole('region', { name: 'Confirmá que lo recibiste' });
+  await firmar(page, confirmar.getByRole('img', { name: 'Firma' }));
+  await confirmar.getByRole('button', { name: 'Confirmar y firmar' }).click();
+  await expect(page.getByText('Listo. Quedó firmado que lo recibiste.')).toBeVisible();
+}

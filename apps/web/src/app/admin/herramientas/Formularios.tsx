@@ -136,7 +136,7 @@ export function Firma({ errores, etiquetaNombre, nombre }: { errores: Record<str
   );
 }
 
-/** Entregar: elegir técnico, asignación o préstamo (con fecha) y que el técnico firme. */
+/** Entregar: elegir técnico y asignación o préstamo (con fecha). El técnico la firma en su app (ADR 159). */
 export function EntregarHerramienta({
   id,
   venceSugerido,
@@ -177,7 +177,7 @@ export function EntregarHerramienta({
           <Entrada name="motivo" maxLength={300} autoComplete="off" />
         </Campo>
       </div>
-      <Firma errores={e} etiquetaNombre={textos.etiquetas.nombreRecibe} nombre={tecnicos.find((t) => t.id === tecnico)?.nombre ?? ''} key={tecnico} />
+      <p className="text-texto-2">{textos.ayudas.firmaEnLaApp}</p>
       <div>
         <Boton type="submit" icono={<PackageCheck className="size-5" />} cargando={enviando}>
           {textos.botones.entregarHerramienta}
@@ -187,9 +187,9 @@ export function EntregarHerramienta({
   );
 }
 
-/** Devolución: cómo volvió, nota y firma del técnico (sin firma si no la devolvió). */
-export function DevolverHerramienta({ id, asignacionId, tecnicoNombre }: { id: string; asignacionId: string; tecnicoNombre: string }) {
-  const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(devolverHerramienta.bind(null, id, asignacionId), {});
+/** Devolución: cómo volvió, nota y firma del técnico (sin firma si no la devolvió o si nunca firmó que la recibió). */
+export function DevolverHerramienta({ id, asignacionId, tecnicoNombre, confirmada }: { id: string; asignacionId: string; tecnicoNombre: string; confirmada: boolean }) {
+  const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(devolverHerramienta.bind(null, id, asignacionId, confirmada), {});
   const e = estado.errores ?? {};
   const [como, setComo] = useState<EstadoDevolucion>('ok');
   return (
@@ -209,7 +209,9 @@ export function DevolverHerramienta({ id, asignacionId, tecnicoNombre }: { id: s
           <Entrada name="nota" maxLength={300} autoComplete="off" />
         </Campo>
       </div>
-      {como === 'no_devuelta' ? null : <Firma errores={e} etiquetaNombre={textos.etiquetas.nombreDevuelve} nombre={tecnicoNombre} />}
+      {como === 'no_devuelta' ? null : !confirmada ? (
+        <p className="text-texto-2">{textos.ayudas.devolucionSinFirma}</p>
+      ) : <Firma errores={e} etiquetaNombre={textos.etiquetas.nombreDevuelve} nombre={tecnicoNombre} />}
       <div>
         <Boton type="submit" icono={<Undo2 className="size-5" />} cargando={enviando}>
           {textos.botones.registrarDevolucion}

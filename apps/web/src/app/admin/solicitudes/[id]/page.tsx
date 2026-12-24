@@ -173,7 +173,7 @@ export default async function PaginaSolicitud({
         <section aria-labelledby="entregar-herramienta" className="hoja flex flex-col gap-4 p-5">
           <h2 id="entregar-herramienta" className="text-xl font-semibold">{textos.titulos.entregarHerramienta}</h2>
           {disponibles.length > 0 ? (
-            <EntregarHerramientaSolicitud id={s.id} version={s.version} paraNombre={s.paraNombre} herramientas={disponibles} />
+            <EntregarHerramientaSolicitud id={s.id} version={s.version} herramientas={disponibles} />
           ) : (
             <p className="text-texto-2">{textos.mensajes.sinHerramientasDisponibles}</p>
           )}
@@ -271,6 +271,7 @@ export default async function PaginaSolicitud({
                   <li key={h.asignacionId} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="numeros font-semibold">{h.codigo}</span>
                     <span className="min-w-0 flex-1 basis-40">{h.nombre}</span>
+                    {!h.confirmada && !h.devuelta ? <Insignia tono="info">{textos.estados.porConfirmar}</Insignia> : null}
                     <Insignia tono={h.devuelta ? 'neutro' : 'info'}>{h.devuelta ? textos.estados.devuelta : TIPO_ENTREGA_HERRAMIENTA[h.modalidad]}</Insignia>
                   </li>
                 ))}

@@ -96,7 +96,7 @@ select is(privado.saldo_stock(:'guantes', :'central'), 10.00, 'El stock vuelve')
 -- Firma la primera: salen 4 pares del depósito.
 select pruebas.como(:'panol');
 set local role authenticated;
-select public.entregar_programada(:'ent1', 'Técnico', null, true);
+select pruebas.dar_y_firmar(:'ent1');
 reset role;
 select is(privado.saldo_stock(:'guantes', :'central'), 6.00, 'Al firmar sale lo que se retiró');
 select is((select entregada::text || '/' || en_camino::text || '/' || falta::text from privado.cantidades_solicitud(:'sol')
@@ -106,7 +106,7 @@ select is((select entregada::text || '/' || en_camino::text || '/' || falta::tex
 select pruebas.como(:'panol');
 set local role authenticated;
 select public.preparar_entrega_solicitud(:'sol', :'sitio', null, (select version from public.solicitudes where id = :'sol'), 'retiro', :'central') as ent3 \gset
-select public.entregar_programada(:'ent3', 'Técnico', null, true);
+select pruebas.dar_y_firmar(:'ent3');
 reset role;
 select is((select estado::text from public.solicitudes where id = :'sol'), 'entregada', 'Todo firmado: entregada');
 select is((select count(*)::int from public.stock_reservas where solicitud_id = :'sol' and liberada_en is null), 0, 'Sin reservas');

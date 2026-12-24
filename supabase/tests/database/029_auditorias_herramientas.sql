@@ -91,7 +91,7 @@ select is((select descripcion || '|' || modalidad from public.herramientas_decla
 select is((select estado from public.auditoria_respuestas where id = :'resp_ini'), 'revisada', 'Todo revisado: queda revisada');
 
 -- Control: la lista sale de lo entregado y lo declarado.
-select public.entregar_herramienta(:'taladro', :'tecnico', 'asignacion', null, null, null, null, 'Técnico', null, true);
+select public.entregar_herramienta(:'taladro', :'tecnico', 'asignacion', null, null, null, null);
 select public.crear_auditoria(:'emp_a', array[:'tecnico']::uuid[], now() + interval '2 days', null) as aud_ctl \gset
 reset role;
 select id as resp_ctl from public.auditoria_respuestas where auditoria_id = :'aud_ctl' \gset

@@ -13,7 +13,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Estado "Nueva" | Insignia azul | Espera que la aprueben | — |
 | Estado "En el pañol" | Insignia amarilla | Hay stock: el pañol la tiene que preparar | — |
 | Estado "En compras" | Insignia amarilla | Falta stock: compras lo consigue | — |
-| Estado "Para retirar" | Insignia azul | El pañol armó la entrega: el técnico la retira y firma | — |
+| Estado "Para retirar" | Insignia azul | El pañol armó la entrega: el técnico la retira y la firma en su app | — |
 | Estado "Entregada" | Insignia verde | El técnico firmó que la recibió | — |
 | Estado "Rechazada" | Insignia roja | No se va a entregar (ver el comentario) | — |
 | Estado "Cancelada" | Insignia gris | La canceló quien la pidió | — |
@@ -45,7 +45,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Ver entrega | Botón | Abre la entrega programada | Solicitudes viejas sin lista de entregas |
 | Historial | Sección | Cada cambio de estado y comentario, con fecha y persona | Siempre |
 | Cantidad a entregar | Número en cada renglón que falta, con "Falta: N" | Cuánto sale ahora de ese renglón. Viene con todo lo que falta; bajalo para entregar una parte, o poné 0 si no sale | Pañol, con la solicitud "En el pañol" |
-| Cómo se entrega | Lista | **Para retirar** (la retira en un sitio y firma) o **En mano** (se la das ahí y confirma en la app) | Pañol, con la solicitud "En el pañol" |
+| Cómo se entrega | Lista | **Para retirar** (la retira en un sitio) o **En mano** (se la das ahí). En los dos casos la firma en su app | Pañol, con la solicitud "En el pañol" |
 | Dónde retira | Lista | Sitio donde la retira | Con "Para retirar" |
 | Sale del depósito | Lista | De qué depósito sale | Con control de stock y artículos del catálogo |
 | Nota, Preparar entrega | Campo y botón | Arma la entrega | Pañol, con la solicitud "En el pañol" |
@@ -113,7 +113,8 @@ Si sos **administrador**, solo cuenta otro administrador: si no hay otro, la apr
 queda, por ejemplo: "Entrega ENT-000006: Cinta aisladora: 2 u. Falta: Cinta aisladora: 4 u.".
 - Si todavía falta algo, la solicitud sigue "En el pañol" y a quien la pidió le llega "Solicitud SOL-000008: entrega parcial".
 - Si ya salió todo, queda "Para retirar"; cuando se firman todas las entregas, queda "Entregada".
-- Para retirar: sale del depósito cuando el técnico firma. En mano: sale al registrarla y el técnico confirma en la app.
+- Para retirar: cuando se la das, abrí la entrega y tocá **Registrar entrega**; sale del depósito cuando el técnico la firma en su app. En mano: sale al registrarla y el técnico la firma en su app.
+- Si el técnico avisa que no recibió una herramienta, la solicitud vuelve "En el pañol" para darle otra.
 - Si una entrega se cancela o el técnico dice que no le llegó, lo de esa entrega vuelve a **Falta** (y la solicitud vuelve "En el pañol").
 **Captura:** `gestion/solicitudes/entrega-parcial`
 
@@ -122,9 +123,8 @@ Para solicitudes de tipo herramienta "En el pañol". Hace falta poder administra
 1. Abrí la solicitud y bajá a **Prestar o asignar**.
 2. Elegí la **Herramienta** (solo aparecen las disponibles, ejemplo: `DET-01 · Detector de fugas de gas`).
 3. Elegí **Préstamo** (con **Devolver antes de**) o **Asignación**.
-4. Quien recibe firma en el recuadro, o marcá **Firmo escribiendo mi nombre**.
-5. Tocá **Entregar y firmar**.
-**Resultado:** "Listo. La herramienta quedó a cargo del técnico." Aparece en **Herramientas entregadas** y en **A mi
+4. Tocá **Entregar herramienta**. Quien la recibe la firma en su app.
+**Resultado:** "Listo. Le avisamos al técnico para que la confirme y firme en su app." Aparece en **Herramientas entregadas** y en **A mi
 cargo** de la app. Con todas las pedidas entregadas, la solicitud queda "Entregada"; si falta alguna, el historial dice
 "Falta 1." y sigue en el pañol.
 
@@ -182,7 +182,6 @@ Si no tildaste nada: "Elegí al menos un artículo para el mail.". Con cantidad 
 | Poné cuánto sale de al menos un renglón. | Todas las cantidades en 0 | Poné cuánto sale |
 | No queda nada para entregar: poné cuánto sale de cada renglón. | Ya está todo entregado o en camino | — |
 | Elegí la herramienta. | Entregar herramienta sin elegirla | Elegila |
-| Dibujá la firma en el recuadro. | Falta la firma | Que firme o marcá Firmo escribiendo mi nombre |
 | No hay herramientas disponibles para entregar. | Todas están prestadas, asignadas o en reparación | Esperá una devolución o usá Preparar entrega |
 | Este tipo de pedido lleva el local. | El tipo pide local | Elegí el local |
 | La solicitud ya está en esa área. | Pasar a la misma área | Elegí otra |

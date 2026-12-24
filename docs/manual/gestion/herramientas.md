@@ -36,10 +36,11 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Dónde está | Sección | Si alguien la tiene: Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo. Si no: su lugar. Abajo, Dónde se guarda y los datos | Siempre |
-| Historial | Sección | Entregas, devoluciones, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256. Vacío: "Todavía no hay movimientos." | Siempre |
+| Historial | Sección | Entregas, **Recibida y firmada**, **No la recibió**, devoluciones, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256. Vacío: "Todavía no hay movimientos." | Siempre |
 | Comprobante en PDF | Enlace (en el Historial) | Abre el comprobante de esa entrega o devolución firmada, para imprimir o guardar como PDF (ver comprobantes.md) | En movimientos sin firma |
-| Prestar o asignar: Técnico (lista desplegable con Buscar), Asignación o préstamo, Devolver antes del, Motivo, Nombre de quien recibe, Firma, Firmo escribiendo mi nombre, Entregar y firmar | Campos y botón | Entrega la herramienta con la firma del técnico | Pañol, con la herramienta "Disponible" |
-| Devolución: Cómo volvió, Notas, Nombre de quien devuelve, Firma, Registrar devolución | Campos y botón | Registra la devolución | Pañol, si alguien la tiene |
+| Prestar o asignar: Técnico (lista desplegable con Buscar), Asignación o préstamo, Devolver antes del, Motivo, Entregar herramienta | Campos y botón | Entrega la herramienta. Al técnico le llega a su app: confirma que la recibió y firma ahí | Pañol, con la herramienta "Disponible" |
+| **Por confirmar** | Insignia celeste | Se la diste y todavía no la firmó en su app ("Esperando que el técnico confirme y firme en su app.") | Hasta que firma |
+| Devolución: Cómo volvió, Notas, Nombre de quien devuelve, Firma, Registrar devolución | Campos y botón | Registra la devolución. Si nunca firmó que la recibió, no pide firma ("Todavía no firmó que la recibió: no hace falta su firma.") | Pañol, si alguien la tiene |
 | Extender préstamo: Nueva fecha de devolución, Motivo, Extender préstamo | Campos y botón | Corre la fecha de devolución | Pañol, si está prestada |
 | Cambiar de lugar: Nuevo lugar (lista desplegable con Buscar), Motivo, Cambiar de lugar | Campos y botón | Pasa la herramienta a otro pañol, depósito o taller | Pañol, si nadie la tiene |
 | Cambiar estado: Nuevo estado, Motivo, Cambiar estado | Campos y botón | Pasa a Disponible, En reparación, De baja o Extraviada | Pañol, si nadie la tiene |
@@ -66,9 +67,10 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 1. Abrí la herramienta "Disponible".
 2. En **Prestar o asignar**, elegí el **Técnico** y **Asignación o préstamo**.
 3. Si es préstamo, revisá **Devolver antes del** (viene con 7 días). Si querés, escribí el **Motivo** (ejemplo: `Obra Palermo`).
-4. El técnico firma en el recuadro **Firma** (o marcá **Firmo escribiendo mi nombre**).
-5. Tocá **Entregar y firmar**.
-**Resultado:** "Listo. La herramienta quedó a cargo del técnico." Queda "Prestada" o "Asignada" y al técnico le llega el aviso.
+4. Tocá **Entregar herramienta**. Acá no firma nadie.
+**Resultado:** "Listo. Le avisamos al técnico para que la confirme y firme en su app." Queda "Prestada" o "Asignada" y **Por confirmar**.
+Cuando firma, el historial dice **Recibida y firmada**, con la firma y el comprobante, y te llega el aviso. Si avisa que no la
+recibió, vuelve a estar "Disponible" y te llega qué pasó.
 **Captura:** `gestion/herramientas/entregar`
 
 ### Extender un préstamo (pañol)
@@ -116,7 +118,7 @@ Ayuda: "Imprimí en A4 y pegá cada etiqueta en su herramienta. Al escanearla, s
 ## Estados y reglas
 - Una herramienta la tiene una sola persona a la vez. Para entregarla tiene que estar "Disponible".
 - Nadie cambia el estado a mano: solo con los botones, y todo queda en el historial (no se borra).
-- Avisos (ver Mis avisos): al técnico "Me asignan o prestan una herramienta", "Un préstamo mío está por vencer" (24 h antes) y "Un préstamo mío venció"; al pañol "Un técnico no devolvió un préstamo". Se revisan cada hora.
+- Avisos (ver Mis avisos): al técnico "Me dan una herramienta y tengo que confirmarla", "Un préstamo mío está por vencer" (24 h antes) y "Un préstamo mío venció"; al pañol "Un técnico no devolvió un préstamo". Se revisan cada hora.
 
 ## Errores y mensajes
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
