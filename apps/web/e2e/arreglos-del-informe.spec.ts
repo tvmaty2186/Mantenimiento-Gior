@@ -67,7 +67,8 @@ test.describe('Arreglos del informe del 24/12', () => {
 
   test('en el celular la barra de arriba ocupa un renglón', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await ingresar(page);
+    // Con una sola empresa, como en el uso real (con varias se suma el selector de empresa).
+    await ingresar(page, 'coordinador@demo.gior');
     const alto = await page.getByRole('banner').evaluate((e) => e.getBoundingClientRect().height);
     expect(alto).toBeLessThan(72);
     await expect(page.getByRole('link', { name: 'Mi legajo' }).first()).toBeVisible();
