@@ -76,7 +76,7 @@ test.describe('Herramientas', () => {
 
     // El técnico recibió el aviso.
     await ingresar(page, 'tecnico@demo.gior');
-    await page.goto('/admin/avisos');
+    await page.goto('/admin/avisos?ver=saber');
     await expect(page.getByText('Te prestaron: Llave dinamométrica').first()).toBeVisible();
   });
 

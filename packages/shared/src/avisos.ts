@@ -96,7 +96,7 @@ export const TIPOS_AVISO = {
  */
 export const AVISOS_PARA_SABER = [
   'tecnico.llego', 'tecnico.se_fue', 'tecnico.sin_ubicacion', 'cuadrilla.gestion', 'cuadrilla.cambio', 'turnos.publicados', 'ot.cancelada',
-  'ticket.estado', 'solicitud.estado', 'local.urgencia', 'local.ot_nueva', 'local.tecnico', 'local.ot_estado',
+  'ticket.estado', 'local.urgencia', 'local.ot_nueva', 'local.tecnico', 'local.ot_estado',
   'entrega.cancelada', 'entrega.recibida', 'auditoria.revisada', 'herramienta.entregada',
 ] as const satisfies ReadonlyArray<keyof typeof TIPOS_AVISO>;
 export type GrupoLista = 'hacer' | 'saber';

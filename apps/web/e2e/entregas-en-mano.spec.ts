@@ -52,6 +52,8 @@ test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () =>
     // A quien entregó le llega que el técnico confirmó.
     await ingresar(page);
     await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    // Que la recibió es para saber, no pide nada (ADR 158).
+    await page.getByRole('link', { name: /^Para saber/ }).click();
     await expect(page.getByRole('link', { name: /Tomás Técnico recibió la entrega/ }).first()).toBeVisible();
   });
 
