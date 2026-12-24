@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { abrirHistorial, confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** Herramientas con código, asignaciones y préstamos (ADR 036). */
 test.describe('Herramientas', () => {
@@ -35,6 +35,7 @@ test.describe('Herramientas', () => {
     await elegirEnDesplegable(page, 'Nuevo lugar', 'Taller Barracas');
     await page.getByRole('button', { name: 'Cambiar de lugar' }).click();
     await expect(page.getByText('Listo. Se cambió el lugar.')).toBeVisible();
+    await abrirHistorial(page);
     await expect(page.getByText('Cambio de lugar')).toBeVisible();
 
     // Préstamo: en el panel no firma nadie, el técnico la firma en su app (ADR 159).
@@ -54,12 +55,14 @@ test.describe('Herramientas', () => {
     await confirmarYFirmar(page);
     await ingresar(page);
     await page.goto(url.replace(/\?.*$/, ''));
+    await abrirHistorial(page);
     await expect(page.getByText('Recibida y firmada')).toBeVisible();
     await expect(page.getByText('Por confirmar', { exact: true })).toHaveCount(0);
 
     // Extender el préstamo.
     await page.getByRole('button', { name: 'Extender préstamo' }).click();
     await expect(page.getByText('Listo. Se extendió el préstamo.')).toBeVisible();
+    await abrirHistorial(page);
     await expect(page.getByText('Préstamo extendido')).toBeVisible();
 
     // Devuelve dañada: pide nota y va a reparación.
@@ -71,6 +74,7 @@ test.describe('Herramientas', () => {
     await page.getByRole('button', { name: 'Registrar devolución' }).click();
     // Vuelve en el momento; el técnico la firma en su app (ADR 160).
     await expect(page.getByText('Listo. Le avisamos al técnico para que firme la devolución en su app.')).toBeVisible();
+    await abrirHistorial(page);
     await expect(page.getByText('Falta la firma', { exact: true })).toBeVisible();
     await expect(page.getByRole('main').getByText('En reparación', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Se trabó el mecanismo')).toBeVisible();
@@ -119,6 +123,7 @@ test.describe('Herramientas', () => {
 
     await ingresar(page);
     await page.goto(url);
+    await abrirHistorial(page);
     await expect(page.getByText('No la recibió', { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Prestar o asignar' })).toBeVisible();
   });

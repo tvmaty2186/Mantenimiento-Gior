@@ -26,6 +26,7 @@ import { EliminarRecorrida } from './EliminarRecorrida';
 import { TerminarRecorrida } from './TerminarRecorrida';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { FichaReporte } from '@/componentes/tickets/FichaReporte';
+import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 
 export const metadata: Metadata = { title: 'Orden de trabajo' };
 
@@ -121,6 +122,8 @@ export default async function PaginaOrden({
       ? await repo.cuadrillasDelDia(empresa.id, diaDe(momento))
       : null;
   const completa = puedeCompletarFormularios(orden, sesion.usuarioId, permisos);
+  // Por qué está pausada, devuelta o cancelada: se ve aunque el historial esté cerrado (ADR 162).
+  const porQue = historial[0]?.a === orden.estado && historial[0].motivo ? historial[0] : null;
   const acciones: Array<'validada' | 'devuelta' | 'cancelada'> = [];
   if (orden.estado === 'finalizada' && coordina('ordenes.validar')) acciones.push('validada', 'devuelta');
   if ((orden.estado === 'nueva' || orden.estado === 'asignada') && coordina('ordenes.crear')) acciones.push('cancelada');
@@ -419,7 +422,18 @@ export default async function PaginaOrden({
         {!cerrada ? <NuevoComentario id={orden.id} puedeInterno={coordina('ordenes.ver')} /> : null}
       </Seccion>
 
-      <Seccion id="historial" titulo={textos.titulos.historial}>
+      <HistorialPlegable
+        titulo={textos.titulos.historial}
+        cantidad={historial.length}
+        resumen={
+          porQue ? (
+            <>
+              <Insignia tono={ESTADO_ORDEN[porQue.a].tono}>{ESTADO_ORDEN[porQue.a].texto}</Insignia>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{porQue.motivo}</span>
+            </>
+          ) : null
+        }
+      >
         <ol className="flex flex-col gap-3">
           {historial.map((h) => (
             <li key={h.id} className="flex flex-col gap-1 border-l-4 border-marca pl-3">
@@ -447,7 +461,7 @@ export default async function PaginaOrden({
             </li>
           ))}
         </ol>
-      </Seccion>
+      </HistorialPlegable>
 
       {puedeEliminarRecorrida(orden, sesion.usuarioId, formularios.some((f) => f.respuesta?.estado === 'enviada')) ? (
         <EliminarRecorrida ordenId={orden.id} version={orden.version} />

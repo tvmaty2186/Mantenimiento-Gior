@@ -43,7 +43,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 | Acciones | Sección | Comentario y los botones (**Aprobar**, **Agregar comentario**, **Rechazar solicitud**…) justo debajo de lo pedido | Quien puede hacer algo con la solicitud |
 | Entregas de esta solicitud | Lista | Cada entrega (**ENT-000005**, abre la entrega), su estado (Pendiente, Por confirmar, Entregada, Cancelada), fecha y qué salió en ella | Cuando la solicitud tiene entregas |
 | Ver entrega | Botón | Abre la entrega programada | Solicitudes viejas sin lista de entregas |
-| Historial | Sección | Cada cambio de estado y comentario, con fecha y persona | Siempre |
+| Historial | Sección que se abre | Cada cambio de estado y comentario, con fecha y persona. Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. Cerrado, muestra el último comentario | Siempre |
 | Cantidad a entregar | Número en cada renglón que falta, con "Falta: N" | Cuánto sale ahora de ese renglón. Viene con todo lo que falta; bajalo para entregar una parte, o poné 0 si no sale | Pañol, con la solicitud "En el pañol" |
 | Cómo se entrega | Lista | **Para retirar** (la retira en un sitio) o **En mano** (se la das ahí). En los dos casos la firma en su app | Pañol, con la solicitud "En el pañol" |
 | Dónde retira | Lista | Sitio donde la retira | Con "Para retirar" |

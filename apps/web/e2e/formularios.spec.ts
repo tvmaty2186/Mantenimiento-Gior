@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { controlarAccesibilidad, esperarSinProblemas, ingresar } from './ayudas';
+import { abrirHistorial, controlarAccesibilidad, esperarSinProblemas, ingresar } from './ayudas';
 
 async function crearFormulario(page: Page, nombre: string) {
   await page.goto('/admin/formularios');
@@ -45,7 +45,7 @@ test.describe('Formularios', () => {
     await page.getByRole('button', { name: 'Publicar' }).click();
     await expect(page.getByText('Se publicó la versión 1.')).toBeVisible();
     await expect(page.getByText('Publicado', { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Versiones publicadas' }).getByText('Versión 1')).toBeVisible();
+    await expect((await abrirHistorial(page, 'Versiones publicadas')).getByText('Versión 1')).toBeVisible();
 
     // Lo guardado sigue al recargar.
     await page.reload();

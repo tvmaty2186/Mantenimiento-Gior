@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { controlarDiseno, elegirEnDesplegable, ingresar } from './ayudas';
+import { abrirHistorial, controlarDiseno, elegirEnDesplegable, ingresar } from './ayudas';
 
 /** Lo corregido después de la prueba completa del 24/12 (ADR 158). */
 test.describe('Arreglos del informe del 24/12', () => {
@@ -88,7 +88,7 @@ test.describe('Arreglos del informe del 24/12', () => {
   test('la ficha del equipo muestra sus OT y sus tickets', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/equipos/eq-emp-demo-1-1');
-    const historial = page.getByRole('region', { name: 'Historial del equipo' });
+    const historial = await abrirHistorial(page, 'Historial del equipo');
     await expect(historial.getByRole('link', { name: /^OT-/ }).first()).toBeVisible();
     await expect(historial.getByRole('link', { name: /^TK-/ }).first()).toBeVisible();
   });

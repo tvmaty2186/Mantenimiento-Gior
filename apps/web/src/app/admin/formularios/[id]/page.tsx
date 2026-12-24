@@ -12,6 +12,7 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { conParametros, volverSeguro } from '@/lib/volver';
 import { Constructor } from './Constructor';
 import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
+import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 
 export const metadata: Metadata = { title: 'Formulario' };
 
@@ -113,12 +114,11 @@ export default async function PaginaFormulario({
           </>
         )}
       </section>
-      <section aria-labelledby="versiones" className="hoja p-5">
-        <h2 id="versiones" className="text-xl font-semibold">{textos.titulos.versiones}</h2>
+      <HistorialPlegable titulo={textos.titulos.versiones} cantidad={versiones.length}>
         {versiones.length === 0 ? (
-          <p className="mt-3 text-texto-2">{textos.mensajes.sinVersiones}</p>
+          <p className="text-texto-2">{textos.mensajes.sinVersiones}</p>
         ) : (
-          <ul className="mt-4 flex flex-col gap-3">
+          <ul className="flex flex-col gap-3">
             {versiones.map((v) => (
               <li key={v.numero} className="flex flex-wrap gap-x-4 gap-y-1 border-l-4 border-marca pl-3">
                 <span className="font-semibold">
@@ -134,7 +134,7 @@ export default async function PaginaFormulario({
             ))}
           </ul>
         )}
-      </section>
+      </HistorialPlegable>
       {puedeEditar && formulario.estado === 'borrador' && versiones.length === 0 ? <ZonaEliminar tipo="formulario" id={formulario.id} /> : null}
     </div>
   );

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { abrirHistorial, ingresar } from './ayudas';
 
 /** Vehículos (ADR 156). En la demo: Kangoo 1 la usa Tomás, Partner 2 está libre y Kangoo 3 dada de baja. */
 test.describe('Vehículos', () => {
@@ -53,7 +53,7 @@ test.describe('Vehículos', () => {
     const evento = page.getByRole('listitem', { name: 'Cambiar escobillas' });
     await expect(evento).toContainText('Lo pidió');
     await evento.getByRole('button', { name: 'Hecho: Cambiar escobillas' }).click();
-    await expect(page.getByRole('region', { name: 'Ya hechos' })).toContainText('Cambiar escobillas');
+    await expect(await abrirHistorial(page, 'Ya hechos')).toContainText('Cambiar escobillas');
 
     await page.goto('/admin/vehiculos/eventos');
     await expect(page.getByRole('listitem', { name: 'Cambio de aceite' })).toContainText('Cada 10.000 km · avisa 500 km antes');

@@ -7,7 +7,7 @@ import { textos } from '@gior/ui/textos';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
-import { Dato, Seccion, estilosSeccion as e } from '@/components/seccion';
+import { Dato, Seccion, SeccionPlegable, estilosSeccion as e } from '@/components/seccion';
 import { achicarFoto, subirAdjunto, urlAdjunto } from '@/lib/archivos';
 import { comentarOt, type FichaOt } from '@/lib/ficha';
 import { Miniatura } from '@/components/formulario/fotos';
@@ -183,8 +183,23 @@ export function ComentariosOt({
 }
 
 export function HistorialOt({ ficha }: { ficha: FichaOt }) {
+  // Lo último que pasó, con su motivo (por qué se devolvió): se ve aunque el historial esté cerrado.
+  const ultimo = [...ficha.historial].sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
   return (
-    <Seccion titulo={textos.titulos.historial}>
+    <SeccionPlegable
+      titulo={textos.titulos.historial}
+      cantidad={ficha.historial.length}
+      resumen={
+        ultimo?.motivo ? (
+          <View style={e.renglon}>
+            <View style={e.fila}>
+              <Insignia tono={ESTADO_ORDEN[ultimo.a].tono} texto={ESTADO_ORDEN[ultimo.a].texto} />
+            </View>
+            <Text style={e.texto}>{ultimo.motivo}</Text>
+          </View>
+        ) : null
+      }
+    >
       {ficha.historial.map((h, i) => (
         <View key={`${h.fecha}-${i}`} style={e.renglon}>
           <View style={e.fila}>
@@ -203,7 +218,7 @@ export function HistorialOt({ ficha }: { ficha: FichaOt }) {
           {h.motivo ? <Text style={e.texto}>{h.motivo}</Text> : null}
         </View>
       ))}
-    </Seccion>
+    </SeccionPlegable>
   );
 }
 

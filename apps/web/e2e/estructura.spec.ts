@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar } from './ayudas';
+import { abrirHistorial, elegirEnDesplegable, ingresar } from './ayudas';
 
 test.describe('Locales y equipos', () => {
   test.beforeEach(async ({ page }) => {
@@ -78,6 +78,7 @@ test.describe('Locales y equipos', () => {
     await page.getByLabel('Motivo').fill('Se necesita en el patio de comidas');
     await page.getByRole('button', { name: 'Trasladar' }).click();
     await expect(page.getByText('El equipo se trasladó.')).toBeVisible();
+    await abrirHistorial(page, 'Historial de traslados');
     await expect(page.getByText(/Palermo Soho → Recoleta/)).toBeVisible();
     await expect(page.getByText('Se necesita en el patio de comidas')).toBeVisible();
   });

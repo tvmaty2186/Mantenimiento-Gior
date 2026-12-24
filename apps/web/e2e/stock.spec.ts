@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { abrirHistorial, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 test.describe('Stock', () => {
   test.beforeEach(async ({ page }) => {
@@ -54,7 +54,7 @@ test.describe('Stock', () => {
     await page.getByRole('button', { name: 'Registrar' }).click();
     await expect(page.getByText('Se registró el movimiento.')).toBeVisible();
     await expect(porDeposito.getByRole('listitem').filter({ hasText: 'Pañol central' })).toContainText('1,5 u');
-    await expect(page.getByRole('region', { name: 'Últimos movimientos' }).getByText('Recuento de diciembre')).toBeVisible();
+    await expect((await abrirHistorial(page, 'Últimos movimientos')).getByText('Recuento de diciembre')).toBeVisible();
   });
 
   test('el repuesto usado queda en la OT y en los reportes', async ({ page }) => {

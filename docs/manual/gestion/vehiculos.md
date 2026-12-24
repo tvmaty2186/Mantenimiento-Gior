@@ -16,8 +16,8 @@ Ayuda: "Cómo está cada uno y quién lo tiene ahora."
 ### Ficha del vehículo
 | Solapa | Qué muestra |
 |---|---|
-| **Quién lo usó** | **¿Quién lo tenía?**: con **Día** y **Hora**, **Buscar** dice el nombre. Abajo, la historia: quién, cuándo lo recibió y lo entregó, kilómetros, cómo lo recibió y qué contestó el anterior |
-| **Pendientes (n)** | Lo que hay que hacerle, con **Hecho** y **Cancelar evento**. **Crear un evento a mano**: **Qué hay que hacer**, **Para cuándo**, **Detalle** y **Crear y avisar**. Abajo, **Ya hechos** |
+| **Quién lo usó** | **¿Quién lo tenía?**: con **Día** y **Hora**, **Buscar** dice el nombre. Abajo, **Historial de uso** (cerrado, tocá el título para abrirlo): quién, cuándo lo recibió y lo entregó, kilómetros, cómo lo recibió y qué contestó el anterior |
+| **Pendientes (n)** | Lo que hay que hacerle, con **Hecho** y **Cancelar evento**. **Crear un evento a mano**: **Qué hay que hacer**, **Para cuándo**, **Detalle** y **Crear y avisar**. Abajo, **Ya hechos** (cerrado, tocá el título para abrirlo) |
 | **Multas (n)** | Cada multa con quién lo llevaba y si contestó "Enterado" o "No era yo". **Editar** para marcarla pagada o corregirla |
 
 **Editar vehículo** cambia los datos o destilda **Activo**.

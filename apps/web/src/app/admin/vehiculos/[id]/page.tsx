@@ -11,6 +11,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import Link from '@/componentes/Enlace';
 import { DibujoVehiculo } from '@/componentes/cuadrillas/dibujos';
 import { ChipsControl, clasesPastilla, colorVehiculo, conKm, textoAnterior } from '@/componentes/vehiculos/Piezas';
+import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 import { BotonMulta, BotonVehiculo, BotonesEvento, FormularioEvento } from '../Ventanas';
 import { tecnicosDe } from '../datos';
 
@@ -89,7 +90,9 @@ export default async function PaginaVehiculo({
               </p>
             ) : null}
           </form>
-          <Usos entregas={historial.entregas} />
+          <HistorialPlegable titulo={t.historialUso} cantidad={historial.entregas.length}>
+            <Usos entregas={historial.entregas} />
+          </HistorialPlegable>
         </>
       ) : null}
       {ver === 'pendientes' ? (
@@ -102,8 +105,7 @@ export default async function PaginaVehiculo({
             </section>
           ) : null}
           {historial.eventos.length > 0 ? (
-            <section aria-labelledby="ya-hechos" className="hoja p-5">
-              <h2 id="ya-hechos" className="mb-2 text-xl font-semibold">{t.yaHechos}</h2>
+            <HistorialPlegable titulo={t.yaHechos} cantidad={historial.eventos.length}>
               <ul className="flex flex-col divide-y divide-borde">
                 {historial.eventos.map((e) => (
                   <li key={e.id} className="numeros flex flex-col py-3 [overflow-wrap:anywhere]">
@@ -118,7 +120,7 @@ export default async function PaginaVehiculo({
                   </li>
                 ))}
               </ul>
-            </section>
+            </HistorialPlegable>
           ) : null}
         </>
       ) : null}
@@ -139,14 +141,14 @@ export default async function PaginaVehiculo({
 }
 
 function Usos({ entregas }: { entregas: EntregaVehiculo[] }) {
-  if (entregas.length === 0) return <p className="hoja p-5 text-texto-2">{t.sinUsos}</p>;
+  if (entregas.length === 0) return <p className="text-texto-2">{t.sinUsos}</p>;
   const celda = 'px-4 py-3 align-top';
   return (
     <>
       {/* En el celular, una tarjeta por uso; en pantallas grandes, la tabla. */}
-      <ul aria-label={t.solapaUso} className="flex flex-col gap-3 lg:hidden">
+      <ul aria-label={t.solapaUso} className="flex flex-col divide-y divide-borde lg:hidden">
         {entregas.map((e) => (
-          <li key={e.id} className="hoja numeros flex flex-col gap-2 p-4 [overflow-wrap:anywhere]">
+          <li key={e.id} className="numeros flex flex-col gap-2 py-4 first:pt-0 last:pb-0 [overflow-wrap:anywhere]">
             <span className="font-semibold">{e.quien}</span>
             <span className="text-texto-2">{mayuscula(cuandoFue(e.desde!))} → {e.hasta ? cuandoFue(e.hasta) : t.loTieneAhora.toLowerCase()}</span>
             <span>{e.kilometros === null ? t.sinKm : conKm(miles(e.kilometros))}</span>
@@ -156,7 +158,7 @@ function Usos({ entregas }: { entregas: EntregaVehiculo[] }) {
           </li>
         ))}
       </ul>
-      <div className="hoja hidden overflow-x-auto lg:block" tabIndex={0} role="region" aria-label={t.solapaUso}>
+      <div className="hidden overflow-x-auto lg:block" tabIndex={0} role="region" aria-label={t.solapaUso}>
         <table className="numeros w-full text-left">
           <thead>
             <tr className="border-b-2 border-borde text-sm text-texto-2">
