@@ -1,4 +1,5 @@
 import Link from '@/componentes/Enlace';
+import { puede, type PermisosEfectivos } from '@gior/shared';
 import { textos } from '@gior/ui';
 
 /**
@@ -37,15 +38,23 @@ export function SubmenuTablero({ activo }: { activo: 'general' | 'locales' }) {
   );
 }
 
-/** Submenú de Técnicos: Lista e Indicadores (solo si puede ver reportes). */
-export function SubmenuTecnicos({ activo }: { activo: 'lista' | 'indicadores' }) {
+/** Submenú de Técnicos: Lista, Cuadrillas (ADR 154) e Indicadores, según lo que puede ver. Con una sola, no se muestra. */
+export function SubmenuTecnicos({ activo, permisos }: { activo: 'lista' | 'cuadrillas' | 'indicadores'; permisos: PermisosEfectivos }) {
+  const veTecnicos = puede(permisos, 'tecnicos.ver') || puede(permisos, 'tecnicos.administrar');
+  const items = [
+    ...(veTecnicos ? [{ href: '/admin/tecnicos', texto: textos.titulos.listaTecnicos, activo: activo === 'lista' }] : []),
+    ...(puede(permisos, 'cuadrillas.gestionar', 'locales_asignados')
+      ? [{ href: '/admin/tecnicos/cuadrillas', texto: textos.titulos.cuadrillas, activo: activo === 'cuadrillas' }]
+      : []),
+    ...(veTecnicos && puede(permisos, 'reportes.ver')
+      ? [{ href: '/admin/tecnicos/indicadores', texto: textos.titulos.indicadoresTecnicos, activo: activo === 'indicadores' }]
+      : []),
+  ];
+  if (items.length < 2) return null;
   return (
     <Submenu
       etiqueta={textos.titulos.tecnicos}
-      items={[
-        { href: '/admin/tecnicos', texto: textos.titulos.listaTecnicos, activo: activo === 'lista' },
-        { href: '/admin/tecnicos/indicadores', texto: textos.titulos.indicadoresTecnicos, activo: activo === 'indicadores' },
-      ]}
+      items={items}
     />
   );
 }

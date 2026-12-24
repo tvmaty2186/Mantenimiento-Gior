@@ -1,5 +1,5 @@
 import { textos } from '@gior/ui/textos';
-import { puede, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared';
+import { puede, type Alcance, type CodigoPermiso, type PermisosEfectivos } from '@gior/shared';
 
 export interface ItemMenu {
   href: string;
@@ -32,7 +32,7 @@ export const GRUPOS_MENU: Array<{ id: GrupoMenu; texto: string }> = [
  * `permiso`: hace falta ese permiso; `algunPermiso`: alcanza con uno de la lista.
  * `soloSuperadmin`: solo para el superadministrador de Gior (ADR 034).
  */
-export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: CodigoPermiso[]; soloSuperadmin?: boolean }> = [
+export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; alcance?: Alcance; algunPermiso?: CodigoPermiso[]; sinPermisos?: CodigoPermiso[]; soloSuperadmin?: boolean }> = [
   // Empresa (lo más general)
   { href: '/admin', texto: textos.menu.inicio, icono: 'inicio' },
   { href: '/admin/empresas', texto: textos.menu.empresas, icono: 'empresas', grupo: 'configuracion', soloSuperadmin: true, inicio: 'configuracion' },
@@ -51,6 +51,8 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; algunPermiso?: Co
   { href: '/admin/tipos-equipo', texto: textos.menu.tiposEquipo, icono: 'equipos', grupo: 'configuracion', permiso: 'configuracion.administrar', inicio: 'configuracion' },
   { href: '/admin/personal', texto: textos.menu.todoElPersonal, icono: 'usuarios', grupo: 'personal', permiso: 'usuarios.ver' },
   { href: '/admin/tecnicos', texto: textos.menu.tecnicos, icono: 'tecnicos', grupo: 'personal', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'] },
+  // Cuadrillas va adentro de Técnicos (ADR 154): solo aparece suelta para quien no entra a Técnicos (supervisor regional).
+  { href: '/admin/tecnicos/cuadrillas', texto: textos.menu.cuadrillas, icono: 'usuarios', grupo: 'personal', permiso: 'cuadrillas.gestionar', alcance: 'locales_asignados', sinPermisos: ['tecnicos.ver', 'tecnicos.administrar'] },
   { href: '/admin/tecnicos/indicadores', texto: textos.menu.indicadoresTecnicos, icono: 'reportes', grupo: 'personal', permiso: 'reportes.ver', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'], inicio: 'adentro' },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
   // Materiales y herramientas
@@ -84,7 +86,8 @@ export function menuVisible(permisos: PermisosEfectivos, esSuperadmin = false, o
   return MENU.filter(
     (i) =>
       (!i.soloSuperadmin || esSuperadmin) &&
-      (!i.permiso || puede(permisos, i.permiso)) &&
+      (!i.permiso || puede(permisos, i.permiso, i.alcance)) &&
+      !i.sinPermisos?.some((p) => puede(permisos, p)) &&
       (!i.algunPermiso || i.algunPermiso.some((p) => puede(permisos, p))),
   ).map(({ href, texto, icono, grupo, inicio }) => ({
     href,
@@ -114,6 +117,7 @@ export const ORDEN_INICIO = [
   '/admin/documentos',
   '/admin/personal',
   '/admin/tecnicos',
+  '/admin/tecnicos/cuadrillas',
   '/admin/tecnicos/indicadores',
   '/admin/turnos',
   '/admin/seguimiento',

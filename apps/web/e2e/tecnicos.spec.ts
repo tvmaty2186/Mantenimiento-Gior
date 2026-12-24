@@ -20,7 +20,7 @@ test.describe('Técnicos: especialidades y locales', () => {
     await ingresar(page);
     await page.goto('/admin/tecnicos');
     const tabla = page.getByRole('table');
-    await expect(tabla.getByRole('row', { name: /Tomás Técnico/ })).toContainText('Electricidad, Refrigeración');
+    await expect(tabla.getByRole('row', { name: /^Elegir a Tomás Técnico/ })).toContainText('Electricidad, Refrigeración');
     await tabla.getByRole('link', { name: 'Tamara Técnica', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Tamara Técnica' })).toBeVisible();
     await elegirEnDesplegable(page, 'Especialidades', 'Refrigeración');

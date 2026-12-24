@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { puede } from '@gior/shared';
 import { Alerta, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
+import { diaDe } from '@/lib/fechas';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { borradorCorrectiva } from '@/lib/correctiva';
@@ -35,7 +36,7 @@ export default async function PaginaNuevaOrden({
   // Asignar al crear (pedido de la prueba con usuario inexperto): mismos sugeridos que en la ficha de la OT (ADR 058).
   const asigna = puede(permisos, 'ordenes.asignar', 'locales_asignados');
   const ahora = Date.now();
-  const [tecnicos, turnos, ordenes, despacho] = asigna
+  const [tecnicos, turnos, ordenes, despacho, cuadrillas] = asigna
     ? await Promise.all([
         repo.tecnicosDetalle(empresa.id),
         puede(permisos, 'turnos.ver', 'empresa')
@@ -43,8 +44,9 @@ export default async function PaginaNuevaOrden({
           : Promise.resolve(null),
         repo.ordenes(empresa.id),
         repo.configDespacho(empresa.id),
+        puede(permisos, 'cuadrillas.gestionar', 'locales_asignados') ? repo.cuadrillasDelDia(empresa.id, diaDe(new Date(ahora))) : null,
       ])
-    : [[], null, [], null];
+    : [[], null, [], null, null];
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.nuevaOrden} />
@@ -78,6 +80,7 @@ export default async function PaginaNuevaOrden({
                   ordenes: ordenes.map((o) => ({ id: o.id, estado: o.estado, tecnicoIds: o.tecnicoIds })),
                   // ADR 133: el técnico es obligatorio, salvo en despacho automático (ahí lo elige el sistema).
                   obligatorio: despacho?.modo !== 'automatico',
+                  cuadrillas,
                 }
               : undefined
           }

@@ -1,0 +1,174 @@
+import { useCallback, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import { router, useFocusEffect } from 'expo-router';
+import { colorCuadrilla, type EstadoMiCuadrilla, type MiCuadrilla } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
+import { Aviso } from '@/components/aviso';
+import { Boton } from '@/components/boton';
+import { miCuadrilla, responderCuadrilla, salirDeCuadrilla } from '@/lib/cuadrillas';
+import { useSesion } from '@/lib/sesion';
+import { colores, espacio, letra } from '@/theme';
+import { companerosDeHoy, vistaCuadrilla, type VistaCuadrilla } from '@/utils/cuadrillas';
+import { mensajeError } from '@/utils/errores';
+import { hoyArgentina } from '@/utils/materiales';
+
+const ASPECTO: Record<VistaCuadrilla['estado'], { fondo: string; borde: string; icono: 'group-add' | 'hourglass-top' | 'groups' }> = {
+  invitado: { fondo: colores.alertaSuave, borde: colores.alerta, icono: 'group-add' },
+  espera: { fondo: colores.infoSuave, borde: colores.info, icono: 'hourglass-top' },
+  juntos: { fondo: colores.exitoSuave, borde: colores.exito, icono: 'groups' },
+};
+
+/**
+ * Con quién trabaja hoy (ADR 154): la misma tarjeta en Inicio y en Informe diario. Solo, invitado, esperando que
+ * confirmen o en cuadrilla; también las que el coordinador dejó armadas para otro día.
+ */
+export function TarjetaCuadrilla({ alCambiar, alSaberCompaneros }: { alCambiar?: () => unknown; alSaberCompaneros?: (nombres: string[]) => void }) {
+  const { sesion, empresa } = useSesion();
+  const [datos, setDatos] = useState<EstadoMiCuadrilla | null>(null);
+  const [ocupado, setOcupado] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const usuarioId = sesion?.user.id ?? '';
+  const hoy = hoyArgentina();
+
+  const cargar = useCallback(async () => {
+    if (!empresa || !usuarioId) return;
+    try {
+      const r = (await miCuadrilla(empresa.id, usuarioId)).datos;
+      setDatos(r);
+      alSaberCompaneros?.(companerosDeHoy(r.cuadrillas, usuarioId, hoyArgentina()));
+    } catch {
+      // Sin señal y sin nada guardado: no se muestra; Inicio ya avisa que no hay conexión.
+    }
+  }, [empresa, usuarioId, alSaberCompaneros]);
+
+  // Mientras está a la vista se fija cada medio minuto si el compañero ya confirmó.
+  useFocusEffect(
+    useCallback(() => {
+      void cargar();
+      const t = setInterval(() => void cargar(), 30_000);
+      return () => clearInterval(t);
+    }, [cargar]),
+  );
+
+  const hacer = async (clave: string, accion: () => Promise<void>) => {
+    setOcupado(clave);
+    try {
+      await accion();
+      setError(null);
+      await alCambiar?.();
+    } catch (e) {
+      setError(mensajeError(e));
+    } finally {
+      await cargar();
+      setOcupado(null);
+    }
+  };
+
+  if (!datos?.puede) return null;
+  const deHoy = datos.cuadrillas.some((c) => c.fecha === hoy);
+  return (
+    <View style={{ gap: espacio.m }}>
+      {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+      {datos.cuadrillas.map((c) => (
+        <Una key={c.integranteId} c={c} usuarioId={usuarioId} hoy={hoy} ocupado={ocupado} hacer={hacer} />
+      ))}
+      {!deHoy ? (
+        <View style={[estilos.caja, { backgroundColor: colores.fondo, borderColor: colores.borde }]} accessibilityLabel={textos.mensajes.hoyTrabajasSolo}>
+          <View style={estilos.arriba}>
+            <MaterialIcons name="person" size={28} color={colores.texto2} />
+            <Text style={[estilos.titulo, { flex: 1 }]}>{textos.mensajes.hoyTrabajasSolo}</Text>
+          </View>
+          <Boton variante="secundario" onPress={() => router.push('/cuadrilla')}>
+            {textos.botones.armarCuadrilla}
+          </Boton>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Una({
+  c,
+  usuarioId,
+  hoy,
+  ocupado,
+  hacer,
+}: {
+  c: MiCuadrilla;
+  usuarioId: string;
+  hoy: string;
+  ocupado: string | null;
+  hacer: (clave: string, accion: () => Promise<void>) => Promise<void>;
+}) {
+  const v = vistaCuadrilla(c, usuarioId, hoy);
+  const a = ASPECTO[v.estado];
+  const id = c.integranteId;
+  const boton = (clave: string, texto: string, accion: () => void, variante: 'principal' | 'secundario' = 'secundario') => (
+    <View key={clave} style={estilos.boton}>
+      <Boton variante={variante} cargando={ocupado === clave} deshabilitado={ocupado !== null} onPress={accion}>
+        {texto}
+      </Boton>
+    </View>
+  );
+  const responder = (integrante: string) => (
+    <View style={estilos.botones}>
+      {boton(`si-${integrante}`, textos.botones.confirmarCuadrilla, () => void hacer(`si-${integrante}`, () => responderCuadrilla(integrante, true)), 'principal')}
+      {boton(`no-${integrante}`, textos.botones.noEstoyConEl, () => void hacer(`no-${integrante}`, () => responderCuadrilla(integrante, false)))}
+    </View>
+  );
+  const salir = (texto: string) => boton(`salir-${id}`, texto, () => void hacer(`salir-${id}`, () => salirDeCuadrilla(id)));
+  return (
+    <View style={[estilos.caja, { backgroundColor: a.fondo, borderColor: a.borde }]} accessibilityLabel={v.titulo}>
+      <View style={estilos.arriba}>
+        <View style={[estilos.circulo, { backgroundColor: a.borde }]}>
+          <MaterialIcons name={a.icono} size={24} color={colores.fondo} />
+        </View>
+        <View style={estilos.textos}>
+          <Text style={estilos.titulo}>{v.titulo}</Text>
+          {v.detalles.map((d) => (
+            <Text key={d} style={estilos.detalle}>
+              {d.charAt(0).toUpperCase() + d.slice(1)}
+            </Text>
+          ))}
+          {v.estado === 'juntos' ? (
+            <View style={[estilos.chapa, { backgroundColor: colorCuadrilla(c.numero) }]}>
+              <Text style={estilos.textoChapa}>{textos.etiquetas.cuadrillaN.replace('{n}', String(c.numero))}</Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
+      {v.pedidos.map((p) => (
+        <View key={p.integranteId} style={estilos.pedido}>
+          <Text style={estilos.tituloPedido}>{p.titulo}</Text>
+          {responder(p.integranteId)}
+        </View>
+      ))}
+      {v.estado === 'invitado' ? responder(id) : null}
+      {v.estado === 'espera' ? <View style={estilos.botones}>{salir(textos.botones.cancelarPedido)}</View> : null}
+      {v.estado === 'juntos' ? (
+        <View style={estilos.botones}>
+          {c.fecha === hoy ? boton('sumar', textos.botones.sumarAAlguien, () => router.push({ pathname: '/cuadrilla', params: { sumar: c.cuadrillaId } })) : null}
+          {c.fecha === hoy ? boton('cambiar', textos.botones.cambiarCuadrilla, () => router.push('/cuadrilla')) : null}
+          {salir(textos.botones.salirDeCuadrilla)}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  caja: { borderWidth: 1, borderRadius: 12, padding: espacio.l, gap: espacio.m + 4 },
+  arriba: { flexDirection: 'row', alignItems: 'center', gap: espacio.m + 4 },
+  circulo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  textos: { flex: 1, gap: 2 },
+  titulo: { fontSize: letra.base + 1, fontWeight: '700', color: colores.texto },
+  detalle: { fontSize: letra.base, color: colores.texto },
+  chapa: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: espacio.m + 4, paddingVertical: 3, marginTop: espacio.s },
+  textoChapa: { fontSize: letra.chica, fontWeight: '700', color: colores.fondo },
+  pedido: { backgroundColor: colores.alertaSuave, borderWidth: 1, borderColor: colores.alerta, borderRadius: 8, padding: espacio.m + 4, gap: espacio.m },
+  tituloPedido: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
+  // Uno al lado del otro si entran; con letra grande, uno abajo del otro.
+  botones: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
+  boton: { flexGrow: 1 },
+});

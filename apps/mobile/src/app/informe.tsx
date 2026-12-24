@@ -5,11 +5,13 @@ import { router, useFocusEffect } from 'expo-router';
 import {
   armarRecorrido,
   cantidadMaterial,
+  colorCuadrilla,
   diaEditable,
   dondeTarea,
   duracionCorta,
   horaLatina,
   materialesValidos,
+  nombresJuntos,
   sumarDias,
   validarTarea,
   type InformeDiario,
@@ -22,8 +24,9 @@ import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { EstadoCola } from '@/components/estado-cola';
 import { Insignia } from '@/components/insignia';
+import { TarjetaCuadrilla } from '@/components/tarjeta-cuadrilla';
 import { Seccion, estilosSeccion } from '@/components/seccion';
-import { agregarTarea, borrarTarea, editarTarea, miInforme } from '@/lib/informe';
+import { agregarTarea, borrarTarea, editarTarea, miInforme, salirDeTarea } from '@/lib/informe';
 import { useSesion } from '@/lib/sesion';
 import { localesParaVisita, miVisitaAbierta } from '@/lib/visitas';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
@@ -43,6 +46,9 @@ type Edicion = {
   descripcion: string;
   otro: boolean;
   materiales: MaterialEditado[];
+  /** Compañeros con los que la hizo y, si no la cargó él, quién (ADR 154). */
+  con: string[];
+  cargadaPor: string | null;
 };
 
 /** Lo que escribió el técnico, listo para la base; null si alguno no vale (ADR 150). */
@@ -76,6 +82,8 @@ export default function Informe() {
   const [errores, setErrores] = useState<{ descripcion?: string; donde?: string; materiales?: string }>({});
   const [buscar, setBuscar] = useState('');
   const [guardando, setGuardando] = useState(false);
+  // Con quiénes está ahora: lo que carga queda también para ellos (ADR 154).
+  const [conAhora, setConAhora] = useState<string[]>([]);
   const editable = diaEditable(fecha, hoy);
   const recorrido = useMemo(() => armarRecorrido(informe?.visitas ?? []), [informe]);
 
@@ -112,13 +120,13 @@ export default function Informe() {
     setBuscar('');
     // Si marcó Llegué, la tarea viene con ese local.
     const v = empresa && sesion ? await miVisitaAbierta(empresa.id, sesion.user.id).catch(() => null) : null;
-    setEdicion({ id: null, version: 1, localId: fecha === hoy ? (v?.datos?.localId ?? null) : null, lugar: '', descripcion: '', otro: false, materiales: [] });
+    setEdicion({ id: null, version: 1, localId: fecha === hoy ? (v?.datos?.localId ?? null) : null, lugar: '', descripcion: '', otro: false, materiales: [], con: fecha === hoy ? conAhora : [], cargadaPor: null });
   };
   const editar = (t: TareaDiaria) => {
     setAviso(null);
     setErrores({});
     setBuscar('');
-    setEdicion({ id: t.id, version: t.version, localId: t.localId, lugar: t.lugar ?? '', descripcion: t.descripcion, otro: !t.localId, materiales: t.materiales.map((m) => ({ descripcion: m.descripcion, cantidad: String(m.cantidad).replace('.', ','), unidad: m.unidad })) });
+    setEdicion({ id: t.id, version: t.version, localId: t.localId, lugar: t.lugar ?? '', descripcion: t.descripcion, otro: !t.localId, materiales: t.materiales.map((m) => ({ descripcion: m.descripcion, cantidad: String(m.cantidad).replace('.', ','), unidad: m.unidad })), con: t.con, cargadaPor: t.cargadaPor });
   };
 
   /** Guarda la tarea; devuelve su id (null si no se pudo). Con pedir, después abre el pedido unido a ella (ADR 151). */
@@ -160,6 +168,21 @@ export default function Informe() {
       await borrarTarea(edicion.id);
       setEdicion(null);
       setAviso(textos.mensajes.tareaBorrada);
+      await cargar();
+    } catch (e) {
+      setErrores({ descripcion: mensajeError(e) });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const noEstuve = async () => {
+    if (!edicion?.id) return;
+    setGuardando(true);
+    try {
+      await salirDeTarea(edicion.id);
+      setEdicion(null);
+      setAviso(textos.mensajes.salisteDeTarea);
       await cargar();
     } catch (e) {
       setErrores({ descripcion: mensajeError(e) });
@@ -218,6 +241,25 @@ export default function Informe() {
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       {aviso ? <Aviso tono="exito">{aviso}</Aviso> : null}
 
+      {/* Con quién trabajó: hoy se puede cambiar; los otros días, solo se mira (ADR 154) */}
+      {fecha === hoy ? <TarjetaCuadrilla alCambiar={cargar} alSaberCompaneros={setConAhora} /> : null}
+      {informe?.cuadrillas.length ? (
+        <Seccion titulo={textos.titulos.cuadrillas}>
+          {informe.cuadrillas.map((c) => (
+            <View key={`${c.numero}-${c.desde}`} style={[estilosSeccion.renglon, { borderLeftColor: colorCuadrilla(c.numero) }]}>
+              <Text style={estilos.titulo}>{textos.etiquetas.cuadrillaN.replace('{n}', String(c.numero))}</Text>
+              <Text style={estilosSeccion.meta}>
+                {`${textos.etiquetas.conQuien.replace('{quienes}', nombresJuntos(c.con))}, ${
+                  c.hasta
+                    ? textos.etiquetas.desdeHasta.replace('{desde}', horaLatina(c.desde)).replace('{hasta}', horaLatina(c.hasta))
+                    : textos.etiquetas.desdeHora.replace('{hora}', horaLatina(c.desde))
+                }`}
+              </Text>
+            </View>
+          ))}
+        </Seccion>
+      ) : null}
+
       <Seccion titulo={textos.titulos.otDelDia}>
         {!informe || informe.ordenes.length === 0 ? (
           <Text style={estilosSeccion.vacio}>{textos.mensajes.sinOtDelDia}</Text>
@@ -258,6 +300,11 @@ export default function Informe() {
             >
               <Text style={estilosSeccion.meta}>{`${horaLatina(t.creadoEn)} · ${dondeTarea(t)}`}</Text>
               <Text style={estilosSeccion.texto}>{t.descripcion}</Text>
+              {t.con.length ? (
+                <Text style={estilosSeccion.meta}>
+                  {[textos.etiquetas.conQuien.replace('{quienes}', nombresJuntos(t.con)), t.cargadaPor ? textos.etiquetas.cargadaPor.replace('{quien}', t.cargadaPor) : null].filter(Boolean).join(' · ')}
+                </Text>
+              ) : null}
               {t.materiales.length ? (
                 <Text style={estilosSeccion.meta}>{`${textos.etiquetas.materialesUsadosCorto}: ${t.materiales.map((m) => `${cantidadMaterial(m)} ${m.descripcion}`).join(', ')}`}</Text>
               ) : null}
@@ -276,6 +323,11 @@ export default function Informe() {
 
       {edicion ? (
         <Seccion titulo={edicion.id ? textos.titulos.editarTarea : textos.titulos.nuevaTarea}>
+          {edicion.con.length ? (
+            <Aviso tono="info">
+              {edicion.id ? textos.ayudas.tareaDeCuadrilla : textos.ayudas.tareaParaCuadrilla.replace('{quienes}', nombresJuntos(edicion.con))}
+            </Aviso>
+          ) : null}
           <Text style={estilos.etiqueta}>{textos.etiquetas.dondeLaHiciste}</Text>
           {errores.donde ? (
             <Text accessibilityRole="alert" style={estilos.error}>
@@ -373,8 +425,8 @@ export default function Informe() {
             {textos.botones.guardarTarea}
           </Boton>
           {edicion.id ? (
-            <Boton variante="secundario" deshabilitado={guardando} onPress={() => void borrar()}>
-              {textos.botones.borrarTarea}
+            <Boton variante="secundario" deshabilitado={guardando} onPress={() => void (edicion.cargadaPor ? noEstuve() : borrar())}>
+              {edicion.cargadaPor ? textos.botones.noEstuveEnTarea : textos.botones.borrarTarea}
             </Boton>
           ) : null}
           <Boton variante="secundario" deshabilitado={guardando} onPress={() => setEdicion(null)}>

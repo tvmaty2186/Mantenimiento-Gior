@@ -30,6 +30,7 @@ const PANTALLAS = [
   { ruta: '/admin/tablero', nombre: 'Tablero', conSesion: true },
   { ruta: '/admin/tablero/locales', nombre: 'Tablero por local', conSesion: true },
   { ruta: '/admin/tablero/locales/loc-palermo', nombre: 'Tablero del local', conSesion: true },
+  { ruta: '/admin/tecnicos/cuadrillas', nombre: 'Cuadrillas', conSesion: true },
   { ruta: '/admin/tecnicos/indicadores', nombre: 'Indicadores de técnicos', conSesion: true },
   { ruta: '/admin/tecnicos/usr-tec/indicadores', nombre: 'Indicadores del técnico', conSesion: true },
   { ruta: '/admin/tecnicos/usr-tec/informe', nombre: 'Informe diario del técnico', conSesion: true },

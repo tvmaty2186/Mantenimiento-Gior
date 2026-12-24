@@ -63,6 +63,8 @@ export interface TablaDatosProps<F> {
   alCambiarPreferencias?: (p: PreferenciasTabla) => void;
   /** Clases por fila (p. ej. resaltar filas modificadas). */
   claseFila?: (fila: F) => string | undefined;
+  /** Clic derecho sobre una fila (ADR 154): abre el menú de la pantalla en vez del del navegador. */
+  alMenuFila?: (fila: F, punto: { x: number; y: number }) => void;
   /** Filas de agrupación: se muestra un subtítulo cuando cambia el valor (solo sin orden manual). */
   grupo?: (fila: F) => string;
   densidad?: 'comoda' | 'compacta';
@@ -123,6 +125,7 @@ export function TablaDatos<F>({
   preferencias,
   alCambiarPreferencias,
   claseFila,
+  alMenuFila,
   grupo,
   densidad = 'comoda',
   alturaMaxima = '70vh',
@@ -372,7 +375,17 @@ export function TablaDatos<F>({
                   grupo={g !== undefined && g !== gAnterior ? g : undefined}
                   columnas={columnas.length}
                 >
-                  <tr className={cx('group', claseFila?.(fila), inactiva?.(fila) && 'text-texto-2')}>
+                  <tr
+                    className={cx('group', claseFila?.(fila), inactiva?.(fila) && 'text-texto-2')}
+                    onContextMenu={
+                      alMenuFila
+                        ? (e) => {
+                            e.preventDefault();
+                            alMenuFila(fila, { x: e.clientX, y: e.clientY });
+                          }
+                        : undefined
+                    }
+                  >
                     {columnas.map((col, i) => {
                       const ajustar = prefs.ajustarTexto?.includes(col.id) ?? false;
                       const texto = textoDe(col, fila);
@@ -441,7 +454,7 @@ function Tarjetas<F>({
               </div>
             ) : null}
           </div>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+          <dl className="grid grid-cols-[fit-content(45%)_1fr] gap-x-3 gap-y-1 text-sm">
             {otras.map((c) => {
               const texto = textoDe(c, fila);
               if (!texto) return null;

@@ -37,7 +37,7 @@ Cada módulo nuevo agrega sus permisos al catálogo en `packages/shared/permisos
 | Preventivo | `planes.ver`, `planes.administrar` |
 | Tickets | `tickets.ver`, `tickets.crear`, `tickets.gestionar`, `tickets.firmar_conformidad` |
 | Agenda | `agenda.ver`, `agenda.editar` |
-| Técnicos | `tecnicos.ver`, `tecnicos.administrar`, `tecnicos.consultar_ubicacion`, `visitas.auditar`, `informe_diario.cargar` (propio), `informe_diario.ver` (ADR 144) |
+| Técnicos | `tecnicos.ver`, `tecnicos.administrar`, `tecnicos.consultar_ubicacion`, `visitas.auditar`, `informe_diario.cargar` (propio), `informe_diario.ver` (ADR 144), `cuadrillas.gestionar` (ADR 154: Administrador y Coordinador, empresa; Supervisor regional, sus técnicos a cargo; Técnico, propio) |
 | Turnos y guardias | `turnos.ver` (empresa o propio), `turnos.editar` |
 | Solicitudes | `solicitudes.ver`, `solicitudes.crear`, `solicitudes.aprobar`, `solicitudes.gestionar_area` |
 | Stock | `stock.ver`, `stock.mover`, `stock.ajustar`, `articulos.administrar` |

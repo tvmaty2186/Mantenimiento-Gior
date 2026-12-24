@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { armarRecorrido, puede, type InformeDiario } from '@gior/shared';
+import { armarRecorrido, nombresJuntos, puede, type InformeDiario } from '@gior/shared';
 import { Boton, Campo, EntradaFecha, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { repositorio } from '@/lib/datos';
@@ -22,6 +22,7 @@ interface Fila {
   hechas: number;
   tareas: number;
   recorrido: string;
+  cuadrilla: string;
 }
 
 /** "Billinghurst 13:37 a 14:05 · Abasto desde 14:10": un renglón con los locales del día. */
@@ -59,6 +60,7 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
       hechas: inf.ordenes.filter((o) => ESTADOS_HECHOS.has(o.estado)).length,
       tareas: inf.tareas.length,
       recorrido: textoRecorrido(inf, dia === hoy),
+      cuadrilla: nombresJuntos([...new Set(inf.cuadrillas.flatMap((c) => c.con))]),
     }))
     .sort((a, b) => {
       const conA = a.ordenes + a.tareas + (a.recorrido ? 1 : 0) > 0 ? 0 : 1;
@@ -112,6 +114,7 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
               <thead className="text-sm text-texto-2">
                 <tr className="border-b border-borde">
                   <th scope="col" className="py-2 pr-3 font-semibold">{textos.etiquetas.tecnico}</th>
+                  <th scope="col" className="py-2 pr-3 font-semibold">{textos.etiquetas.enCuadrillaCon}</th>
                   <th scope="col" className="py-2 pr-3 font-semibold">{textos.titulos.otDelDia}</th>
                   <th scope="col" className="py-2 pr-3 font-semibold">{textos.titulos.otrasTareas}</th>
                   <th scope="col" className="py-2 pr-3 font-semibold">{textos.titulos.recorrido}</th>
@@ -128,6 +131,7 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
                         {f.nombre}
                       </Link>
                     </td>
+                    <td className="py-2 pr-3 [overflow-wrap:anywhere]">{f.cuadrilla || '—'}</td>
                     <td className="numeros py-2 pr-3 whitespace-nowrap">{otTexto(f)}</td>
                     <td className="numeros py-2 pr-3">{f.tareas}</td>
                     <td className="numeros py-2 pr-3 [overflow-wrap:anywhere]">
@@ -148,6 +152,7 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
                   <Link href={enlaceInforme(f.id)} className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4">
                     {f.nombre}
                   </Link>
+                  {f.cuadrilla ? <span className="text-sm [overflow-wrap:anywhere]">{textos.etiquetas.enCuadrillaCon}: {f.cuadrilla}</span> : null}
                   <span className="numeros text-sm">
                     {textos.titulos.otDelDia}: {otTexto(f)} · {textos.titulos.otrasTareas}: {f.tareas}
                   </span>

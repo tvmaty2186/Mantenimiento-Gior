@@ -5,13 +5,20 @@
 **Cómo se llega:** Personal › Técnicos (`/admin/tecnicos`) y tocando el nombre (`/admin/tecnicos/<id>`)
 
 ## Lista de técnicos
-Arriba, el submenú **Lista** / **Indicadores de técnicos** (ver `indicadores-tecnicos.md`; solo con `reportes.ver`). En la ficha del técnico, el botón **Indicadores** abre sus números y **Informe diario** lo que hizo cada día.
+Arriba, el submenú **Lista** / **Cuadrillas** (ver `cuadrillas.md`; con `cuadrillas.gestionar`) / **Indicadores de técnicos** (ver `indicadores-tecnicos.md`; solo con `reportes.ver`). En la ficha del técnico, el botón **Indicadores** abre sus números y **Informe diario** lo que hizo cada día.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Invitar | Botón (arriba a la derecha) | Abre "Invitar a una persona" (mail, nombre y rol) para dar de alta un técnico o un encargado | Sin permiso `usuarios.invitar` |
 | Turnos y guardias | Botón (arriba a la derecha) | Abre Turnos y guardias (ya no está en Inicio, ADR 059) | Sin permiso `turnos.ver` |
 | Especialidades | Botón (arriba a la derecha) | Abre la lista de especialidades para crear o editar sin cargar un técnico | Sin permiso `configuracion.administrar` |
+| **Armar cuadrilla** | Botón (arriba de la tabla) | Con dos o más técnicos tildados dice "Armar cuadrilla (2)" y la arma directo; si no, abre la ventana para elegir. Ver `cuadrillas.md` | Sin `cuadrillas.gestionar` |
+| Casilla al lado del nombre | Casilla | Elige al técnico para armar una cuadrilla | Sin `cuadrillas.gestionar` |
+| **Cuadrilla de hoy** | Columna | "Cuadrilla 1 con Tamara Técnica", con el color de la cuadrilla, o "Sin cuadrilla". Se puede ordenar y filtrar | Sin `cuadrillas.gestionar` |
+| ⋮ ("Acciones de cuadrilla: …") o **clic derecho** en la fila | Menú | Solo: **Armar cuadrilla** y **Sumar a**. En una cuadrilla: **Armar otra cuadrilla**, **Mover a** y **Sacar de la cuadrilla** | Sin `cuadrillas.gestionar` |
 | Tabla de técnicos | Tabla | Nombre, especialidades, locales y turno de hoy (nombre de la ficha, o "Sin turno"). Solo técnicos: quien administra roles no aparece (tampoco en Asignar, Turnos ni GPS) | — |
+
+## Ficha del técnico › "Cuadrilla de hoy"
+Con quién está hoy ("Cuadrilla 1 · Con Tamara Técnica", y **Falta confirmar** si todavía no confirmó) o "Sin cuadrilla". El botón **Ver cuadrillas** abre Cuadrillas. Solo con `cuadrillas.gestionar`.
 
 ## Ficha del técnico › "Especialidades y locales"
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -48,6 +55,7 @@ Ayuda: "Elegí un día y tocá un técnico para ver su informe: sus OT, sus tare
 | **Día anterior** / **Día siguiente** / **Hoy** | Botones | Cambian de día | **Día siguiente** no aparece en hoy; **Hoy** solo en otro día |
 | **Ir a otro día** y **Ver día** | Campo de fecha y botón | Van al día escrito (dd/mm/aaaa) | Siempre |
 | Técnico | Columna (enlace) | Nombre; tocarlo abre su informe de ese día | Siempre |
+| En cuadrilla con | Columna | Con quiénes estuvo ese día ("—" si trabajó solo) | Siempre |
 | OT del día | Columna | Cuántas OT tuvo ese día y cuántas hechas, por ejemplo "1 (0 hechas)" | Siempre |
 | Otras tareas | Columna | Cuántas tareas cargó en la app | Siempre |
 | Recorrido | Columna | Los locales del día con la hora de llegada y salida ("Palermo Soho 13:46 a 15:10"; hoy, si sigue: "(sigue ahí)"). Sin nada: "Sin actividad" | Siempre |
@@ -67,8 +75,9 @@ Ayuda: "Elegí un día: sus OT, las otras tareas que cargó y su recorrido por l
 | "Domingo 20/12/2026" | Título | El día que se está viendo (de entrada, hoy) | — |
 | ‹ Día anterior · › Día siguiente · Hoy | Botones | Cambian el día | **Día siguiente** y **Hoy** no aparecen si ya es hoy |
 | Ir a otro día y **Ver día** | Campo de fecha (dd/mm/aaaa) y botón | Abre ese día | — |
+| **Cuadrilla N** | Renglones (arriba) | Con quiénes estuvo y en qué horario: "Con Tamara Técnica, de 09:00 a 13:00" (ADR 154) | Si trabajó solo |
 | **OT del día (N)** | Lista | Hora, código (abre la OT), estado, "De un pedido" si vino de un local, título y local. Son las OT del técnico programadas, empezadas o terminadas ese día, o en las que anotó algo | Sin OT: "No hay OT de este día." |
-| **Otras tareas (N)** | Tabla | **Hora**, **Lugar** y **Qué hiciste**: lo que el técnico cargó en la app. Si anotó materiales, abajo: "Materiales: 2,5 m Burlete de goma, 8 u Tornillos autoperforantes" (ADR 150). Si pidió algo desde la tarea: "Pedidos: SOL-000009" (el código abre la solicitud, ADR 151) | Sin tareas: "No hay tareas cargadas este día." |
+| **Otras tareas (N)** | Tabla | **Hora**, **Lugar** y **Qué hiciste**: lo que el técnico cargó en la app. Si anotó materiales, abajo: "Materiales: 2,5 m Burlete de goma, 8 u Tornillos autoperforantes" (ADR 150). Si pidió algo desde la tarea: "Pedidos: SOL-000009" (el código abre la solicitud, ADR 151). Si la hizo en cuadrilla: "Con Tomás Técnico · Cargada por Tomás Técnico" (ADR 154) | Sin tareas: "No hay tareas cargadas este día." |
 | **Recorrido (N)** | Tabla (al final; en celular, lista) | Ayuda "Las llegadas y salidas las marca el sistema solo, con el GPS del celular." Columnas **Local**, **Llegó**, **Se fue** y **Tiempo** ("45 min", "1 h 05 min"). **Se fue** puede decir **Sigue ahí** (verde, hoy, todavía está) o **Sin ubicación desde las hh:mm** (amarillo: el celular dejó de mandar la ubicación). "Antes de las 00:00" si llegó el día anterior (ADR 145) | Sin locales: "No estuvo en ningún local este día." |
 | **Materiales usados (N)** | Tabla (debajo de Recorrido; en celular, lista) | Lo que el técnico usó ese día: **Hora**, **Cantidad** ("2,5 m"), **Material** y **Dónde se usó** (el código de la OT, que la abre, o el texto de la tarea, y el local). Sale del cierre de las OT (ADR 149) y de sus tareas (ADR 150) | Sin materiales: "No se anotaron materiales usados este día." |
 | **Solicitudes (N)** | Lista (al final) | Lo que pidió el técnico (o se pidió para él) ese día: hora, código (abre la solicitud), estado, **Urgente**, la OT si es de una, qué pidió, **De la tarea:** con el texto de la tarea si la pidió desde una (sale en el día de la tarea, ADR 151) y el motivo | Sin solicitudes: "No hubo solicitudes de materiales este día." |

@@ -13,6 +13,7 @@
 | Otros | Grupo de la lista | Los demás. Debajo del nombre, en gris, el motivo | Si todos cumplen |
 | Motivos (texto gris) | Texto | "No tiene (área)", "No atiende este local", "No está de turno", "De vacaciones", "De licencia", "De franco" y "N OT abiertas" | — |
 | Etiquetas con ✕ | Etiquetas | Los técnicos elegidos; la ✕ los saca | Sin elegidos |
+| "… hoy está en cuadrilla con …" y **Sumar a la OT** | Aviso y botón | Suma al compañero de cuadrilla de un toque (ADR 154) | Sin `cuadrillas.gestionar` o si la OT es de otro día |
 | Técnico principal | Lista | Quién es el responsable | Con un solo técnico elegido |
 | Guardando la asignación… | Texto | Aparece mientras se guarda; se guarda solo al elegir | Sin cambios |
 

@@ -7,6 +7,7 @@ import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { BotonDeInicio } from '@/components/boton-inicio';
+import { TarjetaCuadrilla } from '@/components/tarjeta-cuadrilla';
 import { EstadoCola } from '@/components/estado-cola';
 import { useCola } from '@/lib/cola';
 import { misOrdenesGuardadas } from '@/lib/datos';
@@ -160,6 +161,9 @@ export default function Inicio() {
           </View>
         </View>
       ) : null}
+
+      {/* Con quién trabaja hoy (ADR 154) */}
+      <TarjetaCuadrilla />
 
       {/* Lo que sigue: la OT en curso o la próxima */}
       {ahora ? (

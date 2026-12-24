@@ -12,7 +12,7 @@ import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, TIPO_TURNO, codigoOrden, codigoTicket } from '@/componentes/estados';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
-import { fechaHora } from '@/lib/fechas';
+import { diaDe, fechaHora } from '@/lib/fechas';
 import { AccionesOrden } from '../AccionesOrden';
 import { Asignacion } from '../Asignacion';
 import { sugerirTecnicos } from '../sugerencias';
@@ -115,6 +115,10 @@ export default async function PaginaOrden({
         repo.ordenes(empresa.id),
       ])
     : [null, []];
+  const cuadrillas =
+    puedeAsignar && diaDe(momento) === diaDe(new Date()) && puede(permisos, 'cuadrillas.gestionar', 'locales_asignados')
+      ? await repo.cuadrillasDelDia(empresa.id, diaDe(momento))
+      : null;
   const completa = puedeCompletarFormularios(orden, sesion.usuarioId, permisos);
   const acciones: Array<'validada' | 'devuelta' | 'cancelada'> = [];
   if (orden.estado === 'finalizada' && coordina('ordenes.validar')) acciones.push('validada', 'devuelta');
@@ -133,6 +137,7 @@ export default async function PaginaOrden({
             <Asignacion
               orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }}
               tecnicos={sugerirTecnicos(tecnicos, { orden, areas, turnos: turnosAsignacion, ordenes: ordenesAsignacion })}
+              cuadrillas={cuadrillas}
               {...(cercanos ? { cercanos: { lista: cercanos.lista, aviso: avisoCercanos(cercanos) } } : {})}
             />
           ) : orden.asignados.length === 0 ? (

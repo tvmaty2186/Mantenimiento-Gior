@@ -37,7 +37,7 @@ export default async function PaginaIndicadoresTecnicos({ searchParams }: { sear
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={textos.titulos.indicadoresTecnicos} ayuda={textos.ayudas.indicadoresTecnicos} />
-      <SubmenuTecnicos activo="indicadores" />
+      <SubmenuTecnicos activo="indicadores" permisos={permisos} />
       <FiltroPeriodo ruta="/admin/tecnicos/indicadores" periodo={periodo} />
       {filas.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinTecnicosEmpresa}</Alerta>

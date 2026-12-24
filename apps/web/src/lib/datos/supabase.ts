@@ -18,7 +18,7 @@ import {
   type Valores,
 } from '@gior/shared';
 import type { ReporteLocal } from '@gior/shared';
-import { leerDias, leerInforme } from '@gior/shared';
+import { leerCuadrillas, leerDias, leerInforme } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
@@ -2044,6 +2044,40 @@ export const repositorioSupabase: Repositorio = {
       throw error;
     }
     return leerInforme(data);
+  },
+
+  async cuadrillasDelDia(empresaId, fecha) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('cuadrillas_del_dia', { p_empresa: empresaId, p_fecha: fecha });
+    if (error) {
+      if (error.code === '42501') return null;
+      throw error;
+    }
+    return leerCuadrillas(data);
+  },
+
+  async armarCuadrilla(empresaId, tecnicos, fecha) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('armar_cuadrilla', { p_empresa: empresaId, p_tecnicos: tecnicos, p_fecha: fecha });
+    return error ? traducir(error) : { ok: true };
+  },
+
+  async sumarACuadrilla(cuadrillaId, tecnicos) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('sumar_a_cuadrilla', { p_cuadrilla: cuadrillaId, p_tecnicos: tecnicos });
+    return error ? traducir(error) : { ok: true };
+  },
+
+  async sacarDeCuadrilla(integranteId) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('salir_de_cuadrilla', { p_integrante: integranteId });
+    return error ? traducir(error) : { ok: true };
+  },
+
+  async terminarCuadrilla(cuadrillaId) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('terminar_cuadrilla', { p_cuadrilla: cuadrillaId });
+    return error ? traducir(error) : { ok: true };
   },
 
   async informeDiarioDias(empresaId, usuarioId, desde, hasta) {

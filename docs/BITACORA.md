@@ -364,7 +364,13 @@ herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramient
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-22)
+## 10. Para seguir desde otro chat (al 2026-12-24)
+**Cuadrillas de técnicos (24/12, ADR 154):** tablas `cuadrillas`, `cuadrilla_integrantes` y `tarea_participantes`
+(migraciones `20261224000100_catalogo_permisos.sql` y `20261224000200_cuadrillas.sql`, prueba 092), permiso
+`cuadrillas.gestionar`. Panel: `/admin/tecnicos/cuadrillas` y tabla de Técnicos (`componentes/cuadrillas/`). App:
+`components/tarjeta-cuadrilla.tsx` (Inicio e Informe diario) y `app/cuadrilla.tsx`. Una tarea compartida es una sola fila.
+**Rediseño de los avisos de la app (PENDIENTE):** al dueño le gustó la propuesta (tarjetas separadas, color e ícono por
+tipo, agrupadas por día); primero hay que mostrarle una imagen.
 **Sensores IoT de ESP Design (21/12, PENDIENTE, nada construido):** todavía no se compraron dispositivos. La API del
 proveedor, lo que pidió el dueño (panel de sensores por local, alertas, Wi-Fi, avisos) y las preguntas abiertas están
 en `docs/integraciones/espdesign-sensores.md`, con la especificación original en `espdesign-openapi.json`.
@@ -842,3 +848,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-22 | **Horario de seguimiento por técnico**: según sus turnos publicados, el de la empresa si no tiene turnos, o las 24 horas con el tilde de su ficha (ADR 152, migración `20261222000400`, aplicada en producción; app por EAS). |
 | 2026-12-22 | **Sin videos por ahora y fotos más livianas** (ADR 153, migración `20261222000500`, aplicada en producción; app por EAS): el reporte del local solo acepta fotos; las fotos pesan la mitad. |
 | 2026-12-22 | Sensores IoT (pendiente): **las alarmas se configuran en Gior** con reglas propias sobre las mediciones, no se toman del proveedor (`docs/integraciones/espdesign-sensores.md` §4.5). |
+| 2026-12-24 | **Cuadrillas de técnicos** (ADR 154, migraciones `20261224000100` y `20261224000200`, aplicadas en producción; app por EAS): las arma coordinación desde Técnicos o los propios técnicos en la app, con confirmación; las tareas quedan en el informe de todos. |

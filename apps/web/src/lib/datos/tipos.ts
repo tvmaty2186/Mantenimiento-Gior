@@ -1,4 +1,4 @@
-import type { DiaConActividad, InformeDiario } from '@gior/shared';
+import type { CuadrillasDelDia, DiaConActividad, InformeDiario } from '@gior/shared';
 import type { ReporteLocal } from '@gior/shared';
 import type {
   OrigenError,
@@ -1681,6 +1681,15 @@ export interface Repositorio {
   informeDiario(empresaId: string, usuarioId: string, fecha: string): Promise<InformeDiario | null>;
   /** Días con actividad del técnico entre dos fechas (AAAA-MM-DD, hasta 92 días), del más nuevo al más viejo. */
   informeDiarioDias(empresaId: string, usuarioId: string, desde: string, hasta: string): Promise<DiaConActividad[]>;
+  /** Cuadrillas de un día y técnicos sin cuadrilla (ADR 154). null si no gestiona cuadrillas. */
+  cuadrillasDelDia(empresaId: string, fecha: string): Promise<CuadrillasDelDia | null>;
+  /** Arma una cuadrilla (de hoy o de un día que viene); si alguno está en otra ese día, sale de esa. */
+  armarCuadrilla(empresaId: string, tecnicos: string[], fecha: string): Promise<Resultado>;
+  /** Suma técnicos a una cuadrilla (los mueve si están en otra). */
+  sumarACuadrilla(cuadrillaId: string, tecnicos: string[]): Promise<Resultado>;
+  /** Saca a un técnico de su cuadrilla (id del integrante). Si queda uno solo, la cuadrilla termina. */
+  sacarDeCuadrilla(integranteId: string): Promise<Resultado>;
+  terminarCuadrilla(cuadrillaId: string): Promise<Resultado>;
   /** Pedidos de ubicación en vivo hechos desde `desde` (ISO), del más nuevo al más viejo (ADR 095). */
   pedidosUbicacion(empresaId: string, desde: string): Promise<PedidoUbicacion[]>;
   /** Le pide la ubicación al celular de una persona (solo en el horario de seguimiento). */

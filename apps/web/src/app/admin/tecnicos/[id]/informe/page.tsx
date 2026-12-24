@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { armarRecorrido, cantidadMaterial, dondeTarea, duracionCorta, puede } from '@gior/shared';
+import { armarRecorrido, cantidadMaterial, dondeTarea, duracionCorta, puede, nombresJuntos } from '@gior/shared';
 import { Boton, Campo, EntradaFecha, Insignia, cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { ChapaCuadrilla } from '@/componentes/cuadrillas/ChapaCuadrilla';
 import { ESTADO_ORDEN, ESTADO_SOLICITUD, codigoOrden, codigoSolicitud } from '@/componentes/estados';
 import { diaConAnio, diaCorto, diaDe, diaLargo, esDia, horaDe, sumarDias } from '@/lib/fechas';
 import type { EstadoOrden, EstadoSolicitud } from '@/lib/datos/tipos';
@@ -98,6 +99,22 @@ export default async function PaginaInformeDiario({
         </form>
       </div>
 
+      {informe.cuadrillas.length ? (
+        <section aria-label={textos.titulos.cuadrillas} className="hoja flex flex-col gap-2 p-5">
+          {informe.cuadrillas.map((c) => (
+            <p key={`${c.numero}-${c.desde}`} className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <ChapaCuadrilla numero={c.numero} />
+              <span className="numeros min-w-0 [overflow-wrap:anywhere]">
+                {textos.etiquetas.conQuien.replace('{quienes}', nombresJuntos(c.con))},{' '}
+                {c.hasta
+                  ? textos.etiquetas.desdeHasta.replace('{desde}', horaDe(c.desde)).replace('{hasta}', horaDe(c.hasta))
+                  : textos.etiquetas.desdeHora.replace('{hora}', horaDe(c.desde))}
+              </span>
+            </p>
+          ))}
+        </section>
+      ) : null}
+
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <section aria-labelledby="ot-dia" className={SECCION}>
@@ -158,6 +175,11 @@ export default async function PaginaInformeDiario({
                       <td className="py-2 pr-3 [overflow-wrap:anywhere]">{dondeTarea(t)}</td>
                       <td className="py-2 [overflow-wrap:anywhere]">
                         <p className="whitespace-pre-line">{t.descripcion}</p>
+                        {t.con.length ? (
+                          <p className="text-sm text-texto-2">
+                            {[textos.etiquetas.conQuien.replace('{quienes}', nombresJuntos(t.con)), t.cargadaPor ? textos.etiquetas.cargadaPor.replace('{quien}', t.cargadaPor) : null].filter(Boolean).join(' · ')}
+                          </p>
+                        ) : null}
                         {t.materiales.length ? (
                           <p className="text-sm text-texto-2">
                             {textos.etiquetas.materialesUsadosCorto}: {t.materiales.map((m) => `${cantidadMaterial(m)} ${m.descripcion}`).join(', ')}

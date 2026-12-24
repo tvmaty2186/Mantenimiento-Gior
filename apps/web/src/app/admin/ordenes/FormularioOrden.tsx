@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Desplegable, Entrada, Selector, Ventana, textos } from '@gior/ui';
+import type { CuadrillasDelDia } from '@gior/shared';
+import { SumarCompaneros } from '@/componentes/cuadrillas/SumarCompaneros';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { PRIORIDADES_ORDEN, type Orden, type PrioridadOrden, type UsoFormulario } from '@/lib/datos/tipos';
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
@@ -85,7 +87,7 @@ export function FormularioOrden({
   puedeCrearFormulario?: boolean;
   formularioNuevo?: string;
   /** Si el usuario puede asignar: técnicos con Sugeridos / Otros ya al crear la OT. */
-  asignacion?: { tecnicos: Tecnico[]; turnos: ContextoSugerencia['turnos']; ordenes: ContextoSugerencia['ordenes']; obligatorio?: boolean };
+  asignacion?: { tecnicos: Tecnico[]; turnos: ContextoSugerencia['turnos']; ordenes: ContextoSugerencia['ordenes']; obligatorio?: boolean; /** Cuadrillas de hoy (ADR 154). */ cuadrillas?: CuadrillasDelDia | null };
 }) {
   const nueva = !orden;
   const router = useRouter();
@@ -225,6 +227,7 @@ export function FormularioOrden({
             // Primera sección (ADR 133): técnico y local, y enseguida el formulario; los equipos dependen del local.
             <div className="grid items-start gap-5 md:grid-cols-2">
               {asignacion ? (
+                <div className="flex min-w-0 flex-col gap-3">
                 <Campo
                   etiqueta={textos.etiquetas.tecnicos}
                   error={e.tecnicos}
@@ -246,6 +249,10 @@ export function FormularioOrden({
                     alCambiar={cambiarTecnicos}
                   />
                 </Campo>
+                {!fecha || fecha === asignacion.cuadrillas?.fecha ? (
+                  <SumarCompaneros dia={asignacion.cuadrillas ?? null} elegidos={tecnicosElegidos} alSumar={(id) => cambiarTecnicos([...tecnicosElegidos, id])} />
+                ) : null}
+                </div>
               ) : null}
               <Campo etiqueta={textos.etiquetas.local} error={e.localId} ayuda={ayudaLocal}>
                 <Desplegable

@@ -65,6 +65,21 @@ podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
 
 **Captura:** `tecnicos/app/inicio`, `tecnicos/app/inicio-en-local`
 
+#### Tarjeta de cuadrilla (Inicio e Informe diario, ADR 154)
+Dice con quién trabajás. Está debajo del turno, y también arriba de todo en **Informe diario** (hoy).
+
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
+|---|---|---|---|
+| "Hoy trabajás solo" y **Armar cuadrilla** | Tarjeta blanca | Abre **Mi cuadrilla** para elegir con quién estás | Sin cuadrilla hoy |
+| "Juan te sumó a su cuadrilla" | Tarjeta amarilla | **Confirmar** (quedan juntos) o **No estamos juntos** | Un compañero te eligió |
+| "Hoy estás en cuadrilla con…" · "La armó Carla" | Tarjeta amarilla | Lo mismo. Si es para otro día dice "El 26/12/2026 estás en cuadrilla con…" | La armó el coordinador |
+| "Esperando que confirme Pedro" y **Cancelar pedido** | Tarjeta celeste | Cancela el pedido | Elegiste a alguien y no confirmó todavía |
+| "En cuadrilla con Pedro" · "Desde las 09:15" · Cuadrilla N | Tarjeta verde | **Sumar a alguien**, **Cambiar** (elegís a otro) y **Salir** | Están juntos |
+| "Luis quiere sumarse a tu cuadrilla" | Recuadro amarillo dentro de la verde | **Confirmar** o **No estamos juntos** | Alguien pidió sumarse |
+
+#### Mi cuadrilla (elegir compañeros)
+Ayuda: "Tocá a quienes están con vos. Queda armada cuando confirman." Lista de técnicos (si uno ya está en una, "Está en la Cuadrilla 3": ahí pedís sumarte), **Buscar compañero** y el botón **Pedir que confirme**.
+
 ### Almanaque
 Reemplaza a Mis OT (ADR 146): el mes con tus OT de cada día, las que ya hiciste y las que vienen.
 
@@ -307,6 +322,23 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 - Para corregirla, tocala, cambiá lo que haga falta y **Guardar tarea**; para sacarla, **Borrar tarea** ("Se borró la tarea.").
 - Se puede cargar o corregir hoy y ayer. Necesita señal: sin señal dice "Sin señal no se puede guardar la tarea. Probá de nuevo en un rato.".
 - Errores: "Escribí qué hiciste.", "Elegí el local o escribí el lugar." y "Revisá los materiales: a uno le falta el nombre o la cantidad.".
+
+### Armar tu cuadrilla
+1. En **Inicio** (o en **Informe diario**), tocá **Armar cuadrilla**.
+2. Tocá a tu compañero (pueden ser varios).
+3. Tocá **Pedir que confirme**.
+**Resultado:** "Esperando que confirme Pedro". Cuando confirma, la tarjeta queda verde. Desde ahí, lo que carga uno en **Otras tareas** queda en el informe de todos, con "Cargada por…". Si la corregís, cambia para todos.
+**Captura:** `tecnicos/cuadrilla/armar`
+
+### Salir de la cuadrilla o cambiar
+1. En la tarjeta verde tocá **Salir** (seguís solo) o **Cambiar** (elegís a otro).
+**Resultado:** lo que hicieron juntos queda en los dos informes. Al compañero y al coordinador les llega el aviso. A la noche la cuadrilla termina sola.
+**Captura:** `tecnicos/cuadrilla/salir`
+
+### Sacar de tu informe una tarea en la que no estuviste
+1. En **Informe diario**, tocá la tarea que cargó tu compañero.
+2. Tocá **No estuve en esta**.
+**Resultado:** "Listo. La tarea ya no está en tu informe." Los demás la siguen viendo. Solo la puede borrar quien la cargó.
 
 ### Anotar materiales o pedir algo en una tarea propia
 1. En el **Informe diario**, tocá **Agregar tarea** (o tocá una tarea de hoy o de ayer).

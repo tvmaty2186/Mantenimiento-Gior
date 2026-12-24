@@ -54,7 +54,7 @@ export default async function PaginaIndicadoresTecnico({
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado titulo={tecnico.nombre} ayuda={textos.ayudas.indicadoresTecnico} />
-      <SubmenuTecnicos activo="indicadores" />
+      <SubmenuTecnicos activo="indicadores" permisos={permisos} />
 
       <h2 className="text-xl font-semibold">{textos.titulos.comoEstaAhora}</h2>
       <GrillaIndicadores etiqueta={textos.titulos.comoEstaAhora}>

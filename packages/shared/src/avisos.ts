@@ -19,6 +19,8 @@ export interface TipoAviso {
   grupo: GrupoAviso;
   etiqueta: string;
   permisos: readonly CodigoPermiso[];
+  /** Solo para quien gestiona a otros: con alcance "propio" no alcanza (ADR 154). */
+  ajeno?: boolean;
   destino: DestinoAviso;
   /** No se puede apagar (ADR 130): la OT asignada puede ser una urgencia de vida o muerte. */
   siempre?: true;
@@ -33,6 +35,9 @@ export const TIPOS_AVISO = {
   'ot.vencida': { grupo: 'mis_tareas', etiqueta: 'Una OT mía venció sin terminar', permisos: ['ordenes.ejecutar'], destino: 'propio' },
   // Turnos (ADR 147): al publicar, a quien le cambió algo de hoy en adelante.
   'turnos.publicados': { grupo: 'mis_tareas', etiqueta: 'Publican o cambian mis turnos', permisos: ['turnos.ver'], destino: 'propio' },
+  // Cuadrillas (ADR 154).
+  'cuadrilla.invitacion': { grupo: 'mis_tareas', etiqueta: 'Me suman a una cuadrilla', permisos: ['informe_diario.cargar'], destino: 'propio' },
+  'cuadrilla.cambio': { grupo: 'mis_tareas', etiqueta: 'Cambia mi cuadrilla', permisos: ['informe_diario.cargar'], destino: 'propio' },
   // Técnicos: herramientas, ropa, EPP y repuestos.
   'entrega.asignada': { grupo: 'entregas', etiqueta: 'Tengo cosas para retirar', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cerca': { grupo: 'entregas', etiqueta: 'Estoy (o el técnico está) donde se retira', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
@@ -67,6 +72,7 @@ export const TIPOS_AVISO = {
   'tecnico.llego': { grupo: 'gestion', etiqueta: 'Un técnico llegó a un local', permisos: ['tecnicos.consultar_ubicacion'], destino: 'gestion' },
   'tecnico.se_fue': { grupo: 'gestion', etiqueta: 'Un técnico se fue de un local', permisos: ['tecnicos.consultar_ubicacion'], destino: 'gestion' },
   'tecnico.sin_ubicacion': { grupo: 'gestion', etiqueta: 'Un técnico dejó de mandar su ubicación', permisos: ['tecnicos.consultar_ubicacion'], destino: 'gestion' },
+  'cuadrilla.gestion': { grupo: 'gestion', etiqueta: 'Un técnico cambia o sale de una cuadrilla', permisos: ['tecnicos.administrar', 'cuadrillas.gestionar'], destino: 'gestion', ajeno: true },
   'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
   // Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035).
   'solicitud.estado': { grupo: 'solicitudes', etiqueta: 'Cambia el estado de mi solicitud', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
@@ -93,7 +99,7 @@ export function esCodigoAviso(x: string): x is CodigoAviso {
 
 /** Los avisos que le corresponden a alguien según sus permisos (para la configuración). */
 export function avisosDisponibles(permisos: PermisosEfectivos): CodigoAviso[] {
-  return CODIGOS_AVISO.filter((c) => TIPOS_AVISO[c].permisos.some((p) => permisos.has(p)));
+  return CODIGOS_AVISO.filter((c) => TIPOS_AVISO[c].permisos.some((p) => permisos.has(p) && !((TIPOS_AVISO[c] as TipoAviso).ajeno && permisos.get(p) === 'propio')));
 }
 
 /** Alcance con el que la persona tiene el tema del aviso (el más amplio de sus permisos). */

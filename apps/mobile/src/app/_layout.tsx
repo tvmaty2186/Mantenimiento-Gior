@@ -91,6 +91,7 @@ function Navegacion() {
         <Stack.Screen name="materiales" options={{ ...barra, title: textos.titulos.misPedidosMateriales }} />
         <Stack.Screen name="pedir" options={{ ...barra, title: textos.titulos.pedirMateriales }} />
         <Stack.Screen name="a-cargo" options={{ ...barra, title: textos.inicio.herramientas }} />
+        <Stack.Screen name="cuadrilla" options={{ ...barra, title: textos.titulos.miCuadrilla }} />
         <Stack.Screen name="informe" options={{ ...barra, title: textos.titulos.informeDiario }} />
       </Stack.Protected>
     </Stack>

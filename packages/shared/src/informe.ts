@@ -16,6 +16,10 @@ export interface TareaDiaria {
   creadoEn: string;
   /** Lo que usó en la tarea (ADR 150). */
   materiales: MaterialTarea[];
+  /** Tarea de cuadrilla que cargó un compañero (ADR 154); null si la cargó el dueño del informe. */
+  cargadaPor: string | null;
+  /** Con quiénes la hizo (ADR 154). */
+  con: string[];
 }
 
 /** Un material usado en una tarea propia (ADR 150): lo mismo que controla privado.materiales_validos. */
@@ -123,6 +127,16 @@ export interface InformeDiario {
   visitas: VisitaDelDia[];
   materiales: MaterialDelDia[];
   solicitudes: SolicitudDelDia[];
+  /** Las cuadrillas en las que estuvo ese día (ADR 154). */
+  cuadrillas: CuadrillaDelInforme[];
+}
+
+export interface CuadrillaDelInforme {
+  numero: number;
+  desde: string;
+  /** Cuándo salió; null si sigue o si terminó con el día. */
+  hasta: string | null;
+  con: string[];
 }
 
 export interface DiaConActividad {
@@ -151,6 +165,14 @@ export function leerInforme(x: unknown): InformeDiario {
       version: Number(t.version ?? 1),
       creadoEn: String(t.creado_en ?? ''),
       materiales: lista(t.materiales).map(leerMaterial),
+      cargadaPor: txt(t.cargada_por),
+      con: Array.isArray(t.con) ? t.con.map(String) : [],
+    })),
+    cuadrillas: lista(r.cuadrillas).map((c) => ({
+      numero: Number(c.numero),
+      desde: String(c.desde ?? ''),
+      hasta: txt(c.hasta),
+      con: Array.isArray(c.con) ? c.con.map(String) : [],
     })),
     ordenes: lista(r.ordenes).map((o) => ({
       id: String(o.id),

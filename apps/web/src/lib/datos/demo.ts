@@ -42,6 +42,8 @@ import {
   type EquipoRelevado,
   avisoObligatorio,
   type DiaConActividad,
+  type CuadrillasDelDia,
+  type EstadoIntegrante,
   type InformeDiario,
   type MaterialTarea,
 } from '@gior/shared';
@@ -167,6 +169,12 @@ export const CONTRASENA_DEMO = 'demo1234';
 /** Igual que Bienvenida y la Edge Function `invitar`: entre 8 y 72 caracteres. */
 const contrasenaValida = (v: unknown): v is string => typeof v === 'string' && v.length >= 8 && v.length <= 72;
 
+/** Como public.cuadrillas y public.cuadrilla_integrantes (ADR 154). */
+interface CuadrillaDemo {
+  id: string; empresaId: string; fecha: string; numero: number; creadoEn: string; creadoPor: string; desdePanel: boolean; terminadaEn: string | null;
+  integrantes: Array<{ id: string; usuarioId: string; estado: EstadoIntegrante; desde: string | null; hasta: string | null }>;
+}
+
 interface UsuarioDemo extends Sesion {
   membresias: Record<string, string>; // empresaId -> rolId
   locales?: Record<string, string[]>; // empresaId -> locales asignados
@@ -260,7 +268,9 @@ interface EstadoDemo {
   /** Llegadas y salidas marcadas en la app (ADR 094). */
   marcasVisita: Array<Omit<MarcaVisita, 'localNombre' | 'tecnico'> & { empresaId: string }>;
   /** Tareas del informe diario que carga el técnico (ADR 144). */
-  tareasDiarias: Array<{ id: string; empresaId: string; usuarioId: string; fecha: string; localId: string | null; lugar: string | null; descripcion: string; creadoEn: string; version: number; materiales?: MaterialTarea[] }>;
+  tareasDiarias: Array<{ id: string; empresaId: string; usuarioId: string; fecha: string; localId: string | null; lugar: string | null; descripcion: string; creadoEn: string; version: number; materiales?: MaterialTarea[]; /** Compañeros de cuadrilla que la comparten (ADR 154). */ participantes?: string[] }>;
+  /** Cuadrillas de técnicos (ADR 154). */
+  cuadrillas: CuadrillaDemo[];
   /** Pedidos de ubicación en vivo (ADR 095). */
   pedidosUbicacion: Array<Omit<PedidoUbicacion, 'tecnico' | 'pedidoPor'> & { empresaId: string; pedidoPorId: string }>;
   entregas: Map<string, EntregaDemo>;
@@ -431,7 +441,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'entregas.ver': 'empresa', 'entregas.registrar': 'empresa',
       'turnos.ver': 'empresa', 'turnos.editar': 'empresa',
       'tecnicos.consultar_ubicacion': 'empresa', 'visitas.auditar': 'empresa', 'solicitudes.ver': 'empresa',
-      'informe_diario.ver': 'empresa', 'informe_diario.cargar': 'propio',
+      'informe_diario.ver': 'empresa', 'informe_diario.cargar': 'propio', 'cuadrillas.gestionar': 'empresa',
       'solicitudes.aprobar': 'empresa', 'documentos.ver': 'empresa', 'reportes.ver': 'empresa', 'reportes.exportar': 'empresa',
     },
   },
@@ -442,7 +452,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'locales.ver': 'empresa', 'equipos.ver': 'empresa', 'formularios.ver': 'empresa', 'ordenes.ver': 'propio',
       'ordenes.ejecutar': 'propio', 'agenda.ver': 'propio', 'solicitudes.ver': 'propio', 'solicitudes.crear': 'propio',
       'herramientas.ver': 'propio', 'entregas.ver': 'propio', 'turnos.ver': 'propio',
-      'informe_diario.cargar': 'propio', 'informe_diario.ver': 'propio',
+      'informe_diario.cargar': 'propio', 'informe_diario.ver': 'propio', 'cuadrillas.gestionar': 'propio',
     },
   },
   {
@@ -487,7 +497,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'reportes.ver': 'locales_asignados', 'agenda.ver': 'locales_asignados',
       // ADR 114: hace recorridas, carga equipos y completa sus OT.
       'recorridas.iniciar': 'locales_asignados', 'ordenes.ejecutar': 'locales_asignados', 'equipos.crear': 'locales_asignados',
-      'informe_diario.ver': 'locales_asignados',
+      'informe_diario.ver': 'locales_asignados', 'cuadrillas.gestionar': 'locales_asignados',
     },
   },
   {
@@ -1819,6 +1829,33 @@ async function puedeVerInforme(empresaId: string, usuarioId: string): Promise<bo
   return alcance === 'locales_asignados' && aCargoDe(u, empresaId).includes(usuarioId);
 }
 
+/** Cuadrillas (ADR 154): a qué técnicos gestiona quien está conectado; null si no gestiona ninguno. */
+async function alcanceCuadrillas(empresaId: string): Promise<((usuarioId: string) => boolean) | null> {
+  const u = await usuarioActual();
+  const a = (await permisosDe(empresaId))['cuadrillas.gestionar'];
+  if (!u || !a || a === 'propio') return null;
+  return a === 'empresa' ? () => true : (id) => aCargoDe(u, empresaId).includes(id);
+}
+/** Como privado.va_en_cuadrilla(): técnico que no gestiona cuadrillas ajenas. */
+function vaEnCuadrilla(u: UsuarioDemo, empresaId: string): boolean {
+  return !u.inactivo?.[empresaId] && esTecnico(u.usuarioId, empresaId) && alcanceDemo(u, empresaId, 'cuadrillas.gestionar') === 'propio';
+}
+function cerrarDemo(c: CuadrillaDemo, i: CuadrillaDemo['integrantes'][number]) {
+  const ahora = new Date().toISOString();
+  i.hasta = ahora;
+  const quedan = c.integrantes.filter((x) => !x.hasta);
+  if (quedan.length >= 2) return;
+  for (const x of quedan) x.hasta = ahora;
+  c.terminadaEn = ahora;
+}
+function sacarDemo(empresaId: string, usuarioId: string, fecha: string, menos: string | null) {
+  for (const c of estado().cuadrillas) {
+    if (c.empresaId !== empresaId || c.fecha !== fecha || c.id === menos) continue;
+    const i = c.integrantes.find((x) => x.usuarioId === usuarioId && !x.hasta);
+    if (i) cerrarDemo(c, i);
+  }
+}
+
 function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): InformeDiario {
   const e = estado();
   const nombreLocal = (id: string | null) => (id ? e.locales.get(id)?.nombre ?? null : null);
@@ -1827,9 +1864,17 @@ function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): 
     fecha,
     tecnico: nombreDe(usuarioId),
     tareas: e.tareasDiarias
-      .filter((t) => t.empresaId === empresaId && t.usuarioId === usuarioId && t.fecha === fecha)
+      .filter((t) => t.empresaId === empresaId && t.fecha === fecha && (t.usuarioId === usuarioId || t.participantes?.includes(usuarioId)))
       .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))
-      .map((t) => ({ id: t.id, localId: t.localId, local: nombreLocal(t.localId), lugar: t.lugar, descripcion: t.descripcion, version: t.version, creadoEn: t.creadoEn, materiales: t.materiales ?? [] })),
+      .map((t) => ({ id: t.id, localId: t.localId, local: nombreLocal(t.localId), lugar: t.lugar, descripcion: t.descripcion, version: t.version, creadoEn: t.creadoEn, materiales: t.materiales ?? [],
+        cargadaPor: t.usuarioId === usuarioId ? null : nombreDe(t.usuarioId),
+        con: [t.usuarioId, ...(t.participantes ?? [])].filter((x) => x !== usuarioId).map(nombreDe).sort((a, b) => a.localeCompare(b, 'es')) })),
+    cuadrillas: e.cuadrillas
+      .filter((c) => c.empresaId === empresaId && c.fecha === fecha)
+      .flatMap((c) => c.integrantes.filter((i) => i.usuarioId === usuarioId && i.estado === 'confirmado').map((i) => ({
+        numero: c.numero, desde: i.desde ?? c.creadoEn, hasta: i.hasta,
+        con: c.integrantes.filter((x) => x.usuarioId !== usuarioId && x.estado === 'confirmado').map((x) => nombreDe(x.usuarioId)),
+      }))),
     ordenes: [...e.ordenes.values()]
       .filter((o) => o.empresaId === empresaId && o.asignados.some((a) => a.id === usuarioId)
         && (delDia(o.programadaPara) || delDia(o.iniciadaEn) || delDia(o.finalizadaEn)))
@@ -1857,7 +1902,8 @@ function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): 
     ].sort((a, b) => a.hora.localeCompare(b.hora)),
     solicitudes: [...e.solicitudes.values()]
       .filter((x) => x.empresaId === empresaId && (x.solicitanteId === usuarioId || x.paraId === usuarioId)
-        && (delDia(x.creadoEn) || e.tareasDiarias.some((t) => t.id === x.tareaId && t.fecha === fecha)))
+        && (delDia(x.creadoEn) || e.tareasDiarias.some((t) => t.id === x.tareaId && t.fecha === fecha))
+        || (x.empresaId === empresaId && e.tareasDiarias.some((t) => t.id === x.tareaId && t.fecha === fecha && t.participantes?.includes(usuarioId))))
       .sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))
       .map((x) => ({
         id: x.id, numero: x.numero, categoria: x.categoria, estado: x.estado, motivo: x.motivo, urgente: x.urgente, creadoEn: x.creadoEn,
@@ -1962,13 +2008,25 @@ function crearSeguimiento() {
   // Informe diario (ADR 144): Tomás cargó tareas fuera de las OT, ayer y hoy.
   const tareasDiarias: EstadoDemo['tareasDiarias'] = [
     { id: 'tar-1', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ayer)), localId: 'loc-palermo', lugar: null,
-      descripcion: 'Cambié dos tubos del depósito que estaban quemados.', creadoEn: new Date(ayer - 4 * 3600_000).toISOString(), version: 1 },
+      descripcion: 'Cambié dos tubos del depósito que estaban quemados.', creadoEn: new Date(ayer - 4 * 3600_000).toISOString(), version: 1, participantes: ['usr-tec2'] },
     { id: 'tar-2', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ayer)), localId: null, lugar: 'Taller central',
       descripcion: 'Ordené y limpié las herramientas de la camioneta.', creadoEn: new Date(ayer - 60 * 60_000).toISOString(), version: 1 },
     { id: 'tar-3', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ahora)), localId: 'loc-palermo', lugar: null,
       descripcion: 'Ajusté la puerta de la cámara de frío que no cerraba.', creadoEn: new Date(ahora - 20 * 60_000).toISOString(), version: 1,
       // ADR 150: materiales que usó en una tarea propia.
       materiales: [{ descripcion: 'Burlete de goma', unidad: 'm', cantidad: 2.5 }, { descripcion: 'Tornillos autoperforantes', unidad: 'u', cantidad: 8 }] },
+  ];
+
+  // Cuadrillas (ADR 154): ayer Tomás y Tamara anduvieron juntos; hoy el coordinador los sumó y falta que Tamara confirme.
+  const cuadrillas: CuadrillaDemo[] = [
+    { id: 'cua-1', empresaId: 'emp-demo-1', fecha: diaDe(new Date(ayer)), numero: 1, creadoEn: new Date(ayer - 5 * 3600_000).toISOString(), creadoPor: 'usr-tec', desdePanel: false,
+      terminadaEn: new Date(ayer - 2 * 3600_000).toISOString(),
+      integrantes: ['usr-tec', 'usr-tec2'].map((u) => ({ id: `cin-1-${u}`, usuarioId: u, estado: 'confirmado' as const, desde: new Date(ayer - 5 * 3600_000).toISOString(), hasta: new Date(ayer - 2 * 3600_000).toISOString() })) },
+    { id: 'cua-2', empresaId: 'emp-demo-1', fecha: diaDe(new Date(ahora)), numero: 1, creadoEn: new Date(ahora - 45 * 60_000).toISOString(), creadoPor: 'usr-coord', desdePanel: true, terminadaEn: null,
+      integrantes: [
+        { id: 'cin-2-usr-tec', usuarioId: 'usr-tec', estado: 'confirmado', desde: new Date(ahora - 45 * 60_000).toISOString(), hasta: null },
+        { id: 'cin-2-usr-tec2', usuarioId: 'usr-tec2', estado: 'invitado', desde: null, hasta: null },
+      ] },
   ];
 
   const creadoEn = new Date(ahora - 3 * 3600_000).toISOString();
@@ -2040,6 +2098,7 @@ function crearSeguimiento() {
     posiciones,
     marcasVisita,
     tareasDiarias,
+    cuadrillas,
     pedidosUbicacion: [],
     entregas,
     notificaciones: [
@@ -4472,6 +4531,80 @@ export const repositorioDemo: Repositorio = {
     // Como public.informe_diario() (ADR 144).
     if (!(await puedeVerInforme(empresaId, usuarioId))) return null;
     return armarInformeDemo(empresaId, usuarioId, fecha);
+  },
+
+  async cuadrillasDelDia(empresaId, fecha) {
+    const alcance = await alcanceCuadrillas(empresaId);
+    if (!alcance) return null;
+    const e = estado();
+    const delDia = e.cuadrillas.filter((c) => c.empresaId === empresaId && c.fecha === fecha);
+    const ocupados = new Set(delDia.flatMap((c) => c.integrantes.filter((i) => !i.hasta).map((i) => i.usuarioId)));
+    const salida: CuadrillasDelDia = {
+      fecha,
+      cuadrillas: delDia
+        .filter((c) => c.integrantes.some((i) => alcance(i.usuarioId)) && (!c.terminadaEn || c.integrantes.some((i) => i.estado === 'confirmado')))
+        .map((c) => ({
+          id: c.id, numero: c.numero, creadoEn: c.creadoEn, desdePanel: c.desdePanel, armadaPor: nombreDe(c.creadoPor), terminadaEn: c.terminadaEn,
+          integrantes: c.integrantes.filter((i) => !i.hasta || i.estado === 'confirmado').map((i) => ({ ...i, nombre: nombreDe(i.usuarioId), gestionable: alcance(i.usuarioId) })),
+        })),
+      sueltos: e.usuarios
+        .filter((x) => vaEnCuadrilla(x, empresaId) && alcance(x.usuarioId) && !ocupados.has(x.usuarioId))
+        .map((x) => ({ id: x.usuarioId, nombre: nombreDe(x.usuarioId) }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    };
+    return salida;
+  },
+
+  async armarCuadrilla(empresaId, tecnicos, fecha) {
+    const alcance = await alcanceCuadrillas(empresaId);
+    const u = await usuarioActual();
+    const ids = [...new Set(tecnicos)];
+    if (!alcance || !u || ids.some((id) => !alcance(id))) return SIN_PERMISO;
+    if (ids.length < 2) return { ok: false, codigo: 'validacion', mensaje: 'Elegí con quién va.' };
+    if (fecha < diaDe(new Date())) return { ok: false, codigo: 'validacion', mensaje: 'Elegí un día desde hoy hasta 31 días más adelante.' };
+    const e = estado();
+    for (const id of ids) sacarDemo(empresaId, id, fecha, null);
+    const numero = Math.max(0, ...e.cuadrillas.filter((c) => c.empresaId === empresaId && c.fecha === fecha).map((c) => c.numero)) + 1;
+    e.cuadrillas.push({
+      id: `cua-${crypto.randomUUID()}`, empresaId, fecha, numero, creadoEn: new Date().toISOString(), creadoPor: u.usuarioId, desdePanel: true, terminadaEn: null,
+      integrantes: ids.map((id) => ({ id: `cin-${crypto.randomUUID()}`, usuarioId: id, estado: 'invitado', desde: null, hasta: null })),
+    });
+    for (const id of ids) {
+      const con = ids.filter((x) => x !== id).map(nombreDe).join(', ');
+      notificarDemo(empresaId, id, 'cuadrilla.invitacion', `Estás en cuadrilla con ${con}`, `La armó ${nombreDe(u.usuarioId)}. Entrá a Inicio y confirmala.`, '');
+    }
+    return { ok: true };
+  },
+
+  async sumarACuadrilla(cuadrillaId, tecnicos) {
+    const c = estado().cuadrillas.find((x) => x.id === cuadrillaId);
+    const alcance = c ? await alcanceCuadrillas(c.empresaId) : null;
+    if (!c || !alcance || tecnicos.some((id) => !alcance(id))) return SIN_PERMISO;
+    if (c.terminadaEn) return { ok: false, codigo: 'validacion', mensaje: 'Esa cuadrilla ya terminó.' };
+    for (const id of tecnicos) {
+      if (c.integrantes.some((i) => i.usuarioId === id && !i.hasta)) continue;
+      sacarDemo(c.empresaId, id, c.fecha, c.id);
+      c.integrantes.push({ id: `cin-${crypto.randomUUID()}`, usuarioId: id, estado: 'invitado', desde: null, hasta: null });
+    }
+    return { ok: true };
+  },
+
+  async sacarDeCuadrilla(integranteId) {
+    const c = estado().cuadrillas.find((x) => x.integrantes.some((i) => i.id === integranteId && !i.hasta));
+    const i = c?.integrantes.find((x) => x.id === integranteId);
+    const alcance = c ? await alcanceCuadrillas(c.empresaId) : null;
+    if (!c || !i || !alcance?.(i.usuarioId)) return SIN_PERMISO;
+    cerrarDemo(c, i);
+    return { ok: true };
+  },
+
+  async terminarCuadrilla(cuadrillaId) {
+    const c = estado().cuadrillas.find((x) => x.id === cuadrillaId && !x.terminadaEn);
+    const alcance = c ? await alcanceCuadrillas(c.empresaId) : null;
+    if (!c || !alcance || c.integrantes.some((i) => !i.hasta && !alcance(i.usuarioId))) return SIN_PERMISO;
+    for (const i of c.integrantes) i.hasta ??= new Date().toISOString();
+    c.terminadaEn = new Date().toISOString();
+    return { ok: true };
   },
 
   async informeDiarioDias(empresaId, usuarioId, desde, hasta) {

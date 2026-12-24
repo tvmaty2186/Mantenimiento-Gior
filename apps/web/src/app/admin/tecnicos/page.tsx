@@ -22,13 +22,14 @@ export default async function PaginaTecnicos() {
   const repo = await repositorio();
   const hoy = diaDe(new Date());
   const verTurnos = puede(permisos, 'turnos.ver', 'empresa');
-  const [tecnicos, areas, locales, turnos, fichas, preferencias] = await Promise.all([
+  const [tecnicos, areas, locales, turnos, fichas, preferencias, cuadrillas] = await Promise.all([
     repo.tecnicosDetalle(empresa.id),
     repo.areas(empresa.id),
     repo.locales(empresa.id),
     puede(permisos, 'turnos.ver', 'empresa') ? repo.turnos(empresa.id, inicioDia(hoy), inicioDia(sumarDias(hoy, 1))) : [],
     puede(permisos, 'turnos.ver', 'empresa') ? repo.fichasTurno(empresa.id) : [],
     repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
+    puede(permisos, 'cuadrillas.gestionar', 'locales_asignados') ? repo.cuadrillasDelDia(empresa.id, hoy) : null,
   ]);
   const nombres = (ids: string[], lista: Array<{ id: string; nombre: string }>) =>
     lista.filter((x) => ids.includes(x.id)).map((x) => x.nombre).join(', ');
@@ -68,12 +69,13 @@ export default async function PaginaTecnicos() {
           </div>
         }
       />
-      {puede(permisos, 'reportes.ver') ? <SubmenuTecnicos activo="lista" /> : null}
+      <SubmenuTecnicos activo="lista" permisos={permisos} />
       {filas.length === 0 ? (
         <Alerta tono="info">{textos.mensajes.sinTecnicosEmpresa}</Alerta>
       ) : (
         <TablaTecnicos
           filas={filas}
+          cuadrillas={cuadrillas}
           preferencias={(preferencias as PreferenciasTabla | null) ?? undefined}
           clavePreferencias={CLAVE_PREFERENCIAS}
         />

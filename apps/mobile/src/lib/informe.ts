@@ -44,6 +44,12 @@ export async function editarTarea(id: string, version: number, d: DatosTarea): P
   if (!data?.length) fallo({ message: 'No se pudo guardar.' });
 }
 
+/** "No estuve en esta": saca la tarea de cuadrilla de su informe; los demás la siguen viendo (ADR 154). */
+export async function salirDeTarea(id: string): Promise<void> {
+  const { error } = await supabase.rpc('salir_de_tarea', { p_tarea: id });
+  if (error) fallo(error);
+}
+
 export async function borrarTarea(id: string): Promise<void> {
   const { error } = await supabase.from('tareas_diarias').delete().eq('id', id);
   if (error) fallo(error);

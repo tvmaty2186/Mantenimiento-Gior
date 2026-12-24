@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Alerta, Campo, Selector, textos } from '@gior/ui';
+import type { CuadrillasDelDia } from '@gior/shared';
+import { SumarCompaneros } from '@/componentes/cuadrillas/SumarCompaneros';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { Persona } from '@/lib/datos/tipos';
 import type { TecnicoSugerido } from './sugerencias';
@@ -14,10 +16,13 @@ export function Asignacion({
   orden,
   tecnicos,
   cercanos,
+  cuadrillas,
 }: {
   orden: { id: string; version: number; asignados: Array<{ id: string; principal: boolean }> };
   tecnicos: Array<Persona & TecnicoSugerido>;
   cercanos?: { lista: TecnicoCercano[]; aviso: string | null };
+  /** Las de hoy (ADR 154), si la OT es de hoy. */
+  cuadrillas?: CuadrillasDelDia | null;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoAccion>(asignarTecnicos, {});
   const [elegidos, setElegidos] = useState<string[]>(orden.asignados.map((a) => a.id));
@@ -63,6 +68,7 @@ export function Asignacion({
           alCambiar={setElegidos}
         />
       </Campo>
+      <SumarCompaneros dia={cuadrillas ?? null} elegidos={elegidos} alSumar={(id) => setElegidos((x) => [...new Set([...x, id])])} />
       {elegidos.length > 1 ? (
         <Campo etiqueta={textos.etiquetas.principal} className="max-w-md">
           <Selector name="principal" value={principalValido} onChange={(e) => setPrincipal(e.target.value)}>

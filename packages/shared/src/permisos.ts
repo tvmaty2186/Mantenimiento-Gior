@@ -82,6 +82,7 @@ export const PERMISOS = {
   'visitas.auditar': { modulo: 'tecnicos', descripcion: 'Auditar visitas y ubicaciones', alcances: [E, L] },
   'informe_diario.cargar': { modulo: 'tecnicos', descripcion: 'Cargar tareas en su informe diario', alcances: [P] },
   'informe_diario.ver': { modulo: 'tecnicos', descripcion: 'Ver informes diarios de los técnicos', alcances: [E, L, P] },
+  'cuadrillas.gestionar': { modulo: 'tecnicos', descripcion: 'Armar y cambiar cuadrillas de técnicos', alcances: [E, L, P] },
   // Turnos y guardias
   'turnos.ver': { modulo: 'turnos', descripcion: 'Ver turnos y guardias', alcances: [E, P] },
   'turnos.editar': { modulo: 'turnos', descripcion: 'Cargar turnos y guardias', alcances: [E] },
