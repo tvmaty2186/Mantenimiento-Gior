@@ -46,6 +46,11 @@ import {
   type EstadoIntegrante,
   type InformeDiario,
   type MaterialTarea,
+  type EntregaVehiculo,
+  type EventoVehiculo,
+  type MultaVehiculo,
+  type ReglaVehiculo,
+  type Vehiculo,
   type VehiculoEnUso,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
@@ -56,7 +61,6 @@ import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
 import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { sumarRepuestos } from './repuestos';
 import type {
-  VehiculoDeLista,
   PrioridadOrden,
   AccionConUbicacion,
   MarcaVisita,
@@ -177,9 +181,11 @@ interface CuadrillaDemo {
   integrantes: Array<{ id: string; usuarioId: string; estado: EstadoIntegrante; desde: string | null; hasta: string | null }>;
 }
 
-/** Como public.vehiculos y public.vehiculo_usos (ADR 155): quién lo lleva cada día. */
-type VehiculoDemo = VehiculoDeLista & { empresaId: string };
-interface UsoVehiculoDemo { vehiculoId: string; empresaId: string; fecha: string; cuadrillaId: string | null; usuarioId: string | null; conductorId: string | null; hasta: string | null }
+/** Como public.vehiculos y las tablas del ADR 156: un responsable por vehículo, eventos y multas. */
+type VehiculoDemo = Vehiculo & { empresaId: string; activo: boolean; version: number; kilometros: number | null };
+type EntregaVehiculoDemo = Omit<EntregaVehiculo, 'quien' | 'anterior' | 'pedidaPor'> & { anteriorId: string | null };
+type EventoVehiculoDemo = Omit<EventoVehiculo, 'automatico' | 'toca' | 'pidio' | 'cerradoPor'> & { reglaId: string | null; avisoAntes: number; creadoPor: string | null; cerradoPorId: string | null };
+type MultaVehiculoDemo = Omit<MultaVehiculo, 'vehiculo' | 'quien'>;
 
 interface UsuarioDemo extends Sesion {
   membresias: Record<string, string>; // empresaId -> rolId
@@ -278,7 +284,10 @@ interface EstadoDemo {
   /** Cuadrillas de técnicos (ADR 154). */
   cuadrillas: CuadrillaDemo[];
   vehiculos: VehiculoDemo[];
-  usosVehiculo: UsoVehiculoDemo[];
+  entregasVehiculo: EntregaVehiculoDemo[];
+  reglasVehiculo: Array<ReglaVehiculo & { empresaId: string }>;
+  eventosVehiculo: EventoVehiculoDemo[];
+  multasVehiculo: MultaVehiculoDemo[];
   /** Pedidos de ubicación en vivo (ADR 095). */
   pedidosUbicacion: Array<Omit<PedidoUbicacion, 'tecnico' | 'pedidoPor'> & { empresaId: string; pedidoPorId: string }>;
   entregas: Map<string, EntregaDemo>;
@@ -1552,6 +1561,47 @@ const estado = () => (global.__giorDemo ??= crearEstado());
  * Con GIOR_DEMO_GENTE=1 la demo tiene un día cargado en Cuadrillas en vivo (ADR 155): más locales y técnicos, en todos
  * los estados. Es para las capturas y los videos del manual; las pruebas usan la demo de siempre.
  */
+/** Vehículos (ADR 156): Tomás tiene la Kangoo 1 desde hoy (antes la tuvo Tamara), con pendientes y una multa; la Partner está libre. */
+function crearVehiculos(ahora: number): Pick<EstadoDemo, 'vehiculos' | 'entregasVehiculo' | 'reglasVehiculo' | 'eventosVehiculo' | 'multasVehiculo'> {
+  const hace = (dias: number, horas = 0) => new Date(ahora - dias * 86_400_000 - horas * 3_600_000).toISOString();
+  const v = (id: string, nombre: string, patente: string | null, modelo: string | null, kilometros: number | null, activo = true): VehiculoDemo =>
+    ({ id, empresaId: 'emp-demo-1', nombre, patente, modelo, activo, version: 1, kilometros });
+  const bien = { limpieza: true, combustible: true, aceite: true, agua: true, ruedas: true };
+  const evento = (id: string, vehiculoId: string, titulo: string, otros: Partial<EventoVehiculoDemo>): EventoVehiculoDemo => ({
+    id, vehiculoId, titulo, detalle: null, reglaId: null, avisoAntes: 0, venceKm: null, venceEl: null, estado: 'pendiente', creadoEn: hace(1), creadoPor: 'usr-coord',
+    cerradoEn: null, cerradoPorId: null, cerradoKm: null, ...otros,
+  });
+  return {
+    vehiculos: [
+      v('veh-1', 'Kangoo 1', 'AB123CD', 'Renault Kangoo', 99640), v('veh-2', 'Partner 2', 'AC456DE', 'Peugeot Partner', 61208), v('veh-3', 'Kangoo 3', null, null, null, false),
+    ],
+    entregasVehiculo: [
+      entregaDemo('evh-1', 'veh-1', 'usr-tec', hace(0, 0.5), { anteriorId: 'usr-tec2', kilometros: 99640, control: { ...bien, combustible: false }, nota: 'Vino con el tanque en reserva', conforme: true }),
+      entregaDemo('evh-2', 'veh-1', 'usr-tec2', hace(14), { anteriorId: 'usr-tec', estado: 'terminada', hasta: hace(0, 0.5), kilometros: 96310, conforme: true }),
+      entregaDemo('evh-3', 'veh-1', 'usr-tec', hace(22), { estado: 'terminada', hasta: hace(14), kilometros: 94120, control: { ...bien, limpieza: false } }),
+      entregaDemo('evh-4', 'veh-2', 'usr-tec', hace(30), { estado: 'terminada', hasta: hace(22), kilometros: 61208 }),
+    ],
+    reglasVehiculo: [
+      { id: 'reg-1', empresaId: 'emp-demo-1', vehiculoId: null, titulo: 'Cambio de aceite', tipo: 'cada_km', valor: 10000, avisoAntes: 500, activo: true, version: 1 },
+      { id: 'reg-2', empresaId: 'emp-demo-1', vehiculoId: null, titulo: 'Cambiar matafuego', tipo: 'cada_meses', valor: 12, avisoAntes: 15, activo: true, version: 1 },
+    ],
+    eventosVehiculo: [
+      evento('evt-1', 'veh-1', 'Lavar la unidad', { venceEl: diaDe(new Date(ahora + 2 * 86_400_000)) }),
+      evento('evt-2', 'veh-1', 'Cambio de aceite', { reglaId: 'reg-1', avisoAntes: 500, venceKm: 100000, creadoPor: null }),
+      evento('evt-3', 'veh-1', 'Cambiar matafuego', { reglaId: 'reg-2', avisoAntes: 15, venceEl: diaDe(new Date(ahora + 200 * 86_400_000)), creadoPor: null }),
+      evento('evt-4', 'veh-2', 'Cambio de aceite', { reglaId: 'reg-1', avisoAntes: 500, venceKm: 70000, creadoPor: null }),
+      evento('evt-5', 'veh-2', 'Cambiar matafuego', { reglaId: 'reg-2', avisoAntes: 15, venceEl: diaDe(new Date(ahora + 120 * 86_400_000)), creadoPor: null }),
+      evento('evt-6', 'veh-1', 'Arreglar luz de freno', { estado: 'hecho', creadoEn: hace(12), cerradoEn: hace(10), cerradoPorId: 'usr-tec2', cerradoKm: 97100 }),
+    ],
+    multasVehiculo: [
+      {
+        id: 'mul-1', vehiculoId: 'veh-1', usuarioId: 'usr-tec2', fecha: diaDe(new Date(ahora - 8 * 86_400_000)), hora: '10:32', motivo: 'Exceso de velocidad', lugar: 'Av. General Paz 4500',
+        acta: 'B-0012345', importe: 185000, venceEl: diaDe(new Date(ahora + 22 * 86_400_000)), pagadaEn: null, anulada: false, eraYo: true, version: 1,
+      },
+    ],
+  };
+}
+
 function conMasGente(e: EstadoDemo): EstadoDemo {
   if (process.env.GIOR_DEMO_GENTE !== '1') return e;
   const ahora = Date.now();
@@ -1589,10 +1639,10 @@ function conMasGente(e: EstadoDemo): EstadoDemo {
       id, empresaId: 'emp-demo-1', fecha: hoy, numero, creadoEn: hace(180), creadoPor: 'usr-coord', desdePanel: true, terminadaEn: null,
       integrantes: ids.map((x) => ({ id: `cin-g-${x}`, usuarioId: `usr-g-${x}`, estado: 'confirmado' as const, desde: hace(170), hasta: null })),
     });
-    if (vehiculoId) e.usosVehiculo.push({ vehiculoId, empresaId: 'emp-demo-1', fecha: hoy, cuadrillaId: id, usuarioId: null, conductorId: `usr-g-${ids[0]}`, hasta: null });
+    if (vehiculoId) e.entregasVehiculo.push(entregaDemo(`evh-${vehiculoId}`, vehiculoId, `usr-g-${ids[0]}`, hace(200), { kilometros: e.vehiculos.find((v) => v.id === vehiculoId)?.kilometros ?? 0 }));
   };
   for (const [n, nombre] of [[4, 'Kangoo 4'], [5, 'Kangoo 5'], [6, 'Fiorino 6']] as const) {
-    e.vehiculos.push({ id: `veh-${n}`, empresaId: 'emp-demo-1', nombre, patente: `AE10${n}FG`, modelo: null, activo: true, version: 1 });
+    e.vehiculos.push({ id: `veh-${n}`, empresaId: 'emp-demo-1', nombre, patente: `AE10${n}FG`, modelo: null, activo: true, version: 1, kilometros: 20000 + n * 3100 });
   }
   cuadrilla(2, ['pedro', 'diego'], 'veh-4');
   cuadrilla(3, ['juan', 'lucia'], 'veh-5');
@@ -1922,16 +1972,61 @@ function cerrarDemo(c: CuadrillaDemo, i: CuadrillaDemo['integrantes'][number]) {
   if (quedan.length >= 2) return;
   for (const x of quedan) x.hasta = ahora;
   c.terminadaEn = ahora;
-  soltarVehiculoDemo((x) => x.cuadrillaId === c.id);
 }
-function soltarVehiculoDemo(cual: (u: UsoVehiculoDemo) => boolean) {
-  for (const u of estado().usosVehiculo) if (!u.hasta && cual(u)) u.hasta = new Date().toISOString();
+/** Una entrega ya recibida, con todo bien salvo lo que se diga. */
+function entregaDemo(id: string, vehiculoId: string, usuarioId: string, desde: string, otros: Partial<EntregaVehiculoDemo> = {}): EntregaVehiculoDemo {
+  return {
+    id, vehiculoId, usuarioId, anteriorId: null, estado: 'vigente', desdePanel: false, desde, hasta: null, kilometros: 0,
+    control: { limpieza: true, combustible: true, aceite: true, agua: true, ruedas: true }, nota: null, conforme: null, ...otros,
+  };
 }
-/** Como privado.vehiculo_de(). */
-function vehiculoDemo(cual: (u: UsoVehiculoDemo) => boolean): VehiculoEnUso | null {
-  const u = estado().usosVehiculo.find((x) => !x.hasta && cual(x));
-  const v = u && estado().vehiculos.find((x) => x.id === u.vehiculoId);
-  return v ? { id: v.id, nombre: v.nombre, patente: v.patente, modelo: v.modelo, conductorId: u.conductorId, conductor: u.conductorId ? nombreDe(u.conductorId) : null } : null;
+/** Como privado.vehiculo_de(): hoy, el que tiene (o le están dando) alguno de ellos; otro día, el que tuvo. */
+function vehiculoDemo(gente: string[], fecha: string): VehiculoEnUso | null {
+  const e = estado();
+  const suyas = e.entregasVehiculo.filter((x) => gente.includes(x.usuarioId));
+  const t =
+    fecha >= diaDe(new Date())
+      ? (suyas.find((x) => x.estado === 'vigente') ?? suyas.find((x) => x.estado === 'pendiente'))
+      : suyas.filter((x) => x.desde && diaDe(x.desde) <= fecha && (!x.hasta || diaDe(x.hasta) >= fecha)).sort((a, b) => b.desde!.localeCompare(a.desde!))[0];
+  const v = t && e.vehiculos.find((x) => x.id === t.vehiculoId);
+  return v
+    ? { id: v.id, nombre: v.nombre, patente: v.patente, modelo: v.modelo, conductorId: t.usuarioId, conductor: nombreDe(t.usuarioId), pendiente: t.estado === 'pendiente', entregaId: t.id }
+    : null;
+}
+const verEntregaDemo = ({ anteriorId, ...x }: EntregaVehiculoDemo): EntregaVehiculo => ({
+  ...x, quien: nombreDe(x.usuarioId), anterior: anteriorId ? nombreDe(anteriorId) : null, pedidaPor: '',
+});
+function verEventoDemo({ reglaId, avisoAntes, creadoPor, cerradoPorId, ...x }: EventoVehiculoDemo): EventoVehiculo {
+  const km = estado().vehiculos.find((v) => v.id === x.vehiculoId)?.kilometros ?? null;
+  const toca = x.estado === 'pendiente' && (!reglaId || (x.venceKm !== null && km !== null && km >= x.venceKm - avisoAntes)
+    || (x.venceEl !== null && diaDe(new Date()) >= sumarDias(x.venceEl, -avisoAntes)));
+  return { ...x, automatico: reglaId !== null, toca, pidio: creadoPor && !reglaId ? nombreDe(creadoPor) : null, cerradoPor: cerradoPorId ? nombreDe(cerradoPorId) : null };
+}
+const tieneVehiculoDemo = (vehiculoId: string) => estado().entregasVehiculo.find((x) => x.vehiculoId === vehiculoId && x.estado === 'vigente');
+/** Como privado.revisar_eventos(): el próximo de cada regla que no tiene uno abierto. */
+function revisarEventosDemo(empresaId: string) {
+  const e = estado();
+  for (const r of e.reglasVehiculo.filter((x) => x.empresaId === empresaId && x.activo)) {
+    for (const v of e.vehiculos.filter((x) => x.empresaId === empresaId && x.activo && (!r.vehiculoId || r.vehiculoId === x.id))) {
+      const suyos = e.eventosVehiculo.filter((x) => x.reglaId === r.id && x.vehiculoId === v.id);
+      if (suyos.some((x) => x.estado === 'pendiente')) continue;
+      const ult = suyos.sort((a, b) => (b.cerradoEn ?? '').localeCompare(a.cerradoEn ?? ''))[0];
+      const hecho = ult?.estado === 'hecho';
+      let venceKm: number | null = null;
+      let venceEl: string | null = null;
+      if (r.tipo === 'cada_meses') {
+        const d = new Date(`${!ult ? diaDe(new Date()) : hecho ? diaDe(ult.cerradoEn!) : ult.venceEl}T12:00:00Z`);
+        d.setUTCMonth(d.getUTCMonth() + r.valor);
+        venceEl = d.toISOString().slice(0, 10);
+      } else if (v.kilometros === null || (r.tipo === 'a_km' && (ult || v.kilometros >= r.valor))) continue;
+      else if (r.tipo === 'a_km') venceKm = r.valor;
+      else venceKm = !ult ? (Math.floor(v.kilometros / r.valor) + 1) * r.valor : ((hecho ? ult.cerradoKm : ult.venceKm) ?? v.kilometros) + r.valor;
+      e.eventosVehiculo.push({
+        id: `evt-${crypto.randomUUID()}`, vehiculoId: v.id, reglaId: r.id, avisoAntes: r.avisoAntes, titulo: r.titulo, detalle: null, venceKm, venceEl,
+        estado: 'pendiente', creadoEn: new Date().toISOString(), creadoPor: null, cerradoEn: null, cerradoPorId: null, cerradoKm: null,
+      });
+    }
+  }
 }
 function sacarDemo(empresaId: string, usuarioId: string, fecha: string, menos: string | null) {
   for (const c of estado().cuadrillas) {
@@ -2184,13 +2279,7 @@ function crearSeguimiento() {
     marcasVisita,
     tareasDiarias,
     cuadrillas,
-    // Vehículos (ADR 155): hoy Tomás maneja la Kangoo 1; la Partner está libre y la Kangoo 3, en el mecánico (inactiva).
-    vehiculos: [
-      { id: 'veh-1', empresaId: 'emp-demo-1', nombre: 'Kangoo 1', patente: 'AB123CD', modelo: 'Renault Kangoo', activo: true, version: 1 },
-      { id: 'veh-2', empresaId: 'emp-demo-1', nombre: 'Partner 2', patente: 'AC456DE', modelo: 'Peugeot Partner', activo: true, version: 1 },
-      { id: 'veh-3', empresaId: 'emp-demo-1', nombre: 'Kangoo 3', patente: null, modelo: null, activo: false, version: 1 },
-    ],
-    usosVehiculo: [{ vehiculoId: 'veh-1', empresaId: 'emp-demo-1', fecha: diaDe(new Date(ahora)), cuadrillaId: 'cua-2', usuarioId: null, conductorId: 'usr-tec', hasta: null }],
+    ...crearVehiculos(ahora),
     pedidosUbicacion: [],
     entregas,
     notificaciones: [
@@ -4637,20 +4726,19 @@ export const repositorioDemo: Repositorio = {
         .filter((c) => c.integrantes.some((i) => alcance(i.usuarioId)) && (!c.terminadaEn || c.integrantes.some((i) => i.estado === 'confirmado')))
         .map((c) => ({
           id: c.id, numero: c.numero, creadoEn: c.creadoEn, desdePanel: c.desdePanel, armadaPor: nombreDe(c.creadoPor), terminadaEn: c.terminadaEn,
-          vehiculo: vehiculoDemo((x) => x.cuadrillaId === c.id),
+          vehiculo: vehiculoDemo(c.integrantes.filter((i) => !i.hasta || (!!c.terminadaEn && i.hasta >= c.terminadaEn)).map((i) => i.usuarioId), c.fecha),
           integrantes: c.integrantes.filter((i) => !i.hasta || i.estado === 'confirmado').map((i) => ({ ...i, nombre: nombreDe(i.usuarioId), gestionable: alcance(i.usuarioId) })),
         })),
       sueltos: e.usuarios
         .filter((x) => vaEnCuadrilla(x, empresaId) && alcance(x.usuarioId) && !ocupados.has(x.usuarioId))
-        .map((x) => ({ id: x.usuarioId, nombre: nombreDe(x.usuarioId), vehiculo: vehiculoDemo((y) => y.usuarioId === x.usuarioId && y.fecha === fecha) }))
+        .map((x) => ({ id: x.usuarioId, nombre: nombreDe(x.usuarioId), vehiculo: vehiculoDemo([x.usuarioId], fecha) }))
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
       vehiculos: e.vehiculos
         .filter((v) => v.empresaId === empresaId && v.activo)
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
         .map((v) => {
-          const uso = e.usosVehiculo.find((x) => x.vehiculoId === v.id && x.fecha === fecha && !x.hasta);
-          const c = uso?.cuadrillaId ? e.cuadrillas.find((x) => x.id === uso.cuadrillaId) : null;
-          return { id: v.id, nombre: v.nombre, patente: v.patente, modelo: v.modelo, loTiene: uso ? (c ? `Cuadrilla ${c.numero}` : nombreDe(uso.usuarioId!)) : null };
+          const t = tieneVehiculoDemo(v.id);
+          return { id: v.id, nombre: v.nombre, patente: v.patente, modelo: v.modelo, kilometros: v.kilometros, loTieneId: t?.usuarioId ?? null, loTiene: t ? nombreDe(t.usuarioId) : null };
         }),
     };
     return salida;
@@ -4703,9 +4791,9 @@ export const repositorioDemo: Repositorio = {
     const c = estado().cuadrillas.find((x) => x.id === cuadrillaId && !x.terminadaEn);
     const alcance = c ? await alcanceCuadrillas(c.empresaId) : null;
     if (!c || !alcance || c.integrantes.some((i) => !i.hasta && !alcance(i.usuarioId))) return SIN_PERMISO;
-    for (const i of c.integrantes) i.hasta ??= new Date().toISOString();
-    c.terminadaEn = new Date().toISOString();
-    soltarVehiculoDemo((x) => x.cuadrillaId === c.id);
+    const fin = new Date().toISOString();
+    for (const i of c.integrantes) i.hasta ??= fin;
+    c.terminadaEn = fin;
     return { ok: true };
   },
 
@@ -4752,10 +4840,37 @@ export const repositorioDemo: Repositorio = {
     };
   },
 
-  async vehiculos(empresaId) {
-    const u = await usuarioActual();
-    if (!u || !((await puedeEn(empresaId, 'vehiculos.administrar')) || (await permisosDe(empresaId))['cuadrillas.gestionar'])) return [];
-    return estado().vehiculos.filter((v) => v.empresaId === empresaId).map(({ empresaId: _e, ...v }) => v).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+  async estadoVehiculos(empresaId) {
+    if (!(await puedeEn(empresaId, 'vehiculos.administrar'))) return null;
+    const e = estado();
+    return e.vehiculos
+      .filter((v) => v.empresaId === empresaId)
+      .map(({ empresaId: _e, ...v }) => {
+        const suyas = e.entregasVehiculo.filter((x) => x.vehiculoId === v.id);
+        const ultima = suyas.filter((x) => x.desde).sort((a, b) => b.desde!.localeCompare(a.desde!))[0];
+        const pendiente = suyas.find((x) => x.estado === 'pendiente');
+        return {
+          ...v,
+          ultima: ultima ? verEntregaDemo(ultima) : null,
+          pendiente: pendiente ? verEntregaDemo(pendiente) : null,
+          eventos: e.eventosVehiculo.filter((x) => x.vehiculoId === v.id && x.estado === 'pendiente').map(verEventoDemo)
+            .sort((a, b) => (a.venceEl ?? '9').localeCompare(b.venceEl ?? '9') || (a.venceKm ?? 9e9) - (b.venceKm ?? 9e9)),
+          multasSinPagar: e.multasVehiculo.filter((m) => m.vehiculoId === v.id && !m.anulada && !m.pagadaEn).length,
+        };
+      })
+      .sort((a, b) => Number(b.activo) - Number(a.activo) || a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+  },
+
+  async historialVehiculo(empresaId, vehiculoId) {
+    const e = estado();
+    const v = e.vehiculos.find((x) => x.id === vehiculoId && x.empresaId === empresaId);
+    if (!v || !(await puedeEn(empresaId, 'vehiculos.administrar'))) return null;
+    return {
+      entregas: e.entregasVehiculo.filter((x) => x.vehiculoId === vehiculoId && x.desde).sort((a, b) => b.desde!.localeCompare(a.desde!)).map(verEntregaDemo),
+      eventos: e.eventosVehiculo.filter((x) => x.vehiculoId === vehiculoId && x.estado !== 'pendiente').sort((a, b) => b.cerradoEn!.localeCompare(a.cerradoEn!)).map(verEventoDemo),
+      multas: e.multasVehiculo.filter((m) => m.vehiculoId === vehiculoId).sort((a, b) => b.fecha.localeCompare(a.fecha))
+        .map((m) => ({ ...m, vehiculo: v.nombre, quien: m.usuarioId ? nombreDe(m.usuarioId) : null })),
+    };
   },
 
   async guardarVehiculo(empresaId, id, datos, version) {
@@ -4768,33 +4883,122 @@ export const repositorioDemo: Repositorio = {
     if (!id) {
       const nuevo = { ...datos, id: `veh-${crypto.randomUUID()}`, empresaId, version: 1 };
       e.vehiculos.push(nuevo);
+      revisarEventosDemo(empresaId);
       return { ok: true, datos: { id: nuevo.id } };
     }
     const v = e.vehiculos.find((x) => x.id === id && x.empresaId === empresaId);
     if (!v) return SIN_PERMISO;
     if (v.version !== version) return CONFLICTO;
     Object.assign(v, datos, { version: v.version + 1 });
+    if (!v.activo) {
+      for (const x of e.entregasVehiculo.filter((y) => y.vehiculoId === id)) {
+        if (x.estado === 'pendiente') x.estado = 'cancelada';
+        if (x.estado === 'vigente') Object.assign(x, { estado: 'terminada', hasta: new Date().toISOString() });
+      }
+    }
+    revisarEventosDemo(empresaId);
     return { ok: true, datos: { id } };
   },
 
-  async asignarVehiculo(empresaId, vehiculoId, para) {
-    // Como public.asignar_vehiculo(), para quien usa el panel.
+  async entregarVehiculo(empresaId, vehiculoId, usuarioId) {
+    // Como public.entregar_vehiculo(), para quien usa el panel.
     const alcance = await alcanceCuadrillas(empresaId);
-    if (!alcance) return SIN_PERMISO;
     const e = estado();
-    const c = 'cuadrillaId' in para ? e.cuadrillas.find((x) => x.id === para.cuadrillaId && x.empresaId === empresaId && !x.terminadaEn) : null;
-    if ('cuadrillaId' in para ? !c?.integrantes.some((i) => !i.hasta && alcance(i.usuarioId)) : !alcance(para.usuarioId)) return SIN_PERMISO;
-    const fecha = 'cuadrillaId' in para ? c!.fecha : para.fecha;
-    if (fecha < diaDe(new Date())) return { ok: false, codigo: 'validacion', mensaje: 'Ese día no se puede cambiar.' };
-    if (vehiculoId && !e.vehiculos.some((v) => v.id === vehiculoId && v.empresaId === empresaId && v.activo)) {
-      return { ok: false, codigo: 'validacion', mensaje: 'Ese vehículo no está en la lista.' };
+    const v = e.vehiculos.find((x) => x.id === vehiculoId && x.empresaId === empresaId && x.activo);
+    const tiene = tieneVehiculoDemo(vehiculoId);
+    if (!alcance || (tiene && !alcance(tiene.usuarioId)) || (usuarioId && !alcance(usuarioId))) return SIN_PERMISO;
+    if (!v) return { ok: false, codigo: 'validacion', mensaje: 'Ese vehículo no está en la lista.' };
+    if (usuarioId && tiene?.usuarioId === usuarioId) return { ok: false, codigo: 'validacion', mensaje: `Ese vehículo ya lo tiene ${nombreDe(usuarioId)}.` };
+    for (const x of e.entregasVehiculo) if (x.estado === 'pendiente' && (x.vehiculoId === vehiculoId || x.usuarioId === usuarioId)) x.estado = 'cancelada';
+    if (!usuarioId) {
+      if (tiene) Object.assign(tiene, { estado: 'terminada', hasta: new Date().toISOString() });
+      return { ok: true };
     }
-    const cuadrillaId = c?.id ?? null;
-    const usuarioId = 'usuarioId' in para ? para.usuarioId : null;
-    soltarVehiculoDemo((x) => x.fecha === fecha && (x.vehiculoId === vehiculoId || (cuadrillaId ? x.cuadrillaId === cuadrillaId : x.usuarioId === usuarioId)));
-    if (vehiculoId) {
-      e.usosVehiculo.push({ vehiculoId, empresaId, fecha, cuadrillaId, usuarioId, conductorId: 'cuadrillaId' in para ? para.conductorId : usuarioId, hasta: null });
+    e.entregasVehiculo.push(entregaDemo(`evh-${crypto.randomUUID()}`, vehiculoId, usuarioId, '', { estado: 'pendiente', desdePanel: true, desde: null, kilometros: null, control: null }));
+    notificarDemo(empresaId, usuarioId, 'vehiculo.entrega', `Te toca llevar ${v.nombre}`, 'Completá el control para recibirlo.', '');
+    return { ok: true };
+  },
+
+  async cancelarEntregaVehiculo(entregaId) {
+    const e = estado();
+    const x = e.entregasVehiculo.find((y) => y.id === entregaId);
+    const v = e.vehiculos.find((y) => y.id === x?.vehiculoId);
+    if (!x || !v || !(await alcanceCuadrillas(v.empresaId))?.(x.usuarioId)) return SIN_PERMISO;
+    if (x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'Esa entrega ya se resolvió.' };
+    x.estado = 'cancelada';
+    return { ok: true };
+  },
+
+  async quienTeniaVehiculo(empresaId, vehiculoId, fecha, hora) {
+    if (!(await puedeEn(empresaId, 'vehiculos.administrar'))) return [];
+    const ini = Date.parse(inicioDia(fecha, hora ?? '00:00'));
+    const fin = ini + (hora ? 60_000 : 86_400_000);
+    if (ini > Date.now()) return [];
+    return estado()
+      .entregasVehiculo.filter((x) => x.vehiculoId === vehiculoId && x.desde && Date.parse(x.desde) < fin && (!x.hasta || Date.parse(x.hasta) > ini))
+      .sort((a, b) => a.desde!.localeCompare(b.desde!))
+      .map((x) => ({ id: x.usuarioId, nombre: nombreDe(x.usuarioId), desde: x.desde!, hasta: x.hasta }));
+  },
+
+  async reglasVehiculo(empresaId) {
+    if (!(await puedeEn(empresaId, 'vehiculos.administrar'))) return [];
+    return estado().reglasVehiculo.filter((r) => r.empresaId === empresaId).map(({ empresaId: _e, ...r }) => r).sort((a, b) => Number(b.activo) - Number(a.activo));
+  },
+
+  async guardarReglaVehiculo(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'vehiculos.administrar'))) return SIN_PERMISO;
+    const e = estado();
+    const r = id ? e.reglasVehiculo.find((x) => x.id === id && x.empresaId === empresaId) : null;
+    if (id && !r) return SIN_PERMISO;
+    if (r) {
+      if (r.version !== version) return CONFLICTO;
+      Object.assign(r, datos, { version: r.version + 1 });
+      e.eventosVehiculo = e.eventosVehiculo.filter((x) => x.reglaId !== id || x.estado !== 'pendiente');
+    } else e.reglasVehiculo.push({ ...datos, id: `reg-${crypto.randomUUID()}`, empresaId, version: 1 });
+    revisarEventosDemo(empresaId);
+    return { ok: true };
+  },
+
+  async crearEventoVehiculo(empresaId, vehiculoId, datos) {
+    const u = await usuarioActual();
+    const e = estado();
+    const v = e.vehiculos.find((x) => x.id === vehiculoId && x.empresaId === empresaId && x.activo);
+    if (!u || !v || !(await puedeEn(empresaId, 'vehiculos.administrar'))) return SIN_PERMISO;
+    e.eventosVehiculo.push({
+      id: `evt-${crypto.randomUUID()}`, vehiculoId, reglaId: null, avisoAntes: 0, ...datos, venceKm: null, estado: 'pendiente',
+      creadoEn: new Date().toISOString(), creadoPor: u.usuarioId, cerradoEn: null, cerradoPorId: null, cerradoKm: null,
+    });
+    notificarDemo(empresaId, tieneVehiculoDemo(vehiculoId)?.usuarioId ?? null, 'vehiculo.evento', `${datos.titulo}: ${v.nombre}`, `Lo pidió ${nombreDe(u.usuarioId)}.`, '');
+    return { ok: true };
+  },
+
+  async cerrarEventoVehiculo(eventoId, hecho) {
+    const u = await usuarioActual();
+    const e = estado();
+    const x = e.eventosVehiculo.find((y) => y.id === eventoId);
+    const v = e.vehiculos.find((y) => y.id === x?.vehiculoId);
+    if (!u || !x || !v || !(await puedeEn(v.empresaId, 'vehiculos.administrar'))) return SIN_PERMISO;
+    if (x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'Ese pendiente ya se cerró.' };
+    Object.assign(x, { estado: hecho ? 'hecho' : 'cancelado', cerradoEn: new Date().toISOString(), cerradoPorId: u.usuarioId, cerradoKm: v.kilometros });
+    revisarEventosDemo(v.empresaId);
+    return { ok: true };
+  },
+
+  async guardarMultaVehiculo(empresaId, id, datos, version) {
+    const e = estado();
+    const v = e.vehiculos.find((x) => x.id === datos.vehiculoId && x.empresaId === empresaId);
+    if (!v || !(await puedeEn(empresaId, 'vehiculos.administrar'))) return SIN_PERMISO;
+    if (datos.fecha > diaDe(new Date())) return { ok: false, codigo: 'validacion', mensaje: 'Revisá la fecha de la multa.' };
+    if (datos.acta && e.multasVehiculo.some((m) => m.id !== id && !m.anulada && m.acta?.toLowerCase() === datos.acta!.toLowerCase())) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya cargaste una multa con ese número de acta.' };
     }
+    const m = id ? e.multasVehiculo.find((x) => x.id === id && x.vehiculoId === v.id) : null;
+    if (id && !m) return SIN_PERMISO;
+    if (m && m.version !== version) return CONFLICTO;
+    const avisar = datos.usuarioId !== (m?.usuarioId ?? null) && !datos.anulada;
+    if (m) Object.assign(m, datos, { version: m.version + 1, ...(datos.usuarioId !== m.usuarioId ? { eraYo: null } : {}) });
+    else e.multasVehiculo.push({ ...datos, id: `mul-${crypto.randomUUID()}`, eraYo: null, version: 1 });
+    if (avisar) notificarDemo(empresaId, datos.usuarioId, 'vehiculo.multa', `Llegó una multa de ${v.nombre}`, `${datos.motivo}.`, '');
     return { ok: true };
   },
 

@@ -38,6 +38,10 @@ export const TIPOS_AVISO = {
   // Cuadrillas (ADR 154).
   'cuadrilla.invitacion': { grupo: 'mis_tareas', etiqueta: 'Me suman a una cuadrilla', permisos: ['informe_diario.cargar'], destino: 'propio' },
   'cuadrilla.cambio': { grupo: 'mis_tareas', etiqueta: 'Cambia mi cuadrilla', permisos: ['informe_diario.cargar'], destino: 'propio' },
+  // Vehículos (ADR 156).
+  'vehiculo.entrega': { grupo: 'mis_tareas', etiqueta: 'Me entregan o reciben un vehículo', permisos: ['informe_diario.cargar'], destino: 'propio' },
+  'vehiculo.evento': { grupo: 'mis_tareas', etiqueta: 'Hay algo para hacerle a mi vehículo', permisos: ['informe_diario.cargar'], destino: 'propio' },
+  'vehiculo.multa': { grupo: 'mis_tareas', etiqueta: 'Llega una multa de un día que manejé', permisos: ['informe_diario.cargar'], destino: 'propio' },
   // Técnicos: herramientas, ropa, EPP y repuestos.
   'entrega.asignada': { grupo: 'entregas', etiqueta: 'Tengo cosas para retirar', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
   'entrega.cerca': { grupo: 'entregas', etiqueta: 'Estoy (o el técnico está) donde se retira', permisos: ['entregas.ver', 'entregas.registrar'], destino: 'propio' },
@@ -73,6 +77,7 @@ export const TIPOS_AVISO = {
   'tecnico.se_fue': { grupo: 'gestion', etiqueta: 'Un técnico se fue de un local', permisos: ['tecnicos.consultar_ubicacion'], destino: 'gestion' },
   'tecnico.sin_ubicacion': { grupo: 'gestion', etiqueta: 'Un técnico dejó de mandar su ubicación', permisos: ['tecnicos.consultar_ubicacion'], destino: 'gestion' },
   'cuadrilla.gestion': { grupo: 'gestion', etiqueta: 'Un técnico cambia o sale de una cuadrilla', permisos: ['tecnicos.administrar', 'cuadrillas.gestionar'], destino: 'gestion', ajeno: true },
+  'vehiculo.gestion': { grupo: 'gestion', etiqueta: 'Un vehículo necesita algo', permisos: ['vehiculos.administrar'], destino: 'gestion' },
   'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
   // Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035).
   'solicitud.estado': { grupo: 'solicitudes', etiqueta: 'Cambia el estado de mi solicitud', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
