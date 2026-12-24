@@ -1,7 +1,7 @@
 # Vehículos
 
 **Para qué sirve:** la lista de vehículos de la empresa. Quién lleva cada uno se elige cada día (ADR 155).
-**Quién la ve:** permiso `vehiculos.administrar` (Administrador y Coordinador) · **Cómo se llega:** Personal › **Vehículos** (`/admin/vehiculos`)
+**Quién la ve:** permiso `vehiculos.administrar` (Administrador y Coordinador) · **Cómo se llega:** Personal › **Vehículos**, o el botón **Vehículos** de Cuadrillas en vivo (`/admin/vehiculos`)
 
 Ayuda: "Los vehículos rotan: quién lleva cada uno se elige cada día en Cuadrillas."
 

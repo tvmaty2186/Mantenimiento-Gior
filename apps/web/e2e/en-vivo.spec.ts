@@ -71,7 +71,9 @@ test.describe('Cuadrillas en vivo y vehículos', () => {
 
   test('cargar un vehículo, corregir la patente y darlo de baja', async ({ page }) => {
     await ingresar(page);
-    await page.goto('/admin/vehiculos');
+    await page.goto('/admin/tecnicos/en-vivo');
+    await page.locator('#contenido').getByRole('link', { name: 'Vehículos', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/vehiculos$/);
     await page.getByLabel('Nombre').fill('Trafic 9');
     await page.getByLabel('Patente').fill('ab');
     await page.getByRole('button', { name: 'Agregar vehículo' }).click();

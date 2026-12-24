@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { EllipsisVertical, GripVertical, Truck, Users } from 'lucide-react';
 import { colorCuadrilla, cuadrillaDe, nombresJuntos, type CuadrillasDelDia, type EscenaEnVivo, type GrupoEnVivo, type PersonaEnVivo, type PuntoEscena } from '@gior/shared';
 import { Boton, cx, textos } from '@gior/ui';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
 import Link from '@/componentes/Enlace';
 import { BotonIcono } from '@/componentes/BotonIcono';
 import { Mapa } from '@/componentes/Mapa';
@@ -41,6 +42,7 @@ export function PantallaEnVivo({
   fecha,
   submenu,
   veTickets,
+  cargaVehiculos,
 }: {
   dia: CuadrillasDelDia;
   escena: EscenaEnVivo;
@@ -49,6 +51,7 @@ export function PantallaEnVivo({
   fecha: string;
   submenu: ReactNode;
   veTickets: boolean;
+  cargaVehiculos: boolean;
 }) {
   const router = useRouter();
   const c = useCuadrillas(dia);
@@ -307,6 +310,11 @@ export function PantallaEnVivo({
       <div className="flex flex-wrap items-center justify-between gap-3">
         {submenu}
         <div className="flex flex-wrap gap-2">
+          {cargaVehiculos ? (
+            <BotonEnlace href="/admin/vehiculos" variante="secundario" icono={<Truck className="size-5" />}>
+              {textos.titulos.vehiculos}
+            </BotonEnlace>
+          ) : null}
           <Boton variante="secundario" icono={<Users className="size-5" />} onClick={() => c.elegir({ modo: 'armar', elegidos: [] })}>
             {textos.botones.armarCuadrilla}
           </Boton>

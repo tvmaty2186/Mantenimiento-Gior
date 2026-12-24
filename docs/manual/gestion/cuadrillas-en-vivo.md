@@ -2,7 +2,7 @@
 
 **Para qué sirve:** ver dónde está cada cuadrilla ahora, en qué vehículo anda, y mover técnicos ahí mismo (ADR 155).
 **Quién la ve:** permisos `cuadrillas.ver_en_vivo` y `cuadrillas.gestionar` (Administrador y Coordinador: todos los técnicos; Supervisor regional: sus técnicos a cargo) ·
-**Cómo se llega:** Personal › **Cuadrillas en vivo**, o Técnicos › **En vivo** (`/admin/tecnicos/en-vivo`)
+**Cómo se llega:** Inicio › **Cuadrillas en vivo**, Personal › **Cuadrillas en vivo**, o Técnicos › **En vivo** (`/admin/tecnicos/en-vivo`)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -10,6 +10,7 @@
 | "Hoy, jueves, 24/12/2026 · Se actualiza solo" | Texto | La pantalla se renueva cada 30 segundos, salvo mientras arrastrás o elegís algo | — |
 | "N en locales" (verde), "N en viaje" (naranja), "N sin señal" (gris) | Contadores | Cuántos técnicos hay en cada estado | — |
 | "3 de 4 vehículos en uso" | Contador | Vehículos que tiene alguien hoy, sobre los activos | Sin vehículos cargados |
+| **Vehículos** | Botón | Abre la lista de vehículos (ver `vehiculos.md`) | Sin permiso `vehiculos.administrar` |
 | **Armar cuadrilla** | Botón | Abre la misma ventana que en `cuadrillas.md` | — |
 | **Dibujo** / **Mapa** | Botones | Cambian la vista. En el mapa cada técnico es un círculo del color de su cuadrilla | — |
 | **Técnicos** | Lista (a la izquierda; en el celular, abajo) | Cada uno con el borde del color de su cuadrilla y dónde está. Tocarlo abre su ficha | — |

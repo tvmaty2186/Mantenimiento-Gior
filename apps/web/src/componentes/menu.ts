@@ -148,6 +148,7 @@ const MADRE: Record<string, string> = {
   '/admin/reportes': '/admin/tablero',
   '/admin/turnos': '/admin/tecnicos',
   '/admin/tecnicos/indicadores': '/admin/tecnicos',
+  '/admin/vehiculos': '/admin/tecnicos/en-vivo',
   '/admin/auditorias': '/admin/herramientas',
   '/admin/stock/depositos': '/admin/stock',
   // Coordinadores y administrador (ven Técnicos) tienen Informes diarios en su lugar; el supervisor regional, que no

@@ -26,12 +26,13 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 | 8 | Equipos | Los equipos de cada local |
 | 9 | Documentos | Papeles con vencimiento de locales y equipos |
 | 10 | Técnicos | Los técnicos. Adentro, los botones **Turnos y guardias** y **Especialidades** |
-| 11 | Seguimiento GPS | Dónde están los técnicos |
-| 12 | Stock | Repuestos y materiales |
-| 13 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
-| 14 | Solicitudes | Pedidos de materiales y herramientas |
-| 15 | Entregas | Entregas de materiales y herramientas a técnicos |
-| 16 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho, historial y errores (ver [Configuración](configuracion.md)) |
+| 11 | Cuadrillas en vivo | Dónde está cada cuadrilla ahora, para moverlas y elegir vehículo (ver `cuadrillas-en-vivo.md`) |
+| 12 | Seguimiento GPS | Dónde están los técnicos |
+| 13 | Stock | Repuestos y materiales |
+| 14 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
+| 15 | Solicitudes | Pedidos de materiales y herramientas |
+| 16 | Entregas | Entregas de materiales y herramientas a técnicos |
+| 17 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho, historial y errores (ver [Configuración](configuracion.md)) |
 
 El menú de la barra de arriba (Operación, Activos, Personal, Materiales, Configuración) sigue teniendo **todas** las pantallas, en el mismo orden que Inicio. En Configuración, la primera opción, **Ver todo**, abre la pantalla Configuración.
 

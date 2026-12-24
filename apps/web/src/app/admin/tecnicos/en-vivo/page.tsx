@@ -31,6 +31,7 @@ export default async function PaginaEnVivo({ searchParams }: { searchParams: Pro
         fecha={`${textos.botones.hoy}, ${diaLargo(hoy).split(' ')[0]} ${diaConAnio(hoy)}`}
         submenu={<SubmenuTecnicos activo="enVivo" permisos={permisos} />}
         veTickets={puede(permisos, 'tickets.ver')}
+        cargaVehiculos={puede(permisos, 'vehiculos.administrar')}
       />
     </div>
   );
