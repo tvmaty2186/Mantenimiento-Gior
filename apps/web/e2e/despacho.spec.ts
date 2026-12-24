@@ -52,13 +52,12 @@ test.describe('Despacho de tareas', () => {
     await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
     await expect(page.getByRole('link', { name: `Te asignaron la ${codigo}` })).toBeVisible();
 
-    // El local pide asistencia inmediata desde su portal (con peligro queda Urgente e inmediata): el ticket pasa solo a OT.
+    // El local pide asistencia inmediata desde su portal (con prioridad Urgente queda inmediata): el ticket pasa solo a OT.
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
-    await page.getByLabel(/¿De qué tipo es\?/).selectOption({ label: 'Electricidad' });
-    const chispas = page.getByRole('checkbox', { name: 'Chispas o humo', exact: true });
-    await chispas.locator('xpath=ancestor::label[1]').click();
-    await page.getByLabel(/Contá algo más/).fill('Se cortó la luz de la cocina');
+    await page.getByLabel(/^Especialidad/).selectOption({ label: 'Electricidad' });
+    await page.getByLabel('Prioridad').selectOption({ label: 'Urgente' });
+    await page.getByLabel('Contá el problema').fill('Se cortó la luz de la cocina');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page).toHaveURL(/\/local\/tickets\/[\w-]+\?creado=1$/);
     const pedido = new URL(page.url()).pathname.split('/').pop()!;
