@@ -120,7 +120,7 @@ export default async function PaginaHerramienta({
         </>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
         <section aria-labelledby="tenencia" className="hoja flex flex-col gap-4 p-5">
           <h2 id="tenencia" className="text-xl font-semibold">{textos.etiquetas.dondeEsta}</h2>
           {t ? (

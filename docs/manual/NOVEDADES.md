@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-24 | gestion/seguimiento.md | **Mapas**: al bajar la página, el mapa ya no tapa la barra de arriba ni el menú abierto. No hace falta rehacer videos. |
 | 2026-12-24 | gestion/ficha-ot.md, gestion/locales.md, gestion/herramientas.md, gestion/solicitudes.md, gestion/vehiculos.md, gestion/nuevo-ticket.md, gestion/comprobantes.md, tecnicos/app.md | **Los historiales arrancan cerrados** (ADR 162): se abren y cierran tocando el título, con la cantidad de renglones. Historial de la OT (panel y app), de la solicitud, de la herramienta, del equipo y de traslados, **Últimos movimientos** del artículo, **Versiones publicadas** del formulario y, en el vehículo, **Historial de uso** (nuevo título) y **Ya hechos**. Cerrado se sigue viendo lo importante: el motivo, el último comentario o **Falta la firma**. |
 | 2026-12-24 | varias fichas de gestion y tecnicos | **Ortografía**: las siglas van sin "s" en plural (**OT creadas**, **OT asignadas**, **OT sin terminar**; antes "OTs") y **CUIT** siempre en mayúscula. En Auditorías, "Pediles a los técnicos…". No hace falta rehacer videos. |
 | 2026-12-24 | gestion/cuadrillas-en-vivo.md | **Ordenar y filtrar la lista de técnicos**: en Cuadrillas en vivo, arriba de la lista, **Nombre**, **Estado** y **Cuadrilla** abren el mismo menú que las tablas; con filtro, "Mostrando 3 de 20" y **Borrar filtros**. |

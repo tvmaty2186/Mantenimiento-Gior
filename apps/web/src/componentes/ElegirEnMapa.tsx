@@ -78,7 +78,8 @@ export function ElegirEnMapa({ lat, lng, alCambiar }: { lat: string; lng: string
   return (
     <div className="flex flex-col gap-2">
       <p className="text-texto-2">{textos.ayudas.tocaElMapa}</p>
-      <div className="relative">
+      {/* isolate: las capas de Leaflet (z-index hasta 1000) no pasan por encima del menú ni de la barra de arriba. */}
+      <div className="relative isolate">
         <div ref={contenedor} role="region" aria-label={textos.etiquetas.marcarEnMapa} className="h-72 w-full overflow-hidden rounded border border-borde bg-superficie-2 lg:h-80" />
         {cargado ? null : (
           <p role="status" className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center text-texto-2">
