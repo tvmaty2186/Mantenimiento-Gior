@@ -10,7 +10,8 @@ export function FormularioIngreso() {
     <form action={accion} className="flex flex-col gap-5" noValidate>
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <Campo etiqueta={textos.etiquetas.emailOUsuario} error={estado.errores?.email}>
-        <Entrada name="email" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} defaultValue={estado.email} required />
+        {/* React vacía el formulario al terminar: con la clave nueva, el usuario escrito vuelve a quedar (ADR 158). */}
+        <Entrada key={estado.email ?? ''} name="email" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} defaultValue={estado.email} required />
       </Campo>
       <Campo etiqueta={textos.etiquetas.contrasena} error={estado.errores?.contrasena}>
         <Entrada name="contrasena" type="password" autoComplete="current-password" required />

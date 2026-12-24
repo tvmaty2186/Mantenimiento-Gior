@@ -1,9 +1,9 @@
 'use client';
 
-import { useActionState, useTransition, type FormEvent } from 'react';
 import { ArrowRightLeft } from 'lucide-react';
 import { Alerta, Boton, Campo, Entrada, textos } from '@gior/ui';
 import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
+import { useEnvio } from '@/componentes/useEnvio';
 import { trasladarEquipo, type EstadoFormulario } from './acciones';
 
 export function Traslado({
@@ -13,15 +13,8 @@ export function Traslado({
   equipo: { id: string; version: number; localId: string };
   locales: { id: string; nombre: string }[];
 }) {
-  const [estado, accion, enviando] = useActionState<EstadoFormulario, FormData>(trasladarEquipo, {});
-  const [, iniciar] = useTransition();
+  const { estado, enviar, enviando } = useEnvio<EstadoFormulario>(trasladarEquipo, {});
   const e = estado.errores ?? {};
-  const enviar = (ev: FormEvent<HTMLFormElement>) => {
-    ev.preventDefault();
-    const form = ev.currentTarget;
-    const datos = new FormData(form);
-    iniciar(() => accion(datos));
-  };
   return (
     <section aria-labelledby="trasladar" className="hoja p-5">
       <h2 id="trasladar" className="text-xl font-semibold">{textos.titulos.trasladar}</h2>

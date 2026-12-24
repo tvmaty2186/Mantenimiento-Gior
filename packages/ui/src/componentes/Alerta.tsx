@@ -39,6 +39,7 @@ export function Alerta({
   return (
     <div
       role={tono === 'peligro' ? 'alert' : 'status'}
+      data-cartel={tono}
       className={cx('flex items-start gap-3 rounded-lg border-l-4 p-4 text-texto', CLASES[tono], className)}
     >
       <span aria-hidden="true" className={cx('mt-0.5 shrink-0', COLOR_ICONO[tono])}>{ICONOS[tono]}</span>

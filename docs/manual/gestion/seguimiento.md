@@ -26,7 +26,7 @@ Para ver a las **cuadrillas** y mover técnicos, usá **Cuadrillas en vivo** (`c
 | ! Pide asistencia / 1 Tareas programadas | Referencias, debajo de la leyenda | Explican las marquitas de los locales: círculo rojo "!n" arriba = pedidos de asistencia abiertos; cuadrado azul "n" abajo = tareas programadas sin terminar | Ningún local tiene pedidos ni tareas |
 | Lugares del mapa | Marcas con letras | Al pasar el mouse dicen el nombre, qué son y sus avisos (ej.: "Belgrano (Local) – Pide asistencia: 1 · Tareas programadas: 1"). Los técnicos se dibujan **encima** de los locales | — |
 | + / − | Botones | Acercan o alejan el mapa | — |
-| Última posición | Lista | Cada técnico con "En línea" o "Sin señal", cuándo ("Hoy 17:59" o "15/12 17:59") y el lugar donde está o el más cercano ("Cerca de: … (120 m)") | — |
+| Última posición | Lista | Cada técnico con **En el local**, **En el lugar**, **En viaje**, **Detenido** o **Sin señal** (la misma regla que Cuadrillas en vivo), la última señal y el lugar donde está o el más cercano ("Cerca de: … (120 m)") | — |
 | Ver recorrido / Ver todos | Enlace | Muestra en el mapa y en la tabla el recorrido de hoy de ese técnico, o vuelve a todos | — |
 | Ubicación en vivo | Sección | "Le pide la ubicación al celular del técnico en este momento. Solo en el horario de seguimiento." | Sin permiso `tecnicos.consultar_ubicacion` |
 | Técnico | Lista (en Ubicación en vivo) | El técnico al que se le pide la ubicación | — |
@@ -35,6 +35,8 @@ Para ver a las **cuadrillas** y mover técnicos, usá **Cuadrillas en vivo** (`c
 | Locales que piden atención | Tabla | Local (enlace a su ficha), Marca, Localidad, Pide asistencia y Tareas programadas; primero los que piden asistencia. "(Sin ubicación)" si el local no está en el mapa | Sin permiso para ver tickets ni OT |
 | Recorrido de hoy: (técnico) | Tabla | Desde, Hasta, Lugar (o "En viaje") y Posiciones | Sin técnico elegido |
 | Simular (solo demo) | Formulario | Hace de cuenta que el celular llegó a un lugar | Fuera del modo demo |
+
+En el celular los filtros quedan guardados en **Filtros**, así el mapa se ve primero.
 
 ## Acciones
 ### Ver por dónde anduvo un técnico hoy

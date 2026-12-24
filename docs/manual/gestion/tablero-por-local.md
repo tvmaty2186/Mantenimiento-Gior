@@ -22,6 +22,9 @@ Arriba del Tablero hay dos pestañas: **General** (el Tablero de siempre) y **Ta
 
 Columnas de **hoy**: Local (enlace a su tablero), OT abiertas, Vencidas, Para validar, Tickets abiertos, Equipos fuera de
 servicio, Equipos con falla, Última recorrida ("Nunca" si no tuvo).
+Arriba van los locales con problemas (vencidas y equipos fuera de servicio). De entrada se ven las columnas principales;
+**Ver más columnas** (en el celular, **Ver más datos**) suma el resto.
+
 Columnas del **período** (lo creado entre Desde y Hasta): OTs creadas, Para validar o validadas, Fuera de plazo,
 Respuesta (horas), Solución (horas), Preventivas al día, Tickets, Recorridas.
 

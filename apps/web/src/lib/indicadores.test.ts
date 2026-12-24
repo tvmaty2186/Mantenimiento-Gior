@@ -16,7 +16,7 @@ const tk = (localId: string, estado: string, creadoEn = '2026-12-02T00:00:00Z') 
 const eq = (localId: string, estado: Equipo['estado'], activo = true) => ({ localId, estado, activo }) as Equipo;
 
 const ordenes = [
-  ot({ estado: 'validada', tecnicoIds: ['t1'], tecnicos: ['Tomás'], iniciadaEn: '2026-12-01T12:00:00Z', finalizadaEn: '2026-12-01T14:00:00Z', venceEn: '2026-12-02T00:00:00Z' }),
+  ot({ id: 'medida', estado: 'validada', tecnicoIds: ['t1'], tecnicos: ['Tomás'], iniciadaEn: '2026-12-01T12:00:00Z', finalizadaEn: '2026-12-01T14:00:00Z', venceEn: '2026-12-02T00:00:00Z' }),
   ot({ estado: 'en_curso', tecnicoIds: ['t1'], tecnicos: ['Tomás'], venceEn: '2026-12-03T00:00:00Z', iniciadaEn: '2026-12-01T11:00:00Z' }),
   ot({ estado: 'finalizada', tecnicoIds: ['t2'], tecnicos: ['Tamara'], localId: 'bel', localNombre: 'Belgrano', finalizadaEn: '2026-12-05T00:00:00Z', venceEn: '2026-12-04T00:00:00Z' }),
   ot({ estado: 'nueva', origen: 'recorrida', creadoEn: '2026-12-04T10:00:00Z' }),
@@ -50,12 +50,12 @@ describe('indicadoresLocales', () => {
 });
 
 describe('indicadoresTecnicos', () => {
-  const r = indicadoresTecnicos([{ id: 't1', nombre: 'Tomás' }, { id: 't2', nombre: 'Tamara' }, { id: 't3', nombre: 'Teo' }], ordenes, DESDE, HASTA, AHORA);
+  const r = indicadoresTecnicos([{ id: 't1', nombre: 'Tomás' }, { id: 't2', nombre: 'Tamara' }, { id: 't3', nombre: 'Teo' }], ordenes, DESDE, HASTA, AHORA, { medida: 90 });
 
   it('cuenta lo que tiene ahora y lo del período', () => {
     expect(r[0]).toMatchObject({
       ahora: { abiertas: 2, enCurso: 1, vencidas: 1, porValidar: 0 },
-      periodo: { asignadas: 2, terminadas: 1, aTiempo: 100, trabajoHoras: 2, respuestaHoras: 1.5, locales: 1 },
+      periodo: { asignadas: 2, terminadas: 1, aTiempo: 100, trabajoHoras: 1.5, respuestaHoras: 1.5, locales: 1 },
       ultimaTerminada: '2026-12-01T14:00:00Z',
     });
   });

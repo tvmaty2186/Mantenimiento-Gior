@@ -48,9 +48,10 @@ export const PRIORIDAD_ORDEN: Record<PrioridadOrden, { tono: TonoEstado; texto: 
   urgente: { tono: 'peligro', texto: textos.estados.urgente },
 };
 
+/** Respuesta a "Mandar a la guardia" (ADR 158). Suelta, sin la pregunta al lado, va `textos.estados.inmediata`. */
 export const ATENCION: Record<Atencion, { tono: TonoEstado; texto: string }> = {
-  programada: { tono: 'neutro', texto: textos.estados.programada },
-  inmediata: { tono: 'peligro', texto: textos.estados.inmediata },
+  programada: { tono: 'neutro', texto: textos.estados.guardiaNo },
+  inmediata: { tono: 'peligro', texto: textos.estados.guardiaSi },
 };
 
 /** OT-000001 */

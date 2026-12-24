@@ -18,7 +18,7 @@ import {
 import { textos } from '@gior/ui/textos';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoOrden, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { desdeEntradaFechaHora } from '@/lib/fechas';
+import { desdeEntradaFechaHora, diaDe } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 
 const fechaHoraOpcional = z.string().transform((v, ctx) => {
@@ -43,6 +43,10 @@ const esquemaDatos = z
   .superRefine((d, ctx) => {
     if (d.programadaPara && d.venceEn && d.venceEn < d.programadaPara) {
       ctx.addIssue({ code: 'custom', path: ['venceEn'], message: 'El vencimiento no puede ser antes de la fecha programada.' });
+    }
+    // A la guardia es para ahora: con otra fecha se contradice (ADR 158).
+    if (d.atencion === 'inmediata' && d.programadaPara && diaDe(d.programadaPara) > diaDe(new Date())) {
+      ctx.addIssue({ code: 'custom', path: ['programadaPara'], message: textos.mensajes.guardiaEsHoy });
     }
   });
 
@@ -200,6 +204,19 @@ export async function guardarRespuesta(
     version,
   );
   if (!resultado.ok) return { mensaje: resultado.mensaje };
+  if (enviar) {
+    // La recorrida se hace entera desde el panel: con todo enviado se termina sola (ADR 158). Si no se puede,
+    // queda en curso y la ficha muestra "Terminar recorrida".
+    const orden = await repo.orden(empresa.id, ordenId);
+    const formularios = orden?.origen === 'recorrida' ? await repo.formulariosOrden(empresa.id, ordenId) : [];
+    if (orden && orden.origen === 'recorrida' && orden.estado === 'en_curso' && formularios.every((f) => f.respuesta?.estado === 'enviada')) {
+      const t = await repo.cambiarEstadoOrden(empresa.id, ordenId, 'finalizada', null, orden.version);
+      if (t.ok) {
+        rutas(ordenId);
+        redirect(`/admin/ordenes/${ordenId}?recorrida=1`);
+      }
+    }
+  }
   rutas(ordenId);
   if (enviar) redirect(`/admin/ordenes/${ordenId}?formulario=1`);
   redirect(`/admin/ordenes/${ordenId}/formularios/${encodeURIComponent(otFormularioId)}?guardado=1`);
@@ -291,6 +308,19 @@ export async function eliminarRecorrida(ordenId: string, version: number): Promi
   if (!r.ok) return { mensaje: r.mensaje };
   rutas(ordenId);
   redirect(`/admin/ordenes/${ordenId}?recorridaEliminada=1`);
+}
+
+/** Termina una recorrida que quedó en curso con todo enviado (ADR 158). La base controla que sea de quien la hizo. */
+export async function terminarRecorrida(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  if ((await repo.orden(empresa.id, id))?.origen !== 'recorrida') return { mensaje: 'Este cambio de estado no está permitido.' };
+  const r = await repo.cambiarEstadoOrden(empresa.id, id, 'finalizada', null, Number(formulario.get('version')));
+  if (!r.ok) return { mensaje: r.mensaje };
+  rutas(id);
+  redirect(`/admin/ordenes/${id}?recorrida=1`);
 }
 
 /** Suma tickets abiertos del local a una OT que todavía no empezó (ADR 118). */

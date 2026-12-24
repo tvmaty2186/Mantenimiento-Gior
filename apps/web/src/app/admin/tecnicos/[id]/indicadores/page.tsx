@@ -33,16 +33,17 @@ export default async function PaginaIndicadoresTecnico({
   const { empresa, permisos } = await contexto();
   const veTecnicos = puede(permisos, 'tecnicos.ver') || puede(permisos, 'tecnicos.administrar');
   if (!empresa || !veTecnicos || !puede(permisos, 'reportes.ver')) notFound();
+  const periodo = leerPeriodo(await searchParams);
   const repo = await repositorio();
-  const [tecnicos, ordenes] = await Promise.all([
+  const [tecnicos, ordenes, trabajo] = await Promise.all([
     repo.tecnicosDetalle(empresa.id),
     puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') && !periodo.invertidas ? repo.trabajoDeOrdenes(empresa.id, periodo.desdeIso, periodo.hastaIso) : Promise.resolve({}),
   ]);
   const tecnico = tecnicos.find((t) => t.id === id);
   if (!tecnico) notFound();
-  const periodo = leerPeriodo(await searchParams);
   const ahora = Date.now();
-  const [k] = indicadoresTecnicos([{ id, nombre: tecnico.nombre }], ordenes, periodo.desdeIso, periodo.hastaIso, ahora);
+  const [k] = indicadoresTecnicos([{ id, nombre: tecnico.nombre }], ordenes, periodo.desdeIso, periodo.hastaIso, ahora, trabajo);
   if (!k) notFound();
   const abiertas = ordenes
     .filter((o) => o.tecnicoIds.includes(id) && esAbierta(o))

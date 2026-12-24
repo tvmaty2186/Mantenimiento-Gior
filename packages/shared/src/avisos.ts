@@ -95,6 +95,17 @@ export const TIPOS_AVISO = {
   'documento.vence': { grupo: 'documentos', etiqueta: 'Un documento está por vencer', permisos: ['documentos.administrar', 'documentos.ver'], destino: 'gestion' },
 } as const satisfies Record<string, TipoAviso>;
 
+/**
+ * Avisos que solo cuentan algo: no piden hacer nada (ADR 158). En Avisos van en "Para saber", aparte de "Para hacer".
+ * Un aviso nuevo que no esté acá se muestra en "Para hacer": ante la duda, a la vista.
+ */
+export const AVISOS_PARA_SABER = [
+  'tecnico.llego', 'tecnico.se_fue', 'tecnico.sin_ubicacion', 'cuadrilla.gestion', 'cuadrilla.cambio', 'turnos.publicados', 'ot.cancelada',
+  'ticket.estado', 'local.urgencia', 'local.ot_nueva', 'local.tecnico', 'local.ot_estado',
+  'entrega.cancelada', 'entrega.recibida', 'auditoria.revisada',
+] as const satisfies ReadonlyArray<keyof typeof TIPOS_AVISO>;
+export type GrupoLista = 'hacer' | 'saber';
+
 export type CodigoAviso = keyof typeof TIPOS_AVISO;
 export const CODIGOS_AVISO = Object.keys(TIPOS_AVISO) as CodigoAviso[];
 

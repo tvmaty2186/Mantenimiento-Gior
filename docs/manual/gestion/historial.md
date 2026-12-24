@@ -16,7 +16,7 @@ Configuración › Historial (`/admin/historial`)
 | Registro | Texto | De qué es la fila: "OT-000012 · Título", "SOL-000001", o la persona y la fecha (ej.: "Tomás Técnico · 16/12/2026") | — |
 | Qué cambió | Texto | En un cambio, "Dato: antes → después" (hasta 3, y "y N más"); en un alta o una baja, los datos | — |
 | Quién | Texto | "Sistema" si lo hizo una tarea automática; "Persona borrada" si quien lo hizo ya no está en la empresa | — |
-| Ver los anteriores | Enlace | Muestra los días anteriores al último que se ve | Solo cuando se llegó a 1.000 cambios |
+| Más nuevos · Más viejos | Enlaces | Pasan de página: se ven de a 50 | Si hay una sola página |
 
 ### Detalle del cambio
 | Elemento (texto exacto) | Tipo | Qué hace |
@@ -37,8 +37,6 @@ Configuración › Historial (`/admin/historial`)
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|
 | No hay cambios con estos filtros. | No hubo cambios en esas fechas o con ese filtro | Ampliá las fechas |
-| Se ven los 1.000 cambios más nuevos. Ver los anteriores | Hay más de 1.000 | Tocá **Ver los anteriores** o filtrá |
-| Se ven los 1.000 cambios más nuevos. Achicá las fechas para ver los demás. | Hay más de 1.000 en un solo día | Filtrá por tipo o persona |
 | La fecha Desde tiene que ser antes que Hasta. | Las fechas están al revés | Corregilas |
 
 ## Reglas

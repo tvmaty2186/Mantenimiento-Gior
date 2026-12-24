@@ -27,6 +27,7 @@ grupo (ejemplo: Grupo GIOR); cada local puede ser de otra sociedad del grupo (AD
 | Guardar local | Botón | Guarda los datos | Con permiso `locales.editar` |
 | Guardar y volver | Botón (en lugar de "Guardar local") | Cuando el local se crea desde "+ Nuevo local" de otra planilla (ej.: Nueva OT): lo guarda y vuelve a esa planilla con el local elegido (ADR 058) | Solo al crear desde otra planilla |
 | Equipos del local, Agregar equipo | Sección y botón | Equipos del local; agregar uno nuevo | Con permiso `equipos.ver` / `equipos.crear` |
+| Historial del equipo | Sección (en la ficha del equipo) | "OT terminadas: 4. La última, el 20/12/2026." y todas sus OT y tickets, de lo más nuevo a lo más viejo | Con permiso `ordenes.ver` o `tickets.ver` |
 | Imprimir etiquetas | Botón (en Equipos del local) | Abre **Etiquetas QR**: una etiqueta por equipo activo del local, lista para imprimir en A4 | Si el local tiene equipos |
 
 ## Acciones

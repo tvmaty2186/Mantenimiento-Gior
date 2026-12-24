@@ -33,6 +33,7 @@ const esquema = z
     fin: fechaHora('Ingresá cuándo termina.'),
     areaId: z.string().transform((v) => v || null),
     nota: textoOpcional(300, 'Nota'),
+    soloSemana: z.string().transform((v) => v === 'si'),
     repetirHasta: z
       .string()
       .trim()
@@ -48,7 +49,7 @@ const esquema = z
     }
   });
 
-const CAMPOS = ['usuarioId', 'tipo', 'inicio', 'fin', 'areaId', 'nota', 'repetirHasta'] as const;
+const CAMPOS = ['usuarioId', 'tipo', 'inicio', 'fin', 'areaId', 'nota', 'repetirHasta', 'soloSemana'] as const;
 
 export interface EstadoTurno {
   ok?: boolean;
@@ -73,6 +74,7 @@ async function conCualSePisa(
   return otro ? `Ese horario se pisa con ${TIPO_TURNO[otro.tipo].texto.toLowerCase()} (${horarioTurno(otro)}).` : mensaje;
 }
 
+const esFinDeSemana = (dia: string) => [0, 6].includes(new Date(`${dia}T00:00:00Z`).getUTCDay());
 const mas = (iso: string, dias: number) => new Date(Date.parse(iso) + dias * DIA_MS).toISOString();
 
 /** Crea uno o varios turnos (uno por día si se pide repetir) o modifica uno. */
@@ -82,7 +84,7 @@ export async function guardarTurno(_previo: EstadoTurno, formulario: FormData): 
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id') ?? '') || null;
-  const { repetirHasta, ...datos } = r.data;
+  const { repetirHasta, soloSemana, ...datos } = r.data;
   const repo = await repositorio();
   const semana = lunesDe(diaDe(datos.inicio));
 
@@ -93,17 +95,22 @@ export async function guardarTurno(_previo: EstadoTurno, formulario: FormData): 
     const dias = repetirHasta
       ? Math.round((Date.parse(`${repetirHasta}T00:00:00Z`) - Date.parse(`${diaDe(datos.inicio)}T00:00:00Z`)) / DIA_MS)
       : 0;
+    const saltear = (k: number) => soloSemana && dias > 0 && esFinDeSemana(diaDe(mas(datos.inicio, k)));
+    let cargados = 0;
     for (let k = 0; k <= dias; k++) {
+      if (saltear(k)) continue;
       const copia = { ...datos, inicio: mas(datos.inicio, k), fin: mas(datos.fin, k) };
       const resultado = await repo.guardarTurno(empresa.id, null, copia, null);
       if (!resultado.ok) {
         resultado.mensaje = await conCualSePisa(repo, empresa.id, null, copia, resultado.mensaje);
-        if (k > 0) revalidatePath('/admin/turnos', 'layout');
+        if (cargados > 0) revalidatePath('/admin/turnos', 'layout');
         return {
-          mensaje: k === 0 ? resultado.mensaje : `Se cargaron ${k} turnos. El del ${diaCorto(diaDe(copia.inicio))} no: ${resultado.mensaje}`,
+          mensaje: cargados === 0 ? resultado.mensaje : `Se cargaron ${cargados} turnos. El del ${diaCorto(diaDe(copia.inicio))} no: ${resultado.mensaje}`,
         };
       }
+      cargados++;
     }
+    if (cargados === 0) return { errores: { repetirHasta: 'Todos esos días son sábado o domingo.' }, mensaje: 'Revisá los campos marcados.' };
   }
   revalidatePath('/admin/turnos', 'layout');
   revalidatePath('/admin/tecnicos');

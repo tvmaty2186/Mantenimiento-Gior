@@ -54,14 +54,15 @@ export function TablaPlanes({
       },
       {
         id: 'prioridad',
+        secundaria: true,
         titulo: textos.etiquetas.prioridad,
         tipo: 'estado',
         valor: (p) => PRIORIDAD_ORDEN[p.prioridad].texto,
         celda: (p) => <Insignia tono={PRIORIDAD_ORDEN[p.prioridad].tono}>{PRIORIDAD_ORDEN[p.prioridad].texto}</Insignia>,
         anchoContenido: 110,
       },
-      { id: 'especialidad', titulo: textos.etiquetas.especialidad, valor: (p) => p.areaNombre },
-      { id: 'formulario', titulo: textos.etiquetas.formulario, valor: (p) => p.formularioNombre },
+      { id: 'especialidad', secundaria: true, titulo: textos.etiquetas.especialidad, valor: (p) => p.areaNombre },
+      { id: 'formulario', secundaria: true, titulo: textos.etiquetas.formulario, valor: (p) => p.formularioNombre },
     ],
     [],
   );

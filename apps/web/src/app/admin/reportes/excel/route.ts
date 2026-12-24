@@ -42,11 +42,12 @@ export async function GET(pedido: Request) {
   const url = new URL(pedido.url);
   const periodo = leerPeriodo({ desde: url.searchParams.get('desde') ?? undefined, hasta: url.searchParams.get('hasta') ?? undefined });
   const repo = await repositorio();
-  const [ordenes, tickets] = await Promise.all([
+  const [ordenes, tickets, trabajo] = await Promise.all([
     puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { creadasDesde: periodo.desdeIso, creadasHasta: periodo.hastaIso }) : Promise.resolve([]),
     puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { creadosDesde: periodo.desdeIso, creadosHasta: periodo.hastaIso }) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') && !periodo.invertidas ? repo.trabajoDeOrdenes(empresa.id, periodo.desdeIso, periodo.hastaIso) : Promise.resolve({}),
   ]);
-  const r = calcularReporte(ordenes, tickets, periodo.desdeIso, periodo.hastaIso, Date.now());
+  const r = calcularReporte(ordenes, tickets, periodo.desdeIso, periodo.hastaIso, Date.now(), trabajo);
   const anchos = <F,>(c: Col<F>[]) => c.map(([titulo, , ancho]) => ({ width: ancho ?? Math.max(12, titulo.length + 4) }));
   const archivo = await writeExcelFile([
     { data: hoja(LOCALES, r.locales), sheet: textos.titulos.reportePorLocal, columns: anchos(LOCALES), stickyRowsCount: 1 },

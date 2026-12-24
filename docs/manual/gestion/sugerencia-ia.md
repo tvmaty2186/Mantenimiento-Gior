@@ -9,7 +9,7 @@ un ticket abierto o en revisión (`/admin/tickets/<id>`), sección **Sugerencia 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
 | Pedir sugerencia | Botón | Le pide a la IA una propuesta para este ticket | Deshabilitado si la IA no está configurada |
-| Especialidad, Prioridad, Cuándo se atiende, Técnico sugerido | Datos | Lo que propone la IA | Solo con una sugerencia pendiente |
+| Especialidad, Prioridad, Mandar a la guardia, Técnico sugerido | Datos | Lo que propone la IA | Solo con una sugerencia pendiente |
 | Por qué | Texto | La explicación de la IA | Solo con una sugerencia pendiente |
 | Borrador de respuesta | Texto | Una respuesta para el local | Si la IA no escribió borrador |
 | Usar como respuesta | Botón | Copia el borrador al cuadro **Mensaje** de la conversación | Si no hay borrador |

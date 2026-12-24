@@ -14,6 +14,8 @@ describe('historial legible (informe 16/12)', () => {
     expect(resumenCambios('UPDATE', antes, despues, camposCambiados('UPDATE', antes, despues))).toBe(
       'Estado: Asignada → En curso; Título: A → B',
     );
+    expect(valorLegible('en_panol')).toBe('En pañol');
+    expect(valorLegible('de_baja')).toBe('De baja');
     expect(valorLegible('2026-12-16')).toBe('16/12/2026');
     expect(valorLegible('0b8c0b5e-1f1a-4c2b-9a51-6a0e1d2c3b4a')).toBe('Otro registro (vinculado)');
   });

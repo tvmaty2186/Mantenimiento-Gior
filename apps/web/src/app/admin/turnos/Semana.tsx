@@ -2,7 +2,7 @@ import Link from '@/componentes/Enlace';
 import { Insignia, cx, textos } from '@gior/ui';
 import type { Turno } from '@/lib/datos/tipos';
 import { TIPO_TURNO } from '@/componentes/estados';
-import { diaCorto, diaLargo, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
+import { diaCorto, diaDe, diaLargo, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
 import { horarioTurno, tocaDia } from '@/lib/turnos';
 import { feriado } from '@gior/shared';
 
@@ -53,6 +53,8 @@ export function Semana({
   mostrarPersona?: boolean;
 }) {
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+  // Hoy se marca igual que en la Agenda (ADR 158).
+  const hoy = diaDe(new Date());
   return (
     <>
       {mostrarPersona ? (
@@ -65,8 +67,8 @@ export function Semana({
                 {dias.map((d) => {
                   const f = feriado(d);
                   return (
-                    <th key={d} scope="col" className={cx('numeros border-b border-l border-borde px-2 py-2 text-left', f && 'bg-alerta-suave')}>
-                      {diaCorto(d)}
+                    <th key={d} scope="col" aria-current={d === hoy ? 'date' : undefined} className={cx('numeros border-b border-l border-borde px-2 py-2 text-left', f && 'bg-alerta-suave', d === hoy && 'bg-marca text-sobre-marca')}>
+                      {diaCorto(d)}{d === hoy ? ` · ${textos.botones.hoy}` : ''}
                       {f ? <span className="block text-xs font-normal">{textos.etiquetas.feriado}: {f}</span> : null}
                     </th>
                   );
@@ -80,7 +82,7 @@ export function Semana({
                     {p.nombre}
                   </th>
                   {dias.map((d) => (
-                    <td key={d} className="border-b border-l border-borde p-1.5">
+                    <td key={d} className={cx('border-b border-l border-borde p-1.5', d === hoy && 'bg-marca-suave')}>
                       <div className="flex flex-col gap-1">
                         {turnos
                           .filter((t) => t.usuarioId === p.id && tocaDia(t, d))
@@ -100,8 +102,8 @@ export function Semana({
         {dias.map((d) => {
           const delDia = turnos.filter((t) => tocaDia(t, d));
           return (
-            <li key={d} className="rounded-md border border-borde bg-fondo p-4">
-              <h3 className="font-semibold first-letter:uppercase">{diaLargo(d)}</h3>
+            <li key={d} aria-current={d === hoy ? 'date' : undefined} className={cx('rounded-md border bg-fondo p-4', d === hoy ? 'border-2 border-marca' : 'border-borde')}>
+              <h3 className="font-semibold first-letter:uppercase">{diaLargo(d)}{d === hoy ? ` · ${textos.botones.hoy}` : ''}</h3>
               {feriado(d) ? <p className="text-sm text-texto-2">{textos.etiquetas.feriado}: {feriado(d)}</p> : null}
               {delDia.length === 0 ? (
                 <p className="mt-1 text-texto-2">—</p>

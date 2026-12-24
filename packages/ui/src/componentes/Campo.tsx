@@ -60,7 +60,7 @@ export function Campo({ etiqueta, ayuda, error, opcional, className, children }:
         </p>
       ) : null}
       {error ? (
-        <p id={idError} role="alert" className="flex items-start gap-1.5 text-sm font-semibold text-peligro">
+        <p id={idError} role="alert" data-error-campo="" className="flex items-start gap-1.5 text-sm font-semibold text-peligro">
           <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </p>

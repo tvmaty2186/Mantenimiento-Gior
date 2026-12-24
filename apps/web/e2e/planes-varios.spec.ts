@@ -23,7 +23,12 @@ test.describe('Plan en varios locales', () => {
     await expect(page.getByRole('checkbox', { name: 'Belgrano', exact: true })).toBeChecked();
     await page.getByRole('checkbox', { name: 'Todos los locales' }).uncheck();
     await page.getByRole('checkbox', { name: 'Palermo Soho', exact: true }).check();
+    // Con buscador (ADR 158): lo elegido sigue elegido aunque no se vea.
+    await page.getByRole('searchbox', { name: 'Buscar local' }).fill('belgr');
+    await expect(page.getByRole('checkbox', { name: 'Palermo Soho', exact: true })).toBeHidden();
     await page.getByRole('checkbox', { name: 'Belgrano', exact: true }).check();
+    await page.getByRole('searchbox', { name: 'Buscar local' }).fill('');
+    await expect(page.getByRole('checkbox', { name: 'Palermo Soho', exact: true })).toBeChecked();
     await expect(page.getByText('Planes que se van a crear: 2')).toBeVisible();
 
     // Por tipo: un plan por cada termotanque de esos locales (hay uno, en Belgrano) y se sugiere su formulario.

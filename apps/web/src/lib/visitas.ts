@@ -61,7 +61,10 @@ export interface VisitaMarcada {
   minutos: number | null;
   distanciaLlegadaM: number | null;
   distanciaSalidaM: number | null;
-  /** Llegada o salida a más de `LEJOS_DEL_LOCAL_M` del local. */
+  /**
+   * La llegada fue a más de `LEJOS_DEL_LOCAL_M` del local. La salida no cuenta: el celular la anota cuando la persona
+   * ya se alejó, así que siempre queda lejos (ADR 158).
+   */
   lejos: boolean;
 }
 
@@ -71,7 +74,7 @@ export interface FilaMarcasTecnico {
   visitas: number;
   /** Minutos entre llegada y salida de las visitas cerradas. */
   minutos: number;
-  /** Visitas con la llegada o la salida lejos del local. */
+  /** Visitas que empezaron lejos del local. */
   lejos: number;
 }
 
@@ -102,7 +105,6 @@ export function resumirMarcas(marcas: MarcaVisita[]): { tecnicos: FilaMarcasTecn
     v.salida = m.fecha;
     v.minutos = Math.max(0, Math.round((Date.parse(m.fecha) - Date.parse(v.llegada)) / 60_000));
     v.distanciaSalidaM = m.distanciaLocalM;
-    v.lejos = v.lejos || lejosM(m.distanciaLocalM);
   }
   const filas = new Map<string, FilaMarcasTecnico>();
   for (const v of visitas) {

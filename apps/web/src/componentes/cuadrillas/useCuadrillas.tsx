@@ -34,7 +34,7 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
       }
     });
   const armar = (ids: string[]) => correr(() => armarCuadrilla(ids, dia.fecha));
-  const sumar = (cuadrillaId: string, ids: string[]) => correr(() => sumarACuadrilla(cuadrillaId, ids));
+  const sumar = (cuadrillaId: string, ids: string[]) => correr(() => sumarACuadrilla(cuadrillaId, ids, dia.fecha));
   const sacar = (integranteId: string) => correr(() => sacarDeCuadrilla(integranteId));
   const terminar = (cuadrillaId: string) => correr(() => terminarCuadrilla(cuadrillaId));
   const elegir = (v: Elegir) => {
@@ -116,7 +116,7 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
 
   const piezas: ReactNode = (
     <>
-      {estado.mensaje && !ventana && !deVehiculo ? <Alerta tono={estado.ok ? 'exito' : 'peligro'}>{estado.mensaje}</Alerta> : null}
+      {estado.mensaje && !ventana && !deVehiculo ? <Alerta tono={estado.ojo ? 'alerta' : estado.ok ? 'exito' : 'peligro'}>{estado.mensaje}</Alerta> : null}
       {menu ? <MenuFlotante titulo={menu.nombre} punto={menu.punto} items={menu.items} alCerrar={() => setMenu(null)} /> : null}
       <Ventana
         abierta={ventana !== null}

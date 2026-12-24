@@ -162,4 +162,5 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [155](155-cuadrillas-en-vivo-y-vehiculos.md) | Cuadrillas en vivo (dibujo y mapa, se mueve arrastrando) y vehículos que rotan: se eligen por día, para la cuadrilla o el que anda solo | Aceptada |
 | [156](156-entrega-de-vehiculos.md) | Entrega de vehículos entre técnicos: control al recibir, historial de quién lo tuvo, pendientes que van con el vehículo y multas | Aceptada |
 | [157](157-reporte-mas-corto-y-whatsapp.md) | Reportar un problema más corto (equipo, especialidad, texto, prioridad, fotos y contacto) y WhatsApp del local al técnico en turno o al supervisor regional | Aceptada |
+| [158](158-arreglos-de-la-prueba-completa.md) | Arreglos de la prueba completa del panel: mensajes a la vista, horas sin pausas, Lejos por la llegada, avisos Para hacer / Para saber, columnas guardadas, Mandar a la guardia, historial de a 50 y recorridas que se terminan solas | Aceptada |
 | [159](159-firma-en-la-app.md) | Todo lo que recibe un técnico (EPP, insumos, herramientas) lo firma en su app; en el panel solo se registra la entrega | Aceptada |

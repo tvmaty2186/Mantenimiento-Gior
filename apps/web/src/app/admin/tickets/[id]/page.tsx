@@ -19,6 +19,7 @@ import { FormularioTicket } from '../FormularioTicket';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { iaDisponible } from '@/lib/ia/agente';
 import { SugerenciaIa } from '../PropuestaIa';
+import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { sugerirTecnicos } from '../../ordenes/sugerencias';
 import { FichaReporte, HistorialEquipo } from '@/componentes/tickets/FichaReporte';
 
@@ -104,6 +105,17 @@ export default async function PaginaTicket({
         .filter((o) => o.localId === ticket.localId && (o.estado === 'nueva' || o.estado === 'asignada'))
         .map((o) => ({ id: o.id, nombre: `${codigoOrden(o.numero)} · ${o.titulo}` }))
     : [];
+  // Formularios para la OT nueva, con los que sirven para este equipo (o para el local) primero (ADR 051 y 158).
+  const [publicados, equipoTicket] = juntar
+    ? await Promise.all([
+        puede(permisos, 'formularios.ver') ? repo.formularios(empresa.id).then((l) => l.filter((f) => f.estado === 'publicado')) : Promise.resolve([]),
+        ticket.equipoId ? repo.equipo(empresa.id, ticket.equipoId) : Promise.resolve(null),
+      ])
+    : [[], null];
+  const separados = separarSugeridos(publicados, ticket.equipoId ? [equipoTicket?.tipo ?? ''] : []);
+  const formularios = separados.sugeridos.length
+    ? [...separados.sugeridos.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: true })), ...separados.otros.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: false }))]
+    : publicados.map((f) => ({ id: f.id, nombre: f.nombre }));
   const otros = todos
     .filter((t) => t.id !== ticket.id && !['rechazado', 'unido', 'cerrado'].includes(t.estado))
     .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
@@ -205,6 +217,7 @@ export default async function PaginaTicket({
           puedeCerrar={puedeCerrar}
           otros={otros}
           tecnicos={opcionesTecnicos}
+          formularios={formularios}
           delLocal={delLocal}
           otsDelLocal={otsDelLocal}
         />

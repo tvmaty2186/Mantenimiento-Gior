@@ -50,9 +50,9 @@ export function TablaTickets({
         celda: (t) => <Insignia tono={ESTADO_TICKET[t.estado].tono}>{ESTADO_TICKET[t.estado].texto}</Insignia>,
         anchoContenido: 130,
       },
-      { id: 'equipo', titulo: textos.etiquetas.equipo, valor: (t) => t.equipoNombre },
+      { id: 'equipo', secundaria: true, titulo: textos.etiquetas.equipo, valor: (t) => t.equipoNombre },
       { id: 'creado', titulo: textos.etiquetas.creada, valor: (t) => fechaHora(t.creadoEn) },
-      { id: 'por', titulo: textos.etiquetas.creadoPor, valor: (t) => t.creadoPorNombre },
+      { id: 'por', secundaria: true, titulo: textos.etiquetas.creadoPor, valor: (t) => t.creadoPorNombre },
     ],
     [],
   );

@@ -21,8 +21,9 @@ import { NuevoComentario } from '../NuevoComentario';
 import { estadoRespuesta, puedeCompletarFormularios } from '../respuestas';
 import { TicketsGenerados } from '@/componentes/formularios/TicketsGenerados';
 import { TicketsDeLaOt } from './TicketsDeLaOt';
-import { puedeEliminarRecorrida } from '@/lib/recorridas';
+import { puedeEliminarRecorrida, puedeTerminarRecorrida } from '@/lib/recorridas';
 import { EliminarRecorrida } from './EliminarRecorrida';
+import { TerminarRecorrida } from './TerminarRecorrida';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { FichaReporte } from '@/componentes/tickets/FichaReporte';
 
@@ -60,12 +61,12 @@ export default async function PaginaOrden({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; quitado?: string; repuesto?: string; recorridaEliminada?: string; sumados?: string }>;
+  searchParams: Promise<{ creada?: string; estado?: string; formulario?: string; conformidad?: string; subido?: string; quitado?: string; repuesto?: string; recorridaEliminada?: string; recorrida?: string; sumados?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'ordenes.ver')) notFound();
   const { id } = await params;
-  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, quitado, repuesto, recorridaEliminada, sumados } = await searchParams;
+  const { creada, estado: cambioEstado, formulario: formularioEnviado, conformidad: conformidadFirmada, subido, quitado, repuesto, recorridaEliminada, recorrida, sumados } = await searchParams;
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
@@ -173,7 +174,7 @@ export default async function PaginaOrden({
           <span className="inline-flex flex-wrap items-center gap-3">
             <Insignia tono={estado.tono}>{estado.texto}</Insignia>
             <Insignia tono={prioridad.tono}>{prioridad.texto}</Insignia>
-            {orden.atencion === 'inmediata' ? <Insignia tono={ATENCION.inmediata.tono}>{ATENCION.inmediata.texto}</Insignia> : null}
+            {orden.atencion === 'inmediata' ? <Insignia tono={ATENCION.inmediata.tono}>{textos.estados.inmediata}</Insignia> : null}
             <span>{orden.localNombre}</span>
             {orden.planId && (puede(permisos, 'planes.ver') || puede(permisos, 'planes.administrar')) ? (
               <Link href={`/admin/planes/${orden.planId}`} className="text-marca underline underline-offset-4">
@@ -195,7 +196,9 @@ export default async function PaginaOrden({
           pasos={FLUJO_OT.map((e) => ({ id: e, texto: ESTADO_ORDEN[e].texto }))}
         />
       ) : null}
-      {creada === 'sin-asignar' ? (
+      {creada === 'sin-formulario' ? (
+        <Alerta tono="alerta">{textos.mensajes.formularioNoAgregado}</Alerta>
+      ) : creada === 'sin-asignar' ? (
         <Alerta tono="alerta">{textos.mensajes.ordenCreadaSinAsignar}</Alerta>
       ) : creada ? (
         <Alerta tono="exito">{textos.mensajes.ordenCreada}</Alerta>
@@ -208,6 +211,7 @@ export default async function PaginaOrden({
         </Alerta>
       ) : null}
       {formularioEnviado ? <Alerta tono="exito">{textos.mensajes.formularioEnviado}</Alerta> : null}
+      {recorrida ? <Alerta tono="exito">{textos.mensajes.recorridaTerminada}</Alerta> : null}
       {recorridaEliminada ? <Alerta tono="exito">{textos.mensajes.recorridaEliminada}</Alerta> : null}
       {sumados ? <Alerta tono="exito">{textos.mensajes.ticketsSumados}</Alerta> : null}
       {relevados.length > 0 ? <TicketsGenerados tickets={relevados} /> : null}
@@ -219,6 +223,8 @@ export default async function PaginaOrden({
         />
       ) : null}
       {cerrada ? <Alerta tono="info">{textos.mensajes.ordenCerrada}</Alerta> : null}
+
+      {puedeTerminarRecorrida(orden, sesion.usuarioId, formularios.map((f) => f.respuesta)) ? <TerminarRecorrida ordenId={orden.id} version={orden.version} /> : null}
 
       {asignarPrimero ? seccionAsignacion : null}
 

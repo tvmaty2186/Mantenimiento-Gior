@@ -14,8 +14,8 @@ las respuestas de los formularios, las fotos y la conformidad firmada.
 | Local, Tipo de OT, Especialidad, Técnicos, Creada, Iniciada, Finalizada, Validada | Datos | "—" si todavía no pasó | — |
 | Descripción | Texto | — | Sin descripción |
 | Equipos de la OT | Lista | — | Sin equipos |
-| Cada formulario enviado | Respuestas | Las respuestas, con las fallas marcadas | Sin formularios enviados |
-| Fotos y archivos | Fotos y "Otros archivos" | — | Sin fotos ni archivos |
+| Cada formulario enviado | Respuestas | Las respuestas, con las fallas marcadas, y cuántas preguntas quedaron sin responder | Sin formularios enviados |
+| Fotos y archivos | Fotos y "Otros archivos" | Los que no están ya en una respuesta: cada foto y cada firma sale una sola vez | Sin fotos ni archivos |
 | Conformidad del trabajo | Ficha | La última conformidad: conforme o no, nombre, firma y huella | Sin conformidad |
 | Historial | Lista | Cada cambio de estado con fecha y quién | — |
 

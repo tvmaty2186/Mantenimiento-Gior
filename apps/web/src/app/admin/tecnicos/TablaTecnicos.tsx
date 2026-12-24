@@ -106,7 +106,7 @@ export function TablaTecnicos({
           ]
         : []),
       { id: 'especialidades', titulo: textos.etiquetas.especialidades, valor: (t) => t.especialidades },
-      { id: 'locales', titulo: textos.etiquetas.localesTrabajo, valor: (t) => t.locales },
+      { id: 'locales', secundaria: true, titulo: textos.etiquetas.localesTrabajo, valor: (t) => t.locales },
       { id: 'hoy', titulo: textos.botones.hoy, valor: (t) => t.turnoHoy },
       ...(puedeEditar ? [columnaAcciones<FilaTecnico>('persona', (t) => ({ id: t.id, nombre: t.nombre, editar: `/admin/tecnicos/${t.id}` }))] : []),
     ],

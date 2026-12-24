@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import {
+  AVISOS_PARA_SABER,
   CONFIG_DESPACHO_INICIAL,
   CONFIG_SEGUIMIENTO_INICIAL,
   type Atencion,
@@ -33,7 +34,7 @@ import {
   camposCambiados,
   codigoNumero,
   idsParaDescribir,
-  LIMITE_HISTORIAL,
+  POR_PAGINA_HISTORIAL,
   resumenCambios,
   tituloRegistro,
   TABLAS_OCULTAS,
@@ -1910,14 +1911,17 @@ export const repositorioSupabase: Repositorio = {
     return count ?? 0;
   },
 
-  async notificaciones(empresaId) {
+  async notificaciones(empresaId, grupo) {
     const sb = await clienteServidor();
-    const { data, error } = await sb
+    let q = sb
       .from('notificaciones')
       .select('id, tipo, titulo, cuerpo, enlace, leida_en, creado_en')
       .eq('empresa_id', empresaId)
       .order('creado_en', { ascending: false })
       .limit(100);
+    if (grupo === 'saber') q = q.in('tipo', AVISOS_PARA_SABER);
+    if (grupo === 'hacer') q = q.not('tipo', 'in', `(${AVISOS_PARA_SABER.join(',')})`);
+    const { data, error } = await q;
     if (error) throw error;
     return (data ?? []).map((f: any) => ({
       id: f.id,
@@ -1930,11 +1934,13 @@ export const repositorioSupabase: Repositorio = {
     }));
   },
 
-  async leerNotificaciones(empresaId, ids) {
+  async leerNotificaciones(empresaId, ids, grupo) {
     const sb = await clienteServidor();
     // La política solo deja tocar las propias. version no se manda: no hace falta bloqueo optimista para "leída".
     let q = sb.from('notificaciones').update({ leida_en: new Date().toISOString() }).eq('empresa_id', empresaId).is('leida_en', null);
     if (ids) q = q.in('id', ids);
+    if (grupo === 'saber') q = q.in('tipo', AVISOS_PARA_SABER);
+    if (grupo === 'hacer') q = q.not('tipo', 'in', `(${AVISOS_PARA_SABER.join(',')})`);
     const { error } = await q;
     if (error) throw error;
   },
@@ -2854,9 +2860,6 @@ export const repositorioSupabase: Repositorio = {
 
   async historial(empresaId, f) {
     const sb = await clienteServidor();
-    // Por tandas: la API corta cada pedido en un máximo de filas y antes la lista quedaba en 300 sin avisar
-    // (informe de prueba del 15/12). Se junta hasta LIMITE_HISTORIAL y la pantalla avisa si llegó.
-    const filas: FilaAuditoria[] = [];
     // "Personas borradas" (informe 16/12): quien hizo el cambio ya no es parte de la empresa.
     let actuales: string[] = [];
     if (f.actorId === ACTOR_BORRADAS) {
@@ -2864,29 +2867,27 @@ export const repositorioSupabase: Repositorio = {
       if (error) throw error;
       actuales = ((data ?? []) as Array<{ id: string }>).map((p) => p.id);
     }
-    while (filas.length < LIMITE_HISTORIAL) {
-      let q = sb
-        .from('auditoria')
-        .select('id, creado_en, accion, tabla, registro_id, actor_id, actor_tipo, datos_antes, datos_despues')
-        .eq('empresa_id', empresaId)
-        .gte('creado_en', inicioDia(f.desde))
-        .lt('creado_en', inicioDia(sumarDias(f.hasta, 1)))
-        .not('tabla', 'in', `(${TABLAS_OCULTAS.join(',')})`)
-        .order('creado_en', { ascending: false })
-        .order('id', { ascending: false })
-        .range(filas.length, Math.min(filas.length + 250, LIMITE_HISTORIAL) - 1);
-      if (f.tabla) q = q.eq('tabla', f.tabla);
-      if (f.actorId === ACTOR_SISTEMA) q = q.is('actor_id', null);
-      else if (f.actorId === ACTOR_BORRADAS) {
-        q = q.not('actor_id', 'is', null);
-        if (actuales.length) q = q.not('actor_id', 'in', `(${actuales.join(',')})`);
-      } else if (f.actorId) q = q.eq('actor_id', f.actorId);
-      const { data, error } = await q;
-      if (error) throw error;
-      const tanda = (data ?? []) as FilaAuditoria[];
-      filas.push(...tanda);
-      if (tanda.length === 0) break;
-    }
+    // Una página, y una fila más para saber si hay otra (ADR 158).
+    const primera = ((f.pagina ?? 1) - 1) * POR_PAGINA_HISTORIAL;
+    let q = sb
+      .from('auditoria')
+      .select('id, creado_en, accion, tabla, registro_id, actor_id, actor_tipo, datos_antes, datos_despues')
+      .eq('empresa_id', empresaId)
+      .gte('creado_en', inicioDia(f.desde))
+      .lt('creado_en', inicioDia(sumarDias(f.hasta, 1)))
+      .not('tabla', 'in', `(${TABLAS_OCULTAS.join(',')})`)
+      .order('creado_en', { ascending: false })
+      .order('id', { ascending: false })
+      .range(primera, primera + POR_PAGINA_HISTORIAL);
+    if (f.tabla) q = q.eq('tabla', f.tabla);
+    if (f.actorId === ACTOR_SISTEMA) q = q.is('actor_id', null);
+    else if (f.actorId === ACTOR_BORRADAS) {
+      q = q.not('actor_id', 'is', null);
+      if (actuales.length) q = q.not('actor_id', 'in', `(${actuales.join(',')})`);
+    } else if (f.actorId) q = q.eq('actor_id', f.actorId);
+    const { data, error } = await q;
+    if (error) throw error;
+    const filas = (data ?? []) as FilaAuditoria[];
     const { n, codigos } = await contextoHistorial(empresaId, filas);
     return filas.map((x) => aCambio(x, n, codigos));
   },
@@ -3710,6 +3711,23 @@ export const repositorioSupabase: Repositorio = {
     const { error } = await sb.rpc('cambiar_estado_ticket', {
       p_ticket: id, p_estado: estadoNuevo, p_motivo: motivo, p_version: version, p_unido_a: unidoA,
     });
+    if (error) return traducir(error);
+    return { ok: true };
+  },
+
+  async trabajoDeOrdenes(empresaId, desde, hasta) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('trabajo_de_ordenes', { p_empresa: empresaId, p_desde: desde, p_hasta: hasta });
+    if (error) throw error;
+    return (data ?? {}) as Record<string, number>;
+  },
+
+  async agregarFormulariosOrden(empresaId, ordenId, formularioIds) {
+    const sb = await clienteServidor();
+    // La versión publicada la pone la base (privado.validar_vinculo_ot), igual que en crear_orden_trabajo().
+    const { error } = await sb
+      .from('ot_formularios')
+      .insert(formularioIds.map((f) => ({ empresa_id: empresaId, ot_id: ordenId, formulario_id: f, formulario_version_id: f })));
     if (error) return traducir(error);
     return { ok: true };
   },

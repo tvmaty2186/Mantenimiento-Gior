@@ -28,6 +28,8 @@ export interface PreferenciasTabla {
   ajustarTexto?: string[];
   /** Mostrar también lo inactivo / dado de baja (por defecto queda oculto). */
   verInactivos?: boolean;
+  /** Mostrar también las columnas secundarias (por defecto quedan guardadas – ADR 158). */
+  verTodas?: boolean;
 }
 
 export interface ColumnaLogica<F> {
@@ -113,6 +115,15 @@ export function buscarFilas<F>(filas: readonly F[], columnas: readonly ColumnaLo
     const todo = normalizar(columnas.map((c) => textoDe(c, fila)).join(' '));
     return palabras.every((p) => todo.includes(p));
   });
+}
+
+/**
+ * Las columnas que se ven (ADR 158): las secundarias quedan guardadas hasta tocar "Ver más columnas", salvo que la
+ * persona ya esté ordenando o filtrando por ellas (si no, no se entendería por qué la lista está así).
+ */
+export function columnasVisibles<C extends { id: string; secundaria?: boolean }>(columnas: readonly C[], p: PreferenciasTabla): C[] {
+  if (p.verTodas) return [...columnas];
+  return columnas.filter((c) => !c.secundaria || filtroActivo(p.filtros?.[c.id]) || (p.orden ?? []).some((o) => o.id === c.id));
 }
 
 export function filtroActivo(f: FiltroColumna | undefined): boolean {
@@ -205,5 +216,6 @@ export function adaptarPreferencias(p: PreferenciasTabla | undefined, idsColumna
   if (p.orden) resultado.orden = p.orden.filter((o) => ids.has(o.id));
   if (p.ajustarTexto) resultado.ajustarTexto = p.ajustarTexto.filter((id) => ids.has(id));
   if (p.verInactivos) resultado.verInactivos = true;
+  if (p.verTodas) resultado.verTodas = true;
   return resultado;
 }

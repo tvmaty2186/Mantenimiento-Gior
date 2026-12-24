@@ -367,6 +367,11 @@ desarrollador de Apple (solo para publicar en iPhone).
 ## 10. Para seguir desde otro chat (al 2026-12-24)
 **Firma en la app (24/12, ADR 159):** migración `20261224001100_firma_en_la_app.sql` (prueba 097). Herramientas y retiros en pañol
 quedan **Por confirmar** (`confirmada_en`, `dada_en`) hasta que el técnico firma en `app/entrega/[id].tsx`.
+**Arreglos de la prueba completa (24/12, ADR 158):** `componentes/irAlMensaje.ts` (mensajes a la vista, dentro de
+`useEnvio`), `trabajo_de_ordenes()` (horas sin pausas), `AVISOS_PARA_SABER`, columnas `secundaria` en `TablaDatos`,
+`not-found.tsx`, y recorridas que se terminan solas. Migración `20261224001000_arreglos_del_informe.sql`, prueba 096. La
+app solo cambió un texto (**Mandar a la guardia**), publicado por EAS. Datos para acomodar (los tiene el dueño):
+OT-000003 asignada a una cuenta de baja, depósitos "DEPOCITO", logo sin cargar.
 **Reporte más corto y WhatsApp en el portal (24/12, ADR 157):** `app/local/nuevo/NuevoProblema.tsx` y
 `app/local/BotonWhatsapp.tsx`; `contactos_del_pedido()` y `privado.en_turno_ahora()` (migración
 `20261224000500_whatsapp_del_local.sql`, prueba 095). El dueño tiene que cargar los teléfonos: sin teléfono no hay botón.
@@ -868,3 +873,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-24 | **Reportar un problema más corto y WhatsApp desde el portal** (ADR 157, migración `20261224000500`, aplicada en producción): menos preguntas, prioridad en lista, y el local le escribe al técnico en turno o al supervisor regional. |
 | 2026-12-24 | **Entrega de vehículos entre técnicos** (ADR 156, migración `20261224000600`, aplicada en producción; app por EAS): control al recibir, historial de quién lo tuvo, pendientes automáticos y a mano que van con el vehículo, y multas que le llegan a quien lo llevaba. |
 | 2026-12-24 | **Todo lo que recibe el técnico lo firma en su app** (ADR 159, migración `20261224001100`, aplicada en producción; app por EAS): herramientas y retiros en pañol ya no se firman en el panel. |
+| 2026-12-24 | **Prueba completa del panel y arreglos** (ADR 158, migración `20261224001000`): 10 puntos y los detalles corregidos; el formulario obligatorio en Nueva OT queda por regla del dueño. Migración aplicada en producción; app por EAS (un texto). |

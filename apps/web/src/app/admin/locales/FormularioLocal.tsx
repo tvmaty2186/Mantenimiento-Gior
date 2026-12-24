@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState, useTransition, type FormEvent } from 'react';
+import { useState } from 'react';
 import { CheckCircle2, Crosshair, ExternalLink, MapPinOff, Save } from 'lucide-react';
 import {
   Alerta,
@@ -17,6 +17,7 @@ import { formatoCuit } from '@gior/shared';
 import type { Local } from '@/lib/datos/tipos';
 import { cuitDeSociedad, type SugerenciasLocal } from '@/lib/locales';
 import { ESTADO_UBICACION } from '@/componentes/estados';
+import { useEnvio } from '@/componentes/useEnvio';
 import { guardarLocal, validarUbicacion, type EstadoFormularioLocal } from './acciones';
 import { ElegirEnMapa } from '@/componentes/ElegirEnMapa';
 
@@ -36,8 +37,7 @@ export function FormularioLocal({
   /** Creado desde la lista de otra planilla: al guardar vuelve ahí (ADR 058). */
   volver?: string | null;
 }) {
-  const [estado, accion, guardando] = useActionState<EstadoFormularioLocal, FormData>(guardarLocal, {});
-  const [, iniciar] = useTransition();
+  const { estado, enviar, enviando: guardando } = useEnvio<EstadoFormularioLocal>(guardarLocal, {});
   const [lat, setLat] = useState(local?.lat?.toString() ?? '');
   const [lng, setLng] = useState(local?.lng?.toString() ?? '');
   const [cuit, setCuit] = useState(local?.cuit ? formatoCuit(local.cuit) : '');
@@ -45,13 +45,6 @@ export function FormularioLocal({
   const [buscando, setBuscando] = useState(false);
   const [validando, setValidando] = useState(false);
   const e = estado.errores ?? {};
-
-  // Se envía a mano para que React no borre lo escrito si hay errores.
-  const enviar = (ev: FormEvent<HTMLFormElement>) => {
-    ev.preventDefault();
-    const datos = new FormData(ev.currentTarget);
-    iniciar(() => accion(datos));
-  };
 
   const usarMiUbicacion = () => {
     setAviso(null);

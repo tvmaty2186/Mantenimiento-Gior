@@ -1,9 +1,9 @@
 'use client';
 
-import { useActionState, useTransition, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Entrada, textos } from '@gior/ui';
 import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
+import { useEnvio } from '@/componentes/useEnvio';
 import { crearFormulario, type EstadoNuevoFormulario } from '../acciones';
 
 export function NuevoFormulario({
@@ -16,16 +16,8 @@ export function NuevoFormulario({
   volver?: string | null;
   nombre?: string;
 }) {
-  const [estado, accion, enviando] = useActionState<EstadoNuevoFormulario, FormData>(crearFormulario, {});
-  const [, iniciar] = useTransition();
+  const { estado, enviar, enviando } = useEnvio<EstadoNuevoFormulario>(crearFormulario, {});
   const e = estado.errores ?? {};
-  const enviar = (ev: FormEvent<HTMLFormElement>) => {
-    ev.preventDefault();
-    const datos = new FormData(ev.currentTarget);
-    iniciar(async () => {
-      await accion(datos);
-    });
-  };
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5 hoja p-5">
       {volver ? <input type="hidden" name="volver" value={volver} /> : null}

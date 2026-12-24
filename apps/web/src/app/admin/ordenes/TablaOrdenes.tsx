@@ -45,6 +45,7 @@ export function TablaOrdenes({
       },
       {
         id: 'atencion',
+        secundaria: true,
         titulo: textos.etiquetas.atencion,
         tipo: 'estado',
         valor: (o) => ATENCION[o.atencion].texto,
@@ -62,7 +63,7 @@ export function TablaOrdenes({
       { id: 'tecnicos', titulo: textos.etiquetas.tecnicos, valor: (o) => o.tecnicos.join(', ') },
       { id: 'programada', titulo: textos.etiquetas.programadaPara, valor: (o) => fechaProgramada(o.programadaPara) },
       { id: 'vence', titulo: textos.etiquetas.venceEn, valor: (o) => fechaHora(o.venceEn) },
-      { id: 'area', titulo: textos.etiquetas.area, valor: (o) => o.areaNombre },
+      { id: 'area', secundaria: true, titulo: textos.etiquetas.area, valor: (o) => o.areaNombre },
     ];
     return lista.filter((c): c is Columna<OrdenResumen> => c !== false);
   }, [mostrarLocal]);

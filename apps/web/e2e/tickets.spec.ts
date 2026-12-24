@@ -60,6 +60,10 @@ test.describe('Tickets de los locales', () => {
 
     // Formulario corto: técnico y fecha antes de crear (pedido de la prueba).
     await page.getByRole('button', { name: 'Crear OT' }).click();
+    // Sin formulario no se crea (ADR 158).
+    await page.locator('form').filter({ has: page.getByLabel('Programada para (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByText('Elegí al menos un formulario.')).toBeVisible();
+    await elegirEnDesplegable(page, 'Formularios a completar', 'Control de cámara frigorífica');
     await page.getByRole('button', { name: 'Técnicos (opcional)', exact: true }).click();
     await page.getByRole('listbox').getByRole('option', { name: /Tamara Técnica/ }).click();
     await page.keyboard.press('Escape');
@@ -67,10 +71,8 @@ test.describe('Tickets de los locales', () => {
     // La fecha se escribe con máscara dd/mm/aaaa hh:mm (ADR 082).
     await page.getByLabel('Programada para (opcional)').pressSequentially('150120271000');
     await formulario.getByRole('button', { name: 'Crear OT' }).click();
-    // Crea la OT, le pone fecha y la asigna: tarda un poco más que antes. Si sale un error, se ve cuál.
-    const error = formulario.getByRole('alert').first();
-    await expect(error.or(page.getByRole('heading', { level: 1, name: /^OT-\d{6}/ })).first()).toBeVisible({ timeout: 20_000 });
-    if (await error.isVisible()) throw new Error(`Error al crear la OT: ${await error.innerText()}`);
+    // Crea la OT, le suma el formulario, le pone fecha y la asigna: tarda un poco más que antes.
+    await expect(page.getByRole('heading', { level: 1, name: /^OT-\d{6}/ })).toBeVisible({ timeout: 20_000 });
     await expect(page).toHaveURL(/\/admin\/ordenes\/.*creada=1/);
     await expect(page.getByText('Pierde agua la bacha de la cocina').first()).toBeVisible();
     await expect(page.getByRole('region', { name: 'Técnicos asignados' })).toContainText('Tamara Técnica');
@@ -105,6 +107,7 @@ test.describe('Tickets de los locales', () => {
     await page.getByRole('listbox').getByRole('option', { name: /Junta 1: azulejo flojo/ }).click();
     await page.keyboard.press('Escape');
     await page.getByLabel('Título de la OT (opcional)').fill('Arreglos del martes');
+    await elegirEnDesplegable(page, 'Formularios a completar', 'Control de cámara frigorífica');
     await page.locator('form').filter({ has: page.getByLabel('Título de la OT (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /^OT-\d{6} · Arreglos del martes/ })).toBeVisible({ timeout: 20_000 });
     const ot = page.url().split('?')[0]!;

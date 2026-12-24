@@ -84,10 +84,13 @@ export function HistorialEquipo({
   pedidos,
   ordenes,
   base = '/admin',
+  limite = 8,
 }: {
   pedidos: TicketResumen[];
   ordenes: OrdenResumen[];
   base?: '/admin' | '/local';
+  /** `null`: todo (en la ficha del equipo, con el resumen arriba – ADR 158). */
+  limite?: number | null;
 }) {
   const filas = [
     ...pedidos.map((t) => ({
@@ -110,14 +113,21 @@ export function HistorialEquipo({
       : []),
   ]
     .sort((a, b) => b.fecha.localeCompare(a.fecha))
-    .slice(0, 8);
+    .slice(0, limite ?? undefined);
+  const hechas = ordenes.filter((o) => o.finalizadaEn);
+  const ultima = hechas.map((o) => o.finalizadaEn!).sort().at(-1);
   return (
     <section aria-labelledby="historial-equipo" className="hoja p-5" data-prueba="historial-equipo">
       <h2 id="historial-equipo" className="mb-4 text-xl font-semibold">{T.historialEquipo}</h2>
+      {limite === null && hechas.length > 0 ? (
+        <p className="mb-3">
+          {T.reparaciones.replace('{n}', String(hechas.length)).replace('{fecha}', fechaCorta(ultima!))}
+        </p>
+      ) : null}
       {filas.length === 0 ? (
         <p className="text-texto-2">{T.sinHistorial}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-borde">
+        <ul className={`flex flex-col divide-y divide-borde ${limite === null ? 'max-h-96 overflow-y-auto' : ''}`}>
           {filas.map((f) => (
             <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
               <span className="numeros text-texto-2">{fechaCorta(f.fecha)}</span>

@@ -1,4 +1,4 @@
-import type { CuadrillasDelDia, DiaConActividad, EnVivo, EstadoVehiculo, HistorialVehiculo, InformeDiario, ReglaVehiculo } from '@gior/shared';
+import type { CuadrillasDelDia, DiaConActividad, EnVivo, EstadoVehiculo, GrupoLista, HistorialVehiculo, InformeDiario, ReglaVehiculo } from '@gior/shared';
 import type { ReporteLocal } from '@gior/shared';
 import type {
   OrigenError,
@@ -750,6 +750,8 @@ export interface FiltroHistorial {
   tabla: string | null;
   /** Una persona, ACTOR_SISTEMA o ACTOR_BORRADAS. */
   actorId: string | null;
+  /** 1 = la más nueva (ADR 158). */
+  pagina?: number;
 }
 
 /** Auditorías de herramientas (ADR 041). */
@@ -1660,7 +1662,7 @@ export interface Repositorio {
   quitarArchivo(empresaId: string, id: string): Promise<Resultado>;
   /** Borra de verdad algo que nunca se usó (ADR 105). Si ya se usó, avisa que hay que darlo de baja. */
   eliminarSinUso(empresaId: string, tipo: TipoEliminable, id: string): Promise<Resultado>;
-  /** Historial de cambios de la empresa (ADR 042): hasta LIMITE_HISTORIAL, el más nuevo primero. Pide auditoria.ver. */
+  /** Historial de cambios de la empresa (ADR 042): una página de POR_PAGINA_HISTORIAL (y uno más si hay otra página), el más nuevo primero. Pide auditoria.ver. */
   historial(empresaId: string, filtro: FiltroHistorial): Promise<CambioResumen[]>;
   cambio(empresaId: string, id: string): Promise<Cambio | null>;
   /** Auditorías de herramientas (ADR 041). Quien gestiona: todas; el técnico: las suyas. */
@@ -1780,12 +1782,12 @@ export interface Repositorio {
   confirmarEntrega(empresaId: string, id: string, firma: Trazos): Promise<Resultado>;
   /** El técnico dice que no la recibió: se cancela y vuelve el stock. */
   rechazarEntrega(empresaId: string, id: string, motivo: string): Promise<Resultado>;
-  /** Avisos del usuario actual, los más nuevos primero (hasta 100). */
-  notificaciones(empresaId: string): Promise<Notificacion[]>;
+  /** Avisos del usuario actual, los más nuevos primero (hasta 100). `grupo`: solo para hacer o solo para saber (ADR 158). */
+  notificaciones(empresaId: string, grupo?: GrupoLista): Promise<Notificacion[]>;
   /** Cuántos avisos sin leer tiene el usuario actual (la campanita de la barra; consulta liviana). */
   avisosSinLeer(empresaId: string): Promise<number>;
-  /** Marca como leídas las indicadas (o todas si `ids` es null). */
-  leerNotificaciones(empresaId: string, ids: string[] | null): Promise<void>;
+  /** Marca como leídas las indicadas (o todas si `ids` es null; con `grupo`, todas las de ese grupo). */
+  leerNotificaciones(empresaId: string, ids: string[] | null, grupo?: GrupoLista): Promise<void>;
   /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */
   usuariosEmpresa(empresaId: string): Promise<UsuarioEmpresa[]>;
   /** Solicitudes que ve la persona (ADR 035), las más nuevas primero. */
@@ -1960,6 +1962,13 @@ export interface Repositorio {
     version: number,
     unidoA?: string | null,
   ): Promise<Resultado>;
+  /**
+   * Minutos trabajados (en curso, sin las pausas) de cada OT terminada que se creó en [desde, hasta) (ADR 158).
+   * Sale del historial de estados: vale también para las de antes.
+   */
+  trabajoDeOrdenes(empresaId: string, desde: string, hasta: string): Promise<Record<string, number>>;
+  /** Suma formularios publicados a una OT que todavía no empezó (ADR 158). */
+  agregarFormulariosOrden(empresaId: string, ordenId: string, formularioIds: string[]): Promise<Resultado>;
   convertirTicketEnOt(empresaId: string, id: string, version: number): Promise<Resultado<{ otId: string }>>;
   /**
    * Junta tickets del mismo local en una OT (ADR 118): nueva (`otId` null, con `titulo` opcional) o una que

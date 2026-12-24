@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { TIPOS_ATENCION, puede } from '@gior/shared';
 import { repositorio, PRIORIDADES_ORDEN, type EstadoTicket, type PrioridadOrden } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
-import { desdeEntradaFechaHora } from '@/lib/fechas';
+import { desdeEntradaFechaHora, diaDe } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 import { tecnicosCercanos } from '@/lib/cercanos';
 import { iaDisponible, proponerParaTicket } from '@/lib/ia/agente';
@@ -107,12 +107,16 @@ export async function convertirEnOt(_previo: EstadoTicketForm, formulario: FormD
     revalidatePath('/admin/ordenes');
     redirect(`/admin/ordenes/${destino}?sumados=1`);
   }
+  // Igual que en Nueva OT (regla del dueño, ADR 133 y 158): toda OT nueva lleva al menos un formulario.
+  const formularios = [...new Set(formulario.getAll('formularios').map(String).filter(Boolean))];
+  if (formularios.length === 0) return { errores: { formularios: 'Elegí al menos un formulario.' }, mensaje: 'Revisá los campos marcados.' };
   const resultado = sumados.length
     ? await repo.sumarTicketsAOt(empresa.id, [id, ...sumados], null, String(formulario.get('titulo') ?? '').trim() || null)
     : await repo.convertirTicketEnOt(empresa.id, id, Number(formulario.get('version')));
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   for (const t of sumados) rutas(t);
   const otId = resultado.datos.otId;
+  const conFormulario = (await repo.agregarFormulariosOrden(empresa.id, otId, formularios)).ok;
   // Fecha y técnicos del formulario corto. Si algo falla, la OT queda creada igual y se avisa en la ficha.
   let completa = true;
   if (programadaPara) {
@@ -126,7 +130,8 @@ export async function convertirEnOt(_previo: EstadoTicketForm, formulario: FormD
             descripcion: o.descripcion,
             prioridad: o.prioridad,
             areaId: o.areaId,
-            atencion: o.atencion,
+            // Con fecha para otro día ya no es para la guardia (ADR 158).
+            atencion: diaDe(programadaPara) > diaDe(new Date()) ? 'programada' : o.atencion,
             programadaPara,
             venceEn: o.venceEn && o.venceEn >= programadaPara ? o.venceEn : null,
           },
@@ -142,7 +147,7 @@ export async function convertirEnOt(_previo: EstadoTicketForm, formulario: FormD
   }
   rutas(id);
   revalidatePath('/admin/ordenes');
-  redirect(`/admin/ordenes/${otId}?creada=${completa ? '1' : 'sin-asignar'}`);
+  redirect(`/admin/ordenes/${otId}?creada=${!conFormulario ? 'sin-formulario' : completa ? '1' : 'sin-asignar'}`);
 }
 
 export async function enviarMensaje(_previo: EstadoTicketForm, formulario: FormData): Promise<EstadoTicketForm> {

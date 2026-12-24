@@ -38,7 +38,11 @@ export default async function PaginaTableroLocales({ searchParams }: { searchPar
     periodo.desdeIso,
     periodo.hastaIso,
     Date.now(),
-  ).sort((a, b) => b.ahora.abiertas - a.ahora.abiertas || a.local.localeCompare(b.local, 'es'));
+  ).sort((a, b) => {
+    // Primero los que tienen problemas hoy (ADR 158): vencidas, equipos sin andar y después lo abierto.
+    const problemas = b.ahora.vencidas + b.ahora.equiposFuera - (a.ahora.vencidas + a.ahora.equiposFuera);
+    return problemas || b.ahora.abiertas - a.ahora.abiertas || a.local.localeCompare(b.local, 'es');
+  });
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado

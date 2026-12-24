@@ -20,7 +20,7 @@ círculo con tus iniciales), o solo al aceptar la invitación (después de elegi
 | Rol | Solo lectura | Lo cambia quien administra usuarios | En la ficha de otra persona (está arriba) |
 | Sector | Texto con sugerencias | Ej.: `Mantenimiento`. Sugiere los ya usados en la empresa | — |
 | Especialidades | Solo lectura | Ayuda: "Se cambian en la ficha del técnico." | Si no tiene especialidades |
-| Vehículo a cargo | Texto | Patente y modelo (ayuda: "Patente y modelo. Vacío si no tiene.") | — |
+| Vehículo a cargo | Texto | El fijo o propio (ayuda: "Solo si tiene uno fijo o propio. Los que rotan se cargan en Personal, Vehículos.") | — |
 | **Ropa de trabajo** | Sección | Talle de remera y Talle de campera (lista XS a XXXL o "Sin dato"), Talle de pantalón y Talle de zapatos (texto) | — |
 | **Acceso al sistema** | Sección | — | — |
 | Nombre de usuario | Texto | Para entrar sin mail (ayuda: "Para entrar sin mail. Se arma con la inicial del nombre y el apellido.") | — |

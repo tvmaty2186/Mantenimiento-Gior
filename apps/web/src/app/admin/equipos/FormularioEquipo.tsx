@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useCallback, useState, useTransition, type FormEvent } from 'react';
+import { useCallback, useState } from 'react';
 import { normalizarCodigoQr } from '@gior/shared';
 import { Save } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
@@ -8,6 +8,7 @@ import { ElegirConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { ESTADOS_EQUIPO, type Area, type Equipo, type TipoEquipo } from '@/lib/datos/tipos';
 import { ESTADO_EQUIPO } from '@/componentes/estados';
 import { EscanerQr } from '@/componentes/EscanerQr';
+import { useEnvio } from '@/componentes/useEnvio';
 import { guardarEquipo, type EstadoFormulario } from './acciones';
 
 /** Alta y edición de un equipo. El local se elige al crear; después se cambia con un traslado. */
@@ -30,15 +31,9 @@ export function FormularioEquipo({
   /** Creado desde la lista de otra planilla: al guardar vuelve ahí (ADR 058). */
   volver?: string | null;
 }) {
-  const [estado, accion, guardando] = useActionState<EstadoFormulario, FormData>(guardarEquipo, {});
+  const { estado, enviar, enviando: guardando } = useEnvio<EstadoFormulario>(guardarEquipo, {});
   const tipoActual = tipos.find((t) => t.nombre.toLowerCase() === (equipo?.tipo ?? '').trim().toLowerCase())?.id ?? '';
-  const [, iniciar] = useTransition();
   const e = estado.errores ?? {};
-  const enviar = (ev: FormEvent<HTMLFormElement>) => {
-    ev.preventDefault();
-    const datos = new FormData(ev.currentTarget);
-    iniciar(() => accion(datos));
-  };
 
   return (
     <form onSubmit={enviar} className="flex flex-col gap-6" noValidate>

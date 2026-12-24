@@ -31,7 +31,7 @@ export interface FilaReporteTecnico {
   terminadas: number;
   abiertas: number;
   fueraDePlazo: number;
-  /** Promedio de horas desde que empieza hasta que termina. */
+  /** Promedio de horas trabajadas en las terminadas, sin contar las pausas (ADR 158). */
   trabajoHoras: number | null;
   locales: number;
 }
@@ -45,6 +45,10 @@ export interface Reporte {
 const promedio = (v: number[]) => (v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null);
 const horas = (desde: string | null, hasta: string | null) =>
   desde && hasta ? Math.max(0, (Date.parse(hasta) - Date.parse(desde)) / HORA_MS) : null;
+
+/** Horas trabajadas de cada OT terminada, sin las pausas. Sin dato (nunca estuvo en curso) no cuenta. */
+export const horasTrabajadas = (ordenes: OrdenResumen[], trabajo: Readonly<Record<string, number>>) =>
+  ordenes.flatMap((o) => (HECHAS.includes(o.estado) && trabajo[o.id] !== undefined ? [trabajo[o.id]! / 60] : []));
 
 /** ¿Se pasó del vencimiento? Terminada después de vencer, o todavía abierta y ya vencida. */
 export function fueraDePlazo(o: OrdenResumen, ahora: number) {
@@ -78,7 +82,15 @@ export function resumir(ordenes: OrdenResumen[], tickets: number, ahora: number)
  * Arma el reporte. `desde` y `hasta` son instantes (ISO): entran las OT y los tickets creados en [desde, hasta).
  * Las OT canceladas no cuentan.
  */
-export function calcularReporte(ordenes: OrdenResumen[], tickets: TicketResumen[], desde: string, hasta: string, ahora: number): Reporte {
+export function calcularReporte(
+  ordenes: OrdenResumen[],
+  tickets: TicketResumen[],
+  desde: string,
+  hasta: string,
+  ahora: number,
+  /** Minutos trabajados por OT (`repo.trabajoDeOrdenes`). */
+  trabajo: Readonly<Record<string, number>> = {},
+): Reporte {
   const enPeriodo = (iso: string) => iso >= desde && iso < hasta;
   const ots = ordenes.filter((o) => o.estado !== 'cancelada' && enPeriodo(o.creadoEn));
   const tks = tickets.filter((t) => enPeriodo(t.creadoEn));
@@ -113,7 +125,7 @@ export function calcularReporte(ordenes: OrdenResumen[], tickets: TicketResumen[
         terminadas: t.ots.filter((o) => HECHAS.includes(o.estado)).length,
         abiertas: t.ots.filter((o) => ABIERTAS.includes(o.estado)).length,
         fueraDePlazo: t.ots.filter((o) => fueraDePlazo(o, ahora)).length,
-        trabajoHoras: promedio(t.ots.map((o) => horas(o.iniciadaEn, o.finalizadaEn)).filter((x): x is number => x !== null)),
+        trabajoHoras: promedio(horasTrabajadas(t.ots, trabajo)),
         locales: new Set(t.ots.map((o) => o.localId)).size,
       }))
       .sort((a, b) => b.asignadas - a.asignadas || a.tecnico.localeCompare(b.tecnico, 'es')),
