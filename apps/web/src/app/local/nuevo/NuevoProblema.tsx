@@ -2,122 +2,39 @@
 
 import { useActionState, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Camera, Check, Film, Send, X } from 'lucide-react';
+import { Camera, Film, Send, X } from 'lucide-react';
 import {
-  AFECTA_VENTA,
-  DESDE_CUANDO,
-  FUNCIONA,
   ACEPTA_VIDEOS,
-  HORARIO_ACCESO,
   MAX_VIDEOS_REPORTE,
-  PELIGROS,
-  SINTOMAS,
+  PRIORIDADES_REPORTE,
   TAMANO_MAXIMO_ARCHIVO,
-  telefonoValido,
-  urgenciaDelReporte,
-  type AfectaVenta,
-  type DesdeCuando,
-  type Funciona,
-  type HorarioAcceso,
-  type Peligro,
-  type Sintoma,
-  type TipoVideo,
   tamanoLegible,
+  telefonoValido,
+  type PrioridadReporte,
+  type TipoVideo,
 } from '@gior/shared';
-import { Alerta, AreaTexto, Boton, Campo, Entrada, Insignia, Selector, cx, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
-import { EscanerQr } from '@/componentes/EscanerQr';
 import { PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { achicarFoto } from '@/lib/fotos';
 import { MAX_FOTOS_REPORTE } from '@/lib/portal';
-import { CONSEJO_PELIGRO, TEXTO_AFECTA, TEXTO_DESDE, TEXTO_FUNCIONA, TEXTO_HORARIO, TEXTO_PELIGRO, TEXTO_SINTOMA } from '@/lib/reporte';
 import { huellaVideo, revisarVideo, subirVideoDirecto } from '@/lib/videos-cliente';
-import { buscarEquipoQr, registrarVideoReporte, reportarProblema, type EstadoReporte } from '../acciones';
+import { registrarVideoReporte, reportarProblema, type EstadoReporte } from '../acciones';
 
 interface Opcion {
   id: string;
   nombre: string;
 }
 
-const OTRO_TIPO = '-';
+/** Opción de la lista para escribir el equipo a mano. */
+const ESCRIBIR = '-';
 const T = textos.reporte;
 
-/** Opción grande: un radio (una sola) o un checkbox (varias) con su etiqueta; se elige también con el teclado. */
-function Eleccion({
-  grupo,
-  elegida,
-  onElegir,
-  varias = false,
-  peligro = false,
-  children,
-}: {
-  grupo: string;
-  elegida: boolean;
-  onElegir: () => void;
-  varias?: boolean;
-  peligro?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <label
-      className={cx(
-        'flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-lg [overflow-wrap:anywhere]',
-        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-foco',
-        elegida
-          ? peligro
-            ? 'border-peligro bg-peligro-suave font-semibold'
-            : 'border-marca bg-marca-suave font-semibold'
-          : 'border-borde bg-superficie hover:bg-superficie-2',
-      )}
-    >
-      <input type={varias ? 'checkbox' : 'radio'} name={grupo} checked={elegida} onChange={onElegir} className="sr-only" />
-      {elegida ? <Check aria-hidden="true" className={cx('size-5 shrink-0', peligro ? 'text-peligro' : 'text-marca')} /> : null}
-      <span className="min-w-0">{children}</span>
-    </label>
-  );
-}
-
-/** Pregunta con opciones de una sola respuesta. */
-function Pregunta<V extends string>({
-  titulo,
-  grupo,
-  valores,
-  textosOpciones,
-  valor,
-  onElegir,
-  columnas = 3,
-}: {
-  titulo: string;
-  grupo: string;
-  valores: readonly V[];
-  textosOpciones: Record<V, string>;
-  valor: V | '';
-  onElegir: (v: V) => void;
-  columnas?: 2 | 3;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 text-lg font-semibold">{titulo}</legend>
-      <div className={cx('grid gap-3', columnas === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
-        {valores.map((v) => (
-          <Eleccion key={v} grupo={grupo} elegida={v === valor} onElegir={() => onElegir(v)}>
-            {textosOpciones[v]}
-          </Eleccion>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-function alternar<V>(lista: V[], v: V): V[] {
-  return lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v];
-}
-
 /**
- * Reportar un problema desde el portal, todo en una sola pantalla (ADR 131 y 135): se completa lo que se sepa y se
- * envía. Solo hace falta contar qué pasa (una opción o escrito). El local es el que está elegido en el portal
- * (ADR 128) y el equipo es opcional. Fotos (hasta 3) y videos cortos (hasta 2, 30 MB): las fotos viajan con el
- * formulario; los videos los sube el navegador directo a Storage una vez creado el pedido.
+ * Reportar un problema desde el portal, todo en una sola pantalla (ADR 135 y 157): equipo (de la lista o escrito),
+ * especialidad, qué pasa, prioridad, fotos y contacto. Solo hace falta escribir qué pasa. El local es el que está
+ * elegido en el portal (ADR 128). Las fotos (hasta 3) viajan con el formulario; los videos (hoy apagados, ADR 153) los
+ * sube el navegador directo a Storage una vez creado el pedido.
  */
 export function NuevoProblema({
   locales,
@@ -144,14 +61,9 @@ export function NuevoProblema({
   const [localId, setLocalId] = useState(localFijo);
   const [equipoId, setEquipoId] = useState(inicial ? inicial.id : '');
   const [areaId, setAreaId] = useState('');
-  const [sintomas, setSintomas] = useState<Sintoma[]>([]);
-  const [peligros, setPeligros] = useState<Peligro[]>([]);
+  const [escrito, setEscrito] = useState('');
   const [descripcion, setDescripcion] = useState('');
-  const [funciona, setFunciona] = useState<Funciona | ''>('');
-  const [afectaVenta, setAfectaVenta] = useState<AfectaVenta | ''>('');
-  const [desde, setDesde] = useState<DesdeCuando | ''>('');
-  const [horario, setHorario] = useState<HorarioAcceso | ''>('');
-  const [horarioDetalle, setHorarioDetalle] = useState('');
+  const [prioridad, setPrioridad] = useState<PrioridadReporte>('media');
   const [contactoNombre, setContactoNombre] = useState(contactoInicial.nombre);
   const [contactoTelefono, setContactoTelefono] = useState(contactoInicial.telefono);
   const [fotos, setFotos] = useState<File[]>([]);
@@ -167,9 +79,9 @@ export function NuevoProblema({
   const local = locales.find((l) => l.id === localId);
   const equipo = equipos.find((e) => e.id === equipoId);
   const area = areas.find((a) => a.id === areaId);
-  const sinEquipo = !equipo;
-  const objeto = equipo?.nombre ?? area?.nombre ?? T.otroProblema;
-  const urgencia = urgenciaDelReporte({ peligros, funciona: funciona || null, afectaVenta: afectaVenta || null });
+  // Sin equipos cargados en el local no hay lista: se escribe directamente.
+  const escribe = !!localId && (equipoId === ESCRIBIR || delLocal.length === 0);
+  const objeto = equipo?.nombre ?? ((escribe && escrito.trim()) || (area?.nombre ?? ''));
   const error = aviso ?? estado.mensaje;
   const erroresServidor = estado.errores ?? {};
 
@@ -205,7 +117,7 @@ export function NuevoProblema({
   const enviar = () => {
     const e: Record<string, string> = {};
     if (!localId) e.local = 'Elegí el local.';
-    if (!sintomas.length && !peligros.length && !descripcion.trim()) e.sintomas = T.contaQuePasa;
+    if (!descripcion.trim()) e.descripcion = T.contaQuePasa;
     if (contactoTelefono.trim() && !telefonoValido(contactoTelefono)) e.contactoTelefono = T.telefonoInvalido;
     if (Object.keys(e).length) {
       setErrores(e);
@@ -218,16 +130,10 @@ export function NuevoProblema({
     const datos = new FormData();
     datos.set('localId', localId);
     datos.set('equipoId', equipo?.id ?? '');
-    datos.set('areaId', equipo ? (equipo.areaId ?? '') : areaId === OTRO_TIPO ? '' : areaId);
-    datos.set('objeto', objeto);
-    for (const s of sintomas) datos.append('sintomas', s);
-    for (const p of peligros) datos.append('peligros', p);
+    datos.set('areaId', equipo?.areaId ?? areaId);
+    datos.set('objeto', objeto.slice(0, 100));
     datos.set('descripcion', descripcion);
-    datos.set('funciona', funciona);
-    datos.set('afectaVenta', afectaVenta);
-    datos.set('desde', desde);
-    datos.set('horario', horario);
-    datos.set('horarioDetalle', horario === 'otro' ? horarioDetalle : '');
+    datos.set('prioridad', prioridad);
     datos.set('contactoNombre', contactoNombre);
     datos.set('contactoTelefono', contactoTelefono);
     for (const f of fotos) datos.append('fotos', f);
@@ -265,97 +171,48 @@ export function NuevoProblema({
         </Campo>
       )}
 
-      <div className="flex flex-col gap-3">
-        <Campo etiqueta={textos.etiquetas.queEquipo} opcional ayuda={T.equipoOpcionalAyuda}>
-          <Selector value={equipo ? equipoId : ''} disabled={!localId} onChange={(ev) => { setEquipoId(ev.target.value); setAreaId(''); setAviso(null); }}>
-            <option value="">{T.noEsEquipo}</option>
+      {delLocal.length > 0 || !localId ? (
+        <Campo etiqueta={textos.etiquetas.queEquipo} opcional>
+          <Selector value={equipo || equipoId === ESCRIBIR ? equipoId : ''} disabled={!localId} onChange={(ev) => { setEquipoId(ev.target.value); setAreaId(''); setAviso(null); }}>
+            <option value="">{T.noSeEquipo}</option>
             {delLocal.map((e) => (
               <option key={e.id} value={e.id}>{e.nombre}</option>
             ))}
+            <option value={ESCRIBIR}>{T.escriboEquipo}</option>
           </Selector>
         </Campo>
-        <EscanerQr
-          alLeer={async (texto) => {
-            const r = await buscarEquipoQr(texto);
-            const hallado = equipos.find((e) => e.id === r.equipoId);
-            if (!hallado) {
-              setAviso(r.mensaje ?? textos.mensajes.equipoNoEncontrado);
-              return;
-            }
-            setLocalId(hallado.localId);
-            setEquipoId(hallado.id);
-            setAreaId('');
-            setAviso(null);
-          }}
-        />
-      </div>
-      {sinEquipo ? (
-        <Campo etiqueta={T.deQueTipo} opcional>
+      ) : null}
+      {escribe ? (
+        <Campo etiqueta={T.equipoEscrito} opcional error={errorCampo('objeto')}>
+          <Entrada name="equipoEscrito" maxLength={60} autoComplete="off" value={escrito} onChange={(ev) => setEscrito(ev.target.value)} />
+        </Campo>
+      ) : null}
+      {equipo?.areaId ? null : (
+        <Campo etiqueta={T.especialidad} opcional>
           <Selector value={areaId} onChange={(ev) => setAreaId(ev.target.value)}>
             <option value="">{T.noSeTipo}</option>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>{a.nombre}</option>
             ))}
-            <option value={OTRO_TIPO}>{T.otroTipo}</option>
           </Selector>
         </Campo>
-      ) : null}
+      )}
 
-      <fieldset className="flex flex-col gap-3" aria-describedby={errorCampo('sintomas') ? 'error-sintomas' : undefined}>
-        <legend className="mb-1 text-lg font-semibold">{T.quePasa}</legend>
-        <p className="mb-2 text-texto-2">{T.marcaTodo}</p>
-        {errorCampo('sintomas') ? <p id="error-sintomas" role="alert" className="font-semibold text-peligro">{errorCampo('sintomas')}</p> : null}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {SINTOMAS.map((s) => (
-            <Eleccion key={s} grupo="sintomas" varias elegida={sintomas.includes(s)} onElegir={() => { setSintomas(alternar(sintomas, s)); setAviso(null); }}>
-              {TEXTO_SINTOMA[s]}
-            </Eleccion>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 flex items-center gap-2 text-lg font-semibold">
-          <AlertTriangle aria-hidden="true" className="size-5 text-peligro" />
-          {T.hayPeligro}
-        </legend>
-        <p className="mb-2 text-texto-2">{T.hayPeligroAyuda}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {PELIGROS.map((p) => (
-            <Eleccion key={p} grupo="peligros" varias peligro elegida={peligros.includes(p)} onElegir={() => { setPeligros(alternar(peligros, p)); setAviso(null); }}>
-              {TEXTO_PELIGRO[p]}
-            </Eleccion>
-          ))}
-        </div>
-      </fieldset>
-      {peligros.length ? (
-        <Alerta tono="peligro">
-          <strong>{T.mientrasTanto}</strong>
-          <ul className="mt-2 list-disc pl-5">
-            {peligros.map((p) => (
-              <li key={p}>{CONSEJO_PELIGRO[p]}</li>
-            ))}
-          </ul>
-        </Alerta>
-      ) : null}
-      <Campo etiqueta={T.algoMas} opcional>
-        <AreaTexto name="descripcion" maxLength={4000} rows={3} value={descripcion} onChange={(ev) => { setDescripcion(ev.target.value); setAviso(null); }} />
+      <Campo etiqueta={T.queProblema} error={errorCampo('descripcion')}>
+        <AreaTexto name="descripcion" maxLength={4000} rows={4} value={descripcion} onChange={(ev) => { setDescripcion(ev.target.value); setAviso(null); }} />
       </Campo>
-
-      <Pregunta titulo={T.funciona} grupo="funciona" valores={FUNCIONA} textosOpciones={TEXTO_FUNCIONA} valor={funciona} onElegir={setFunciona} />
-      <Pregunta titulo={T.afectaVenta} grupo="afecta" valores={AFECTA_VENTA} textosOpciones={TEXTO_AFECTA} valor={afectaVenta} onElegir={setAfectaVenta} />
-      <Pregunta titulo={T.desde} grupo="desde" valores={DESDE_CUANDO} textosOpciones={TEXTO_DESDE} valor={desde} onElegir={setDesde} />
-      <div className="hoja flex flex-col gap-1 p-4" data-prueba="urgencia-calculada">
-        <p className="flex flex-wrap items-center gap-2 font-semibold">
-          {T.urgencia}
-          <Insignia tono={PRIORIDAD_ORDEN[urgencia].tono}>{PRIORIDAD_ORDEN[urgencia].texto}</Insignia>
-        </p>
-        <p className="text-texto-2">{T.urgenciaAyuda}</p>
-      </div>
+      <Campo etiqueta={T.prioridad} ayuda={T.prioridadAyuda} error={errorCampo('prioridad')}>
+        <Selector value={prioridad} onChange={(ev) => setPrioridad(ev.target.value as PrioridadReporte)}>
+          {PRIORIDADES_REPORTE.map((p) => (
+            <option key={p} value={p}>{PRIORIDAD_ORDEN[p].texto}</option>
+          ))}
+        </Selector>
+      </Campo>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-lg font-semibold">{MAX_VIDEOS_REPORTE > 0 ? T.fotosVideos : T.fotos}</legend>
         <p className="text-texto-2">
-          {sinEquipo ? `${T.fotoChapita} ` : ''}
+          {equipo ? '' : `${T.fotoChapita} `}
           {textos.mensajes.hastaTresFotos}{MAX_VIDEOS_REPORTE > 0 ? ` ${textos.mensajes.hastaDosVideos}` : ''}
         </p>
         {fotos.length > 0 ? (
@@ -452,12 +309,6 @@ export function NuevoProblema({
         </div>
       </fieldset>
 
-      <Pregunta titulo={T.horario} grupo="horario" valores={HORARIO_ACCESO} textosOpciones={TEXTO_HORARIO} valor={horario} columnas={2} onElegir={setHorario} />
-      {horario === 'otro' ? (
-        <Campo etiqueta={T.horarioDetalle} opcional>
-          <Entrada name="horarioDetalle" maxLength={120} autoComplete="off" value={horarioDetalle} onChange={(ev) => setHorarioDetalle(ev.target.value)} />
-        </Campo>
-      ) : null}
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-3 text-lg font-semibold">{T.contacto}</legend>
         <Campo etiqueta={T.nombre} opcional>

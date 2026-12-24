@@ -632,7 +632,7 @@ function crearEstado(): EstadoDemo {
         membresias: { 'emp-demo-1': rol('emp-demo-1', 'Coordinador') },
       },
       {
-        usuarioId: 'usr-tec', nombre: 'Tomás Técnico', email: 'tecnico@demo.gior',
+        usuarioId: 'usr-tec', nombre: 'Tomás Técnico', email: 'tecnico@demo.gior', telefono: '11 5555-0202',
         membresias: { 'emp-demo-1': rol('emp-demo-1', 'Técnico') },
       },
       {
@@ -1867,6 +1867,16 @@ function publicadosDemo(): Map<string, TurnoDemo> {
     e.publicacionesTurnos.push({ empresaId: 'emp-demo-1', en: new Date(Date.now() - 2 * 86_400_000).toISOString(), por: 'usr-coord' });
   }
   return e.turnosPublicados;
+}
+
+/** Como privado.en_turno_ahora(): en un turno publicado de trabajo o guardia (ADR 157). */
+function enTurnoAhoraDemo(empresaId: string, usuarioId: string): boolean {
+  const ahora = Date.now();
+  return [...publicadosDemo().values()].some((t) => {
+    const tipo = (t.fichaId ? estado().fichasTurno.get(t.fichaId)?.tipo : null) ?? t.tipo;
+    return t.empresaId === empresaId && t.usuarioId === usuarioId && ['trabajo', 'guardia_activa', 'guardia_pasiva'].includes(tipo)
+      && Date.parse(t.inicio) <= ahora && ahora < Date.parse(t.fin);
+  });
 }
 
 const claveTurnoDemo = (t: TurnoDemo) => [t.usuarioId, t.inicio, t.fin, t.tipo, t.fichaId ?? '', t.fecha ?? '', t.nota ?? '', t.areaId ?? ''].join('|');
@@ -6062,6 +6072,23 @@ export const repositorioDemo: Repositorio = {
     };
   },
 
+  async contactosDelPedido(empresaId, ticketId) {
+    // Como public.contactos_del_pedido().
+    const e = estado();
+    const yo = await usuarioActual();
+    const t = e.tickets.get(ticketId);
+    if (!t || t.empresaId !== empresaId || !(await puedeVerTicket(t))) return [];
+    const o = t.otId ? e.ordenes.get(t.otId) : undefined;
+    const contacto = (id: string, referente: boolean) => {
+      const u = e.usuarios.find((x) => x.usuarioId === id);
+      const vale = u?.telefono && id !== yo?.usuarioId && u.membresias[empresaId] && !u.inactivo?.[empresaId];
+      return vale ? [{ id, nombre: nombreDe(id), telefono: u.telefono!, referente }] : [];
+    };
+    const referentes = e.usuarios.filter((u) => u.locales?.[empresaId]?.includes(t.localId) && e.roles.get(u.membresias[empresaId] ?? '')?.nombre === 'Supervisor regional');
+    const tecnicos = o && o.estado !== 'cancelada' && !o.finalizadaEn ? o.asignados.filter((a) => enTurnoAhoraDemo(empresaId, a.id)) : [];
+    return [...tecnicos.flatMap((a) => contacto(a.id, false)), ...referentes.flatMap((u) => contacto(u.usuarioId, true))];
+  },
+
   async tecnicosDelLocal(empresaId, localId) {
     // Como public.tecnicos_del_local(): referentes (Supervisor regional del local) y técnicos del local, con cómo están hoy.
     const e = estado();
@@ -6104,7 +6131,7 @@ export const repositorioDemo: Repositorio = {
       return {
         id: u.usuarioId,
         nombre: [u.nombre, u.apellido].filter(Boolean).join(' '),
-        telefono: referente ? u.telefono ?? null : null,
+        telefono: referente || enTurnoAhoraDemo(empresaId, u.usuarioId) ? u.telefono ?? null : null,
         referente,
         especialidades: (e.perfiles.get(`${empresaId}|${u.usuarioId}`)?.especialidades ?? [])
           .map((id) => e.areas.get(id)?.nombre ?? '').filter(Boolean).sort((a, b) => a.localeCompare(b, 'es')),

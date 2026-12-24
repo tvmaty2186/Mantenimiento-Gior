@@ -1,35 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { telefonoValido, tituloDelReporte, urgenciaDelReporte } from './reporte';
-
-describe('urgenciaDelReporte', () => {
-  it('con peligro es urgente, aunque funcione', () => {
-    expect(urgenciaDelReporte({ peligros: ['olor_gas'], funciona: 'si', afectaVenta: 'no' })).toBe('urgente');
-  });
-  it('un sector parado es urgente', () => {
-    expect(urgenciaDelReporte({ peligros: [], funciona: 'a_medias', afectaVenta: 'paro_sector' })).toBe('urgente');
-  });
-  it('no funciona y afecta la venta: alta', () => {
-    expect(urgenciaDelReporte({ peligros: [], funciona: 'no', afectaVenta: 'un_poco' })).toBe('alta');
-  });
-  it('no funciona pero no afecta la venta: media', () => {
-    expect(urgenciaDelReporte({ peligros: [], funciona: 'no', afectaVenta: 'no' })).toBe('media');
-  });
-  it('funciona a medias y no afecta: baja', () => {
-    expect(urgenciaDelReporte({ peligros: [], funciona: 'a_medias', afectaVenta: 'no' })).toBe('baja');
-  });
-});
+import { telefonoValido, tituloDelReporte } from './reporte';
 
 describe('tituloDelReporte', () => {
-  it('junta el equipo y los síntomas', () => {
-    expect(tituloDelReporte('Heladera 2', ['No enfría', 'Pierde agua'])).toBe('Heladera 2 – No enfría, Pierde agua');
+  it('junta el equipo y lo que escribió', () => {
+    expect(tituloDelReporte(' Heladera 2 ', 'No enfría desde anoche')).toBe('Heladera 2 – No enfría desde anoche');
   });
-  it('sin síntomas queda el equipo', () => {
-    expect(tituloDelReporte(' Gas ', [])).toBe('Gas');
+  it('sin equipo ni especialidad queda lo que escribió, solo el primer renglón', () => {
+    expect(tituloDelReporte('', ' Se cayó  una baldosa\nEstá en la entrada')).toBe('Se cayó una baldosa');
   });
-  it('no pasa de 120 caracteres', () => {
-    const t = tituloDelReporte('x'.repeat(110), ['No enfría', 'Pierde agua']);
-    expect(t.length).toBe(120);
-    expect(t.endsWith('…')).toBe(true);
+  it('corta en una palabra y no pasa de 120 caracteres', () => {
+    expect(tituloDelReporte('Horno', 'Se apaga solo a los diez minutos, hay que prenderlo de nuevo y vuelve a pasar')).toBe(
+      'Horno – Se apaga solo a los diez minutos, hay que prenderlo de…');
+    expect(tituloDelReporte('x'.repeat(100), 'y'.repeat(100)).length).toBeLessThanOrEqual(120);
   });
 });
 

@@ -36,6 +36,8 @@ Quién: gestión con permiso `ordenes.crear`, con el ticket abierto o en revisi�
 En el mismo formulario se pueden **sumar otros tickets del local** o mandar el ticket a una OT que ya existe: ver `tickets-en-una-ot.md`.
 
 ### Lo que contó el local e Historial del equipo (ADR 131)
+Desde el 24/12/2026 (ADR 157) el local escribe el problema y elige la prioridad: en los pedidos nuevos esta sección trae solo
+el **Contacto**. Lo que sigue se ve en los pedidos anteriores.
 Los pedidos que llegan desde **Mi local** traen, en la ficha del ticket:
 - **Lo que contó el local**: arriba en rojo el **Peligro** si marcó alguno (Olor a gas, Chispas o humo, Agua cerca de
   la luz, Alguien se lastimó); **Qué pasa** (los síntomas), **¿Funciona?** (Sí, normal / A medias / No funciona),

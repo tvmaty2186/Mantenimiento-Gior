@@ -37,42 +37,40 @@ Si no hay ninguno con esa búsqueda, dice "No hay locales con esa búsqueda.".
 **Captura:** `encargados/portal/cambiar-local`
 
 ## Reportar un problema
-Todo el pedido está **en una sola pantalla** (ADR 135): completá lo que sepas y tocá **Enviar pedido**. Arriba dice
-"Completá lo que sepas y enviá. Solo hace falta contar qué pasa.". Lo único obligatorio es contar qué pasa (una opción
-de **¿Qué pasa?** o **¿Hay peligro?**, o escribirlo en **Contá algo más**). Casi todo se contesta tocando.
+Todo el pedido está **en una sola pantalla**: completá lo que sepas y tocá **Enviar pedido**. Lo único obligatorio es
+**Contá el problema**.
 
 De arriba hacia abajo:
 
 | Parte (texto exacto) | Qué hacés |
 |---|---|
-| **Local:** el local que estás viendo en el portal | No se pregunta: el pedido va a ese local. Si tenés varios, **Cambiar local** te lleva a elegir otro y volvés a tocar **Reportar un problema** |
-| **¿Qué equipo? (opcional)** — lista que viene en **No es un equipo o no sé cuál**, con **Escanear el equipo** abajo | Si sabés cuál es, elegilo de la lista o escaneá el QR de la etiqueta (se elige solo). Ayuda: "Si no sabés cuál es, dejalo así. También podés escanear el QR del equipo." |
-| **¿De qué tipo es? (opcional)** — solo si no elegiste equipo: No sé, Refrigeración, Gas, Electricidad…, Otro | Elegilo si lo sabés; si no, dejá **No sé** |
-| **¿Qué pasa?** "Tocá todo lo que pase.": No prende, No enfría, No calienta, Hace ruido, Pierde agua, Huele raro, Salta la térmica, Se rompió una parte, Otra cosa | Tocá una o varias |
-| **¿Hay peligro?** "Marcalo solo si pasa.": Olor a gas, Chispas o humo, Agua cerca de la luz, Alguien se lastimó | Si marcás un peligro aparece en rojo **Mientras tanto, hacé esto:** con qué hacer ya |
-| **Contá algo más (opcional)** | Escribí lo que quieras sumar. Con solo esto ya se puede enviar |
-| **¿Funciona?** Sí, normal / A medias / No funciona. **¿Afecta la venta?** No / Un poco / Paramos un sector. **¿Desde cuándo?** Hoy / Ayer / Hace días | Opcionales. **Urgencia:** (Baja, Media, Alta o Urgente) se va calculando: "Sale de tus respuestas. Si hace falta, la cambia el coordinador." |
-| **Fotos** "Podés sumar hasta 3 fotos." Botón **Agregar foto** | Sacá o elegí fotos; cada una se saca con la ✕ (**Quitar foto N**). Sin equipo suma: "Sumá una foto de la chapita con la marca y el modelo." Por ahora no se pueden mandar videos (ADR 153) |
-| **¿A qué hora puede ir el técnico?** Cuando quiera / Antes de abrir / Después de cerrar / Otro horario (con **¿Qué horario? (opcional)**) | Opcional |
+| **Local:** el local que estás viendo en el portal | No se pregunta. Si tenés varios, **Cambiar local** te lleva a elegir otro |
+| **¿Qué equipo? (opcional)** | Elegilo de la lista. Si no está, elegí **No está en la lista, lo escribo** y completá **Escribí qué equipo es (opcional)**. Si no sabés, dejá **No sé cuál es**. Si tu local no tiene equipos cargados, se escribe directamente |
+| **Especialidad (opcional)**: No sé, Refrigeración, Gas, Electricidad… | Elegila si la sabés. No aparece si el equipo elegido ya tiene una |
+| **Contá el problema** | Escribí qué pasa |
+| **Prioridad**: Baja, Media, Alta o Urgente | Viene en Media. "Urgente: hay peligro o el local no puede trabajar." El coordinador la puede cambiar |
+| **Fotos** "Podés sumar hasta 3 fotos." Botón **Agregar foto** | Sacá o elegí fotos; cada una se saca con la ✕ (**Quitar foto N**). Sin equipo de la lista suma: "Sumá una foto de la chapita con la marca y el modelo." |
 | **¿Con quién habla el técnico?** **Nombre (opcional)** y **Teléfono (opcional)** | Vienen de tu legajo: cambialos si va a atender otra persona. Si escribís un teléfono, se revisa |
 | **Enviar pedido** | Manda el pedido |
 
-**Resultado:** se abre el pedido con "El ticket se envió. Vas a ver acá cada cambio.". El título se arma solo
-(por ejemplo "Horno convector – No calienta, Huele raro"; si solo escribiste, "Otro problema") y abajo está
-**Lo que contó el local**. Las fotos quedan en **Fotos y archivos** (los videos de pedidos viejos se siguen mirando ahí mismo).
-Si marcaste un peligro, el pedido queda **Urgente** sí o sí.
+**Resultado:** se abre el pedido con "El ticket se envió. Vas a ver acá cada cambio.". El título se arma solo con el
+equipo y lo que escribiste (por ejemplo "Horno convector – Se apaga solo a los 10 minutos."). Las fotos quedan en
+**Fotos y archivos**.
 
-Mensajes: "Contá qué pasa: tocá una opción o escribilo.", "Revisá el teléfono: números, espacios o guiones."
+Mensajes: "Escribí qué pasa." y "Revisá el teléfono: números, espacios o guiones."
 
-Qué hacer con cada peligro (texto del cartel):
-- Olor a gas: "Cerrá la llave de gas, abrí puertas y ventanas, y no toques las luces ni los enchufes."
-- Chispas o humo: "Cortá la luz desde la térmica si podés hacerlo sin riesgo. Si hay fuego, llamá al 100."
-- Agua cerca de la luz: "No toques nada mojado. Cortá la luz desde la térmica si llegás sin pisar agua."
-- Alguien se lastimó: "Si es grave, llamá al 107 y avisale a tu supervisor."
-
-Atajos: escaneá el QR de la etiqueta del equipo con la cámara del celular, o tocá **Reportar un problema** en la
+Atajos: leé el QR de la etiqueta del equipo con la cámara del celular, o tocá **Reportar un problema** en la
 ficha del equipo (Mis equipos): se abre el pedido con ese equipo ya elegido.
-**Capturas:** `encargados/portal/reportar-pantalla` y `encargados/portal/reportar-peligro`
+**Captura:** `encargados/portal/reportar-pantalla`
+
+## Escribir por WhatsApp
+Adentro de cada pedido abierto está **Escribir por WhatsApp**, con el botón **WhatsApp** al lado de cada persona:
+- **Técnico asignado, en turno ahora**: el técnico que va a hacer el trabajo, solo mientras está en su turno o de guardia.
+- **Supervisor regional, las 24 horas**: el supervisor de tu local, siempre.
+
+Se abre WhatsApp con el mensaje empezado: tu local, el número de pedido y el problema.
+Si no aparece alguien, es porque no está en turno o no tiene el teléfono cargado en su legajo.
+**Captura:** `encargados/portal/pedido-whatsapp`
 
 ## ¿Quedó bien? (pedido resuelto)
 Cuando el técnico termina, el pedido queda **Resuelto** y abajo aparece **¿Quedó bien?** con "Si quedó bien, cerralo…"
@@ -97,9 +95,9 @@ escribís el motivo dice "Contá por qué sigue el problema."). Después de reab
 **Captura:** `encargados/portal/pedidos`
 
 ### Lo que contó el local
-En cada pedido que mandaste con **Reportar un problema** está **Lo que contó el local**: el peligro (en rojo, si
-marcaste uno), **Qué pasa**, **¿Funciona?**, **¿Afecta la venta?**, **¿Desde cuándo?**, **Horario para ir** y
-**Contacto** (el teléfono se puede tocar para llamar). Es lo mismo que ve el coordinador. No se puede cambiar: si
+En los pedidos que mandaste con **Reportar un problema** está **Lo que contó el local**, con el **Contacto** (el teléfono
+se puede tocar para llamar). Los pedidos anteriores al 24/12/2026 muestran también el peligro, **Qué pasa**,
+**¿Funciona?**, **¿Afecta la venta?**, **¿Desde cuándo?** y **Horario para ir**. No se puede cambiar: si
 falta algo, escribilo en la conversación del pedido. El técnico asignado también escribe ahí desde su app (por ejemplo
 "Voy para allá" o "Quedó funcionando") y te puede mandar fotos, que aparecen en **Fotos y archivos** del pedido (ADR 138).
 Cada mensaje del técnico te llega como aviso "Te respondieron en TK-…"; lo que escribís vos le llega al técnico.
@@ -121,7 +119,7 @@ Si no hay ninguno con esa búsqueda, dice "No hay pedidos terminados con esa bú
 |---|---|---|---|
 | Referente técnico | Sección | El supervisor regional del local: a quien llamás si algo no avanza | – |
 | Llamar | Botón | Llama al referente | Si no tiene teléfono cargado |
-| WhatsApp | Botón | Abre un chat de WhatsApp con el referente | Si no tiene teléfono cargado |
+| WhatsApp | Botón | Abre un chat de WhatsApp con el referente, a cualquier hora, o con un técnico del local mientras está en turno | Si no tiene teléfono cargado; en los técnicos, también fuera de turno |
 | Técnicos del local (N) | Sección | Los técnicos asignados al local, con sus especialidades | – |
 | Estado de hoy | Etiqueta de color | Cómo está hoy cada uno (ver abajo) | – |
 | Llegó a las 11:55 | Texto | Hora en que marcó la llegada con la app | Si no llegó a ningún local hoy |
@@ -138,7 +136,7 @@ Estados de hoy:
 - **Sin turno hoy**: no tiene turno cargado.
 
 Mensajes: "Este local todavía no tiene referente técnico." y "Este local todavía no tiene técnicos asignados.".
-El teléfono de los técnicos no se muestra: para pedir algo, reportá un problema o hablá con el referente.
+A los técnicos se les escribe solo mientras están en turno o de guardia. Fuera de ese horario, escribile al referente.
 **Captura:** `encargados/portal/tecnicos`
 
 ## Mis equipos
@@ -156,7 +154,7 @@ con esa búsqueda.".
 1. Tocá un equipo.
 2. Ves su estado, **Datos del equipo** (Código, Tipo, Marca, Modelo, Número de serie, Ubicación dentro del local,
    Garantía hasta) y **Pedidos de este equipo**.
-3. Para reportar algo de ese equipo, tocá **Reportar un problema**: el pedido se abre con el equipo elegido, en el paso 2.
+3. Para reportar algo de ese equipo, tocá **Reportar un problema**: el pedido se abre con el equipo elegido.
 Si no tiene pedidos, dice "Este equipo todavía no tiene pedidos.".
 **Captura:** `encargados/portal/equipos` y `encargados/portal/ficha-equipo`
 

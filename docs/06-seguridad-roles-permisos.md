@@ -125,6 +125,9 @@ En la interfaz, el mismo catálogo define qué menús y botones se muestran (car
 - Aceptación registrada por versión de términos; si cambian, se pide aceptar de nuevo.
 - Sin seguimiento continuo; consultas a demanda solo por roles autorizados, auditadas, y opcionalmente limitadas a horario laboral.
 - Retención configurable y eliminación automática de ubicaciones antiguas.
+- **Celular del técnico (ADR 157):** el encargado del local lo ve solo mientras el técnico está en un turno publicado de
+  trabajo o guardia, para escribirle por WhatsApp; lo controla la base (`tecnicos_del_local`, `contactos_del_pedido`). El
+  del Supervisor regional del local se ve siempre.
 
 ## 7. Seguridad del desarrollo
 

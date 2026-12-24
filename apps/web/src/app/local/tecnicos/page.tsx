@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
-import { MessageCircle, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { Insignia, clasesBoton, textos } from '@gior/ui';
-import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { ESTADO_TECNICO_HOY } from '@/componentes/estados';
 import type { TecnicoDelLocal } from '@/lib/datos';
 import { horaDe } from '@/lib/fechas';
-import { telefonoWhatsapp } from '@/lib/legajo';
+import { BotonWhatsapp } from '../BotonWhatsapp';
 import { datosPortal } from '../portal';
 
 export const metadata: Metadata = { title: 'Técnicos' };
 
 /**
  * Técnicos del local (ADR 128): arriba el referente técnico (el Supervisor regional del local) con Llamar y
- * WhatsApp; abajo los técnicos asignados y cómo están hoy (en tu local, en otro, disponible, franco...).
+ * WhatsApp; abajo los técnicos asignados y cómo están hoy (en tu local, en otro, disponible, franco...), con WhatsApp
+ * mientras están en turno (ADR 157).
  */
 export default async function PaginaTecnicos() {
   const { empresa, repo, local, variosLocales } = await datosPortal();
@@ -30,7 +30,7 @@ export default async function PaginaTecnicos() {
         {referentes.length === 0 ? <p className="text-texto-2">{textos.portal.sinReferente}</p> : null}
         <ul className="flex flex-col gap-3">
           {referentes.map((t) => (
-            <Persona key={t.id} tecnico={t} />
+            <Persona key={t.id} tecnico={t} local={local!.nombre} />
           ))}
         </ul>
       </section>
@@ -40,7 +40,7 @@ export default async function PaginaTecnicos() {
         {tecnicos.length === 0 ? <p className="text-texto-2">{textos.portal.sinTecnicos}</p> : null}
         <ul className="flex flex-col gap-3">
           {tecnicos.map((t) => (
-            <Persona key={t.id} tecnico={t} />
+            <Persona key={t.id} tecnico={t} local={local!.nombre} />
           ))}
         </ul>
       </section>
@@ -48,7 +48,7 @@ export default async function PaginaTecnicos() {
   );
 }
 
-function Persona({ tecnico: t }: { tecnico: TecnicoDelLocal }) {
+function Persona({ tecnico: t, local }: { tecnico: TecnicoDelLocal; local: string }) {
   const estado = ESTADO_TECNICO_HOY[t.estado];
   const detalle = [
     t.desde ? textos.portal.llegoA.replace('{hora}', horaDe(t.desde)) : null,
@@ -65,18 +65,13 @@ function Persona({ tecnico: t }: { tecnico: TecnicoDelLocal }) {
       {detalle.length > 0 ? <p className="numeros text-sm">{detalle.join(' · ')}</p> : null}
       {telefono ? (
         <div className="flex flex-wrap gap-2">
-          <a href={`tel:${telefono}`} className={clasesBoton({ variante: 'secundario' })}>
-            <Phone aria-hidden="true" className="size-5" />
-            <span>{textos.portal.llamar}</span>
-          </a>
-          <BotonEnlace
-            href={`https://wa.me/${telefonoWhatsapp(t.telefono!)}`}
-            variante="secundario"
-            externo
-            icono={<MessageCircle className="size-5" />}
-          >
-            {textos.portal.whatsapp}
-          </BotonEnlace>
+          {t.referente ? (
+            <a href={`tel:${telefono}`} className={clasesBoton({ variante: 'secundario' })}>
+              <Phone aria-hidden="true" className="size-5" />
+              <span>{textos.portal.llamar}</span>
+            </a>
+          ) : null}
+          <BotonWhatsapp nombre={t.nombre} telefono={t.telefono!} mensaje={textos.portal.whatsappLocal.replace('{local}', local)} />
         </div>
       ) : null}
     </li>
