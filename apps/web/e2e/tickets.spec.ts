@@ -17,8 +17,7 @@ test.describe('Tickets de los locales', () => {
     await page.goto('/admin/tickets/nuevo');
     await expect(page).toHaveURL(/\/local\/nuevo$/);
     await page.getByLabel(/¿Qué equipo\?/).selectOption({ label: 'Cámara frigorífica' });
-    const noEnfria = page.getByRole('checkbox', { name: 'No enfría', exact: true });
-    await noEnfria.locator('xpath=ancestor::label[1]').click();
+    await page.getByLabel('Contá el problema').fill('No enfría');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('El ticket se envió.', { exact: false })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Cámara frigorífica – No enfría');
