@@ -152,8 +152,6 @@ export const textos = {
     paginaSiguiente: 'Más viejos',
     verFiltros: 'Ver filtros',
     ocultarFiltros: 'Ocultar filtros',
-    verHistorial: 'Ver historial',
-    ocultarHistorial: 'Ocultar historial',
     nuevaAuditoria: 'Nueva auditoría',
     verProgramadas: 'Auditorías programadas',
     enviarATecnicos: 'Enviar a los técnicos',

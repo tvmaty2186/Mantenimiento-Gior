@@ -253,7 +253,7 @@ export async function confirmarYFirmar(page: Page) {
 /** Los historiales arrancan cerrados (ADR 162): lo abre si hace falta y devuelve la sección. */
 export async function abrirHistorial(page: Page, titulo = 'Historial'): Promise<Locator> {
   const seccion = page.getByRole('region', { name: titulo, exact: true });
-  const boton = seccion.getByRole('button', { name: new RegExp(`^${titulo}`) });
+  const boton = seccion.getByRole('button', { name: titulo, exact: true });
   await expect(boton).toBeVisible();
   // Recién cargada la página, el primer toque puede llegar antes de que el botón responda.
   await expect(async () => {

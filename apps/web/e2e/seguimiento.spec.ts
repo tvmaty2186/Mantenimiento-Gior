@@ -147,6 +147,31 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(mapa.getByText('Oficina Palermo')).toBeVisible();
   });
 
+  test('el mapa no tapa la barra de arriba ni el menú desplegado', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/seguimiento');
+    const mapa = page.getByRole('region', { name: 'Seguimiento GPS' });
+    await expect(mapa.locator('.gior-poi').first()).toBeVisible();
+    // El mapa queda debajo de la barra (que es fija) y del menú.
+    await mapa.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 20));
+    const barra = page.getByRole('banner');
+    const seVe = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const arriba = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!arriba && el.contains(arriba);
+    };
+    const personal = barra.getByRole('button', { name: 'Personal' });
+    expect(await barra.evaluate(seVe)).toBe(true);
+    await personal.click();
+    const opciones = barra.getByRole('link', { name: /^(Técnicos|Cuadrillas en vivo|Vehículos|KPI de técnicos)$/ });
+    await expect(opciones).toHaveCount(4);
+    for (const o of await opciones.all()) expect(await o.evaluate(seVe)).toBe(true);
+    const m = (await mapa.boundingBox())!;
+    const ultima = (await opciones.last().boundingBox())!;
+    expect(m.y).toBeLessThan(ultima.y); // De verdad estaban uno sobre otro.
+  });
+
   test('filtrar el mapa y ver los locales que piden asistencia o tienen tareas (ADR 089)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/seguimiento');

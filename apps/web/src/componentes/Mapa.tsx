@@ -219,7 +219,8 @@ export function Mapa({
           ) : null}
         </fieldset>
       ) : null}
-      <div className="relative">
+      {/* isolate: las capas de Leaflet (z-index hasta 1000) no pasan por encima del menú ni de la barra de arriba. */}
+      <div className="relative isolate">
         <div
           ref={contenedor}
           role="region"
