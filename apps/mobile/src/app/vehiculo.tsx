@@ -17,6 +17,7 @@ import { hoyArgentina } from '@/utils/materiales';
 import { paraTomar, textoMulta } from '@/utils/vehiculos';
 
 const t = textos.vehiculos;
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * Vehículo asignado (ADR 156): el que lleva, lo que hay que hacerle, entregarlo o tomar otro. Arriba va lo que espera
@@ -110,7 +111,7 @@ export default function VehiculoAsignado() {
           tono="info"
           icono="login"
           titulo={t.recibio.replace('{quien}', c.quien).replace('{vehiculo}', c.vehiculo)}
-          detalle={[c.desde ? cuandoFue(c.desde) : null, c.kilometros !== null ? t.km.replace('{n}', miles(c.kilometros)) : null].filter(Boolean).join(' · ')}
+          detalle={[c.desde ? mayuscula(cuandoFue(c.desde)) : null, c.kilometros !== null ? t.km.replace('{n}', miles(c.kilometros)) : null].filter(Boolean).join(' · ')}
         >
           <ChipsControl control={c.control} />
           {c.nota ? <Text style={estilos.texto}>{`“${c.nota}”`}</Text> : null}
@@ -130,7 +131,7 @@ export default function VehiculoAsignado() {
             {a.vehiculo.kilometros !== null ? <Text style={estilos.km}>{t.km.replace('{n}', miles(a.vehiculo.kilometros))}</Text> : null}
           </View>
           {a.entregando ? (
-            <TarjetaVehiculo tono="alerta" icono="hourglass-top" titulo={t.esperandoA.replace('{quien}', a.entregando.a)}>
+            <TarjetaVehiculo tono="alerta" icono="hourglass-top" titulo={t.esperandoA.replace('{quien}', a.entregando.a)} detalle={t.esperandoAyuda}>
               {boton('cancelar', t.cancelarEntrega, () => cancelarEntrega(a.entregando!.id))}
             </TarjetaVehiculo>
           ) : null}

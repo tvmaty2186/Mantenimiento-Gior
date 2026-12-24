@@ -16,7 +16,7 @@
 | **Técnicos** | Lista (a la izquierda; en el celular, abajo) | Cada uno con el borde del color de su cuadrilla y dónde está. Tocarlo abre su ficha | — |
 | Local con cartel | Dibujo | Nombre del lugar y "Desde 09:12" (hora en que llegó el primero), "Está acá" (sin llegada marcada), "En camino" o "Sin nadie" | Lugares sin nadie, sin OT en marcha y sin pedidos |
 | Técnico en la puerta | Dibujo que se toca | Abre su ficha. Se dibujan hasta 4; del resto dice "+2" | — |
-| Vehículo | Dibujo con su nombre | El que llevó la cuadrilla. Si no tiene, la barra dice "Sin vehículo"; si está con los otros, "El vehículo va con los otros" | Más de 3 técnicos: va escrito abajo |
+| Vehículo | Dibujo con su nombre | El que tiene alguno de la cuadrilla. Si no tiene, la barra dice "Sin vehículo"; si está con los otros, "El vehículo va con los otros" | Más de 3 técnicos: va escrito abajo |
 | Barra de color | Texto | "Cuadrilla 3 · Juan y Lucía", la OT en que están y ⋮ | — |
 | ⋮ de la barra | Menú | **Elegir vehículo** / **Cambiar vehículo**, **Sumar a alguien** y **Terminar**. Si anda solo, el menú del técnico | Si no los tenés a cargo |
 | La calle | Franja del medio | Los que están en viaje o detenidos: cuadrilla, vehículo, "Van a Kentucky Once" y hace cuánto se supo. Sin nadie: "No hay nadie en viaje." | — |
@@ -28,7 +28,7 @@
 "(nombre del lugar)" con punto verde · "En viaje · hace 2 min" y "Detenido hace 18 min" con punto naranja · "Sin señal hace 40 min" y "Sin ubicación hoy" con punto gris.
 
 ### Ficha del técnico
-Se abre al tocarlo. Arriba, sus especialidades y el turno de hoy. Cuatro recuadros: **Cuadrilla de hoy**, **Dónde está**, **Haciendo** (o **Tiene para hoy**) y **Vehículo** (con "Maneja …").
+Se abre al tocarlo. Arriba, sus especialidades y el turno de hoy. Cuatro recuadros: **Cuadrilla de hoy**, **Dónde está**, **Haciendo** (o **Tiene para hoy**) y **Vehículo** (con quién lo tiene).
 
 | Solapa / botón | Qué muestra o hace | Cuándo no aparece |
 |---|---|---|
@@ -42,8 +42,8 @@ Se abre al tocarlo. Arriba, sus especialidades y el turno de hoy. Cuatro recuadr
 | **Pedir ubicación** | Le pide la ubicación al teléfono | — |
 | **Ver ficha completa** | Abre su ficha de Técnicos | Sin permiso `tecnicos.ver` |
 
-### Ventana "Vehículo: Cuadrilla N"
-Lista de vehículos (con "Lo tiene Cuadrilla 2" si está tomado), **Sin vehículo**, **Quién maneja** y **Guardar vehículo**. Si elegís uno tomado avisa: "Lo tiene Cuadrilla 2: si lo elegís, se lo sacás."
+### Ventana del vehículo
+Se elige el vehículo y a quién se le da (ADR 156). Queda como "falta que lo reciba" hasta que esa persona completa el control en la app; mientras tanto lo sigue teniendo el anterior. También se puede dejar libre.
 
 ## Acciones
 ### Mover a un técnico arrastrándolo
@@ -58,9 +58,9 @@ Lista de vehículos (con "Lo tiene Cuadrilla 2" si está tomado), **Sin vehícul
 
 ### Darle un vehículo a una cuadrilla
 1. Tocá ⋮ en la barra de la cuadrilla y **Elegir vehículo**.
-2. Elegí el vehículo y, si querés, **Quién maneja**.
-3. Tocá **Guardar vehículo**.
-**Resultado:** "Listo. Les llegó el aviso con el vehículo."
+2. Elegí el vehículo y quién lo va a llevar.
+3. Guardá.
+**Resultado:** a esa persona le llega el aviso para recibirlo. Queda a su nombre cuando completa el control.
 **Captura:** `gestion/cuadrillas-en-vivo/vehiculo`
 
 ## Datos demo

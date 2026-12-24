@@ -77,16 +77,23 @@ Dice con quién trabajás. Está debajo del turno, y también arriba de todo en 
 | "En cuadrilla con Pedro" · "Desde las 09:15" · Cuadrilla N | Tarjeta verde | **Sumar a alguien**, **Cambiar** (elegís a otro) y **Salir** | Están juntos |
 | "Luis quiere sumarse a tu cuadrilla" | Recuadro amarillo dentro de la verde | **Confirmar** o **No estamos juntos** | Alguien pidió sumarse |
 
-Debajo, el **vehículo de hoy** (ADR 155; solo si la empresa cargó vehículos):
+Debajo, el **vehículo** (ADR 156; solo si la empresa cargó vehículos): "Vas en Kangoo 1" con quién lo tiene y **Ver vehículo**, o "Todavía no dijiste en qué vehículo vas." y **Elegir vehículo**. Los dos abren **Vehículo asignado**.
+
+#### Vehículo asignado
+Botón de Inicio con el nombre del que llevás y una burbuja con lo que espera respuesta.
 
 | Elemento (texto exacto) | Qué hace | Cuándo aparece |
 |---|---|---|
-| "Vas en Kangoo 1" · "Maneja Juan" · patente | Dice en cuál van | Ya está elegido |
-| "Todavía no dijiste en qué vehículo vas." y **Elegir vehículo** | Abre **Vehículo de hoy** | Sin elegir |
-| **Salimos con otro** (en cuadrilla) / **Cambiar vehículo** (solo) | Abre **Vehículo de hoy** | Ya está elegido |
-
-#### Vehículo de hoy
-Ayuda: "Tocá el vehículo en el que salieron hoy. Si lo tiene otro, pedile al coordinador que lo cambie." Se toca uno y queda elegido. Los que tiene otro dicen "Lo tiene Cuadrilla 2" y no se pueden tocar. **Sin vehículo** lo deja libre.
+| "Llegó una multa de Kangoo 1" | Tarjeta roja con el día, el motivo y el importe. **Enterado** o **No era yo** | Te cargaron una multa |
+| "Juan Pérez te entrega Kangoo 1" | **Recibir** abre el control; **No lo recibo** se lo devuelve | Te lo están entregando |
+| "Luis Mora recibió Kangoo 1" | Cómo lo recibió. **Está bien** o **No fue así** | Otro recibió el que tenías |
+| Dibujo, nombre, patente, "lo tenés desde hoy 08:10" y kilómetros | El que llevás | Tenés uno |
+| **Cosas pendientes (n)** | Lo que hay que hacerle; **Ya lo hice** lo cierra | Hay algo por hacer |
+| **Entregar vehículo** | Elegís a un compañero o **Queda libre** | Tenés uno |
+| "Esperando que lo reciba Luis" | **Cancelar la entrega** | Lo entregaste y todavía no lo recibió |
+| **Cargar kilómetros** | Los que marca el tablero | Tenés uno |
+| **Tomar otro vehículo** | Muestra la lista | Tenés uno |
+| "No tenés vehículo" y la lista | Cada uno dice **Libre** o "Lo tiene Luis"; tocalo para tomarlo | No tenés ninguno |
 
 #### Mi cuadrilla (elegir compañeros)
 Ayuda: "Tocá a quienes están con vos. Queda armada cuando confirman." Lista de técnicos (si uno ya está en una, "Está en la Cuadrilla 3": ahí pedís sumarte), **Buscar compañero** y el botón **Pedir que confirme**.
@@ -341,11 +348,20 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 **Resultado:** "Esperando que confirme Pedro". Cuando confirma, la tarjeta queda verde. Desde ahí, lo que carga uno en **Otras tareas** queda en el informe de todos, con "Cargada por…". Si la corregís, cambia para todos.
 **Captura:** `tecnicos/cuadrilla/armar`
 
-### Decir en qué vehículo salieron
-1. En la tarjeta de cuadrilla de **Inicio**, tocá **Elegir vehículo** (o **Salimos con otro**).
-2. Tocá el vehículo.
-**Resultado:** la tarjeta dice "Vas en Kangoo 1". Vale para toda la cuadrilla y solo por hoy.
-**Captura:** `tecnicos/vehiculo/elegir`
+### Tomar un vehículo
+1. En **Inicio**, tocá **Vehículo asignado** y el que vas a usar (o **Recibir**, si te lo entregan).
+2. Marcá **Bien** o **Mal** en Limpieza, Combustible, Aceite, Agua y Ruedas.
+3. Escribí los **Kilómetros** que marca el tablero. Si hace falta, contá algo en **Algo para aclarar**.
+4. Tocá **Confirmar que lo recibí**.
+**Resultado:** queda a tu nombre. Al que lo tenía le llega cómo lo recibiste.
+- Errores: "Marcá bien o mal en cada punto.", "Escribí los kilómetros que marca el tablero." y "La última vez tenía 99.512. Revisá el número."
+**Captura:** `tecnicos/vehiculo/recibir`
+
+### Entregar el vehículo
+1. En **Vehículo asignado**, tocá **Entregar vehículo**.
+2. Tocá a tu compañero, o **Queda libre**.
+**Resultado:** sigue siendo tuyo hasta que tu compañero lo recibe. Lo que tenga pendiente pasa a quien lo reciba.
+**Captura:** `tecnicos/vehiculo/entregar`
 
 ### Salir de la cuadrilla o cambiar
 1. En la tarjeta verde tocá **Salir** (seguís solo) o **Cambiar** (elegís a otro).

@@ -160,4 +160,5 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [153](153-sin-videos-y-fotos-mas-livianas.md) | Sin videos por ahora (solo fotos en el reporte del local, también bloqueado en Storage) y fotos más livianas (1280 px, unos 100 KB) | Aceptada |
 | [154](154-cuadrillas-de-tecnicos.md) | Cuadrillas de técnicos por día: las arman coordinación o los técnicos con confirmación; una sola tarea para todos en el informe diario | Aceptada |
 | [155](155-cuadrillas-en-vivo-y-vehiculos.md) | Cuadrillas en vivo (dibujo y mapa, se mueve arrastrando) y vehículos que rotan: se eligen por día, para la cuadrilla o el que anda solo | Aceptada |
+| [156](156-entrega-de-vehiculos.md) | Entrega de vehículos entre técnicos: control al recibir, historial de quién lo tuvo, pendientes que van con el vehículo y multas | Aceptada |
 | [157](157-reporte-mas-corto-y-whatsapp.md) | Reportar un problema más corto (equipo, especialidad, texto, prioridad, fotos y contacto) y WhatsApp del local al técnico en turno o al supervisor regional | Aceptada |

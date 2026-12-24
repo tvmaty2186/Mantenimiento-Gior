@@ -1,6 +1,6 @@
 # ADR 155 – Cuadrillas en vivo y vehículos
 
-**Fecha:** 2026-12-24 · **Estado:** aceptada · **Relacionada:** ADR 154 (cuadrillas), 047 y 152 (seguimiento), 132 (técnicos a cargo).
+**Fecha:** 2026-12-24 · **Estado:** aceptada (los vehículos por día los reemplaza ADR 156) · **Relacionada:** ADR 154 (cuadrillas), 047 y 152 (seguimiento), 132 (técnicos a cargo).
 
 ## Contexto
 Pedido del dueño (24/12): una pantalla para ver en tiempo real dónde está cada técnico (en un local o en viaje), moverlo de

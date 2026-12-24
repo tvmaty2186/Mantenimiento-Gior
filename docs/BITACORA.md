@@ -368,14 +368,16 @@ desarrollador de Apple (solo para publicar en iPhone).
 **Reporte más corto y WhatsApp en el portal (24/12, ADR 157):** `app/local/nuevo/NuevoProblema.tsx` y
 `app/local/BotonWhatsapp.tsx`; `contactos_del_pedido()` y `privado.en_turno_ahora()` (migración
 `20261224000500_whatsapp_del_local.sql`, prueba 095). El dueño tiene que cargar los teléfonos: sin teléfono no hay botón.
-**Entrega de vehículos entre técnicos (EN CURSO, aprobada por el dueño, ADR 156):** rama `claude/entrega-de-vehiculos`, con
-la base, `packages/shared/src/vehiculos.ts` y los datos del panel; faltan las pantallas, la app y los documentos.
+**Entrega de vehículos entre técnicos (24/12, ADR 156):** migración `20261224000600_entrega_de_vehiculos.sql` (prueba 094),
+aplicada en producción: `vehiculo_entregas`, `vehiculo_eventos`, `vehiculo_reglas` y `vehiculo_multas`; reemplaza `vehiculo_usos`.
+Reglas y textos comunes: `packages/shared/src/vehiculos.ts`. Panel: `app/admin/vehiculos` y `componentes/vehiculos`. App:
+`app/vehiculo.tsx`, `recibir-vehiculo.tsx`, `entregar-vehiculo.tsx` y `lib/vehiculos.ts`. Tarea diaria `gior-vehiculos`.
+Sigue: rediseñar la lista de avisos de la app (mostrar primero una maqueta).
 **Cuadrillas en vivo y vehículos (24/12, ADR 155):** `/admin/tecnicos/en-vivo` (dibujo y `?ver=mapa`) y `/admin/vehiculos`.
 Tablas `vehiculos` y `vehiculo_usos` (migraciones `20261224000300_catalogo_permisos.sql` y
 `20261224000400_vehiculos_en_vivo.sql`, prueba 093); permisos `cuadrillas.ver_en_vivo` y `vehiculos.administrar`. Qué se
 dibuja y dónde: `packages/shared/src/en-vivo.ts`; dibujos: `componentes/cuadrillas/dibujos.tsx`. App: `app/vehiculo.tsx` y la
-tarjeta de cuadrilla. Demo con mucha gente: `GIOR_DEMO_GENTE=1`. Falta que el dueño pase el resto de los vehículos. La app con el vehículo **no se publicó**: sale junto con la entrega de
-vehículos entre técnicos (control al recibir, historial, multas y eventos).
+tarjeta de cuadrilla. Demo con mucha gente: `GIOR_DEMO_GENTE=1`. Falta que el dueño pase el resto de los vehículos.
 **Cuadrillas de técnicos (24/12, ADR 154):** tablas `cuadrillas`, `cuadrilla_integrantes` y `tarea_participantes`
 (migraciones `20261224000100_catalogo_permisos.sql` y `20261224000200_cuadrillas.sql`, prueba 092), permiso
 `cuadrillas.gestionar`. Panel: `/admin/tecnicos/cuadrillas` y tabla de Técnicos (`componentes/cuadrillas/`). App:
@@ -860,5 +862,6 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-22 | **Sin videos por ahora y fotos más livianas** (ADR 153, migración `20261222000500`, aplicada en producción; app por EAS): el reporte del local solo acepta fotos; las fotos pesan la mitad. |
 | 2026-12-22 | Sensores IoT (pendiente): **las alarmas se configuran en Gior** con reglas propias sobre las mediciones, no se toman del proveedor (`docs/integraciones/espdesign-sensores.md` §4.5). |
 | 2026-12-24 | **Cuadrillas de técnicos** (ADR 154, migraciones `20261224000100` y `20261224000200`, aplicadas en producción; app por EAS): las arma coordinación desde Técnicos o los propios técnicos en la app, con confirmación; las tareas quedan en el informe de todos. |
-| 2026-12-24 | **Cuadrillas en vivo y vehículos** (ADR 155, migraciones `20261224000300` y `20261224000400`, aplicadas en producción; la app todavía sin publicar): pantalla con los locales dibujados y mapa, para ver dónde está cada cuadrilla y mover técnicos arrastrando; lista de vehículos, que se eligen cada día desde el panel o la app. |
+| 2026-12-24 | **Cuadrillas en vivo y vehículos** (ADR 155, migraciones `20261224000300` y `20261224000400`, aplicadas en producción; la app salió con ADR 156): pantalla con los locales dibujados y mapa, para ver dónde está cada cuadrilla y mover técnicos arrastrando; lista de vehículos, que se eligen cada día desde el panel o la app. |
 | 2026-12-24 | **Reportar un problema más corto y WhatsApp desde el portal** (ADR 157, migración `20261224000500`, aplicada en producción): menos preguntas, prioridad en lista, y el local le escribe al técnico en turno o al supervisor regional. |
+| 2026-12-24 | **Entrega de vehículos entre técnicos** (ADR 156, migración `20261224000600`, aplicada en producción; app por EAS): control al recibir, historial de quién lo tuvo, pendientes automáticos y a mano que van con el vehículo, y multas que le llegan a quien lo llevaba. |

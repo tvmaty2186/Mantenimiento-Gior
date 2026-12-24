@@ -141,7 +141,7 @@ function Una({
           ) : null}
         </View>
       </View>
-      {v.estado === 'juntos' && c.fecha === hoy && conVehiculos ? <VehiculoDeHoy v={c.vehiculo} /> : null}
+      {v.estado === 'juntos' && c.fecha === hoy && conVehiculos ? <VehiculoDeHoy v={c.vehiculo} conOtros /> : null}
       {v.pedidos.map((p) => (
         <View key={p.integranteId} style={estilos.pedido}>
           <Text style={estilos.tituloPedido}>{p.titulo}</Text>
@@ -162,9 +162,9 @@ function Una({
 }
 
 /** En qué va hoy y quién lo tiene a su nombre; se toma y se entrega en Vehículo asignado (ADR 156). */
-function VehiculoDeHoy({ v }: { v: VehiculoEnUso | null }) {
+function VehiculoDeHoy({ v, conOtros = false }: { v: VehiculoEnUso | null; conOtros?: boolean }) {
   const t = textos.vehiculos;
-  const quien = v?.conductor ? (v.pendiente ? t.faltaQueReciba : textos.etiquetas.loTiene).replace('{quien}', v.conductor) : null;
+  const quien = v?.conductor && (conOtros || v.pendiente) ? (v.pendiente ? t.faltaQueReciba : textos.etiquetas.loTiene).replace('{quien}', v.conductor) : null;
   return (
     <View style={estilos.vehiculo}>
       <View style={estilos.arriba}>
