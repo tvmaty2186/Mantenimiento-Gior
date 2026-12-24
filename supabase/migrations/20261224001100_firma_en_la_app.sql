@@ -1,4 +1,4 @@
--- ADR 158: todo lo que recibe un técnico (EPP, ropa, insumos, herramientas) lo firma él desde su app.
+-- ADR 159: todo lo que recibe un técnico (EPP, ropa, insumos, herramientas) lo firma él desde su app.
 -- En el panel se registra la entrega; la firma ya no se dibuja en la pantalla de quien entrega.
 
 -- 1) Lo que se retira en un pañol: quien entrega toca "Entregar" y queda esperando la firma del técnico.
@@ -6,7 +6,7 @@ alter table public.entregas_programadas
   add column dada_en timestamptz,
   add column dada_por uuid references public.usuarios (id),
   add constraint entregas_prog_dada check ((dada_en is null) = (dada_por is null));
-comment on column public.entregas_programadas.dada_en is 'Retiro en pañol: cuándo se la dieron al técnico. Falta su firma hasta que la confirme en la app (ADR 158).';
+comment on column public.entregas_programadas.dada_en is 'Retiro en pañol: cuándo se la dieron al técnico. Falta su firma hasta que la confirme en la app (ADR 159).';
 
 -- Después de darla no se cambia ni la entrega ni sus renglones: el técnico firma lo que se le dio.
 create or replace function privado.impedir_editar_en_mano()
@@ -255,8 +255,8 @@ grant execute on function public.entregas_de_solicitud(uuid) to authenticated;
 alter table public.asignaciones_herramienta
   add column confirmada_en timestamptz,
   add column rechazada_en timestamptz;
-comment on column public.asignaciones_herramienta.confirmada_en is 'Cuándo la firmó el técnico en su app; vacío = falta su firma (ADR 158).';
-comment on column public.asignaciones_herramienta.rechazada_en is 'El técnico avisó que no la recibió: la asignación se cierra y la herramienta vuelve a estar disponible (ADR 158).';
+comment on column public.asignaciones_herramienta.confirmada_en is 'Cuándo la firmó el técnico en su app; vacío = falta su firma (ADR 159).';
+comment on column public.asignaciones_herramienta.rechazada_en is 'El técnico avisó que no la recibió: la asignación se cierra y la herramienta vuelve a estar disponible (ADR 159).';
 -- Las de antes se firmaron al entregarlas.
 update public.asignaciones_herramienta set confirmada_en = entregada_en;
 alter table public.asignaciones_herramienta
@@ -413,7 +413,7 @@ begin
   if p_estado <> 'ok' and v_nota is null then
     raise exception 'Contá qué le pasó.' using errcode = '22023';
   end if;
-  -- Si nunca firmó que la recibió, tampoco firma la devolución (ADR 158).
+  -- Si nunca firmó que la recibió, tampoco firma la devolución (ADR 159).
   if p_estado <> 'no_devuelta' and a.confirmada_en is not null then
     perform privado.validar_firma_herramienta(p_nombre, p_firma, p_firma_escrita);
   end if;

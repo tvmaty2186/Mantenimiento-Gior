@@ -1,4 +1,4 @@
-# ADR 158 – Todo lo que recibe un técnico lo firma en su app
+# ADR 159 – Todo lo que recibe un técnico lo firma en su app
 
 **Fecha:** 2026-12-24 · **Estado:** aceptada (pedido del dueño). Cambia la firma de los ADR 036, 059, 096 y 097.
 
@@ -25,5 +25,5 @@ además podía marcar "Firmo escribiendo mi nombre" en lugar del técnico.
 - (+) La constancia es siempre del técnico, con su cuenta, su firma y la hora del servidor.
 - (−) Sin señal no se puede firmar: queda por confirmar hasta que tenga conexión.
 - La **devolución** de una herramienta se sigue firmando en el panel, en el momento de devolverla.
-- Migración `20261224000700_firma_en_la_app.sql`; prueba `096_firma_en_la_app.sql`; `apps/web/e2e/herramientas.spec.ts`,
+- Migración `20261224001100_firma_en_la_app.sql`; prueba `097_firma_en_la_app.sql`; `apps/web/e2e/herramientas.spec.ts`,
   `solicitudes.spec.ts` y `seguimiento.spec.ts`.

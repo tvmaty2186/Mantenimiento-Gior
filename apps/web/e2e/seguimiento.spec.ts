@@ -42,7 +42,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(page.getByText('Taladro percutor')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Registrar entrega' })).toHaveCount(0);
 
-    // En el pañol se la dan y ella la firma en su app (ADR 158).
+    // En el pañol se la dan y ella la firma en su app (ADR 159).
     await ingresar(page);
     await page.goto(url);
     await page.getByRole('button', { name: 'Registrar entrega' }).click();

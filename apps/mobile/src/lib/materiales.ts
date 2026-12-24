@@ -121,7 +121,7 @@ export function aMiCargo(empresaId: string, usuarioId: string): Promise<ConCache
       .eq('empresa_id', empresaId)
       .eq('tecnico_id', usuarioId)
       .is('devuelta_en', null)
-      // Las que faltan firmar van arriba, en "Entregas por confirmar" (ADR 158).
+      // Las que faltan firmar van arriba, en "Entregas por confirmar" (ADR 159).
       .not('confirmada_en', 'is', null)
       .order('entregada_en', { ascending: false });
     if (error) fallo(error);

@@ -136,7 +136,7 @@ export function Firma({ errores, etiquetaNombre, nombre }: { errores: Record<str
   );
 }
 
-/** Entregar: elegir técnico y asignación o préstamo (con fecha). El técnico la firma en su app (ADR 158). */
+/** Entregar: elegir técnico y asignación o préstamo (con fecha). El técnico la firma en su app (ADR 159). */
 export function EntregarHerramienta({
   id,
   venceSugerido,

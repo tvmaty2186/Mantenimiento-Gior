@@ -5,7 +5,7 @@ import { Alerta, AreaTexto, Boton, Campo, PanelFirma, textos } from '@gior/ui';
 import { useEnvio } from '@/componentes/useEnvio';
 import { cancelarEntrega, confirmarEntrega, rechazarEntrega, registrarEntrega, type EstadoEntrega } from './acciones';
 
-/** Retiro en pañol: al darle las cosas al técnico se toca acá; él las firma en su app (ADR 158). */
+/** Retiro en pañol: al darle las cosas al técnico se toca acá; él las firma en su app (ADR 159). */
 export function RecibirEntrega({ id }: { id: string }) {
   const { estado, enviar, enviando } = useEnvio<EstadoEntrega>(registrarEntrega.bind(null, id), {});
   return (
@@ -38,7 +38,7 @@ export function CancelarEntrega({ id, version }: { id: string; version: number }
   );
 }
 
-/** El técnico confirma con su firma lo que recibió, también una herramienta (ADR 083 y 158). */
+/** El técnico confirma con su firma lo que recibió, también una herramienta (ADR 083 y 159). */
 export function ConfirmarEntrega({ id, herramientaId = null }: { id: string; herramientaId?: string | null }) {
   const { estado, enviar, enviando } = useEnvio<EstadoEntrega>(confirmarEntrega.bind(null, id, herramientaId), {});
   return (

@@ -204,7 +204,7 @@ function enDias(dias: number) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-/** Entregar una herramienta disponible desde la solicitud (ADR 097): el técnico la firma en su app (ADR 158). */
+/** Entregar una herramienta disponible desde la solicitud (ADR 097): el técnico la firma en su app (ADR 159). */
 export function EntregarHerramientaSolicitud({
   id,
   version,

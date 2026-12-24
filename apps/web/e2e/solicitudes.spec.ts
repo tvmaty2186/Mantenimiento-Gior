@@ -52,7 +52,7 @@ test.describe('Solicitudes', () => {
     const entrega = page.url().replace(/\?.*$/, '');
     await expect(page.getByText('Por confirmar').first()).toBeVisible();
 
-    // El técnico la firma y recién ahí queda entregada (ADR 158).
+    // El técnico la firma y recién ahí queda entregada (ADR 159).
     await ingresar(page, 'tecnico@demo.gior');
     await page.goto(entrega);
     await confirmarYFirmar(page);

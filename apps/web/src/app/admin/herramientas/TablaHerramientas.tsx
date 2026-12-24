@@ -10,7 +10,7 @@ import { ESTADO_HERRAMIENTA } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
-/** Se la dieron y todavía no la firmó en su app (ADR 158). */
+/** Se la dieron y todavía no la firmó en su app (ADR 159). */
 const faltaFirma = (h: HerramientaResumen) => !!h.tenencia && !h.tenencia.confirmada;
 const vencido = (h: HerramientaResumen, ahora: number) => !!h.tenencia?.vence && new Date(h.tenencia.vence).getTime() <= ahora;
 

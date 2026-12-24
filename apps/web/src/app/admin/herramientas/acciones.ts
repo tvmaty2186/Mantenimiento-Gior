@@ -81,7 +81,7 @@ export async function devolverHerramienta(
   if (!ESTADOS_DEVOLUCION.includes(estado)) errores.estadoDevolucion = 'Elegí cómo volvió.';
   const nota = String(formulario.get('nota') ?? '').trim().slice(0, 300) || null;
   if (estado !== 'ok' && !nota) errores.nota = 'Contá qué le pasó.';
-  // La base vuelve a controlar si ya había firmado que la recibió (ADR 158).
+  // La base vuelve a controlar si ya había firmado que la recibió (ADR 159).
   const firma = estado === 'no_devuelta' || !confirmada ? null : leerFirma(formulario, errores);
   if (Object.keys(errores).length > 0) return { errores, mensaje: REVISA };
   const emp = await empresaId();

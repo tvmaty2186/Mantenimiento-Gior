@@ -109,7 +109,7 @@ async function entregarEnMano(formulario: FormData): Promise<EstadoEntrega> {
   redirect(`/admin/entregas/${res.datos.id}?enMano=1`);
 }
 
-/** El técnico confirma con su firma lo que recibió: una entrega o una herramienta (ADR 083 y 158). */
+/** El técnico confirma con su firma lo que recibió: una entrega o una herramienta (ADR 083 y 159). */
 export async function confirmarEntrega(id: string, herramientaId: string | null, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
   let trazos: unknown = null;
   try {
@@ -138,7 +138,7 @@ export async function rechazarEntrega(id: string, herramientaId: string | null, 
   redirect(`${herramientaId ? `/admin/herramientas/${encodeURIComponent(herramientaId)}` : `/admin/entregas/${id}`}?rechazada=1`);
 }
 
-/** Se la dan al técnico (retiro en pañol): le llega a su app para firmarla (ADR 158). */
+/** Se la dan al técnico (retiro en pañol): le llega a su app para firmarla (ADR 159). */
 export async function registrarEntrega(id: string, _previo: EstadoEntrega, _formulario: FormData): Promise<EstadoEntrega> {
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };

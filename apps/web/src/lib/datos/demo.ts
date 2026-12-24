@@ -333,7 +333,7 @@ interface AsignacionHerrDemo {
   version: number;
   /** De qué solicitud salió (ADR 097). */
   solicitudId?: string;
-  /** Cuándo la firmó en su app; null = falta su firma (ADR 158). */
+  /** Cuándo la firmó en su app; null = falta su firma (ADR 159). */
   confirmadaEn: string | null;
   /** Avisó que no la recibió. */
   rechazadaEn?: string;
@@ -396,7 +396,7 @@ interface EntregaDemo {
   avisadoCercaEn: string | null;
   entregadaEn: string | null;
   motivoCancelacion: string | null;
-  /** Retiro: cuándo se la dieron y quién; falta la firma del técnico (ADR 158). */
+  /** Retiro: cuándo se la dieron y quién; falta la firma del técnico (ADR 159). */
   dadaEn?: string;
   dadaPor?: string;
   recepcion: (Omit<RecepcionEntrega, 'entregadoPorNombre'> & { entregadoPor: string }) | null;
@@ -2444,7 +2444,7 @@ function crearHerramientas(ahora: number) {
     id: 'asg-detector-1', empresaId: 'emp-demo-1', herramientaId: 'her-detector', tecnicoId: 'usr-tec2', modalidad: 'prestamo', motivo: null,
     desde: hace(300), vence: hace(150), devueltaEn: hace(160), estadoDevolucion: 'ok', nota: null, confirmadaEn: hace(300), version: 2,
   });
-  // Entregada y sin firmar: quien la recibió la tiene que confirmar en su app (ADR 158).
+  // Entregada y sin firmar: quien la recibió la tiene que confirmar en su app (ADR 159).
   her('her-remachadora', 'REM-01', 'Remachadora', 'Stanley', null, 'dep-central', 'asignada');
   asignacionesHerr.push({
     id: 'asg-remachadora', empresaId: 'emp-demo-1', herramientaId: 'her-remachadora', tecnicoId: 'usr-coord', modalidad: 'asignacion', motivo: null,
@@ -3045,10 +3045,10 @@ function aHerramientaResumenDemo(h: HerramientaDemo, soloDe: string | null): Her
   };
 }
 
-/** Ya se la dieron y falta la firma del técnico (ADR 158). */
+/** Ya se la dieron y falta la firma del técnico (ADR 159). */
 const esperaFirmaDemo = (x: Pick<EntregaDemo, 'estado' | 'modo' | 'dadaEn'>) => x.estado === 'pendiente' && (x.modo === 'en_mano' || !!x.dadaEn);
 
-/** Como privado.confirmar_herramienta() y privado.rechazar_herramienta() (ADR 158). */
+/** Como privado.confirmar_herramienta() y privado.rechazar_herramienta() (ADR 159). */
 function responderHerramientaDemo(a: AsignacionHerrDemo, usuarioId: string | null, r: { firma: Trazos } | { motivo: string }): Resultado<undefined> & { datos?: undefined } {
   const e = estado();
   const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
@@ -5225,7 +5225,7 @@ export const repositorioDemo: Repositorio = {
   },
 
   async entregar(empresaId, id) {
-    // Como public.dar_entrega(): se la dan y le llega a su app para firmarla (ADR 158).
+    // Como public.dar_entrega(): se la dan y le llega a su app para firmarla (ADR 159).
     if (!(await puedeEn(empresaId, 'entregas.registrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
     const x = estado().entregas.get(id);
     if (!x || x.empresaId !== empresaId) return SIN_PERMISO;

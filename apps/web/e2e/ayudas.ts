@@ -242,7 +242,7 @@ export async function firmar(page: Page, recuadro: Locator) {
   await page.mouse.up();
 }
 
-/** El técnico confirma con su firma lo que le entregaron (ADR 158). La página ya está abierta con su cuenta. */
+/** El técnico confirma con su firma lo que le entregaron (ADR 159). La página ya está abierta con su cuenta. */
 export async function confirmarYFirmar(page: Page) {
   const confirmar = page.getByRole('region', { name: 'Confirmá que lo recibiste' });
   await firmar(page, confirmar.getByRole('img', { name: 'Firma' }));

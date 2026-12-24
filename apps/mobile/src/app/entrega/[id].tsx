@@ -15,7 +15,7 @@ import { textoItem } from '@/utils/entregas';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { fechaHora } from '@/utils/fechas';
 
-/** Me entregaron algo (EPP, insumos o una herramienta): confirmo con mi firma o aviso que no me llegó (ADR 083 y 158). */
+/** Me entregaron algo (EPP, insumos o una herramienta): confirmo con mi firma o aviso que no me llegó (ADR 083 y 159). */
 export default function ConfirmarEntrega() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { empresa } = useSesion();

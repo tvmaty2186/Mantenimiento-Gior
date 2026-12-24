@@ -8,7 +8,7 @@ export interface ItemEntrega {
   unidad: string;
 }
 
-/** Lo que le dieron al técnico y tiene que confirmar con su firma: una entrega o una herramienta (ADR 083 y 158). */
+/** Lo que le dieron al técnico y tiene que confirmar con su firma: una entrega o una herramienta (ADR 083 y 159). */
 export interface EntregaPorConfirmar {
   id: string;
   tipo: 'articulos' | 'prestamo' | 'asignacion';

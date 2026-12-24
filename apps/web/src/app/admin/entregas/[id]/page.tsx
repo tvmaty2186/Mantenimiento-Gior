@@ -39,7 +39,7 @@ export default async function PaginaEntrega({
   if (!entrega) notFound();
   const registra = puede(permisos, 'entregas.registrar');
   const pendiente = entrega.estado === 'pendiente';
-  // Ya se la dieron: solo el técnico la confirma, con su firma en la app (ADR 083 y 158).
+  // Ya se la dieron: solo el técnico la confirma, con su firma en la app (ADR 083 y 159).
   const esperaFirma = entrega.esperaFirma;
   const esMia = entrega.tecnicoId === sesion.usuarioId;
   const estadoVista = estadoDeEntrega(entrega);

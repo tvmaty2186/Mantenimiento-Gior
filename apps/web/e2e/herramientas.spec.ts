@@ -37,7 +37,7 @@ test.describe('Herramientas', () => {
     await expect(page.getByText('Listo. Se cambió el lugar.')).toBeVisible();
     await expect(page.getByText('Cambio de lugar')).toBeVisible();
 
-    // Préstamo: en el panel no firma nadie, el técnico la firma en su app (ADR 158).
+    // Préstamo: en el panel no firma nadie, el técnico la firma en su app (ADR 159).
     const entregar = page.getByRole('region', { name: 'Prestar o asignar' });
     await elegirEnDesplegable(entregar, 'Técnico', 'Tomás Técnico');
     await expect(entregar.getByRole('img', { name: 'Firma' })).toHaveCount(0);
@@ -88,7 +88,7 @@ test.describe('Herramientas', () => {
     await expect(page.getByText('Te prestaron: Llave dinamométrica').first()).toBeVisible();
   });
 
-  test('si el técnico no la recibió, lo dice y vuelve a estar disponible (ADR 158)', async ({ page }) => {
+  test('si el técnico no la recibió, lo dice y vuelve a estar disponible (ADR 159)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/herramientas/nueva');
     const codigo = `HE-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;

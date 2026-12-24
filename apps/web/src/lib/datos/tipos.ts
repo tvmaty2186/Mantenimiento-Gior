@@ -111,7 +111,7 @@ export interface EntregaDeSolicitud {
   numero: number;
   modo: 'retiro' | 'en_mano';
   estado: 'pendiente' | 'entregada' | 'cancelada';
-  /** Ya se la dieron: falta que el técnico la firme en su app (ADR 158). */
+  /** Ya se la dieron: falta que el técnico la firme en su app (ADR 159). */
   esperaFirma: boolean;
   creadoEn: string;
   items: Array<{ itemId: string; cantidad: number }>;
@@ -166,7 +166,7 @@ export interface HerramientaDeSolicitud {
   nombre: string;
   modalidad: TipoEntregaHerramienta;
   vence: string | null;
-  /** El técnico la firmó en su app (ADR 158). */
+  /** El técnico la firmó en su app (ADR 159). */
   confirmada: boolean;
   devuelta: boolean;
 }
@@ -240,7 +240,7 @@ export interface TenenciaHerramienta {
   desde: string;
   /** Solo préstamos: hasta cuándo. */
   vence: string | null;
-  /** Falso: todavía no la firmó en su app (ADR 158). */
+  /** Falso: todavía no la firmó en su app (ADR 159). */
   confirmada: boolean;
   version: number;
 }
@@ -1110,7 +1110,7 @@ export interface DatosEntrega {
   items: ItemEntrega[];
 }
 
-/** 'retiro': la retira en un sitio. 'en_mano': se la dan en el momento. En los dos casos el técnico firma en su app (ADR 083 y 158). */
+/** 'retiro': la retira en un sitio. 'en_mano': se la dan en el momento. En los dos casos el técnico firma en su app (ADR 083 y 159). */
 export type ModoEntrega = 'retiro' | 'en_mano';
 
 /** Entrega en mano: sin sitio; con control de stock, sale del depósito elegido. */
@@ -1130,7 +1130,7 @@ export interface EntregaResumen {
   sitioId: string | null;
   sitioNombre: string;
   estado: EstadoEntrega;
-  /** Ya se la dieron: falta que el técnico la firme en su app (ADR 158). */
+  /** Ya se la dieron: falta que el técnico la firme en su app (ADR 159). */
   esperaFirma: boolean;
   cantidadItems: number;
   avisadoCercaEn: string | null;
@@ -1771,7 +1771,7 @@ export interface Repositorio {
   entregas(empresaId: string): Promise<EntregaResumen[]>;
   entrega(empresaId: string, id: string): Promise<Entrega | null>;
   guardarEntrega(empresaId: string, id: string | null, datos: DatosEntrega, version: number | null): Promise<Resultado<{ id: string }>>;
-  /** Se la dan al técnico (retiro): le llega a su app para firmarla (ADR 158). */
+  /** Se la dan al técnico (retiro): le llega a su app para firmarla (ADR 159). */
   entregar(empresaId: string, id: string): Promise<Resultado>;
   cancelarEntrega(empresaId: string, id: string, motivo: string, version: number): Promise<Resultado>;
   /** Entrega en mano: avisa al técnico para que confirme y firme (ADR 083). */
