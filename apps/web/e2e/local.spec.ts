@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { abrirHistorial, ingresar } from './ayudas';
 
 /** PNG de 1×1 para simular la foto del celular. */
 const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
@@ -170,7 +170,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(ficha.getByText('No enfría, Pierde agua')).toBeVisible();
     await expect(ficha.getByText('Antes de abrir')).toBeVisible();
     await expect(ficha.getByRole('link', { name: '11 4567-8901' })).toBeVisible();
-    const historial = page.getByRole('region', { name: 'Historial del equipo' });
+    const historial = await abrirHistorial(page, 'Historial del equipo');
     await expect(historial.getByText('La heladera de postres hace ruido')).toBeVisible();
     await expect(historial.getByText('La heladera de bebidas no enfría')).toBeVisible();
   });

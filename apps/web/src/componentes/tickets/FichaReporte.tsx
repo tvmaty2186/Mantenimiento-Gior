@@ -3,6 +3,7 @@ import { AlertTriangle, Phone } from 'lucide-react';
 import type { ReporteLocal } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { ESTADO_ORDEN, ESTADO_TICKET, codigoOrden, codigoTicket, fechaCorta } from '@/componentes/estados';
+import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 import type { OrdenResumen, TicketResumen } from '@/lib/datos';
 import { TEXTO_AFECTA, TEXTO_DESDE, TEXTO_FUNCIONA, TEXTO_HORARIO, TEXTO_PELIGRO, TEXTO_SINTOMA } from '@/lib/reporte';
 
@@ -117,8 +118,7 @@ export function HistorialEquipo({
   const hechas = ordenes.filter((o) => o.finalizadaEn);
   const ultima = hechas.map((o) => o.finalizadaEn!).sort().at(-1);
   return (
-    <section aria-labelledby="historial-equipo" className="hoja p-5" data-prueba="historial-equipo">
-      <h2 id="historial-equipo" className="mb-4 text-xl font-semibold">{T.historialEquipo}</h2>
+    <HistorialPlegable titulo={T.historialEquipo} cantidad={filas.length} prueba="historial-equipo">
       {limite === null && hechas.length > 0 ? (
         <p className="mb-3">
           {T.reparaciones.replace('{n}', String(hechas.length)).replace('{fecha}', fechaCorta(ultima!))}
@@ -140,6 +140,6 @@ export function HistorialEquipo({
           ))}
         </ul>
       )}
-    </section>
+    </HistorialPlegable>
   );
 }

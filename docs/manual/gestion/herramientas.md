@@ -36,7 +36,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Dónde está | Sección | Si alguien la tiene: Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo. Si no: su lugar. Abajo, Dónde se guarda y los datos | Siempre |
-| Historial | Sección | Entregas, **Recibida y firmada**, **No la recibió**, devoluciones (**Falta la firma** hasta que el técnico firma), **Devolución firmada**, **No está de acuerdo con la devolución**, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256. Vacío: "Todavía no hay movimientos." | Siempre |
+| Historial | Sección que se abre | Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. Cerrado, avisa **Falta la firma**. Entregas, **Recibida y firmada**, **No la recibió**, devoluciones (**Falta la firma** hasta que el técnico firma), **Devolución firmada**, **No está de acuerdo con la devolución**, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256. Vacío: "Todavía no hay movimientos." | Siempre |
 | Comprobante en PDF | Enlace (en el Historial) | Abre el comprobante de esa entrega o devolución firmada, para imprimir o guardar como PDF (ver comprobantes.md) | En movimientos sin firma |
 | Prestar o asignar: Técnico (lista desplegable con Buscar), Asignación o préstamo, Devolver antes del, Motivo, Entregar herramienta | Campos y botón | Entrega la herramienta. Al técnico le llega a su app: confirma que la recibió y firma ahí | Pañol, con la herramienta "Disponible" |
 | **Por confirmar** | Insignia celeste | Se la diste y todavía no la firmó en su app ("Esperando que el técnico confirme y firme en su app.") | Hasta que firma |
@@ -87,7 +87,7 @@ recibió, vuelve a estar "Disponible" y te llega qué pasó.
 4. Tocá **Registrar devolución**. Acá no firma nadie.
 **Resultado:** "Listo. Le avisamos al técnico para que firme la devolución en su app." No hay que esperar la firma: vuelve a su
 lugar en el momento. Bien → Disponible; Dañada o Incompleta → En reparación; No la devolvió → Extraviada.
-En el **Historial** dice **Falta la firma** hasta que el técnico firma; ahí aparece **Devolución firmada**, con su firma y el
+En el **Historial** dice **Falta la firma** (se ve también cerrado) hasta que el técnico firma; ahí aparece **Devolución firmada**, con su firma y el
 comprobante. Si no está de acuerdo, queda anotado lo que contó y te llega el aviso.
 Si no la devolvió, o nunca había firmado que la recibió, no firma: "Listo. Se registró la devolución.".
 **Captura:** `gestion/herramientas/devolver`

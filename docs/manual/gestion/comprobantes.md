@@ -46,7 +46,7 @@ herramienta; y cada ticket con sus fotos y la conversación.
 
 ### Guardar el comprobante de un préstamo o devolución
 1. Abrí la herramienta (Pañol › Herramientas).
-2. En **Historial**, en la entrega o devolución, tocá **Comprobante en PDF**.
+2. Tocá **Historial** para abrirlo y, en la entrega o devolución, tocá **Comprobante en PDF**.
 3. Tocá **Imprimir** y elegí **Guardar como PDF**.
 **Captura:** `gestion/comprobantes/herramienta`
 

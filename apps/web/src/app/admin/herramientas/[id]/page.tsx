@@ -9,6 +9,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
+import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 import { aEntradaFechaHora, fechaHora } from '@/lib/fechas';
 import { CambiarEstado, DevolverHerramienta, EntregarHerramienta, ExtenderPrestamo, FormularioHerramienta, MoverHerramienta } from '../Formularios';
 import { ConfirmarEntrega, RechazarEntrega } from '../../entregas/RecibirEntrega';
@@ -151,8 +152,11 @@ export default async function PaginaHerramienta({
           </dl>
         </section>
 
-        <section aria-labelledby="historial" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historial}</h2>
+        <HistorialPlegable
+          titulo={textos.titulos.historial}
+          cantidad={h.historial.length}
+          resumen={h.historial.some((m) => m.esperaFirma) ? <Insignia tono="info">{textos.estados.faltaLaFirma}</Insignia> : null}
+        >
           {h.historial.length === 0 ? <p className="text-texto-2">{textos.mensajes.sinMovimientos}</p> : null}
           <ol className="flex flex-col divide-y divide-borde">
             {h.historial.map((m, n) => (
@@ -199,7 +203,7 @@ export default async function PaginaHerramienta({
               </li>
             ))}
           </ol>
-        </section>
+        </HistorialPlegable>
       </div>
 
       {administra && h.estado === 'disponible' ? (

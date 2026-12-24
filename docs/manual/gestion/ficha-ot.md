@@ -13,7 +13,7 @@ separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. **Guardar OT
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Lo que contó el local | Sección | Lo que contó el local al reportar (ADR 138): cartel rojo **Peligro:**, **Qué pasa**, **¿Funciona?**, **¿Afecta la venta?**, **¿Desde cuándo?**, **Horario para ir** y **Contacto** (el teléfono llama). Es lo mismo que ve el técnico en la app | OT que salió de un pedido del portal (con permiso para ver tickets) |
-| Historial | Sección | Un renglón por cambio de estado, del más nuevo al más viejo | Siempre |
+| Historial | Sección que se abre | Un renglón por cambio de estado, del más nuevo al más viejo. Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. Cerrado, muestra el motivo si la OT está pausada, devuelta o cancelada (ADR 162) | Siempre |
 | Estado anterior → Estado nuevo | Insignias | El cambio | Siempre |
 | Fecha · persona | Texto | Cuándo y quién | Siempre |
 | Motivo | Texto | Por qué se pausó, devolvió o canceló | Si se escribió |
@@ -28,7 +28,7 @@ separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. **Guardar OT
 
 ## Acciones
 ### Ver dónde estaba el técnico al trabajar la OT
-1. Abrí la OT y bajá hasta **Historial**.
+1. Abrí la OT, bajá hasta **Historial** y tocalo para abrirlo.
 2. En los pasos **En curso**, **Pausada** y **Para validar** mirá **Ubicación**.
 3. Si querés verlo en un mapa, tocá **Ver en el mapa**.
 **Resultado:** ves a qué distancia del local estaba en cada paso.

@@ -43,7 +43,7 @@ Los pedidos que llegan desde **Mi local** traen, en la ficha del ticket:
   la luz, Alguien se lastimó); **Qué pasa** (los síntomas), **¿Funciona?** (Sí, normal / A medias / No funciona),
   **¿Afecta la venta?** (No / Un poco / Paramos un sector), **¿Desde cuándo?**, **Horario para ir** y **Contacto**
   (tocá el teléfono para llamar). No se edita: es lo que contó el local.
-- **Historial del equipo** (si el pedido es de un equipo): los últimos pedidos y OT de ese equipo, con fecha, código,
+- **Historial del equipo** (si el pedido es de un equipo; está cerrado, tocá el título para abrirlo): los últimos pedidos y OT de ese equipo, con fecha, código,
   título y estado; tocá el código para abrirlo. Sirve para ver si el problema se repite. Si no hay, dice
   "Este equipo no tiene otros pedidos ni OT.".
 

@@ -13,6 +13,7 @@ import { CATEGORIA_ARTICULO, TIPO_MOVIMIENTO, cantidadConUnidad, codigoOrden, es
 import { fechaHora } from '@/lib/fechas';
 import { FormularioArticulo } from '../../FormularioArticulo';
 import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
+import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 
 export const metadata: Metadata = { title: 'Artículo' };
 
@@ -94,8 +95,7 @@ export default async function PaginaArticulo({
 
       {administra ? <FormularioArticulo key={articulo.version} articulo={articulo} /> : null}
 
-      <section aria-labelledby="movimientos" className="hoja flex flex-col gap-4 p-5">
-        <h2 id="movimientos" className="text-xl font-semibold">{textos.titulos.ultimosMovimientos}</h2>
+      <HistorialPlegable titulo={textos.titulos.ultimosMovimientos} cantidad={movimientos.length}>
         {movimientos.length === 0 ? (
           <p className="text-texto-2">{textos.mensajes.sinMovimientos}</p>
         ) : (
@@ -121,7 +121,7 @@ export default async function PaginaArticulo({
             ))}
           </ul>
         )}
-      </section>
+      </HistorialPlegable>
       {administra ? <ZonaEliminar tipo="articulo" id={articulo.id} /> : null}
     </div>
   );

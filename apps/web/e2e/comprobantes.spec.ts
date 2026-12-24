@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { controlarAccesibilidad, esperarSinProblemas, ingresar } from './ayudas';
+import { abrirHistorial, controlarAccesibilidad, esperarSinProblemas, ingresar } from './ayudas';
 
 /** Comprobante de entrega y ticket en PDF (ADR 053). */
 test.describe('Comprobantes en PDF', () => {
@@ -38,6 +38,7 @@ test.describe('Comprobantes en PDF', () => {
   test('comprobante de préstamo y de devolución de una herramienta', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/herramientas/her-detector');
+    await abrirHistorial(page);
     const enlaces = page.getByRole('link', { name: 'Comprobante en PDF' });
     await expect(enlaces).toHaveCount(2);
     await enlaces.first().click();

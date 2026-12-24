@@ -249,3 +249,16 @@ export async function confirmarYFirmar(page: Page) {
   await confirmar.getByRole('button', { name: 'Confirmar y firmar' }).click();
   await expect(page.getByText('Listo. Quedó firmado que lo recibiste.')).toBeVisible();
 }
+
+/** Los historiales arrancan cerrados (ADR 162): lo abre si hace falta y devuelve la sección. */
+export async function abrirHistorial(page: Page, titulo = 'Historial'): Promise<Locator> {
+  const seccion = page.getByRole('region', { name: titulo, exact: true });
+  const boton = seccion.getByRole('button', { name: new RegExp(`^${titulo}`) });
+  await expect(boton).toBeVisible();
+  // Recién cargada la página, el primer toque puede llegar antes de que el botón responda.
+  await expect(async () => {
+    if ((await boton.getAttribute('aria-expanded')) !== 'true') await boton.click();
+    await expect(boton).toHaveAttribute('aria-expanded', 'true', { timeout: 500 });
+  }).toPass();
+  return seccion;
+}

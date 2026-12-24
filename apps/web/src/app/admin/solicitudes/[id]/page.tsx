@@ -12,6 +12,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { CATEGORIA_SOLICITUD, ESTADO_SOLICITUD, TIPO_ENTREGA_HERRAMIENTA, cantidadConUnidad, codigoEntrega, codigoSolicitud, estadoDeEntrega } from '@/componentes/estados';
 import { diaConAnio, fechaHora } from '@/lib/fechas';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
+import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 import { AccionesSolicitud, DerivarSolicitud, EntregarHerramientaSolicitud, PrepararEntrega } from '../AccionesSolicitud';
 import { TablaItemsSolicitud } from '../TablaItemsSolicitud';
 import { MailSolicitud } from '../MailSolicitud';
@@ -100,6 +101,8 @@ export default async function PaginaSolicitud({
   const veEntregas = puede(permisos, 'entregas.ver') || p.panol;
   const aviso = q.creada ? textos.mensajes.solicitudCreada : q.herramienta ? textos.mensajes.herramientaEntregada : q.preparada ? textos.mensajes.entregaPreparada : q.actualizada ? textos.mensajes.solicitudActualizada : null;
   const e = ESTADO_SOLICITUD[s.estado];
+  // Lo último que se escribió (por qué se rechazó, por ejemplo) se ve aunque el historial esté cerrado (ADR 162).
+  const ultimoComentario = s.historial.filter((h) => h.comentario).at(-1);
 
   // Orden de la ficha (ADR 140): qué se pide, la tabla de lo pedido y enseguida lo que hay que hacer.
   const seccionAcciones = acciones.length > 0 ? (
@@ -280,8 +283,18 @@ export default async function PaginaSolicitud({
           ) : null}
         </section>
       ) : null}
-      <section aria-labelledby="historial" className="hoja flex flex-col gap-4 p-5">
-        <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historial}</h2>
+      <HistorialPlegable
+        titulo={textos.titulos.historial}
+        cantidad={s.historial.length}
+        resumen={
+          ultimoComentario ? (
+            <>
+              <Insignia tono={ESTADO_SOLICITUD[ultimoComentario.estado].tono}>{ESTADO_SOLICITUD[ultimoComentario.estado].texto}</Insignia>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{ultimoComentario.comentario}</span>
+            </>
+          ) : null
+        }
+      >
         <ol className="flex flex-col divide-y divide-borde">
           {s.historial.map((h, n) => (
             <li key={n} className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0">
@@ -294,7 +307,7 @@ export default async function PaginaSolicitud({
             </li>
           ))}
         </ol>
-      </section>
+      </HistorialPlegable>
       <SeccionArchivos
         entidad="solicitud"
         entidadId={s.id}

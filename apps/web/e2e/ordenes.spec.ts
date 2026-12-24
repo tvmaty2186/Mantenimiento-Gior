@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { completarNuevaOt, ingresar, elegirEnDesplegable, elegidasEn } from './ayudas';
+import { abrirHistorial, completarNuevaOt, elegidasEn, elegirEnDesplegable, ingresar } from './ayudas';
 
 test.describe('Órdenes de trabajo', () => {
   test.beforeEach(async ({ page }) => {
@@ -82,7 +82,13 @@ test.describe('Órdenes de trabajo', () => {
     await page.getByLabel('Motivo').fill('Falta la foto del burlete nuevo');
     await page.getByRole('button', { name: 'Devolver OT' }).click();
     await expect(page.getByText('La OT quedó: Devuelta.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Historial' }).getByText('Falta la foto del burlete nuevo')).toBeVisible();
+    // Cerrado, muestra por qué se devolvió; abierto, todos los pasos (ADR 162).
+    const cerrado = page.getByRole('region', { name: 'Historial', exact: true });
+    await expect(cerrado.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
+    await expect(cerrado.getByText('Falta la foto del burlete nuevo')).toBeVisible();
+    await expect(cerrado.getByRole('listitem')).toHaveCount(0);
+    const historial = await abrirHistorial(page);
+    await expect(historial.getByRole('listitem').getByText('Falta la foto del burlete nuevo')).toBeVisible();
   });
 
   test('comentario interno: lo ve la coordinación, no el técnico', async ({ page }) => {
@@ -139,7 +145,7 @@ test.describe('Órdenes de trabajo', () => {
   test('el historial muestra dónde estaba el técnico (sello de ubicación de la app)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/ordenes/ot-3');
-    const historial = page.getByRole('region', { name: 'Historial', exact: true });
+    const historial = await abrirHistorial(page);
     await expect(historial.getByText(/^a \d+ m del local$/).first()).toBeVisible();
     await expect(historial.getByText('Lejos del local (640 m)')).toBeVisible();
     await expect(historial.getByRole('link', { name: 'Ver en el mapa' }).first()).toHaveAttribute('href', /openstreetmap\.org/);

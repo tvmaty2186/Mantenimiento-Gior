@@ -13,6 +13,7 @@ import { Traslado } from '../Traslado';
 import { EtiquetaEquipo } from '../EtiquetaEquipo';
 import { HistorialEquipo } from '@/componentes/tickets/FichaReporte';
 import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
+import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 
 export const metadata: Metadata = { title: 'Equipo' };
 
@@ -98,12 +99,11 @@ export default async function PaginaEquipo({
           <EtiquetaEquipo key={equipo.codigoQr} equipo={{ id: equipo.id, version: equipo.version, codigoQr: equipo.codigoQr }} />
         </section>
       ) : null}
-      <section aria-labelledby="historial" className="hoja p-5">
-        <h2 id="historial" className="text-xl font-semibold">{textos.titulos.historialTraslados}</h2>
+      <HistorialPlegable titulo={textos.titulos.historialTraslados} cantidad={traslados.length}>
         {traslados.length === 0 ? (
-          <p className="mt-3 text-texto-2">{textos.mensajes.sinTraslados}</p>
+          <p className="text-texto-2">{textos.mensajes.sinTraslados}</p>
         ) : (
-          <ul className="mt-4 flex flex-col gap-3">
+          <ul className="flex flex-col gap-3">
             {traslados.map((t) => (
               <li key={t.id} className="flex flex-col gap-1 border-l-4 border-marca pl-3">
                 <span className="font-semibold [overflow-wrap:anywhere]">
@@ -115,7 +115,7 @@ export default async function PaginaEquipo({
             ))}
           </ul>
         )}
-      </section>
+      </HistorialPlegable>
       {puede(permisos, 'equipos.editar') ? <ZonaEliminar tipo="equipo" id={equipo.id} /> : null}
     </div>
   );

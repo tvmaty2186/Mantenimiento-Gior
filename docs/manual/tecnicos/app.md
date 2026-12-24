@@ -273,7 +273,7 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Agregar foto | Botón | Abre la cámara y sube la foto a la OT: "La foto se agregó." | OT no validada ni cancelada |
 | Comentarios | Sección | Los comentarios de la OT (los mismos del panel; los internos de la oficina no se ven). Si no hay: "Todavía no hay comentarios." | Siempre |
 | Comentario · Agregar comentario | Campo y botón | Suma un comentario a la OT: "El comentario se agregó." | OT no validada ni cancelada |
-| Historial | Sección | Cada cambio de estado (anterior → nuevo), fecha, quién y el motivo | Siempre |
+| Historial | Sección que se abre | Cada cambio de estado (anterior → nuevo), fecha, quién y el motivo. Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. Cerrado, muestra el último motivo (por qué se devolvió, por ejemplo) | Siempre |
 
 ### Preguntas de los formularios
 Se responden dentro de la OT, en la tarjeta de cada formulario (ADR 149). Ya no hay que entrar a cada formulario aparte.
