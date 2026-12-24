@@ -58,6 +58,40 @@ test.describe('Cuadrillas en vivo y vehículos', () => {
     await expect(belgrano).toContainText('Sin cuadrilla · Tomás');
   });
 
+  test('ordenar y filtrar la lista de técnicos', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/tecnicos/en-vivo');
+    const filas = lista(page).getByRole('listitem');
+    await expect(filas.filter({ hasText: 'Tomás Técnico' })).toBeVisible();
+    const total = await filas.count();
+    const nombre = lista(page).getByRole('button', { name: /^Ordenar y filtrar por Nombre/ });
+    const menu = page.getByRole('dialog', { name: 'Autofiltro de Nombre' });
+
+    await nombre.click();
+    await menu.getByRole('button', { name: 'Ordenar Z → A' }).click();
+    await expect(filas.first()).toContainText('Tomás Técnico');
+
+    await nombre.click();
+    await menu.getByLabel('Contiene').fill('tamara');
+    await menu.getByRole('button', { name: 'Aplicar' }).click();
+    await expect(filas).toHaveCount(1);
+    await expect(filas).toContainText('Tamara Técnica');
+    await expect(lista(page)).toContainText(`Mostrando 1 de ${total}`);
+    await lista(page).getByRole('button', { name: 'Borrar filtros' }).click();
+    await expect(filas).toHaveCount(total);
+
+    // Por estado: están todos los estados, aunque ahora no haya nadie así.
+    await lista(page).getByRole('button', { name: /^Ordenar y filtrar por Estado/ }).click();
+    const estado = page.getByRole('dialog', { name: 'Autofiltro de Estado' });
+    await expect(estado.getByLabel('Sin ubicación hoy')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(estado).toHaveCount(0);
+
+    // El orden queda al volver a entrar.
+    await page.reload();
+    await expect(filas.first()).toContainText('Tomás Técnico');
+  });
+
   test('dibujo y mapa', async ({ page }) => {
     await ingresar(page, 'coordinador@demo.gior');
     await page.goto('/admin/tecnicos/en-vivo');

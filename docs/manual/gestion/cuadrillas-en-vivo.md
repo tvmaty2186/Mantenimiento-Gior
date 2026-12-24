@@ -14,6 +14,8 @@
 | **Armar cuadrilla** | Botón | Abre la misma ventana que en `cuadrillas.md` | — |
 | **Dibujo** / **Mapa** | Botones | Cambian la vista. En el mapa cada técnico es un círculo del color de su cuadrilla | — |
 | **Técnicos** | Lista (a la izquierda; en el celular, abajo) | Cada uno con el borde del color de su cuadrilla y dónde está. Tocarlo abre su ficha | — |
+| **Nombre**, **Estado**, **Cuadrilla** (arriba de la lista) | Botones con menú | El mismo menú que las tablas: ordenar, buscar y elegir qué se ve. El botón queda pintado si está filtrando. Por **Estado**, A → Z va de "En un local" a "Sin ubicación hoy". El orden queda guardado en ese navegador; los filtros se borran al salir | Sin técnicos |
+| "Mostrando 3 de 20" y **Borrar filtros** | Texto y botón | Cuántos quedaron con los filtros; el botón los saca todos. Solo filtra la lista: el dibujo y el mapa siguen mostrando a todos | Sin filtros |
 | Local con cartel | Dibujo | Nombre del lugar y "Desde 09:12" (hora en que llegó el primero), "Está acá" (sin llegada marcada), "En camino" o "Sin nadie" | Lugares sin nadie, sin OT en marcha y sin pedidos |
 | Técnico en la puerta | Dibujo que se toca | Abre su ficha. Se dibujan hasta 4; del resto dice "+2" | — |
 | Vehículo | Dibujo con su nombre | El que tiene alguno de la cuadrilla. Si no tiene, la barra dice "Sin vehículo"; si está con los otros, "El vehículo va con los otros" | Más de 3 técnicos: va escrito abajo |

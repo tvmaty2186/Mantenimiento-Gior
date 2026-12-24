@@ -4,7 +4,7 @@ import { useEffect, useState, type DragEvent, type MouseEvent, type ReactNode } 
 import { useRouter } from 'next/navigation';
 import { EllipsisVertical, GripVertical, Truck, Users } from 'lucide-react';
 import { colorCuadrilla, cuadrillaDe, nombresJuntos, type CuadrillasDelDia, type EscenaEnVivo, type GrupoEnVivo, type PersonaEnVivo, type PuntoEscena } from '@gior/shared';
-import { Boton, cx, textos } from '@gior/ui';
+import { Boton, cx, filtrar, ordenar, textos, valoresDistintos, type OrdenColumna } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import Link from '@/componentes/Enlace';
 import { BotonIcono } from '@/componentes/BotonIcono';
@@ -15,6 +15,7 @@ import { useCuadrillas } from '@/componentes/cuadrillas/useCuadrillas';
 import { codigoOrden } from '@/componentes/estados';
 import { horaDe } from '@/lib/fechas';
 import { FichaEnVivo } from './FichaEnVivo';
+import { FiltrosTecnicos, type ColumnaLista, type VistaLista } from './FiltrosTecnicos';
 
 const REFRESCO_MS = 30_000;
 /** Cuántos se dibujan en la puerta; del resto queda el nombre en la barra de su cuadrilla. */
@@ -24,6 +25,12 @@ const t = textos.etiquetas;
 const colorDe = (numero: number | null) => (numero === null ? COLOR_SUELTO : colorCuadrilla(numero));
 const corto = (nombre: string) => nombre.split(' ')[0]!;
 const PUNTO: Record<PersonaEnVivo['estado'], string> = { lugar: 'bg-[#15803d]', viaje: 'bg-[#d97706]', detenido: 'bg-[#d97706]', sin_senal: 'bg-[#9ca3af]' };
+
+/** El orden de la lista queda guardado en este navegador; los filtros no: lo que pasa en vivo cambia todo el tiempo. */
+const CLAVE_ORDEN = 'gior.en-vivo.tecnicos.orden';
+/** Estados para ordenar y filtrar, de los que están trabajando a los que no se sabe. */
+const ESTADOS_LISTA = [t.enUnLocal, textos.estados.enViaje, textos.estados.detenido, textos.estados.sinSenal, t.sinUbicacionHoy];
+const nivelEstado = (p: PersonaEnVivo) => (p.estado === 'lugar' ? 0 : p.estado === 'viaje' ? 1 : p.estado === 'detenido' ? 2 : p.haceMin !== null ? 3 : 4);
 
 export function textoEstado(p: PersonaEnVivo): string {
   const hace = textoHace(p.haceMin);
@@ -59,8 +66,27 @@ export function PantallaEnVivo({
   const [arrastrado, setArrastrado] = useState<string | null>(null);
   const [encima, setEncima] = useState<string | null>(null);
 
+  const [filtrando, setFiltrando] = useState(false);
+  const [vistaLista, setVistaLista] = useState<VistaLista>({ orden: [], filtros: {} });
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(CLAVE_ORDEN);
+      if (v) setVistaLista({ orden: JSON.parse(v) as OrdenColumna[], filtros: {} });
+    } catch {
+      // Sin preferencias guardadas: por cuadrilla y nombre.
+    }
+  }, []);
+  const cambiarLista = (v: VistaLista) => {
+    setVistaLista(v);
+    try {
+      localStorage.setItem(CLAVE_ORDEN, JSON.stringify(v.orden));
+    } catch {
+      // Sin almacenamiento: dura hasta recargar.
+    }
+  };
+
   // Se actualiza sola, salvo mientras la persona está moviendo o eligiendo algo.
-  const quieta = arrastrado !== null || c.ocupado || c.enviando;
+  const quieta = arrastrado !== null || filtrando || c.ocupado || c.enviando;
   useEffect(() => {
     if (quieta) return;
     const refrescar = () => {
@@ -280,6 +306,24 @@ export function PantallaEnVivo({
     );
   };
 
+  const porDefecto = [...escena.personas].sort((a, b) => (numeroDe(a.id) ?? 999) - (numeroDe(b.id) ?? 999) || a.nombre.localeCompare(b.nombre, 'es'));
+  const columna = (c: Omit<ColumnaLista<PersonaEnVivo>, 'valores'>, valores?: string[]): ColumnaLista<PersonaEnVivo> => ({ ...c, valores: valores ?? valoresDistintos(porDefecto, c) });
+  const columnas = [
+    columna({ id: 'nombre', titulo: textos.etiquetas.nombre, valor: (p) => p.nombre }),
+    columna({ id: 'estado', titulo: textos.etiquetas.estado, tipo: 'numero', valor: nivelEstado, texto: (p) => ESTADOS_LISTA[nivelEstado(p)]! }, ESTADOS_LISTA),
+    columna({
+      id: 'cuadrilla',
+      titulo: t.cuadrilla,
+      tipo: 'numero',
+      valor: (p) => numeroDe(p.id),
+      texto: (p) => {
+        const n = numeroDe(p.id);
+        return n === null ? textos.titulos.sinCuadrilla : nombreCuadrilla(n);
+      },
+    }),
+  ];
+  const enLista = ordenar(filtrar(porDefecto, columnas, vistaLista.filtros), columnas, vistaLista.orden);
+
   const conGente = escena.puntos.filter((p) => p.grupos.length > 0);
   const esperan = escena.puntos.filter((p) => p.grupos.length === 0);
   const grilla = 'grid gap-x-3 gap-y-4 p-3 sm:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))]';
@@ -391,11 +435,12 @@ export function PantallaEnVivo({
         >
           <h2 id="lista-tecnicos" className="px-1 text-lg font-semibold">{textos.titulos.tecnicos}</h2>
           <p className="px-1 pb-2 text-sm text-texto-2">{encima === 'lista' ? textos.mensajes.soltarParaSacar : textos.ayudas.enVivoTecnicos}</p>
-          {escena.personas.length === 0 ? <p className="p-1 text-texto-2">{textos.mensajes.sinTecnicosEnVivo}</p> : null}
+          {escena.personas.length === 0 ? <p className="p-1 text-texto-2">{textos.mensajes.sinTecnicosEnVivo}</p> : (
+            <FiltrosTecnicos columnas={columnas} vista={vistaLista} alCambiar={cambiarLista} alAbrir={setFiltrando} visibles={enLista.length} total={escena.personas.length} />
+          )}
+          {escena.personas.length > 0 && enLista.length === 0 ? <p className="px-1 py-3 text-texto-2">{textos.mensajes.sinResultados}</p> : null}
           <ul className="flex flex-col divide-y divide-borde">
-            {[...escena.personas]
-              .sort((a, b) => (numeroDe(a.id) ?? 999) - (numeroDe(b.id) ?? 999) || a.nombre.localeCompare(b.nombre, 'es'))
-              .map((p) => {
+            {enLista.map((p) => {
                 const n = numeroDe(p.id);
                 return (
                   <li key={p.id} className={cx('flex min-h-16 items-center gap-1 py-1', c.gestiona(p.id) && 'cursor-grab')} {...arrastrar(p)}>
