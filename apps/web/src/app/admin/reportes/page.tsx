@@ -35,14 +35,15 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
   const periodo = leerPeriodo(await searchParams);
   const repo = await repositorio();
   const veStock = puede(permisos, 'stock.ver');
-  const [ordenes, tickets, prefLocales, prefTecnicos, repuestos] = await Promise.all([
+  const [ordenes, tickets, prefLocales, prefTecnicos, repuestos, trabajo] = await Promise.all([
     puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { creadasDesde: periodo.desdeIso, creadasHasta: periodo.hastaIso }) : Promise.resolve([]),
     puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { creadosDesde: periodo.desdeIso, creadosHasta: periodo.hastaIso }) : Promise.resolve([]),
     repo.preferencia(CLAVE_LOCALES, empresa.id),
     repo.preferencia(CLAVE_TECNICOS, empresa.id),
     veStock && !periodo.invertidas ? repo.repuestosUsados(empresa.id, periodo.desdeIso, periodo.hastaIso) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') && !periodo.invertidas ? repo.trabajoDeOrdenes(empresa.id, periodo.desdeIso, periodo.hastaIso) : Promise.resolve({}),
   ]);
-  const r = calcularReporte(ordenes, tickets, periodo.desdeIso, periodo.hastaIso, Date.now());
+  const r = calcularReporte(ordenes, tickets, periodo.desdeIso, periodo.hastaIso, Date.now(), trabajo);
   const t = r.totales;
   const vacio = t.creadas === 0 && t.tickets === 0;
   const consulta = `desde=${periodo.desde}&hasta=${periodo.hasta}`;

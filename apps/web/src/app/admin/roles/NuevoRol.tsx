@@ -1,14 +1,15 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Alerta, Boton, Campo, Entrada, GrupoBotones, Selector, textos } from '@gior/ui';
+import { useEnvio } from '@/componentes/useEnvio';
 import { crearRol, type EstadoNuevoRol } from './acciones';
 
 /** Alta de rol en la misma página (no en una ventana emergente), con opción de copiar permisos. */
 export function NuevoRol({ roles }: { roles: { id: string; nombre: string }[] }) {
   const [abierto, setAbierto] = useState(false);
-  const [estado, accion, enviando] = useActionState<EstadoNuevoRol, FormData>(crearRol, {});
+  const { estado, enviar, enviando } = useEnvio<EstadoNuevoRol>(crearRol, {});
 
   useEffect(() => {
     if (estado.ok) setAbierto(false);
@@ -30,7 +31,7 @@ export function NuevoRol({ roles }: { roles: { id: string; nombre: string }[] })
   return (
     <section aria-labelledby="nuevo-rol" className="hoja p-5">
       <h2 id="nuevo-rol" className="text-xl font-semibold">{textos.titulos.nuevoRol}</h2>
-      <form action={accion} className="mt-4 flex flex-col gap-5" noValidate>
+      <form onSubmit={enviar} className="mt-4 flex flex-col gap-5" noValidate>
         {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
         <div className="grid gap-5 md:grid-cols-2">
           <Campo etiqueta={textos.etiquetas.nombreRol} error={estado.errores?.nombre}>

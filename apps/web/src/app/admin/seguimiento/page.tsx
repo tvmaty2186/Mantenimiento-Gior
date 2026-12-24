@@ -2,14 +2,15 @@ import type { Metadata } from 'next';
 import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
 import { Filter, MapPinCheck, Settings, X } from 'lucide-react';
-import { puede, puntoMasCercano, type PuntoConRadio } from '@gior/shared';
+import { puede, puntoMasCercano, ubicar, type EstadoEnVivo, type PuntoConRadio } from '@gior/shared';
 import { puntosDeInteres } from '@/lib/puntos';
-import { Alerta, Boton, Campo, Insignia, Selector, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Insignia, Selector, textos, type TonoEstado } from '@gior/ui';
 import { modoDemo, repositorio, type Local, type PosicionTecnico } from '@/lib/datos';
 import { avisosPorLocal } from '@/lib/avisos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { FiltrosPlegables } from '@/componentes/FiltrosPlegables';
 import { Mapa } from '@/componentes/Mapa';
 import { cuandoCorto, diaDe, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
 import { FormularioSimular } from './FormularioSimular';
@@ -17,8 +18,13 @@ import { PedirUbicacion } from './PedirUbicacion';
 
 export const metadata: Metadata = { title: 'Seguimiento GPS' };
 
-/** Sin posición en los últimos 10 minutos: "sin señal". */
-const EN_LINEA_MS = 10 * 60_000;
+/** Cómo se muestra cada situación: la decide la misma regla que en Cuadrillas en vivo (ADR 155 y 158). */
+const SITUACION: Record<EstadoEnVivo, { tono: TonoEstado; texto: string }> = {
+  lugar: { tono: 'exito', texto: textos.estados.enElLugar },
+  viaje: { tono: 'info', texto: textos.estados.enViaje },
+  detenido: { tono: 'alerta', texto: textos.estados.detenido },
+  sin_senal: { tono: 'neutro', texto: textos.estados.sinSenal },
+};
 
 const metros = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
 
@@ -58,7 +64,7 @@ export default async function PaginaSeguimiento({
   const ver: Vista | null = VISTAS.includes(verParam as Vista) ? (verParam as Vista) : null;
   const repo = await repositorio();
   const hoy = diaDe(new Date());
-  const [config, sitios, locales, posiciones, tickets, ordenes, areas, tecnicos, pedidos] = await Promise.all([
+  const [config, sitios, locales, posiciones, tickets, ordenes, areas, tecnicos, pedidos, visitasHoy] = await Promise.all([
     repo.configSeguimiento(empresa.id),
     repo.sitios(empresa.id),
     repo.locales(empresa.id),
@@ -68,6 +74,7 @@ export default async function PaginaSeguimiento({
     repo.areas(empresa.id),
     repo.tecnicos(empresa.id),
     repo.pedidosUbicacion(empresa.id, inicioDia(hoy)),
+    repo.marcasVisita(empresa.id, inicioDia(hoy), inicioDia(sumarDias(hoy, 1))),
   ]);
   const lugares = puntosDeInteres(sitios, locales);
 
@@ -105,8 +112,24 @@ export default async function PaginaSeguimiento({
   const ultimas = new Map<string, PosicionTecnico>();
   for (const p of posiciones) if (esTecnico.has(p.usuarioId)) ultimas.set(p.usuarioId, p);
   const ahora = Date.now();
+  // La visita abierta de cada uno: su última marca de hoy, si fue una llegada (vienen de la más vieja a la más nueva).
+  const ultimaMarca = new Map(visitasHoy.map((m) => [m.usuarioId, m]));
+  const paraUbicar = lugares.map((l) => ({
+    ...l, marca: null, clase: l.clases.includes('local' as never) ? ('local' as const) : ('sitio' as const),
+  }));
   const filas = [...ultimas.values()]
-    .map((p) => ({ p, enLinea: ahora - new Date(p.registradaEn).getTime() < EN_LINEA_MS, cerca: puntoMasCercano(p.lat, p.lng, lugares) }))
+    .map((p) => {
+      const m = ultimaMarca.get(p.usuarioId);
+      const persona = ubicar(
+        {
+          id: p.usuarioId, nombre: p.usuarioNombre, posicion: p, orden: null,
+          visita: m?.tipo === 'llegada' ? { localId: m.localId, desde: m.fecha } : null,
+        },
+        paraUbicar,
+        new Date(ahora),
+      );
+      return { p, persona, cerca: puntoMasCercano(p.lat, p.lng, lugares) };
+    })
     .sort((a, b) => a.p.usuarioNombre.localeCompare(b.p.usuarioNombre, 'es'));
   const recorrido = elegido ? posiciones.filter((p) => p.usuarioId === elegido) : [];
   const nombreElegido = recorrido[0]?.usuarioNombre;
@@ -142,6 +165,7 @@ export default async function PaginaSeguimiento({
       {configurado ? <Alerta tono="exito">{textos.mensajes.configGuardada}</Alerta> : null}
       {config.activo ? null : <Alerta tono="info">{textos.mensajes.seguimientoApagado}</Alerta>}
 
+      <FiltrosPlegables activos={[ver, marca, localidad, especialidad, elegido].filter(Boolean).length}>
       <form method="get" className="hoja flex flex-wrap items-end gap-4 p-5" aria-label={textos.botones.filtrarMapa}>
         <Campo etiqueta={textos.etiquetas.queLocales} className="w-full sm:w-64">
           <Selector name="ver" defaultValue={ver ?? ''}>
@@ -206,6 +230,7 @@ export default async function PaginaSeguimiento({
           </BotonEnlace>
         ) : null}
       </form>
+      </FiltrosPlegables>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="mapa-tecnicos" className="hoja flex flex-col gap-4 p-5">
@@ -220,7 +245,7 @@ export default async function PaginaSeguimiento({
               nombre: f.p.usuarioNombre,
               lat: f.p.lat,
               lng: f.p.lng,
-              atenuado: !f.enLinea,
+              atenuado: f.persona.estado === 'sin_senal',
             }))}
             recorrido={recorrido.map((p) => [p.lat, p.lng])}
           />
@@ -232,15 +257,21 @@ export default async function PaginaSeguimiento({
             <p className="text-texto-2">{textos.mensajes.sinPosiciones}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-borde">
-              {filas.map(({ p, enLinea, cerca }) => (
+              {filas.map(({ p, persona, cerca }) => (
                 <li key={p.usuarioId} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-semibold">{p.usuarioNombre}</span>
-                    <Insignia tono={enLinea ? 'exito' : 'neutro'}>{enLinea ? textos.estados.enLinea : textos.estados.sinSenal}</Insignia>
-                    <span className="numeros text-texto-2">{cuandoCorto(p.registradaEn)}</span>
+                    <Insignia tono={SITUACION[persona.estado].tono}>
+                      {persona.lugar?.clase === 'local' ? textos.estados.sigueEnElLocal : SITUACION[persona.estado].texto}
+                    </Insignia>
+                    <span className="numeros text-texto-2">{textos.etiquetas.ultimaSenalA.replace('{hora}', cuandoCorto(p.registradaEn))}</span>
                   </div>
                   <p className="text-texto-2">
-                    {cerca ? `${cerca.dentro ? textos.etiquetas.lugar : textos.etiquetas.cercaDe}: ${cerca.punto.nombre} (${metros(cerca.distanciaM)})` : ''}
+                    {persona.lugar && persona.lugar.id !== cerca?.punto.id
+                      ? `${textos.etiquetas.lugar}: ${persona.lugar.nombre}`
+                      : cerca
+                        ? `${persona.lugar || cerca.dentro ? textos.etiquetas.lugar : textos.etiquetas.cercaDe}: ${cerca.punto.nombre} (${metros(cerca.distanciaM)})`
+                        : ''}
                   </p>
                   <div>
                     <Link

@@ -64,7 +64,7 @@ export function FormularioSitio({ sitio, enVentana }: { sitio?: Sitio; enVentana
           ))}
         </div>
         {e.tipos ? (
-          <p id="error-tipos" className="text-sm font-semibold text-peligro">
+          <p id="error-tipos" data-error-campo="" className="text-sm font-semibold text-peligro">
             {e.tipos}
           </p>
         ) : null}

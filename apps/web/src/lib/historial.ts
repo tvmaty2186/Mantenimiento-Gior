@@ -112,10 +112,10 @@ export interface ContextoRegistro {
   codigos?: Map<string, string>;
 }
 
-/** Tablas que se registran muy seguido y no aportan al historial (posiciones GPS, avisos, preferencias). */
-/** Máximo de cambios que muestra el Historial; si se llega, la pantalla pide achicar las fechas. */
-export const LIMITE_HISTORIAL = 1000;
+/** Cambios por página del Historial (ADR 158): traer todos juntos tardaba varios segundos. */
+export const POR_PAGINA_HISTORIAL = 50;
 
+/** Tablas que se registran muy seguido y no aportan al historial (posiciones GPS, avisos, preferencias). */
 export const TABLAS_OCULTAS = ['ubicaciones_tecnico', 'notificaciones', 'preferencias_avisos', 'preferencias_usuario'] as const;
 
 export const nombreTabla = (tabla: string) => NOMBRE_TABLA[tabla] ?? 'Otro registro';
@@ -187,7 +187,7 @@ const NOMBRE_CAMPO: Record<string, string> = {
   fecha: 'Fecha',
   hora: 'Hora',
   urgencia: 'Urgencia',
-  atencion: 'Cuándo se atiende',
+  atencion: 'Atención',
   principal: 'Principal',
   firma: 'Firma',
   nombre_firma: 'Quién firmó',
@@ -295,6 +295,20 @@ const VALOR_COMUN: Record<string, string> = {
   locales_asignados: 'Locales asignados',
   la_tengo: 'La tengo',
   danada: 'Dañada',
+  en_panol: 'En pañol',
+  panol: 'Pañol',
+  agente_ia: 'Agente de IA',
+  epp: 'EPP',
+  inmediata: 'A la guardia',
+  programada: 'En su fecha',
+  prestamo: 'Préstamo',
+  asignacion: 'Asignación',
+  habilitacion: 'Habilitación',
+  garantia: 'Garantía',
+  deposito: 'Depósito',
+  sin_ubicacion: 'Sin ubicación',
+  seguimiento: 'Seguimiento',
+  accion: 'Acción',
 };
 
 /** Valor de un campo como texto corto. */
@@ -305,7 +319,7 @@ export function valorLegible(v: unknown): string {
     if (UUID.test(v)) return 'Otro registro (vinculado)';
     if (VALOR_COMUN[v]) return VALOR_COMUN[v];
     // Estados y tipos guardados en minúscula ("asignada", "en_curso"): con mayúscula y espacios.
-    if (/^[a-z]{3,}(_[a-z]+)*$/.test(v)) return (v.charAt(0).toUpperCase() + v.slice(1)).replaceAll('_', ' ');
+    if (/^([a-z]{3,}|[a-z]{2,}(_[a-z]+)+)$/.test(v)) return (v.charAt(0).toUpperCase() + v.slice(1)).replaceAll('_', ' ');
     const fecha = fechaDeFila(v);
     if (fecha && /^\d{4}-\d{2}-\d{2}$/.test(v)) return fecha;
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) {

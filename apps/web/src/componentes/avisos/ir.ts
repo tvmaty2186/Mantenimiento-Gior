@@ -13,7 +13,9 @@ export async function irAlAviso(id: string): Promise<Response> {
   let destino = portal ? '/local/avisos' : '/admin/avisos';
   if (empresa) {
     const repo = await repositorio();
-    const aviso = (await repo.notificaciones(empresa.id)).find((n) => n.id === id);
+    // Los dos grupos: cada uno trae sus 100 más nuevos (ADR 158).
+    const [hacer, saber] = await Promise.all([repo.notificaciones(empresa.id, 'hacer'), repo.notificaciones(empresa.id, 'saber')]);
+    const aviso = [...hacer, ...saber].find((n) => n.id === id);
     if (aviso) {
       await repo.leerNotificaciones(empresa.id, [aviso.id]);
       const tickets = portal && aviso.enlace?.startsWith('/admin/ordenes/') ? await repo.tickets(empresa.id) : [];

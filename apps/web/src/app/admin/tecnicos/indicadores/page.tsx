@@ -22,10 +22,11 @@ export default async function PaginaIndicadoresTecnicos({ searchParams }: { sear
   if (!empresa || !veTecnicos || !puede(permisos, 'reportes.ver')) notFound();
   const periodo = leerPeriodo(await searchParams);
   const repo = await repositorio();
-  const [tecnicos, ordenes, preferencias] = await Promise.all([
+  const [tecnicos, ordenes, preferencias, trabajo] = await Promise.all([
     repo.tecnicosDetalle(empresa.id),
     puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
     repo.preferencia(CLAVE, empresa.id),
+    puede(permisos, 'ordenes.ver') && !periodo.invertidas ? repo.trabajoDeOrdenes(empresa.id, periodo.desdeIso, periodo.hastaIso) : Promise.resolve({}),
   ]);
   const filas = indicadoresTecnicos(
     tecnicos.map((t) => ({ id: t.id, nombre: t.nombre })),
@@ -33,6 +34,7 @@ export default async function PaginaIndicadoresTecnicos({ searchParams }: { sear
     periodo.desdeIso,
     periodo.hastaIso,
     Date.now(),
+    trabajo,
   ).sort((a, b) => b.ahora.abiertas - a.ahora.abiertas || a.tecnico.localeCompare(b.tecnico, 'es'));
   return (
     <div className="flex w-full flex-col gap-6">

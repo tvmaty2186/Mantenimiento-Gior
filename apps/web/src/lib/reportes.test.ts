@@ -14,12 +14,12 @@ const tk = (localId: string, creadoEn: string) => ({ localId, localNombre: local
 
 describe('calcularReporte', () => {
   const ordenes = [
-    ot({ estado: 'finalizada', tecnicoIds: ['t1'], tecnicos: ['Tomás'], iniciadaEn: '2026-12-01T12:00:00Z', finalizadaEn: '2026-12-01T14:00:00Z' }),
+    ot({ id: 'con-pausa', estado: 'finalizada', tecnicoIds: ['t1'], tecnicos: ['Tomás'], iniciadaEn: '2026-12-01T12:00:00Z', finalizadaEn: '2026-12-01T14:00:00Z' }),
     ot({ estado: 'en_curso', tecnicoIds: ['t1', 't2'], tecnicos: ['Tomás', 'Tamara'], localId: 'bel', localNombre: 'Belgrano', venceEn: '2026-12-02T00:00:00Z' }),
     ot({ estado: 'cancelada' }),
     ot({ creadoEn: '2026-10-01T10:00:00Z' }),
   ];
-  const r = calcularReporte(ordenes, [tk('pal', '2026-12-02T00:00:00Z'), tk('pal', '2026-01-01T00:00:00Z')], '2026-11-30T03:00:00Z', '2026-12-07T03:00:00Z', AHORA);
+  const r = calcularReporte(ordenes, [tk('pal', '2026-12-02T00:00:00Z'), tk('pal', '2026-01-01T00:00:00Z')], '2026-11-30T03:00:00Z', '2026-12-07T03:00:00Z', AHORA, { 'con-pausa': 45 });
 
   it('cuenta solo lo creado en el período y deja afuera las canceladas', () => {
     expect(r.totales.creadas).toBe(2);
@@ -32,8 +32,14 @@ describe('calcularReporte', () => {
     expect(r.locales.find((l) => l.id === 'bel')).toMatchObject({ creadas: 1, abiertas: 1, fueraDePlazo: 1 });
   });
 
+  it('las horas de trabajo son las que estuvo en curso, sin las pausas (ADR 158)', () => {
+    // De empezar a terminar pasaron 2 horas, pero trabajó 45 minutos.
+    expect(r.tecnicos.find((t) => t.id === 't1')?.trabajoHoras).toBe(0.8);
+    expect(r.tecnicos.find((t) => t.id === 't2')?.trabajoHoras).toBeNull();
+  });
+
   it('arma una fila por técnico, con todos los asignados', () => {
-    expect(r.tecnicos.find((t) => t.id === 't1')).toMatchObject({ asignadas: 2, terminadas: 1, trabajoHoras: 2, locales: 2 });
+    expect(r.tecnicos.find((t) => t.id === 't1')).toMatchObject({ asignadas: 2, terminadas: 1, trabajoHoras: 0.8, locales: 2 });
     expect(r.tecnicos.find((t) => t.id === 't2')).toMatchObject({ tecnico: 'Tamara', asignadas: 1, fueraDePlazo: 1 });
   });
 });

@@ -31,7 +31,7 @@ function ElegirTecnicos({ tecnicos, iniciales, error, ayuda }: { tecnicos: Perso
         ))}
       </div>
       {error ? (
-        <p role="alert" className="text-sm font-semibold text-peligro">
+        <p role="alert" data-error-campo="" className="text-sm font-semibold text-peligro">
           {error}
         </p>
       ) : null}

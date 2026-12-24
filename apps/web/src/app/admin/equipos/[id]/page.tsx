@@ -11,6 +11,7 @@ import { ESTADO_EQUIPO, fechaCorta } from '@/componentes/estados';
 import { FormularioEquipo } from '../FormularioEquipo';
 import { Traslado } from '../Traslado';
 import { EtiquetaEquipo } from '../EtiquetaEquipo';
+import { HistorialEquipo } from '@/componentes/tickets/FichaReporte';
 import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
 
 export const metadata: Metadata = { title: 'Equipo' };
@@ -30,11 +31,14 @@ export default async function PaginaEquipo({
   const equipo = await repo.equipo(empresa.id, id);
   if (!equipo) notFound();
   const puedeTrasladar = puede(permisos, 'equipos.trasladar', 'empresa');
-  const [areas, tipos, locales, traslados] = await Promise.all([
+  const [areas, tipos, locales, traslados, ordenes, tickets] = await Promise.all([
     repo.areas(empresa.id),
     repo.tiposEquipo(empresa.id),
     puedeTrasladar ? repo.locales(empresa.id) : Promise.resolve([]),
     repo.traslados(empresa.id, id),
+    // Lo que se le hizo y lo que se pidió: para decidir si se repara o se cambia (ADR 158).
+    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { equipoId: id }) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
   ]);
   const estado = ESTADO_EQUIPO[equipo.estado];
 
@@ -72,6 +76,9 @@ export default async function PaginaEquipo({
       {etiqueta === 'asignada' ? <Alerta tono="exito">{textos.mensajes.etiquetaAsignada}</Alerta> : null}
       {etiqueta === 'generada' ? <Alerta tono="exito">{textos.mensajes.etiquetaGenerada}</Alerta> : null}
       {etiqueta === 'error' ? <Alerta tono="alerta">{textos.mensajes.etiquetaNoAsignada}</Alerta> : null}
+      {puede(permisos, 'ordenes.ver') || puede(permisos, 'tickets.ver') ? (
+        <HistorialEquipo pedidos={tickets.filter((t) => t.equipoId === id)} ordenes={ordenes} limite={null} />
+      ) : null}
       <FormularioEquipo
         equipo={equipo}
         locales={[]}

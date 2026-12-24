@@ -9,16 +9,21 @@ export function RespuestasFormulario({
   definicion,
   valores,
   camposNoConformes,
+  soloRespondidas = false,
 }: {
   definicion: DefinicionFormulario;
   valores: Valores;
   camposNoConformes: string[];
+  /** En el informe (ADR 158): no lista lo que quedó sin responder; al final dice cuántas preguntas fueron. */
+  soloRespondidas?: boolean;
 }) {
   const estado = evaluarCondiciones(definicion, valores);
+  const aLaVista = definicion.secciones.flatMap((s) => s.campos.filter((c) => estado.get(c.id)?.visible));
+  const vacias = new Set(soloRespondidas ? aLaVista.filter((c) => describirValor(c, valores[c.id]).length === 0).map((c) => c.id) : []);
   return (
     <div className="flex flex-col gap-8">
       {definicion.secciones.map((s) => {
-        const visibles = s.campos.filter((c) => estado.get(c.id)?.visible);
+        const visibles = s.campos.filter((c) => estado.get(c.id)?.visible && !vacias.has(c.id));
         if (visibles.length === 0) return null;
         return (
           <section key={s.id} aria-labelledby={`resp-${s.id}`} className="flex flex-col gap-4">
@@ -54,6 +59,11 @@ export function RespuestasFormulario({
           </section>
         );
       })}
+      {vacias.size > 0 ? (
+        <p className="text-sm text-texto-2">
+          {vacias.size === aLaVista.length ? textos.mensajes.formularioTodoVacio : textos.mensajes.sinResponder.replace('{n}', String(vacias.size))}
+        </p>
+      ) : null}
     </div>
   );
 }

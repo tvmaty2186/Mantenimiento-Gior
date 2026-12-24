@@ -9,6 +9,7 @@ import { FichaConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { RespuestasFormulario } from '@/componentes/formularios/RespuestasFormulario';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
+import { archivosSueltos } from '@/lib/informe-ot';
 
 export const metadata: Metadata = { title: 'Informe de trabajo' };
 
@@ -41,13 +42,15 @@ export default async function PaginaInformeOrden({ params }: { params: Promise<{
   const repo = await repositorio();
   const orden = await repo.orden(empresa.id, id);
   if (!orden) notFound();
-  const [historial, formularios, conformidades, archivos] = await Promise.all([
+  const [historial, formularios, conformidades, todos] = await Promise.all([
     repo.historialOrden(empresa.id, id),
     repo.formulariosOrden(empresa.id, id),
     repo.conformidades(empresa.id, id),
     repo.archivos(empresa.id, 'orden', id),
   ]);
   const enviados = formularios.filter((f) => f.respuesta?.estado === 'enviada');
+  // Cada foto y cada firma, una sola vez: acá va lo que no está en las respuestas (ADR 158).
+  const archivos = archivosSueltos(todos, enviados);
   const fotos = archivos.filter((a) => a.tipoMime.startsWith('image/'));
   const otros = archivos.filter((a) => !a.tipoMime.startsWith('image/'));
   const conformidad = conformidades[0] ?? null;
@@ -121,7 +124,7 @@ export default async function PaginaInformeOrden({ params }: { params: Promise<{
               {f.respuesta?.enviadaPor ?? ''}
               {f.respuesta?.enviadaEn ? ` · ${fechaHora(f.respuesta.enviadaEn)}` : ''}
             </p>
-            <RespuestasFormulario definicion={f.definicion} valores={f.respuesta!.valores} camposNoConformes={f.respuesta!.camposNoConformes} />
+            <RespuestasFormulario definicion={f.definicion} valores={f.respuesta!.valores} camposNoConformes={f.respuesta!.camposNoConformes} soloRespondidas />
           </Bloque>
         ))}
 

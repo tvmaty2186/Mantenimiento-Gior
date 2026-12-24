@@ -9,6 +9,7 @@ import { cambiarEstadoTicket, convertirEnOt, type EstadoTicketForm } from './acc
 
 type Paso = null | 'rechazado' | 'unido' | 'reabrir' | 'ot';
 
+type OpcionFormulario = { id: string; nombre: string; sugerida?: boolean };
 type OpcionTecnico = { id: string; nombre: string; sugerida?: boolean; motivos?: string[] };
 
 /**
@@ -22,6 +23,7 @@ export function AccionesTicket({
   puedeCerrar,
   otros,
   tecnicos,
+  formularios = [],
   delLocal = [],
   otsDelLocal = [],
   portal = false,
@@ -33,6 +35,8 @@ export function AccionesTicket({
   otros: Array<{ id: string; texto: string }>;
   /** Técnicos para asignar al crear la OT (sin permiso para asignar: no se muestra). */
   tecnicos?: OpcionTecnico[];
+  /** Formularios publicados: la OT nueva lleva al menos uno (ADR 158). */
+  formularios?: OpcionFormulario[];
   /** Otros tickets abiertos del mismo local, para juntarlos en la misma OT (ADR 118). */
   delLocal?: Array<{ id: string; nombre: string }>;
   /** OTs del local que todavía no empezaron, para sumarle el ticket. */
@@ -44,6 +48,7 @@ export function AccionesTicket({
   const ot = useEnvio<EstadoTicketForm>(convertirEnOt, {});
   const [paso, setPaso] = useState<Paso>(null);
   const [elegidos, setElegidos] = useState<string[]>([]);
+  const [conFormularios, setConFormularios] = useState<string[]>([]);
   const [sumar, setSumar] = useState<string[]>([]);
   const [destino, setDestino] = useState<string[]>([]);
   const aExistente = destino.length > 0;
@@ -82,6 +87,16 @@ export function AccionesTicket({
           </Campo>
         ) : null}
         {aExistente ? null : <p className="text-texto-2">{textos.ayudas.otDesdeTicket}</p>}
+        {aExistente ? null : (
+          <Campo
+            etiqueta={textos.titulos.formulariosOrden}
+            error={eo.formularios}
+            ayuda={formularios.length === 0 ? textos.mensajes.sinFormulariosPublicados : undefined}
+            className="max-w-xl"
+          >
+            <Desplegable name="formularios" multiple disabled={formularios.length === 0} opciones={formularios} valor={conFormularios} alCambiar={setConFormularios} />
+          </Campo>
+        )}
         {aExistente ? null : tecnicos ? (
           <Campo etiqueta={textos.etiquetas.tecnicos} opcional ayuda={textos.ayudas.tecnicosAlCrear} className="max-w-xl">
             <Desplegable name="tecnicos" multiple opciones={tecnicos} valor={elegidos} alCambiar={setElegidos} />

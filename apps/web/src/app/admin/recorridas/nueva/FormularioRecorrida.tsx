@@ -1,8 +1,9 @@
 'use client';
 
-import { useActionState } from 'react';
 import { ClipboardList } from 'lucide-react';
-import { Alerta, Boton, Campo, GrupoBotones, Selector, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, GrupoBotones, textos } from '@gior/ui';
+import { ElegirUno } from '@/componentes/ElegirUno';
+import { useEnvio } from '@/componentes/useEnvio';
 import { empezarRecorrida, type EstadoRecorrida } from '../acciones';
 
 export function FormularioRecorrida({
@@ -12,30 +13,16 @@ export function FormularioRecorrida({
   locales: Array<{ id: string; nombre: string }>;
   formularios: Array<{ id: string; nombre: string }>;
 }) {
-  const [estado, accion, enviando] = useActionState<EstadoRecorrida, FormData>(empezarRecorrida, {});
+  const { estado, enviar, enviando } = useEnvio<EstadoRecorrida>(empezarRecorrida, {});
   return (
-    <form action={accion} className="flex flex-col gap-5">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.local} error={estado.errores?.local}>
-          <Selector name="local" defaultValue={locales.length === 1 ? locales[0]!.id : ''}>
-            <option value="">{textos.etiquetas.elegir}</option>
-            {locales.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.nombre}
-              </option>
-            ))}
-          </Selector>
+          <ElegirUno name="local" opciones={locales} inicial={locales.length === 1 ? locales[0]!.id : ''} textoVacio={textos.etiquetas.elegirUna} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.formulario} error={estado.errores?.formulario}>
-          <Selector name="formulario" defaultValue={formularios.length === 1 ? formularios[0]!.id : ''}>
-            <option value="">{textos.etiquetas.elegir}</option>
-            {formularios.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.nombre}
-              </option>
-            ))}
-          </Selector>
+          <ElegirUno name="formulario" opciones={formularios} inicial={formularios.length === 1 ? formularios[0]!.id : ''} textoVacio={textos.etiquetas.elegirUna} />
         </Campo>
       </div>
       <GrupoBotones alinear="inicio">

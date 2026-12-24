@@ -1,22 +1,13 @@
 'use client';
 
-import { useActionState, useTransition, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { Alerta, Boton, Campo, Entrada, textos } from '@gior/ui';
+import { useEnvio } from '@/componentes/useEnvio';
 import { crearArea, type EstadoNuevaArea } from './acciones';
 
 export function NuevaArea() {
-  const [estado, accion, enviando] = useActionState<EstadoNuevaArea, FormData>(crearArea, {});
-  const [, iniciar] = useTransition();
+  const { estado, enviar, enviando } = useEnvio<EstadoNuevaArea>(crearArea, {});
   const e = estado.errores ?? {};
-  const enviar = (ev: FormEvent<HTMLFormElement>) => {
-    ev.preventDefault();
-    const form = ev.currentTarget;
-    const datos = new FormData(form);
-    iniciar(async () => {
-      await accion(datos);
-    });
-  };
   return (
     <section aria-labelledby="nueva-area" className="hoja p-5">
       <h2 id="nueva-area" className="text-xl font-semibold">{textos.botones.nuevaArea}</h2>

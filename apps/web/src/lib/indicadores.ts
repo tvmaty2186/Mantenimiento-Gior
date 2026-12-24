@@ -1,5 +1,5 @@
 import type { Equipo, EstadoOrden, OrdenResumen, TicketResumen } from '@/lib/datos/tipos';
-import { fueraDePlazo, resumir, type FilaReporteLocal } from '@/lib/reportes';
+import { fueraDePlazo, horasTrabajadas, resumir, type FilaReporteLocal } from '@/lib/reportes';
 
 /**
  * Indicadores (KPI) de cada local y de cada técnico (ADR 117). Dos miradas:
@@ -57,7 +57,7 @@ export interface PeriodoTecnico {
   aTiempo: number | null;
   /** Promedio de horas desde que se crea hasta que la empieza. */
   respuestaHoras: number | null;
-  /** Promedio de horas desde que la empieza hasta que la termina. */
+  /** Promedio de horas trabajadas en las terminadas, sin contar las pausas (ADR 158). */
   trabajoHoras: number | null;
   locales: number;
 }
@@ -124,6 +124,8 @@ export function indicadoresTecnicos(
   desde: string,
   hasta: string,
   ahora: number,
+  /** Minutos trabajados por OT (`repo.trabajoDeOrdenes`). */
+  trabajo: Readonly<Record<string, number>> = {},
 ): IndicadoresTecnico[] {
   const dentro = enPeriodo(desde, hasta);
   const vigentes = ordenes.filter((o) => o.estado !== 'cancelada');
@@ -151,7 +153,7 @@ export function indicadoresTecnicos(
           ? Math.round((conVencimiento.filter((o) => Date.parse(o.finalizadaEn!) <= Date.parse(o.venceEn!)).length / conVencimiento.length) * 100)
           : null,
         respuestaHoras: promedio(conValor(periodo.map((o) => horas(o.creadoEn, o.iniciadaEn)))),
-        trabajoHoras: promedio(conValor(periodo.map((o) => horas(o.iniciadaEn, o.finalizadaEn)))),
+        trabajoHoras: promedio(horasTrabajadas(periodo, trabajo)),
         locales: new Set(periodo.map((o) => o.localId)).size,
       },
       ultimaTerminada: ultima(suyas.map((o) => o.finalizadaEn)),

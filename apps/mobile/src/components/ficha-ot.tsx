@@ -28,7 +28,7 @@ export function DatosOt({ ficha }: { ficha: FichaOt }) {
         <Text style={e.meta}>{textos.etiquetas.atencion}:</Text>
         <Insignia
           tono={ficha.atencion === 'inmediata' ? 'peligro' : 'neutro'}
-          texto={ficha.atencion === 'inmediata' ? textos.estados.inmediata : textos.estados.programada}
+          texto={ficha.atencion === 'inmediata' ? textos.estados.guardiaSi : textos.estados.guardiaNo}
         />
       </View>
       {ficha.especialidad ? <Dato etiqueta={textos.etiquetas.especialidad} valor={ficha.especialidad} /> : null}

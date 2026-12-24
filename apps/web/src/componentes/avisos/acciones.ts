@@ -11,11 +11,12 @@ export interface EstadoAvisos {
   mensaje?: string;
 }
 
-/** Marca todos los avisos como leídos (panel y portal). */
-export async function leerTodos() {
+/** Marca los avisos como leídos: todos (portal) o los del grupo que se está viendo (panel, ADR 158). */
+export async function leerTodos(formulario: FormData) {
   const { empresa } = await contexto();
   if (!empresa) return;
-  await (await repositorio()).leerNotificaciones(empresa.id, null);
+  const grupo = formulario.get('grupo');
+  await (await repositorio()).leerNotificaciones(empresa.id, null, grupo === 'hacer' || grupo === 'saber' ? grupo : undefined);
   revalidatePath('/admin', 'layout');
   revalidatePath('/local', 'layout');
 }

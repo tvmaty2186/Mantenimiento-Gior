@@ -6,6 +6,7 @@ import { textos } from '@gior/ui/textos';
 import { MARCA_INICIAL } from './marca';
 import { marcasDeLocales } from './marcas';
 import {
+  AVISOS_PARA_SABER,
   CODIGOS_PERMISO,
   detectarTipoVideo,
   rutaVideoValida,
@@ -50,7 +51,7 @@ import {
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
-import { camposCambiados, codigoNumero, LIMITE_HISTORIAL, resumenCambios, tituloRegistro } from '../historial';
+import { camposCambiados, codigoNumero, POR_PAGINA_HISTORIAL, resumenCambios, tituloRegistro } from '../historial';
 import { ordenarACargo, reponerEl } from './herramientas';
 import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
 import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
@@ -2085,14 +2086,14 @@ function crearSeguimiento() {
   recorrido('usr-tec', [-34.5885, -58.4305], [-34.5627, -58.4565]);
   recorrido('usr-tec2', [-34.6455, -58.377], [-34.5875, -58.3935]);
 
-  // Llegadas y salidas de ayer y de hoy (ADR 094): Tomás se fue de Palermo lejos; Tamara sigue en Recoleta.
+  // Llegadas y salidas de ayer y de hoy (ADR 094): Tomás marcó la llegada a Palermo desde lejos; Tamara sigue en Recoleta.
   const ayer = ahora - 86400_000;
   const marca = (id: string, usuarioId: string, localId: string, tipo: 'llegada' | 'salida', momento: number, distanciaLocalM: number | null) => ({
     id, empresaId: 'emp-demo-1', usuarioId, localId, tipo, fecha: new Date(momento).toISOString(), distanciaLocalM, sinConexion: false,
   });
   const marcasVisita: EstadoDemo['marcasVisita'] = [
-    marca('vis-1', 'usr-tec', 'loc-palermo', 'llegada', ayer - 5 * 3600_000, 18),
-    marca('vis-2', 'usr-tec', 'loc-palermo', 'salida', ayer - 3 * 3600_000, 520),
+    marca('vis-1', 'usr-tec', 'loc-palermo', 'llegada', ayer - 5 * 3600_000, 520),
+    marca('vis-2', 'usr-tec', 'loc-palermo', 'salida', ayer - 3 * 3600_000, 18),
     marca('vis-3', 'usr-tec', 'loc-belgrano', 'llegada', ayer - 2 * 3600_000, 35),
     marca('vis-4', 'usr-tec', 'loc-belgrano', 'salida', ayer - 30 * 60_000, 40),
     marca('vis-5', 'usr-tec2', 'loc-recoleta', 'llegada', ahora - 50 * 60_000, 25),
@@ -2650,11 +2651,14 @@ function avisosOtTecnicoDemo(o: OrdenDemo, tecnicoId: string, actor: string | nu
     enlace: `/admin/ordenes/${o.id}`,
   }, actor);
 }
+const paraSaber = (tipo: string) => (AVISOS_PARA_SABER as readonly string[]).includes(tipo);
 function avisosOtEstadoDemo(o: OrdenDemo, nuevo: EstadoOrden, actor: string | null) {
   const local = estado().locales.get(o.localId)?.nombre ?? '';
   const cod = codigoOt(o.numero);
   const enlace = `/admin/ordenes/${o.id}`;
-  if (nuevo === 'en_curso' || nuevo === 'pausada' || nuevo === 'finalizada') {
+  // Una sola vez "empezó" y "terminada" por OT (como privado.avisos_ot_estado, ADR 158). El historial ya tiene este paso.
+  const veces = o.historial.filter((h) => h.a === nuevo).length;
+  if (nuevo === 'pausada' || ((nuevo === 'en_curso' || nuevo === 'finalizada') && veces <= 1)) {
     const que = nuevo === 'en_curso' ? 'empezó' : nuevo === 'pausada' ? 'en pausa' : 'terminada';
     avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, { tipo: 'local.ot_estado', titulo: `${cod} en ${local || 'tu local'}: ${que}`, cuerpo: o.titulo, enlace }, actor);
   }
@@ -2674,6 +2678,11 @@ const ESTADO_TICKET_AVISO: Record<EstadoTicket, string> = {
 };
 function avisoTicketEstadoDemo(t: TicketDemo, actor: string | null) {
   if (!t.creadoPor || t.creadoPor === actor) return;
+  // "Con OT" y "OT nueva en tu local" son la misma noticia: va una sola (ADR 158).
+  if (
+    t.estado === 'convertido_en_ot' && t.otId &&
+    estado().notificaciones.some((n) => n.usuarioId === t.creadoPor && n.enlace === `/admin/ordenes/${t.otId}` && (n.tipo === 'local.ot_nueva' || n.tipo === 'local.urgencia'))
+  ) return;
   notificarDemo(t.empresaId, t.creadoPor, 'ticket.estado', `Tu ${codigoTicket(t.numero)}: ${ESTADO_TICKET_AVISO[t.estado]}`, t.titulo, `/admin/tickets/${t.id}`);
 }
 
@@ -4070,7 +4079,7 @@ export const repositorioDemo: Repositorio = {
       .historial.filter((x) => x.empresaId === empresaId && x.creadoEn >= desde && x.creadoEn < hasta
         && (!f.tabla || x.tabla === f.tabla) && coincidePersona(x.actorId))
       .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
-      .slice(0, LIMITE_HISTORIAL)
+      .slice(((f.pagina ?? 1) - 1) * POR_PAGINA_HISTORIAL, (f.pagina ?? 1) * POR_PAGINA_HISTORIAL + 1)
       .map(({ empresaId: _e, ...x }) => {
         const { antes: _a, despues: _d, ...r } = describirCambioDemo(x);
         return r;
@@ -5087,20 +5096,20 @@ export const repositorioDemo: Repositorio = {
     return (await this.notificaciones(empresaId)).filter((n) => !n.leida).length;
   },
 
-  async notificaciones(empresaId) {
+  async notificaciones(empresaId, grupo) {
     const u = await usuarioActual();
     if (!u?.membresias[empresaId]) return [];
     return estado().notificaciones
-      .filter((n) => n.empresaId === empresaId && n.usuarioId === u.usuarioId)
+      .filter((n) => n.empresaId === empresaId && n.usuarioId === u.usuarioId && (!grupo || paraSaber(n.tipo) === (grupo === 'saber')))
       .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
       .slice(0, 100)
       .map(({ empresaId: _e, usuarioId: _u, ...n }) => ({ ...n }));
   },
 
-  async leerNotificaciones(empresaId, ids) {
+  async leerNotificaciones(empresaId, ids, grupo) {
     const u = await usuarioActual();
     for (const n of estado().notificaciones) {
-      if (n.empresaId === empresaId && n.usuarioId === u?.usuarioId && (!ids || ids.includes(n.id))) n.leida = true;
+      if (n.empresaId === empresaId && n.usuarioId === u?.usuarioId && (!ids || ids.includes(n.id)) && (!grupo || paraSaber(n.tipo) === (grupo === 'saber'))) n.leida = true;
     }
   },
 
@@ -6661,6 +6670,38 @@ export const repositorioDemo: Repositorio = {
       : nuevo === 'unido' && destino ? `Unido al ticket ${codigoTicket(destino.numero)}`
       : TEXTO_ESTADO_TICKET[nuevo];
     mensajeSistema(t, m ? `${texto}: ${m}` : texto, u?.usuarioId ?? null);
+    return { ok: true };
+  },
+
+  // Como public.trabajo_de_ordenes() (ADR 158).
+  async trabajoDeOrdenes(empresaId, desde, hasta) {
+    const r: Record<string, number> = {};
+    for (const o of estado().ordenes.values()) {
+      if (o.empresaId !== empresaId || o.creadoEn < desde || o.creadoEn >= hasta) continue;
+      if ((o.estado !== 'finalizada' && o.estado !== 'validada') || !(await puedeEnOrden(o, 'ordenes.ver'))) continue;
+      const ms = o.historial.reduce(
+        (t, h, i) => (h.a === 'en_curso' && o.historial[i + 1] ? t + Math.max(0, Date.parse(o.historial[i + 1]!.fecha) - Date.parse(h.fecha)) : t),
+        0,
+      );
+      if (o.historial.some((h) => h.a === 'en_curso')) r[o.id] = Math.round(ms / 60_000);
+    }
+    return r;
+  },
+
+  // Como el insert en ot_formularios con privado.validar_vinculo_ot() (ADR 158).
+  async agregarFormulariosOrden(empresaId, ordenId, formularioIds) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId || !(await puedeEn(empresaId, 'ordenes.crear', o.localId))) return SIN_PERMISO;
+    if (o.estado !== 'nueva' && o.estado !== 'asignada') {
+      return { ok: false, codigo: 'validacion', mensaje: 'Solo se puede cambiar una OT que todavía no empezó.' };
+    }
+    for (const f of formularioIds) {
+      const x = estado().formularios.get(f);
+      if (!x || x.empresaId !== empresaId || x.estado !== 'publicado' || !x.versionPublicada) {
+        return { ok: false, codigo: 'validacion', mensaje: 'Solo se pueden usar formularios publicados de la empresa.' };
+      }
+      if (!o.formularios.some((y) => y.id === f)) o.formularios.push({ id: f, version: x.versionPublicada });
+    }
     return { ok: true };
   },
 

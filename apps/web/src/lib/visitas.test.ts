@@ -48,17 +48,19 @@ describe('resumirMarcas (ADR 094)', () => {
     ]);
   });
 
-  it('marca la visita lejos si la llegada o la salida pasan de 200 m', () => {
+  it('marca lejos la visita que empezó a más de 200 m, no la que terminó lejos (ADR 158)', () => {
     const r = resumirMarcas([
-      marca('a', '2026-12-01T10:00:00Z', 'llegada', 20),
-      marca('b', '2026-12-01T10:30:00Z', 'salida', 640),
+      marca('a', '2026-12-01T10:00:00Z', 'llegada', 640),
+      marca('b', '2026-12-01T10:30:00Z', 'salida', 20),
+      marca('d', '2026-12-01T11:00:00Z', 'llegada', 20),
+      marca('e', '2026-12-01T11:30:00Z', 'salida', 640),
       marca('c', '2026-12-01T09:00:00Z', 'llegada', null, 'Caballito', 'u2'),
     ]);
     expect(r.tecnicos.map((t) => [t.tecnico, t.lejos])).toEqual([
       ['Tomás', 1],
       ['Ana', 0],
     ]);
-    expect(r.visitas[0]?.lejos).toBe(true);
+    expect(r.visitas.map((v) => [v.id, v.lejos])).toEqual([['d', false], ['a', true], ['c', false]]);
   });
 
   it('una salida de otro local no cierra la visita', () => {
