@@ -16,6 +16,8 @@ Ayuda: "Quién trabaja con quién. Lo que carga uno en el informe diario queda p
 | Tarjeta **Cuadrilla N** | Tarjeta con color | Una por cuadrilla: número, "La armó … a las hh:mm" y sus técnicos | Sin cuadrillas: "No hay cuadrillas armadas para este día." |
 | **Confirmó** (verde) "desde las hh:mm" / **Falta confirmar** (amarillo) | Estado de cada técnico | Si ya confirmó en la app y desde cuándo está | — |
 | ⋮ ("Acciones de cuadrilla: …") o **clic derecho** | Menú del técnico | **Armar otra cuadrilla**, **Mover a** (la lista de las otras cuadrillas con sus nombres) y **Sacar de la cuadrilla** | Técnicos que no tenés a cargo |
+| "Kangoo 1 · Maneja Tomás Técnico" | Texto | El vehículo de hoy de la cuadrilla (ADR 155) | Sin vehículo |
+| **Elegir vehículo** / **Cambiar vehículo** | Botón | Abre la ventana del vehículo (ver `cuadrillas-en-vivo.md`). También está en el menú ⋮ de quien anda solo | Días que ya pasaron |
 | **Sumar a alguien** | Botón | Abre la ventana "Sumar a Cuadrilla N" | Días que ya pasaron |
 | **Terminar** | Botón | Termina la cuadrilla: todos quedan solos | Si hay técnicos que no tenés a cargo |
 | **Sin cuadrilla (N)** | Lista | Los técnicos sueltos. Su menú tiene **Armar cuadrilla** y **Sumar a** | Días que ya pasaron |

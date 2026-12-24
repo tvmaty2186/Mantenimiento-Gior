@@ -46,6 +46,7 @@ import {
   type EstadoIntegrante,
   type InformeDiario,
   type MaterialTarea,
+  type VehiculoEnUso,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
@@ -55,6 +56,7 @@ import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
 import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { sumarRepuestos } from './repuestos';
 import type {
+  VehiculoDeLista,
   PrioridadOrden,
   AccionConUbicacion,
   MarcaVisita,
@@ -175,6 +177,10 @@ interface CuadrillaDemo {
   integrantes: Array<{ id: string; usuarioId: string; estado: EstadoIntegrante; desde: string | null; hasta: string | null }>;
 }
 
+/** Como public.vehiculos y public.vehiculo_usos (ADR 155): quién lo lleva cada día. */
+type VehiculoDemo = VehiculoDeLista & { empresaId: string };
+interface UsoVehiculoDemo { vehiculoId: string; empresaId: string; fecha: string; cuadrillaId: string | null; usuarioId: string | null; conductorId: string | null; hasta: string | null }
+
 interface UsuarioDemo extends Sesion {
   membresias: Record<string, string>; // empresaId -> rolId
   locales?: Record<string, string[]>; // empresaId -> locales asignados
@@ -271,6 +277,8 @@ interface EstadoDemo {
   tareasDiarias: Array<{ id: string; empresaId: string; usuarioId: string; fecha: string; localId: string | null; lugar: string | null; descripcion: string; creadoEn: string; version: number; materiales?: MaterialTarea[]; /** Compañeros de cuadrilla que la comparten (ADR 154). */ participantes?: string[] }>;
   /** Cuadrillas de técnicos (ADR 154). */
   cuadrillas: CuadrillaDemo[];
+  vehiculos: VehiculoDemo[];
+  usosVehiculo: UsoVehiculoDemo[];
   /** Pedidos de ubicación en vivo (ADR 095). */
   pedidosUbicacion: Array<Omit<PedidoUbicacion, 'tecnico' | 'pedidoPor'> & { empresaId: string; pedidoPorId: string }>;
   entregas: Map<string, EntregaDemo>;
@@ -442,6 +450,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'turnos.ver': 'empresa', 'turnos.editar': 'empresa',
       'tecnicos.consultar_ubicacion': 'empresa', 'visitas.auditar': 'empresa', 'solicitudes.ver': 'empresa',
       'informe_diario.ver': 'empresa', 'informe_diario.cargar': 'propio', 'cuadrillas.gestionar': 'empresa',
+      'cuadrillas.ver_en_vivo': 'empresa', 'vehiculos.administrar': 'empresa',
       'solicitudes.aprobar': 'empresa', 'documentos.ver': 'empresa', 'reportes.ver': 'empresa', 'reportes.exportar': 'empresa',
     },
   },
@@ -497,7 +506,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'reportes.ver': 'locales_asignados', 'agenda.ver': 'locales_asignados',
       // ADR 114: hace recorridas, carga equipos y completa sus OT.
       'recorridas.iniciar': 'locales_asignados', 'ordenes.ejecutar': 'locales_asignados', 'equipos.crear': 'locales_asignados',
-      'informe_diario.ver': 'locales_asignados', 'cuadrillas.gestionar': 'locales_asignados',
+      'informe_diario.ver': 'locales_asignados', 'cuadrillas.gestionar': 'locales_asignados', 'cuadrillas.ver_en_vivo': 'locales_asignados',
     },
   },
   {
@@ -562,7 +571,7 @@ function crearEstado(): EstadoDemo {
   const rol = (empresaId: string, nombre: string) =>
     [...roles.values()].find((r) => r.empresaId === empresaId && r.nombre === nombre)!.id;
   const estructura = crearEstructura();
-  return {
+  return conMasGente({
     empresas,
     roles,
     preferencias: new Map(),
@@ -642,7 +651,7 @@ function crearEstado(): EstadoDemo {
         tecnicosACargo: { 'emp-demo-1': ['usr-tec2'] },
       },
     ],
-  };
+  });
 }
 
 /** Tickets de ejemplo hechos por los locales. */
@@ -1540,6 +1549,72 @@ const global = globalThis as unknown as { __giorDemo?: EstadoDemo };
 const estado = () => (global.__giorDemo ??= crearEstado());
 
 /**
+ * Con GIOR_DEMO_GENTE=1 la demo tiene un día cargado en Cuadrillas en vivo (ADR 155): más locales y técnicos, en todos
+ * los estados. Es para las capturas y los videos del manual; las pruebas usan la demo de siempre.
+ */
+function conMasGente(e: EstadoDemo): EstadoDemo {
+  if (process.env.GIOR_DEMO_GENTE !== '1') return e;
+  const ahora = Date.now();
+  const hoy = diaDe(new Date(ahora));
+  const hace = (min: number) => new Date(ahora - min * 60_000).toISOString();
+  const base = e.locales.get('loc-palermo')!;
+  const local = (id: string, nombre: string, marca: string, lat: number, lng: number) => e.locales.set(id, { ...base, id, nombre, marca, lat, lng, radioM: 100, codigo: null });
+  local('loc-flores', 'Kentucky Flores', 'Kentucky', -34.6287, -58.4635);
+  local('loc-dandy', 'Dandy Palermo', 'Dandy', -34.5802, -58.4242);
+  local('loc-abasto', 'Sbarro Abasto', 'Sbarro', -34.6037, -58.4105);
+  local('loc-once', 'Kentucky Once', 'Kentucky', -34.6092, -58.4065);
+  local('loc-chill', 'Chicken Chill Caballito', 'Chicken Chill', -34.6188, -58.4412);
+  const tecnico = e.usuarios.find((u) => u.usuarioId === 'usr-tec')!;
+  const gente: Array<[string, string, string | null, number, [number, number] | null]> = [
+    ['juan', 'Juan Pérez', 'loc-flores', 1, null], ['lucia', 'Lucía Ruiz', 'loc-flores', 3, null], ['martin', 'Martín Silva', 'loc-dandy', 12, null],
+    ['bruno', 'Bruno Paz', 'loc-dandy', 6, null], ['ana', 'Ana Torres', 'loc-abasto', 2, null], ['jorge', 'Jorge Vera', 'loc-abasto', 2, null],
+    ['pedro', 'Pedro Gómez', null, 1, [-34.615, -58.43]], ['diego', 'Diego Sosa', null, 1, [-34.615, -58.43]], ['sofia', 'Sofía Paz', null, 18, [-34.60, -58.45]],
+    ['carlos', 'Carlos Díaz', 'sit-taller', 4, null], ['luis', 'Luis Mora', null, 40, [-34.59, -58.44]], ['raul', 'Raúl Benítez', null, 55, [-34.62, -58.40]], ['nico', 'Nicolás Ferro', null, -1, null],
+  ];
+  for (const [id, nombre, lugar, min, punto] of gente) {
+    const usuarioId = `usr-g-${id}`;
+    e.usuarios.push({ usuarioId, nombre, email: `${id}@demo.gior`, membresias: { ...tecnico.membresias } });
+    const l = lugar ? (e.locales.get(lugar) ?? e.sitios.get(lugar)) : null;
+    const p = l ? [l.lat!, l.lng!] : punto;
+    if (p) {
+      e.posiciones.push({ id: `pos-g-${id}`, empresaId: 'emp-demo-1', usuarioId, lat: p[0]!, lng: p[1]!, precisionM: 10, origen: 'seguimiento', simulada: false, sinConexion: false, registradaEn: hace(min) });
+    }
+    if (lugar?.startsWith('loc-')) {
+      e.marcasVisita.push({ id: `vis-g-${id}`, empresaId: 'emp-demo-1', usuarioId, localId: lugar, tipo: 'llegada', fecha: hace(95 + id.length), distanciaLocalM: 10, sinConexion: false });
+    }
+  }
+  const cuadrilla = (numero: number, ids: string[], vehiculoId: string | null) => {
+    const id = `cua-g-${numero}`;
+    e.cuadrillas.push({
+      id, empresaId: 'emp-demo-1', fecha: hoy, numero, creadoEn: hace(180), creadoPor: 'usr-coord', desdePanel: true, terminadaEn: null,
+      integrantes: ids.map((x) => ({ id: `cin-g-${x}`, usuarioId: `usr-g-${x}`, estado: 'confirmado' as const, desde: hace(170), hasta: null })),
+    });
+    if (vehiculoId) e.usosVehiculo.push({ vehiculoId, empresaId: 'emp-demo-1', fecha: hoy, cuadrillaId: id, usuarioId: null, conductorId: `usr-g-${ids[0]}`, hasta: null });
+  };
+  for (const [n, nombre] of [[4, 'Kangoo 4'], [5, 'Kangoo 5'], [6, 'Fiorino 6']] as const) {
+    e.vehiculos.push({ id: `veh-${n}`, empresaId: 'emp-demo-1', nombre, patente: `AE10${n}FG`, modelo: null, activo: true, version: 1 });
+  }
+  cuadrilla(2, ['pedro', 'diego'], 'veh-4');
+  cuadrilla(3, ['juan', 'lucia'], 'veh-5');
+  cuadrilla(4, ['ana', 'jorge'], 'veh-2');
+  cuadrilla(5, ['martin', 'bruno'], null);
+  cuadrilla(6, ['luis', 'raul'], null);
+  const modelo = [...e.ordenes.values()][0]!;
+  const orden = (id: string, numero: number, titulo: string, localId: string, estadoOt: 'en_curso' | 'asignada', quienes: string[]) =>
+    e.ordenes.set(id, {
+      ...modelo, id, numero, titulo, localId, estado: estadoOt, equipos: [], ticketId: null, historial: [], programadaPara: hace(0), iniciadaEn: estadoOt === 'en_curso' ? hace(90) : null, finalizadaEn: null,
+      asignados: quienes.map((x, i) => ({ id: `usr-g-${x}`, principal: i === 0 })),
+    });
+  orden('ot-g-1', 1042, 'La heladera no enfría', 'loc-flores', 'en_curso', ['juan', 'lucia']);
+  orden('ot-g-2', 1045, 'Cambiar luces del salón', 'loc-dandy', 'en_curso', ['martin']);
+  orden('ot-g-3', 1039, 'El horno se apaga solo', 'loc-abasto', 'en_curso', ['ana']);
+  orden('ot-g-4', 1047, 'Pérdida de agua en el baño', 'loc-once', 'asignada', ['pedro', 'diego']);
+  const pedido = [...e.tickets.values()].find((t) => t.estado === 'abierto')!;
+  e.tickets.set('tic-g-1', { ...pedido, id: 'tic-g-1', numero: 901, localId: 'loc-chill', titulo: 'No cierra la puerta del baño' });
+  return e;
+}
+
+/**
  * Videos subidos "directo a Storage" en modo demo (ADR 135): la ruta /api/demo/video los deja acá con quién los subió,
  * como hace Storage con el dueño del objeto; registrarVideo los pasa al pedido.
  */
@@ -1847,6 +1922,16 @@ function cerrarDemo(c: CuadrillaDemo, i: CuadrillaDemo['integrantes'][number]) {
   if (quedan.length >= 2) return;
   for (const x of quedan) x.hasta = ahora;
   c.terminadaEn = ahora;
+  soltarVehiculoDemo((x) => x.cuadrillaId === c.id);
+}
+function soltarVehiculoDemo(cual: (u: UsoVehiculoDemo) => boolean) {
+  for (const u of estado().usosVehiculo) if (!u.hasta && cual(u)) u.hasta = new Date().toISOString();
+}
+/** Como privado.vehiculo_de(). */
+function vehiculoDemo(cual: (u: UsoVehiculoDemo) => boolean): VehiculoEnUso | null {
+  const u = estado().usosVehiculo.find((x) => !x.hasta && cual(x));
+  const v = u && estado().vehiculos.find((x) => x.id === u.vehiculoId);
+  return v ? { id: v.id, nombre: v.nombre, patente: v.patente, modelo: v.modelo, conductorId: u.conductorId, conductor: u.conductorId ? nombreDe(u.conductorId) : null } : null;
 }
 function sacarDemo(empresaId: string, usuarioId: string, fecha: string, menos: string | null) {
   for (const c of estado().cuadrillas) {
@@ -2099,6 +2184,13 @@ function crearSeguimiento() {
     marcasVisita,
     tareasDiarias,
     cuadrillas,
+    // Vehículos (ADR 155): hoy Tomás maneja la Kangoo 1; la Partner está libre y la Kangoo 3, en el mecánico (inactiva).
+    vehiculos: [
+      { id: 'veh-1', empresaId: 'emp-demo-1', nombre: 'Kangoo 1', patente: 'AB123CD', modelo: 'Renault Kangoo', activo: true, version: 1 },
+      { id: 'veh-2', empresaId: 'emp-demo-1', nombre: 'Partner 2', patente: 'AC456DE', modelo: 'Peugeot Partner', activo: true, version: 1 },
+      { id: 'veh-3', empresaId: 'emp-demo-1', nombre: 'Kangoo 3', patente: null, modelo: null, activo: false, version: 1 },
+    ],
+    usosVehiculo: [{ vehiculoId: 'veh-1', empresaId: 'emp-demo-1', fecha: diaDe(new Date(ahora)), cuadrillaId: 'cua-2', usuarioId: null, conductorId: 'usr-tec', hasta: null }],
     pedidosUbicacion: [],
     entregas,
     notificaciones: [
@@ -4545,12 +4637,21 @@ export const repositorioDemo: Repositorio = {
         .filter((c) => c.integrantes.some((i) => alcance(i.usuarioId)) && (!c.terminadaEn || c.integrantes.some((i) => i.estado === 'confirmado')))
         .map((c) => ({
           id: c.id, numero: c.numero, creadoEn: c.creadoEn, desdePanel: c.desdePanel, armadaPor: nombreDe(c.creadoPor), terminadaEn: c.terminadaEn,
+          vehiculo: vehiculoDemo((x) => x.cuadrillaId === c.id),
           integrantes: c.integrantes.filter((i) => !i.hasta || i.estado === 'confirmado').map((i) => ({ ...i, nombre: nombreDe(i.usuarioId), gestionable: alcance(i.usuarioId) })),
         })),
       sueltos: e.usuarios
         .filter((x) => vaEnCuadrilla(x, empresaId) && alcance(x.usuarioId) && !ocupados.has(x.usuarioId))
-        .map((x) => ({ id: x.usuarioId, nombre: nombreDe(x.usuarioId) }))
+        .map((x) => ({ id: x.usuarioId, nombre: nombreDe(x.usuarioId), vehiculo: vehiculoDemo((y) => y.usuarioId === x.usuarioId && y.fecha === fecha) }))
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+      vehiculos: e.vehiculos
+        .filter((v) => v.empresaId === empresaId && v.activo)
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+        .map((v) => {
+          const uso = e.usosVehiculo.find((x) => x.vehiculoId === v.id && x.fecha === fecha && !x.hasta);
+          const c = uso?.cuadrillaId ? e.cuadrillas.find((x) => x.id === uso.cuadrillaId) : null;
+          return { id: v.id, nombre: v.nombre, patente: v.patente, modelo: v.modelo, loTiene: uso ? (c ? `Cuadrilla ${c.numero}` : nombreDe(uso.usuarioId!)) : null };
+        }),
     };
     return salida;
   },
@@ -4604,6 +4705,96 @@ export const repositorioDemo: Repositorio = {
     if (!c || !alcance || c.integrantes.some((i) => !i.hasta && !alcance(i.usuarioId))) return SIN_PERMISO;
     for (const i of c.integrantes) i.hasta ??= new Date().toISOString();
     c.terminadaEn = new Date().toISOString();
+    soltarVehiculoDemo((x) => x.cuadrillaId === c.id);
+    return { ok: true };
+  },
+
+  async cuadrillasEnVivo(empresaId) {
+    // Como public.cuadrillas_en_vivo().
+    const u = await usuarioActual();
+    const alcance = (await permisosDe(empresaId))['cuadrillas.ver_en_vivo'];
+    if (!u || !alcance) return null;
+    const e = estado();
+    const hoy = diaDe(new Date());
+    const ultimo = <T,>(lista: T[], fecha: (x: T) => string) => lista.reduce<T | null>((a, x) => (!a || fecha(x) > fecha(a) ? x : a), null);
+    const pedidos = new Map<string, { localId: string; cantidad: number; desde: string }>();
+    for (const t of [...e.tickets.values()].sort((a, b) => a.creadoEn.localeCompare(b.creadoEn))) {
+      if (t.empresaId !== empresaId || !['abierto', 'en_revision'].includes(t.estado) || !(await puedeEn(empresaId, 'tickets.ver', t.localId))) continue;
+      const p = pedidos.get(t.localId);
+      if (p) p.cantidad += 1;
+      else pedidos.set(t.localId, { localId: t.localId, cantidad: 1, desde: t.creadoEn });
+    }
+    return {
+      lugares: [
+        ...[...e.locales.values()].filter((l) => l.empresaId === empresaId && l.activo && l.lat !== null && l.lng !== null)
+          .map((l) => ({ id: l.id, nombre: l.nombre, marca: l.marca, clase: 'local' as const, lat: l.lat!, lng: l.lng!, radioM: l.radioM })),
+        ...[...e.sitios.values()].filter((s) => s.empresaId === empresaId && s.activo)
+          .map((s) => ({ id: s.id, nombre: s.nombre, marca: null, clase: 'sitio' as const, lat: s.lat, lng: s.lng, radioM: s.radioM })),
+      ],
+      tecnicos: e.usuarios
+        .filter((x) => vaEnCuadrilla(x, empresaId) && (alcance === 'empresa' || aCargoDe(u, empresaId).includes(x.usuarioId)))
+        .map((x) => {
+          const p = ultimo(e.posiciones.filter((y) => y.empresaId === empresaId && y.usuarioId === x.usuarioId && diaDe(y.registradaEn) === hoy), (y) => y.registradaEn);
+          const v = ultimo(e.marcasVisita.filter((y) => y.empresaId === empresaId && y.usuarioId === x.usuarioId && diaDe(y.fecha) === hoy), (y) => y.fecha);
+          const o = [...e.ordenes.values()]
+            .filter((y) => y.empresaId === empresaId && y.asignados.some((a) => a.id === x.usuarioId)
+              && (y.estado === 'en_curso' || (['asignada', 'pausada'].includes(y.estado) && !!y.programadaPara && diaDe(y.programadaPara) === hoy)))
+            .sort((a, b) => Number(b.estado === 'en_curso') - Number(a.estado === 'en_curso') || (a.programadaPara ?? '9').localeCompare(b.programadaPara ?? '9') || a.numero - b.numero)[0];
+          return {
+            id: x.usuarioId, nombre: nombreDe(x.usuarioId),
+            posicion: p ? { lat: p.lat, lng: p.lng, registradaEn: p.registradaEn } : null,
+            visita: v?.tipo === 'llegada' ? { localId: v.localId, desde: v.fecha } : null,
+            orden: o ? { id: o.id, numero: o.numero, titulo: o.titulo, localId: o.localId, enCurso: o.estado === 'en_curso' } : null,
+          };
+        })
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+      pedidos: [...pedidos.values()],
+    };
+  },
+
+  async vehiculos(empresaId) {
+    const u = await usuarioActual();
+    if (!u || !((await puedeEn(empresaId, 'vehiculos.administrar')) || (await permisosDe(empresaId))['cuadrillas.gestionar'])) return [];
+    return estado().vehiculos.filter((v) => v.empresaId === empresaId).map(({ empresaId: _e, ...v }) => v).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+  },
+
+  async guardarVehiculo(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'vehiculos.administrar'))) return SIN_PERMISO;
+    const e = estado();
+    const otros = e.vehiculos.filter((v) => v.empresaId === empresaId && v.id !== id);
+    if (otros.some((v) => v.nombre.toLowerCase() === datos.nombre.toLowerCase() || (datos.patente && v.patente === datos.patente))) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya hay un vehículo con ese nombre o patente.' };
+    }
+    if (!id) {
+      const nuevo = { ...datos, id: `veh-${crypto.randomUUID()}`, empresaId, version: 1 };
+      e.vehiculos.push(nuevo);
+      return { ok: true, datos: { id: nuevo.id } };
+    }
+    const v = e.vehiculos.find((x) => x.id === id && x.empresaId === empresaId);
+    if (!v) return SIN_PERMISO;
+    if (v.version !== version) return CONFLICTO;
+    Object.assign(v, datos, { version: v.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async asignarVehiculo(empresaId, vehiculoId, para) {
+    // Como public.asignar_vehiculo(), para quien usa el panel.
+    const alcance = await alcanceCuadrillas(empresaId);
+    if (!alcance) return SIN_PERMISO;
+    const e = estado();
+    const c = 'cuadrillaId' in para ? e.cuadrillas.find((x) => x.id === para.cuadrillaId && x.empresaId === empresaId && !x.terminadaEn) : null;
+    if ('cuadrillaId' in para ? !c?.integrantes.some((i) => !i.hasta && alcance(i.usuarioId)) : !alcance(para.usuarioId)) return SIN_PERMISO;
+    const fecha = 'cuadrillaId' in para ? c!.fecha : para.fecha;
+    if (fecha < diaDe(new Date())) return { ok: false, codigo: 'validacion', mensaje: 'Ese día no se puede cambiar.' };
+    if (vehiculoId && !e.vehiculos.some((v) => v.id === vehiculoId && v.empresaId === empresaId && v.activo)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ese vehículo no está en la lista.' };
+    }
+    const cuadrillaId = c?.id ?? null;
+    const usuarioId = 'usuarioId' in para ? para.usuarioId : null;
+    soltarVehiculoDemo((x) => x.fecha === fecha && (x.vehiculoId === vehiculoId || (cuadrillaId ? x.cuadrillaId === cuadrillaId : x.usuarioId === usuarioId)));
+    if (vehiculoId) {
+      e.usosVehiculo.push({ vehiculoId, empresaId, fecha, cuadrillaId, usuarioId, conductorId: 'cuadrillaId' in para ? para.conductorId : usuarioId, hasta: null });
+    }
     return { ok: true };
   },
 
@@ -4633,7 +4824,10 @@ export const repositorioDemo: Repositorio = {
     // Como public.pedir_ubicacion(). En la demo no se mira el horario y el "celular" responde al instante con su
     // última posición de hoy (si no tiene, queda esperando).
     const u = await usuarioActual();
-    if (!u || !(await puedeEn(empresaId, 'tecnicos.consultar_ubicacion'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés pedir ubicaciones.' };
+    const enVivo = (await permisosDe(empresaId))['cuadrillas.ver_en_vivo'];
+    if (!u || !((await puedeEn(empresaId, 'tecnicos.consultar_ubicacion')) || enVivo === 'empresa' || (enVivo && aCargoDe(u, empresaId).includes(usuarioId)))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés pedir ubicaciones.' };
+    }
     const e = estado();
     if (!e.usuarios.find((x) => x.usuarioId === usuarioId)?.membresias[empresaId]) {
       return { ok: false, codigo: 'validacion', mensaje: 'Esa persona no está activa en la empresa.' };

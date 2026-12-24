@@ -77,6 +77,17 @@ Dice con quién trabajás. Está debajo del turno, y también arriba de todo en 
 | "En cuadrilla con Pedro" · "Desde las 09:15" · Cuadrilla N | Tarjeta verde | **Sumar a alguien**, **Cambiar** (elegís a otro) y **Salir** | Están juntos |
 | "Luis quiere sumarse a tu cuadrilla" | Recuadro amarillo dentro de la verde | **Confirmar** o **No estamos juntos** | Alguien pidió sumarse |
 
+Debajo, el **vehículo de hoy** (ADR 155; solo si la empresa cargó vehículos):
+
+| Elemento (texto exacto) | Qué hace | Cuándo aparece |
+|---|---|---|
+| "Vas en Kangoo 1" · "Maneja Juan" · patente | Dice en cuál van | Ya está elegido |
+| "Todavía no dijiste en qué vehículo vas." y **Elegir vehículo** | Abre **Vehículo de hoy** | Sin elegir |
+| **Salimos con otro** (en cuadrilla) / **Cambiar vehículo** (solo) | Abre **Vehículo de hoy** | Ya está elegido |
+
+#### Vehículo de hoy
+Ayuda: "Tocá el vehículo en el que salieron hoy. Si lo tiene otro, pedile al coordinador que lo cambie." Se toca uno y queda elegido. Los que tiene otro dicen "Lo tiene Cuadrilla 2" y no se pueden tocar. **Sin vehículo** lo deja libre.
+
 #### Mi cuadrilla (elegir compañeros)
 Ayuda: "Tocá a quienes están con vos. Queda armada cuando confirman." Lista de técnicos (si uno ya está en una, "Está en la Cuadrilla 3": ahí pedís sumarte), **Buscar compañero** y el botón **Pedir que confirme**.
 
@@ -329,6 +340,12 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 3. Tocá **Pedir que confirme**.
 **Resultado:** "Esperando que confirme Pedro". Cuando confirma, la tarjeta queda verde. Desde ahí, lo que carga uno en **Otras tareas** queda en el informe de todos, con "Cargada por…". Si la corregís, cambia para todos.
 **Captura:** `tecnicos/cuadrilla/armar`
+
+### Decir en qué vehículo salieron
+1. En la tarjeta de cuadrilla de **Inicio**, tocá **Elegir vehículo** (o **Salimos con otro**).
+2. Tocá el vehículo.
+**Resultado:** la tarjeta dice "Vas en Kangoo 1". Vale para toda la cuadrilla y solo por hoy.
+**Captura:** `tecnicos/vehiculo/elegir`
 
 ### Salir de la cuadrilla o cambiar
 1. En la tarjeta verde tocá **Salir** (seguís solo) o **Cambiar** (elegís a otro).

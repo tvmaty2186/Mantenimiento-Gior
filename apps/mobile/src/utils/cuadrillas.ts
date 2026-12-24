@@ -1,4 +1,4 @@
-import { fechaLatina, horaLatina, nombresJuntos, vigentes, type MiCuadrilla } from '@gior/shared';
+import { fechaLatina, horaLatina, nombresJuntos, vigentes, type EstadoMiCuadrilla, type MiCuadrilla } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 
 export interface VistaCuadrilla {
@@ -56,4 +56,11 @@ export function vistaCuadrilla(c: MiCuadrilla, usuarioId: string, hoy: string): 
 export function companerosDeHoy(cuadrillas: readonly MiCuadrilla[], usuarioId: string, hoy: string): string[] {
   const c = cuadrillas.find((x) => x.fecha === hoy && x.estado === 'confirmado');
   return c ? vigentes(c).filter((i) => i.usuarioId !== usuarioId && i.estado === 'confirmado').map((i) => i.nombre) : [];
+}
+
+/** Los vehículos para elegir (ADR 155): el que llevo, los libres y los que tiene otro (no se pueden tocar). */
+export function opcionesVehiculo(datos: EstadoMiCuadrilla | null, cuadrillaId?: string) {
+  const actual = datos ? (cuadrillaId ? (datos.cuadrillas.find((c) => c.cuadrillaId === cuadrillaId)?.vehiculo ?? null) : datos.vehiculo) : null;
+  const opciones = (datos?.vehiculos ?? []).map((v) => ({ v, mio: v.id === actual?.id, deOtro: v.id === actual?.id ? null : v.loTiene }));
+  return { actual, opciones };
 }

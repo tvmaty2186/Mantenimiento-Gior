@@ -34,6 +34,8 @@ export interface MarcadorMapa {
   lng: number;
   /** Atenuado: la posición es vieja (sin señal). */
   atenuado?: boolean;
+  /** Color de su cuadrilla (ADR 155). Sin color, el de los técnicos. */
+  color?: string;
 }
 
 /**
@@ -149,7 +151,7 @@ export function Mapa({
       }
       if (!d.ocultas.includes('tecnico')) {
         for (const p of d.marcadores) {
-          L.circleMarker([p.lat, p.lng], { pane: 'tecnicos', radius: 9, color: '#ffffff', weight: 2, fillColor: ESTILO.tecnico.color, fillOpacity: p.atenuado ? 0.45 : 1 })
+          L.circleMarker([p.lat, p.lng], { pane: 'tecnicos', radius: 9, color: '#ffffff', weight: 2, fillColor: p.color ?? ESTILO.tecnico.color, fillOpacity: p.atenuado ? 0.45 : 1 })
             .bindTooltip(escapar(p.nombre), { permanent: true, direction: 'right', offset: [10, 0] })
             .addTo(mp);
           puntos.push([p.lat, p.lng]);

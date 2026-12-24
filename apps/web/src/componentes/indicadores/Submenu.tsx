@@ -38,13 +38,16 @@ export function SubmenuTablero({ activo }: { activo: 'general' | 'locales' }) {
   );
 }
 
-/** Submenú de Técnicos: Lista, Cuadrillas (ADR 154) e Indicadores, según lo que puede ver. Con una sola, no se muestra. */
-export function SubmenuTecnicos({ activo, permisos }: { activo: 'lista' | 'cuadrillas' | 'indicadores'; permisos: PermisosEfectivos }) {
+/** Submenú de Técnicos: Lista, Cuadrillas (ADR 154), En vivo (ADR 155) e Indicadores, según lo que puede ver. Con una sola, no se muestra. */
+export function SubmenuTecnicos({ activo, permisos }: { activo: 'lista' | 'cuadrillas' | 'enVivo' | 'indicadores'; permisos: PermisosEfectivos }) {
   const veTecnicos = puede(permisos, 'tecnicos.ver') || puede(permisos, 'tecnicos.administrar');
   const items = [
     ...(veTecnicos ? [{ href: '/admin/tecnicos', texto: textos.titulos.listaTecnicos, activo: activo === 'lista' }] : []),
     ...(puede(permisos, 'cuadrillas.gestionar', 'locales_asignados')
       ? [{ href: '/admin/tecnicos/cuadrillas', texto: textos.titulos.cuadrillas, activo: activo === 'cuadrillas' }]
+      : []),
+    ...(puede(permisos, 'cuadrillas.ver_en_vivo', 'locales_asignados') && puede(permisos, 'cuadrillas.gestionar', 'locales_asignados')
+      ? [{ href: '/admin/tecnicos/en-vivo', texto: textos.titulos.enVivoCorto, activo: activo === 'enVivo' }]
       : []),
     ...(veTecnicos && puede(permisos, 'reportes.ver')
       ? [{ href: '/admin/tecnicos/indicadores', texto: textos.titulos.indicadoresTecnicos, activo: activo === 'indicadores' }]

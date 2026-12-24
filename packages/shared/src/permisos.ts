@@ -83,6 +83,8 @@ export const PERMISOS = {
   'informe_diario.cargar': { modulo: 'tecnicos', descripcion: 'Cargar tareas en su informe diario', alcances: [P] },
   'informe_diario.ver': { modulo: 'tecnicos', descripcion: 'Ver informes diarios de los técnicos', alcances: [E, L, P] },
   'cuadrillas.gestionar': { modulo: 'tecnicos', descripcion: 'Armar y cambiar cuadrillas de técnicos', alcances: [E, L, P] },
+  'cuadrillas.ver_en_vivo': { modulo: 'tecnicos', descripcion: 'Ver dónde está cada cuadrilla ahora', alcances: [E, L] },
+  'vehiculos.administrar': { modulo: 'tecnicos', descripcion: 'Cargar y editar vehículos', alcances: [E] },
   // Turnos y guardias
   'turnos.ver': { modulo: 'turnos', descripcion: 'Ver turnos y guardias', alcances: [E, P] },
   'turnos.editar': { modulo: 'turnos', descripcion: 'Cargar turnos y guardias', alcances: [E] },

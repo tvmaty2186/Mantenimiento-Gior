@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useState, useTransition, type ReactNode } from 'react';
-import { UserMinus, Users } from 'lucide-react';
-import { colorCuadrilla, cuadrillaDe, nombresJuntos, vigentes, type CuadrillasDelDia } from '@gior/shared';
+import { CircleCheckBig, Truck, UserMinus, UserPlus, Users } from 'lucide-react';
+import { colorCuadrilla, cuadrillaDe, nombresJuntos, quienesManejan, vigentes, type Cuadrilla, type CuadrillasDelDia, type VehiculoEnUso } from '@gior/shared';
 import { Alerta, Boton, Entrada, Ventana, textos } from '@gior/ui';
-import { armarCuadrilla, sacarDeCuadrilla, sumarACuadrilla, terminarCuadrilla, type EstadoCuadrillas } from '@/app/admin/tecnicos/cuadrillas/acciones';
+import { armarCuadrilla, asignarVehiculo, sacarDeCuadrilla, sumarACuadrilla, terminarCuadrilla, type EstadoCuadrillas } from '@/app/admin/tecnicos/cuadrillas/acciones';
 import { MenuFlotante, type ItemMenuFlotante, type PuntoMenu } from './MenuFlotante';
 import { nombreCuadrilla } from './ChapaCuadrilla';
+import { ElegirVehiculo, type EleccionVehiculo } from './ElegirVehiculo';
 
 type Elegir = { modo: 'armar'; elegidos: string[] } | { modo: 'sumar'; cuadrillaId: string; numero: number };
 
@@ -17,7 +18,8 @@ type Elegir = { modo: 'armar'; elegidos: string[] } | { modo: 'sumar'; cuadrilla
 export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
   const [estado, setEstado] = useState<EstadoCuadrillas>({});
   const [enviando, iniciar] = useTransition();
-  const [menu, setMenu] = useState<{ punto: PuntoMenu; id: string; nombre: string } | null>(null);
+  const [menu, setMenu] = useState<{ punto: PuntoMenu; nombre: string; items: ItemMenuFlotante[] } | null>(null);
+  const [deVehiculo, setDeVehiculo] = useState<EleccionVehiculo | null>(null);
   const [ventana, setVentana] = useState<Elegir | null>(null);
 
   const correr = (accion: () => Promise<EstadoCuadrillas>) =>
@@ -26,6 +28,7 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
       setEstado(r);
       if (r.ok) {
         setVentana(null);
+        setDeVehiculo(null);
         alTerminar?.();
       }
     });
@@ -37,6 +40,26 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
     setEstado({});
     setVentana(v);
   };
+
+  /** Vehículo del día: el de la cuadrilla o, si anda solo, el del técnico (ADR 155). */
+  const vehiculoDe = (usuarioId: string) => {
+    const suya = cuadrillaDe(dia, usuarioId)?.cuadrilla;
+    if (suya) return vehiculoDeCuadrilla(suya);
+    const s = dia.sueltos.find((x) => x.id === usuarioId);
+    if (!s) return;
+    setEstado({});
+    setDeVehiculo({ para: { usuarioId, fecha: dia.fecha }, titulo: s.nombre, actual: s.vehiculo, manejan: [] });
+  };
+  const vehiculoDeCuadrilla = (c: Cuadrilla) => {
+    setEstado({});
+    setDeVehiculo({ para: { cuadrillaId: c.id, conductorId: c.vehiculo?.conductorId ?? null }, titulo: nombreCuadrilla(c.numero), actual: c.vehiculo, manejan: quienesManejan(dia, c.id) });
+  };
+  const itemVehiculo = (actual: VehiculoEnUso | null | undefined, alElegir: () => void): ItemMenuFlotante => ({
+    id: 'vehiculo',
+    texto: actual ? `${textos.botones.cambiarVehiculo}: ${actual.nombre}` : textos.botones.elegirVehiculo,
+    icono: <Truck className="size-5" />,
+    alElegir,
+  });
 
   // Todos los técnicos que se pueden mover, con la cuadrilla en la que están.
   const tecnicos = useMemo(() => {
@@ -65,6 +88,7 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
         icono: <span className="size-4 rounded-full" style={{ backgroundColor: colorCuadrilla(c.numero) }} />,
         alElegir: () => sumar(c.id, [id]),
       })),
+      itemVehiculo(actual ? actual.cuadrilla.vehiculo : dia.sueltos.find((s) => s.id === id)?.vehiculo, () => vehiculoDe(id)),
       ...(actual
         ? [{ id: 'sacar', texto: textos.botones.sacarDeCuadrilla, icono: <UserMinus className="size-5" />, peligro: true, alElegir: () => sacar(actual.integrante.id) }]
         : []),
@@ -72,13 +96,25 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
   };
 
   const abrirMenu = (id: string, nombre: string, punto: PuntoMenu) => {
-    if (tecnicos.some((t) => t.id === id)) setMenu({ id, nombre, punto });
+    if (tecnicos.some((t) => t.id === id)) setMenu({ nombre, punto, items: itemsDe(id) });
   };
+  const abrirMenuCuadrilla = (c: Cuadrilla, punto: PuntoMenu) =>
+    setMenu({
+      nombre: nombreCuadrilla(c.numero),
+      punto,
+      items: [
+        itemVehiculo(c.vehiculo, () => vehiculoDeCuadrilla(c)),
+        { id: 'sumar', texto: textos.botones.sumarAAlguien, icono: <UserPlus className="size-5" />, alElegir: () => elegir({ modo: 'sumar', cuadrillaId: c.id, numero: c.numero }) },
+        ...(vigentes(c).every((i) => i.gestionable)
+          ? [{ id: 'terminar', texto: textos.botones.terminarCuadrilla, icono: <CircleCheckBig className="size-5" />, peligro: true, alElegir: () => terminar(c.id) }]
+          : []),
+      ],
+    });
 
   const piezas: ReactNode = (
     <>
-      {estado.mensaje && !ventana ? <Alerta tono={estado.ok ? 'exito' : 'peligro'}>{estado.mensaje}</Alerta> : null}
-      {menu ? <MenuFlotante titulo={menu.nombre} punto={menu.punto} items={itemsDe(menu.id)} alCerrar={() => setMenu(null)} /> : null}
+      {estado.mensaje && !ventana && !deVehiculo ? <Alerta tono={estado.ok ? 'exito' : 'peligro'}>{estado.mensaje}</Alerta> : null}
+      {menu ? <MenuFlotante titulo={menu.nombre} punto={menu.punto} items={menu.items} alCerrar={() => setMenu(null)} /> : null}
       <Ventana
         abierta={ventana !== null}
         titulo={ventana?.modo === 'sumar' ? `${textos.etiquetas.sumarA} ${nombreCuadrilla(ventana.numero)}` : textos.titulos.armarCuadrilla}
@@ -96,10 +132,18 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
           />
         ) : null}
       </Ventana>
+      <ElegirVehiculo
+        eleccion={deVehiculo}
+        vehiculos={dia.vehiculos}
+        enviando={enviando}
+        error={estado.ok ? undefined : estado.mensaje}
+        alCerrar={() => setDeVehiculo(null)}
+        alListo={(vehiculoId, para) => correr(() => asignarVehiculo(vehiculoId, para))}
+      />
     </>
   );
 
-  return { piezas, enviando, abrirMenu, elegir, armar, sumar, sacar, terminar, gestiona: (id: string) => tecnicos.some((t) => t.id === id) };
+  return { piezas, enviando, abrirMenu, abrirMenuCuadrilla, vehiculoDe, vehiculoDeCuadrilla, elegir, ocupado: menu !== null || ventana !== null || deVehiculo !== null, armar, sumar, sacar, terminar, gestiona: (id: string) => tecnicos.some((t) => t.id === id) };
 }
 
 /** Lista con tildes: cada técnico y, si ya está en una, en qué cuadrilla. */

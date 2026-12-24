@@ -1,4 +1,4 @@
-import type { CuadrillasDelDia, DiaConActividad, InformeDiario } from '@gior/shared';
+import type { CuadrillasDelDia, DiaConActividad, EnVivo, InformeDiario, Vehiculo } from '@gior/shared';
 import type { ReporteLocal } from '@gior/shared';
 import type {
   OrigenError,
@@ -386,6 +386,21 @@ export interface Area {
   activo: boolean;
   version: number;
 }
+
+/** Vehículo de la lista (ADR 155). */
+export interface VehiculoDeLista extends Vehiculo {
+  activo: boolean;
+  version: number;
+}
+export interface DatosVehiculo {
+  nombre: string;
+  /** Sin espacios ni guiones, en mayúsculas. */
+  patente: string | null;
+  modelo: string | null;
+  activo: boolean;
+}
+/** Para quién es el vehículo: una cuadrilla (con quién maneja) o un técnico que ese día anda solo. */
+export type ParaVehiculo = { cuadrillaId: string; conductorId: string | null } | { usuarioId: string; fecha: string };
 
 /** Tipo de equipo de la lista de la empresa (ADR 111). El equipo guarda el nombre. */
 export interface TipoEquipo {
@@ -1690,6 +1705,13 @@ export interface Repositorio {
   /** Saca a un técnico de su cuadrilla (id del integrante). Si queda uno solo, la cuadrilla termina. */
   sacarDeCuadrilla(integranteId: string): Promise<Resultado>;
   terminarCuadrilla(cuadrillaId: string): Promise<Resultado>;
+  /** Dónde está cada técnico ahora (ADR 155). null si no puede verlo; el supervisor regional ve a sus técnicos a cargo. */
+  cuadrillasEnVivo(empresaId: string): Promise<EnVivo | null>;
+  /** Todos los vehículos, activos o no, por nombre. */
+  vehiculos(empresaId: string): Promise<VehiculoDeLista[]>;
+  guardarVehiculo(empresaId: string, id: string | null, datos: DatosVehiculo, version: number | null): Promise<Resultado<{ id: string }>>;
+  /** Da, cambia o quita (vehiculoId null) el vehículo del día. Si lo tenía otro, se lo saca. */
+  asignarVehiculo(empresaId: string, vehiculoId: string | null, para: ParaVehiculo): Promise<Resultado>;
   /** Pedidos de ubicación en vivo hechos desde `desde` (ISO), del más nuevo al más viejo (ADR 095). */
   pedidosUbicacion(empresaId: string, desde: string): Promise<PedidoUbicacion[]>;
   /** Le pide la ubicación al celular de una persona (solo en el horario de seguimiento). */

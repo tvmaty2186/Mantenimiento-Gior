@@ -4,6 +4,8 @@
 **Quién la ve:** permiso `tecnicos.consultar_ubicacion` · **Cómo se llega:** Inicio › **Seguimiento GPS**, o
 Personal › Seguimiento GPS (`/admin/seguimiento`)
 
+Para ver a las **cuadrillas** y mover técnicos, usá **Cuadrillas en vivo** (`cuadrillas-en-vivo.md`).
+
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|

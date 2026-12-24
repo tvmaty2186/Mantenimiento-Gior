@@ -365,6 +365,11 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-24)
+**Cuadrillas en vivo y vehículos (24/12, ADR 155):** `/admin/tecnicos/en-vivo` (dibujo y `?ver=mapa`) y `/admin/vehiculos`.
+Tablas `vehiculos` y `vehiculo_usos` (migraciones `20261224000300_catalogo_permisos.sql` y
+`20261224000400_vehiculos_en_vivo.sql`, prueba 093); permisos `cuadrillas.ver_en_vivo` y `vehiculos.administrar`. Qué se
+dibuja y dónde: `packages/shared/src/en-vivo.ts`; dibujos: `componentes/cuadrillas/dibujos.tsx`. App: `app/vehiculo.tsx` y la
+tarjeta de cuadrilla. Demo con mucha gente: `GIOR_DEMO_GENTE=1`. Falta que el dueño pase el resto de los vehículos.
 **Cuadrillas de técnicos (24/12, ADR 154):** tablas `cuadrillas`, `cuadrilla_integrantes` y `tarea_participantes`
 (migraciones `20261224000100_catalogo_permisos.sql` y `20261224000200_cuadrillas.sql`, prueba 092), permiso
 `cuadrillas.gestionar`. Panel: `/admin/tecnicos/cuadrillas` y tabla de Técnicos (`componentes/cuadrillas/`). App:
@@ -849,3 +854,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-22 | **Sin videos por ahora y fotos más livianas** (ADR 153, migración `20261222000500`, aplicada en producción; app por EAS): el reporte del local solo acepta fotos; las fotos pesan la mitad. |
 | 2026-12-22 | Sensores IoT (pendiente): **las alarmas se configuran en Gior** con reglas propias sobre las mediciones, no se toman del proveedor (`docs/integraciones/espdesign-sensores.md` §4.5). |
 | 2026-12-24 | **Cuadrillas de técnicos** (ADR 154, migraciones `20261224000100` y `20261224000200`, aplicadas en producción; app por EAS): las arma coordinación desde Técnicos o los propios técnicos en la app, con confirmación; las tareas quedan en el informe de todos. |
+| 2026-12-24 | **Cuadrillas en vivo y vehículos** (ADR 155, migraciones `20261224000300` y `20261224000400`, aplicadas en producción; app por EAS): pantalla con los locales dibujados y mapa, para ver dónde está cada cuadrilla y mover técnicos arrastrando; lista de vehículos, que se eligen cada día desde el panel o la app. |

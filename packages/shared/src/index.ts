@@ -19,3 +19,4 @@ export * from './reporte';
 export * from './videos';
 export * from './informe';
 export * from './cuadrillas';
+export * from './en-vivo';

@@ -18,7 +18,7 @@ import {
   type Valores,
 } from '@gior/shared';
 import type { ReporteLocal } from '@gior/shared';
-import { leerCuadrillas, leerDias, leerInforme } from '@gior/shared';
+import { leerCuadrillas, leerDias, leerEnVivo, leerInforme } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { clienteServidor, configSupabase } from '../supabase/servidor';
 import { MARCA_INICIAL } from './marca';
@@ -66,6 +66,7 @@ import type {
   EstadoRespuesta,
   Area,
   TipoEquipo,
+  VehiculoDeLista,
   CodigoError,
   DatosEquipo,
   DatosLocal,
@@ -2077,6 +2078,42 @@ export const repositorioSupabase: Repositorio = {
   async terminarCuadrilla(cuadrillaId) {
     const sb = await clienteServidor();
     const { error } = await sb.rpc('terminar_cuadrilla', { p_cuadrilla: cuadrillaId });
+    return error ? traducir(error) : { ok: true };
+  },
+
+  async cuadrillasEnVivo(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('cuadrillas_en_vivo', { p_empresa: empresaId });
+    if (error) {
+      if (error.code === '42501') return null;
+      throw error;
+    }
+    return leerEnVivo(data);
+  },
+
+  async vehiculos(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.from('vehiculos').select('id, nombre, patente, modelo, activo, version').eq('empresa_id', empresaId);
+    if (error) throw error;
+    return ((data ?? []) as VehiculoDeLista[]).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+  },
+
+  async guardarVehiculo(empresaId, id, datos, version) {
+    const sb = await clienteServidor();
+    const { data, error } = id
+      ? await sb.from('vehiculos').update({ ...datos, version: version ?? 0 }).eq('id', id).eq('empresa_id', empresaId).select('id')
+      : await sb.from('vehiculos').insert({ ...datos, empresa_id: empresaId }).select('id');
+    if (error) return error.code === '23505' ? { ok: false, codigo: 'validacion', mensaje: 'Ya hay un vehículo con ese nombre o patente.' } : traducir(error);
+    if (!data?.length) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer esto.' };
+    return { ok: true, datos: { id: data[0]!.id as string } };
+  },
+
+  async asignarVehiculo(empresaId, vehiculoId, para) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('asignar_vehiculo', {
+      p_empresa: empresaId, p_vehiculo: vehiculoId,
+      ...('cuadrillaId' in para ? { p_cuadrilla: para.cuadrillaId, p_conductor: para.conductorId } : { p_usuario: para.usuarioId, p_fecha: para.fecha }),
+    });
     return error ? traducir(error) : { ok: true };
   },
 

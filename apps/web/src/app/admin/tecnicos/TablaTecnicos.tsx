@@ -20,7 +20,7 @@ export interface FilaTecnico {
   turnoHoy: string;
 }
 
-const SIN_CUADRILLAS: CuadrillasDelDia = { fecha: '', cuadrillas: [], sueltos: [] };
+const SIN_CUADRILLAS: CuadrillasDelDia = { fecha: '', cuadrillas: [], sueltos: [], vehiculos: [] };
 
 export function TablaTecnicos({
   filas,

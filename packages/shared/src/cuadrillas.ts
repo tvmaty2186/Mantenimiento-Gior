@@ -21,6 +21,22 @@ export interface IntegranteCuadrilla {
   gestionable: boolean;
 }
 
+/** Vehículo de la empresa (ADR 155). Rotan: quién lo lleva se elige cada día. */
+export interface Vehiculo {
+  id: string;
+  nombre: string;
+  patente: string | null;
+  modelo: string | null;
+}
+export interface VehiculoDelDia extends Vehiculo {
+  /** "Cuadrilla 2" o el técnico que anda solo; null si está libre. */
+  loTiene: string | null;
+}
+export interface VehiculoEnUso extends Vehiculo {
+  conductorId: string | null;
+  conductor: string | null;
+}
+
 export interface Cuadrilla {
   id: string;
   numero: number;
@@ -29,6 +45,7 @@ export interface Cuadrilla {
   desdePanel: boolean;
   armadaPor: string;
   terminadaEn: string | null;
+  vehiculo: VehiculoEnUso | null;
   integrantes: IntegranteCuadrilla[];
 }
 
@@ -36,7 +53,9 @@ export interface CuadrillasDelDia {
   fecha: string;
   cuadrillas: Cuadrilla[];
   /** Técnicos sin cuadrilla ese día. */
-  sueltos: Array<{ id: string; nombre: string }>;
+  sueltos: Array<{ id: string; nombre: string; vehiculo: VehiculoEnUso | null }>;
+  /** Los vehículos activos y quién lleva cada uno ese día. */
+  vehiculos: VehiculoDelDia[];
 }
 
 /** Una cuadrilla mía, de hoy o de un día que viene. */
@@ -49,6 +68,7 @@ export interface MiCuadrilla {
   numero: number;
   desdePanel: boolean;
   sumadoPor: string;
+  vehiculo: VehiculoEnUso | null;
   integrantes: IntegranteCuadrilla[];
 }
 
@@ -57,11 +77,22 @@ export interface EstadoMiCuadrilla {
   puede: boolean;
   cuadrillas: MiCuadrilla[];
   companeros: Array<{ id: string; nombre: string; cuadrilla: number | null }>;
+  /** El que lleva hoy si anda solo. */
+  vehiculo: VehiculoEnUso | null;
+  vehiculos: VehiculoDelDia[];
 }
 
 type Fila = Record<string, unknown>;
 const txt = (v: unknown) => (v === null || v === undefined ? null : String(v));
 const lista = (v: unknown) => (Array.isArray(v) ? (v as Fila[]) : []);
+
+const leerVehiculo = (v: Fila): Vehiculo => ({ id: String(v.id), nombre: String(v.nombre ?? ''), patente: txt(v.patente), modelo: txt(v.modelo) });
+const leerDelDia = (x: unknown): VehiculoDelDia[] => lista(x).map((v) => ({ ...leerVehiculo(v), loTiene: txt(v.lo_tiene) }));
+const leerEnUso = (x: unknown): VehiculoEnUso | null => {
+  if (!x || typeof x !== 'object') return null;
+  const v = x as Fila;
+  return { ...leerVehiculo(v), conductorId: txt(v.conductor_id), conductor: txt(v.conductor) };
+};
 
 const leerIntegrante = (i: Fila): IntegranteCuadrilla => ({
   id: String(i.id),
@@ -84,9 +115,11 @@ export function leerCuadrillas(x: unknown): CuadrillasDelDia {
       desdePanel: c.desde_panel === true,
       armadaPor: String(c.armada_por ?? ''),
       terminadaEn: txt(c.terminada_en),
+      vehiculo: leerEnUso(c.vehiculo),
       integrantes: lista(c.integrantes).map(leerIntegrante),
     })),
-    sueltos: lista(r.sueltos).map((s) => ({ id: String(s.id), nombre: String(s.nombre ?? '') })),
+    sueltos: lista(r.sueltos).map((s) => ({ id: String(s.id), nombre: String(s.nombre ?? ''), vehiculo: leerEnUso(s.vehiculo) })),
+    vehiculos: leerDelDia(r.vehiculos),
   };
 }
 
@@ -103,6 +136,7 @@ export function leerMiCuadrilla(x: unknown): EstadoMiCuadrilla {
       numero: Number(c.numero),
       desdePanel: c.desde_panel === true,
       sumadoPor: String(c.sumado_por ?? ''),
+      vehiculo: leerEnUso(c.vehiculo),
       integrantes: lista(c.integrantes).map(leerIntegrante),
     })),
     companeros: lista(r.companeros).map((c) => ({
@@ -110,6 +144,8 @@ export function leerMiCuadrilla(x: unknown): EstadoMiCuadrilla {
       nombre: String(c.nombre ?? ''),
       cuadrilla: c.cuadrilla === null || c.cuadrilla === undefined ? null : Number(c.cuadrilla),
     })),
+    vehiculo: leerEnUso(r.vehiculo),
+    vehiculos: leerDelDia(r.vehiculos),
   };
 }
 

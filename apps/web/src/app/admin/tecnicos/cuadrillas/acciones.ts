@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { textos } from '@gior/ui/textos';
 import { repositorio } from '@/lib/datos';
-import type { Resultado } from '@/lib/datos/tipos';
+import type { ParaVehiculo, Resultado } from '@/lib/datos/tipos';
 import { contexto } from '@/lib/contexto';
 import { esDia } from '@/lib/fechas';
 
@@ -35,6 +35,13 @@ export async function sumarACuadrilla(cuadrillaId: string, tecnicos: string[]): 
 export async function sacarDeCuadrilla(integranteId: string): Promise<EstadoCuadrillas> {
   if (!integranteId) return { mensaje: RECARGAR };
   return cerrar(await (await repositorio()).sacarDeCuadrilla(integranteId), textos.mensajes.cuadrillaCambiada);
+}
+
+/** Da, cambia o quita (null) el vehículo del día (ADR 155). */
+export async function asignarVehiculo(vehiculoId: string | null, para: ParaVehiculo): Promise<EstadoCuadrillas> {
+  const { empresa } = await contexto();
+  if (!empresa || !para || ('usuarioId' in para ? !esDia(para.fecha) : !para.cuadrillaId)) return { mensaje: RECARGAR };
+  return cerrar(await (await repositorio()).asignarVehiculo(empresa.id, vehiculoId, para), textos.mensajes.vehiculoCambiado);
 }
 
 export async function terminarCuadrilla(cuadrillaId: string): Promise<EstadoCuadrillas> {

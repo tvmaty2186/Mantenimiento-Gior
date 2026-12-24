@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { colorCuadrilla, type EstadoMiCuadrilla, type MiCuadrilla } from '@gior/shared';
+import { colorCuadrilla, type EstadoMiCuadrilla, type MiCuadrilla, type VehiculoEnUso } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
@@ -71,7 +71,7 @@ export function TarjetaCuadrilla({ alCambiar, alSaberCompaneros }: { alCambiar?:
     <View style={{ gap: espacio.m }}>
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       {datos.cuadrillas.map((c) => (
-        <Una key={c.integranteId} c={c} usuarioId={usuarioId} hoy={hoy} ocupado={ocupado} hacer={hacer} />
+        <Una key={c.integranteId} c={c} usuarioId={usuarioId} hoy={hoy} ocupado={ocupado} hacer={hacer} conVehiculos={datos.vehiculos.length > 0} />
       ))}
       {!deHoy ? (
         <View style={[estilos.caja, { backgroundColor: colores.fondo, borderColor: colores.borde }]} accessibilityLabel={textos.mensajes.hoyTrabajasSolo}>
@@ -79,6 +79,7 @@ export function TarjetaCuadrilla({ alCambiar, alSaberCompaneros }: { alCambiar?:
             <MaterialIcons name="person" size={28} color={colores.texto2} />
             <Text style={[estilos.titulo, { flex: 1 }]}>{textos.mensajes.hoyTrabajasSolo}</Text>
           </View>
+          {datos.vehiculos.length > 0 ? <VehiculoDeHoy v={datos.vehiculo} /> : null}
           <Boton variante="secundario" onPress={() => router.push('/cuadrilla')}>
             {textos.botones.armarCuadrilla}
           </Boton>
@@ -94,12 +95,14 @@ function Una({
   hoy,
   ocupado,
   hacer,
+  conVehiculos,
 }: {
   c: MiCuadrilla;
   usuarioId: string;
   hoy: string;
   ocupado: string | null;
   hacer: (clave: string, accion: () => Promise<void>) => Promise<void>;
+  conVehiculos: boolean;
 }) {
   const v = vistaCuadrilla(c, usuarioId, hoy);
   const a = ASPECTO[v.estado];
@@ -138,6 +141,7 @@ function Una({
           ) : null}
         </View>
       </View>
+      {v.estado === 'juntos' && c.fecha === hoy && conVehiculos ? <VehiculoDeHoy v={c.vehiculo} cuadrilla={c.cuadrillaId} /> : null}
       {v.pedidos.map((p) => (
         <View key={p.integranteId} style={estilos.pedido}>
           <Text style={estilos.tituloPedido}>{p.titulo}</Text>
@@ -157,7 +161,26 @@ function Una({
   );
 }
 
+/** En qué va hoy, y el botón para decirlo o cambiarlo (rotan todos los días, ADR 155). */
+function VehiculoDeHoy({ v, cuadrilla }: { v: VehiculoEnUso | null; cuadrilla?: string }) {
+  return (
+    <View style={estilos.vehiculo}>
+      <View style={estilos.arriba}>
+        <MaterialIcons name="local-shipping" size={28} color={colores.texto2} />
+        <View style={estilos.textos}>
+          <Text style={estilos.titulo}>{v ? textos.etiquetas.loLlevas.replace('{vehiculo}', v.nombre) : textos.mensajes.sinVehiculoHoy}</Text>
+          {v ? <Text style={estilos.detalle}>{[cuadrilla && v.conductor ? textos.etiquetas.maneja.replace('{quien}', v.conductor) : null, v.patente].filter(Boolean).join(' · ')}</Text> : null}
+        </View>
+      </View>
+      <Boton variante="secundario" onPress={() => router.push({ pathname: '/vehiculo', params: cuadrilla ? { cuadrilla } : {} })}>
+        {v ? (cuadrilla ? textos.botones.salimosConOtro : textos.botones.cambiarVehiculo) : textos.botones.elegirVehiculo}
+      </Boton>
+    </View>
+  );
+}
+
 const estilos = StyleSheet.create({
+  vehiculo: { backgroundColor: colores.fondo, borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.m + 4, gap: espacio.m },
   caja: { borderWidth: 1, borderRadius: 12, padding: espacio.l, gap: espacio.m + 4 },
   arriba: { flexDirection: 'row', alignItems: 'center', gap: espacio.m + 4 },
   circulo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

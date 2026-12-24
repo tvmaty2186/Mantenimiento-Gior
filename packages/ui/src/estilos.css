@@ -9,6 +9,8 @@
   --gior-fondo: #ffffff;
   --gior-superficie: #f3f4f6;
   --gior-superficie-2: #e7e9ed;
+  --gior-escena: #cfe5c4;
+  --gior-vereda: #e5e3df;
   --gior-texto: #1f2328;
   --gior-texto-2: #4b5260;
   --gior-flecha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5260' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -41,6 +43,8 @@
     --gior-fondo: #1f2129;
     --gior-superficie: #16171d;
     --gior-superficie-2: #2a2d37;
+    --gior-escena: #22372a;
+    --gior-vereda: #45484f;
     --gior-texto: #f1f2f4;
     --gior-texto-2: #c6c9d1;
     --gior-flecha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c6c9d1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -71,6 +75,8 @@
   --gior-fondo: #1f2129;
   --gior-superficie: #16171d;
   --gior-superficie-2: #2a2d37;
+  --gior-escena: #22372a;
+  --gior-vereda: #45484f;
   --gior-texto: #f1f2f4;
   --gior-texto-2: #c6c9d1;
   --gior-flecha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c6c9d1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -102,6 +108,8 @@
   --color-fondo: var(--gior-fondo);
   --color-superficie: var(--gior-superficie);
   --color-superficie-2: var(--gior-superficie-2);
+  --color-escena: var(--gior-escena);
+  --color-vereda: var(--gior-vereda);
   --color-texto: var(--gior-texto);
   --color-texto-2: var(--gior-texto-2);
   --color-borde: var(--gior-borde);

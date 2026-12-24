@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type DragEvent, type MouseEvent } from 'react';
-import { EllipsisVertical, GripVertical, Plus, Users } from 'lucide-react';
+import { EllipsisVertical, GripVertical, Plus, Truck, Users } from 'lucide-react';
 import { colorCuadrilla, vigentes, type Cuadrilla, type CuadrillasDelDia, type IntegranteCuadrilla } from '@gior/shared';
 import { Boton, Insignia, cx, textos } from '@gior/ui';
 import { BotonIcono } from '@/componentes/BotonIcono';
@@ -121,6 +121,9 @@ export function TableroCuadrillas({ dia, editable }: { dia: CuadrillasDelDia; ed
                 {recibe ? <p className="rounded border-2 border-dashed border-borde p-3 text-center text-sm text-texto-2">{textos.mensajes.soltarAca}</p> : null}
                 {editable ? (
                   <div className="flex flex-wrap gap-2">
+                    <Boton variante="secundario" icono={<Truck className="size-5" />} onClick={() => c.vehiculoDeCuadrilla(x)}>
+                      {x.vehiculo ? textos.botones.cambiarVehiculo : textos.botones.elegirVehiculo}
+                    </Boton>
                     <Boton variante="secundario" icono={<Plus className="size-5" />} onClick={() => c.elegir({ modo: 'sumar', cuadrillaId: x.id, numero: x.numero })}>
                       {textos.botones.sumarAAlguien}
                     </Boton>
@@ -155,7 +158,10 @@ export function TableroCuadrillas({ dia, editable }: { dia: CuadrillasDelDia; ed
                   {...menuDe(s.id, s.nombre)}
                 >
                   <GripVertical aria-hidden="true" className="hidden size-5 shrink-0 text-texto-2 lg:block" />
-                  <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{s.nombre}</span>
+                  <span className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
+                    <span className="font-semibold">{s.nombre}</span>
+                    {s.vehiculo ? <span className="text-sm text-texto-2">{s.vehiculo.nombre}</span> : null}
+                  </span>
                   {tresPuntos(s.id, s.nombre)}
                 </li>
               ))}
@@ -196,6 +202,15 @@ function Cabeza({ c }: { c: Cuadrilla }) {
       <p className="numeros text-sm text-texto-2 [overflow-wrap:anywhere]">
         {textos.etiquetas.armadaPor.replace('{quien}', c.armadaPor).replace('{hora}', horaDe(c.creadoEn))}
       </p>
+      {c.vehiculo ? (
+        <p className="flex items-center gap-2 [overflow-wrap:anywhere]">
+          <Truck aria-hidden="true" className="size-5 shrink-0 text-texto-2" />
+          <span>
+            <span className="font-semibold">{c.vehiculo.nombre}</span>
+            {c.vehiculo.conductor ? ` · ${textos.etiquetas.maneja.replace('{quien}', c.vehiculo.conductor)}` : null}
+          </span>
+        </p>
+      ) : null}
     </div>
   );
 }
