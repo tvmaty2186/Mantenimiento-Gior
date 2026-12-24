@@ -34,7 +34,7 @@ test.describe('Despacho de tareas', () => {
     await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
     await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría (despacho)');
     await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
-    await expect(page.getByLabel('Cuándo se atiende', { exact: true })).toHaveValue('programada');
+    await expect(page.getByLabel('Mandar a la guardia', { exact: true })).toHaveValue('programada');
     // En automático el técnico no es obligatorio: lo elige el sistema (ADR 133).
     await expect(page.getByRole('button', { name: 'Técnicos (opcional)', exact: true })).toBeVisible();
     // Hoy, sin hora: el técnico está disponible (otro día de los datos demo puede caer en sus vacaciones).
@@ -65,7 +65,7 @@ test.describe('Despacho de tareas', () => {
     await page.goto(`/admin/tickets/${pedido}`);
     const datos = page.getByRole('region', { name: 'Datos del ticket' });
     await expect(datos).toContainText('Con OT');
-    await expect(datos).toContainText('Inmediata');
+    await expect(datos).toContainText('Sí, ahora');
   });
 
   test('en manual una OT inmediata queda para asignar y avisa a quien gestiona', async ({ page }) => {
@@ -74,13 +74,15 @@ test.describe('Despacho de tareas', () => {
     await page.goto('/admin/tickets/nuevo');
     await elegirEnDesplegable(page, 'Local', 'Belgrano');
     await page.getByLabel('Qué pasa').fill('Pierde gas la hornalla');
-    await page.getByLabel('Cuándo se atiende', { exact: true }).selectOption({ label: 'Inmediata' });
+    await page.getByLabel('Mandar a la guardia', { exact: true }).selectOption({ label: 'Sí, ahora' });
     await page.getByRole('button', { name: 'Enviar ticket' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Pierde gas la hornalla');
     await page.getByRole('button', { name: 'Crear OT' }).click();
+    // La OT lleva al menos un formulario, venga de donde venga (ADR 158).
+    await elegirEnDesplegable(page, 'Formularios a completar', 'Control de cámara frigorífica');
     await page.locator('form').filter({ has: page.getByLabel('Programada para (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /^OT-\d{6} · Pierde gas la hornalla/ })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText('Inmediata').first()).toBeVisible();
+    await expect(page.getByText('A la guardia').first()).toBeVisible();
     await expect(page.getByText('La asignó el sistema:')).toHaveCount(0);
     const codigo = (await page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ }).textContent())!.match(/OT-\d{6}/)![0];
     await page.getByRole('link', { name: /^Avisos/ }).click();
