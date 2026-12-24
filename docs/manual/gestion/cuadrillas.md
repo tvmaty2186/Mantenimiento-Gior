@@ -37,7 +37,8 @@ En la computadora también se puede **arrastrar** a un técnico: a otra tarjeta 
 1. Tocá **Armar cuadrilla**.
 2. Tildá a los técnicos (ejemplo: `Tomás Técnico` y `Tamara Técnica`).
 3. Tocá **Armar cuadrilla**.
-**Resultado:** "Cuadrilla armada. Les llegó el aviso para confirmar." Si alguno estaba en otra, sale de esa.
+**Resultado:** "Cuadrilla armada. Les llegó el aviso para confirmar." Si alguno estaba en otra, sale de esa. Si alguno tiene
+franco, vacaciones o licencia ese día, la arma igual y avisa: "Ojo, ese día no trabajan: Tomás Técnico (vacaciones)."
 **Captura:** `gestion/cuadrillas/armar`
 
 ### Dejar armada la de mañana

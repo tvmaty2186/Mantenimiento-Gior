@@ -50,6 +50,7 @@ menú › Reportes (`/admin/reportes`)
 | Una fecha no se entendió. Mostramos los últimos 30 días. | Una fecha quedó mal escrita (por ejemplo, desde un enlace armado a mano) | Elegila de nuevo en el calendario |
 
 ## Reglas
+- Trabajo (horas): solo el tiempo en curso; las pausas no cuentan.
 - Cuentan las OTs y tickets **creados** en el período; las OTs canceladas no cuentan.
 - Fuera de plazo: OT con fecha límite vencida sin terminar, o terminada después de la fecha límite.
 - Cada uno ve solo lo que puede ver: el encargado, sus locales.

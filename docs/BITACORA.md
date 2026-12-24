@@ -365,6 +365,11 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-24)
+**Arreglos de la prueba completa (24/12, ADR 158):** `componentes/irAlMensaje.ts` (mensajes a la vista, dentro de
+`useEnvio`), `trabajo_de_ordenes()` (horas sin pausas), `AVISOS_PARA_SABER`, columnas `secundaria` en `TablaDatos`,
+`not-found.tsx`, y recorridas que se terminan solas. Migración `20261224001000_arreglos_del_informe.sql`, prueba 096. El
+texto **Mandar a la guardia** de la app sale con la próxima versión de la app. Datos para acomodar (los tiene el dueño):
+OT-000003 asignada a una cuenta de baja, depósitos "DEPOCITO", logo sin cargar.
 **Reporte más corto y WhatsApp en el portal (24/12, ADR 157):** `app/local/nuevo/NuevoProblema.tsx` y
 `app/local/BotonWhatsapp.tsx`; `contactos_del_pedido()` y `privado.en_turno_ahora()` (migración
 `20261224000500_whatsapp_del_local.sql`, prueba 095). El dueño tiene que cargar los teléfonos: sin teléfono no hay botón.
@@ -862,3 +867,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-24 | **Cuadrillas de técnicos** (ADR 154, migraciones `20261224000100` y `20261224000200`, aplicadas en producción; app por EAS): las arma coordinación desde Técnicos o los propios técnicos en la app, con confirmación; las tareas quedan en el informe de todos. |
 | 2026-12-24 | **Cuadrillas en vivo y vehículos** (ADR 155, migraciones `20261224000300` y `20261224000400`, aplicadas en producción; la app todavía sin publicar): pantalla con los locales dibujados y mapa, para ver dónde está cada cuadrilla y mover técnicos arrastrando; lista de vehículos, que se eligen cada día desde el panel o la app. |
 | 2026-12-24 | **Reportar un problema más corto y WhatsApp desde el portal** (ADR 157, migración `20261224000500`, aplicada en producción): menos preguntas, prioridad en lista, y el local le escribe al técnico en turno o al supervisor regional. |
+| 2026-12-24 | **Prueba completa del panel y arreglos** (ADR 158, migración `20261224001000`): 10 puntos y los detalles corregidos; el formulario obligatorio en Nueva OT queda por regla del dueño. La app no cambia de versión todavía. |

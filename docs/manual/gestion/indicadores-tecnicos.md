@@ -21,6 +21,8 @@ Columnas de **hoy**: Técnico (enlace a sus indicadores), OT abiertas, En curso,
 Columnas del **período**: OTs asignadas, Para validar o validadas, Terminadas a tiempo (%), Fuera de plazo,
 Respuesta (horas), Trabajo (horas), Locales, Última OT terminada ("Nunca" si no terminó ninguna).
 
+De entrada se ven las columnas principales; **Ver más columnas** suma el resto y se recuerda.
+
 ## Indicadores de un técnico
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
@@ -34,7 +36,7 @@ Respuesta (horas), Trabajo (horas), Locales, Última OT terminada ("Nunca" si no
 ## Cómo se calcula
 - Período: OT asignadas al técnico y **creadas** entre Desde y Hasta. Las canceladas no cuentan.
 - Terminadas a tiempo: de las terminadas que tenían fecha límite, cuántas terminó antes de vencer.
-- Respuesta: de creada a empezada. Trabajo: de empezada a terminada.
+- Respuesta: de creada a empezada. Trabajo: el tiempo en curso; las pausas no cuentan.
 
 ## Datos demo
 Demo: Tomás Técnico tiene dos OT abiertas (una vencida) en Palermo Soho y Belgrano.

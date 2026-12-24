@@ -9,13 +9,13 @@ qué hora marcó que llegó y que se fue de cada local.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Control de visitas | Título | — | — |
-| Ayuda: "Dónde estaba cada técnico al llegar, irse, iniciar, pausar o terminar en la app. Lejos: a más de 200 m del local." | Texto | — | — |
+| Ayuda: "Dónde estaba cada técnico en cada acción. Lejos: llegó, o usó la app, a más de 200 m del local." | Texto | — | — |
 | Desde, Hasta, Ver reporte | Campos y botón | Eligen las fechas | — |
 | Este mes, Mes pasado, Últimos 30 días | Botones | Atajos de fechas | — |
 | Por técnico | Tabla | Acciones en la app, Lejos del local, Local sin ubicación, Horas en el local | Sin acciones en las fechas |
 | Llegadas y salidas | Sección | Las llegadas y salidas a locales: desde el 21/12/2026 las marca el sistema solo con el GPS (ADR 145); antes, el técnico con **Llegué** y **Me fui** (ADR 094) | Sin marcas en las fechas |
 | Llegadas y salidas › por técnico | Tabla | Visitas, Lejos del local, Horas marcadas | Sin marcas en las fechas |
-| Llegadas y salidas › visitas | Tabla | Técnico, Local (con **Lejos** si marcó a más de 200 m), Llegó, Se fue (o **En el local** si todavía no marcó la salida), Horas marcadas, Al llegar y Al irse (metros al local) | Sin marcas en las fechas |
+| Llegadas y salidas › visitas | Tabla | Técnico, Local (con **Lejos** si **llegó** a más de 200 m; la salida no cuenta, porque el celular la avisa cuando ya se fue), Llegó, Se fue (o **En el local** si todavía no marcó la salida), Horas marcadas, Al llegar y Al irse (metros al local) | Sin marcas en las fechas |
 | Hechas lejos del local | Tabla | Fecha, técnico, OT (abre la OT), local, estado y distancia | Si nada se hizo lejos |
 
 ## Acciones

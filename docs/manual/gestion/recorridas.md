@@ -10,8 +10,8 @@ menú › Operación › **Nueva recorrida** (`/admin/recorridas/nueva`), o el b
 ### Nueva recorrida
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Local | Lista | Locales a tu cargo | — |
-| Formulario | Lista | Formularios publicados con uso "Local" | — |
+| Local | Lista con buscador | Locales a tu cargo | — |
+| Formulario | Lista con buscador | Formularios publicados con uso "Local" | — |
 | Empezar recorrida | Botón | Crea la OT "Recorrida: <local>" a tu nombre, ya En curso, y abre el formulario | — |
 
 ### Pregunta "Tareas a programar" (al completar)
@@ -30,6 +30,10 @@ menú › Operación › **Nueva recorrida** (`/admin/recorridas/nueva`), o el b
 | Casilla por equipo ("Freidora (EQ-000012)") | Casilla | Lo marca como que no funciona |
 | Qué le pasa | Texto (opcional) | Va en la descripción del ticket |
 | Cargar equipo | Botón | Abre **Nombre del equipo**, **Tipo de equipo**, **Guardar equipo** y **Cancelar**: lo crea en el local y lo deja elegido. Solo con permiso `equipos.crear` |
+
+### Terminar recorrida
+Al enviar el último formulario la recorrida se termina sola: "Recorrida terminada. Queda para validar.". Si quedó una
+abierta con todo enviado, en la OT aparece el botón **Terminar recorrida** (solo para quien la hizo).
 
 ### Eliminar recorrida
 Al pie de la OT y del formulario, solo para quien empezó la recorrida, mientras no la terminó ni envió el formulario.

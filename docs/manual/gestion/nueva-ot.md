@@ -16,7 +16,7 @@
 | + Nuevo equipo | Última opción de Equipos | Abre "Nuevo equipo" con el local de la OT; **Guardar y volver** regresa con todo y el equipo elegido | Sin permiso `equipos.crear` o sin local |
 | Título | Campo | Qué hay que hacer | — |
 | Descripción (opcional) | Texto largo | Detalle | — |
-| Prioridad · Cuándo se atiende | Listas | Prioridad: qué tan grave es. Cuándo se atiende: Programada (cuando se agende) o Inmediata (va a quien está de turno o de guardia) | — |
+| Prioridad · Mandar a la guardia | Listas | Prioridad: qué tan grave es. Mandar a la guardia: **No** (queda para su fecha) o **Sí, ahora** (va hoy a quien está de turno o de guardia; con otra fecha dice "Si va a la guardia ahora, la fecha tiene que ser la de hoy.") | — |
 | Especialidad (opcional) | Lista desplegable (una opción) | Especialidad de la OT; la ✕ al lado del campo (o tocarla otra vez) la quita | — |
 | + Nueva especialidad | Última opción de Área | Ventana para crearla; queda elegida | Sin permiso `configuracion.administrar` |
 | Fecha | Fecha (dd/mm/aaaa, con calendario) | Día de la OT. **Obligatorio** | — |

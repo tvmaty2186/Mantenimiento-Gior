@@ -228,7 +228,7 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 ### Detalle de la OT
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Título, estado y prioridad | Texto e insignias | Datos de la OT (el código va arriba). Si es para atender ya, también **Inmediata** (roja) | Siempre |
+| Título, estado y prioridad | Texto e insignias | Datos de la OT (el código va arriba). Si es para atender ya, también **A la guardia** (roja) | Siempre |
 | Local · Programada para · Vence · Descripción · Equipos | Datos | Lo que hay que hacer. **Programada para** muestra fecha y hora, o solo la fecha si la OT es sin hora (ADR 133); en las listas dice "Hoy", "Mañana" o "Mar 22/12" sin hora | Si la OT los tiene |
 | Lo que contó el local | Sección | Lo que contó el local al reportar (ADR 137). Mismo título y datos que en el panel (ADR 138). Solo con conexión | OT que nació de un pedido del portal |
 | Peligro: (por ejemplo "Agua cerca de la luz") | Cartel rojo | Avisa que hay un peligro: tomá precauciones antes de tocar nada | Si el local marcó un peligro |
@@ -256,7 +256,7 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Voy para allá · Llego en 30 minutos · Ya llegué · Quedó funcionando | Botones | Mandan ese mensaje al local con un toque | Siempre en la sección |
 | Escribile al local · Enviar mensaje | Campo y botón | Escribís un mensaje y lo mandás | Siempre en la sección |
 | Mandar una foto | Botón | Abre la cámara; la foto queda en **Fotos y archivos** del pedido (en el portal) y se manda el mensaje "Te mandé una foto del trabajo." | Siempre en la sección |
-| Datos de la OT | Sección | Los mismos datos que el panel: **Cuándo se atiende** (Programada o Inmediata), **Especialidad**, **Creada**, **Iniciada** y **Finalizada** (con "—" si todavía no pasó) | Siempre (sin señal, lo último guardado) |
+| Datos de la OT | Sección | Los mismos datos que el panel: **Mandar a la guardia** (Sí, ahora o No), **Especialidad**, **Creada**, **Iniciada** y **Finalizada** (con "—" si todavía no pasó) | Siempre (sin señal, lo último guardado) |
 | Técnicos asignados | Sección | Quiénes trabajan la OT; el responsable dice "(técnico principal)". Si no hay: "Todavía no hay técnicos asignados." | Siempre |
 | Fotos y archivos | Sección | Lo subido a la OT (desde el panel, los formularios o la app) en miniaturas: las fotos se ven chiquitas, los videos con el ícono ▶ y los demás archivos con el ícono de documento; debajo, nombre y fecha. Tocá uno para abrirlo. Si no hay: "Todavía no hay archivos subidos." | Siempre |
 | Agregar foto | Botón | Abre la cámara y sube la foto a la OT: "La foto se agregó." | OT no validada ni cancelada |

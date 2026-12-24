@@ -13,7 +13,7 @@
 | Qué pasa · Descripción | Campos | El problema | — |
 | Especialidad que necesitás (opcional) | Lista desplegable (una opción) | Qué tipo de técnico hace falta | — |
 | + Nueva especialidad | Última opción de la lista | Ventana para crearla; queda elegida | Sin permiso `configuracion.administrar` |
-| Cuándo se atiende · Prioridad | Listas | Cuándo se atiende: Programada o Inmediata (va a quien está de turno o de guardia). Prioridad: qué tan grave es | — |
+| Mandar a la guardia · Prioridad | Listas | Mandar a la guardia: **No** o **Sí, ahora** (va a quien está de turno o de guardia). Prioridad: qué tan grave es | — |
 | Enviar ticket | Botón principal | Envía el ticket | — |
 
 En la ficha del ticket, al clasificarlo, **Especialidad** es la misma lista desplegable.
@@ -29,7 +29,7 @@ En la ficha del ticket, al clasificarlo, **Especialidad** es la misma lista desp
 ### Crear la OT desde el ticket
 Quién: gestión con permiso `ordenes.crear`, con el ticket abierto o en revisión.
 1. En la ficha del ticket, en **Gestión del ticket**, tocá **Crear OT**.
-2. Se abre un formulario corto: **Técnicos (opcional)** (los sugeridos primero; el primero queda como principal) y **Programada para (opcional)**. Si todavía no sabés, dejalos vacíos.
+2. Se abre un formulario corto: **Formularios a completar** (obligatorio; sin elegir dice "Elegí al menos un formulario."), **Técnicos (opcional)** (los sugeridos primero; el primero queda como principal) y **Programada para (opcional)**. Si todavía no sabés, dejalos vacíos.
 3. Tocá **Crear OT** (o **Volver** para no crearla).
 **Resultado:** se abre la OT con el técnico y la fecha elegidos y "La OT se creó.". Si no se pudo asignar, avisa y lo elegís en la OT.
 

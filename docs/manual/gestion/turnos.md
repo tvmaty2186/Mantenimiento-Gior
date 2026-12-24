@@ -16,6 +16,7 @@ asignación de técnicos de la OT para saber quién está de turno (ADR 058).
 | Guardia pasiva: atiende llamados fuera de horario. Puede caer en un franco. | Ayuda | Explica la guardia pasiva | Solo con "Guardia pasiva" |
 | Desde / Hasta | Fecha y hora | Inicio y fin. Una guardia puede cruzar la medianoche | — |
 | Repetir todos los días hasta | Fecha (opcional) | Copia el mismo horario todos los días hasta esa fecha | Al editar |
+| Saltear sábados y domingos | Casilla | Al repetir, carga solo de lunes a viernes | Al editar |
 | Especialidad | Lista desplegable con Buscar (opcional) | Especialidad que cubre en ese turno; la ✕ al lado del campo (o tocarla otra vez) la quita | — |
 | + Nueva especialidad | Botón al final de la lista | Abre una ventana con **Nombre** y **Color**; con **Crear** la especialidad se agrega y queda elegida, sin salir del turno | Sin permiso `configuracion.administrar` |
 | Nota | Texto (opcional) | Por ejemplo, qué locales cubre | — |
