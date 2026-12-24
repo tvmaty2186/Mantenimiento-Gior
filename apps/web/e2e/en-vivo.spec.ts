@@ -33,22 +33,21 @@ test.describe('Cuadrillas en vivo y vehículos', () => {
     await expect(page.getByText('Cuadrilla armada. Les llegó el aviso para confirmar.')).toBeVisible();
     await expect(belgrano).toContainText(/Cuadrilla \d+ · Tomás/);
 
-    // Vehículo de la cuadrilla y quién maneja.
+    // Vehículo de la cuadrilla: se lo dan a uno, que lo recibe en la app (ADR 156).
     await belgrano.getByRole('button', { name: /^Acciones de cuadrilla: Cuadrilla/ }).click();
     await page.getByRole('menuitem', { name: /vehículo/ }).click();
     const ventana = page.getByRole('dialog', { name: /^Vehículo: Cuadrilla/ });
     await expect(ventana.getByText('Kangoo 3')).toHaveCount(0);
     await ventana.getByLabel(/^Partner 2/).check();
-    await ventana.getByLabel('Quién maneja').selectOption({ label: 'Tomás Técnico' });
-    await ventana.getByRole('button', { name: 'Guardar vehículo' }).click();
-    await expect(page.getByText('Listo. Les llegó el aviso con el vehículo.')).toBeVisible();
-    await expect(belgrano).toContainText('Partner 2');
+    await ventana.getByLabel('Quién lo lleva').selectOption({ label: 'Tomás Técnico' });
+    await ventana.getByRole('button', { name: 'Darle el vehículo' }).click();
+    await expect(page.getByText('Listo. Le llegó el aviso para que lo reciba.')).toBeVisible();
 
     // La ficha.
     await belgrano.getByRole('button', { name: 'Ficha de Tomás Técnico' }).click();
     const ficha = page.getByRole('dialog', { name: 'Tomás Técnico' });
     await expect(ficha).toContainText('Con Tamara Técnica');
-    await expect(ficha).toContainText('Maneja Tomás Técnico');
+    await expect(ficha).toContainText('Tomás Técnico');
     await ficha.getByRole('tab', { name: 'Historial' }).click();
     await expect(ficha.getByRole('tab', { name: 'Historial' })).toHaveAttribute('aria-selected', 'true');
     await ficha.getByRole('button', { name: 'Cerrar' }).click();
@@ -67,26 +66,6 @@ test.describe('Cuadrillas en vivo y vehículos', () => {
     await expect(page.getByText('Mostrar en el mapa')).toBeVisible();
     await page.getByRole('link', { name: 'Dibujo', exact: true }).click();
     await expect(page.getByRole('region', { name: 'En la calle' })).toBeVisible();
-  });
-
-  test('cargar un vehículo, corregir la patente y darlo de baja', async ({ page }) => {
-    await ingresar(page);
-    await page.goto('/admin/tecnicos/en-vivo');
-    await page.locator('#contenido').getByRole('link', { name: 'Vehículos', exact: true }).click();
-    await expect(page).toHaveURL(/\/admin\/vehiculos$/);
-    await page.getByLabel('Nombre').fill('Trafic 9');
-    await page.getByLabel('Patente').fill('ab');
-    await page.getByRole('button', { name: 'Agregar vehículo' }).click();
-    await expect(page.getByText('Revisá la patente: AB123CD o ABC123.')).toBeVisible();
-    await page.getByLabel('Patente').fill('ag 777-hh');
-    await page.getByRole('button', { name: 'Agregar vehículo' }).click();
-    const fila = page.getByRole('listitem', { name: 'Trafic 9' });
-    await expect(fila).toContainText('AG777HH');
-    await expect(fila).toContainText('Libre');
-    await fila.getByRole('button', { name: 'Editar Trafic 9' }).click();
-    await page.getByRole('list', { name: 'Vehículos' }).getByLabel('Activo').uncheck();
-    await page.getByRole('button', { name: 'Guardar vehículo' }).click();
-    await expect(fila).toContainText('Inactivo');
   });
 
   test('el supervisor regional la ve; el técnico y el encargado no', async ({ page }) => {

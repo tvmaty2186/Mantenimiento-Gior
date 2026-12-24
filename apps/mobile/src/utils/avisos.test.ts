@@ -8,6 +8,10 @@ describe('rutaDeAviso', () => {
     expect(rutaDeAviso({ entidad: 'ordenes_trabajo', entidad_id: ID })).toBe(`/ot/${ID}`);
     expect(rutaDeAviso({ enlace: `/admin/ordenes/${ID}` })).toBe(`/ot/${ID}`);
   });
+  it('los del vehículo abren Vehículo asignado; los de coordinación no', () => {
+    expect(rutaDeAviso({ tipo: 'vehiculo.multa', entidad: 'vehiculos', entidad_id: ID })).toBe('/vehiculo');
+    expect(rutaDeAviso({ tipo: 'vehiculo.gestion', entidad: 'vehiculos', entidad_id: ID })).toBe('/');
+  });
   it('sin OT, va a la lista', () => {
     expect(rutaDeAviso({ entidad: 'entregas', entidad_id: ID, enlace: '/admin/entregas' })).toBe('/');
     expect(rutaDeAviso({ enlace: '/admin/ordenes/nueva' })).toBe('/');

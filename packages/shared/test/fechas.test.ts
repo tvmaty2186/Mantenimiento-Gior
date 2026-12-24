@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  diaMesHoraLatina, esSinHora, fechaHoraLatina, fechaLatina, fechaProgramadaLatina, horaLatina, horaProgramada, HORAS_PROGRAMADA,
+  cuandoFue, diaMesHoraLatina, esSinHora, fechaHoraLatina, fechaLatina, fechaProgramadaLatina, horaLatina, horaProgramada, HORAS_PROGRAMADA,
   latinoAValor, mascaraFecha, unirFechaHora, valorALatino,
 } from '../src/fechas';
 
@@ -80,5 +80,14 @@ describe('OT sin hora (ADR 133)', () => {
     expect(HORAS_PROGRAMADA.at(-1)).toBe('23:45');
     expect(HORAS_PROGRAMADA).not.toContain('00:00');
     expect(HORAS_PROGRAMADA).toHaveLength(95);
+  });
+});
+
+describe('cuandoFue', () => {
+  const ahora = new Date('2026-12-24T20:00:00Z');
+  it('hoy, ayer o la fecha, con la hora de Argentina', () => {
+    expect(cuandoFue('2026-12-24T17:20:00Z', ahora)).toBe('hoy 14:20');
+    expect(cuandoFue('2026-12-24T02:59:00Z', ahora)).toBe('ayer 23:59');
+    expect(cuandoFue('2026-12-22T11:05:00Z', ahora)).toBe('22/12/2026 08:05');
   });
 });

@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { textos } from '@gior/ui/textos';
 import { repositorio } from '@/lib/datos';
-import type { ParaVehiculo, Resultado } from '@/lib/datos/tipos';
+import type { Resultado } from '@/lib/datos/tipos';
 import { contexto } from '@/lib/contexto';
 import { esDia, inicioDia, sumarDias } from '@/lib/fechas';
 import { tocaDia } from '@/lib/turnos';
@@ -54,11 +54,23 @@ export async function sacarDeCuadrilla(integranteId: string): Promise<EstadoCuad
   return cerrar(await (await repositorio()).sacarDeCuadrilla(integranteId), textos.mensajes.cuadrillaCambiada);
 }
 
-/** Da, cambia o quita (null) el vehículo del día (ADR 155). */
-export async function asignarVehiculo(vehiculoId: string | null, para: ParaVehiculo): Promise<EstadoCuadrillas> {
+/** Le da el vehículo a esa persona: pasa a su nombre cuando lo recibe en la app (ADR 156). */
+export async function darVehiculo(vehiculoId: string, usuarioId: string): Promise<EstadoCuadrillas> {
   const { empresa } = await contexto();
-  if (!empresa || !para || ('usuarioId' in para ? !esDia(para.fecha) : !para.cuadrillaId)) return { mensaje: RECARGAR };
-  return cerrar(await (await repositorio()).asignarVehiculo(empresa.id, vehiculoId, para), textos.mensajes.vehiculoCambiado);
+  if (!empresa || !vehiculoId) return { mensaje: RECARGAR };
+  if (!usuarioId) return { mensaje: textos.vehiculos.elegiQuien };
+  return cerrar(await (await repositorio()).entregarVehiculo(empresa.id, vehiculoId, usuarioId), textos.vehiculos.dado);
+}
+
+/** Deja libre el que tiene o, si todavía no lo recibió, cancela la entrega. */
+export async function dejarVehiculo(vehiculoId: string, entregaPendienteId: string | null): Promise<EstadoCuadrillas> {
+  const { empresa } = await contexto();
+  if (!empresa || !vehiculoId) return { mensaje: RECARGAR };
+  const repo = await repositorio();
+  return cerrar(
+    entregaPendienteId ? await repo.cancelarEntregaVehiculo(entregaPendienteId) : await repo.entregarVehiculo(empresa.id, vehiculoId, null),
+    textos.vehiculos.quedoLibre,
+  );
 }
 
 export async function terminarCuadrilla(cuadrillaId: string): Promise<EstadoCuadrillas> {

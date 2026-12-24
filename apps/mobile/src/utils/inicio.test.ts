@@ -22,7 +22,10 @@ describe('botones del inicio (ADR 121)', () => {
     expect(b.find((x) => x.ruta === '/informe')).toMatchObject({ titulo: 'Informe diario', detalle: 'OT y tareas del día' });
   });
   it('sin pendientes no hay burbuja y el detalle lo dice', () => {
+    const v = botonesInicio(TECNICO, { ...RESUMEN_VACIO, vehiculo: { nombre: 'Kangoo 1', pendientes: 2 } }, 0).find((x) => x.ruta === '/vehiculo');
+    expect(v).toMatchObject({ titulo: 'Vehículo asignado', detalle: 'Kangoo 1', cantidad: 2 });
     const b = botonesInicio(TECNICO, RESUMEN_VACIO, 0);
+    expect(b.some((x) => x.ruta === '/vehiculo')).toBe(false);
     expect(b.every((x) => x.cantidad === 0)).toBe(true);
     expect(b.find((x) => x.ruta === '/almanaque')?.detalle).toBe('Sin OT abiertas');
     expect(b.find((x) => x.ruta === '/locales')).toBeUndefined();

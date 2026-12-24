@@ -91,7 +91,9 @@ function Navegacion() {
         <Stack.Screen name="materiales" options={{ ...barra, title: textos.titulos.misPedidosMateriales }} />
         <Stack.Screen name="pedir" options={{ ...barra, title: textos.titulos.pedirMateriales }} />
         <Stack.Screen name="a-cargo" options={{ ...barra, title: textos.inicio.herramientas }} />
-        <Stack.Screen name="vehiculo" options={{ ...barra, title: textos.titulos.elegirVehiculo }} />
+        <Stack.Screen name="vehiculo" options={{ ...barra, title: textos.vehiculos.asignado }} />
+        <Stack.Screen name="recibir-vehiculo" options={{ ...barra, title: textos.vehiculos.recibir }} />
+        <Stack.Screen name="entregar-vehiculo" options={{ ...barra, title: textos.vehiculos.entregar }} />
         <Stack.Screen name="cuadrilla" options={{ ...barra, title: textos.titulos.miCuadrilla }} />
         <Stack.Screen name="informe" options={{ ...barra, title: textos.titulos.informeDiario }} />
       </Stack.Protected>

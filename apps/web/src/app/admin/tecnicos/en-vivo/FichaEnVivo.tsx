@@ -129,7 +129,7 @@ function Contenido({
           titulo={t.vehiculo}
           color="#a16207"
           valor={vehiculo?.nombre ?? textos.botones.sinVehiculo}
-          detalle={vehiculo ? [vehiculo.conductor ? t.maneja.replace('{quien}', vehiculo.conductor) : null, vehiculo.patente].filter(Boolean).join(' · ') : null}
+          detalle={vehiculo ? [vehiculo.conductor ? (vehiculo.pendiente ? textos.vehiculos.faltaQueReciba : t.loTiene).replace('{quien}', vehiculo.conductor) : null, vehiculo.patente].filter(Boolean).join(' · ') : null}
         />
       </dl>
 

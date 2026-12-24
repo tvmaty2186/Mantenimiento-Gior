@@ -21,7 +21,7 @@ export interface IntegranteCuadrilla {
   gestionable: boolean;
 }
 
-/** Vehículo de la empresa (ADR 155). Rotan: quién lo lleva se elige cada día. */
+/** Vehículo de la empresa. Tiene un responsable desde que lo recibe hasta que lo recibe otro (ADR 156). */
 export interface Vehiculo {
   id: string;
   nombre: string;
@@ -29,12 +29,17 @@ export interface Vehiculo {
   modelo: string | null;
 }
 export interface VehiculoDelDia extends Vehiculo {
-  /** "Cuadrilla 2" o el técnico que anda solo; null si está libre. */
+  /** El técnico que lo tiene ahora; null si está libre. */
   loTiene: string | null;
+  loTieneId: string | null;
+  kilometros: number | null;
 }
 export interface VehiculoEnUso extends Vehiculo {
   conductorId: string | null;
   conductor: string | null;
+  /** Se lo dieron y todavía no lo recibió. */
+  pendiente: boolean;
+  entregaId: string | null;
 }
 
 export interface Cuadrilla {
@@ -77,7 +82,7 @@ export interface EstadoMiCuadrilla {
   puede: boolean;
   cuadrillas: MiCuadrilla[];
   companeros: Array<{ id: string; nombre: string; cuadrilla: number | null }>;
-  /** El que lleva hoy si anda solo. */
+  /** El que tiene a su nombre. */
   vehiculo: VehiculoEnUso | null;
   vehiculos: VehiculoDelDia[];
 }
@@ -87,11 +92,11 @@ const txt = (v: unknown) => (v === null || v === undefined ? null : String(v));
 const lista = (v: unknown) => (Array.isArray(v) ? (v as Fila[]) : []);
 
 const leerVehiculo = (v: Fila): Vehiculo => ({ id: String(v.id), nombre: String(v.nombre ?? ''), patente: txt(v.patente), modelo: txt(v.modelo) });
-const leerDelDia = (x: unknown): VehiculoDelDia[] => lista(x).map((v) => ({ ...leerVehiculo(v), loTiene: txt(v.lo_tiene) }));
+const leerDelDia = (x: unknown): VehiculoDelDia[] => lista(x).map((v) => ({ ...leerVehiculo(v), loTiene: txt(v.lo_tiene), loTieneId: txt(v.lo_tiene_id), kilometros: v.kilometros === null || v.kilometros === undefined ? null : Number(v.kilometros) }));
 const leerEnUso = (x: unknown): VehiculoEnUso | null => {
   if (!x || typeof x !== 'object') return null;
   const v = x as Fila;
-  return { ...leerVehiculo(v), conductorId: txt(v.conductor_id), conductor: txt(v.conductor) };
+  return { ...leerVehiculo(v), conductorId: txt(v.conductor_id), conductor: txt(v.conductor), pendiente: v.pendiente === true, entregaId: txt(v.entrega_id) };
 };
 
 const leerIntegrante = (i: Fila): IntegranteCuadrilla => ({

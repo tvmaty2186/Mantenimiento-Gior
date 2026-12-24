@@ -51,5 +51,5 @@ barra de arriba en un renglón.
 ## Consecuencias
 - El **vehículo del legajo** queda para el fijo o propio; los que rotan se cargan en Vehículos (ADR 155). No se unieron:
   son datos distintos.
-- El texto nuevo de la guardia en la app sale con la próxima versión de la app.
+- En la app solo cambia el texto de la guardia.
 - Migración `20261224001000_arreglos_del_informe.sql`, prueba 096.

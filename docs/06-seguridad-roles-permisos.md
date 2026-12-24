@@ -125,6 +125,9 @@ En la interfaz, el mismo catálogo define qué menús y botones se muestran (car
 - Aceptación registrada por versión de términos; si cambian, se pide aceptar de nuevo.
 - Sin seguimiento continuo; consultas a demanda solo por roles autorizados, auditadas, y opcionalmente limitadas a horario laboral.
 - Retención configurable y eliminación automática de ubicaciones antiguas.
+- **Vehículos (ADR 156):** la historia de quién tuvo cada uno, los controles y las multas los ve quien tiene `vehiculos.administrar`.
+  El técnico ve el que lleva, lo que le entregan, cómo recibieron el que tenía y sus propias multas, nunca las de otro. Todo se
+  escribe por funciones de la base; las tablas no aceptan cambios directos.
 - **Celular del técnico (ADR 157):** el encargado del local lo ve solo mientras el técnico está en un turno publicado de
   trabajo o guardia, para escribirle por WhatsApp; lo controla la base (`tecnicos_del_local`, `contactos_del_pedido`). El
   del Supervisor regional del local se ve siempre.

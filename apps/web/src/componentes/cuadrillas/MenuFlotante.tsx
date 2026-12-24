@@ -45,13 +45,19 @@ export function MenuFlotante({ titulo, punto, items, alCerrar }: { titulo: strin
     const afuera = (e: Event) => {
       if (!ref.current?.contains(e.target as Node)) cerrar.current();
     };
+    // El aviso de un movimiento que ya había terminado al abrirlo llega después: ese no lo cierra.
+    const alAbrir = { x: window.scrollX, y: window.scrollY };
+    const seMovio = (e: Event) => {
+      if (e.target === document && window.scrollX === alAbrir.x && window.scrollY === alAbrir.y) return;
+      afuera(e);
+    };
     document.addEventListener('pointerdown', afuera, true);
     window.addEventListener('resize', afuera);
-    window.addEventListener('scroll', afuera, true);
+    window.addEventListener('scroll', seMovio, true);
     return () => {
       document.removeEventListener('pointerdown', afuera, true);
       window.removeEventListener('resize', afuera);
-      window.removeEventListener('scroll', afuera, true);
+      window.removeEventListener('scroll', seMovio, true);
       antes?.focus({ preventScroll: true });
     };
   }, []);

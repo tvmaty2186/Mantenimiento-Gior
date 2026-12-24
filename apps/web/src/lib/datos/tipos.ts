@@ -1,4 +1,4 @@
-import type { CuadrillasDelDia, DiaConActividad, EnVivo, GrupoLista, InformeDiario, Vehiculo } from '@gior/shared';
+import type { CuadrillasDelDia, DiaConActividad, EnVivo, EstadoVehiculo, GrupoLista, HistorialVehiculo, InformeDiario, ReglaVehiculo } from '@gior/shared';
 import type { ReporteLocal } from '@gior/shared';
 import type {
   OrigenError,
@@ -387,20 +387,36 @@ export interface Area {
   version: number;
 }
 
-/** Vehículo de la lista (ADR 155). */
-export interface VehiculoDeLista extends Vehiculo {
-  activo: boolean;
-  version: number;
-}
 export interface DatosVehiculo {
   nombre: string;
   /** Sin espacios ni guiones, en mayúsculas. */
   patente: string | null;
   modelo: string | null;
+  kilometros: number | null;
   activo: boolean;
 }
-/** Para quién es el vehículo: una cuadrilla (con quién maneja) o un técnico que ese día anda solo. */
-export type ParaVehiculo = { cuadrillaId: string; conductorId: string | null } | { usuarioId: string; fecha: string };
+/** Evento automático (ADR 156) sin lo que pone la base. */
+export type DatosRegla = Omit<ReglaVehiculo, 'id' | 'version'>;
+/** Quién tenía un vehículo en una fecha (y hora). */
+export interface TeniaVehiculo {
+  id: string;
+  nombre: string;
+  desde: string;
+  hasta: string | null;
+}
+export interface DatosMulta {
+  vehiculoId: string;
+  usuarioId: string | null;
+  fecha: string;
+  hora: string | null;
+  motivo: string;
+  lugar: string | null;
+  acta: string | null;
+  importe: number | null;
+  venceEl: string | null;
+  pagadaEn: string | null;
+  anulada: boolean;
+}
 
 /** Tipo de equipo de la lista de la empresa (ADR 111). El equipo guarda el nombre. */
 export interface TipoEquipo {
@@ -1719,10 +1735,21 @@ export interface Repositorio {
   /** Dónde está cada técnico ahora (ADR 155). null si no puede verlo; el supervisor regional ve a sus técnicos a cargo. */
   cuadrillasEnVivo(empresaId: string): Promise<EnVivo | null>;
   /** Todos los vehículos, activos o no, por nombre. */
-  vehiculos(empresaId: string): Promise<VehiculoDeLista[]>;
+  /** Vehículos (ADR 156): quién tiene cada uno, cómo lo recibió y qué le falta. Null sin permiso. */
+  estadoVehiculos(empresaId: string): Promise<EstadoVehiculo[] | null>;
+  historialVehiculo(empresaId: string, vehiculoId: string): Promise<HistorialVehiculo | null>;
   guardarVehiculo(empresaId: string, id: string | null, datos: DatosVehiculo, version: number | null): Promise<Resultado<{ id: string }>>;
-  /** Da, cambia o quita (vehiculoId null) el vehículo del día. Si lo tenía otro, se lo saca. */
-  asignarVehiculo(empresaId: string, vehiculoId: string | null, para: ParaVehiculo): Promise<Resultado>;
+  /** Le toca a esa persona (lo recibe cuando completa el control) o, con null, queda libre. */
+  entregarVehiculo(empresaId: string, vehiculoId: string, usuarioId: string | null): Promise<Resultado>;
+  /** Arrepentirse de una entrega que todavía no se recibió. */
+  cancelarEntregaVehiculo(entregaId: string): Promise<Resultado>;
+  quienTeniaVehiculo(empresaId: string, vehiculoId: string, fecha: string, hora: string | null): Promise<TeniaVehiculo[]>;
+  reglasVehiculo(empresaId: string): Promise<ReglaVehiculo[]>;
+  guardarReglaVehiculo(empresaId: string, id: string | null, datos: DatosRegla, version: number | null): Promise<Resultado>;
+  crearEventoVehiculo(empresaId: string, vehiculoId: string, datos: { titulo: string; detalle: string | null; venceEl: string | null }): Promise<Resultado>;
+  /** Hecho o cancelado. */
+  cerrarEventoVehiculo(eventoId: string, hecho: boolean): Promise<Resultado>;
+  guardarMultaVehiculo(empresaId: string, id: string | null, datos: DatosMulta, version: number | null): Promise<Resultado>;
   /** Pedidos de ubicación en vivo hechos desde `desde` (ISO), del más nuevo al más viejo (ADR 095). */
   pedidosUbicacion(empresaId: string, desde: string): Promise<PedidoUbicacion[]>;
   /** Le pide la ubicación al celular de una persona (solo en el horario de seguimiento). */

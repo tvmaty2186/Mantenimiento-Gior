@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { IntegranteCuadrilla, MiCuadrilla } from '@gior/shared';
-import { companerosDeHoy, opcionesVehiculo, vistaCuadrilla } from './cuadrillas';
+import { companerosDeHoy, vistaCuadrilla } from './cuadrillas';
 
 const HOY = '2026-12-24';
 const i = (nombre: string, estado: IntegranteCuadrilla['estado']): IntegranteCuadrilla => ({ id: `i-${nombre}`, usuarioId: nombre, nombre, estado, desde: null, hasta: null, gestionable: false });
@@ -31,17 +31,5 @@ describe('tarjeta de cuadrilla (ADR 154)', () => {
   it('para quiénes queda lo que cargo', () => {
     expect(companerosDeHoy([c('confirmado', [i('Pedro', 'confirmado'), i('Ana', 'invitado')])], 'Yo', HOY)).toEqual(['Pedro']);
     expect(companerosDeHoy([c('invitado', [i('Pedro', 'confirmado')])], 'Yo', HOY)).toEqual([]);
-  });
-  it('vehículos: el mío, los libres y los que tiene otro', () => {
-    const auto = { id: 'k', nombre: 'Kangoo', patente: null, modelo: null };
-    const datos = {
-      puede: true, companeros: [], vehiculo: null, cuadrillas: [c('confirmado', [], { vehiculo: { ...auto, conductorId: null, conductor: null } })],
-      vehiculos: [{ ...auto, loTiene: 'Cuadrilla 2' }, { ...auto, id: 'p', loTiene: 'Eva' }, { ...auto, id: 'l', loTiene: null }],
-    };
-    const r = opcionesVehiculo(datos, 'c');
-    expect(r.actual?.id).toBe('k');
-    expect(r.opciones.map((o) => [o.v.id, o.mio, o.deOtro])).toEqual([['k', true, null], ['p', false, 'Eva'], ['l', false, null]]);
-    expect(opcionesVehiculo(datos).actual).toBeNull();
-    expect(opcionesVehiculo(null).opciones).toEqual([]);
   });
 });

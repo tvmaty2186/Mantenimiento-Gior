@@ -169,3 +169,11 @@ export function unirFechaHora(dia: string, hora: string): string | null | undefi
   if (!hm || Number(hm[1]) > 23 || Number(hm[2]) > 59) return undefined;
   return `${d}T${h}`;
 }
+
+/** "hoy 14:20", "ayer 18:05" o "22/12/2026 08:05" (en hora de Argentina). */
+export function cuandoFue(iso: string, ahora: Date = new Date()): string {
+  const dia = fechaLatina(iso);
+  if (dia === fechaLatina(ahora)) return `hoy ${horaLatina(iso)}`;
+  if (dia === fechaLatina(new Date(ahora.getTime() - 86_400_000))) return `ayer ${horaLatina(iso)}`;
+  return fechaHoraLatina(iso);
+}

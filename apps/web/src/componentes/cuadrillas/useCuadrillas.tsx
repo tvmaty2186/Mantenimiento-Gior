@@ -4,7 +4,8 @@ import { useMemo, useState, useTransition, type ReactNode } from 'react';
 import { CircleCheckBig, Truck, UserMinus, UserPlus, Users } from 'lucide-react';
 import { colorCuadrilla, cuadrillaDe, nombresJuntos, quienesManejan, vigentes, type Cuadrilla, type CuadrillasDelDia, type VehiculoEnUso } from '@gior/shared';
 import { Alerta, Boton, Entrada, Ventana, textos } from '@gior/ui';
-import { armarCuadrilla, asignarVehiculo, sacarDeCuadrilla, sumarACuadrilla, terminarCuadrilla, type EstadoCuadrillas } from '@/app/admin/tecnicos/cuadrillas/acciones';
+import { armarCuadrilla, darVehiculo, dejarVehiculo, sacarDeCuadrilla, sumarACuadrilla, terminarCuadrilla, type EstadoCuadrillas } from '@/app/admin/tecnicos/cuadrillas/acciones';
+import { diaDe } from '@/lib/fechas';
 import { MenuFlotante, type ItemMenuFlotante, type PuntoMenu } from './MenuFlotante';
 import { nombreCuadrilla } from './ChapaCuadrilla';
 import { ElegirVehiculo, type EleccionVehiculo } from './ElegirVehiculo';
@@ -41,25 +42,27 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
     setVentana(v);
   };
 
-  /** Vehículo del día: el de la cuadrilla o, si anda solo, el del técnico (ADR 155). */
+  /** Los vehículos cambian de mano en el momento: solo se dan mirando el día de hoy (ADR 156). */
+  const conVehiculos = dia.fecha === diaDe(new Date());
+  /** El de la cuadrilla o, si anda solo, el del técnico. */
   const vehiculoDe = (usuarioId: string) => {
     const suya = cuadrillaDe(dia, usuarioId)?.cuadrilla;
     if (suya) return vehiculoDeCuadrilla(suya);
     const s = dia.sueltos.find((x) => x.id === usuarioId);
     if (!s) return;
     setEstado({});
-    setDeVehiculo({ para: { usuarioId, fecha: dia.fecha }, titulo: s.nombre, actual: s.vehiculo, manejan: [] });
+    setDeVehiculo({ titulo: s.nombre, actual: s.vehiculo, manejan: [{ id: s.id, nombre: s.nombre }] });
   };
   const vehiculoDeCuadrilla = (c: Cuadrilla) => {
     setEstado({});
-    setDeVehiculo({ para: { cuadrillaId: c.id, conductorId: c.vehiculo?.conductorId ?? null }, titulo: nombreCuadrilla(c.numero), actual: c.vehiculo, manejan: quienesManejan(dia, c.id) });
+    setDeVehiculo({ titulo: nombreCuadrilla(c.numero), actual: c.vehiculo, manejan: quienesManejan(dia, c.id) });
   };
-  const itemVehiculo = (actual: VehiculoEnUso | null | undefined, alElegir: () => void): ItemMenuFlotante => ({
+  const itemVehiculo = (actual: VehiculoEnUso | null | undefined, alElegir: () => void): ItemMenuFlotante[] => !conVehiculos ? [] : [{
     id: 'vehiculo',
     texto: actual ? `${textos.botones.cambiarVehiculo}: ${actual.nombre}` : textos.botones.elegirVehiculo,
     icono: <Truck className="size-5" />,
     alElegir,
-  });
+  }];
 
   // Todos los técnicos que se pueden mover, con la cuadrilla en la que están.
   const tecnicos = useMemo(() => {
@@ -88,7 +91,7 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
         icono: <span className="size-4 rounded-full" style={{ backgroundColor: colorCuadrilla(c.numero) }} />,
         alElegir: () => sumar(c.id, [id]),
       })),
-      itemVehiculo(actual ? actual.cuadrilla.vehiculo : dia.sueltos.find((s) => s.id === id)?.vehiculo, () => vehiculoDe(id)),
+      ...itemVehiculo(actual ? actual.cuadrilla.vehiculo : dia.sueltos.find((s) => s.id === id)?.vehiculo, () => vehiculoDe(id)),
       ...(actual
         ? [{ id: 'sacar', texto: textos.botones.sacarDeCuadrilla, icono: <UserMinus className="size-5" />, peligro: true, alElegir: () => sacar(actual.integrante.id) }]
         : []),
@@ -103,7 +106,7 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
       nombre: nombreCuadrilla(c.numero),
       punto,
       items: [
-        itemVehiculo(c.vehiculo, () => vehiculoDeCuadrilla(c)),
+        ...itemVehiculo(c.vehiculo, () => vehiculoDeCuadrilla(c)),
         { id: 'sumar', texto: textos.botones.sumarAAlguien, icono: <UserPlus className="size-5" />, alElegir: () => elegir({ modo: 'sumar', cuadrillaId: c.id, numero: c.numero }) },
         ...(vigentes(c).every((i) => i.gestionable)
           ? [{ id: 'terminar', texto: textos.botones.terminarCuadrilla, icono: <CircleCheckBig className="size-5" />, peligro: true, alElegir: () => terminar(c.id) }]
@@ -138,12 +141,16 @@ export function useCuadrillas(dia: CuadrillasDelDia, alTerminar?: () => void) {
         enviando={enviando}
         error={estado.ok ? undefined : estado.mensaje}
         alCerrar={() => setDeVehiculo(null)}
-        alListo={(vehiculoId, para) => correr(() => asignarVehiculo(vehiculoId, para))}
+        alListo={(vehiculoId, usuarioId) => {
+          const actual = deVehiculo?.actual;
+          if (vehiculoId) correr(() => darVehiculo(vehiculoId, usuarioId));
+          else if (actual) correr(() => dejarVehiculo(actual.id, actual.pendiente ? actual.entregaId : null));
+        }}
       />
     </>
   );
 
-  return { piezas, enviando, abrirMenu, abrirMenuCuadrilla, vehiculoDe, vehiculoDeCuadrilla, elegir, ocupado: menu !== null || ventana !== null || deVehiculo !== null, armar, sumar, sacar, terminar, gestiona: (id: string) => tecnicos.some((t) => t.id === id) };
+  return { piezas, conVehiculos, enviando, abrirMenu, abrirMenuCuadrilla, vehiculoDe, vehiculoDeCuadrilla, elegir, ocupado: menu !== null || ventana !== null || deVehiculo !== null, armar, sumar, sacar, terminar, gestiona: (id: string) => tecnicos.some((t) => t.id === id) };
 }
 
 /** Lista con tildes: cada técnico y, si ya está en una, en qué cuadrilla. */

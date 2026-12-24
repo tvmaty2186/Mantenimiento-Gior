@@ -71,7 +71,12 @@ export default function DetalleAviso() {
         <Boton onPress={() => router.push(`/entrega/${entrega}`)}>{textos.botones.confirmar}</Boton>
       ) : null}
       {a && a.leida_en ? <Text style={estilos.leido}>{`${textos.etiquetas.leidoEl} ${fechaHora(a.leida_en)}`}</Text> : null}
-      {a && !a.leida_en && !entrega ? (
+      {a && ot === '/vehiculo' ? (
+        <Boton cargando={confirmando} onPress={() => void (a.leida_en ? Promise.resolve() : confirmar()).then(() => router.push('/vehiculo'))}>
+          {textos.vehiculos.verVehiculoBoton}
+        </Boton>
+      ) : null}
+      {a && !a.leida_en && !entrega && ot !== '/vehiculo' ? (
         <Boton onPress={confirmar} cargando={confirmando}>
           {textos.botones.confirmoLectura}
         </Boton>
@@ -81,7 +86,7 @@ export default function DetalleAviso() {
           {textos.inicio.turnos}
         </Boton>
       ) : null}
-      {a && a.leida_en && ot !== '/' ? (
+      {a && a.leida_en && ot !== '/' && ot !== '/vehiculo' ? (
         <Boton variante="secundario" onPress={() => router.push(ot)}>
           {textos.botones.verOt}
         </Boton>
