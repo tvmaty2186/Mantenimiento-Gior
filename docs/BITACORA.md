@@ -365,6 +365,8 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-24)
+**Devolución en la app (24/12, ADR 160):** migración `20261224001200_devolucion_en_la_app.sql` (prueba 098); pantalla
+`app/devolucion/[id].tsx`. Sigue: rediseño de la lista de avisos de la app (primero la maqueta, que la apruebe el dueño).
 **Firma en la app (24/12, ADR 159):** migración `20261224001100_firma_en_la_app.sql` (prueba 097). Herramientas y retiros en pañol
 quedan **Por confirmar** (`confirmada_en`, `dada_en`) hasta que el técnico firma en `app/entrega/[id].tsx`.
 **Arreglos de la prueba completa (24/12, ADR 158):** `componentes/irAlMensaje.ts` (mensajes a la vista, dentro de
@@ -873,5 +875,6 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-24 | **Reportar un problema más corto y WhatsApp desde el portal** (ADR 157, migración `20261224000500`, aplicada en producción): menos preguntas, prioridad en lista, y el local le escribe al técnico en turno o al supervisor regional. |
 | 2026-12-24 | **Entrega de vehículos entre técnicos** (ADR 156, migración `20261224000600`, aplicada en producción; app por EAS): control al recibir, historial de quién lo tuvo, pendientes automáticos y a mano que van con el vehículo, y multas que le llegan a quien lo llevaba. |
 | 2026-12-24 | **Todo lo que recibe el técnico lo firma en su app** (ADR 159, migración `20261224001100`, aplicada en producción; app por EAS): herramientas y retiros en pañol ya no se firman en el panel. |
+| 2026-12-24 | **La devolución de herramientas también se firma en la app** (ADR 160, migración `20261224001200`, aplicada en producción; app por EAS): el pañol la registra y la herramienta queda libre en el momento. |
 | 2026-12-24 | **Prueba completa del panel y arreglos** (ADR 158, migración `20261224001000`): 10 puntos y los detalles corregidos; el formulario obligatorio en Nueva OT queda por regla del dueño. Migración aplicada en producción; app por EAS (un texto). |
 | 2026-12-24 | **Retoque después de volver a probar en el sistema publicado** (ADR 158, sin migración): las listas entran enteras en 1366 px (OT, solicitudes, herramientas, personal, tablero por local, indicadores), en el celular la barra de arriba va en un renglón (solo el logo) y el Historial nombra todos los registros y permisos con palabras de pantalla. |

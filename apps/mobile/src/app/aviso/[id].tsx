@@ -8,7 +8,7 @@ import { Pantalla } from '@/components/pantalla';
 import { aviso as leerAviso, confirmarLectura, type AvisoApp } from '@/lib/notificaciones';
 import { colores, espacio, letra } from '@/theme';
 import { rutaDeAviso } from '@/utils/avisos';
-import { entregaDeAviso } from '@/utils/entregas';
+import { devolucionDeAviso, entregaDeAviso } from '@/utils/entregas';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { fechaHora } from '@/utils/fechas';
 
@@ -52,6 +52,7 @@ export default function DetalleAviso() {
 
   const ot = a ? rutaDeAviso(a) : '/';
   const entrega = a ? entregaDeAviso(a) : null;
+  const devolucion = devolucionDeAviso(a);
   // Turnos publicados o cambiados (ADR 147): después de leerlo, abre Mis turnos.
   const esDeTurnos = !!a?.enlace?.startsWith('/admin/turnos');
   return (
@@ -70,13 +71,16 @@ export default function DetalleAviso() {
       {entrega ? (
         <Boton onPress={() => router.push(`/entrega/${entrega}`)}>{textos.botones.confirmarYFirmar}</Boton>
       ) : null}
+      {devolucion ? (
+        <Boton onPress={() => router.push(`/devolucion/${devolucion}`)}>{textos.botones.firmarDevolucion}</Boton>
+      ) : null}
       {a && a.leida_en ? <Text style={estilos.leido}>{`${textos.etiquetas.leidoEl} ${fechaHora(a.leida_en)}`}</Text> : null}
       {a && ot === '/vehiculo' ? (
         <Boton cargando={confirmando} onPress={() => void (a.leida_en ? Promise.resolve() : confirmar()).then(() => router.push('/vehiculo'))}>
           {textos.vehiculos.verVehiculoBoton}
         </Boton>
       ) : null}
-      {a && !a.leida_en && !entrega && ot !== '/vehiculo' ? (
+      {a && !a.leida_en && !entrega && !devolucion && ot !== '/vehiculo' ? (
         <Boton onPress={confirmar} cargando={confirmando}>
           {textos.botones.confirmoLectura}
         </Boton>

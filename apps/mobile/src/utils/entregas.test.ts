@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { firmaValida } from '@gior/shared';
-import { entregaDeAviso, sumarPunto, textoItem } from './entregas';
+import { devolucionDeAviso, entregaDeAviso, sumarPunto, textoItem } from './entregas';
 
 const ID = '3f1c2a9e-1b2c-4d5e-8f90-123456789abc';
 
@@ -41,5 +41,10 @@ describe('entregaDeAviso', () => {
     expect(entregaDeAviso({ entidad: 'herramientas', entidad_id: ID, enlace: `/admin/herramientas/${ID}` })).toBeNull();
     expect(entregaDeAviso({ enlace: '/admin/entregas/nueva' })).toBeNull();
     expect(entregaDeAviso(null)).toBeNull();
+    // Una devolución usa la misma asignación, pero se firma en otra pantalla (ADR 160).
+    const devuelta = { tipo: 'herramienta.devuelta', entidad: 'asignaciones_herramienta', entidad_id: ID };
+    expect(entregaDeAviso(devuelta)).toBeNull();
+    expect(devolucionDeAviso(devuelta)).toBe(ID);
+    expect(devolucionDeAviso({ tipo: 'herramienta.entregada', entidad_id: ID })).toBeNull();
   });
 });

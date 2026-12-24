@@ -24,7 +24,7 @@ además podía marcar "Firmo escribiendo mi nombre" en lugar del técnico.
 ## Consecuencias
 - (+) La constancia es siempre del técnico, con su cuenta, su firma y la hora del servidor.
 - (−) Sin señal no se puede firmar: queda por confirmar hasta que tenga conexión.
-- La **devolución** de una herramienta se sigue firmando en el panel, en el momento de devolverla.
+- La **devolución** de una herramienta se sigue firmando en el panel (cambió con el ADR 160: también va en la app).
 - El aviso "Te prestaron: …" pasa a **Para hacer** (ADR 158): ahora pide la firma.
 - Migración `20261224001100_firma_en_la_app.sql`; prueba `097_firma_en_la_app.sql`; `apps/web/e2e/herramientas.spec.ts`,
   `solicitudes.spec.ts` y `seguimiento.spec.ts`.

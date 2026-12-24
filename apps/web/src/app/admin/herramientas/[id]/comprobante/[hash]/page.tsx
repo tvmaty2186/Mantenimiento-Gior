@@ -18,7 +18,7 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactN
 }
 
 /**
- * Comprobante de entrega (préstamo o asignación, firmada por el técnico en su app) o de devolución de una herramienta (ADR 053).
+ * Comprobante de entrega (préstamo o asignación) o de devolución de una herramienta, firmadas por el técnico en su app (ADR 053, 159 y 160).
  * El movimiento se busca por su huella SHA-256; solo los firmados tienen comprobante. Lo ve quien ve la herramienta.
  */
 export default async function PaginaComprobanteHerramienta({ params }: { params: Promise<{ id: string; hash: string }> }) {
@@ -29,9 +29,9 @@ export default async function PaginaComprobanteHerramienta({ params }: { params:
   const repo = await repositorio();
   const h = await repo.herramienta(empresa.id, id);
   if (!h) notFound();
-  const m = h.historial.find((x) => x.hash === p.hash && x.nombreFirma && (x.tipo === 'entrega' || x.tipo === 'recepcion' || x.tipo === 'devolucion'));
+  const m = h.historial.find((x) => x.hash === p.hash && x.nombreFirma);
   if (!m) notFound();
-  const titulo = m.tipo !== 'devolucion' ? textos.titulos.comprobanteEntregaHerramienta : textos.titulos.comprobanteDevolucion;
+  const titulo = m.tipo === 'devolucion' || m.tipo === 'firma_devolucion' ? textos.titulos.comprobanteDevolucion : textos.titulos.comprobanteEntregaHerramienta;
 
   return (
     <div className="flex w-full flex-col gap-6">

@@ -65,7 +65,7 @@ select is((select count(*)::int from public.herramienta_movimientos where herram
   'La firma queda en el historial');
 select is((select count(*)::int from public.herramientas), 2, 'El técnico ve las herramientas que tiene');
 select is((select count(*)::int from public.asignaciones_herramienta), 2, 'Y sus asignaciones');
-select throws_ok(format($$ select public.devolver_herramienta(%L, 'ok', null, 'Tec', null, true) $$, :'prest'), '42501', null, 'El técnico no se recibe a sí mismo');
+select throws_ok(format($$ select public.devolver_herramienta(%L, 'ok', null) $$, :'prest'), '42501', null, 'El técnico no se recibe a sí mismo');
 select throws_ok(format($$ insert into public.herramientas (empresa_id, codigo, nombre) values (%L, 'X-1', 'X') $$, :'emp_a'), '42501', null, 'El técnico no da de alta');
 reset role;
 
@@ -87,10 +87,10 @@ set local role authenticated;
 select throws_ok(format($$ select public.extender_prestamo(%L, now() - interval '1 day', null) $$, :'prest'), '22023', null, 'La extensión es a futuro');
 select public.extender_prestamo(:'prest', now() + interval '10 days', 'Sigue la obra');
 select is((select avisado_vencido_en from public.asignaciones_herramienta where id = :'prest'), null, 'Extender reinicia los avisos');
-select throws_ok(format($$ select public.devolver_herramienta(%L, 'danada', null, 'Tec', null, true) $$, :'prest'), '22023', null, 'Dañada pide nota');
-select is(public.devolver_herramienta(:'prest', 'danada', 'Mandril flojo', 'Técnico Uno', null, true)::text, 'en_reparacion', 'Dañada va a reparación');
-select throws_ok(format($$ select public.devolver_herramienta(%L, 'ok', null, 'Tec', null, true) $$, :'prest'), '22023', null, 'No se devuelve dos veces');
-select is(public.devolver_herramienta(:'asig', 'no_devuelta', 'La perdió', null, null)::text, 'extraviada', 'No devuelta queda extraviada');
+select throws_ok(format($$ select public.devolver_herramienta(%L, 'danada', null) $$, :'prest'), '22023', null, 'Dañada pide nota');
+select is(public.devolver_herramienta(:'prest', 'danada', 'Mandril flojo')::text, 'en_reparacion', 'Dañada va a reparación');
+select throws_ok(format($$ select public.devolver_herramienta(%L, 'ok', null) $$, :'prest'), '22023', null, 'No se devuelve dos veces');
+select is(public.devolver_herramienta(:'asig', 'no_devuelta', 'La perdió')::text, 'extraviada', 'No devuelta queda extraviada');
 select public.cambiar_estado_herramienta(:'taladro', 'disponible', null, (select version from public.herramientas where id = :'taladro'));
 select is((select estado::text from public.herramientas where id = :'taladro'), 'disponible', 'Reparada vuelve a estar disponible');
 reset role;

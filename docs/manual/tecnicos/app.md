@@ -52,7 +52,7 @@ podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
 | **Almanaque** | Botón | Abre el **Almanaque** con tus OT de cada día (ADR 146). Detalle: "4 abiertas" / "Sin OT abiertas" | Con permiso para ver o hacer OT |
 | **Informe diario** | Botón | Abre tu **Informe diario** de hoy. Detalle: "OT y tareas del día" | Con permiso para cargar el informe diario (ADR 144) |
 | **Avisos** | Botón | Abre **Avisos**. Detalle: "2 sin leer" / "Al día" | Siempre |
-| **Herramientas y EPP** | Botón | Abre lo que tenés a cargo. Detalle: "2 para revisar" (entregas por confirmar, herramientas vencidas y ropa o EPP para reponer) / "Al día" | Con permiso para ver herramientas |
+| **Herramientas y EPP** | Botón | Abre lo que tenés a cargo. Detalle: "2 para revisar" (entregas por confirmar, devoluciones por firmar, herramientas vencidas y ropa o EPP para reponer) / "Al día" | Con permiso para ver herramientas |
 | **Auditorías** | Botón | Abre **Auditorías de herramientas**. Detalle: "1 para responder" (también préstamos por confirmar) / "Nada pendiente" | Con permiso para ver herramientas |
 | **Mis pedidos** | Botón | Abre tus pedidos de materiales. Detalle: "1 para retirar" / "Ver cómo van" | Con permiso para ver pedidos |
 | **Pedir materiales** | Botón | Abre **Pedir materiales**. Detalle: "Repuestos, EPP y más" | Con permiso para pedir |
@@ -417,6 +417,16 @@ recién aparece en tu lista cuando la firmás. Todo lo que te dan se firma acá,
 Si no te llegó: tocá **No lo recibí**, escribí **Qué pasó** y tocá **Avisar que no llegó**
 ("Listo. Le avisamos al pañol que no lo recibiste.").
 **Captura:** `tecnicos/app/entrega-confirmar`, `tecnicos/app/entrega-confirmada`
+
+### Firmar una devolución
+1. Cuando devolvés una herramienta, el pañol la registra y te llega "Devolviste: Taladro percutor". Tocalo y tocá
+   **Firmar devolución**. También está en **Inicio** › **Herramientas y EPP** › **Devoluciones por firmar**.
+2. Mirá **Cómo volvió** (ejemplo: "Volvió bien" o "Dañada. Se trabó el mecanismo") y quién la recibió.
+3. Firmá con el dedo y tocá **Firmar devolución**.
+**Resultado:** "Listo. Quedó firmada la devolución." y al pañol le llega el aviso.
+Si no es así: tocá **No estoy de acuerdo**, escribí **Qué pasó** y tocá **Avisar al pañol** ("Listo. Le avisamos al pañol que
+no estás de acuerdo."). Queda anotado en el historial de la herramienta.
+**Captura:** `tecnicos/app/devolucion-firmar`
 
 ### Abrir un aviso
 1. Cuando te llega un aviso (por ejemplo "Te asignaron la OT-000123"), tocalo. También podés tocar la **campanita**

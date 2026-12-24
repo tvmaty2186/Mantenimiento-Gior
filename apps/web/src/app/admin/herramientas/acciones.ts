@@ -7,14 +7,12 @@ import {
   ESTADOS_DEVOLUCION,
   ESTADOS_HERRAMIENTA,
   repositorio,
-  type DatosRecepcion,
   type EstadoDevolucion,
   type EstadoHerramienta,
 } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
-import { leerFirma } from './firma';
 
 export interface EstadoHerramientaForm {
   mensaje?: string;
@@ -81,15 +79,13 @@ export async function devolverHerramienta(
   if (!ESTADOS_DEVOLUCION.includes(estado)) errores.estadoDevolucion = 'Elegí cómo volvió.';
   const nota = String(formulario.get('nota') ?? '').trim().slice(0, 300) || null;
   if (estado !== 'ok' && !nota) errores.nota = 'Contá qué le pasó.';
-  // La base vuelve a controlar si ya había firmado que la recibió (ADR 159).
-  const firma = estado === 'no_devuelta' || !confirmada ? null : leerFirma(formulario, errores);
   if (Object.keys(errores).length > 0) return { errores, mensaje: REVISA };
   const emp = await empresaId();
   if (!emp) return { mensaje: 'Elegí una empresa.' };
-  const res = await (await repositorio()).devolverHerramienta(emp, asignacionId, { estado, nota, firma });
+  const res = await (await repositorio()).devolverHerramienta(emp, asignacionId, { estado, nota });
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/herramientas');
-  redirect(`/admin/herramientas/${encodeURIComponent(id)}?devuelta=1`);
+  redirect(`/admin/herramientas/${encodeURIComponent(id)}?devuelta=${confirmada && estado !== 'no_devuelta' ? 'firma' : '1'}`);
 }
 
 export async function extenderPrestamo(

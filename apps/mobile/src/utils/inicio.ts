@@ -7,6 +7,8 @@ export interface ResumenApp {
   avisos: number;
   auditorias: number;
   entregas: number;
+  /** Herramientas que devolvió y falta firmar (ADR 160). */
+  devoluciones: number;
   herramientas_vencidas: number;
   epp_a_reponer: number;
   pedidos_para_retirar: number;
@@ -29,6 +31,7 @@ export const RESUMEN_VACIO: ResumenApp = {
   avisos: 0,
   auditorias: 0,
   entregas: 0,
+  devoluciones: 0,
   herramientas_vencidas: 0,
   epp_a_reponer: 0,
   pedidos_para_retirar: 0,
@@ -83,7 +86,7 @@ export function botonesInicio(permisos: ReadonlySet<string>, r: ResumenApp, otAb
   }
   b.push({ ruta: '/avisos', titulo: t.avisos, icono: 'notifications', cantidad: r.avisos, detalle: contar(r.avisos, t.avisosUno, t.avisosVarios, t.alDia) });
   if (permisos.has('herramientas.ver')) {
-    const aCargo = r.entregas + r.herramientas_vencidas + r.epp_a_reponer;
+    const aCargo = r.entregas + r.devoluciones + r.herramientas_vencidas + r.epp_a_reponer;
     b.push({ ruta: '/a-cargo', titulo: t.herramientas, icono: 'handyman', cantidad: aCargo, detalle: contar(aCargo, t.revisarUno, t.revisarVarios, t.alDia) });
     b.push({ ruta: '/auditorias', titulo: t.auditorias, icono: 'fact-check', cantidad: r.auditorias, detalle: contar(r.auditorias, t.responderUna, t.responderVarias, t.nadaPendiente) });
   }

@@ -132,7 +132,7 @@ En la interfaz, el mismo catálogo define qué menús y botones se muestran (car
   trabajo o guardia, para escribirle por WhatsApp; lo controla la base (`tecnicos_del_local`, `contactos_del_pedido`). El
   del Supervisor regional del local se ve siempre.
 - **Firma de lo recibido (ADR 159):** solo la cuenta del técnico al que se le entregó puede confirmar o rechazar; quien entrega no
-  puede firmar por él. Lo controla la base (`confirmar_entrega`, `rechazar_entrega`).
+  puede firmar por él. Lo controla la base (`confirmar_entrega`, `rechazar_entrega`). Lo mismo con las devoluciones (ADR 160: `firmar_devolucion`, `objetar_devolucion`).
 
 ## 7. Seguridad del desarrollo
 

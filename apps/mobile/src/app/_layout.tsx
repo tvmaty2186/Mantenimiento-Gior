@@ -84,6 +84,7 @@ function Navegacion() {
         <Stack.Screen name="auditorias" options={{ ...barra, title: textos.inicio.auditorias }} />
         <Stack.Screen name="avisos" options={{ ...barra, title: textos.titulos.avisos }} />
         <Stack.Screen name="aviso/[id]" options={{ ...barra, title: textos.titulos.avisos }} />
+        <Stack.Screen name="devolucion/[id]" options={{ ...barra, title: textos.titulos.devolucionesPorFirmar }} />
         <Stack.Screen name="entrega/[id]" options={{ ...barra, title: textos.titulos.entregasPorConfirmar }} />
         <Stack.Screen name="perfil" options={{ ...barra, title: textos.inicio.credencial }} />
         <Stack.Screen name="mi-legajo" options={{ ...barra, title: textos.titulos.miLegajo }} />

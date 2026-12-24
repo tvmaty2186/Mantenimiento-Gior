@@ -13,10 +13,10 @@ const ot = (estado: OrdenApp['estado'], programadaPara: string | null): OrdenApp
 
 describe('botones del inicio (ADR 121)', () => {
   it('el técnico ve sus funciones con la burbuja de lo pendiente', () => {
-    const b = botonesInicio(TECNICO, { ...RESUMEN_VACIO, avisos: 3, entregas: 1, herramientas_vencidas: 1, auditorias: 2, pedidos_para_retirar: 1, locales: 4 }, 5);
+    const b = botonesInicio(TECNICO, { ...RESUMEN_VACIO, avisos: 3, entregas: 1, devoluciones: 1, herramientas_vencidas: 1, auditorias: 2, pedidos_para_retirar: 1, locales: 4 }, 5);
     expect(b.map((x) => x.ruta)).toEqual(['/almanaque', '/informe', '/avisos', '/a-cargo', '/auditorias', '/materiales', '/pedir', '/turnos', '/locales', '/perfil']);
     expect(b.find((x) => x.ruta === '/almanaque')).toMatchObject({ cantidad: 5, detalle: '5 abiertas' });
-    expect(b.find((x) => x.ruta === '/a-cargo')).toMatchObject({ cantidad: 2, detalle: '2 para revisar' });
+    expect(b.find((x) => x.ruta === '/a-cargo')).toMatchObject({ cantidad: 3, detalle: '3 para revisar' });
     expect(b.find((x) => x.ruta === '/auditorias')?.cantidad).toBe(2);
     expect(b.find((x) => x.ruta === '/locales')?.detalle).toBe('4 locales');
     expect(b.find((x) => x.ruta === '/informe')).toMatchObject({ titulo: 'Informe diario', detalle: 'OT y tareas del día' });

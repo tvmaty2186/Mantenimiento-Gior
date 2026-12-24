@@ -64,6 +64,7 @@ const PANTALLAS = [
   { ruta: '/admin/herramientas/her-detector', nombre: 'Herramienta disponible', conSesion: true },
   { ruta: '/admin/herramientas/her-pinza', nombre: 'Préstamo vencido', conSesion: true },
   { ruta: '/admin/herramientas/her-remachadora', nombre: 'Herramienta sin firmar', conSesion: true },
+  { ruta: '/admin/herramientas/her-soldadora', nombre: 'Devolución sin firmar', conSesion: true },
   { ruta: '/admin/herramientas/a-cargo', nombre: 'Qué tiene cada técnico', conSesion: true },
   { ruta: '/admin/mi-empresa', nombre: 'Mi empresa', conSesion: true },
   { ruta: '/admin/reportes', nombre: 'Reportes', conSesion: true },

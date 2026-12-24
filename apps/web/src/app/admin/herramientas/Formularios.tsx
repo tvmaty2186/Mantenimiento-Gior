@@ -2,7 +2,7 @@
 
 import { useState, type ComponentProps } from 'react';
 import { CalendarPlus, Hammer, MapPin, PackageCheck, RefreshCw, Save, Undo2 } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, PanelFirma, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, Selector, textos } from '@gior/ui';
 import { ESTADOS_DEVOLUCION, type EstadoDevolucion, type EstadoHerramienta, type Herramienta, type TipoEntregaHerramienta } from '@/lib/datos/tipos';
 import { ESTADO_DEVOLUCION, ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
@@ -106,36 +106,6 @@ export function MoverHerramienta({ id, version, lugares }: { id: string; version
   );
 }
 
-/** Nombre y firma (trazo o "firmo escribiendo mi nombre"). */
-export function Firma({ errores, etiquetaNombre, nombre }: { errores: Record<string, string>; etiquetaNombre: string; nombre: string }) {
-  const [escrita, setEscrita] = useState(false);
-  return (
-    <>
-      <Campo etiqueta={etiquetaNombre} error={errores.nombre}>
-        <Entrada name="nombre" maxLength={120} defaultValue={nombre} autoComplete="off" />
-      </Campo>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-base font-semibold">{textos.etiquetas.firma}</legend>
-        <PanelFirma
-          name="firma"
-          etiqueta={textos.etiquetas.firma}
-          textoBorrar={textos.botones.borrarFirma}
-          error={escrita ? undefined : errores.firma}
-          deshabilitado={escrita}
-        />
-        <Casilla
-          name="firmaEscrita"
-          value="si"
-          etiqueta={textos.etiquetas.firmarConNombre}
-          ayuda={textos.ayudas.firmarConNombre}
-          checked={escrita}
-          onChange={(ev) => setEscrita(ev.target.checked)}
-        />
-      </fieldset>
-    </>
-  );
-}
-
 /** Entregar: elegir técnico y asignación o préstamo (con fecha). El técnico la firma en su app (ADR 159). */
 export function EntregarHerramienta({
   id,
@@ -187,8 +157,8 @@ export function EntregarHerramienta({
   );
 }
 
-/** Devolución: cómo volvió, nota y firma del técnico (sin firma si no la devolvió o si nunca firmó que la recibió). */
-export function DevolverHerramienta({ id, asignacionId, tecnicoNombre, confirmada }: { id: string; asignacionId: string; tecnicoNombre: string; confirmada: boolean }) {
+/** Devolución: cómo volvió y nota. El técnico la firma en su app (ADR 160), salvo que no la haya devuelto o nunca haya firmado que la recibió. */
+export function DevolverHerramienta({ id, asignacionId, confirmada }: { id: string; asignacionId: string; confirmada: boolean }) {
   const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(devolverHerramienta.bind(null, id, asignacionId, confirmada), {});
   const e = estado.errores ?? {};
   const [como, setComo] = useState<EstadoDevolucion>('ok');
@@ -211,7 +181,9 @@ export function DevolverHerramienta({ id, asignacionId, tecnicoNombre, confirmad
       </div>
       {como === 'no_devuelta' ? null : !confirmada ? (
         <p className="text-texto-2">{textos.ayudas.devolucionSinFirma}</p>
-      ) : <Firma errores={e} etiquetaNombre={textos.etiquetas.nombreDevuelve} nombre={tecnicoNombre} />}
+      ) : (
+        <p className="text-texto-2">{textos.ayudas.firmaDevolucion}</p>
+      )}
       <div>
         <Boton type="submit" icono={<Undo2 className="size-5" />} cargando={enviando}>
           {textos.botones.registrarDevolucion}

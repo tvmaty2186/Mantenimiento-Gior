@@ -20,6 +20,8 @@ const TIPO_MOVIMIENTO: Record<MovimientoHerramienta['tipo'], string> = {
   recepcion: 'Recibida y firmada',
   rechazo: 'No la recibió',
   devolucion: 'Devolución',
+  firma_devolucion: 'Devolución firmada',
+  objecion_devolucion: 'No está de acuerdo con la devolución',
   extension: 'Préstamo extendido',
   estado: 'Cambio de estado',
   traslado: 'Cambio de lugar',
@@ -64,6 +66,8 @@ export default async function PaginaHerramienta({
   const e = ESTADO_HERRAMIENTA[h.estado];
   const aviso = q.entregada
     ? textos.mensajes.herramientaEntregada
+    : q.devuelta === 'firma'
+      ? textos.mensajes.devolucionParaFirmar
     : q.devuelta
       ? textos.mensajes.herramientaDevuelta
       : q.extendido
@@ -156,6 +160,7 @@ export default async function PaginaHerramienta({
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-semibold">{TIPO_MOVIMIENTO[m.tipo]}</span>
                   <Insignia tono={ESTADO_HERRAMIENTA[m.estado].tono}>{ESTADO_HERRAMIENTA[m.estado].texto}</Insignia>
+                  {m.esperaFirma ? <Insignia tono="info">{textos.estados.faltaLaFirma}</Insignia> : null}
                   <span className="numeros text-sm text-texto-2">{fechaHora(m.horaServidor)}</span>
                 </div>
                 <p className="text-sm text-texto-2">
@@ -180,7 +185,7 @@ export default async function PaginaHerramienta({
                   </p>
                 ) : null}
                 {m.nombreFirma ? <p className="numeros break-all text-xs text-texto-2">SHA-256: {m.hash}</p> : null}
-                {m.nombreFirma && (m.tipo === 'entrega' || m.tipo === 'recepcion' || m.tipo === 'devolucion') ? (
+                {m.nombreFirma ? (
                   <p>
                     <Link
                       href={`/admin/herramientas/${h.id}/comprobante/${m.hash}`}
@@ -210,7 +215,7 @@ export default async function PaginaHerramienta({
       {administra && t ? (
         <section aria-labelledby="devolucion" className="hoja flex flex-col gap-4 p-5">
           <h2 id="devolucion" className="text-xl font-semibold">{textos.titulos.devolucionHerramienta}</h2>
-          <DevolverHerramienta id={h.id} asignacionId={t.asignacionId} tecnicoNombre={t.tecnicoNombre} confirmada={t.confirmada} />
+          <DevolverHerramienta id={h.id} asignacionId={t.asignacionId} confirmada={t.confirmada} />
         </section>
       ) : null}
       {administra && t?.vence ? (

@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(35);
+select plan(34);
 
 \set firma '''[[[10,10],[20,20],[30,30],[40,40],[50,50],[60,60]],[[100,100],[110,110],[120,120],[130,130],[140,140],[150,150]]]'''
 
@@ -90,12 +90,11 @@ reset role;
 select is((select estado::text from public.herramientas where id = :'pinza'), 'disponible', 'La pinza vuelve a estar disponible');
 select is((select count(*)::int from public.notificaciones where usuario_id = :'panol' and tipo = 'entrega.rechazada'), 1, 'Y le avisa a quien la registró');
 
--- Sin firmar, se deshace sin pedirle la firma de devolución; firmada, la pide.
+-- Sin firmar, se deshace.
 select pruebas.como(:'panol');
 set local role authenticated;
-select throws_ok(format($$ select public.devolver_herramienta(%L, 'ok', null, null, null) $$, :'a1'), '22023', null, 'Firmada: la devolución se firma');
 select public.entregar_herramienta(:'pinza', :'tecnico2', 'asignacion', null, null, null, null) as a3 \gset
-select is(public.devolver_herramienta(:'a3', 'ok', null, null, null)::text, 'disponible', 'Sin firmar: se deshace');
+select is(public.devolver_herramienta(:'a3', 'ok', null)::text, 'disponible', 'Sin firmar: se deshace');
 reset role;
 
 -- Desde una solicitud: si dice que no la recibió, vuelve al pañol y se puede dar otra.

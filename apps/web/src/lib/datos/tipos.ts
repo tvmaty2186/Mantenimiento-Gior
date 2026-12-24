@@ -261,7 +261,7 @@ export interface HerramientaResumen {
 }
 
 export interface MovimientoHerramienta {
-  tipo: 'entrega' | 'recepcion' | 'rechazo' | 'devolucion' | 'extension' | 'estado' | 'traslado';
+  tipo: 'entrega' | 'recepcion' | 'rechazo' | 'devolucion' | 'firma_devolucion' | 'objecion_devolucion' | 'extension' | 'estado' | 'traslado';
   estado: EstadoHerramienta;
   depositoNombre: string | null;
   tecnicoNombre: string | null;
@@ -273,6 +273,8 @@ export interface MovimientoHerramienta {
   usuarioNombre: string;
   horaServidor: string;
   hash: string;
+  /** Devolución que el técnico todavía no firmó en su app (ADR 160). */
+  esperaFirma: boolean;
 }
 
 export interface Herramienta extends HerramientaResumen {
@@ -302,8 +304,6 @@ export interface DatosEntregaHerramienta {
 export interface DatosDevolucion {
   estado: EstadoDevolucion;
   nota: string | null;
-  /** null cuando no la devolvió (no firma). */
-  firma: DatosRecepcion | null;
 }
 
 /** Lo que tiene a cargo cada técnico: herramientas y la ropa o EPP que recibió. */
@@ -1158,12 +1158,6 @@ export interface Entrega extends EntregaResumen {
   version: number;
 }
 
-export interface DatosRecepcion {
-  nombre: string;
-  firma: Trazos | null;
-  firmaEscrita: boolean;
-}
-
 export interface Notificacion {
   id: string;
   tipo: string;
@@ -1823,6 +1817,7 @@ export interface Repositorio {
   herramienta(empresaId: string, id: string): Promise<Herramienta | null>;
   guardarHerramienta(empresaId: string, id: string | null, datos: DatosHerramienta, version: number | null): Promise<Resultado<{ id: string }>>;
   entregarHerramienta(empresaId: string, id: string, datos: DatosEntregaHerramienta): Promise<Resultado>;
+  /** Registra cómo volvió. Si corresponde, al técnico le llega para firmarla en su app (ADR 160). */
   devolverHerramienta(empresaId: string, asignacionId: string, datos: DatosDevolucion): Promise<Resultado<{ estado: EstadoHerramienta }>>;
   extenderPrestamo(empresaId: string, asignacionId: string, vence: string, motivo: string | null): Promise<Resultado>;
   cambiarEstadoHerramienta(empresaId: string, id: string, estado: EstadoHerramienta, comentario: string | null, version: number): Promise<Resultado>;

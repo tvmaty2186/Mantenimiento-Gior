@@ -36,11 +36,11 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Dónde está | Sección | Si alguien la tiene: Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo. Si no: su lugar. Abajo, Dónde se guarda y los datos | Siempre |
-| Historial | Sección | Entregas, **Recibida y firmada**, **No la recibió**, devoluciones, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256. Vacío: "Todavía no hay movimientos." | Siempre |
+| Historial | Sección | Entregas, **Recibida y firmada**, **No la recibió**, devoluciones (**Falta la firma** hasta que el técnico firma), **Devolución firmada**, **No está de acuerdo con la devolución**, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256. Vacío: "Todavía no hay movimientos." | Siempre |
 | Comprobante en PDF | Enlace (en el Historial) | Abre el comprobante de esa entrega o devolución firmada, para imprimir o guardar como PDF (ver comprobantes.md) | En movimientos sin firma |
 | Prestar o asignar: Técnico (lista desplegable con Buscar), Asignación o préstamo, Devolver antes del, Motivo, Entregar herramienta | Campos y botón | Entrega la herramienta. Al técnico le llega a su app: confirma que la recibió y firma ahí | Pañol, con la herramienta "Disponible" |
 | **Por confirmar** | Insignia celeste | Se la diste y todavía no la firmó en su app ("Esperando que el técnico confirme y firme en su app.") | Hasta que firma |
-| Devolución: Cómo volvió, Notas, Nombre de quien devuelve, Firma, Registrar devolución | Campos y botón | Registra la devolución. Si nunca firmó que la recibió, no pide firma ("Todavía no firmó que la recibió: no hace falta su firma.") | Pañol, si alguien la tiene |
+| Devolución: Cómo volvió, Notas, Registrar devolución | Campos y botón | Registra la devolución. Al técnico le llega a su app para firmarla. Si nunca firmó que la recibió, no hace falta ("Todavía no firmó que la recibió: no hace falta su firma.") | Pañol, si alguien la tiene |
 | Extender préstamo: Nueva fecha de devolución, Motivo, Extender préstamo | Campos y botón | Corre la fecha de devolución | Pañol, si está prestada |
 | Cambiar de lugar: Nuevo lugar (lista desplegable con Buscar), Motivo, Cambiar de lugar | Campos y botón | Pasa la herramienta a otro pañol, depósito o taller | Pañol, si nadie la tiene |
 | Cambiar estado: Nuevo estado, Motivo, Cambiar estado | Campos y botón | Pasa a Disponible, En reparación, De baja o Extraviada | Pañol, si nadie la tiene |
@@ -84,9 +84,12 @@ recibió, vuelve a estar "Disponible" y te llega qué pasó.
 1. Abrí la herramienta.
 2. En **Devolución**, elegí **Cómo volvió**: Volvió bien, Dañada, Incompleta o No la devolvió.
 3. Si no volvió bien, contá qué pasó en **Notas** (ejemplo: `Se trabó el mecanismo`).
-4. El técnico firma (si no la devolvió, no firma).
-5. Tocá **Registrar devolución**.
-**Resultado:** "Listo. Se registró la devolución." Vuelve a su lugar. Bien → Disponible; Dañada o Incompleta → En reparación; No la devolvió → Extraviada.
+4. Tocá **Registrar devolución**. Acá no firma nadie.
+**Resultado:** "Listo. Le avisamos al técnico para que firme la devolución en su app." No hay que esperar la firma: vuelve a su
+lugar en el momento. Bien → Disponible; Dañada o Incompleta → En reparación; No la devolvió → Extraviada.
+En el **Historial** dice **Falta la firma** hasta que el técnico firma; ahí aparece **Devolución firmada**, con su firma y el
+comprobante. Si no está de acuerdo, queda anotado lo que contó y te llega el aviso.
+Si no la devolvió, o nunca había firmado que la recibió, no firma: "Listo. Se registró la devolución.".
 **Captura:** `gestion/herramientas/devolver`
 
 ### Cambiar de lugar (pañol)
@@ -130,7 +133,6 @@ Ayuda: "Imprimí en A4 y pegá cada etiqueta en su herramienta. Al escanearla, s
 | Elegí otro lugar. | Cambiar al mismo lugar | Elegí otro |
 | Primero cargá un pañol, depósito o taller en Stock › Depósitos. | No hay lugares cargados | Cargá uno en Stock |
 | Elegí a quién se la das. | Falta el técnico | Elegilo |
-| Dibujá la firma en el recuadro. | Falta la firma | Firmá o marcá "Firmo escribiendo mi nombre" |
 | Tiene que ser una fecha futura. | Fecha de devolución pasada | Elegí otra |
 | Contá qué le pasó. | Dañada, incompleta o no devuelta sin nota | Escribí la nota |
 | Contá el motivo. | Cambiar estado sin motivo | Escribilo |

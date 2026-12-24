@@ -64,12 +64,14 @@ test.describe('Herramientas', () => {
 
     // Devuelve dañada: pide nota y va a reparación.
     await page.getByLabel('Cómo volvió').selectOption({ label: 'Dañada' });
-    await page.getByLabel('Firmo escribiendo mi nombre').check();
+    await expect(page.getByRole('img', { name: 'Firma' })).toHaveCount(1); // Solo la de la recepción, en el Historial.
     await page.getByRole('button', { name: 'Registrar devolución' }).click();
     await expect(page.getByText('Contá qué le pasó.')).toBeVisible();
     await page.getByRole('region', { name: 'Devolución' }).getByLabel('Notas').fill('Se trabó el mecanismo');
     await page.getByRole('button', { name: 'Registrar devolución' }).click();
-    await expect(page.getByText('Listo. Se registró la devolución.')).toBeVisible();
+    // Vuelve en el momento; el técnico la firma en su app (ADR 160).
+    await expect(page.getByText('Listo. Le avisamos al técnico para que firme la devolución en su app.')).toBeVisible();
+    await expect(page.getByText('Falta la firma', { exact: true })).toBeVisible();
     await expect(page.getByRole('main').getByText('En reparación', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Se trabó el mecanismo')).toBeVisible();
 
@@ -86,6 +88,7 @@ test.describe('Herramientas', () => {
     await ingresar(page, 'tecnico@demo.gior');
     await page.goto('/admin/avisos');
     await expect(page.getByText('Te prestaron: Llave dinamométrica').first()).toBeVisible();
+    await expect(page.getByText('Devolviste: Llave dinamométrica').first()).toBeVisible();
   });
 
   test('si el técnico no la recibió, lo dice y vuelve a estar disponible (ADR 159)', async ({ page }) => {

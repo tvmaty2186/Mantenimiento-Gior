@@ -39,6 +39,38 @@ export async function entregasPorConfirmar(empresaId: string): Promise<EntregaPo
   }));
 }
 
+/** Una herramienta que devolví y todavía no firmé (ADR 160). */
+export interface DevolucionPorFirmar {
+  id: string;
+  herramienta: string;
+  /** "Volvió bien" o "Dañada. Se trabó el mecanismo". */
+  como: string;
+  bien: boolean;
+  devueltaEn: string;
+  recibio: string;
+}
+
+/** Mis devoluciones sin firmar: el pañol ya registró cómo volvió cada una. */
+export async function devolucionesPorFirmar(empresaId: string): Promise<DevolucionPorFirmar[]> {
+  const { data, error } = await supabase.rpc('devoluciones_para_firmar', { p_empresa: empresaId });
+  if (error) fallo(error);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return ((data ?? []) as any[]).map((d) => ({
+    id: d.id, herramienta: d.herramienta, como: d.como, bien: d.bien, devueltaEn: d.devuelta_en, recibio: d.recibio,
+  }));
+}
+
+export async function firmarDevolucion(id: string, firma: Trazos): Promise<void> {
+  const { error } = await supabase.rpc('firmar_devolucion', { p_asignacion: id, p_firma: firma });
+  if (error) fallo(error);
+}
+
+/** No estoy de acuerdo con cómo se registró: le avisa al pañol y queda en el historial. */
+export async function objetarDevolucion(id: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('objetar_devolucion', { p_asignacion: id, p_motivo: motivo });
+  if (error) fallo(error);
+}
+
 /** Confirmo que la recibí, con mi firma: queda la constancia. */
 export async function confirmarEntrega(id: string, firma: Trazos): Promise<void> {
   const { error } = await supabase.rpc('confirmar_entrega', { p_entrega: id, p_firma: firma });

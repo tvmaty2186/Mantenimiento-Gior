@@ -19,9 +19,14 @@ export function sumarPunto(trazos: Trazos, x: number, y: number, ancho: number, 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Si el aviso es de una herramienta que devolví, la asignación para firmar la devolución (ADR 160). */
+export function devolucionDeAviso(a: { tipo?: string | null; entidad_id?: string | null } | null | undefined): string | null {
+  return a?.tipo === 'herramienta.devuelta' && a.entidad_id && UUID.test(a.entidad_id) ? a.entidad_id : null;
+}
+
 /** Si el aviso es de una entrega, su id (para abrir la pantalla de confirmar). */
-export function entregaDeAviso(datos: { entidad?: string | null; entidad_id?: string | null; enlace?: string | null } | null | undefined): string | null {
-  if (!datos) return null;
+export function entregaDeAviso(datos: { tipo?: string | null; entidad?: string | null; entidad_id?: string | null; enlace?: string | null } | null | undefined): string | null {
+  if (!datos || datos.tipo === 'herramienta.devuelta') return null;
   // Una herramienta prestada o asignada se firma en la misma pantalla (ADR 159).
   if ((datos.entidad === 'entregas_programadas' || datos.entidad === 'asignaciones_herramienta') && datos.entidad_id && UUID.test(datos.entidad_id)) return datos.entidad_id;
   const m = /^\/admin\/entregas\/([^/?#]+)/.exec(datos.enlace ?? '');

@@ -2302,7 +2302,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('herramientas')
-      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, herramienta_movimientos (tipo, estado, deposito_id, depositos!herramienta_movimientos_deposito_id_fkey (nombre), tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido)`)
+      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, herramienta_movimientos (tipo, estado, deposito_id, depositos!herramienta_movimientos_deposito_id_fkey (nombre), tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido, asignacion:asignaciones_herramienta!herramienta_movimientos_asignacion_id_fkey (confirmada_en, estado_devolucion, devolucion_firmada_en, devolucion_objetada_en))`)
       .eq('empresa_id', empresaId)
       .eq('id', id)
       .is('asignaciones_herramienta.devuelta_en', null)
@@ -2322,6 +2322,8 @@ export const repositorioSupabase: Repositorio = {
         tipo: m.tipo, estado: m.estado, depositoNombre: m.depositos?.nombre ?? null, tecnicoNombre: m.tecnico_id ? n.get(m.tecnico_id) ?? '' : null, nombreFirma: m.nombre_firma,
         firma: m.firma, firmaEscrita: m.firma_escrita, comentario: m.comentario, venceEn: m.vence_en,
         usuarioNombre: n.get(m.usuario_id) ?? '', horaServidor: m.hora_servidor, hash: m.hash_contenido,
+        esperaFirma: m.tipo === 'devolucion' && !!m.asignacion?.confirmada_en && m.asignacion.estado_devolucion !== 'no_devuelta'
+          && !m.asignacion.devolucion_firmada_en && !m.asignacion.devolucion_objetada_en,
       })),
     };
   },
@@ -2352,8 +2354,7 @@ export const repositorioSupabase: Repositorio = {
   async devolverHerramienta(_empresaId, asignacionId, d) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('devolver_herramienta', {
-      p_asignacion: asignacionId, p_estado: d.estado, p_nota: d.nota, p_nombre: d.firma?.nombre ?? null,
-      p_firma: d.firma?.firma ?? null, p_firma_escrita: d.firma?.firmaEscrita ?? false,
+      p_asignacion: asignacionId, p_estado: d.estado, p_nota: d.nota,
     });
     if (error) return traducir(error);
     return { ok: true, datos: { estado: data as EstadoHerramienta } };

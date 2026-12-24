@@ -132,7 +132,6 @@ import type {
   Traslado,
   VersionFormulario,
   ACargoTecnico,
-  DatosRecepcion,
   EstadoDevolucion,
   EstadoHerramienta,
   Herramienta,
@@ -2419,7 +2418,7 @@ function crearHerramientas(ahora: number) {
     movimientosHerr.push({
       empresaId: 'emp-demo-1', herramientaId, tipo, estado, depositoId: herramientas.get(herramientaId)?.depositoId ?? null, tecnicoId: null, nombreFirma: null, firma: null, firmaEscrita: false,
       comentario: null, venceEn: null, usuarioId: 'usr-admin', horaServidor: hace(horas),
-      hash: createHash('sha256').update(`${herramientaId}|${tipo}|${horas}`).digest('hex'), ...extra,
+      hash: createHash('sha256').update(`${herramientaId}|${tipo}|${horas}`).digest('hex'), esperaFirma: false, ...extra,
     });
   };
   const dar = (herramientaId: string, tecnicoId: string, modalidad: TipoEntregaHerramienta, horas: number, venceHoras: number | null, motivo: string | null) => {
@@ -2453,6 +2452,12 @@ function crearHerramientas(ahora: number) {
   });
   mov('her-remachadora', 'entrega', 'asignada', 3, { tecnicoId: 'usr-coord' });
   her('her-soldadora', 'SOL-01', 'Soldadora inverter', 'Lusqtoff', 'LQ-120', 'dep-taller', 'en_reparacion');
+  // Devuelta dañada: falta que la técnica firme la devolución en su app (ADR 160).
+  asignacionesHerr.push({
+    id: 'asg-soldadora', empresaId: 'emp-demo-1', herramientaId: 'her-soldadora', tecnicoId: 'usr-tec2', modalidad: 'asignacion', motivo: null,
+    desde: hace(400), vence: null, devueltaEn: hace(73), estadoDevolucion: 'danada', nota: 'No enciende', confirmadaEn: hace(400), version: 2,
+  });
+  mov('her-soldadora', 'devolucion', 'en_reparacion', 73, { tecnicoId: 'usr-tec2', comentario: 'No enciende', esperaFirma: true });
   mov('her-soldadora', 'estado', 'en_reparacion', 72, { comentario: 'No enciende: al service' });
   her('her-escalera', 'ESC-01', 'Escalera telescópica', null, null, 'dep-taller', 'extraviada');
   mov('her-escalera', 'estado', 'extraviada', 400, { comentario: 'No apareció en el recuento' });
@@ -3070,7 +3075,7 @@ function responderHerramientaDemo(a: AsignacionHerrDemo, usuarioId: string | nul
   if ('firma' in r) {
     if (!firmaValida(r.firma)) return error('Falta tu firma.');
     Object.assign(a, { confirmadaEn: ahora, version: a.version + 1 });
-    movimientoHerrDemo(h, 'recepcion', a.tecnicoId, { nombre, firma: r.firma, firmaEscrita: false }, a.motivo, a.vence, usuarioId);
+    movimientoHerrDemo(h, 'recepcion', a.tecnicoId, { nombre, firma: r.firma }, a.motivo, a.vence, usuarioId);
     notificarDemo(a.empresaId, quien, 'entrega.recibida', `${nombre} recibió: ${h.nombre}`, 'Ya la firmó en su app.', `/admin/herramientas/${h.id}`);
     return { ok: true, datos: undefined };
   }
@@ -3088,15 +3093,15 @@ function responderHerramientaDemo(a: AsignacionHerrDemo, usuarioId: string | nul
   return { ok: true, datos: undefined };
 }
 
-function movimientoHerrDemo(h: HerramientaDemo, tipo: MovimientoHerrDemo['tipo'], tecnicoId: string | null, firma: DatosRecepcion | null,
-  comentario: string | null, venceEn: string | null, usuarioId: string) {
+function movimientoHerrDemo(h: HerramientaDemo, tipo: MovimientoHerrDemo['tipo'], tecnicoId: string | null, firma: { nombre: string; firma: Trazos } | null,
+  comentario: string | null, venceEn: string | null, usuarioId: string, esperaFirma = false) {
   const horaServidor = new Date().toISOString();
   const datos = {
-    tipo, estado: h.estado, depositoId: h.depositoId, tecnicoId, nombreFirma: firma?.nombre.trim() ?? null, firma: firma && !firma.firmaEscrita ? firma.firma : null,
-    firmaEscrita: firma?.firmaEscrita ?? false, comentario, venceEn,
+    tipo, estado: h.estado, depositoId: h.depositoId, tecnicoId, nombreFirma: firma?.nombre.trim() ?? null, firma: firma?.firma ?? null,
+    firmaEscrita: false, comentario, venceEn,
   };
   estado().movimientosHerr.push({
-    empresaId: h.empresaId, herramientaId: h.id, ...datos, usuarioId, horaServidor,
+    empresaId: h.empresaId, herramientaId: h.id, ...datos, usuarioId, horaServidor, esperaFirma,
     hash: createHash('sha256').update(JSON.stringify([h.id, datos, usuarioId, horaServidor])).digest('hex'),
   });
 }
@@ -5825,16 +5830,16 @@ export const repositorioDemo: Repositorio = {
     if (a.devueltaEn) return error('Esa herramienta ya se devolvió.');
     const nota = d.nota?.trim().slice(0, 300) || null;
     if (d.estado !== 'ok' && !nota) return error('Contá qué le pasó.');
-    if (d.estado !== 'no_devuelta' && a.confirmadaEn) {
-      if (!d.firma || d.firma.nombre.trim().length < 2) return error('Escribí el nombre de quien firma.');
-      if (!d.firma.firmaEscrita && !firmaValida(d.firma.firma)) return error('Falta la firma.');
-    }
     const h = e.herramientas.get(a.herramientaId)!;
     const nuevo: EstadoHerramienta = d.estado === 'ok' ? 'disponible' : d.estado === 'no_devuelta' ? 'extraviada' : 'en_reparacion';
     Object.assign(a, { devueltaEn: new Date().toISOString(), estadoDevolucion: d.estado, nota, version: a.version + 1 });
     Object.assign(h, { estado: nuevo, version: h.version + 1 });
     const u = await usuarioActual();
-    movimientoHerrDemo(h, 'devolucion', a.tecnicoId, d.estado === 'no_devuelta' ? null : d.firma, nota, null, u?.usuarioId ?? '');
+    const espera = d.estado !== 'no_devuelta' && !!a.confirmadaEn;
+    movimientoHerrDemo(h, 'devolucion', a.tecnicoId, null, nota, null, u?.usuarioId ?? '', espera);
+    if (espera) {
+      notificarDemo(empresaId, a.tecnicoId, 'herramienta.devuelta', `Devolviste: ${h.nombre}`, 'Revisá cómo quedó y firmá en tu app.', `/admin/herramientas/${h.id}`);
+    }
     return { ok: true, datos: { estado: nuevo } };
   },
 

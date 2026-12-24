@@ -6,7 +6,7 @@ import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
-import { entregasPorConfirmar, type EntregaPorConfirmar } from '@/lib/entregas';
+import { devolucionesPorFirmar, entregasPorConfirmar, type DevolucionPorFirmar, type EntregaPorConfirmar } from '@/lib/entregas';
 import { aMiCargo, miEpp, type EppRecibido, type HerramientaACargo } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
 import { colores, espacio, letra } from '@/theme';
@@ -21,6 +21,7 @@ export default function AMiCargo() {
   const [lista, setLista] = useState<HerramientaACargo[] | null>(null);
   const [epp, setEpp] = useState<EppRecibido[]>([]);
   const [porConfirmar, setPorConfirmar] = useState<EntregaPorConfirmar[]>([]);
+  const [devoluciones, setDevoluciones] = useState<DevolucionPorFirmar[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
@@ -30,7 +31,12 @@ export default function AMiCargo() {
       setError(null);
       // La ropa y el EPP son un extra: si falla (por ejemplo, base sin actualizar), no tapa las herramientas.
       setEpp(await miEpp(empresa.id, sesion.user.id).then((r) => r.datos, () => []));
-      setPorConfirmar(await entregasPorConfirmar(empresa.id).catch(() => []));
+      const [porRecibir, devueltas] = await Promise.all([
+        entregasPorConfirmar(empresa.id).catch(() => []),
+        devolucionesPorFirmar(empresa.id).catch(() => []),
+      ]);
+      setPorConfirmar(porRecibir);
+      setDevoluciones(devueltas);
     } catch (e) {
       setError(esSinConexion(e) ? textos.mensajes.sinConexion : mensajeError(e));
     }
@@ -59,7 +65,19 @@ export default function AMiCargo() {
           <Boton onPress={() => router.push(`/entrega/${e.id}`)}>{textos.botones.confirmarYFirmar}</Boton>
         </View>
       ))}
-      {lista && lista.length === 0 && porConfirmar.length === 0 ? <Aviso tono="info">{textos.mensajes.nadaACargo}</Aviso> : null}
+      {devoluciones.length > 0 ? <Text style={estilos.titulo}>{textos.titulos.devolucionesPorFirmar}</Text> : null}
+      {devoluciones.map((d) => (
+        <View key={d.id} style={estilos.tarjeta}>
+          <Text style={estilos.nombre}>{d.herramienta}</Text>
+          <Text style={estilos.detalle}>{d.como}</Text>
+          <View style={estilos.fila}>
+            <Text style={estilos.codigo}>{`${textos.etiquetas.recibio}: ${d.recibio} · ${fechaHora(d.devueltaEn)}`}</Text>
+            <Insignia tono="info" texto={textos.estados.faltaLaFirma} />
+          </View>
+          <Boton onPress={() => router.push(`/devolucion/${d.id}`)}>{textos.botones.firmarDevolucion}</Boton>
+        </View>
+      ))}
+      {lista && lista.length === 0 && porConfirmar.length === 0 && devoluciones.length === 0 ? <Aviso tono="info">{textos.mensajes.nadaACargo}</Aviso> : null}
       {(lista ?? []).map((h) => {
         const vencida = h.devolverAntes ? new Date(h.devolverAntes).getTime() < ahora : false;
         return (
@@ -103,9 +121,10 @@ export default function AMiCargo() {
 
 const estilos = StyleSheet.create({
   tarjeta: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.l, gap: espacio.s },
-  fila: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.m },
+  fila: { marginBottom: espacio.s, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.m },
   titulo: { fontSize: letra.base, fontWeight: '700', color: colores.texto, marginTop: espacio.m },
   nombre: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
+  detalle: { fontSize: letra.base, color: colores.texto },
   codigo: { fontSize: letra.chica, color: colores.texto2 },
   fecha: { fontSize: letra.chica, color: colores.texto2 },
 });
