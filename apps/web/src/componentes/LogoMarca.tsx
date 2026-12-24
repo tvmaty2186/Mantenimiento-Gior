@@ -1,7 +1,20 @@
 import type { Marca } from '@/lib/datos';
 
-/** Logo y nombre del sistema (ADR 039). Sin logo, solo el nombre (o el ícono que se pase). */
-export function LogoMarca({ marca, icono, className }: { marca: Marca; icono?: React.ReactNode; className?: string }) {
+/**
+ * Logo y nombre del sistema (ADR 039). Sin logo, solo el nombre (o el ícono que se pase).
+ * `soloLogoEnCelular`: en el celular el nombre queda para lectores de pantalla y la barra entra en un renglón (ADR 158).
+ */
+export function LogoMarca({
+  marca,
+  icono,
+  className,
+  soloLogoEnCelular = false,
+}: {
+  marca: Marca;
+  icono?: React.ReactNode;
+  className?: string;
+  soloLogoEnCelular?: boolean;
+}) {
   return (
     <span className={className ?? 'inline-flex items-center gap-2'}>
       {marca.logoUrl ? (
@@ -10,7 +23,7 @@ export function LogoMarca({ marca, icono, className }: { marca: Marca; icono?: R
       ) : (
         icono ?? null
       )}
-      <span>{marca.nombre}</span>
+      <span className={soloLogoEnCelular ? 'sr-only sm:not-sr-only' : undefined}>{marca.nombre}</span>
     </span>
   );
 }

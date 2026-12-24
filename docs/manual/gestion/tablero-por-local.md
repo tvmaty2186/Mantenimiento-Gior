@@ -20,8 +20,8 @@ Arriba del Tablero hay dos pestañas: **General** (el Tablero de siempre) y **Ta
 | Este mes / Mes pasado / Últimos 30 días | Botones | Períodos rápidos | — |
 | Tabla | Tabla | Una fila por local (buscar, ordenar, ajustar columnas) | Sin locales: "No hay locales para mostrar." |
 
-Columnas de **hoy**: Local (enlace a su tablero), OT abiertas, Vencidas, Para validar, Tickets abiertos, Equipos fuera de
-servicio, Equipos con falla, Última recorrida ("Nunca" si no tuvo).
+Columnas de **hoy**: Local (enlace a su tablero), OT abiertas, Vencidas, Para validar, Tickets abiertos, Equipos
+fuera (de servicio), Equipos con falla, Última recorrida ("Nunca" si no tuvo).
 Arriba van los locales con problemas (vencidas y equipos fuera de servicio). De entrada se ven las columnas principales;
 **Ver más columnas** (en el celular, **Ver más datos**) suma el resto.
 

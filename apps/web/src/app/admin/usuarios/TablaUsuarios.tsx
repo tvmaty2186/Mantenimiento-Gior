@@ -49,7 +49,7 @@ export function TablaUsuarios({
       { id: 'email', titulo: textos.etiquetas.email, valor: (u) => (u.email.endsWith(SIN_MAIL) ? textos.estados.sinMail : u.email), anchoMin: 200 },
       { id: 'rol', titulo: textos.etiquetas.rol, valor: (u) => u.rolNombre },
       // Sin locales elegidos ve todos los de la empresa.
-      { id: 'locales', titulo: textos.etiquetas.localesACargo, valor: (u) => u.localesTexto || textos.etiquetas.todos },
+      { id: 'locales', titulo: textos.etiquetas.localesACargo, valor: (u) => u.localesTexto || textos.etiquetas.todos, anchoMax: 210 },
       // ADR 132: solo aparece si alguien tiene técnicos a cargo (no ocupa lugar si nadie tiene).
       ...(conTecnicos ? [{ id: 'tecnicos', titulo: textos.etiquetas.tecnicosACargo, valor: (u: Fila) => u.tecnicosTexto ?? '' }] : []),
       {

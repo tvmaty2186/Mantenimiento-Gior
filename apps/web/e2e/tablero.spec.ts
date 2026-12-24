@@ -33,7 +33,7 @@ test.describe('Tablero', () => {
     await page.goto('/admin/tablero');
     await page.getByRole('navigation', { name: 'Tablero' }).getByRole('link', { name: 'Tablero por local' }).click();
     await expect(page.getByRole('heading', { name: 'Tablero por local', level: 1 })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: /Equipos fuera de servicio/ })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /Equipos fuera/ })).toBeVisible();
     await page.getByRole('link', { name: 'Caballito', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Caballito', level: 1 })).toBeVisible();
     const ahora = page.getByRole('region', { name: 'Cómo está ahora' });

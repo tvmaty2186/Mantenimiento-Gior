@@ -33,7 +33,7 @@ export function TablaOrdenes({
         ),
         anchoMin: 120,
       },
-      { id: 'titulo', titulo: textos.etiquetas.titulo, valor: (o) => o.titulo },
+      { id: 'titulo', anchoMax: 260, titulo: textos.etiquetas.titulo, valor: (o) => o.titulo },
       mostrarLocal && { id: 'local', titulo: textos.etiquetas.local, valor: (o) => o.localNombre },
       {
         id: 'prioridad',
@@ -61,7 +61,7 @@ export function TablaOrdenes({
         anchoContenido: 120,
       },
       { id: 'tecnicos', titulo: textos.etiquetas.tecnicos, valor: (o) => o.tecnicos.join(', ') },
-      { id: 'programada', titulo: textos.etiquetas.programadaPara, valor: (o) => fechaProgramada(o.programadaPara) },
+      { id: 'programada', secundaria: true, titulo: textos.etiquetas.programadaPara, valor: (o) => fechaProgramada(o.programadaPara) },
       { id: 'vence', titulo: textos.etiquetas.venceEn, valor: (o) => fechaHora(o.venceEn) },
       { id: 'area', secundaria: true, titulo: textos.etiquetas.area, valor: (o) => o.areaNombre },
     ];

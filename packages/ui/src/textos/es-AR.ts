@@ -628,6 +628,7 @@ export const textos = {
     ticketsCreados: 'Tickets',
     otsAsignadas: 'OTs asignadas',
     equiposFuera: 'Equipos fuera de servicio',
+    equiposFueraCorto: 'Equipos fuera',
     equiposConFalla: 'Equipos con falla',
     ultimaRecorrida: 'Última recorrida',
     recorridas: 'Recorridas',

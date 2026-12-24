@@ -2,7 +2,7 @@
  * Historial de cambios (ADR 042): cómo mostrar las filas de public.auditoria a una persona.
  * Lógica pura: la usan el repositorio real y el de demostración.
  */
-import { fechaHoraLatina } from '@gior/shared';
+import { esCodigoPermiso, fechaHoraLatina, PERMISOS } from '@gior/shared';
 
 export type AccionCambio = 'INSERT' | 'UPDATE' | 'DELETE';
 export type Fila = Record<string, unknown>;
@@ -72,6 +72,26 @@ export const NOMBRE_TABLA: Record<string, string> = {
   propuestas_ia: 'Sugerencia de la IA',
   stock_reservas: 'Reserva de stock',
   visitas_local: 'Visita a un local',
+  cierres_ot: 'Cierre del técnico en una OT',
+  ot_materiales_usados: 'Material usado en una OT',
+  cuadrillas: 'Cuadrilla',
+  cuadrilla_integrantes: 'Técnico de una cuadrilla',
+  tareas_diarias: 'Tarea del informe diario',
+  tarea_participantes: 'Compañero de una tarea',
+  vehiculos: 'Vehículo',
+  vehiculo_usos: 'Vehículo de un día',
+  vehiculo_entregas: 'Entrega de un vehículo',
+  vehiculo_eventos: 'Pendiente de un vehículo',
+  vehiculo_reglas: 'Cuidado de un vehículo',
+  vehiculo_multas: 'Multa de un vehículo',
+  marcas_locales: 'Marca de locales',
+  tipos_equipo: 'Tipo de equipo',
+  membresia_tecnicos: 'Técnico a cargo de una persona',
+  fotos_perfil: 'Foto de una persona',
+  publicaciones_turnos: 'Publicación de turnos',
+  turnos_publicados: 'Turno publicado',
+  solicitud_entregas: 'Entrega de una solicitud',
+  terminos_aceptaciones: 'Términos aceptados',
 };
 
 /** Tablas con número propio y cómo se muestra (informe 16/12: la solicitud aparecía como "1"). */
@@ -115,15 +135,20 @@ export interface ContextoRegistro {
 /** Cambios por página del Historial (ADR 158): traer todos juntos tardaba varios segundos. */
 export const POR_PAGINA_HISTORIAL = 50;
 
-/** Tablas que se registran muy seguido y no aportan al historial (posiciones GPS, avisos, preferencias). */
-export const TABLAS_OCULTAS = ['ubicaciones_tecnico', 'notificaciones', 'preferencias_avisos', 'preferencias_usuario'] as const;
+/** Tablas que se registran muy seguido y no aportan al historial (posiciones GPS, avisos, si alguien los leyó, celulares
+ *  y navegadores que se anotan solos para recibirlos, y preferencias). */
+export const TABLAS_OCULTAS = [
+  'ubicaciones_tecnico', 'notificaciones', 'notificacion_lecturas', 'dispositivos_push', 'suscripciones_avisos_web', 'preferencias_avisos',
+  'preferencias_usuario',
+] as const;
 
 export const nombreTabla = (tabla: string) => NOMBRE_TABLA[tabla] ?? 'Otro registro';
 
 /** Columnas que cambian solas en cada guardado: no se muestran como cambio. */
 const META = new Set(['version', 'actualizado_en', 'actualizado_por', 'creado_en', 'creado_por', 'id', 'empresa_id']);
 /** Columnas internas que no le dicen nada a la gente (informe 16/12: "hash contenido"). */
-const INTERNAS = new Set(['hash_contenido', 'hora_servidor', 'busqueda', 'token', 'token_hash', 'clave']);
+const INTERNAS = new Set(['hash_contenido', 'hora_servidor', 'busqueda', 'token', 'token_hash', 'clave', 'sha256', 'huella', 'orden', 'push_estado',
+  'push_solicitud', 'push_tokens', 'simulada', 'credencial', 'tipo_mime', 'ubicacion_origen', 'ubicacion_precision_m', 'plantilla_origen_id', 'version_publicada']);
 
 /** Nombres de columnas comunes para la gente; las demás se muestran con espacios. */
 const NOMBRE_CAMPO: Record<string, string> = {
@@ -213,6 +238,40 @@ const NOMBRE_CAMPO: Record<string, string> = {
   revision: 'Revisión',
   respuesta: 'Respuesta',
   valores: 'Respuestas',
+  vehiculo_id: 'Vehículo',
+  conductor_id: 'Quién maneja',
+  conductor: 'Quién maneja',
+  item_id: 'Ítem',
+  origen_item: 'Ítem de origen',
+  kilometros: 'Kilómetros',
+  radio_m: 'Radio (m)',
+  razon_social: 'Razón social',
+  cuit: 'CUIT',
+  nombre_usuario: 'Nombre de usuario',
+  seguir_24h: 'Seguir las 24 horas',
+  motivo_sin_firma: 'Por qué no firmó el local',
+  firma_tecnico: 'Firma del técnico',
+  desde_panel: 'Desde el panel',
+  devolucion_prevista_en: 'Devolución prevista',
+  prestada_a: 'Prestada a',
+  situacion: 'Situación',
+  sintomas: 'Qué le pasa',
+  distancia_m: 'Distancia (m)',
+  distancia_minima_m: 'Distancia mínima (m)',
+  intervalo_seg: 'Cada cuántos segundos',
+  por_mes: 'Por mes',
+  modalidad: 'Modalidad',
+  tamano: 'Tamaño',
+  terminada_en: 'Terminó',
+  pagada_en: 'Pagada',
+  aceptado_en: 'Aceptado',
+  pedido_en: 'Pedido',
+  pedido_por: 'Pedido por',
+  respondido_en: 'Respondido',
+  publicado_en: 'Publicado',
+  publicado_por: 'Publicado por',
+  borrador: 'Preguntas',
+  definicion: 'Preguntas',
 };
 
 /** Nombre del campo para la gente: los conocidos con su nombre; los demás sin "_id" y con mayúscula. */
@@ -236,6 +295,9 @@ function fechaDeFila(v: unknown): string | null {
   return null;
 }
 
+/** "Administrar vehículos" en vez de "vehiculos.administrar" (ADR 158). */
+const nombrePermiso = (codigo: string | null) => (codigo && esCodigoPermiso(codigo) ? PERMISOS[codigo].descripcion : codigo);
+
 /**
  * Cómo se llama el registro (para la tabla): código y título, nombre, código, título o descripción.
  * Si la fila no tiene nombre propio, dice de qué es: la OT o la solicitud, la persona y la fecha
@@ -252,7 +314,7 @@ export function tituloRegistro(antes: Fila | null, despues: Fila | null, c: Cont
   const nombre = texto('nombre');
   const codigo = texto('codigo');
   if (nombre && codigo) return `${codigo} · ${nombre}`.slice(0, 120);
-  const propio = nombre ?? codigo ?? texto('titulo') ?? texto('descripcion') ?? texto('permiso_codigo') ?? texto('email');
+  const propio = nombre ?? codigo ?? texto('titulo') ?? texto('descripcion') ?? nombrePermiso(texto('permiso_codigo')) ?? texto('email');
   if (propio) return propio.slice(0, 120);
   const partes: string[] = [];
   for (const col of Object.keys(REFERENCIAS)) {
@@ -318,6 +380,7 @@ export function valorLegible(v: unknown): string {
   if (typeof v === 'string') {
     if (UUID.test(v)) return 'Otro registro (vinculado)';
     if (VALOR_COMUN[v]) return VALOR_COMUN[v];
+    if (esCodigoPermiso(v)) return PERMISOS[v].descripcion;
     // Estados y tipos guardados en minúscula ("asignada", "en_curso"): con mayúscula y espacios.
     if (/^([a-z]{3,}|[a-z]{2,}(_[a-z]+)+)$/.test(v)) return (v.charAt(0).toUpperCase() + v.slice(1)).replaceAll('_', ' ');
     const fecha = fechaDeFila(v);

@@ -41,7 +41,8 @@ Configuración › Historial (`/admin/historial`)
 
 ## Reglas
 - Solo se ve lo de la empresa elegida.
-- No aparecen las posiciones del GPS ni los avisos (son demasiados).
+- No aparecen las posiciones del GPS, los avisos, si alguien los leyó, ni los celulares y navegadores que los reciben
+  (son demasiados).
 - No se muestran datos internos (códigos de control, números de identificación): un dato que apunta a otro registro
   dice "Otro registro (vinculado)".
 

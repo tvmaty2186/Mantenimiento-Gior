@@ -50,6 +50,29 @@ test.describe('Arreglos del informe del 24/12', () => {
     await expect(columna(/^Especialidad/)).toHaveCount(0);
   });
 
+  test('en una pantalla de notebook las listas entran enteras', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await ingresar(page);
+    for (const [ruta, lista] of [
+      ['/admin/ordenes', 'Órdenes de trabajo'],
+      ['/admin/tablero/locales', 'Tablero por local'],
+      ['/admin/herramientas', 'Herramientas'],
+    ] as const) {
+      await page.goto(ruta);
+      const tabla = page.getByRole('region', { name: lista, exact: true });
+      await expect(tabla).toBeVisible();
+      expect(await tabla.evaluate((e) => e.scrollWidth - e.clientWidth), `${ruta}: la lista no entra`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('en el celular la barra de arriba ocupa un renglón', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await ingresar(page);
+    const alto = await page.getByRole('banner').evaluate((e) => e.getBoundingClientRect().height);
+    expect(alto).toBeLessThan(72);
+    await expect(page.getByRole('link', { name: 'Mi legajo' }).first()).toBeVisible();
+  });
+
   test('Avisos separa lo que hay que hacer de lo que es para saber', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/avisos');
