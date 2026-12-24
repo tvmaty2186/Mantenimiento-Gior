@@ -28,7 +28,7 @@ insert into public.articulos (empresa_id, codigo, nombre, categoria, reposicion_
   values (:'emp_a', 'GUA-1', 'Guantes de nitrilo', 'epp', 30) returning id as guantes \gset
 select public.guardar_entrega_programada(:'emp_a', null, :'tecnico', :'sitio', null,
   jsonb_build_array(jsonb_build_object('articulo_id', :'guantes', 'cantidad', 1))) as ent \gset
-select public.entregar_programada(:'ent', 'Tomás', null, true);
+select pruebas.dar_y_firmar(:'ent');
 select public.cambiar_estado_ot(:'ot_cancelada', 'cancelada', 'Se resolvió sola', 1);
 reset role;
 

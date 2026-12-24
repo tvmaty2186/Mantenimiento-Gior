@@ -68,7 +68,7 @@ export default function DetalleAviso() {
       ) : null}
       {listo ? <Aviso tono="exito">{textos.mensajes.lecturaRegistrada}</Aviso> : null}
       {entrega ? (
-        <Boton onPress={() => router.push(`/entrega/${entrega}`)}>{textos.botones.confirmar}</Boton>
+        <Boton onPress={() => router.push(`/entrega/${entrega}`)}>{textos.botones.confirmarYFirmar}</Boton>
       ) : null}
       {a && a.leida_en ? <Text style={estilos.leido}>{`${textos.etiquetas.leidoEl} ${fechaHora(a.leida_en)}`}</Text> : null}
       {a && ot === '/vehiculo' ? (

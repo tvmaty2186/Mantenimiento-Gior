@@ -15,7 +15,7 @@ import { textoItem } from '@/utils/entregas';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { fechaHora } from '@/utils/fechas';
 
-/** Me entregaron algo en mano: confirmo con mi firma o aviso que no me llegó (ADR 083). */
+/** Me entregaron algo (EPP, insumos o una herramienta): confirmo con mi firma o aviso que no me llegó (ADR 083 y 158). */
 export default function ConfirmarEntrega() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { empresa } = useSesion();
@@ -99,6 +99,7 @@ export default function ConfirmarEntrega() {
               <Text key={n} style={estilos.item}>{`• ${textoItem(i)}`}</Text>
             ))}
           </View>
+          {e.devolverAntes ? <Text style={estilos.dato}>{`${textos.etiquetas.devolverAntes}: ${fechaHora(e.devolverAntes)}`}</Text> : null}
           {e.nota ? <Text style={estilos.dato}>{e.nota}</Text> : null}
           {!noLlego ? (
             <>

@@ -191,7 +191,7 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
 | Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
 | Ver OT | Botón | Abre la OT del aviso | Si el aviso es de una OT y ya lo confirmaste |
-| Confirmar | Botón | Abre **Entregas por confirmar** para firmar lo que te dieron | Si el aviso es "… te entregó: …" |
+| Confirmar y firmar | Botón | Abre **Entregas por confirmar** para firmar lo que te dieron | Si el aviso es "… te entregó: …", "Te prestaron: …" o "Tenés a cargo: …" |
 
 ### Entregas por confirmar
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -404,15 +404,16 @@ Si el pañol te dio una parte, abajo de cada renglón ves qué te dieron, qué t
 ### Ver lo que tengo a cargo
 1. En el **Inicio** tocá **Herramientas y EPP** (la burbuja roja dice cuántas cosas hay para revisar).
 **Resultado:** las herramientas que tenés asignadas o prestadas, con la fecha para devolver. Las vencidas se marcan
-**Vencida** en rojo. Arriba, **Entregas por confirmar** (con **Por confirmar** y el botón **Confirmar**) si te dieron algo
-en mano que todavía no firmaste. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
+**Vencida** en rojo. Arriba, **Entregas por confirmar** (con **Por confirmar** y el botón **Confirmar y firmar**) si te dieron algo
+(EPP, ropa, insumos o una herramienta, que dice **Prestada** o **Asignada**) que todavía no firmaste. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
 y **Hay que reponer** o **Reponer pronto** cuando corresponde.
 
 ### Confirmar algo que te entregaron
-1. Te llega el aviso "Juan Pérez te entregó: 1 par Botines de seguridad". Tocalo y tocá **Confirmar**.
-   También está en **Inicio** › **Herramientas y EPP** › **Entregas por confirmar** › **Confirmar**.
+1. Te llega el aviso "Juan Pérez te entregó: 1 par Botines de seguridad" o "Te prestaron: Taladro percutor". Tocalo y tocá **Confirmar y firmar**.
+   También está en **Inicio** › **Herramientas y EPP** › **Entregas por confirmar** › **Confirmar y firmar**.
 2. Revisá lo que dice, firmá con el dedo en el recuadro y tocá **Confirmar y firmar**.
-**Resultado:** aparece "Listo. Quedó firmado que lo recibiste." y al pañol le llega el aviso.
+**Resultado:** aparece "Listo. Quedó firmado que lo recibiste." y al pañol le llega el aviso. Una herramienta
+recién aparece en tu lista cuando la firmás. Todo lo que te dan se firma acá, en tu app.
 Si no te llegó: tocá **No lo recibí**, escribí **Qué pasó** y tocá **Avisar que no llegó**
 ("Listo. Le avisamos al pañol que no lo recibiste.").
 **Captura:** `tecnicos/app/entrega-confirmar`, `tecnicos/app/entrega-confirmada`

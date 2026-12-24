@@ -22,7 +22,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Si el aviso es de una entrega, su id (para abrir la pantalla de confirmar). */
 export function entregaDeAviso(datos: { entidad?: string | null; entidad_id?: string | null; enlace?: string | null } | null | undefined): string | null {
   if (!datos) return null;
-  if (datos.entidad === 'entregas_programadas' && datos.entidad_id && UUID.test(datos.entidad_id)) return datos.entidad_id;
+  // Una herramienta prestada o asignada se firma en la misma pantalla (ADR 158).
+  if ((datos.entidad === 'entregas_programadas' || datos.entidad === 'asignaciones_herramienta') && datos.entidad_id && UUID.test(datos.entidad_id)) return datos.entidad_id;
   const m = /^\/admin\/entregas\/([^/?#]+)/.exec(datos.enlace ?? '');
   return m && UUID.test(m[1]!) ? m[1]! : null;
 }

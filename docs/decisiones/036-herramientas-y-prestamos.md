@@ -1,6 +1,7 @@
 # ADR 036 – Herramientas con código, asignaciones y préstamos
 
 **Fecha:** 2026-12-05 · **Estado:** aceptada (RF-STK-07, 08, 08a–08f)
+**Cambio (ADR 158):** todo lo que recibe el técnico, también herramientas y retiros, lo firma en su app.
 
 ## Contexto
 El pañol entrega herramientas caras (taladros, pinzas, manómetros) que tienen que volver. Hasta ahora solo se podían

@@ -40,29 +40,29 @@ select throws_ok(format($$ update public.herramientas set estado = 'baja' where 
   '42501', null, 'El estado no se cambia a mano');
 
 -- Préstamo con firma.
-select throws_ok(format($$ select public.entregar_herramienta(%L, %L, 'asignacion', null, null, null, null, 'Tec', null, true) $$, :'pinza', :'tecnico'),
+select throws_ok(format($$ select public.entregar_herramienta(%L, %L, 'asignacion', null, null, null, null) $$, :'pinza', :'tecnico'),
   '22023', null, 'Respeta la modalidad permitida');
-select throws_ok(format($$ select public.entregar_herramienta(%L, %L, 'prestamo', null, null, null, null, 'Tec', null, false) $$, :'taladro', :'tecnico'),
-  '22023', null, 'Sin firma no se entrega');
-select public.entregar_herramienta(:'taladro', :'tecnico', 'prestamo', null, 'Obra Palermo', null, null, 'Técnico Uno', :firma::jsonb) as prest \gset
+select public.entregar_herramienta(:'taladro', :'tecnico', 'prestamo', null, 'Obra Palermo', null, null) as prest \gset
 select is((select estado::text from public.herramientas where id = :'taladro'), 'prestada', 'Queda prestada');
 select ok((select devolucion_prevista_en between now() + interval '71 hours' and now() + interval '73 hours'
            from public.asignaciones_herramienta where id = :'prest'), 'Usa el plazo de la herramienta');
-select throws_ok(format($$ select public.entregar_herramienta(%L, %L, 'prestamo', null, null, null, null, 'Tec', null, true) $$, :'taladro', :'tecnico2'),
+select throws_ok(format($$ select public.entregar_herramienta(%L, %L, 'prestamo', null, null, null, null) $$, :'taladro', :'tecnico2'),
   '22023', null, 'No se presta dos veces');
-select public.entregar_herramienta(:'mano', :'tecnico', 'asignacion', null, null, null, null, 'Técnico Uno', null, true) as asig \gset
+select public.entregar_herramienta(:'mano', :'tecnico', 'asignacion', null, null, null, null) as asig \gset
 select is((select estado::text from public.herramientas where id = :'mano'), 'asignada', 'Queda asignada');
-select is((select count(*)::int from public.herramienta_movimientos where herramienta_id = :'taladro' and tipo = 'entrega' and firma is not null), 1,
-  'La entrega guarda la firma');
+select is((select confirmada_en from public.asignaciones_herramienta where id = :'prest'), null, 'Queda esperando la firma del técnico');
 select throws_ok(format($$ select public.cambiar_estado_herramienta(%L, 'baja', 'Rota', %s) $$, :'mano',
   (select version from public.herramientas where id = :'mano')), '22023', null, 'No se da de baja lo que alguien tiene');
 reset role;
 
 select is((select count(*)::int from public.notificaciones where usuario_id = :'tecnico' and tipo = 'herramienta.entregada'), 2, 'Avisa al técnico');
 
--- El técnico ve solo lo suyo y no entrega.
+-- El técnico ve solo lo suyo, no entrega y firma en la app.
 select pruebas.como(:'tecnico');
 set local role authenticated;
+select public.confirmar_entrega(:'prest', :firma::jsonb);
+select is((select count(*)::int from public.herramienta_movimientos where herramienta_id = :'taladro' and tipo = 'recepcion' and firma is not null), 1,
+  'La firma queda en el historial');
 select is((select count(*)::int from public.herramientas), 2, 'El técnico ve las herramientas que tiene');
 select is((select count(*)::int from public.asignaciones_herramienta), 2, 'Y sus asignaciones');
 select throws_ok(format($$ select public.devolver_herramienta(%L, 'ok', null, 'Tec', null, true) $$, :'prest'), '42501', null, 'El técnico no se recibe a sí mismo');
@@ -96,7 +96,7 @@ select is((select estado::text from public.herramientas where id = :'taladro'), 
 reset role;
 
 select is((select string_agg(tipo || ':' || estado, ',' order by hora_servidor, tipo) from public.herramienta_movimientos where herramienta_id = :'taladro'),
-  'devolucion:en_reparacion,entrega:prestada,estado:disponible,extension:prestada', 'Historial completo');
+  'devolucion:en_reparacion,entrega:prestada,estado:disponible,extension:prestada,recepcion:prestada', 'Historial completo');
 select throws_ok(format($$ delete from public.herramienta_movimientos where herramienta_id = %L $$, :'taladro'), '42501', null, 'El historial no se borra');
 
 -- Aislamiento.

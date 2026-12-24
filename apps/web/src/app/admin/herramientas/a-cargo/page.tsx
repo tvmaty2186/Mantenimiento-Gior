@@ -55,6 +55,7 @@ export default async function PaginaACargo() {
                             {fechaHora(h.tenencia.vence)}
                           </span>
                         ) : null}
+                        {h.tenencia && !h.tenencia.confirmada ? <Insignia tono="info">{textos.estados.porConfirmar}</Insignia> : null}
                         {vencido ? (
                           <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia>
                         ) : (

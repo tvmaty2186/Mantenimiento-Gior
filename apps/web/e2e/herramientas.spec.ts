@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
 
 /** Herramientas con código, asignaciones y préstamos (ADR 036). */
 test.describe('Herramientas', () => {
@@ -7,7 +7,7 @@ test.describe('Herramientas', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
-  test('el pañol da de alta, presta con firma, extiende y recibe la devolución dañada', async ({ page }) => {
+  test('el pañol da de alta, presta, el técnico firma, se extiende y recibe la devolución dañada', async ({ page }) => {
     const codigo = `HE-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
     await ingresar(page);
     await irAlMenu(page, 'Materiales', 'Herramientas');
@@ -37,17 +37,25 @@ test.describe('Herramientas', () => {
     await expect(page.getByText('Listo. Se cambió el lugar.')).toBeVisible();
     await expect(page.getByText('Cambio de lugar')).toBeVisible();
 
-    // Préstamo: sin firma no se puede.
+    // Préstamo: en el panel no firma nadie, el técnico la firma en su app (ADR 158).
     const entregar = page.getByRole('region', { name: 'Prestar o asignar' });
     await elegirEnDesplegable(entregar, 'Técnico', 'Tomás Técnico');
-    await expect(entregar.getByLabel('Nombre de quien recibe')).toHaveValue('Tomás Técnico');
+    await expect(entregar.getByRole('img', { name: 'Firma' })).toHaveCount(0);
     await entregar.getByLabel('Motivo').fill('Ajuste de compresor');
-    await entregar.getByRole('button', { name: 'Entregar y firmar' }).click();
-    await expect(page.getByText('Dibujá la firma en el recuadro.')).toBeVisible();
-    await page.getByLabel('Firmo escribiendo mi nombre').check();
-    await page.getByRole('button', { name: 'Entregar y firmar' }).click();
-    await expect(page.getByText('Listo. La herramienta quedó a cargo del técnico.')).toBeVisible();
+    await entregar.getByRole('button', { name: 'Entregar herramienta' }).click();
+    await expect(page.getByText('Listo. Le avisamos al técnico para que la confirme y firme en su app.')).toBeVisible();
+    await expect(page.getByText('Por confirmar', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Confirmar y firmar' })).toHaveCount(0);
     await expect(page.getByRole('main').getByText('Prestada', { exact: true }).first()).toBeVisible();
+
+    // El técnico la firma.
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.goto(url.replace(/\?.*$/, ''));
+    await confirmarYFirmar(page);
+    await ingresar(page);
+    await page.goto(url.replace(/\?.*$/, ''));
+    await expect(page.getByText('Recibida y firmada')).toBeVisible();
+    await expect(page.getByText('Por confirmar', { exact: true })).toHaveCount(0);
 
     // Extender el préstamo.
     await page.getByRole('button', { name: 'Extender préstamo' }).click();
@@ -78,6 +86,38 @@ test.describe('Herramientas', () => {
     await ingresar(page, 'tecnico@demo.gior');
     await page.goto('/admin/avisos');
     await expect(page.getByText('Te prestaron: Llave dinamométrica').first()).toBeVisible();
+  });
+
+  test('si el técnico no la recibió, lo dice y vuelve a estar disponible (ADR 158)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/herramientas/nueva');
+    const codigo = `HE-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    await page.getByLabel('Código').fill(codigo);
+    await page.getByLabel('Nombre de la herramienta').fill('Crimpeadora');
+    await elegirEnDesplegable(page, 'Dónde se guarda', 'Pañol central');
+    await page.getByRole('button', { name: 'Crear herramienta' }).click();
+    await expect(page.getByText('Listo. Se guardó la herramienta.')).toBeVisible();
+    const url = page.url().replace(/\?.*$/, '');
+    await elegirEnDesplegable(page.getByRole('region', { name: 'Prestar o asignar' }), 'Técnico', 'Tomás Técnico');
+    await page.getByRole('button', { name: 'Entregar herramienta' }).click();
+    await expect(page.getByText('Listo. Le avisamos al técnico para que la confirme y firme en su app.')).toBeVisible();
+    await page.goto('/admin/herramientas');
+    await expect(page.getByRole('row', { name: new RegExp(codigo) }).getByText('Por confirmar')).toBeVisible();
+    // Sin firmar, para deshacerla no hace falta la firma del técnico.
+    await page.goto(url);
+    await expect(page.getByText('Todavía no firmó que la recibió: no hace falta su firma.')).toBeVisible();
+
+    await ingresar(page, 'tecnico@demo.gior');
+    await page.goto(url);
+    await page.getByText('No lo recibí').click();
+    await page.getByLabel('Qué pasó').fill('Me dieron otra');
+    await page.getByRole('button', { name: 'Avisar que no llegó' }).click();
+    await expect(page.getByText('Listo. Le avisamos al pañol que no lo recibiste.')).toBeVisible();
+
+    await ingresar(page);
+    await page.goto(url);
+    await expect(page.getByText('No la recibió', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Prestar o asignar' })).toBeVisible();
   });
 
   test('el técnico ve solo lo suyo y no puede entregar', async ({ page }) => {

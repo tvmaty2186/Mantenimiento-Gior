@@ -29,15 +29,15 @@ select throws_ok(
 -- Dos entregas de botines al técnico (la última manda), una de ropa sin artículo y un repuesto (no cuenta).
 select public.guardar_entrega_programada(:'emp_a', null, :'tecnico', :'panol', null,
   jsonb_build_array(jsonb_build_object('articulo_id', :'botines', 'cantidad', 1))) as e1 \gset
-select public.entregar_programada(:'e1', 'Tomás', null, true);
+select pruebas.dar_y_firmar(:'e1');
 select public.guardar_entrega_programada(:'emp_a', null, :'tecnico', :'panol', null,
   jsonb_build_array(jsonb_build_object('articulo_id', :'botines', 'cantidad', 1),
                     jsonb_build_object('descripcion', 'Remera', 'categoria', 'ropa', 'cantidad', 2),
                     jsonb_build_object('articulo_id', :'fusible', 'cantidad', 3))) as e2 \gset
-select public.entregar_programada(:'e2', 'Tomás', null, true);
+select pruebas.dar_y_firmar(:'e2');
 select public.guardar_entrega_programada(:'emp_a', null, :'tecnico2', :'panol', null,
   jsonb_build_array(jsonb_build_object('articulo_id', :'botines', 'cantidad', 1))) as e3 \gset
-select public.entregar_programada(:'e3', 'Ana', null, true);
+select pruebas.dar_y_firmar(:'e3');
 
 select is((select count(*)::int from public.epp_tecnicos(:'emp_a')), 3, 'Administración ve el EPP y la ropa de todos, sin repuestos');
 select is((select count(*)::int from public.epp_tecnicos(:'emp_a', :'tecnico')), 2, 'Filtra por técnico: botines y remera');

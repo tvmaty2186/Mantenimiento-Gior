@@ -49,7 +49,7 @@ export const TIPOS_AVISO = {
   'entrega.para_confirmar': { grupo: 'entregas', etiqueta: 'Me entregaron algo y tengo que confirmarlo', permisos: ['entregas.ver'], destino: 'propio' },
   // Herramientas a cargo y préstamos (ADR 036).
   'epp.reponer': { grupo: 'entregas', etiqueta: 'Me toca reponer ropa o EPP', permisos: ['entregas.ver'], destino: 'propio' },
-  'herramienta.entregada': { grupo: 'entregas', etiqueta: 'Me asignan o prestan una herramienta', permisos: ['herramientas.ver'], destino: 'propio' },
+  'herramienta.entregada': { grupo: 'entregas', etiqueta: 'Me dan una herramienta y tengo que confirmarla', permisos: ['herramientas.ver'], destino: 'propio' },
   'herramienta.por_vencer': { grupo: 'entregas', etiqueta: 'Un préstamo mío está por vencer', permisos: ['herramientas.ver'], destino: 'propio' },
   'herramienta.vencida': { grupo: 'entregas', etiqueta: 'Un préstamo mío venció', permisos: ['herramientas.ver'], destino: 'propio' },
   // Auditorías de herramientas (ADR 041).

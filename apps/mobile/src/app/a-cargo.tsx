@@ -54,8 +54,9 @@ export default function AMiCargo() {
           <View style={estilos.fila}>
             <Text style={estilos.codigo}>{`${textos.etiquetas.entregadaPor}: ${e.entrega} · ${fechaHora(e.creadoEn)}`}</Text>
             <Insignia tono="info" texto={textos.estados.porConfirmar} />
+            {e.tipo !== 'articulos' ? <Insignia tono="neutro" texto={e.tipo === 'prestamo' ? textos.estados.prestada : textos.estados.asignada} /> : null}
           </View>
-          <Boton onPress={() => router.push(`/entrega/${e.id}`)}>{textos.botones.confirmar}</Boton>
+          <Boton onPress={() => router.push(`/entrega/${e.id}`)}>{textos.botones.confirmarYFirmar}</Boton>
         </View>
       ))}
       {lista && lista.length === 0 && porConfirmar.length === 0 ? <Aviso tono="info">{textos.mensajes.nadaACargo}</Aviso> : null}

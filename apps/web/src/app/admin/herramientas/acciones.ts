@@ -62,12 +62,11 @@ export async function entregarHerramienta(id: string, _previo: EstadoHerramienta
   if (vence === undefined) errores.vence = 'Ingresá una fecha y hora válidas.';
   else if (vence && new Date(vence).getTime() <= Date.now()) errores.vence = 'Tiene que ser una fecha futura.';
   const motivo = String(formulario.get('motivo') ?? '').trim().slice(0, 300) || null;
-  const firma = leerFirma(formulario, errores);
-  if (Object.keys(errores).length > 0 || !firma) return { errores, mensaje: REVISA };
+  if (Object.keys(errores).length > 0) return { errores, mensaje: REVISA };
   const emp = await empresaId();
   if (!emp) return { mensaje: 'Elegí una empresa.' };
   const res = await (await repositorio()).entregarHerramienta(emp, id, {
-    tecnicoId, modalidad: modalidad as 'prestamo' | 'asignacion', vence: vence ?? null, motivo, firma,
+    tecnicoId, modalidad: modalidad as 'prestamo' | 'asignacion', vence: vence ?? null, motivo,
   });
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/herramientas');
@@ -75,14 +74,15 @@ export async function entregarHerramienta(id: string, _previo: EstadoHerramienta
 }
 
 export async function devolverHerramienta(
-  id: string, asignacionId: string, _previo: EstadoHerramientaForm, formulario: FormData,
+  id: string, asignacionId: string, confirmada: boolean, _previo: EstadoHerramientaForm, formulario: FormData,
 ): Promise<EstadoHerramientaForm> {
   const errores: Record<string, string> = {};
   const estado = String(formulario.get('estadoDevolucion') ?? '') as EstadoDevolucion;
   if (!ESTADOS_DEVOLUCION.includes(estado)) errores.estadoDevolucion = 'Elegí cómo volvió.';
   const nota = String(formulario.get('nota') ?? '').trim().slice(0, 300) || null;
   if (estado !== 'ok' && !nota) errores.nota = 'Contá qué le pasó.';
-  const firma = estado === 'no_devuelta' ? null : leerFirma(formulario, errores);
+  // La base vuelve a controlar si ya había firmado que la recibió (ADR 158).
+  const firma = estado === 'no_devuelta' || !confirmada ? null : leerFirma(formulario, errores);
   if (Object.keys(errores).length > 0) return { errores, mensaje: REVISA };
   const emp = await empresaId();
   if (!emp) return { mensaje: 'Elegí una empresa.' };

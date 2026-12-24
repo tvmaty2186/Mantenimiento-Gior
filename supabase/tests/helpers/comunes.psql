@@ -25,5 +25,19 @@ create or replace function pruebas.rol(p_empresa uuid, p_nombre text) returns uu
   select id from public.roles where empresa_id = p_empresa and nombre = p_nombre;
 $$;
 
+-- Se le da al técnico lo que retira y él lo firma en su app (ADR 158). La sesión vuelve a quedar como estaba.
+create or replace function pruebas.dar_y_firmar(p_entrega uuid) returns uuid language plpgsql as $$
+declare
+  v_sesion  text := current_setting('request.jwt.claims', true);
+  v_tecnico uuid := (select tecnico_id from public.entregas_programadas where id = p_entrega);
+  v_id      uuid;
+begin
+  perform public.dar_entrega(p_entrega);
+  perform pruebas.como(v_tecnico);
+  v_id := public.confirmar_entrega(p_entrega, '[[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,9],[10,10]]]');
+  perform set_config('request.jwt.claims', v_sesion, true);
+  return v_id;
+end $$;
+
 grant usage on schema pruebas to authenticated;
 grant execute on all functions in schema pruebas to authenticated;

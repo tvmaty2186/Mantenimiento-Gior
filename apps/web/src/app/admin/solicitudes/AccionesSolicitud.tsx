@@ -6,7 +6,6 @@ import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos, type Varian
 import type { AccionSolicitud } from '@/lib/datos/tipos';
 import { useEnvio } from '@/componentes/useEnvio';
 import { TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
-import { Firma } from '../herramientas/Formularios';
 import { accionSolicitud, derivarSolicitud, entregarHerramientaSolicitud, prepararEntrega, type EstadoSolicitudForm } from './acciones';
 
 const BOTON: Record<AccionSolicitud, { texto: string; icono: React.ReactNode; variante: VarianteBoton }> = {
@@ -67,7 +66,7 @@ export function AccionesSolicitud({ id, version, acciones }: { id: string; versi
 }
 
 /**
- * El pañol arma la entrega (ADR 096): para retirar en un sitio (sale del depósito al firmar)
+ * El pañol arma la entrega (ADR 096): para retirar en un sitio (sale del depósito cuando el técnico firma)
  * o en mano (sale del depósito al registrarla y el técnico confirma en la app).
  */
 export function PrepararEntrega({
@@ -205,16 +204,14 @@ function enDias(dias: number) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-/** Entregar una herramienta disponible desde la solicitud: el técnico firma (ADR 097). */
+/** Entregar una herramienta disponible desde la solicitud (ADR 097): el técnico la firma en su app (ADR 158). */
 export function EntregarHerramientaSolicitud({
   id,
   version,
-  paraNombre,
   herramientas,
 }: {
   id: string;
   version: number;
-  paraNombre: string;
   herramientas: HerramientaDisponible[];
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoSolicitudForm>(entregarHerramientaSolicitud.bind(null, id), {});
@@ -255,7 +252,6 @@ export function EntregarHerramientaSolicitud({
           </Campo>
         ) : null}
       </div>
-      <Firma errores={e} etiquetaNombre={textos.etiquetas.nombreRecibe} nombre={paraNombre} />
       <div>
         <Boton type="submit" icono={<Hammer className="size-5" />} cargando={enviando}>
           {textos.botones.entregarHerramienta}

@@ -10,6 +10,8 @@ import { ESTADO_HERRAMIENTA } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
+/** Se la dieron y todavía no la firmó en su app (ADR 158). */
+const faltaFirma = (h: HerramientaResumen) => !!h.tenencia && !h.tenencia.confirmada;
 const vencido = (h: HerramientaResumen, ahora: number) => !!h.tenencia?.vence && new Date(h.tenencia.vence).getTime() <= ahora;
 
 export function TablaHerramientas({
@@ -44,10 +46,12 @@ export function TablaHerramientas({
         id: 'estado',
         titulo: textos.etiquetas.estado,
         tipo: 'estado',
-        valor: (h) => (vencido(h, ahora) ? textos.estados.prestamoVencido : ESTADO_HERRAMIENTA[h.estado].texto),
+        valor: (h) => (vencido(h, ahora) ? textos.estados.prestamoVencido : faltaFirma(h) ? textos.estados.porConfirmar : ESTADO_HERRAMIENTA[h.estado].texto),
         celda: (h) =>
           vencido(h, ahora) ? (
             <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia>
+          ) : faltaFirma(h) ? (
+            <Insignia tono="info">{textos.estados.porConfirmar}</Insignia>
           ) : (
             <Insignia tono={ESTADO_HERRAMIENTA[h.estado].tono}>{ESTADO_HERRAMIENTA[h.estado].texto}</Insignia>
           ),

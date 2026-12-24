@@ -52,6 +52,7 @@ import {
   type ReglaVehiculo,
   type Vehiculo,
   type VehiculoEnUso,
+  type Trazos,
 } from '@gior/shared';
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
@@ -332,6 +333,10 @@ interface AsignacionHerrDemo {
   version: number;
   /** De qué solicitud salió (ADR 097). */
   solicitudId?: string;
+  /** Cuándo la firmó en su app; null = falta su firma (ADR 158). */
+  confirmadaEn: string | null;
+  /** Avisó que no la recibió. */
+  rechazadaEn?: string;
 }
 type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuarioNombre' | 'depositoNombre'> & {
   depositoId: string | null;
@@ -391,6 +396,9 @@ interface EntregaDemo {
   avisadoCercaEn: string | null;
   entregadaEn: string | null;
   motivoCancelacion: string | null;
+  /** Retiro: cuándo se la dieron y quién; falta la firma del técnico (ADR 158). */
+  dadaEn?: string;
+  dadaPor?: string;
   recepcion: (Omit<RecepcionEntrega, 'entregadoPorNombre'> & { entregadoPor: string }) | null;
   creadoEn: string;
   creadoPor: string;
@@ -2417,7 +2425,7 @@ function crearHerramientas(ahora: number) {
     const vence = venceHoras === null ? null : new Date(ahora + venceHoras * 3600_000).toISOString();
     asignacionesHerr.push({
       id: `asg-${herramientaId}`, empresaId: 'emp-demo-1', herramientaId, tecnicoId, modalidad, motivo, desde: hace(horas), vence,
-      devueltaEn: null, estadoDevolucion: null, nota: null, version: 1,
+      devueltaEn: null, estadoDevolucion: null, nota: null, confirmadaEn: hace(horas), version: 1,
     });
     const nombre = tecnicoId === 'usr-tec' ? 'Tomás Técnico' : 'Tamara Técnica';
     mov(herramientaId, 'entrega', modalidad === 'prestamo' ? 'prestada' : 'asignada', horas,
@@ -2434,8 +2442,15 @@ function crearHerramientas(ahora: number) {
   mov('her-detector', 'devolucion', 'disponible', 160, { tecnicoId: 'usr-tec2', nombreFirma: 'Tamara Técnica', firmaEscrita: true });
   asignacionesHerr.push({
     id: 'asg-detector-1', empresaId: 'emp-demo-1', herramientaId: 'her-detector', tecnicoId: 'usr-tec2', modalidad: 'prestamo', motivo: null,
-    desde: hace(300), vence: hace(150), devueltaEn: hace(160), estadoDevolucion: 'ok', nota: null, version: 2,
+    desde: hace(300), vence: hace(150), devueltaEn: hace(160), estadoDevolucion: 'ok', nota: null, confirmadaEn: hace(300), version: 2,
   });
+  // Entregada y sin firmar: quien la recibió la tiene que confirmar en su app (ADR 158).
+  her('her-remachadora', 'REM-01', 'Remachadora', 'Stanley', null, 'dep-central', 'asignada');
+  asignacionesHerr.push({
+    id: 'asg-remachadora', empresaId: 'emp-demo-1', herramientaId: 'her-remachadora', tecnicoId: 'usr-coord', modalidad: 'asignacion', motivo: null,
+    desde: hace(3), vence: null, devueltaEn: null, estadoDevolucion: null, nota: null, confirmadaEn: null, version: 1,
+  });
+  mov('her-remachadora', 'entrega', 'asignada', 3, { tecnicoId: 'usr-coord' });
   her('her-soldadora', 'SOL-01', 'Soldadora inverter', 'Lusqtoff', 'LQ-120', 'dep-taller', 'en_reparacion');
   mov('her-soldadora', 'estado', 'en_reparacion', 72, { comentario: 'No enciende: al service' });
   her('her-escalera', 'ESC-01', 'Escalera telescópica', null, null, 'dep-taller', 'extraviada');
@@ -2679,7 +2694,7 @@ function aEntregaResumen(e: EntregaDemo): EntregaResumen {
   return {
     id: e.id, numero: e.numero, tecnicoId: e.tecnicoId, tecnicoNombre: nombreDe(e.tecnicoId), modo: e.modo, sitioId: e.sitioId,
     sitioNombre: e.sitioId ? (estado().sitios.get(e.sitioId)?.nombre ?? '') : '', estado: e.estado, cantidadItems: e.items.length,
-    avisadoCercaEn: e.avisadoCercaEn, creadoEn: e.creadoEn, creadoPorNombre: nombreDe(e.creadoPor),
+    esperaFirma: esperaFirmaDemo(e), avisadoCercaEn: e.avisadoCercaEn, creadoEn: e.creadoEn, creadoPorNombre: nombreDe(e.creadoPor),
   };
 }
 
@@ -3025,9 +3040,43 @@ function aHerramientaResumenDemo(h: HerramientaDemo, soloDe: string | null): Her
     estado: h.estado, depositoId: h.depositoId, depositoNombre: h.depositoId ? estado().depositos.get(h.depositoId)?.nombre ?? null : null,
     tenencia: a
       ? { asignacionId: a.id, tecnicoId: a.tecnicoId, tecnicoNombre: nombreDe(a.tecnicoId), modalidad: a.modalidad, motivo: a.motivo,
-          desde: a.desde, vence: a.vence, version: a.version }
+          desde: a.desde, vence: a.vence, confirmada: !!a.confirmadaEn, version: a.version }
       : null,
   };
+}
+
+/** Ya se la dieron y falta la firma del técnico (ADR 158). */
+const esperaFirmaDemo = (x: Pick<EntregaDemo, 'estado' | 'modo' | 'dadaEn'>) => x.estado === 'pendiente' && (x.modo === 'en_mano' || !!x.dadaEn);
+
+/** Como privado.confirmar_herramienta() y privado.rechazar_herramienta() (ADR 158). */
+function responderHerramientaDemo(a: AsignacionHerrDemo, usuarioId: string | null, r: { firma: Trazos } | { motivo: string }): Resultado<undefined> & { datos?: undefined } {
+  const e = estado();
+  const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+  if (!usuarioId || a.tecnicoId !== usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta entrega no es para vos.' };
+  if (a.confirmadaEn || a.devueltaEn) return error('La entrega ya está cerrada.');
+  const h = e.herramientas.get(a.herramientaId)!;
+  const nombre = nombreDe(usuarioId) || 'Técnico';
+  const ahora = new Date().toISOString();
+  const quien = e.movimientosHerr.filter((m) => m.herramientaId === h.id && m.tipo === 'entrega').at(-1)?.usuarioId ?? '';
+  if ('firma' in r) {
+    if (!firmaValida(r.firma)) return error('Falta tu firma.');
+    Object.assign(a, { confirmadaEn: ahora, version: a.version + 1 });
+    movimientoHerrDemo(h, 'recepcion', a.tecnicoId, { nombre, firma: r.firma, firmaEscrita: false }, a.motivo, a.vence, usuarioId);
+    notificarDemo(a.empresaId, quien, 'entrega.recibida', `${nombre} recibió: ${h.nombre}`, 'Ya la firmó en su app.', `/admin/herramientas/${h.id}`);
+    return { ok: true, datos: undefined };
+  }
+  const motivo = r.motivo.trim().slice(0, 250);
+  if (!motivo) return error('Contá qué pasó.');
+  Object.assign(a, { rechazadaEn: ahora, devueltaEn: ahora, estadoDevolucion: 'ok', nota: `El técnico no la recibió: ${motivo}`, version: a.version + 1 });
+  Object.assign(h, { estado: 'disponible', version: h.version + 1 });
+  movimientoHerrDemo(h, 'rechazo', a.tecnicoId, null, motivo, null, usuarioId);
+  const s = a.solicitudId ? e.solicitudes.get(a.solicitudId) : undefined;
+  if (s && (s.estado === 'en_panol' || s.estado === 'entregada')) {
+    Object.assign(s, { estado: 'en_panol', version: s.version + 1 });
+    s.historial.push({ estado: 'en_panol', comentario: `Herramienta no recibida: ${h.nombre} (${h.codigo}). ${motivo}`, usuarioId, creadoEn: ahora });
+  }
+  notificarDemo(a.empresaId, quien, 'entrega.rechazada', `${nombre} no recibió: ${h.nombre}`, motivo, `/admin/herramientas/${h.id}`);
+  return { ok: true, datos: undefined };
 }
 
 function movimientoHerrDemo(h: HerramientaDemo, tipo: MovimientoHerrDemo['tipo'], tecnicoId: string | null, firma: DatosRecepcion | null,
@@ -5169,28 +5218,23 @@ export const repositorioDemo: Repositorio = {
     const x = e.entregas.get(id);
     if (!x || x.empresaId !== empresaId) return error('La entrega no existe.');
     if (x.estado !== 'pendiente') return error('La entrega ya está cerrada.');
-    if (x.modo === 'en_mano') return error('Una entrega en mano no se modifica: cancelala y cargala de nuevo.');
+    if (x.modo === 'en_mano' || x.dadaEn) return error('Una entrega que ya se dio no se modifica: cancelala y cargala de nuevo.');
     if (x.version !== version) return CONFLICTO;
     Object.assign(x, { tecnicoId: d.tecnicoId, sitioId: d.sitioId, nota: d.nota, items, version: x.version + 1 });
     return { ok: true, datos: { id } };
   },
 
-  async entregar(empresaId, id, d) {
+  async entregar(empresaId, id) {
+    // Como public.dar_entrega(): se la dan y le llega a su app para firmarla (ADR 158).
     if (!(await puedeEn(empresaId, 'entregas.registrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para registrar entregas.' };
     const x = estado().entregas.get(id);
     if (!x || x.empresaId !== empresaId) return SIN_PERMISO;
     if (x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'La entrega ya está cerrada.' };
-    if (d.nombre.trim().length < 2) return { ok: false, codigo: 'validacion', mensaje: 'Escribí el nombre de quien recibe.' };
-    if (!d.firmaEscrita && !firmaValida(d.firma)) return { ok: false, codigo: 'validacion', mensaje: 'Falta la firma de quien recibe.' };
+    if (esperaFirmaDemo(x)) return { ok: false, codigo: 'validacion', mensaje: 'Ya se la diste: falta que el técnico la firme en su app.' };
     const u = await usuarioActual();
-    const ahora = new Date().toISOString();
-    const hash = createHash('sha256').update(JSON.stringify([id, x.tecnicoId, d.nombre, d.firma, d.firmaEscrita, x.items])).digest('hex');
-    x.recepcion = { nombreRecibe: d.nombre.trim(), firma: d.firmaEscrita ? null : d.firma, firmaEscrita: d.firmaEscrita, horaServidor: ahora, entregadoPor: u?.usuarioId ?? '', hash };
-    Object.assign(x, { estado: 'entregada', entregadaEn: ahora, version: x.version + 1 });
-    solicitudSigueEntregaDemo(x, u?.usuarioId ?? null);
-    if (x.creadoPor !== u?.usuarioId) {
-      notificarDemo(empresaId, x.creadoPor, 'entrega.recibida', `${nombreDe(x.tecnicoId) || 'El técnico'} recibió la entrega ${x.numero}`, '', `/admin/entregas/${x.id}`);
-    }
+    Object.assign(x, { dadaEn: new Date().toISOString(), dadaPor: u?.usuarioId ?? '', version: x.version + 1 });
+    notificarDemo(empresaId, x.tecnicoId, 'entrega.para_confirmar', `${nombreDe(u?.usuarioId ?? '') || 'El pañol'} te entregó: ${resumenItems(x.items)}`,
+      'Confirmá que lo recibiste y firmá.', `/admin/entregas/${id}`);
     return { ok: true, datos: undefined };
   },
 
@@ -5257,33 +5301,37 @@ export const repositorioDemo: Repositorio = {
   async confirmarEntrega(empresaId, id, firma) {
     // Como public.confirmar_entrega(): solo el técnico de la entrega, con su firma.
     const u = await usuarioActual();
+    const herr = estado().asignacionesHerr.find((a) => a.id === id && a.empresaId === empresaId);
+    if (herr) return responderHerramientaDemo(herr, u?.usuarioId ?? null, { firma });
     const x = estado().entregas.get(id);
     if (!u || !x || x.empresaId !== empresaId || x.tecnicoId !== u.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta entrega no es para vos.' };
-    if (x.modo !== 'en_mano') return { ok: false, codigo: 'validacion', mensaje: 'Esta entrega se firma en el pañol al retirarla.' };
     if (x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'La entrega ya está cerrada.' };
+    if (!esperaFirmaDemo(x)) return { ok: false, codigo: 'validacion', mensaje: 'Todavía no te la dieron: retirala en el pañol.' };
     if (!firmaValida(firma)) return { ok: false, codigo: 'validacion', mensaje: 'Falta tu firma.' };
     const ahora = new Date().toISOString();
     const nombre = nombreDe(u.usuarioId) || 'Técnico';
     const hash = createHash('sha256').update(JSON.stringify([id, x.tecnicoId, nombre, firma, false, x.items])).digest('hex');
-    x.recepcion = { nombreRecibe: nombre, firma, firmaEscrita: false, horaServidor: ahora, entregadoPor: x.creadoPor, hash };
+    x.recepcion = { nombreRecibe: nombre, firma, firmaEscrita: false, horaServidor: ahora, entregadoPor: x.dadaPor ?? x.creadoPor, hash };
     Object.assign(x, { estado: 'entregada', entregadaEn: ahora, version: x.version + 1 });
     solicitudSigueEntregaDemo(x, u.usuarioId);
-    notificarDemo(empresaId, x.creadoPor, 'entrega.recibida', `${nombre} recibió la entrega ${x.numero}`, '', `/admin/entregas/${x.id}`);
+    notificarDemo(empresaId, x.dadaPor ?? x.creadoPor, 'entrega.recibida', `${nombre} recibió la entrega ${x.numero}`, '', `/admin/entregas/${x.id}`);
     return { ok: true, datos: undefined };
   },
 
   async rechazarEntrega(empresaId, id, motivo) {
     // Como public.rechazar_entrega(): se cancela, vuelve el stock y se avisa a quien la registró.
     const u = await usuarioActual();
+    const herr = estado().asignacionesHerr.find((a) => a.id === id && a.empresaId === empresaId);
+    if (herr) return responderHerramientaDemo(herr, u?.usuarioId ?? null, { motivo });
     const x = estado().entregas.get(id);
     if (!u || !x || x.empresaId !== empresaId || x.tecnicoId !== u.usuarioId) return { ok: false, codigo: 'sin_permiso', mensaje: 'Esta entrega no es para vos.' };
-    if (x.modo !== 'en_mano' || x.estado !== 'pendiente') return { ok: false, codigo: 'validacion', mensaje: 'La entrega ya está cerrada.' };
+    if (!esperaFirmaDemo(x)) return { ok: false, codigo: 'validacion', mensaje: 'La entrega ya está cerrada.' };
     const m = motivo.trim().slice(0, 250);
     if (!m) return { ok: false, codigo: 'validacion', mensaje: 'Contá qué pasó.' };
     Object.assign(x, { estado: 'cancelada', motivoCancelacion: `El técnico no la recibió: ${m}`, version: x.version + 1 });
     devolverStockEntregaDemo(x, `Entrega ${x.numero} no recibida`);
     solicitudSigueEntregaDemo(x, u.usuarioId);
-    notificarDemo(empresaId, x.creadoPor, 'entrega.rechazada', `${nombreDe(x.tecnicoId) || 'El técnico'} no recibió la entrega ${x.numero}`, m, `/admin/entregas/${x.id}`);
+    notificarDemo(empresaId, x.dadaPor ?? x.creadoPor, 'entrega.rechazada', `${nombreDe(x.tecnicoId) || 'El técnico'} no recibió la entrega ${x.numero}`, m, `/admin/entregas/${x.id}`);
     return { ok: true, datos: undefined };
   },
 
@@ -5337,15 +5385,15 @@ export const repositorioDemo: Repositorio = {
         .filter(Boolean)
         .sort((a, b) => a.numero - b.numero)
         .map((e) => ({
-          id: e.id, numero: e.numero, modo: e.modo, estado: e.estado, creadoEn: e.creadoEn,
+          id: e.id, numero: e.numero, modo: e.modo, estado: e.estado, esperaFirma: esperaFirmaDemo(e), creadoEn: e.creadoEn,
           items: estado().entregasSolicitud.filter((l) => l.solicitudId === x.id && l.entregaId === e.id).map((l) => ({ itemId: `${x.id}:${l.item}`, cantidad: l.cantidad })),
         })),
       historial: x.historial.map((h) => ({ estado: h.estado, comentario: h.comentario, usuarioNombre: h.usuarioId ? nombreDe(h.usuarioId) : '', creadoEn: h.creadoEn })),
-      herramientas: estado().asignacionesHerr.filter((a) => a.solicitudId === x.id).map((a) => {
+      herramientas: estado().asignacionesHerr.filter((a) => a.solicitudId === x.id && !a.rechazadaEn).map((a) => {
         const h = estado().herramientas.get(a.herramientaId);
         return {
           asignacionId: a.id, herramientaId: a.herramientaId, codigo: h?.codigo ?? '', nombre: h?.nombre ?? '',
-          modalidad: a.modalidad, vence: a.vence, devuelta: !!a.devueltaEn,
+          modalidad: a.modalidad, vence: a.vence, confirmada: !!a.confirmadaEn, devuelta: !!a.devueltaEn,
         };
       }),
       version: x.version,
@@ -5646,13 +5694,13 @@ export const repositorioDemo: Repositorio = {
     const h = estado().herramientas.get(d.herramientaId);
     if (!h || h.empresaId !== empresaId) return { ok: false, codigo: 'validacion', mensaje: 'Elegí una herramienta de la empresa.' };
     const r = await repositorioDemo.entregarHerramienta(empresaId, h.id, {
-      tecnicoId: x.paraId, modalidad: d.modalidad, vence: d.vence, motivo: codigoSolicitud(x.numero), firma: d.firma,
+      tecnicoId: x.paraId, modalidad: d.modalidad, vence: d.vence, motivo: codigoSolicitud(x.numero),
     });
     if (!r.ok) return r;
     const e = estado();
     const ultima = e.asignacionesHerr[e.asignacionesHerr.length - 1];
     if (ultima) ultima.solicitudId = x.id;
-    const hechas = e.asignacionesHerr.filter((a) => a.solicitudId === x.id).length;
+    const hechas = e.asignacionesHerr.filter((a) => a.solicitudId === x.id && !a.rechazadaEn).length;
     const faltan = Math.max(Math.ceil(x.items.reduce((t, i) => t + i.cantidad, 0)), 1) - hechas;
     const texto = `Herramienta entregada: ${h.nombre} (${h.codigo}).`;
     if (faltan <= 0) {
@@ -5744,20 +5792,18 @@ export const repositorioDemo: Repositorio = {
       if (!(t > ahora) || t > ahora + 366 * 86_400_000) return error('La devolución tiene que ser en el próximo año.');
       vence = new Date(t).toISOString();
     }
-    if (d.firma.nombre.trim().length < 2) return error('Escribí el nombre de quien firma.');
-    if (!d.firma.firmaEscrita && !firmaValida(d.firma.firma)) return error('Falta la firma.');
     const u = await usuarioActual();
     const asignacionId = `asg-${crypto.randomUUID()}`;
     const motivo = d.motivo?.trim().slice(0, 300) || null;
     e.asignacionesHerr.push({
       id: asignacionId, empresaId, herramientaId: id, tecnicoId: d.tecnicoId, modalidad: d.modalidad, motivo,
-      desde: new Date(ahora).toISOString(), vence, devueltaEn: null, estadoDevolucion: null, nota: null, version: 1,
+      desde: new Date(ahora).toISOString(), vence, devueltaEn: null, estadoDevolucion: null, nota: null, confirmadaEn: null, version: 1,
     });
     Object.assign(h, { estado: d.modalidad === 'prestamo' ? 'prestada' : 'asignada', version: h.version + 1 });
-    movimientoHerrDemo(h, 'entrega', d.tecnicoId, d.firma, motivo, vence, u?.usuarioId ?? '');
+    movimientoHerrDemo(h, 'entrega', d.tecnicoId, null, motivo, vence, u?.usuarioId ?? '');
     notificarDemo(empresaId, d.tecnicoId, 'herramienta.entregada',
       `${d.modalidad === 'prestamo' ? 'Te prestaron' : 'Tenés a cargo'}: ${h.nombre}`,
-      vence ? `Devolvela antes del ${fechaHoraAr(vence)}.` : 'Queda a tu cargo hasta que la devuelvas.', `/admin/herramientas/${id}`);
+      `Confirmá que la recibiste y firmá. ${vence ? `Devolvela antes del ${fechaHoraAr(vence)}.` : 'Queda a tu cargo hasta que la devuelvas.'}`, `/admin/herramientas/${id}`);
     return { ok: true, datos: undefined };
   },
 
@@ -5770,7 +5816,7 @@ export const repositorioDemo: Repositorio = {
     if (a.devueltaEn) return error('Esa herramienta ya se devolvió.');
     const nota = d.nota?.trim().slice(0, 300) || null;
     if (d.estado !== 'ok' && !nota) return error('Contá qué le pasó.');
-    if (d.estado !== 'no_devuelta') {
+    if (d.estado !== 'no_devuelta' && a.confirmadaEn) {
       if (!d.firma || d.firma.nombre.trim().length < 2) return error('Escribí el nombre de quien firma.');
       if (!d.firma.firmaEscrita && !firmaValida(d.firma.firma)) return error('Falta la firma.');
     }

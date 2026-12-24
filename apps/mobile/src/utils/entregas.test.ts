@@ -33,10 +33,12 @@ describe('sumarPunto', () => {
 describe('entregaDeAviso', () => {
   it('reconoce la entrega por entidad o por enlace', () => {
     expect(entregaDeAviso({ entidad: 'entregas_programadas', entidad_id: ID })).toBe(ID);
+    expect(entregaDeAviso({ entidad: 'asignaciones_herramienta', entidad_id: ID, enlace: `/admin/herramientas/${ID}` })).toBe(ID);
     expect(entregaDeAviso({ enlace: `/admin/entregas/${ID}` })).toBe(ID);
   });
   it('si no es de una entrega, nada', () => {
     expect(entregaDeAviso({ entidad: 'ordenes_trabajo', entidad_id: ID })).toBeNull();
+    expect(entregaDeAviso({ entidad: 'herramientas', entidad_id: ID, enlace: `/admin/herramientas/${ID}` })).toBeNull();
     expect(entregaDeAviso({ enlace: '/admin/entregas/nueva' })).toBeNull();
     expect(entregaDeAviso(null)).toBeNull();
   });

@@ -147,9 +147,9 @@ export const ESTADO_ENTREGA: Record<EstadoEntrega, { tono: TonoEstado; texto: st
   cancelada: { tono: 'neutro', texto: textos.estados.cancelada },
 };
 
-/** Estado a la vista: una entrega en mano sin firmar está "Por confirmar" (ADR 083). */
-export function estadoDeEntrega(x: { estado: EstadoEntrega; modo: 'retiro' | 'en_mano' }): { tono: TonoEstado; texto: string } {
-  return x.modo === 'en_mano' && x.estado === 'pendiente' ? { tono: 'info', texto: textos.estados.porConfirmar } : ESTADO_ENTREGA[x.estado];
+/** Estado a la vista: lo que ya se dio y falta que el técnico firme está "Por confirmar" (ADR 083 y 158). */
+export function estadoDeEntrega(x: { estado: EstadoEntrega; esperaFirma: boolean }): { tono: TonoEstado; texto: string } {
+  return x.esperaFirma ? { tono: 'info', texto: textos.estados.porConfirmar } : ESTADO_ENTREGA[x.estado];
 }
 
 export const codigoEntrega = (numero: number) => `ENT-${String(numero).padStart(6, '0')}`;

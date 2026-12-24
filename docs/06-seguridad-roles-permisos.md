@@ -131,6 +131,8 @@ En la interfaz, el mismo catálogo define qué menús y botones se muestran (car
 - **Celular del técnico (ADR 157):** el encargado del local lo ve solo mientras el técnico está en un turno publicado de
   trabajo o guardia, para escribirle por WhatsApp; lo controla la base (`tecnicos_del_local`, `contactos_del_pedido`). El
   del Supervisor regional del local se ve siempre.
+- **Firma de lo recibido (ADR 158):** solo la cuenta del técnico al que se le entregó puede confirmar o rechazar; quien entrega no
+  puede firmar por él. Lo controla la base (`confirmar_entrega`, `rechazar_entrega`).
 
 ## 7. Seguridad del desarrollo
 

@@ -109,8 +109,8 @@ async function entregarEnMano(formulario: FormData): Promise<EstadoEntrega> {
   redirect(`/admin/entregas/${res.datos.id}?enMano=1`);
 }
 
-/** El técnico confirma que recibió la entrega en mano y firma (ADR 083). */
-export async function confirmarEntrega(id: string, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
+/** El técnico confirma con su firma lo que recibió: una entrega o una herramienta (ADR 083 y 158). */
+export async function confirmarEntrega(id: string, herramientaId: string | null, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
   let trazos: unknown = null;
   try {
     trazos = JSON.parse(String(formulario.get('firma') ?? '')) as unknown;
@@ -122,50 +122,30 @@ export async function confirmarEntrega(id: string, _previo: EstadoEntrega, formu
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const res = await (await repositorio()).confirmarEntrega(empresa.id, id, trazos as never);
   if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath('/admin/entregas');
-  redirect(`/admin/entregas/${id}?confirmada=1`);
+  revalidatePath(herramientaId ? '/admin/herramientas' : '/admin/entregas');
+  redirect(`${herramientaId ? `/admin/herramientas/${encodeURIComponent(herramientaId)}` : `/admin/entregas/${id}`}?confirmada=1`);
 }
 
 /** El técnico avisa que no recibió la entrega: se cancela y vuelve el stock. */
-export async function rechazarEntrega(id: string, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
+export async function rechazarEntrega(id: string, herramientaId: string | null, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
   const motivo = String(formulario.get('motivo') ?? '').trim();
   if (motivo.length < 3) return { errores: { motivo: textos.mensajes.contaQuePaso } };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const res = await (await repositorio()).rechazarEntrega(empresa.id, id, motivo.slice(0, 250));
   if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath('/admin/entregas');
-  redirect(`/admin/entregas/${id}?rechazada=1`);
+  revalidatePath(herramientaId ? '/admin/herramientas' : '/admin/entregas');
+  redirect(`${herramientaId ? `/admin/herramientas/${encodeURIComponent(herramientaId)}` : `/admin/entregas/${id}`}?rechazada=1`);
 }
 
-const esquemaRecepcion = z
-  .object({
-    nombre: z.string().trim().min(2, 'Escribí el nombre de quien recibe.').max(120, 'Usá hasta 120 caracteres.'),
-    firmaEscrita: z.string().transform((v) => v === 'si'),
-    firma: z.string(),
-  })
-  .transform((d, ctx) => {
-    let trazos: unknown = null;
-    if (!d.firmaEscrita) {
-      try {
-        trazos = d.firma ? JSON.parse(d.firma) : null;
-      } catch {
-        trazos = null;
-      }
-      if (!firmaValida(trazos)) ctx.addIssue({ code: 'custom', path: ['firma'], message: 'Dibujá la firma en el recuadro.' });
-    }
-    return { nombre: d.nombre, firmaEscrita: d.firmaEscrita, firma: d.firmaEscrita ? null : (trazos as never) };
-  });
-
-export async function registrarEntrega(id: string, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
-  const r = esquemaRecepcion.safeParse(leer(formulario, ['nombre', 'firmaEscrita', 'firma']));
-  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+/** Se la dan al técnico (retiro en pañol): le llega a su app para firmarla (ADR 158). */
+export async function registrarEntrega(id: string, _previo: EstadoEntrega, _formulario: FormData): Promise<EstadoEntrega> {
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
-  const res = await (await repositorio()).entregar(empresa.id, id, r.data);
+  const res = await (await repositorio()).entregar(empresa.id, id);
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/entregas');
-  redirect(`/admin/entregas/${id}?entregada=1`);
+  redirect(`/admin/entregas/${id}?enMano=1`);
 }
 
 export async function cancelarEntrega(id: string, version: number, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {

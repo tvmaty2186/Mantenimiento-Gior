@@ -11,11 +11,14 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { aEntradaFechaHora, fechaHora } from '@/lib/fechas';
 import { CambiarEstado, DevolverHerramienta, EntregarHerramienta, ExtenderPrestamo, FormularioHerramienta, MoverHerramienta } from '../Formularios';
+import { ConfirmarEntrega, RechazarEntrega } from '../../entregas/RecibirEntrega';
 
 export const metadata: Metadata = { title: 'Herramienta' };
 
 const TIPO_MOVIMIENTO: Record<MovimientoHerramienta['tipo'], string> = {
   entrega: 'Entrega',
+  recepcion: 'Recibida y firmada',
+  rechazo: 'No la recibió',
   devolucion: 'Devolución',
   extension: 'Préstamo extendido',
   estado: 'Cambio de estado',
@@ -36,9 +39,9 @@ export default async function PaginaHerramienta({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; extendido?: string; estado?: string; movida?: string }>;
+  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; extendido?: string; estado?: string; movida?: string; confirmada?: string; rechazada?: string }>;
 }) {
-  const { empresa, permisos } = await contexto();
+  const { empresa, permisos, sesion } = await contexto();
   if (!empresa) notFound();
   const id = decodeURIComponent((await params).id);
   const q = await searchParams;
@@ -55,6 +58,8 @@ export default async function PaginaHerramienta({
     .map((d) => ({ id: d.id, nombre: d.nombre }));
   const ahora = Date.now();
   const t = h.tenencia;
+  const faltaFirma = !!t && !t.confirmada;
+  const esMia = t?.tecnicoId === sesion.usuarioId;
   const vencido = !!t?.vence && new Date(t.vence).getTime() <= ahora;
   const e = ESTADO_HERRAMIENTA[h.estado];
   const aviso = q.entregada
@@ -67,6 +72,10 @@ export default async function PaginaHerramienta({
           ? textos.mensajes.estadoHerrCambiado
           : q.movida
             ? textos.mensajes.herramientaMovida
+          : q.confirmada
+            ? textos.mensajes.entregaConfirmada
+          : q.rechazada
+            ? textos.mensajes.entregaRechazada
           : q.guardada
             ? textos.mensajes.herramientaGuardada
             : null;
@@ -83,11 +92,28 @@ export default async function PaginaHerramienta({
         acciones={
           <div className="flex flex-wrap items-center gap-2">
             {vencido ? <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia> : null}
+            {faltaFirma ? <Insignia tono="info">{textos.estados.porConfirmar}</Insignia> : null}
             <Insignia tono={e.tono}>{e.texto}</Insignia>
           </div>
         }
       />
       {aviso ? <Alerta tono="exito">{aviso}</Alerta> : null}
+      {faltaFirma && !esMia && !q.entregada ? <Alerta tono="info">{textos.mensajes.esperandoConfirmacion}</Alerta> : null}
+
+      {faltaFirma && esMia ? (
+        <>
+          <section aria-labelledby="confirmar" className="hoja flex flex-col gap-4 p-5">
+            <h2 id="confirmar" className="text-xl font-semibold">{textos.titulos.confirmarEntrega}</h2>
+            <ConfirmarEntrega id={t.asignacionId} herramientaId={h.id} />
+          </section>
+          <details className="hoja p-5">
+            <summary className="cursor-pointer text-xl font-semibold">{textos.botones.noLoRecibi}</summary>
+            <div className="mt-4">
+              <RechazarEntrega id={t.asignacionId} herramientaId={h.id} />
+            </div>
+          </details>
+        </>
+      ) : null}
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section aria-labelledby="tenencia" className="hoja flex flex-col gap-4 p-5">
@@ -154,7 +180,7 @@ export default async function PaginaHerramienta({
                   </p>
                 ) : null}
                 {m.nombreFirma ? <p className="numeros break-all text-xs text-texto-2">SHA-256: {m.hash}</p> : null}
-                {m.nombreFirma && (m.tipo === 'entrega' || m.tipo === 'devolucion') ? (
+                {m.nombreFirma && (m.tipo === 'entrega' || m.tipo === 'recepcion' || m.tipo === 'devolucion') ? (
                   <p>
                     <Link
                       href={`/admin/herramientas/${h.id}/comprobante/${m.hash}`}
@@ -184,7 +210,7 @@ export default async function PaginaHerramienta({
       {administra && t ? (
         <section aria-labelledby="devolucion" className="hoja flex flex-col gap-4 p-5">
           <h2 id="devolucion" className="text-xl font-semibold">{textos.titulos.devolucionHerramienta}</h2>
-          <DevolverHerramienta id={h.id} asignacionId={t.asignacionId} tecnicoNombre={t.tecnicoNombre} />
+          <DevolverHerramienta id={h.id} asignacionId={t.asignacionId} tecnicoNombre={t.tecnicoNombre} confirmada={t.confirmada} />
         </section>
       ) : null}
       {administra && t?.vence ? (
