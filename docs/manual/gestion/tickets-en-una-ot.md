@@ -8,7 +8,7 @@ ticket** › **Crear OT**, o ficha de la OT › **Tickets de esta OT** › **Sum
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Sumar otros tickets del local (opcional) | Lista (varios) | Otros tickets abiertos o en revisión del mismo local. Ayuda: "Elegí otros tickets abiertos de este local para resolverlos en la misma OT." | Si hay otros tickets abiertos en el local |
-| ¿En qué OT? (opcional) | Lista | "Una OT nueva" o una OT del local que todavía no empezó (nueva o asignada). Ayuda: "Dejalo así para crear una OT nueva, o elegí una OT de este local que todavía no empezó." | Si el local tiene OTs sin empezar |
+| ¿En qué OT? (opcional) | Lista | "Una OT nueva" o una OT del local que todavía no empezó (nueva o asignada). Ayuda: "Dejalo así para crear una OT nueva, o elegí una OT de este local que todavía no empezó." | Si el local tiene OT sin empezar |
 | Título de la OT (opcional) | Texto | Título de la OT nueva. Ayuda: "Si lo dejás vacío, va el primer ticket y cuántos más hay." | OT nueva con otros tickets elegidos |
 | Formularios a completar | Lista (varios) | Obligatorio: toda OT lleva al menos uno | Solo con OT nueva |
 | Técnicos / Programada para | Lista / Fecha | Como siempre (ver `nuevo-ticket.md`) | Solo con OT nueva |
@@ -52,4 +52,4 @@ queda **Con OT** y su hilo dice "Se creó la OT-…".
 - Para el mismo día en locales distintos: una OT por local, asignadas al mismo técnico desde la **Agenda**.
 
 ## Datos demo
-`admin@demo.gior`: Palermo Soho tiene tickets abiertos ("Pierde agua la bacha de la cocina") y OTs nuevas para sumarles.
+`admin@demo.gior`: Palermo Soho tiene tickets abiertos ("Pierde agua la bacha de la cocina") y OT nuevas para sumarles.

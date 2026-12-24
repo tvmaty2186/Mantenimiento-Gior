@@ -8,15 +8,15 @@ menú › Reportes (`/admin/reportes`)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Reportes | Título | — | — |
-| Ayuda: "OTs y tickets creados en las fechas elegidas. Respuesta: de creada a empezada. Solución: de creada a terminada." | Texto | — | — |
+| Ayuda: "OT y tickets creados en las fechas elegidas. Respuesta: de creada a empezada. Solución: de creada a terminada." | Texto | — | — |
 | Exportar a Excel | Botón | Baja un Excel con dos hojas: Por local y Por técnico | Sin permiso `reportes.exportar` |
 | Imprimir | Botón | Abre la impresión; elegí "Guardar como PDF" para tener el PDF | — |
 | Desde / Hasta | Fechas | Período del reporte (por defecto, últimos 30 días) | — |
 | Ver reporte | Botón | Recalcula con las fechas elegidas | — |
 | Este mes / Mes pasado / Últimos 30 días | Botones (Períodos rápidos) | Ponen las fechas y muestran el reporte de una vez; el que está en uso se ve resaltado | — |
-| OTs creadas, Terminadas, Fuera de plazo, Respuesta (horas), Solución (horas), Tickets | Números | Totales del período | — |
-| Por local | Tabla | Una fila por local: OTs creadas, correctivas, preventivas, terminadas, siguen abiertas, fuera de plazo, respuesta, solución, preventivas al día (%) y tickets | Sin datos |
-| Por técnico | Tabla | Una fila por técnico: OTs asignadas, terminadas, siguen abiertas, fuera de plazo, horas de trabajo y locales atendidos | Sin datos |
+| OT creadas, Terminadas, Fuera de plazo, Respuesta (horas), Solución (horas), Tickets | Números | Totales del período | — |
+| Por local | Tabla | Una fila por local: OT creadas, correctivas, preventivas, terminadas, siguen abiertas, fuera de plazo, respuesta, solución, preventivas al día (%) y tickets | Sin datos |
+| Por técnico | Tabla | Una fila por técnico: OT asignadas, terminadas, siguen abiertas, fuera de plazo, horas de trabajo y locales atendidos | Sin datos |
 | Repuestos usados por local | Tabla | Por local y artículo: cantidad egresada para OT del período y en cuántas OT. Si no hay: "No hubo repuestos cargados a OT en el período." | Sin permiso `stock.ver` |
 | Restablecer vista | Botón de cada tabla | Vuelve las columnas y el orden como venían | — |
 
@@ -45,12 +45,12 @@ menú › Reportes (`/admin/reportes`)
 ## Mensajes posibles
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|
-| No hay OTs ni tickets creados en esas fechas. | El período está vacío | Elegí otras fechas |
+| No hay OT ni tickets creados en esas fechas. | El período está vacío | Elegí otras fechas |
 | La fecha Desde tiene que ser antes que Hasta. | Pusiste las fechas al revés | Corregilas |
 | Una fecha no se entendió. Mostramos los últimos 30 días. | Una fecha quedó mal escrita (por ejemplo, desde un enlace armado a mano) | Elegila de nuevo en el calendario |
 
 ## Reglas
 - Trabajo (horas): solo el tiempo en curso; las pausas no cuentan.
-- Cuentan las OTs y tickets **creados** en el período; las OTs canceladas no cuentan.
+- Cuentan las OT y tickets **creados** en el período; las OT canceladas no cuentan.
 - Fuera de plazo: OT con fecha límite vencida sin terminar, o terminada después de la fecha límite.
 - Cada uno ve solo lo que puede ver: el encargado, sus locales.

@@ -27,7 +27,7 @@ Estados: **Activo**, **No entró** (invitada, todavía no eligió contraseña), 
 | Rol | Para quién |
 |---|---|
 | Administrador | Administración del sistema |
-| Coordinador | Coordinación de mantenimiento: tickets, OTs, agenda, técnicos |
+| Coordinador | Coordinación de mantenimiento: tickets, OT, agenda, técnicos |
 | Técnico | Técnicos de mantenimiento (app) |
 | Pañol / Suministro | Encargado de suministros: stock, herramientas y entregas |
 | Compras | Recibe lo que no hay en stock |

@@ -8,7 +8,7 @@ CUIT, desactivarla y pasar a trabajar en ella.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
 | Nueva empresa | Botón | Abre el formulario de alta | — |
-| Tabla: Nombre, Cuit, Quién la administra, Personas, Estado, Alta | Tabla | Todas las empresas. El nombre abre su ficha | — |
+| Tabla: Nombre, CUIT, Quién la administra, Personas, Estado, Alta | Tabla | Todas las empresas. El nombre abre su ficha | — |
 | Estado "Activa" | Insignia verde | Tiene administrador y se puede entrar | — |
 | Estado "Sin responsable" | Insignia amarilla | Activa pero sin administrador ni invitado | — |
 | Estado "Inactiva" | Insignia gris | Nadie puede entrar a trabajar en ella | — |
@@ -18,7 +18,7 @@ CUIT, desactivarla y pasar a trabajar en ella.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Trabajar en esta | Botón | Cambia la empresa activa y lleva al inicio | Empresa inactiva |
-| Nombre de la empresa, Cuit | Campos | Datos de la empresa | — |
+| Nombre de la empresa, CUIT | Campos | Datos de la empresa | — |
 | Activa (se puede entrar) | Casilla | Desmarcada: nadie entra. Los datos no se borran | — |
 | Guardar | Botón | Guarda los cambios | — |
 | Logo de la empresa | Sección | Muestra el logo (o "Sin imagen"). Se ve en la barra de arriba, al lado del nombre de la empresa | Empresa inactiva |
@@ -29,7 +29,7 @@ CUIT, desactivarla y pasar a trabajar en ella.
 ## Acciones
 ### Crear una empresa
 1. Tocá **Nueva empresa**.
-2. Completá **Nombre de la empresa** (ejemplo: `Parrilla del Puerto S.A.`) y, si querés, **Cuit** (ejemplo: `30-71111111-2`).
+2. Completá **Nombre de la empresa** (ejemplo: `Parrilla del Puerto S.A.`) y, si querés, **CUIT** (ejemplo: `30-71111111-2`).
 3. En **Primer administrador**, completá **Email del administrador** (ejemplo: `pablo@parrilla.com`) y **Nombre del administrador** (ejemplo: `Pablo Pérez`). Si lo dejás vacío, lo invitás después.
 4. Tocá **Crear empresa**.
 **Resultado:** se abre la ficha con "Listo. Creamos la empresa y le mandamos el mail al administrador."
@@ -45,7 +45,7 @@ CUIT, desactivarla y pasar a trabajar en ella.
 
 ### Cambiar datos o desactivar
 1. Tocá el **nombre** de la empresa.
-2. Cambiá **Nombre de la empresa**, **Cuit** o desmarcá **Activa (se puede entrar)**.
+2. Cambiá **Nombre de la empresa**, **CUIT** o desmarcá **Activa (se puede entrar)**.
 3. Tocá **Guardar**.
 **Resultado:** "Guardamos los cambios de la empresa." y vuelve a la lista.
 **Captura:** `gestion/empresas/editar`
@@ -72,7 +72,7 @@ CUIT, desactivarla y pasar a trabajar en ella.
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
 |---|---|---|
 | Escribí el nombre. | Nombre vacío | Completalo |
-| Son 11 números (ej. 30-12345678-9). | Cuit mal escrito | Corregilo o dejalo vacío |
+| Son 11 números (ej. 30-12345678-9). | CUIT mal escrito | Corregilo o dejalo vacío |
 | Ya hay una empresa con ese nombre. | Nombre repetido | Usá otro nombre |
 | Escribí un email válido. | Email del administrador mal escrito | Corregilo |
 | Elegí una imagen o tildá Quitar la imagen. | Tocaste Guardar imagen sin elegir una | Elegí la imagen |

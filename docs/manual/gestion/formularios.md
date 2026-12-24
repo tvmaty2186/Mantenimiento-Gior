@@ -1,7 +1,7 @@
 # Formularios: para qué se usan y cómo se reutilizan
 
 **Para qué sirve:** crear un formulario una sola vez (por ejemplo "Mantenimiento de aire" o "Limpieza de freidora")
-y usarlo en todas las OTs y planes que haga falta. El sistema te lo sugiere según el equipo que elijas.
+y usarlo en todas las OT y planes que haga falta. El sistema te lo sugiere según el equipo que elijas.
 **Quién la ve:** permiso `formularios.ver` (cambiarlo pide `formularios.editar`) · **Cómo se llega:**
 menú › Formularios (`/admin/formularios`)
 
@@ -24,11 +24,11 @@ menú › Formularios (`/admin/formularios`)
 ### Ficha del formulario (sección Dónde se usa)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Dónde se usa | Sección | Lista los planes y las OTs sin terminar que tienen este formulario | — |
-| Ayuda: "Al publicar una versión nueva, las OTs que se creen desde ahora la usan. Las que ya existen siguen igual." | Texto | — | Si no se usa en ningún lado |
+| Dónde se usa | Sección | Lista los planes y las OT sin terminar que tienen este formulario | — |
+| Ayuda: "Al publicar una versión nueva, las OT que se creen desde ahora la usan. Las que ya existen siguen igual." | Texto | — | Si no se usa en ningún lado |
 | Planes preventivos (N) | Lista | Cada plan con su local y equipo; enlace a la ficha del plan; "Inactivo" si está pausado | Sin planes |
-| OTs sin terminar (N) | Lista | Cada OT (nueva, asignada, en curso, pausada o devuelta) con su local y estado; enlace a la OT | Sin OTs abiertas |
-| "Todavía no está en ningún plan ni en OTs sin terminar." | Texto | — | Si se usa en algún lado |
+| OT sin terminar (N) | Lista | Cada OT (nueva, asignada, en curso, pausada o devuelta) con su local y estado; enlace a la OT | Sin OT abiertas |
+| "Todavía no está en ningún plan ni en OT sin terminar." | Texto | — | Si se usa en algún lado |
 
 ### Nueva OT (sección Formularios)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -91,7 +91,7 @@ se completan solo desde la app.
 1. Abrí el formulario.
 2. Bajá hasta **Dónde se usa**.
 3. Tocá un plan o una OT para abrirlo.
-**Resultado:** sabés qué planes y OTs lo usan antes de publicar una versión nueva.
+**Resultado:** sabés qué planes y OT lo usan antes de publicar una versión nueva.
 **Captura:** `gestion/formularios/donde-se-usa`
 
 ## Mensajes posibles
@@ -106,7 +106,7 @@ se completan solo desde la app.
 | Firmá con el dedo dentro del recuadro. | Usar esta firma sin firmar | Firmá y volvé a tocar |
 
 ## Reglas
-- Un formulario sirve para muchas OTs y planes: no hace falta copiarlo por local.
+- Un formulario sirve para muchas OT y planes: no hace falta copiarlo por local.
 - La sugerencia no tilda nada sola: solo ordena. Podés elegir cualquier formulario publicado.
 - El tipo se compara sin importar mayúsculas: "freidora" y "Freidora" son lo mismo.
 - Cambiar "Para qué se usa" no pide volver a publicar.

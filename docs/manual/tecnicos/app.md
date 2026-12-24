@@ -1,7 +1,7 @@
 # App Gior Técnicos (celular)
 
-**Para qué sirve:** ver las OTs que tenés asignadas, completar sus formularios (con fotos, firma, GPS y QR) y moverlas (iniciar, pausar, finalizar) desde el celular.
-**Quién la ve:** técnicos (permiso `ordenes.ejecutar` para mover las OTs) · **Cómo se llega:** abrí la app
+**Para qué sirve:** ver las OT que tenés asignadas, completar sus formularios (con fotos, firma, GPS y QR) y moverlas (iniciar, pausar, finalizar) desde el celular.
+**Quién la ve:** técnicos (permiso `ordenes.ejecutar` para mover las OT) · **Cómo se llega:** abrí la app
 "Gior Técnicos" en el celular.
 
 **Solo desde la app** (ADR 136): el técnico no entra al sistema de gestión ni al portal de los locales. Si abre
@@ -303,7 +303,7 @@ Se responden dentro de la OT, en la tarjeta de cada formulario (ADR 149). Ya no 
 3. Tocá **Ingresar**.
 4. Si tenés más de una empresa, tocá la tuya.
 5. Leé los términos y tocá **Acepto**.
-6. El celular pregunta si la app puede mandarte notificaciones: tocá **Permitir** (así te enterás de las OTs nuevas).
+6. El celular pregunta si la app puede mandarte notificaciones: tocá **Permitir** (así te enterás de las OT nuevas).
 **Resultado:** ves el **Inicio**. La aceptación queda registrada; no se vuelve a pedir hasta que cambien los términos.
 **Captura:** `tecnicos/app/ingresar`, `tecnicos/app/terminos`, `tecnicos/app/permiso-avisos`
 
@@ -529,7 +529,7 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 **Captura:** `tecnicos/app/prestamos`
 
 ## Estados y reglas
-- Solo ves las OTs asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
+- Solo ves las OT asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
 - Asignada → En curso → (Pausada ↔ En curso) → Para validar (el coordinador la valida). Si el coordinador la devuelve, aparece Devuelta y la seguís.
 - Para finalizar, los formularios de la OT tienen que estar enviados.
 - **Iniciar, pausar, seguir y finalizar toman tu ubicación** (sello de ubicación, ADR 060). Sin GPS no se puede: el
@@ -583,7 +583,7 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 | Tu usuario no tiene acceso a ninguna empresa activa. | No tenés empresa asignada | Avisale a administración |
 | La app no está configurada. Avisale a administración. | La app se compiló sin los datos de conexión | Avisale a administración |
 | Contá por qué la pausás (por ejemplo: falta un repuesto). Mínimo 3 letras. | Motivo vacío o muy corto | Escribí el motivo |
-| No tenés OTs abiertas asignadas. | No hay OTs para vos | Nada: cuando te asignen una, aparece |
+| No tenés OT abiertas asignadas. | No hay OT para vos | Nada: cuando te asignen una, aparece |
 | Completá y enviá los formularios de la OT antes de finalizarla. | Hay formularios sin enviar | Completalos y volvé a tocar Finalizar |
 | Corregí lo marcado antes de enviar. | Faltan datos obligatorios o hay datos mal | Mirá los mensajes en rojo debajo de cada pregunta |
 | Para esto la app necesita la cámara. Activala en los ajustes del celular. | Sin permiso de cámara o fotos | Dale permiso en los ajustes |

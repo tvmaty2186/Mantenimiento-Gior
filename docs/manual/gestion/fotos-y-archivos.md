@@ -49,7 +49,7 @@ la solicitud abiertos.
 
 ## Reglas
 - Con el ticket, la OT o la solicitud cerrados, lo subido no se puede quitar: queda como evidencia.
-- Cada uno ve solo lo de los tickets y OTs que puede ver.
+- Cada uno ve solo lo de los tickets y OT que puede ver.
 
 ## Datos demo para practicar
 - `encargado@demo.gior`: ticket #1 "Pierde agua la bacha de la cocina" con una foto.

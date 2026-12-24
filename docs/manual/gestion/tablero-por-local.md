@@ -25,7 +25,7 @@ fuera (de servicio), Equipos con falla, Última recorrida ("Nunca" si no tuvo).
 Arriba van los locales con problemas (vencidas y equipos fuera de servicio). De entrada se ven las columnas principales;
 **Ver más columnas** (en el celular, **Ver más datos**) suma el resto.
 
-Columnas del **período** (lo creado entre Desde y Hasta): OTs creadas, Para validar o validadas, Fuera de plazo,
+Columnas del **período** (lo creado entre Desde y Hasta): OT creadas, Para validar o validadas, Fuera de plazo,
 Respuesta (horas), Solución (horas), Preventivas al día, Tickets, Recorridas.
 
 ## Tablero del local
@@ -34,11 +34,11 @@ Respuesta (horas), Solución (horas), Preventivas al día, Tickets, Recorridas.
 | Nombre del local | Título | — |
 | Ayuda: "Cómo está el local hoy y qué pasó entre las fechas elegidas." | Texto | — |
 | Cómo está ahora | Tarjetas | OT abiertas, Vencidas ("Hay vencidas" / "Al día"), Para validar, Tickets abiertos, Equipos fuera de servicio, Equipos con falla, Última recorrida. OT abiertas, Vencidas y Para validar abren la lista de OT de ese local ya filtrada ("Solo: <local> · OT abiertas") |
-| En el período | Fechas + tarjetas | Mismo filtro de fechas; OTs creadas, Para validar o validadas, Fuera de plazo, Respuesta (horas), Solución (horas), Preventivas al día, Tickets, Recorridas |
+| En el período | Fechas + tarjetas | Mismo filtro de fechas; OT creadas, Para validar o validadas, Fuera de plazo, Respuesta (horas), Solución (horas), Preventivas al día, Tickets, Recorridas |
 | OT abiertas | Lista | Hasta 20, primero las vencidas; cada número abre la OT. Vacía: "No hay OT abiertas." |
 | Tickets sin resolver | Lista | Abiertos o en revisión. Vacía: "No hay tickets sin resolver." |
 | Equipos parados | Lista | Fuera de servicio o con falla; cada nombre abre el equipo. Vacía: "Todos los equipos andan." |
-| Técnicos que trabajaron | Lista | OTs asignadas y terminadas de cada uno en el período; el nombre abre sus indicadores (si ves técnicos). Vacía: "No hubo OT en el período." |
+| Técnicos que trabajaron | Lista | OT asignadas y terminadas de cada uno en el período; el nombre abre sus indicadores (si ves técnicos). Vacía: "No hubo OT en el período." |
 
 ## Cómo se calcula
 - **Hoy** no depende de las fechas. **Período** cuenta las OT y tickets **creados** entre Desde y Hasta (como Reportes).

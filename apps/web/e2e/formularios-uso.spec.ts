@@ -76,7 +76,7 @@ test.describe('Formularios: para qué se usan', () => {
 
     await page.goto('/admin/formularios/frm-visita');
     await expect(
-      page.getByRole('region', { name: 'Dónde se usa' }).getByText('Todavía no está en ningún plan ni en OTs sin terminar.'),
+      page.getByRole('region', { name: 'Dónde se usa' }).getByText('Todavía no está en ningún plan ni en OT sin terminar.'),
     ).toBeVisible();
   });
 });

@@ -10,7 +10,7 @@ grupo (ejemplo: Grupo GIOR); cada local puede ser de otra sociedad del grupo (AD
 |---|---|---|---|
 | Marcas | Botón | Abre **Marcas**: el logo de cada marca de los locales | — |
 | Nuevo local | Botón | Abre el alta de un local | Sin permiso `locales.crear` |
-| Tabla de locales | Tabla | Un local por fila: Nombre, Código (solo si algún local tiene), Marca (con su logo al lado; sin logo, un recuadro con las iniciales, por ejemplo "KE"), Dirección, Localidad, Razón social, Cuit (30-71430317-8), Ubicación, Equipos, Estado. El nombre abre la ficha. Se puede filtrar y ordenar por cualquier columna (ejemplo: todos los de una razón social) | — |
+| Tabla de locales | Tabla | Un local por fila: Nombre, Código (solo si algún local tiene), Marca (con su logo al lado; sin logo, un recuadro con las iniciales, por ejemplo "KE"), Dirección, Localidad, Razón social, CUIT (30-71430317-8), Ubicación, Equipos, Estado. El nombre abre la ficha. Se puede filtrar y ordenar por cualquier columna (ejemplo: todos los de una razón social) | — |
 
 ### Ficha del local
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -20,7 +20,7 @@ grupo (ejemplo: Grupo GIOR); cada local puede ser de otra sociedad del grupo (AD
 | Imagen nueva | Selector de archivo | Elegí una imagen PNG, JPG o Webp de hasta 1 MB. En el celular podés sacar una foto | Con permiso `locales.editar` |
 | Quitar la imagen | Casilla | Al guardar, deja el local sin imagen | Con permiso `locales.editar` y si hay imagen |
 | Guardar imagen | Botón | Guarda la imagen nueva o la quita | Con permiso `locales.editar` |
-| Datos del local: Nombre, Código, Dirección, Teléfono, Horario de atención, Marca, Localidad, Razón social, Cuit, Activo (en uso) | Campos | Datos del local. Marca, Localidad y Razón social sugieren lo ya cargado en otros locales; al elegir una razón social conocida se completa el **Cuit** (ayuda: "La sociedad del grupo que explota este local. Al elegir una conocida, se completa el Cuit.") | Siempre (sin `locales.editar`: "Podés ver estos datos, pero no modificarlos.") |
+| Datos del local: Nombre, Código, Dirección, Teléfono, Horario de atención, Marca, Localidad, Razón social, CUIT, Activo (en uso) | Campos | Datos del local. Marca, Localidad y Razón social sugieren lo ya cargado en otros locales; al elegir una razón social conocida se completa el **CUIT** (ayuda: "La sociedad del grupo que explota este local. Al elegir una conocida, se completa el CUIT.") | Siempre (sin `locales.editar`: "Podés ver estos datos, pero no modificarlos.") |
 | Ubicación: Latitud, Longitud, Radio de tolerancia (m) | Campos | Dónde está el local y a qué distancia se considera que el técnico está ahí. Si guardás el local con Dirección y sin Latitud ni Longitud, el sistema las busca solo por la dirección y la localidad y la ubicación queda **provisoria** (validala en el local con **Validar ubicación**). Ayuda: "Si las dejás vacías, las buscamos por la dirección. Sirven para controlar visitas y firmas." | Siempre |
 | Mapa "Ubicar en el mapa" | Mapa | "Tocá el mapa donde está el lugar. Podés arrastrar la marca para corregirla." Tocar o arrastrar llena Latitud y Longitud solas; si escribís los números, la marca se mueve. También en **Nuevo sitio** y al editar un sitio | En la ventana "+ Nuevo sitio" |
 | Usar mi ubicación, Ver en el mapa, Validar ubicación, Quitar ubicación | Botones | Toman, muestran, validan o borran la ubicación | Según permisos y si hay ubicación |
@@ -70,8 +70,8 @@ El logo se carga una vez por marca y se ve en todos sus locales, en la tabla de 
 
 ### Cargar la razón social y el CUIT de un local
 1. En la ficha, escribí la **Marca** (ejemplo: `Kentucky`) y la **Localidad** (ejemplo: `CABA`).
-2. En **Razón social** empezá a escribir y elegí una de la lista (ejemplo: `Piandisetta SA`): el **Cuit** se completa solo.
-   Si es nueva, escribí el **Cuit** con o sin guiones (ejemplo: `30-71430317-8`).
+2. En **Razón social** empezá a escribir y elegí una de la lista (ejemplo: `Piandisetta SA`): el **CUIT** se completa solo.
+   Si es nueva, escribí el **CUIT** con o sin guiones (ejemplo: `30-71430317-8`).
 3. Tocá **Guardar local**.
 **Resultado:** "El local se guardó." Debajo del nombre se ve la dirección, la localidad y la razón social.
 **Captura:** `gestion/locales/razon-social`

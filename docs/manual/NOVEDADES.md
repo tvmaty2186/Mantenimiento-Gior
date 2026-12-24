@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-24 | varias fichas de gestion y tecnicos | **Ortografía**: las siglas van sin "s" en plural (**OT creadas**, **OT asignadas**, **OT sin terminar**; antes "OTs") y **CUIT** siempre en mayúscula. En Auditorías, "Pediles a los técnicos…". No hace falta rehacer videos. |
 | 2026-12-24 | gestion/cuadrillas-en-vivo.md | **Ordenar y filtrar la lista de técnicos**: en Cuadrillas en vivo, arriba de la lista, **Nombre**, **Estado** y **Cuadrilla** abren el mismo menú que las tablas; con filtro, "Mostrando 3 de 20" y **Borrar filtros**. |
 | 2026-12-24 | tecnicos/app.md, gestion/mis-avisos.md | **Avisos de la app, nuevos** (ADR 161): tarjetas separadas con color y dibujo, en **Para hacer** y **Para enterarte**, por día y con el botón a mano (**Ver trabajo**, **Confirmar y firmar**…). Los títulos dicen qué pasó: "Trabajo nuevo: …", "Urgente: …", "Ya podés retirar tu pedido". En el panel, **Para saber** ahora se llama **Para enterarte**. Rehacer las capturas y el video de avisos. |
 | 2026-12-24 | gestion/herramientas.md, tecnicos/app.md | **La devolución también se firma en la app** (ADR 160): el pañol toca **Registrar devolución** y la herramienta vuelve en el momento; al técnico le llega para **Firmar devolución** o decir **No estoy de acuerdo**. En el Historial, **Falta la firma** y **Devolución firmada**. Rehacer el video de Recibir la devolución y grabar "Firmar una devolución". |

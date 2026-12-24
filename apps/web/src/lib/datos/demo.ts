@@ -1380,9 +1380,9 @@ function crearArchivos() {
       sha256: createHash('sha256').update(datos).digest('hex'), subidoPor: 'usr-admin', creadoEn,
     });
   };
-  arch('arch-hab-2025', 'doc-hab-palermo', 'habilitacion-2025.pdf', 'Habilitacion municipal 2025', '2025-11-20T13:00:00.000Z');
-  arch('arch-hab-2026', 'doc-hab-palermo', 'habilitacion-2026.pdf', 'Habilitacion municipal 2026', '2026-11-18T14:30:00.000Z');
-  arch('arch-seguro', 'doc-seguro', 'poliza-rc.pdf', 'Poliza de responsabilidad civil', '2026-04-02T12:00:00.000Z');
+  arch('arch-hab-2025', 'doc-hab-palermo', 'habilitacion-2025.pdf', 'Habilitación municipal 2025', '2025-11-20T13:00:00.000Z');
+  arch('arch-hab-2026', 'doc-hab-palermo', 'habilitacion-2026.pdf', 'Habilitación municipal 2026', '2026-11-18T14:30:00.000Z');
+  arch('arch-seguro', 'doc-seguro', 'poliza-rc.pdf', 'Póliza de responsabilidad civil', '2026-04-02T12:00:00.000Z');
   // Fotos de las auditorías de herramientas de ejemplo (ADR 041).
   const foto = (id: string, itemId: string, tecnicoId: string, color: [number, number, number], horas: number) => {
     const datos = pngDemo(320, 240, color);

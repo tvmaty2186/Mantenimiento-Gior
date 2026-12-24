@@ -12,7 +12,7 @@ test.describe('Reportes', () => {
     await page.goto('/admin');
     await page.getByRole('link', { name: 'Reportes' }).first().click();
     await expect(page.getByRole('heading', { name: 'Reportes', level: 1 })).toBeVisible();
-    await expect(page.getByText('OTs creadas').first()).toBeVisible();
+    await expect(page.getByText('OT creadas').first()).toBeVisible();
     await expect(page.getByRole('region', { name: 'Por local' }).first().getByText('Palermo')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Por técnico' }).first().getByText('Tomás Técnico')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Imprimir' })).toBeVisible();
@@ -25,7 +25,7 @@ test.describe('Reportes', () => {
   test('sin datos o con fechas al revés avisa', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/reportes?desde=2020-01-01&hasta=2020-01-31');
-    await expect(page.getByText('No hay OTs ni tickets creados en esas fechas.')).toBeVisible();
+    await expect(page.getByText('No hay OT ni tickets creados en esas fechas.')).toBeVisible();
     await page.goto('/admin/reportes?desde=2026-12-10&hasta=2026-12-01');
     await expect(page.getByText('La fecha Desde tiene que ser antes que Hasta.')).toBeVisible();
     await page.goto('/admin/reportes?desde=15/03/2026');
