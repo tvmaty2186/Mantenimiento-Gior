@@ -8,14 +8,21 @@ export function Pantalla({
   children,
   desplazable = true,
   refScroll,
+  arriba,
+  gris = false,
 }: {
   children: ReactNode;
   desplazable?: boolean;
   /** Para llevar la pantalla a una parte (por ejemplo, lo que falta completar). */
   refScroll?: RefObject<ComponentRef<typeof ScrollView> | null>;
+  /** Queda fijo arriba al desplazar (por ejemplo, las solapas). */
+  arriba?: ReactNode;
+  /** Fondo gris: las tarjetas blancas se despegan. */
+  gris?: boolean;
 }) {
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={estilos.fondo}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[estilos.fondo, gris && { backgroundColor: colores.superficie }]}>
+      {arriba}
       {desplazable ? (
         <ScrollView ref={refScroll} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
           {children}

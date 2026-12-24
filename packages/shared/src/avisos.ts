@@ -82,6 +82,7 @@ export const TIPOS_AVISO = {
   'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
   // Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035).
   'solicitud.estado': { grupo: 'solicitudes', etiqueta: 'Cambia el estado de mi solicitud', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
+  'solicitud.retirar': { grupo: 'solicitudes', etiqueta: 'Mi pedido está listo para retirar', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
   'solicitud.nueva': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para aprobar', permisos: ['solicitudes.aprobar'], destino: 'gestion' },
   'solicitud.panol': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para preparar', permisos: ['entregas.registrar'], destino: 'gestion' },
   'solicitud.compras': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para comprar', permisos: ['solicitudes.gestionar_area'], destino: 'gestion' },
@@ -97,13 +98,13 @@ export const TIPOS_AVISO = {
 } as const satisfies Record<string, TipoAviso>;
 
 /**
- * Avisos que solo cuentan algo: no piden hacer nada (ADR 158). En Avisos van en "Para saber", aparte de "Para hacer".
+ * Avisos que solo cuentan algo: no piden hacer nada (ADR 158). En Avisos van en "Para enterarte", aparte de "Para hacer".
  * Un aviso nuevo que no esté acá se muestra en "Para hacer": ante la duda, a la vista.
  */
 export const AVISOS_PARA_SABER = [
   'tecnico.llego', 'tecnico.se_fue', 'tecnico.sin_ubicacion', 'cuadrilla.gestion', 'cuadrilla.cambio', 'turnos.publicados', 'ot.cancelada',
   'ticket.estado', 'local.urgencia', 'local.ot_nueva', 'local.tecnico', 'local.ot_estado',
-  'entrega.cancelada', 'entrega.recibida', 'auditoria.revisada',
+  'entrega.cancelada', 'entrega.recibida', 'auditoria.revisada', 'solicitud.estado',
 ] as const satisfies ReadonlyArray<keyof typeof TIPOS_AVISO>;
 export type GrupoLista = 'hacer' | 'saber';
 

@@ -2777,7 +2777,7 @@ function avisosOtEstadoDemo(o: OrdenDemo, nuevo: EstadoOrden, actor: string | nu
   if (nuevo === 'devuelta' || nuevo === 'cancelada') {
     for (const t of o.asignados) {
       if (t.id === actor) continue;
-      notificarDemo(o.empresaId, t.id, `ot.${nuevo}`, nuevo === 'devuelta' ? `Te devolvieron la ${cod}` : `Se canceló la ${cod}`, `${o.titulo} · ${local}`, enlace);
+      notificarDemo(o.empresaId, t.id, `ot.${nuevo}`, nuevo === 'devuelta' ? `Te devolvieron: ${o.titulo}` : `Se canceló: ${o.titulo}`, `${local} · ${cod}`, enlace);
     }
   }
 }
@@ -2803,14 +2803,15 @@ function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: 
 
 /** Aviso al técnico: recién cuando queda asignado (ADR 029). */
 function avisarTecnicoDemo(o: OrdenDemo, usuarioId: string) {
-  const local = estado().locales.get(o.localId)?.nombre ?? '';
+  const l = estado().locales.get(o.localId);
+  const local = [l?.nombre, l?.direccion].filter(Boolean).join(', ');
   const urgente = o.atencion === 'inmediata';
   const cuando = !urgente && o.programadaPara
-    ? ` · ${esSinHora(o.programadaPara) ? diaMesHoraLatina(o.programadaPara).slice(0, 5) : diaMesHoraLatina(o.programadaPara)}`
+    ? ` · ${esSinHora(o.programadaPara) ? diaMesHoraLatina(o.programadaPara).slice(0, 5) : diaMesHoraLatina(o.programadaPara).replace(' ', ' a las ')}`
     : '';
   notificarDemo(o.empresaId, usuarioId, urgente ? 'ot.asignada_urgente' : 'ot.asignada',
-    urgente ? `Urgente: ${codigoOt(o.numero)} en ${local}` : `Te asignaron la ${codigoOt(o.numero)}`,
-    `${o.titulo} · ${local}${cuando}`, `/admin/ordenes/${o.id}`);
+    urgente ? `Urgente: ${o.titulo}` : `Trabajo nuevo: ${o.titulo}`,
+    `${local}${cuando} · ${codigoOt(o.numero)}`, `/admin/ordenes/${o.id}`);
 }
 
 /** Como privado.candidatos_despacho(). */
@@ -3153,8 +3154,12 @@ function avisosSolicitudDemo(x: SolicitudDemo, comentario: string | null, actor:
   };
   if (x.estado === 'en_panol') alArea('solicitud.panol', comentario ?? 'Hay que prepararla.', 'entregas.registrar');
   if (x.estado === 'en_compras') alArea('solicitud.compras', comentario ?? 'Falta stock: hay que conseguirlo.', 'solicitudes.gestionar_area');
+  const mio = {
+    en_panol: 'Están preparando tu pedido', en_compras: 'Tu pedido está en compras', para_retirar: 'Ya podés retirar tu pedido',
+    entregada: 'Te entregaron tu pedido', rechazada: 'Rechazaron tu pedido', cancelada: 'Se canceló tu pedido',
+  }[x.estado];
   for (const u of new Set([x.solicitanteId, x.paraId])) {
-    if (u !== actor) notificarDemo(x.empresaId, u, 'solicitud.estado', titulo, comentario ?? 'Mirá el detalle en la solicitud.', enlace);
+    if (u !== actor) notificarDemo(x.empresaId, u, x.estado === 'para_retirar' ? 'solicitud.retirar' : 'solicitud.estado', mio, `${comentario ?? resumenItemsSolicitud(x.items)} · ${cod}`, enlace);
   }
 }
 

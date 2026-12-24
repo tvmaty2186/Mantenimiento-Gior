@@ -61,7 +61,7 @@ test.describe('Solicitudes', () => {
 
     // Recibió los avisos.
     await page.goto('/admin/avisos');
-    await expect(page.getByText(/lista para retirar/).first()).toBeVisible();
+    await expect(page.getByText('Ya podés retirar tu pedido').first()).toBeVisible();
   });
 
   test('sin stock va a compras; compras avisa que llegó y el pañol puede rechazar con motivo', async ({ page }) => {

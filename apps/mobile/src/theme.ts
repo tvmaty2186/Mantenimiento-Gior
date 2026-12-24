@@ -20,6 +20,9 @@ export const colores = {
   infoSuave: '#e6f4f4',
   neutro: '#4b5260',
   neutroSuave: '#eceef1',
+  /** Trabajo nuevo, en los avisos (ADR 161). */
+  azul: '#1d4ed8',
+  apagado: '#e9ebee',
 } as const;
 
 export type Tono = 'neutro' | 'info' | 'exito' | 'alerta' | 'peligro';

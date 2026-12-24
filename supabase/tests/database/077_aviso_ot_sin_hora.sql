@@ -25,9 +25,9 @@ set local session_replication_role = origin;
 insert into public.ot_tecnicos (empresa_id, ot_id, usuario_id, principal) values (:'emp_a', :'ot_sin', :'tec', true);
 insert into public.ot_tecnicos (empresa_id, ot_id, usuario_id, principal) values (:'emp_a', :'ot_con', :'tec', true);
 
-select is((select cuerpo from public.notificaciones where entidad_id = :'ot_sin'), 'Sin hora · Palermo · 21/12',
+select is((select cuerpo from public.notificaciones where entidad_id = :'ot_sin'), 'Palermo · 21/12 · OT-000081',
   'OT sin hora: el aviso dice solo el día');
-select is((select cuerpo from public.notificaciones where entidad_id = :'ot_con'), 'Con hora · Palermo · 21/12 14:30',
+select is((select cuerpo from public.notificaciones where entidad_id = :'ot_con'), 'Palermo · 21/12 a las 14:30 · OT-000082',
   'OT con hora: el aviso dice día y hora');
 
 select * from finish();

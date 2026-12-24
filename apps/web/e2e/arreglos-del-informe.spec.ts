@@ -79,9 +79,9 @@ test.describe('Arreglos del informe del 24/12', () => {
     await page.goto('/admin/avisos');
     const solapas = page.getByRole('navigation', { name: 'Avisos' });
     await expect(solapas.getByRole('link', { name: /^Para hacer/ })).toHaveAttribute('aria-current', 'page');
-    await solapas.getByRole('link', { name: /^Para saber/ }).click();
+    await solapas.getByRole('link', { name: /^Para enterarte/ }).click();
     await expect(page).toHaveURL(/ver=saber/);
-    await expect(solapas.getByRole('link', { name: /^Para saber/ })).toHaveAttribute('aria-current', 'page');
+    await expect(solapas.getByRole('link', { name: /^Para enterarte/ })).toHaveAttribute('aria-current', 'page');
     expect(await controlarDiseno(page)).toEqual([]);
   });
 

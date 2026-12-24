@@ -165,3 +165,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [158](158-arreglos-de-la-prueba-completa.md) | Arreglos de la prueba completa del panel: mensajes a la vista, horas sin pausas, Lejos por la llegada, avisos Para hacer / Para saber, columnas guardadas, Mandar a la guardia, historial de a 50 y recorridas que se terminan solas | Aceptada |
 | [159](159-firma-en-la-app.md) | Todo lo que recibe un técnico (EPP, insumos, herramientas) lo firma en su app; en el panel solo se registra la entrega | Aceptada |
 | [160](160-devolucion-en-la-app.md) | La devolución de una herramienta la firma el técnico en su app; el pañol solo la registra | Aceptada |
+| [161](161-avisos-que-se-entienden.md) | Avisos en tarjetas, con título que dice qué pasó y el botón a mano; tocarlo cuenta como leído | Aceptada |

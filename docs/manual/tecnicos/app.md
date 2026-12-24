@@ -176,22 +176,26 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 ### Avisos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Tarjeta de aviso | Botón | Muestra el título y la fecha y hora en que llegó (dd/mm/aaaa hh:mm). Al tocarla abre el aviso | Una por aviso (los últimos 100, del más nuevo al más viejo) |
-| Sin leer | Etiqueta naranja | El aviso todavía no lo confirmaste; además la tarjeta tiene una raya violeta a la izquierda y el título en negrita | En los avisos sin confirmar |
-| No tenés avisos. Lo que hacés vos no te lo avisamos. | Mensaje | No hay avisos | Si la lista está vacía |
+| Para hacer (n) · Para enterarte (n) | Solapas | **Para hacer**: lo que espera algo tuyo. **Para enterarte**: novedades. El número es lo que falta leer o firmar | Siempre |
+| Hoy, Ayer, Esta semana, Antes | Títulos | Separan los avisos por día. Lo urgente sin leer va primero; si es de otro día, arriba de todo en **Urgente** | Según los avisos que haya |
+| Tarjeta de aviso | Botón | Un círculo de color con un dibujo, qué pasó en letra grande, abajo dónde y cuándo ("Café Belgrano, Cabildo 2100. Mañana a las 09:00"), y al final, chico, hace cuánto llegó y el código. Al tocarla abre el aviso | Una por aviso (los últimos 100 de cada solapa) |
+| Colores del círculo | Dibujo | Rojo: urgente o vencido. Azul: trabajo nuevo o mensaje. Verde: listo. Amarillo: espera tu respuesta o tu firma. Gris: novedad | Siempre |
+| Tarjeta toda roja | Tarjeta | Una urgencia que todavía no abriste | Urgencias sin leer |
+| Punto de color y letra negra | Marca | Falta leerlo, o falta tu firma. Los leídos se ven grises | Sin leer o sin firmar |
+| Ver trabajo, Confirmar y firmar, Firmar devolución, Ver pedido, Ver vehículo, Ver auditoría, Ver cuadrilla, Ver lo que tengo | Botón en la tarjeta | Abre directo lo que hay que hacer y deja el aviso como leído (en una OT, frena la alarma) | En **Para hacer**, si hay algo para abrir |
+| No hay nada que hacer por ahora. / No hay novedades. | Mensaje | La solapa está vacía | Sin avisos en esa solapa |
 | Probar de nuevo | Botón | Vuelve a cargar | Solo si hubo un error |
 
 ### Un aviso
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Título del aviso | Texto | Qué pasó (por ejemplo "Te asignaron la OT-000123") | Siempre |
+| Título del aviso | Texto | Qué pasó (por ejemplo "Trabajo nuevo: Cambiar burletes de heladera" o "Urgente: No enfría la cámara") | Siempre |
 | Recibido el dd/mm/aaaa hh:mm | Texto | Cuándo llegó el aviso | Siempre |
-| Mensaje | Texto | El detalle del aviso. En una OT asignada: título, local y cuándo ("Cámara sin frío · Palermo · 21/12 14:30"); si la OT es sin hora, solo el día ("· 21/12", ADR 133) | Si el aviso tiene detalle |
+| Mensaje | Texto | El detalle del aviso. En una OT asignada: local, dirección y cuándo ("Café Belgrano, Cabildo 2100. Mañana a las 09:00"); si la OT es sin hora, solo el día (ADR 133). El código (OT-000128) va al lado de la fecha en que llegó | Si el aviso tiene detalle |
 | Confirmo que lo leí | Botón | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer. En una OT asignada, además, frena la alarma: hasta que lo confirmes suena de nuevo cada 2 minutos ("Sin confirmar: …") y a los 5 minutos se avisa a tu coordinador (ADR 130) | Si todavía no lo confirmaste |
 | Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
 | Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
-| Ver OT | Botón | Abre la OT del aviso | Si el aviso es de una OT y ya lo confirmaste |
-| Confirmar y firmar | Botón | Abre **Entregas por confirmar** para firmar lo que te dieron | Si el aviso es "… te entregó: …", "Te prestaron: …" o "Tenés a cargo: …" |
+| Ver trabajo, Confirmar y firmar, Firmar devolución, Ver mis turnos… | Botón | El mismo botón de la tarjeta: abre lo que hay que hacer y deja el aviso como leído | Si el aviso tiene algo para abrir |
 
 ### Entregas por confirmar
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
@@ -429,12 +433,12 @@ no estás de acuerdo."). Queda anotado en el historial de la herramienta.
 **Captura:** `tecnicos/app/devolucion-firmar`
 
 ### Abrir un aviso
-1. Cuando te llega un aviso (por ejemplo "Te asignaron la OT-000123"), tocalo. También podés tocar la **campanita**
-   (arriba a la derecha) y después el aviso.
-2. Leé el mensaje y tocá **Confirmo que lo leí**.
-3. Si es de una OT, tocá **Ver OT** para abrirla.
-**Resultado:** aparece "Leído el dd/mm/aaaa hh:mm" y el número de la campanita baja en uno. La confirmación queda
-registrada con la hora del servidor y no se puede borrar.
+1. Tocá la **campanita** (arriba a la derecha). En **Para hacer** está lo que espera algo tuyo.
+2. Tocá el botón de la tarjeta (ejemplo: **Ver trabajo**): abre la OT y el aviso queda leído.
+3. Si solo querés avisar que lo viste, tocá la tarjeta y después **Confirmo que lo leí**.
+**Resultado:** el número de la campanita baja en uno y la tarjeta se pone gris. Queda registrado con la hora del servidor y
+no se puede borrar. Si es algo para firmar, sigue marcado hasta que lo firmes. Sin señal, el botón abre igual pero el aviso
+queda sin leer.
 **Captura:** `tecnicos/app/aviso`, `tecnicos/app/avisos`, `tecnicos/app/aviso-confirmado`
 
 ### Empezar una OT
@@ -535,7 +539,7 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 - **Avisos en el celular** (ADR 061): te llegan los avisos que elegiste en **Mis avisos** del panel (OT asignada,
   urgente, devuelta, cancelada, entregas). Llegan aunque la app esté cerrada. Al tocar **Salir**, ese celular deja de
   recibirlos; si otra persona entra en tu celular, los avisos pasan a ser de ella.
-- **Confirmar la lectura** (ADR 066): un aviso cuenta como leído solo cuando tocás **Confirmo que lo leí**. Queda
+- **Confirmar la lectura** (ADR 066): un aviso cuenta como leído cuando tocás su botón (por ejemplo **Ver trabajo**) o **Confirmo que lo leí**. Queda
   registrado cuándo lo leíste (hora del servidor, no la del celular); no se puede desmarcar ni borrar, y la empresa
   lo puede ver en la auditoría.
 - **Credencial** (ADR 067): si te dan de baja en la empresa, la verificación del QR pasa a decir que no está

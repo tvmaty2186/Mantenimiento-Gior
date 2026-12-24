@@ -11,7 +11,7 @@ import { leerTodos } from './acciones';
 
 /**
  * Lista de avisos de la persona, en el panel (`/admin`) o en el portal del encargado (`/local`, ADR 125). En el panel
- * van separados (ADR 158): "Para hacer" (algo espera) y "Para saber" (llegadas, salidas y otras novedades).
+ * van separados (ADR 158): "Para hacer" (algo espera) y "Para enterarte" (llegadas, salidas y otras novedades).
  */
 export async function ListaAvisos({ base, arriba, grupo }: { base: '/admin' | '/local'; arriba?: React.ReactNode; grupo?: GrupoLista }) {
   const { empresa } = await contexto();

@@ -1,12 +1,15 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { AVISOS_PARA_SABER, type GrupoLista } from '@gior/shared';
 import { supabase } from './supabase';
+import { devolucionesPorFirmar, entregasPorConfirmar } from './entregas';
 import { fallo } from './datos';
 
 /** Aviso de la bandeja del técnico (tabla notificaciones, ADR 066). */
 export interface AvisoApp {
   id: string;
+  tipo: string;
   titulo: string;
   cuerpo: string | null;
   entidad: string | null;
@@ -16,17 +19,28 @@ export interface AvisoApp {
   leida_en: string | null;
 }
 
-const COLUMNAS = 'id, titulo, cuerpo, entidad, entidad_id, enlace, creado_en, leida_en';
+const COLUMNAS = 'id, tipo, titulo, cuerpo, entidad, entidad_id, enlace, creado_en, leida_en';
 
-export async function misAvisos(empresaId: string): Promise<AvisoApp[]> {
-  const { data, error } = await supabase
-    .from('notificaciones')
-    .select(COLUMNAS)
-    .eq('empresa_id', empresaId)
-    .order('creado_en', { ascending: false })
-    .limit(100);
-  if (error) fallo(error);
-  return (data ?? []) as AvisoApp[];
+/** Los últimos 100 de cada solapa: las novedades no tapan lo que hay que hacer (ADR 158 y 161). */
+export async function misAvisos(empresaId: string): Promise<Record<GrupoLista, AvisoApp[]>> {
+  const pedir = () => supabase.from('notificaciones').select(COLUMNAS).eq('empresa_id', empresaId);
+  const [hacer, saber] = await Promise.all([
+    pedir().not('tipo', 'in', `(${AVISOS_PARA_SABER.join(',')})`).order('creado_en', { ascending: false }).limit(100),
+    pedir().in('tipo', AVISOS_PARA_SABER).order('creado_en', { ascending: false }).limit(100),
+  ]);
+  if (hacer.error) fallo(hacer.error);
+  if (saber.error) fallo(saber.error);
+  return { hacer: (hacer.data ?? []) as AvisoApp[], saber: (saber.data ?? []) as AvisoApp[] };
+}
+
+/** Las entregas y devoluciones que esperan mi firma. Null si no se pudo averiguar. */
+export async function idsSinFirmar(empresaId: string): Promise<ReadonlySet<string> | null> {
+  try {
+    const [e, d] = await Promise.all([entregasPorConfirmar(empresaId), devolucionesPorFirmar(empresaId)]);
+    return new Set([...e, ...d].map((x) => x.id));
+  } catch {
+    return null;
+  }
 }
 
 export async function aviso(id: string): Promise<AvisoApp | null> {

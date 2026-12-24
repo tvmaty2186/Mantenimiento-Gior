@@ -1,27 +1,37 @@
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import type { GrupoLista } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
-import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
-import { actualizarSinLeer, misAvisos, type AvisoApp } from '@/lib/notificaciones';
+import { TarjetaAviso } from '@/components/tarjeta-aviso';
+import { actualizarSinLeer, confirmarLectura, idsSinFirmar, misAvisos, type AvisoApp } from '@/lib/notificaciones';
 import { useSesion } from '@/lib/sesion';
-import { colores, espacio, letra } from '@/theme';
+import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
+import { agruparAvisos, faltaFirmar } from '@/utils/avisos';
 import { esSinConexion, mensajeError } from '@/utils/errores';
-import { fechaHora } from '@/utils/fechas';
 
-/** Bandeja de avisos: los sin leer resaltados; tocar uno lo abre para confirmar la lectura (ADR 066). */
+interface Datos {
+  listas: Record<GrupoLista, AvisoApp[]>;
+  sinFirmar: ReadonlySet<string> | null;
+  /** Hora de la carga: de ahí salen "Hace 5 min" y los días. */
+  ahora: number;
+}
+
+/** Avisos (ADR 161): una tarjeta por aviso, en "Para hacer" y "Para enterarte", por día y con el botón a mano. */
 export default function Avisos() {
   const { empresa } = useSesion();
-  const [lista, setLista] = useState<AvisoApp[] | null>(null);
+  const [solapa, setSolapa] = useState<GrupoLista>('hacer');
+  const [datos, setDatos] = useState<Datos | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     if (!empresa) return;
     try {
-      setLista(await misAvisos(empresa.id));
+      const [listas, sinFirmar] = await Promise.all([misAvisos(empresa.id), idsSinFirmar(empresa.id)]);
+      setDatos({ listas, sinFirmar, ahora: Date.now() });
       setError(null);
       void actualizarSinLeer();
     } catch (e) {
@@ -35,43 +45,76 @@ export default function Avisos() {
     }, [cargar]),
   );
 
+  /** El botón también cuenta como leído y frena la alarma. Sin señal se abre igual y queda sin leer. */
+  async function actuar(a: AvisoApp, ruta: string) {
+    if (!a.leida_en) await confirmarLectura(a.id).catch(() => undefined);
+    router.push(ruta as Href);
+  }
+
+  const cuantos = (g: GrupoLista) => (datos?.listas[g] ?? []).filter((a) => !a.leida_en || faltaFirmar(a, datos?.sinFirmar ?? null)).length;
+  const solapas = (
+    <View accessibilityRole="tablist" style={estilos.solapas}>
+      {([['hacer', textos.etiquetas.paraHacer], ['saber', textos.etiquetas.paraSaber]] as const).map(([g, texto]) => {
+        const n = cuantos(g);
+        const activa = g === solapa;
+        return (
+          <Pressable
+            key={g}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activa }}
+            accessibilityLabel={n ? `${texto}, ${n}` : texto}
+            onPress={() => setSolapa(g)}
+            style={[estilos.solapa, activa && { borderBottomColor: colores.marca }]}
+          >
+            <Text numberOfLines={1} style={[estilos.solapaTexto, activa && { color: colores.marca }]}>{texto}</Text>
+            {n ? (
+              <View style={[estilos.numero, { backgroundColor: g === 'hacer' ? colores.peligro : colores.neutro }]}>
+                <Text style={estilos.numeroTexto}>{n}</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
   return (
-    <Pantalla>
+    <Pantalla gris arriba={solapas}>
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       {error ? (
         <Boton variante="secundario" onPress={cargar}>
           {textos.botones.reintentar}
         </Boton>
       ) : null}
-      {lista && lista.length === 0 ? <Aviso tono="info">{textos.mensajes.sinAvisos}</Aviso> : null}
-      {(lista ?? []).map((a) => {
-        const nuevo = !a.leida_en;
-        return (
-          <Pressable
-            key={a.id}
-            accessibilityRole="button"
-            accessibilityLabel={`${a.titulo}${nuevo ? `, ${textos.estados.sinLeer}` : ''}`}
-            onPress={() => router.push({ pathname: '/aviso/[id]', params: { id: a.id } })}
-            style={({ pressed }) => [estilos.tarjeta, nuevo && estilos.nuevo, pressed && { backgroundColor: colores.marcaSuave }]}
-          >
-            <Text numberOfLines={2} style={[estilos.titulo, nuevo && { fontWeight: '700' }]}>
-              {a.titulo}
-            </Text>
-            <View style={estilos.fila}>
-              {nuevo ? <Insignia tono="alerta" texto={textos.estados.sinLeer} /> : null}
-              <Text style={estilos.fecha}>{fechaHora(a.creado_en)}</Text>
-            </View>
-          </Pressable>
-        );
-      })}
+      {datos && datos.listas[solapa].length === 0 ? (
+        <Aviso tono="info">{solapa === 'hacer' ? textos.mensajes.nadaParaHacer : textos.mensajes.nadaParaSaber}</Aviso>
+      ) : null}
+      {(datos ? agruparAvisos(datos.listas[solapa], datos.ahora) : []).map((s) => (
+        <View key={s.titulo} style={estilos.seccion}>
+          <Text accessibilityRole="header" style={estilos.dia}>{s.titulo}</Text>
+          {s.avisos.map((a) => (
+            <TarjetaAviso
+              key={a.id}
+              a={a}
+              sinFirmar={datos!.sinFirmar}
+              conBoton={solapa === 'hacer'}
+              ahora={datos!.ahora}
+              alAbrir={() => router.push({ pathname: '/aviso/[id]', params: { id: a.id } })}
+              alActuar={(ruta) => void actuar(a, ruta)}
+            />
+          ))}
+        </View>
+      ))}
     </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.l, gap: espacio.s, backgroundColor: colores.fondo },
-  nuevo: { borderLeftWidth: 4, borderLeftColor: colores.marca },
-  titulo: { fontSize: letra.base, color: colores.texto },
-  fila: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.m },
-  fecha: { fontSize: letra.chica, color: colores.texto2 },
+  solapas: { flexDirection: 'row', backgroundColor: colores.fondo, borderBottomWidth: 1, borderBottomColor: colores.borde },
+  solapa: { flex: 1, minHeight: ALTO_TACTIL + 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: espacio.m, borderBottomWidth: 4, borderBottomColor: 'transparent' },
+  solapaTexto: { flexShrink: 1, fontSize: letra.base, fontWeight: '600', color: colores.texto2 },
+  numero: { minWidth: 24, borderRadius: 12, paddingHorizontal: 7, paddingVertical: 1, alignItems: 'center' },
+  numeroTexto: { color: colores.fondo, fontSize: letra.chica, fontWeight: '700' },
+  seccion: { gap: 12 },
+  dia: { fontSize: letra.base, fontWeight: '700', color: colores.texto2 },
 });

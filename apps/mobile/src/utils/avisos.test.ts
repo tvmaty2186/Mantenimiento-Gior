@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pantallaDePush, rutaDeAviso } from './avisos';
+import { AVISOS_PARA_SABER, CODIGOS_AVISO } from '@gior/shared';
+import { accionDeAviso, agruparAvisos, dibujoAviso, faltaFirmar, hace, pantallaDePush, partirCuerpo, rutaDeAviso, type AvisoParaMostrar } from './avisos';
 
 const ID = '3f1c2a9e-1b2c-4d5e-8f90-123456789abc';
 
@@ -26,5 +27,59 @@ describe('pantallaDePush', () => {
   it('sin id del aviso, abre la OT o la lista', () => {
     expect(pantallaDePush({ entidad: 'ordenes_trabajo', entidad_id: ID })).toBe(`/ot/${ID}`);
     expect(pantallaDePush({ notificacion_id: 'x' })).toBe('/');
+  });
+});
+
+describe('lista de avisos (ADR 161)', () => {
+  // 24/12/2026 11:00 en Argentina.
+  const AHORA = Date.parse('2026-12-24T14:00:00Z');
+  const av = (x: Partial<AvisoParaMostrar>): AvisoParaMostrar => ({
+    id: 'a', tipo: 'ot.asignada', titulo: 'x', cuerpo: null, entidad: null, entidad_id: null, enlace: null, creado_en: '2026-12-24T13:00:00Z', leida_en: null, ...x,
+  });
+
+  it('separa el código y dice hoy o mañana', () => {
+    expect(partirCuerpo('Palermo, Honduras 4800 · 25/12 a las 09:00 · OT-000128', AHORA)).toEqual({ detalle: 'Palermo, Honduras 4800. Mañana a las 09:00', codigo: 'OT-000128' });
+    expect(partirCuerpo('Palermo · 24/12 · OT-000128', AHORA).detalle).toBe('Palermo. Hoy');
+    expect(partirCuerpo('Palermo · 28/12 · OT-000128', AHORA).detalle).toBe('Palermo. 28/12');
+    expect(partirCuerpo('Venció ayer. Devolvela al pañol.', AHORA)).toEqual({ detalle: 'Venció ayer. Devolvela al pañol.', codigo: '' });
+    expect(partirCuerpo(null, AHORA)).toEqual({ detalle: '', codigo: '' });
+  });
+
+  it('dice hace cuánto, con el día de Argentina', () => {
+    expect(hace('2026-12-24T13:59:40Z', AHORA)).toBe('Recién');
+    expect(hace('2026-12-24T13:55:00Z', AHORA)).toBe('Hace 5 min');
+    expect(hace('2026-12-24T12:00:00Z', AHORA)).toBe('Hace 2 h');
+    expect(hace('2026-12-24T02:05:00Z', AHORA)).toBe('Ayer 23:05');
+    expect(hace('2026-12-20T14:00:00Z', AHORA)).toBe('20/12 11:00');
+  });
+
+  it('agrupa por día y pone lo urgente sin leer primero', () => {
+    const g = agruparAvisos([
+      av({ id: '1' }), av({ id: '2', tipo: 'ot.asignada_urgente', creado_en: '2026-12-24T12:00:00Z' }),
+      av({ id: '3', creado_en: '2026-12-24T01:00:00Z' }), av({ id: '4', creado_en: '2026-12-20T14:00:00Z' }), av({ id: '5', creado_en: '2026-12-01T14:00:00Z' }),
+      av({ id: '6', tipo: 'ot.asignada_urgente', creado_en: '2026-12-23T12:00:00Z' }),
+    ], AHORA);
+    expect(g.map((s) => [s.titulo, s.avisos.map((a) => a.id).join('')])).toEqual([['Urgente', '6'], ['Hoy', '21'], ['Ayer', '3'], ['Esta semana', '4'], ['Antes', '5']]);
+  });
+
+  it('el botón lleva a lo que hay que hacer', () => {
+    expect(accionDeAviso(av({ entidad: 'ordenes_trabajo', entidad_id: ID }), null)).toEqual({ texto: 'Ver trabajo', ruta: `/ot/${ID}` });
+    expect(accionDeAviso(av({ tipo: 'solicitud.retirar', entidad: 'solicitudes', entidad_id: ID }), null)).toEqual({ texto: 'Ver pedido', ruta: '/materiales' });
+    expect(accionDeAviso(av({ tipo: 'tecnico.llego' }), null)).toBeNull();
+  });
+
+  it('pide la firma solo mientras falta', () => {
+    const e = av({ tipo: 'herramienta.entregada', entidad: 'asignaciones_herramienta', entidad_id: ID, leida_en: '2026-12-24T13:30:00Z' });
+    expect(accionDeAviso(e, new Set([ID]))).toEqual({ texto: 'Confirmar y firmar', ruta: `/entrega/${ID}` });
+    expect(accionDeAviso({ ...e, tipo: 'herramienta.devuelta' }, new Set([ID]))).toEqual({ texto: 'Firmar devolución', ruta: `/devolucion/${ID}` });
+    expect(faltaFirmar(e, new Set([ID]))).toBe(true);
+    expect(accionDeAviso(e, new Set())).toBeNull();
+    expect(faltaFirmar(e, new Set())).toBe(false);
+  });
+
+  it('todos los tipos tienen dibujo y lo que es para saber no va en rojo entero salvo urgencias', () => {
+    for (const c of CODIGOS_AVISO) expect(dibujoAviso(c).icono, c).toBeTruthy();
+    expect(dibujoAviso('ot.asignada_urgente').color).toBe('rojo');
+    expect((AVISOS_PARA_SABER as readonly string[]).includes('solicitud.retirar')).toBe(false);
   });
 });

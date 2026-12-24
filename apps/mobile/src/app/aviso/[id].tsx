@@ -1,20 +1,23 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, type Href, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
+import { CirculoAviso } from '@/components/tarjeta-aviso';
 import { Pantalla } from '@/components/pantalla';
-import { aviso as leerAviso, confirmarLectura, type AvisoApp } from '@/lib/notificaciones';
+import { aviso as leerAviso, confirmarLectura, idsSinFirmar, type AvisoApp } from '@/lib/notificaciones';
+import { useSesion } from '@/lib/sesion';
 import { colores, espacio, letra } from '@/theme';
-import { rutaDeAviso } from '@/utils/avisos';
-import { devolucionDeAviso, entregaDeAviso } from '@/utils/entregas';
+import { accionDeAviso, partirCuerpo } from '@/utils/avisos';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { fechaHora } from '@/utils/fechas';
 
 /** Un aviso: se lee el mensaje y se confirma la lectura; queda registrada la hora (ADR 066). */
 export default function DetalleAviso() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { empresa } = useSesion();
+  const [sinFirmar, setSinFirmar] = useState<ReadonlySet<string> | null>(null);
   const [a, setA] = useState<AvisoApp | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [listo, setListo] = useState(false);
@@ -22,12 +25,14 @@ export default function DetalleAviso() {
 
   const cargar = useCallback(async () => {
     try {
-      setA(await leerAviso(id));
+      const [leido, firmas] = await Promise.all([leerAviso(id), empresa ? idsSinFirmar(empresa.id) : null]);
+      setSinFirmar(firmas);
+      setA(leido);
       setError(null);
     } catch (e) {
       setError(esSinConexion(e) ? textos.mensajes.sinConexion : mensajeError(e));
     }
-  }, [id]);
+  }, [id, empresa]);
 
   useFocusEffect(
     useCallback(() => {
@@ -50,51 +55,38 @@ export default function DetalleAviso() {
     }
   }
 
-  const ot = a ? rutaDeAviso(a) : '/';
-  const entrega = a ? entregaDeAviso(a) : null;
-  const devolucion = devolucionDeAviso(a);
-  // Turnos publicados o cambiados (ADR 147): después de leerlo, abre Mis turnos.
-  const esDeTurnos = !!a?.enlace?.startsWith('/admin/turnos');
+  /** Abrirlo desde el botón también cuenta como leído (ADR 161). Sin señal se abre igual y queda sin leer. */
+  async function abrir(ruta: string) {
+    if (a && !a.leida_en) await confirmarLectura(a.id).catch(() => undefined);
+    router.push(ruta as Href);
+  }
+
+  const ahora = Date.now();
+  const accion = a ? accionDeAviso(a, sinFirmar) : null;
+  const { detalle, codigo } = partirCuerpo(a?.cuerpo ?? null, ahora);
   return (
     <Pantalla>
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       {a ? (
         <View style={estilos.bloque}>
-          <Text accessibilityRole="header" style={estilos.titulo}>
-            {a.titulo}
-          </Text>
-          <Text style={estilos.fecha}>{`${textos.etiquetas.recibidoEl} ${fechaHora(a.creado_en)}`}</Text>
-          {a.cuerpo ? <Text style={estilos.cuerpo}>{a.cuerpo}</Text> : null}
+          <View style={estilos.fila}>
+            <CirculoAviso tipo={a.tipo} />
+            <Text accessibilityRole="header" style={estilos.titulo}>
+              {a.titulo}
+            </Text>
+          </View>
+          {detalle ? <Text style={estilos.cuerpo}>{detalle}</Text> : null}
+          <Text style={estilos.fecha}>{[`${textos.etiquetas.recibidoEl} ${fechaHora(a.creado_en)}`, codigo].filter(Boolean).join(' · ')}</Text>
         </View>
       ) : null}
       {listo ? <Aviso tono="exito">{textos.mensajes.lecturaRegistrada}</Aviso> : null}
-      {entrega ? (
-        <Boton onPress={() => router.push(`/entrega/${entrega}`)}>{textos.botones.confirmarYFirmar}</Boton>
-      ) : null}
-      {devolucion ? (
-        <Boton onPress={() => router.push(`/devolucion/${devolucion}`)}>{textos.botones.firmarDevolucion}</Boton>
-      ) : null}
-      {a && a.leida_en ? <Text style={estilos.leido}>{`${textos.etiquetas.leidoEl} ${fechaHora(a.leida_en)}`}</Text> : null}
-      {a && ot === '/vehiculo' ? (
-        <Boton cargando={confirmando} onPress={() => void (a.leida_en ? Promise.resolve() : confirmar()).then(() => router.push('/vehiculo'))}>
-          {textos.vehiculos.verVehiculoBoton}
-        </Boton>
-      ) : null}
-      {a && !a.leida_en && !entrega && !devolucion && ot !== '/vehiculo' ? (
-        <Boton onPress={confirmar} cargando={confirmando}>
+      {accion ? <Boton onPress={() => void abrir(accion.ruta)}>{accion.texto}</Boton> : null}
+      {a && !a.leida_en ? (
+        <Boton variante={accion ? 'secundario' : 'principal'} onPress={confirmar} cargando={confirmando}>
           {textos.botones.confirmoLectura}
         </Boton>
       ) : null}
-      {a && a.leida_en && esDeTurnos ? (
-        <Boton variante="secundario" onPress={() => router.push('/turnos')}>
-          {textos.inicio.turnos}
-        </Boton>
-      ) : null}
-      {a && a.leida_en && ot !== '/' && ot !== '/vehiculo' ? (
-        <Boton variante="secundario" onPress={() => router.push(ot)}>
-          {textos.botones.verOt}
-        </Boton>
-      ) : null}
+      {a && a.leida_en ? <Text style={estilos.leido}>{`${textos.etiquetas.leidoEl} ${fechaHora(a.leida_en)}`}</Text> : null}
       {error && !a ? (
         <Boton variante="secundario" onPress={cargar}>
           {textos.botones.reintentar}
@@ -106,7 +98,8 @@ export default function DetalleAviso() {
 
 const estilos = StyleSheet.create({
   bloque: { gap: espacio.m },
-  titulo: { fontSize: letra.grande, fontWeight: '700', color: colores.texto },
+  fila: { flexDirection: 'row', gap: espacio.m, alignItems: 'center' },
+  titulo: { flex: 1, fontSize: letra.grande, fontWeight: '700', color: colores.texto },
   fecha: { fontSize: letra.chica, color: colores.texto2 },
   cuerpo: { fontSize: letra.base, color: colores.texto },
   leido: { fontSize: letra.base, color: colores.exito, fontWeight: '600' },

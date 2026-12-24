@@ -50,7 +50,8 @@ test.describe('Despacho de tareas', () => {
     // Al técnico le llega el aviso.
     await ingresar(page, 'tecnico@demo.gior');
     await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
-    await expect(page.getByRole('link', { name: `Te asignaron la ${codigo}` })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Trabajo nuevo: Cámara no enfría (despacho)' }).first()).toBeVisible();
+    await expect(page.getByText(new RegExp(`· ${codigo}$`)).first()).toBeVisible();
 
     // El local pide asistencia inmediata desde su portal (con prioridad Urgente queda inmediata): el ticket pasa solo a OT.
     await ingresar(page, 'encargado@demo.gior');
