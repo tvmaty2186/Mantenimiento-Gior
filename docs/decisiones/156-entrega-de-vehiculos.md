@@ -10,7 +10,7 @@ mano, lo pendiente va con el vehículo.
 
 ## Decisión
 - **Un responsable por vehículo**, desde que lo recibe hasta que lo recibe otro o queda libre. No vence a la noche: reemplaza
-  el uso por día de ADR 155 (`vehiculo_usos` y `asignar_vehiculo` se eliminaron; no tenían datos). Cada técnico tiene uno por vez.
+  el uso por día de ADR 155 (`vehiculo_usos` y `asignar_vehiculo` se eliminaron; lo ya anotado pasó a la historia, sin control). Cada técnico tiene uno por vez.
 - **Cambia de mano cuando el que recibe completa el control.** Si Juan se lo entrega a Luis, sigue siendo de Juan hasta que
   Luis lo recibe. Si Luis lo toma directo (libre o de otro), cambia en el momento y al anterior le llega el aviso.
 - **El anterior contesta** "Está bien" o "No fue así"; las dos versiones quedan en la historia. Si algo vino mal, se avisa a

@@ -5,20 +5,12 @@
 -- desde que lo recibe (con el control completo) hasta que lo recibe otro o lo deja libre. El de la cuadrilla es el que
 -- lleva alguno de sus integrantes.
 --
---   · public.vehiculo_entregas: el historial. Reemplaza a vehiculo_usos, que no llegó a usarse.
+--   · public.vehiculo_entregas: el historial. Reemplaza a vehiculo_usos; lo anotado pasa a la historia.
 --   · public.vehiculo_reglas:   eventos automáticos (cada tantos km, al llegar a tantos km, cada tantos meses).
 --   · public.vehiculo_eventos:  lo que hay que hacerle a cada vehículo, de una regla o cargado a mano. Va con el vehículo.
 --   · public.vehiculo_multas:   multas y quién lo llevaba.
 -- Entregas, eventos y multas se escriben solo con las funciones de abajo.
 -- =====================================================================================
-
-do $$
-begin
-  if exists (select 1 from public.vehiculo_usos) then
-    raise exception 'vehiculo_usos tiene datos: hay que pasarlos a vehiculo_entregas antes de seguir.';
-  end if;
-end;
-$$;
 
 drop trigger soltar_vehiculo on public.cuadrillas;
 drop trigger vehiculo_del_integrante on public.cuadrilla_integrantes;
@@ -27,8 +19,6 @@ drop function privado.vehiculo_del_integrante();
 drop function public.asignar_vehiculo(uuid, uuid, uuid, uuid, date, uuid);
 drop function privado.avisar_vehiculo(uuid, uuid, uuid[], text, text);
 drop function privado.quien_lleva(public.vehiculo_usos);
-drop table public.vehiculo_usos;
-
 alter table public.vehiculos add column kilometros integer check (kilometros between 0 and 2000000);
 
 create table public.vehiculo_entregas (
@@ -59,8 +49,10 @@ create table public.vehiculo_entregas (
   actualizado_en  timestamptz not null default now(),
   actualizado_por uuid default auth.uid(),
   -- Recibido = control completo.
+  -- El control va completo. Sin control quedan solo las que vienen de vehiculo_usos (ADR 155).
   constraint vehiculo_entregas_control check (
-    estado not in ('vigente', 'terminada') or num_nulls(desde, kilometros, limpieza, combustible, aceite, agua, ruedas) = 0),
+    estado not in ('vigente', 'terminada')
+    or (desde is not null and num_nulls(kilometros, limpieza, combustible, aceite, agua, ruedas) in (0, 6))),
   constraint vehiculo_entregas_fin check ((estado = 'terminada') = (hasta is not null) and hasta >= desde)
 );
 create unique index vehiculo_entregas_vigente_uq on public.vehiculo_entregas (vehiculo_id) where estado = 'vigente';
@@ -69,6 +61,25 @@ create unique index vehiculo_entregas_usuario_uq on public.vehiculo_entregas (em
 create index vehiculo_entregas_historial_idx on public.vehiculo_entregas (vehiculo_id, desde desc);
 create index vehiculo_entregas_usuario_idx on public.vehiculo_entregas (usuario_id, desde desc);
 create index vehiculo_entregas_anterior_idx on public.vehiculo_entregas (anterior_id) where conforme is null;
+
+-- Lo anotado con ADR 155 (uso por día, sin control) pasa a la historia. Lo de una cuadrilla queda a nombre de quien manejaba
+-- o, si no se dijo, del primero que confirmó. Un uso abierto de hoy sigue vigente; uno de otro día terminó esa noche,
+-- y si la misma persona tomó otro después, cuando tomó el otro.
+insert into public.vehiculo_entregas (id, empresa_id, vehiculo_id, usuario_id, estado, desde_panel, desde, hasta,
+  version, creado_en, creado_por, actualizado_en, actualizado_por)
+select x.id, x.empresa_id, x.vehiculo_id, x.quien, case when x.fin is null then 'vigente' else 'terminada' end,
+       x.creado_por is distinct from x.quien, x.desde, case when x.fin is not null then greatest(x.fin, x.desde) end, x.version, x.creado_en, x.creado_por, x.actualizado_en, x.actualizado_por
+from (
+  select y.*, coalesce(y.cierre, lead(y.desde) over (partition by y.empresa_id, y.quien order by y.desde)) as fin
+  from (
+  select u.*,
+         coalesce(u.conductor_id, u.usuario_id,
+           (select i.usuario_id from public.cuadrilla_integrantes i where i.cuadrilla_id = u.cuadrilla_id
+             order by (i.estado = 'confirmado') desc, i.creado_en, i.id limit 1)) as quien,
+         case when u.hasta is null and u.fecha < privado.hoy_ar()
+              then (u.fecha + 1)::timestamp at time zone 'America/Argentina/Buenos_Aires' else u.hasta end as cierre
+  from public.vehiculo_usos u) y) x;
+drop table public.vehiculo_usos;
 
 create table public.vehiculo_reglas (
   id              uuid primary key default gen_random_uuid(),
@@ -912,7 +923,7 @@ as $$
   select jsonb_build_object('id', e.id, 'vehiculo_id', e.vehiculo_id, 'usuario_id', e.usuario_id, 'quien', privado.nombre_persona(e.usuario_id),
     'anterior', case when e.anterior_id is not null then privado.nombre_persona(e.anterior_id) end, 'estado', e.estado,
     'desde_panel', e.desde_panel, 'pedida_por', privado.nombre_persona(e.creado_por), 'desde', e.desde, 'hasta', e.hasta, 'kilometros', e.kilometros,
-    'control', case when e.desde is not null then jsonb_build_object('limpieza', e.limpieza, 'combustible', e.combustible,
+    'control', case when e.limpieza is not null then jsonb_build_object('limpieza', e.limpieza, 'combustible', e.combustible,
                  'aceite', e.aceite, 'agua', e.agua, 'ruedas', e.ruedas) end,
     'nota', e.nota, 'conforme', e.conforme);
 $$;
