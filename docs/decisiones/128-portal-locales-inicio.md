@@ -1,5 +1,7 @@
 # ADR 128 – Portal de los locales con inicio de botones: pedidos, técnicos, equipos y visitas
 
+**Cambiada por ADR 157:** a los técnicos en turno se les puede escribir por WhatsApp.
+
 **Fecha:** 2026-12-19 · **Estado:** aceptada (pedido del dueño: "está horrible y casi sin funcionalidad"; quiere un
 inicio con botones: técnicos asignados y quién está disponible, referente técnico, mis equipos y panel de tickets,
 web y cómodo en el celular). Completa los ADR 068 y 125.

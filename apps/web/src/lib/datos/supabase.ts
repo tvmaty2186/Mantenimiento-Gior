@@ -815,7 +815,7 @@ function aTicket(f: any, nombresPorId: Map<string, string>, numeros: Map<string,
 function aReporte(f: any): ReporteLocal | null {
   const sintomas = (f.sintomas ?? []) as ReporteLocal['sintomas'];
   const peligros = (f.peligros ?? []) as ReporteLocal['peligros'];
-  if (!sintomas.length && !peligros.length && !f.funciona && !f.afecta_venta && !f.horario && !f.contacto_nombre) return null;
+  if (!sintomas.length && !peligros.length && !f.funciona && !f.afecta_venta && !f.horario && !f.contacto_nombre && !f.contacto_telefono) return null;
   return {
     sintomas, peligros, funciona: f.funciona ?? null, afectaVenta: f.afecta_venta ?? null, desde: f.desde ?? null,
     horario: f.horario ?? null, horarioDetalle: f.horario_detalle ?? null, contactoNombre: f.contacto_nombre ?? null,
@@ -2738,6 +2738,13 @@ export const repositorioSupabase: Repositorio = {
       finalizadaEn: f.finalizada_en,
       tecnicos: (f.tecnicos as string[] | null)?.filter(Boolean) ?? [],
     };
+  },
+
+  async contactosDelPedido(_empresaId, ticketId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('contactos_del_pedido', { p_ticket: ticketId });
+    if (error) throw error;
+    return ((data as any[] | null) ?? []).map((f) => ({ id: f.usuario_id, nombre: f.nombre || 'Sin nombre', telefono: f.telefono, referente: !!f.referente }));
   },
 
   async tecnicosDelLocal(_empresaId, localId) {

@@ -13,6 +13,7 @@ import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { NuevoMensaje } from '@/app/admin/tickets/Conversacion';
 import { AccionesTicket } from '@/app/admin/tickets/AccionesTicket';
 import { FichaReporte } from '@/componentes/tickets/FichaReporte';
+import { BotonWhatsapp } from '../../BotonWhatsapp';
 
 export const metadata: Metadata = { title: 'Pedido' };
 
@@ -34,12 +35,13 @@ export default async function PaginaPedido({
   const ticket = await repo.ticket(empresa.id, id);
   if (!ticket) notFound();
   const puedeCerrar = puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId;
-  const [mensajes, otConformidad, conformidades, archivos, visita] = await Promise.all([
+  const [mensajes, otConformidad, conformidades, archivos, visita, contactos] = await Promise.all([
     repo.mensajesTicket(empresa.id, id),
     ticket.otId ? repo.otParaConformidad(empresa.id, ticket.otId) : Promise.resolve(null),
     ticket.otId ? repo.conformidades(empresa.id, ticket.otId) : Promise.resolve([]),
     repo.archivos(empresa.id, 'ticket', id),
     ticket.otId ? repo.visitaDelPedido(empresa.id, id) : Promise.resolve(null),
+    ['cerrado', 'rechazado', 'unido'].includes(ticket.estado) ? Promise.resolve([]) : repo.contactosDelPedido(empresa.id, id),
   ]);
 
   return (
@@ -77,6 +79,27 @@ export default async function PaginaPedido({
         {ticket.descripcion ? <p className="whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
         {ticket.motivo ? <p className="text-texto-2 [overflow-wrap:anywhere]">{ticket.motivo}</p> : null}
       </section>
+
+      {contactos.length > 0 ? (
+        <section aria-labelledby="escribir" className="hoja flex flex-col gap-3 p-4">
+          <h2 id="escribir" className="text-xl font-semibold">{textos.portal.escribirWhatsapp}</h2>
+          <ul className="flex flex-col divide-y divide-borde">
+            {contactos.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <span className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
+                  <span className="font-semibold">{c.nombre}</span>
+                  <span className="text-sm text-texto-2">{c.referente ? textos.portal.supervisorSiempre : textos.portal.tecnicoEnTurno}</span>
+                </span>
+                <BotonWhatsapp
+                  nombre={c.nombre}
+                  telefono={c.telefono}
+                  mensaje={textos.portal.whatsappPedido.replace('{local}', ticket.localNombre).replace('{pedido}', codigoTicket(ticket.numero)).replace('{titulo}', ticket.titulo)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {ticket.reporte ? <FichaReporte reporte={ticket.reporte} /> : null}
 

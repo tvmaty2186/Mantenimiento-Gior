@@ -5,12 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import {
-  AFECTA_VENTA,
-  DESDE_CUANDO,
-  FUNCIONA,
-  HORARIO_ACCESO,
-  PELIGROS,
-  SINTOMAS,
+  PRIORIDADES_REPORTE,
   MAX_VIDEOS_REPORTE,
   TAMANO_MAXIMO_ARCHIVO,
   TAMANO_MAXIMO_VIDEO,
@@ -19,53 +14,30 @@ import {
   rutaVideo,
   type TipoVideo,
   nombreArchivoSeguro,
-  normalizarCodigoQr,
   telefonoValido,
   tituloDelReporte,
-  urgenciaDelReporte,
 } from '@gior/shared';
 import { textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { MAX_FOTOS_REPORTE } from '@/lib/portal';
-import { TEXTO_PELIGRO, TEXTO_SINTOMA } from '@/lib/reporte';
-import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
+import { erroresPorCampo, leer } from '@/lib/validacion';
 
-const lista = <T extends string>(valores: readonly T[]) =>
-  z.array(z.enum(valores as unknown as [T, ...T[]])).transform((v) => [...new Set(v)]);
-
-/** Una respuesta de opciones que se puede dejar sin contestar (ADR 135): vacía = null. */
-const opcional = <T extends string>(valores: readonly T[]) =>
-  z.union([z.literal('').transform(() => null), z.enum(valores as unknown as [T, ...T[]])]);
-
-const esquema = z
-  .object({
-    localId: z.string().min(1, 'Elegí el local.'),
-    equipoId: z.string().transform((v) => v || null),
-    areaId: z.string().transform((v) => v || null),
-    objeto: z.string().trim().max(100).transform((v) => v || textos.reporte.otroProblema),
-    sintomas: lista(SINTOMAS),
-    peligros: lista(PELIGROS),
-    descripcion: textoOpcional(4000, 'Descripción'),
-    funciona: opcional(FUNCIONA),
-    afectaVenta: opcional(AFECTA_VENTA),
-    desde: opcional(DESDE_CUANDO),
-    horario: opcional(HORARIO_ACCESO),
-    horarioDetalle: z.string().trim().max(120, 'Usá hasta 120 caracteres.').transform((v) => v || null),
-    contactoNombre: z.string().trim().max(120, 'Usá hasta 120 caracteres.').transform((v) => v || null),
-    contactoTelefono: z
-      .string()
-      .trim()
-      .refine((v) => !v || telefonoValido(v), textos.reporte.telefonoInvalido)
-      .transform((v) => v || null),
-    videos: z.array(z.enum(Object.keys(TIPOS_VIDEO) as [TipoVideo, ...TipoVideo[]])).max(MAX_VIDEOS_REPORTE, textos.mensajes.hastaDosVideos),
-  })
-  .superRefine((d, ctx) => {
-    // Lo único obligatorio: contar qué pasa, con una opción o escrito (ADR 135).
-    if (!d.sintomas.length && !d.peligros.length && !d.descripcion) {
-      ctx.addIssue({ code: 'custom', path: ['sintomas'], message: textos.reporte.contaQuePasa });
-    }
-  });
+const esquema = z.object({
+  localId: z.string().min(1, 'Elegí el local.'),
+  equipoId: z.string().transform((v) => v || null),
+  areaId: z.string().transform((v) => v || null),
+  objeto: z.string().trim().max(100, 'Usá hasta 100 caracteres.'),
+  descripcion: z.string().trim().min(1, textos.reporte.contaQuePasa).max(4000, 'Usá hasta 4000 caracteres.'),
+  prioridad: z.enum(PRIORIDADES_REPORTE, 'Elegí la prioridad.'),
+  contactoNombre: z.string().trim().max(120, 'Usá hasta 120 caracteres.').transform((v) => v || null),
+  contactoTelefono: z
+    .string()
+    .trim()
+    .refine((v) => !v || telefonoValido(v), textos.reporte.telefonoInvalido)
+    .transform((v) => v || null),
+  videos: z.array(z.enum(Object.keys(TIPOS_VIDEO) as [TipoVideo, ...TipoVideo[]])).max(MAX_VIDEOS_REPORTE, textos.mensajes.hastaDosVideos),
+});
 
 export interface EstadoReporte {
   mensaje?: string;
@@ -74,21 +46,18 @@ export interface EstadoReporte {
   creado?: { ticketId: string; rutas: string[]; fotosFallaron: boolean };
 }
 
-const CAMPOS = ['localId', 'equipoId', 'areaId', 'objeto', 'descripcion', 'funciona', 'afectaVenta', 'desde', 'horario',
-  'horarioDetalle', 'contactoNombre', 'contactoTelefono'] as const;
+const CAMPOS = ['localId', 'equipoId', 'areaId', 'objeto', 'descripcion', 'prioridad', 'contactoNombre', 'contactoTelefono'] as const;
 
 /**
- * El encargado reporta un problema desde el portal, todo en una sola pantalla (ADR 131 y 135): dónde, qué pasa,
- * cómo los afecta, fotos, videos, horario y contacto. Solo hace falta contar qué pasa.
- * El título y la urgencia salen de las respuestas; la especialidad, del equipo o del tipo que eligió.
+ * El encargado reporta un problema desde el portal, todo en una sola pantalla (ADR 135 y 157): equipo (de la lista o
+ * escrito), especialidad, qué pasa, prioridad, fotos y contacto. Solo hace falta escribir qué pasa.
+ * El título se arma con el equipo y lo que escribió; la especialidad sale del equipo o de lo que eligió.
  * Las fotos (achicadas, hasta 4 MB) viajan con el formulario; los videos (hasta 30 MB) los sube después el navegador
  * directo a Storage, a las rutas que devuelve esta acción, y se registran con `registrarVideoReporte`.
  */
 export async function reportarProblema(_previo: EstadoReporte, formulario: FormData): Promise<EstadoReporte> {
   const r = esquema.safeParse({
     ...leer(formulario, [...CAMPOS]),
-    sintomas: formulario.getAll('sintomas').map(String),
-    peligros: formulario.getAll('peligros').map(String),
     videos: formulario.getAll('videos').map(String),
   });
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
@@ -105,27 +74,23 @@ export async function reportarProblema(_previo: EstadoReporte, formulario: FormD
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const d = r.data;
-  const urgencia = urgenciaDelReporte(d);
   const repo = await repositorio();
   const creado = await repo.crearTicket(empresa.id, {
     localId: d.localId,
     equipoId: d.equipoId,
     areaId: d.areaId,
-    titulo: tituloDelReporte(d.objeto, [
-      ...d.peligros.map((p) => TEXTO_PELIGRO[p]),
-      ...d.sintomas.map((x) => TEXTO_SINTOMA[x]),
-    ]),
+    titulo: tituloDelReporte(d.objeto, d.descripcion),
     descripcion: d.descripcion,
-    urgencia,
-    atencion: urgencia === 'urgente' ? 'inmediata' : 'programada',
+    urgencia: d.prioridad,
+    atencion: d.prioridad === 'urgente' ? 'inmediata' : 'programada',
     reporte: {
-      sintomas: d.sintomas,
-      peligros: d.peligros,
-      funciona: d.funciona,
-      afectaVenta: d.afectaVenta,
-      desde: d.desde,
-      horario: d.horario,
-      horarioDetalle: d.horario === 'otro' ? d.horarioDetalle : null,
+      sintomas: [],
+      peligros: [],
+      funciona: null,
+      afectaVenta: null,
+      desde: null,
+      horario: null,
+      horarioDetalle: null,
       contactoNombre: d.contactoNombre,
       contactoTelefono: d.contactoTelefono,
     },
@@ -162,15 +127,4 @@ export async function registrarVideoReporte(ticketId: string, video: z.input<typ
   revalidatePath(`/local/tickets/${ticketId}`);
   revalidatePath(`/admin/tickets/${ticketId}`);
   return { ok: r.ok };
-}
-
-/** Lee el QR pegado en el equipo y devuelve cuál es, si es de la empresa (y la base dice que lo puede ver). */
-export async function buscarEquipoQr(texto: string): Promise<{ equipoId?: string; mensaje?: string }> {
-  const codigo = normalizarCodigoQr(texto);
-  if (!codigo) return { mensaje: textos.mensajes.equipoNoEncontrado };
-  const { empresa } = await contexto();
-  if (!empresa) return { mensaje: 'Elegí una empresa.' };
-  const equipo = await (await repositorio()).equipoPorQr(codigo);
-  if (!equipo || equipo.empresaId !== empresa.id) return { mensaje: textos.mensajes.equipoNoEncontrado };
-  return { equipoId: equipo.id };
 }

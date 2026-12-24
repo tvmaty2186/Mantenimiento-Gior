@@ -1,5 +1,7 @@
 # ADR 135 – Reportar un problema en una sola pantalla, con el local elegido y videos cortos
 
+**Cambiada por ADR 157:** sigue siendo una sola pantalla, con menos preguntas y sin el escáner de QR.
+
 **Fecha:** 2026-12-19 · **Estado:** aceptada · **Cambia:** ADR 131 (reporte guiado) · **Completa:** ADR 038 y 128.
 
 Pedidos del dueño (19/12): "Al reportar un problema no me debe preguntar de qué equipo para poder seguir cargando el

@@ -904,6 +904,14 @@ export interface VisitaPedido {
   tecnicos: string[];
 }
 
+/** A quién le puede escribir el local por un pedido (ADR 157): el técnico en turno y el supervisor regional. */
+export interface ContactoPedido {
+  id: string;
+  nombre: string;
+  telefono: string;
+  referente: boolean;
+}
+
 /** Cómo está hoy un técnico, visto desde el local (ADR 128). Nunca el motivo de una ausencia. */
 export type EstadoTecnicoHoy =
   | 'en_este_local'
@@ -919,7 +927,7 @@ export type EstadoTecnicoHoy =
 export interface TecnicoDelLocal {
   id: string;
   nombre: string;
-  /** Solo del referente: es a quien llama el local. */
+  /** Del referente, siempre; de un técnico, solo mientras está en turno (ADR 157). */
   telefono: string | null;
   referente: boolean;
   especialidades: string[];
@@ -1674,6 +1682,7 @@ export interface Repositorio {
   firmarConformidad(empresaId: string, ordenId: string, datos: DatosConformidad): Promise<Resultado<{ id: string }>>;
   /** Portal (ADR 125): técnico y día de la visita del pedido; null si no tiene OT (o está cancelada). */
   visitaDelPedido(empresaId: string, ticketId: string): Promise<VisitaPedido | null>;
+  contactosDelPedido(empresaId: string, ticketId: string): Promise<ContactoPedido[]>;
   /** Referente y técnicos del local con cómo están hoy (ADR 128). Vacío si no ve el local. */
   tecnicosDelLocal(empresaId: string, localId: string): Promise<TecnicoDelLocal[]>;
   /** OT del local en curso o programadas para los próximos 31 días (ADR 128). */

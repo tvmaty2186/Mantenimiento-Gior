@@ -4,20 +4,6 @@ import { ingresar } from './ayudas';
 /** PNG de 1×1 para simular la foto del celular. */
 const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
 
-/** Las opciones son radios ocultos dentro de un label: se toca el label, como hace la persona. */
-async function elegir(page: Page, nombre: string) {
-  const radio = page.getByRole('radio', { name: nombre, exact: true });
-  await radio.locator('xpath=ancestor::label[1]').click();
-  await expect(radio).toBeChecked();
-}
-
-/** Las casillas de varias opciones (síntomas, peligros) también van ocultas dentro de un label. */
-async function marcar(page: Page, nombre: string) {
-  const casilla = page.getByRole('checkbox', { name: nombre, exact: true });
-  await casilla.locator('xpath=ancestor::label[1]').click();
-  await expect(casilla).toBeChecked();
-}
-
 test.describe('Portal del encargado (ADR 068)', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -61,12 +47,12 @@ test.describe('Portal del encargado (ADR 068)', () => {
     const referente = page.getByRole('region', { name: 'Referente técnico' });
     await expect(referente).toContainText('Sergio Supervisor');
     await expect(referente.getByRole('link', { name: 'Llamar' })).toHaveAttribute('href', 'tel:1155550101');
-    await expect(referente.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', 'https://wa.me/5491155550101');
+    await expect(referente.getByRole('link', { name: 'WhatsApp: Sergio Supervisor' })).toHaveAttribute('href', /^https:\/\/wa\.me\/5491155550101\?text=Hola%20Sergio/);
     const tecnicos = page.getByRole('region', { name: /Técnicos del local/ });
     const tomas = tecnicos.getByRole('listitem').filter({ hasText: 'Tomás Técnico' });
     await expect(tomas).toContainText('En tu local');
     await expect(tomas).toContainText(/Llegó a las \d{2}:\d{2}/);
-    // De los técnicos no se muestra el teléfono.
+    // A los técnicos no se los llama: solo WhatsApp y mientras están en turno (ADR 157; la regla se prueba en la base).
     await expect(tecnicos.getByRole('link', { name: 'Llamar' })).toHaveCount(0);
   });
 
@@ -86,7 +72,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page).toHaveURL(/\/local\/nuevo\?equipo=/);
     // Con el equipo ya elegido, todo el formulario a la vista (ADR 135).
     await expect(page.getByLabel(/¿Qué equipo\?/)).toHaveValue(/.+/);
-    await expect(page.getByText('¿Qué pasa?')).toBeVisible();
+    await expect(page.getByLabel('Contá el problema')).toBeVisible();
   });
 
   test('ve las próximas visitas del local (ADR 128)', async ({ page }) => {
@@ -116,33 +102,28 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('heading', { name: 'Palermo Soho', level: 1 })).toBeVisible();
   });
 
-  test('reporta un problema en una sola pantalla: equipo, síntomas, cómo los afecta, foto y contacto, sin videos (ADR 131, 135 y 153)', async ({ page }) => {
+  test('reporta un problema: equipo de la lista, qué pasa, prioridad, foto y contacto (ADR 135, 153 y 157)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
-    // Todo a la vista, sin pasos; el local es el elegido en el portal y no se pregunta.
-    await expect(page.getByRole('button', { name: 'Siguiente' })).toHaveCount(0);
+    // Todo a la vista; el local es el elegido en el portal y no se pregunta.
     await expect(page.locator('[data-prueba="local-del-pedido"]')).toContainText('Palermo');
-    await expect(page.getByLabel('¿En qué local?')).toHaveCount(0);
-    // Sin contar qué pasa no deja enviar; es lo único obligatorio.
+    // Lo que se sacó: QR, opciones de qué pasa, peligro, funciona, venta, desde cuándo y horario.
+    await expect(page.getByRole('button', { name: /Escanear/ })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('checkbox')).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('radio')).toHaveCount(0);
+    // Sin escribir qué pasa no deja enviar; es lo único obligatorio.
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
-    await expect(page.getByText('Contá qué pasa: tocá una opción o escribilo.').first()).toBeVisible();
+    await expect(page.getByText('Escribí qué pasa.').first()).toBeVisible();
+    await expect(page.getByLabel(/^Especialidad/)).toBeVisible();
     await page.getByLabel(/¿Qué equipo\?/).selectOption({ label: 'Horno convector' });
-    await marcar(page, 'No calienta');
-    await marcar(page, 'Huele raro');
-    await page.getByLabel(/Contá algo más/).fill('Se apaga solo a los 10 minutos.');
-    // Cómo los afecta: la urgencia sale de las respuestas.
-    await elegir(page, 'No funciona');
-    await elegir(page, 'Un poco');
-    await elegir(page, 'Hoy');
-    await expect(page.locator('[data-prueba="urgencia-calculada"]').getByText('Alta', { exact: true })).toBeVisible();
-    // Una foto. Los videos están apagados por ahora (ADR 153): no hay botón ni se mencionan.
-    await expect(page.getByRole('group', { name: 'Fotos', exact: true })).toBeVisible();
+    // La especialidad sale del equipo.
+    await expect(page.getByLabel(/^Especialidad/)).toHaveCount(0);
+    await page.getByLabel('Contá el problema').fill('Se apaga solo a los 10 minutos.');
+    await expect(page.getByLabel('Prioridad')).toHaveValue('media');
+    await page.getByLabel('Prioridad').selectOption({ label: 'Alta' });
     await expect(page.locator('[data-prueba="agregar-video"]')).toHaveCount(0);
-    await expect(page.getByText(/videos cortos/)).toHaveCount(0);
     await page.locator('[data-prueba="agregar-foto"]').setInputFiles({ name: 'horno.png', mimeType: 'image/png', buffer: FOTO });
     await expect(page.getByRole('button', { name: 'Quitar foto 1' })).toBeVisible();
-    await elegir(page, 'Otro horario');
-    await page.getByLabel(/¿Qué horario\?/).fill('De 15 a 18');
     // El nombre viene cargado; el teléfono es opcional, pero si se escribe se revisa.
     await expect(page.getByLabel(/^Nombre/)).not.toHaveValue('');
     await page.getByLabel(/^Teléfono/).fill('llamar');
@@ -152,40 +133,33 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page).toHaveURL(/\/local\/tickets\/[\w-]+\?creado=1$/);
     await expect(page.getByText('El ticket se envió. Vas a ver acá cada cambio.')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Horno convector – No calienta, Huele raro', level: 1 })).toBeVisible();
-    const ficha = page.getByRole('region', { name: 'Lo que contó el local' });
-    await expect(ficha.getByText('No funciona')).toBeVisible();
-    await expect(ficha.getByText('De 15 a 18')).toBeVisible();
-    await expect(ficha.getByRole('link', { name: '11 5555-1234' })).toHaveAttribute('href', 'tel:1155551234');
-    const archivos = page.getByRole('region', { name: 'Fotos y archivos' });
-    await expect(archivos.getByRole('img')).toHaveCount(1);
-    await expect(archivos.locator('video')).toHaveCount(0);
-    // Queda en su lista.
+    await expect(page.getByRole('heading', { name: 'Horno convector – Se apaga solo a los 10 minutos.', level: 1 })).toBeVisible();
+    await expect(page.getByRole('main').getByText('Alta', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Lo que contó el local' }).getByRole('link', { name: '11 5555-1234' })).toHaveAttribute('href', 'tel:1155551234');
+    await expect(page.getByRole('region', { name: 'Fotos y archivos' }).getByRole('img')).toHaveCount(1);
+    // Puede escribirle al supervisor regional, con el pedido ya nombrado.
+    const wsp = page.getByRole('region', { name: 'Escribir por WhatsApp' }).getByRole('link', { name: 'WhatsApp: Sergio Supervisor' });
+    await expect(wsp).toHaveAttribute('href', /^https:\/\/wa\.me\/5491155550101\?text=.*TK-\d{6}.*Horno/);
     await page.goto('/local/pedidos');
-    await expect(page.getByRole('main').getByText('Horno convector – No calienta, Huele raro')).toBeVisible();
+    await expect(page.getByRole('main').getByText('Horno convector – Se apaga solo a los 10 minutos.')).toBeVisible();
   });
 
-  test('con solo escribir qué pasa ya se envía; si no es un equipo puede elegir el tipo y con peligro queda urgente (ADR 131 y 135)', async ({ page }) => {
+  test('escribe el equipo a mano con su especialidad, o solo cuenta el problema (ADR 157)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
-    // Sin tocar el equipo queda "No es un equipo o no sé cuál"; el tipo también es opcional.
-    await expect(page.getByLabel(/¿Qué equipo\?/)).toHaveValue('');
-    await page.getByLabel(/¿De qué tipo es\?/).selectOption({ label: 'Gas' });
-    await marcar(page, 'Olor a gas');
-    await expect(page.getByText('Cerrá la llave de gas, abrí puertas y ventanas, y no toques las luces ni los enchufes.')).toBeVisible();
-    await expect(page.locator('[data-prueba="urgencia-calculada"]').getByText('Urgente', { exact: true })).toBeVisible();
-    await expect(page.getByText('Sumá una foto de la chapita con la marca y el modelo.', { exact: false })).toBeVisible();
+    await page.getByLabel(/¿Qué equipo\?/).selectOption({ label: 'No está en la lista, lo escribo' });
+    await page.getByLabel(/Escribí qué equipo es/).fill('Anafe de la barra');
+    await page.getByLabel(/^Especialidad/).selectOption({ label: 'Gas' });
+    await page.getByLabel('Contá el problema').fill('Pierde gas');
+    await page.getByLabel('Prioridad').selectOption({ label: 'Urgente' });
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
-    await expect(page.getByText('El ticket se envió. Vas a ver acá cada cambio.')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Gas – Olor a gas', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Anafe de la barra – Pierde gas', level: 1 })).toBeVisible();
     await expect(page.getByRole('main').getByText('Urgente').first()).toBeVisible();
 
-    // Otro pedido solo escrito, sin tocar ninguna opción.
     await page.goto('/local/nuevo');
-    await page.getByLabel(/Contá algo más/).fill('Se cayó una baldosa en la entrada');
+    await page.getByLabel('Contá el problema').fill('Se cayó una baldosa en la entrada');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
-    await expect(page.getByText('El ticket se envió. Vas a ver acá cada cambio.')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Otro problema', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Se cayó una baldosa en la entrada', level: 1 })).toBeVisible();
   });
 
   test('el coordinador ve lo que contó el local y el historial del equipo (ADR 131)', async ({ page }) => {
