@@ -6,6 +6,7 @@ import { CATEGORIAS_ARTICULO, type Articulo } from '@/lib/datos/tipos';
 import { CATEGORIA_ARTICULO } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { guardarArticulo, type EstadoStock } from './acciones';
+import { CampoFoto } from '@/componentes/foto/CampoFoto';
 import { SelectorUnidad } from '@/componentes/SelectorUnidad';
 
 export function FormularioArticulo({ articulo }: { articulo?: Articulo }) {
@@ -53,6 +54,7 @@ export function FormularioArticulo({ articulo }: { articulo?: Articulo }) {
       <Campo etiqueta={textos.etiquetas.descripcion} opcional error={e.descripcion}>
         <AreaTexto name="descripcion" maxLength={1000} defaultValue={articulo?.descripcion ?? ''} />
       </Campo>
+      {articulo ? null : <CampoFoto ayuda={textos.ayudas.fotoArticulo} error={e.foto} />}
       <Casilla name="activo" value="si" etiqueta={textos.etiquetas.articuloActivo} defaultChecked={articulo?.activo ?? true} />
       <div>
         <Boton type="submit" icono={articulo ? <Save className="size-5" /> : <PackagePlus className="size-5" />} cargando={enviando}>

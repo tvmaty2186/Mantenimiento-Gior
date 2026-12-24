@@ -11,6 +11,7 @@ import {
   type EstadoHerramienta,
 } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { leerFoto } from '@/componentes/foto/servidor';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 
@@ -38,15 +39,21 @@ const esquemaHerramienta = z.object({
 export async function guardarHerramienta(_previo: EstadoHerramientaForm, formulario: FormData): Promise<EstadoHerramientaForm> {
   const r = esquemaHerramienta.safeParse(leer(formulario, ['codigo', 'nombre', 'marca', 'nroSerie', 'notas', 'depositoId']));
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: REVISA };
+  // La foto va solo en el alta (ADR 163); después se cambia en la ficha.
+  const f = await leerFoto(formulario);
+  if ('mensaje' in f) return { errores: { foto: f.mensaje }, mensaje: REVISA };
   const emp = await empresaId();
   if (!emp) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id') ?? '') || null;
   if (!id && !r.data.depositoId) return { errores: { depositoId: 'Elegí dónde se guarda.' }, mensaje: REVISA };
   const version = id ? Number(formulario.get('version')) : null;
-  const res = await (await repositorio()).guardarHerramienta(emp, id, { ...r.data, codigo: r.data.codigo.toUpperCase() }, version);
+  const repo = await repositorio();
+  const res = await repo.guardarHerramienta(emp, id, { ...r.data, codigo: r.data.codigo.toUpperCase() }, version);
   if (!res.ok) return { mensaje: res.mensaje };
+  // La herramienta ya quedó creada: si la foto falla, se avisa en la ficha.
+  const falloFoto = !id && f.foto ? !(await repo.subirArchivo(emp, 'herramienta', res.datos.id, f.foto)).ok : false;
   revalidatePath('/admin/herramientas');
-  redirect(`/admin/herramientas/${encodeURIComponent(res.datos.id)}?guardada=1`);
+  redirect(`/admin/herramientas/${encodeURIComponent(res.datos.id)}?guardada=1${falloFoto ? '&foto=fallo' : ''}`);
 }
 
 

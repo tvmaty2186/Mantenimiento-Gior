@@ -178,6 +178,7 @@ const NOMBRE_CAMPO: Record<string, string> = {
   alcance: 'Alcance',
   logo_ruta: 'Logo',
   imagen_ruta: 'Imagen',
+  foto_archivo_id: 'Foto',
   ot_id: 'OT',
   ticket_id: 'Ticket',
   solicitud_id: 'Solicitud',

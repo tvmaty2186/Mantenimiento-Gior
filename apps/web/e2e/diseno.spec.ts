@@ -45,6 +45,7 @@ const PANTALLAS = [
   { ruta: '/admin/herramientas/etiquetas', nombre: 'Etiquetas de herramientas', conSesion: true },
   { ruta: '/admin/stock', nombre: 'Stock', conSesion: true },
   { ruta: '/admin/stock/articulos/art-burlete', nombre: 'Ficha de artículo', conSesion: true },
+  { ruta: '/admin/stock/articulos/nuevo', nombre: 'Nuevo artículo', conSesion: true },
   { ruta: '/admin/stock/movimiento', nombre: 'Registrar movimiento', conSesion: true },
   { ruta: '/admin/stock/depositos', nombre: 'Depósitos', conSesion: true },
   { ruta: '/admin/seguimiento', nombre: 'Seguimiento GPS', conSesion: true },

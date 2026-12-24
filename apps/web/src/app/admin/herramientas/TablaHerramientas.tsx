@@ -6,6 +6,7 @@ import Link from '@/componentes/Enlace';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { HerramientaResumen } from '@/lib/datos/tipos';
+import { NombreConFoto } from '@/componentes/foto/Miniatura';
 import { ESTADO_HERRAMIENTA } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
@@ -27,6 +28,7 @@ export function TablaHerramientas({
   clavePreferencias: string;
 }) {
   const puedeEditar = usePuede('herramientas.administrar');
+  const conFotos = herramientas.some((h) => h.fotoId);
   const columnas = useMemo<Columna<HerramientaResumen>[]>(
     () => [
       {
@@ -41,7 +43,7 @@ export function TablaHerramientas({
         ),
         anchoContenido: 110,
       },
-      { id: 'nombre', titulo: textos.etiquetas.nombre, valor: (h) => h.nombre, anchoMin: 200 },
+      { id: 'nombre', titulo: textos.etiquetas.nombre, valor: (h) => h.nombre, celda: (h) => <NombreConFoto fotoId={h.fotoId} conFotos={conFotos}>{h.nombre}</NombreConFoto>, anchoMin: conFotos ? 260 : 200 },
       {
         id: 'estado',
         titulo: textos.etiquetas.estado,
@@ -75,7 +77,7 @@ export function TablaHerramientas({
       { id: 'lugar', titulo: textos.etiquetas.lugarHerramienta, valor: (h) => h.depositoNombre ?? '', secundaria: true },
       ...(puedeEditar ? [columnaAcciones<HerramientaResumen>('herramienta', (h) => ({ id: h.id, nombre: `${h.codigo} ${h.nombre}`, editar: `/admin/herramientas/${encodeURIComponent(h.id)}`, activo: h.estado !== 'baja' }))] : []),
     ],
-    [ahora, puedeEditar],
+    [ahora, puedeEditar, conFotos],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

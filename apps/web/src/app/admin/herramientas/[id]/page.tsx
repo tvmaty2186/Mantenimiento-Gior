@@ -9,8 +9,9 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
+import { AvisoFoto, FotoFicha } from '@/componentes/foto/FotoFicha';
 import { HistorialPlegable } from '@/componentes/HistorialPlegable';
-import { aEntradaFechaHora, fechaHora } from '@/lib/fechas';
+import { aEntradaFechaHora, diaConAnio, diaDe, fechaHora } from '@/lib/fechas';
 import { CambiarEstado, DevolverHerramienta, EntregarHerramienta, ExtenderPrestamo, FormularioHerramienta, MoverHerramienta } from '../Formularios';
 import { ConfirmarEntrega, RechazarEntrega } from '../../entregas/RecibirEntrega';
 
@@ -42,7 +43,7 @@ export default async function PaginaHerramienta({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; extendido?: string; estado?: string; movida?: string; confirmada?: string; rechazada?: string }>;
+  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; extendido?: string; estado?: string; movida?: string; confirmada?: string; rechazada?: string; foto?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa) notFound();
@@ -103,6 +104,7 @@ export default async function PaginaHerramienta({
         }
       />
       {aviso ? <Alerta tono="exito">{aviso}</Alerta> : null}
+      <AvisoFoto valor={q.foto} />
       {faltaFirma && !esMia && !q.entregada ? <Alerta tono="info">{textos.mensajes.esperandoConfirmacion}</Alerta> : null}
 
       {faltaFirma && esMia ? (
@@ -119,6 +121,20 @@ export default async function PaginaHerramienta({
           </details>
         </>
       ) : null}
+
+      <FotoFicha
+        entidad="herramienta"
+        id={h.id}
+        nombre={h.nombre}
+        fotoId={h.fotoId}
+        origen={
+          h.fotoOrigen
+            ? (h.fotoOrigen.auditoria ? textos.etiquetas.fotoDeAuditoria : textos.etiquetas.fotoCargada).replace('{f}', diaConAnio(diaDe(h.fotoOrigen.fecha)))
+            : undefined
+        }
+        ayuda={textos.ayudas.fotoHerramienta}
+        administra={administra}
+      />
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <section aria-labelledby="tenencia" className="hoja flex flex-col gap-4 p-5">

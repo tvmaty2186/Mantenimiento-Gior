@@ -167,3 +167,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [160](160-devolucion-en-la-app.md) | La devolución de una herramienta la firma el técnico en su app; el pañol solo la registra | Aceptada |
 | [161](161-avisos-que-se-entienden.md) | Avisos en tarjetas, con título que dice qué pasó y el botón a mano; tocarlo cuenta como leído | Aceptada |
 | [162](162-historiales-cerrados.md) | Los historiales de las fichas arrancan cerrados y se abren tocando el título; lo importante se ve igual | Aceptada |
+| [163](163-fotos-de-articulos-y-herramientas.md) | Foto opcional de artículos y herramientas; la herramienta usa la última, de la auditoría o del panel | Aceptada |

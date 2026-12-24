@@ -273,7 +273,7 @@ const COLUMNAS_ORDEN =
   'id, numero, tipo, local_id, area_gestion_id, prioridad, atencion, titulo, descripcion, estado, programada_para, vence_en, ' +
   'iniciada_en, finalizada_en, validada_en, creado_en, version, plan_id, locales (nombre), areas_gestion (nombre), ' +
   'ot_tecnicos (usuario_id, principal), origen';
-const COLUMNAS_ARTICULO = 'id, codigo, nombre, categoria, unidad, marca, descripcion, stock_minimo, reposicion_dias, activo, version';
+const COLUMNAS_ARTICULO = 'id, codigo, nombre, categoria, unidad, marca, descripcion, stock_minimo, reposicion_dias, activo, version, foto_archivo_id';
 
 function aArticulo(f: any, total: number): Articulo {
   return {
@@ -288,6 +288,7 @@ function aArticulo(f: any, total: number): Articulo {
     reposicionDias: f.reposicion_dias ?? null,
     activo: f.activo,
     stockTotal: total,
+    fotoId: f.foto_archivo_id ?? null,
     version: f.version,
   };
 }
@@ -610,7 +611,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 const COLUMNAS_HERRAMIENTA =
-  'id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, deposito_id, depositos!herramientas_deposito_id_fkey (nombre), ' +
+  'id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, foto_archivo_id, deposito_id, depositos!herramientas_deposito_id_fkey (nombre), ' +
   'asignaciones_herramienta (id, tecnico_id, modalidad, motivo, entregada_en, confirmada_en, devolucion_prevista_en, version)';
 
 function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen {
@@ -620,6 +621,7 @@ function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen
     estado: f.estado,
     depositoId: f.deposito_id ?? null,
     depositoNombre: f.depositos?.nombre ?? null,
+    fotoId: f.foto_archivo_id ?? null,
     tenencia: a
       ? {
           asignacionId: a.id, tecnicoId: a.tecnico_id, tecnicoNombre: n.get(a.tecnico_id) ?? '', modalidad: a.modalidad, motivo: a.motivo,
@@ -2009,7 +2011,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('catalogo_solicitudes', { p_empresa: empresaId });
     if (error) throw error;
-    return ((data ?? []) as any[]).map((a) => ({ id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad }));
+    return ((data ?? []) as any[]).map((a) => ({ id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad, fotoId: a.foto_archivo_id ?? null }));
   },
 
   async crearSolicitud(empresaId, d) {
@@ -2302,7 +2304,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('herramientas')
-      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, herramienta_movimientos (tipo, estado, deposito_id, depositos!herramienta_movimientos_deposito_id_fkey (nombre), tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido, asignacion:asignaciones_herramienta!herramienta_movimientos_asignacion_id_fkey (confirmada_en, estado_devolucion, devolucion_firmada_en, devolucion_objetada_en))`)
+      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, foto:archivos!herramientas_foto_archivo_id_fkey (entidad, creado_en), herramienta_movimientos (tipo, estado, deposito_id, depositos!herramienta_movimientos_deposito_id_fkey (nombre), tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido, asignacion:asignaciones_herramienta!herramienta_movimientos_asignacion_id_fkey (confirmada_en, estado_devolucion, devolucion_firmada_en, devolucion_objetada_en))`)
       .eq('empresa_id', empresaId)
       .eq('id', id)
       .is('asignaciones_herramienta.devuelta_en', null)
@@ -2318,6 +2320,7 @@ export const repositorioSupabase: Repositorio = {
       ...aHerramientaResumen(f, n),
       notas: f.notas,
       version: f.version,
+      fotoOrigen: f.foto ? { auditoria: f.foto.entidad === 'auditoria_item', fecha: f.foto.creado_en } : null,
       historial: movs.map((m: any) => ({
         tipo: m.tipo, estado: m.estado, depositoNombre: m.depositos?.nombre ?? null, tecnicoNombre: m.tecnico_id ? n.get(m.tecnico_id) ?? '' : null, nombreFirma: m.nombre_firma,
         firma: m.firma, firmaEscrita: m.firma_escrita, comentario: m.comentario, venceEn: m.vence_en,
@@ -3254,6 +3257,13 @@ export const repositorioSupabase: Repositorio = {
       return { ok: false, codigo: 'validacion', mensaje: textos.mensajes.videoNoPermitido };
     }
     return { ok: true, datos: { id } };
+  },
+
+  async quitarFoto(_empresaId, entidad, id) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('quitar_foto', { p_entidad: entidad, p_id: id });
+    if (error) return traducir(error);
+    return { ok: true };
   },
 
   async quitarArchivo(_empresaId, id) {

@@ -70,14 +70,16 @@ export default async function PaginaSolicitud({
     && (p.aprueba || (s.estado === 'en_panol' && p.panol) || (s.estado === 'en_compras' && p.compras));
   // Herramientas con código: el pañol las entrega desde la solicitud y quien la recibe firma (ADR 097).
   const daHerramientas = prepara && s.categoria === 'herramienta' && puede(permisos, 'herramientas.administrar');
-  const [saldos, depositos, sitios, areas, archivos, herramientas] = await Promise.all([
+  const [saldos, depositos, sitios, areas, archivos, herramientas, catalogo] = await Promise.all([
     veStock ? repo.saldosStock(empresa.id) : Promise.resolve([]),
     veStock || prepara ? repo.depositos(empresa.id) : Promise.resolve([]),
     prepara ? repo.sitios(empresa.id) : Promise.resolve([]),
     deriva ? repo.areasSolicitud(empresa.id) : Promise.resolve([]),
     repo.archivos(empresa.id, 'solicitud', s.id),
     daHerramientas ? repo.herramientas(empresa.id) : Promise.resolve([]),
+    s.items.some((i) => i.articuloId) ? repo.catalogoSolicitudes(empresa.id) : Promise.resolve([]),
   ]);
+  const fotos = Object.fromEntries(catalogo.flatMap((a) => (a.fotoId ? [[a.id, a.fotoId]] : [])));
   const disponibles = herramientas
     .filter((h) => h.estado === 'disponible')
     .map((h) => ({ id: h.id, nombre: `${h.codigo} · ${h.nombre}`, modalidad: h.modalidad, plazoDias: h.plazoDias }));
@@ -165,6 +167,7 @@ export default async function PaginaSolicitud({
             items={s.items}
             conEntregas={conEntregas}
             conStock={empresa.usaStock}
+            fotos={fotos}
             stock={veStock && s.items.some((i) => i.articuloId) ? (i) => (i.articuloId ? disponible(i.articuloId) : null) : undefined}
           />
           {empresa.usaStock && reservado && s.estado === 'en_panol' ? <p className="text-sm text-texto-2">{textos.ayudas.stockReservado}</p> : null}

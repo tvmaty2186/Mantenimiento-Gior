@@ -6,6 +6,7 @@ import Link from '@/componentes/Enlace';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { Articulo } from '@/lib/datos/tipos';
+import { NombreConFoto } from '@/componentes/foto/Miniatura';
 import { CATEGORIA_ARTICULO, estadoStock } from '@/componentes/estados';
 import { guardarPreferencia } from '../acciones';
 
@@ -29,6 +30,7 @@ export function TablaStock({
   clavePreferencias: string;
 }) {
   const puedeEditar = usePuede('articulos.administrar');
+  const conFotos = filas.some((a) => a.fotoId);
   const columnas = useMemo<Columna<Fila>[]>(
     () => [
       { id: 'codigo', titulo: textos.etiquetas.codigo, fija: true, valor: (a) => a.codigo, anchoContenido: 110 },
@@ -37,11 +39,13 @@ export function TablaStock({
         titulo: textos.etiquetas.nombre,
         valor: (a) => a.nombre,
         celda: (a) => (
-          <Link href={`/admin/stock/articulos/${a.id}`} className="font-semibold text-marca underline underline-offset-4">
-            {a.nombre}
-          </Link>
+          <NombreConFoto fotoId={a.fotoId} conFotos={conFotos}>
+            <Link href={`/admin/stock/articulos/${a.id}`} className="font-semibold text-marca underline underline-offset-4">
+              {a.nombre}
+            </Link>
+          </NombreConFoto>
         ),
-        anchoMin: 200,
+        anchoMin: conFotos ? 260 : 200,
       },
       ...(usaStock
         ? ([
@@ -86,7 +90,7 @@ export function TablaStock({
       { id: 'marca', titulo: textos.etiquetas.marca, valor: (a) => a.marca },
       ...(puedeEditar ? [columnaAcciones<Fila>('articulo', (a) => ({ id: a.id, nombre: a.nombre, editar: `/admin/stock/articulos/${a.id}`, activo: a.activo }))] : []),
     ],
-    [depositos, usaStock, puedeEditar],
+    [depositos, usaStock, puedeEditar, conFotos],
   );
   const guardar = useCallback((p: PreferenciasTabla) => void guardarPreferencia(clavePreferencias, p), [clavePreferencias]);
   return (

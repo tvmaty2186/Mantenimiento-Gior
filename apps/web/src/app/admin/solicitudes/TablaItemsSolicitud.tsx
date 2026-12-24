@@ -2,6 +2,7 @@ import { textos } from '@gior/ui';
 import type { ItemSolicitud } from '@/lib/datos';
 import { faltaItem } from '@/lib/datos/tipos';
 import { cantidadConUnidad } from '@/componentes/estados';
+import { NombreConFoto } from '@/componentes/foto/Miniatura';
 
 const numero = (n: number) => n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 /** "u" es como se guarda la unidad suelta: se lee "Unidad". */
@@ -16,6 +17,7 @@ export function TablaItemsSolicitud({
   conEntregas,
   conStock,
   stock,
+  fotos = {},
 }: {
   items: ItemSolicitud[];
   conEntregas: boolean;
@@ -23,7 +25,11 @@ export function TablaItemsSolicitud({
   conStock: boolean;
   /** Con permiso para ver el stock: lo que hay en el pañol de cada renglón. */
   stock?: ((i: ItemSolicitud) => number | null) | undefined;
+  /** Foto de cada artículo pedido (ADR 163). */
+  fotos?: Record<string, string>;
 }) {
+  const foto = (i: ItemSolicitud) => (i.articuloId ? fotos[i.articuloId] ?? null : null);
+  const conFotos = items.some(foto);
   const conTalle = items.some((i) => i.talle);
   const conReserva = conStock && items.some((i) => i.reservada > 0);
   const th = 'px-3 py-2 text-sm font-semibold text-texto-2';
@@ -58,9 +64,11 @@ export function TablaItemsSolicitud({
               <tr key={i.id || n} className="border-b border-borde last:border-0 even:bg-superficie/40">
                 <td className={`${td} numeros text-right text-texto-2`}>{n + 1}</td>
                 <td className={`${td} [overflow-wrap:anywhere]`}>
-                  <span className="font-semibold">{i.descripcion}</span>
-                  {/* En el celular el talle va abajo de la descripción (sin columna aparte). */}
-                  {i.talle ? <span className="block text-sm text-texto-2 sm:hidden">{`${textos.etiquetas.talle} ${i.talle}`}</span> : null}
+                  <NombreConFoto fotoId={foto(i)} conFotos={conFotos} apilada>
+                    <span className="font-semibold">{i.descripcion}</span>
+                    {/* En el celular el talle va abajo de la descripción (sin columna aparte). */}
+                    {i.talle ? <span className="block text-sm text-texto-2 sm:hidden">{`${textos.etiquetas.talle} ${i.talle}`}</span> : null}
+                  </NombreConFoto>
                 </td>
                 {conTalle ? <td className={`${td} hidden whitespace-nowrap sm:table-cell`}>{i.talle ?? '—'}</td> : null}
                 <td className={`${td} numeros whitespace-nowrap text-right`}>

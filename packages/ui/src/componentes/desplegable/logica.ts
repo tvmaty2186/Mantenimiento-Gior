@@ -8,6 +8,8 @@ export interface OpcionDesplegable {
    * Se muestran en una segunda línea, chica y gris, dentro de la lista (ADR 058).
    */
   motivos?: string[];
+  /** Foto chica a la izquierda del nombre (dirección de la imagen). */
+  imagen?: string;
   /** Filtro sugerido: `true` va en "Sugeridos", `false` en "Otros". Sin definir: lista sin grupos. */
   sugerida?: boolean;
 }

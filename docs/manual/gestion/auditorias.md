@@ -34,7 +34,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 |---|---|---|
 | Técnico, Vence, Enviada, Ubicación al enviar | Datos | La ubicación abre el mapa. "Sin ubicación" si el técnico no la permitió |
 | Una tarjeta por herramienta | Sección | Nombre (si es del pañol, abre su ficha), Asignación o Préstamo, insignias de Dónde está y Cómo está |
-| Foto anterior · Foto nueva | Fotos | Una al lado de la otra para comparar. Tocá una para verla grande. "Sin foto" si no hay |
+| Foto anterior · Foto nueva | Fotos | Una al lado de la otra para comparar. Tocá una para verla grande. "Sin foto" si no hay. La nueva queda además como foto de la herramienta en su ficha (ADR 163) |
 | Se la prestaste a + insignia | Dato | A quién dice que se la prestó y si lo confirmó: "Sin confirmar", "Confirmado" o "No la tiene" |
 | Nota del pañol | Texto (opcional para aceptar) | Qué hay que corregir. El técnico la ve |
 | Aceptar | Botón | Da por buena la respuesta del técnico. En una herramienta **Perdida**, aceptar confirma la pérdida y la saca de su lista |

@@ -6,6 +6,7 @@ import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, Selecto
 import { ESTADOS_DEVOLUCION, type EstadoDevolucion, type EstadoHerramienta, type Herramienta, type TipoEntregaHerramienta } from '@/lib/datos/tipos';
 import { ESTADO_DEVOLUCION, ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
+import { CampoFoto } from '@/componentes/foto/CampoFoto';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { TipoCrear } from '@/componentes/crear/useCrear';
 import {
@@ -73,6 +74,7 @@ export function FormularioHerramienta({ herramienta, lugares }: { herramienta?: 
       <Campo etiqueta={textos.etiquetas.notas} opcional error={e.notas}>
         <AreaTexto name="notas" maxLength={500} defaultValue={herramienta?.notas ?? ''} />
       </Campo>
+      {herramienta ? null : <CampoFoto ayuda={textos.ayudas.fotoHerramienta} error={e.foto} />}
       <div>
         <Boton type="submit" icono={herramienta ? <Save className="size-5" /> : <Hammer className="size-5" />} cargando={enviando}>
           {herramienta ? textos.botones.guardar : textos.botones.crearHerramienta}

@@ -392,7 +392,8 @@ cargada, avisa "El local no tiene dirección cargada.".
 ### Pedir materiales
 1. Desde la OT tocá **Pedir materiales** (el pedido queda unido a esa OT), o desde el **Inicio** › **Pedir materiales**.
 2. Elegí la categoría: Repuesto, Insumo, Herramienta, EPP o Ropa de trabajo.
-3. En **¿Qué necesitás?** escribí el nombre: si está en el pañol aparece abajo y lo tocás; si no, queda lo que escribiste.
+3. En **¿Qué necesitás?** escribí el nombre: si está en el pañol aparece abajo, con su foto si
+   tiene, y lo tocás (la foto queda a la vista); si no, queda lo que escribiste.
 4. Poné la **Cantidad**. Para pedir otra cosa, tocá **Agregar otro**.
 5. En **Fotos (opcional)** tocá **Sacar foto** o **Elegir de la galería** para mostrar lo que necesitás ("Sacale una
    foto a lo que necesitás (la pieza rota, la etiqueta). Hasta 4."). Cada foto tiene **Quitar foto N**.
@@ -407,7 +408,7 @@ Si el pañol te dio una parte, abajo de cada renglón ves qué te dieron, qué t
 
 ### Ver lo que tengo a cargo
 1. En el **Inicio** tocá **Herramientas y EPP** (la burbuja roja dice cuántas cosas hay para revisar).
-**Resultado:** las herramientas que tenés asignadas o prestadas, con la fecha para devolver. Las vencidas se marcan
+**Resultado:** las herramientas que tenés asignadas o prestadas, con su foto si tienen y la fecha para devolver. Las vencidas se marcan
 **Vencida** en rojo. Arriba, **Entregas por confirmar** (con **Por confirmar** y el botón **Confirmar y firmar**) si te dieron algo
 (EPP, ropa, insumos o una herramienta, que dice **Prestada** o **Asignada**) que todavía no firmaste. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
 y **Hay que reponer** o **Reponer pronto** cuando corresponde.

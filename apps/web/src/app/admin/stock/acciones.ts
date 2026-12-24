@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { CATEGORIAS_ARTICULO, TIPOS_DEPOSITO, repositorio, type CategoriaArticulo, type TipoDeposito } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { leerFoto } from '@/componentes/foto/servidor';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 
 export interface EstadoStock {
@@ -48,6 +49,9 @@ const esquemaArticulo = z.object({
 export async function guardarArticulo(_previo: EstadoStock, formulario: FormData): Promise<EstadoStock> {
   const r = esquemaArticulo.safeParse(leer(formulario, ['codigo', 'nombre', 'categoria', 'unidad', 'marca', 'descripcion', 'stockMinimo', 'reposicionDias']));
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  // La foto va solo en el alta (ADR 163); después se cambia en la ficha.
+  const f = await leerFoto(formulario);
+  if ('mensaje' in f) return { errores: { foto: f.mensaje }, mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id') ?? '') || null;
@@ -55,8 +59,10 @@ export async function guardarArticulo(_previo: EstadoStock, formulario: FormData
   const repo = await repositorio();
   const res = await repo.guardarArticulo(empresa.id, id, { ...r.data, activo: formulario.get('activo') === 'si' }, version);
   if (!res.ok) return { mensaje: res.mensaje };
+  // El artículo ya quedó creado: si la foto falla, se avisa en la ficha.
+  const falloFoto = !id && f.foto ? !(await repo.subirArchivo(empresa.id, 'articulo', res.datos.id, f.foto)).ok : false;
   revalidatePath('/admin/stock');
-  redirect(`/admin/stock/articulos/${res.datos.id}?${id ? 'guardado' : 'creado'}=1`);
+  redirect(`/admin/stock/articulos/${res.datos.id}?${id ? 'guardado' : 'creado'}=1${falloFoto ? '&foto=fallo' : ''}`);
 }
 
 const esquemaDeposito = z

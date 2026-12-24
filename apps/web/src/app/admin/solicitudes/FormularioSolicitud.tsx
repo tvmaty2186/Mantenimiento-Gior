@@ -5,6 +5,7 @@ import { Plus, Send, Trash2 } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, Selector, textos } from '@gior/ui';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { ArticuloCatalogo } from '@/lib/datos/tipos';
+import { Miniatura, urlFoto } from '@/componentes/foto/Miniatura';
 import { BotonIcono } from '@/componentes/BotonIcono';
 import { useEnvio } from '@/componentes/useEnvio';
 import { crearSolicitud, type EstadoSolicitudForm } from './acciones';
@@ -56,6 +57,7 @@ export function FormularioSolicitud({
   const opcionesArticulos = articulos.map((a) => ({
     id: a.id,
     nombre: `${a.codigo} · ${a.nombre}`,
+    ...(a.fotoId ? { imagen: urlFoto(a.fotoId) } : {}),
     ...(stock ? { motivos: [`${textos.etiquetas.enStock}: ${(stock[a.id] ?? 0).toLocaleString('es-AR')} ${a.unidad}`] } : {}),
   }));
   // Al corregir un renglón se borran sus carteles rojos del último envío (si no, parecía trabado – informe 19/12).
@@ -98,12 +100,15 @@ export function FormularioSolicitud({
         <legend className="mb-1.5 text-xl font-semibold">{textos.etiquetas.queSePide}</legend>
         <p className="text-texto-2">{textos.ayudas.renglonSolicitud}</p>
         <ol className="flex flex-col gap-4">
-          {renglones.map((r, n) => (
+          {renglones.map((r, n) => {
+            const foto = articulos.find((a) => a.id === r.articuloId)?.fotoId;
+            return (
             <li
               key={r.clave}
               className="grid items-end gap-3 rounded border border-borde p-3 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
             >
               <input type="hidden" name="renglon" value={r.clave} />
+              {foto ? <Miniatura fotoId={foto} className="size-24 md:col-span-full" /> : null}
               <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={errorDe('articuloId', r.clave)}>
                 <DesplegableConAlta alta="articulo"
                   name={`articuloId-${r.clave}`}
@@ -143,7 +148,8 @@ export function FormularioSolicitud({
                 />
               </div>
             </li>
-          ))}
+            );
+          })}
         </ol>
         <div>
           <Boton

@@ -6,6 +6,7 @@ import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { FotoGuardada } from '@/components/foto-guardada';
 import { Pantalla } from '@/components/pantalla';
 import { achicarFoto, subirArchivo } from '@/lib/archivos';
 import { catalogo, pedirMateriales, type ArticuloApp } from '@/lib/materiales';
@@ -113,6 +114,7 @@ export default function Pedir() {
           !r.articuloId && buscado.length >= 2
             ? articulos.filter((a) => a.nombre.toLowerCase().includes(buscado) || a.codigo?.toLowerCase().includes(buscado)).slice(0, 5)
             : [];
+        const elegido = r.articuloId ? articulos.find((a) => a.id === r.articuloId) : undefined;
         return (
           <View key={i} style={estilos.renglon}>
             <Campo
@@ -128,9 +130,11 @@ export default function Pedir() {
                 onPress={() => cambiar(i, { articuloId: a.id, descripcion: a.nombre })}
                 style={({ pressed }) => [estilos.sugerido, pressed && { backgroundColor: colores.marcaSuave }]}
               >
-                <Text style={estilos.textoOpcion}>{a.codigo ? `${a.codigo} · ${a.nombre}` : a.nombre}</Text>
+                <FotoGuardada id={a.fotoId} nombre={a.nombre} />
+                <Text style={[estilos.textoOpcion, estilos.textoSugerido]}>{a.codigo ? `${a.codigo} · ${a.nombre}` : a.nombre}</Text>
               </Pressable>
             ))}
+            {elegido ? <FotoGuardada id={elegido.fotoId} nombre={elegido.nombre} lado={96} /> : null}
             <Campo
               etiqueta={textos.etiquetas.cantidad}
               value={r.cantidad}
@@ -198,5 +202,6 @@ const estilos = StyleSheet.create({
   opcionElegida: { borderColor: colores.marca, backgroundColor: colores.marcaSuave },
   textoOpcion: { fontSize: letra.base, color: colores.texto },
   renglon: { gap: espacio.m, borderTopWidth: 1, borderTopColor: colores.borde, paddingTop: espacio.l },
-  sugerido: { minHeight: ALTO_TACTIL, justifyContent: 'center', paddingHorizontal: espacio.l, borderWidth: 1, borderColor: colores.borde, borderRadius: 8 },
+  textoSugerido: { flex: 1 },
+  sugerido: { minHeight: ALTO_TACTIL, flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, paddingHorizontal: espacio.l, borderWidth: 1, borderColor: colores.borde, borderRadius: 8 },
 });

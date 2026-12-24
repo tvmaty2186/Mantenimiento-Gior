@@ -9,6 +9,8 @@ export interface ArticuloApp {
   nombre: string;
   categoria: string;
   unidad: string;
+  /** Foto de referencia, si tiene (ADR 163). */
+  fotoId: string | null;
 }
 
 export interface SolicitudApp {
@@ -28,14 +30,18 @@ export interface HerramientaACargo {
   modalidad: 'asignacion' | 'prestamo';
   entregadaEn: string;
   devolverAntes: string | null;
+  /** La última foto, de la auditoría o del panel (ADR 163). */
+  fotoId: string | null;
 }
 
 /** Artículos que se pueden pedir (los mismos que ofrece el panel). */
 export function catalogo(empresaId: string): Promise<ConCache<ArticuloApp[]>> {
-  return conCache(`catalogo:${empresaId}`, async () => {
+  return conCache(`catalogo2:${empresaId}`, async () => {
     const { data, error } = await supabase.rpc('catalogo_solicitudes', { p_empresa: empresaId });
     if (error) fallo(error);
-    return ((data ?? []) as ArticuloApp[]).map((a) => ({ id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad }));
+    return ((data ?? []) as Array<Omit<ArticuloApp, 'fotoId'> & { foto_archivo_id?: string | null }>).map((a) => ({
+      id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad, fotoId: a.foto_archivo_id ?? null,
+    }));
   });
 }
 
@@ -114,10 +120,10 @@ export async function pedirMateriales(
 
 /** Herramientas que el técnico tiene ahora (asignadas o prestadas, sin devolver). */
 export function aMiCargo(empresaId: string, usuarioId: string): Promise<ConCache<HerramientaACargo[]>> {
-  return conCache(`acargo:${empresaId}:${usuarioId}`, async () => {
+  return conCache(`acargo2:${empresaId}:${usuarioId}`, async () => {
     const { data, error } = await supabase
       .from('asignaciones_herramienta')
-      .select('id, modalidad, entregada_en, devolucion_prevista_en, herramientas (codigo, nombre)')
+      .select('id, modalidad, entregada_en, devolucion_prevista_en, herramientas (codigo, nombre, foto_archivo_id)')
       .eq('empresa_id', empresaId)
       .eq('tecnico_id', usuarioId)
       .is('devuelta_en', null)
@@ -133,6 +139,7 @@ export function aMiCargo(empresaId: string, usuarioId: string): Promise<ConCache
       modalidad: f.modalidad,
       entregadaEn: f.entregada_en,
       devolverAntes: f.devolucion_prevista_en,
+      fotoId: f.herramientas?.foto_archivo_id ?? null,
     }));
   });
 }

@@ -12,7 +12,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Auditorías | Botón | Abre Auditorías de herramientas (ya no está en Inicio, ADR 059) | — |
 | Qué tiene cada uno | Botón | Abre "Qué tiene cada técnico" | — |
 | Nueva herramienta | Botón | Abre el alta | Sin permiso `herramientas.administrar` |
-| Tabla: Código, Nombre, Estado, Dónde está, Devolver antes del, Marca, Número de serie, Dónde se guarda | Tabla | Herramientas. "Dónde está" muestra el técnico que la tiene o, si nadie la tiene, su lugar. El código abre la ficha | — |
+| Tabla: Código, Nombre, Estado, Dónde está, Devolver antes del, Marca, Número de serie, Dónde se guarda | Tabla | Herramientas. "Dónde está" muestra el técnico que la tiene o, si nadie la tiene, su lugar. El código abre la ficha. Si alguna tiene foto, al lado del nombre va la foto chica | — |
 | Estado "Disponible" | Insignia verde | En el pañol, se puede entregar | — |
 | Estado "Asignada" | Insignia azul | A cargo de un técnico, sin fecha de devolución | — |
 | Estado "Prestada" | Insignia azul | Prestada con fecha de devolución | — |
@@ -30,11 +30,13 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Número de serie | Texto (opcional) | Número de serie | — |
 | Dónde se guarda | Lista desplegable con Buscar | Pañol, depósito o taller donde queda cuando nadie la tiene (se cargan en Stock › Depósitos) | Al editar: se cambia con "Cambiar de lugar" |
 | Notas | Texto (opcional) | Datos extra (ejemplo: calibración) | — |
+| Foto | Foto (opcional) | Se achica sola y se ve antes de guardar. Ayuda: "Se actualiza sola con la última foto de la auditoría. También la podés subir vos." | Al editar: se cambia arriba, en la ficha |
 | Crear herramienta / Guardar | Botón | Guarda | — |
 
 ### Ficha de la herramienta
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
+| Foto | Sección | La última foto de la herramienta: "De la auditoría del 24/12/2026" o "Cargada el …" (vale la más nueva). Tocala para verla grande. **Subir foto** / **Cambiar foto** la guardan apenas la elegís. **Quitar foto** pide confirmar (**Quitar**): si la habías cargado vos, vuelve la de la auditoría; la de la auditoría no se borra, solo deja de mostrarse | Si tiene foto; los botones y el recuadro sin foto, solo con `herramientas.administrar` |
 | Dónde está | Sección | Si alguien la tiene: Técnico, Asignación o préstamo, Desde, Devolver antes del, Motivo. Si no: su lugar. Abajo, Dónde se guarda y los datos | Siempre |
 | Historial | Sección que se abre | Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. Cerrado, avisa **Falta la firma**. Entregas, **Recibida y firmada**, **No la recibió**, devoluciones (**Falta la firma** hasta que el técnico firma), **Devolución firmada**, **No está de acuerdo con la devolución**, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256. Vacío: "Todavía no hay movimientos." | Siempre |
 | Comprobante en PDF | Enlace (en el Historial) | Abre el comprobante de esa entrega o devolución firmada, para imprimir o guardar como PDF (ver comprobantes.md) | En movimientos sin firma |

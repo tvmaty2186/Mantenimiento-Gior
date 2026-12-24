@@ -33,6 +33,16 @@
 **Para la OT** es optativo y solo aparece en los egresos. Ayuda: "Si el repuesto se usó en un trabajo, elegí la OT. Así queda en la ficha y en los reportes."
 En la ficha del artículo, cada movimiento cargado a una OT muestra su número (ejemplo: `OT-000003`) con enlace.
 
+### Foto del artículo
+Es opcional: sirve de referencia para reconocerlo al pedirlo.
+1. Al crear el artículo, en **Foto (opcional)** elegí la imagen: se achica sola y se ve antes de guardar.
+2. En un artículo que ya existe, abrí su ficha: arriba, en **Foto**, tocá **Subir foto** (o **Cambiar foto**). Se guarda apenas la elegís: "Listo, la foto quedó guardada.".
+3. Para sacarla, tocá **Quitar foto** y confirmá con **Quitar**.
+
+La foto se ve en la tabla de Stock (chica, al lado del nombre), al elegir el artículo en una solicitud, en **Lo pedido** y en la app
+del técnico al pedir. Solo imágenes de hasta 4 MB: "Tiene que ser una foto (JPG, PNG o Webp).". La carga quien tiene
+`articulos.administrar`.
+
 ### Unidad del artículo
 Al crear o editar un artículo, **Unidad** es una lista: Unidad (u), Par, Juego, Caja, Paquete, Bolsa, Rollo, Metro (m),
 Metro cuadrado (m²), Litro (l), Mililitro (ml), Kilo (kg) y Gramo (g). Si un artículo ya tenía otra unidad escrita a mano, sigue

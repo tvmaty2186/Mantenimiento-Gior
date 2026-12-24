@@ -387,6 +387,9 @@ export function Desplegable({
                             >
                               {elegida ? <Check className="size-3.5" strokeWidth={3} /> : null}
                             </span>
+                            {o.imagen ? (
+                              <img src={o.imagen} alt="" loading="lazy" className="size-11 shrink-0 rounded border border-borde bg-superficie object-cover" />
+                            ) : null}
                             <span className="flex min-w-0 flex-1 flex-col">
                               <span className="font-semibold [overflow-wrap:anywhere]">{o.nombre}</span>
                               {o.motivos?.length ? <span className="text-sm text-texto-2">{o.motivos.join(' · ')}</span> : null}

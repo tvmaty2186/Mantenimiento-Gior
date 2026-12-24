@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
+import { FotoGuardada } from '@/components/foto-guardada';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
 import { devolucionesPorFirmar, entregasPorConfirmar, type DevolucionPorFirmar, type EntregaPorConfirmar } from '@/lib/entregas';
@@ -82,7 +83,10 @@ export default function AMiCargo() {
         const vencida = h.devolverAntes ? new Date(h.devolverAntes).getTime() < ahora : false;
         return (
           <View key={h.id} style={estilos.tarjeta}>
-            <Text style={estilos.nombre}>{h.nombre}</Text>
+            <View style={estilos.cabecera}>
+              <FotoGuardada id={h.fotoId} nombre={h.nombre} lado={72} />
+              <Text style={[estilos.nombre, estilos.crece]}>{h.nombre}</Text>
+            </View>
             <View style={estilos.fila}>
               <Text style={estilos.codigo}>{h.codigo}</Text>
               <Insignia tono="neutro" texto={h.modalidad === 'prestamo' ? textos.estados.prestada : textos.estados.asignada} />
@@ -121,6 +125,8 @@ export default function AMiCargo() {
 
 const estilos = StyleSheet.create({
   tarjeta: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.l, gap: espacio.s },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
+  crece: { flex: 1 },
   fila: { marginBottom: espacio.s, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.m },
   titulo: { fontSize: letra.base, fontWeight: '700', color: colores.texto, marginTop: espacio.m },
   nombre: { fontSize: letra.base, fontWeight: '700', color: colores.texto },

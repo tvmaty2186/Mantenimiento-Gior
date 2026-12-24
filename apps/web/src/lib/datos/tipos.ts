@@ -219,6 +219,8 @@ export interface ArticuloCatalogo {
   nombre: string;
   categoria: CategoriaArticulo;
   unidad: string;
+  /** Foto de referencia (ADR 163); se abre en /admin/archivos/[id]. */
+  fotoId: string | null;
 }
 
 /** Herramientas con identificación individual, asignaciones y préstamos (ADR 036). */
@@ -258,6 +260,8 @@ export interface HerramientaResumen {
   depositoId: string | null;
   depositoNombre: string | null;
   tenencia: TenenciaHerramienta | null;
+  /** La última foto: de la auditoría o cargada en el panel (ADR 163). */
+  fotoId: string | null;
 }
 
 export interface MovimientoHerramienta {
@@ -278,6 +282,8 @@ export interface MovimientoHerramienta {
 }
 
 export interface Herramienta extends HerramientaResumen {
+  /** De dónde salió la foto; null si no tiene. */
+  fotoOrigen: { auditoria: boolean; fecha: string } | null;
   notas: string | null;
   version: number;
   historial: MovimientoHerramienta[];
@@ -643,7 +649,10 @@ export interface Documento extends DatosDocumento {
 }
 
 /** Archivo guardado en Storage (ADR 038). Inmutable: uno nuevo es una versión nueva. */
-export type EntidadArchivo = 'documento' | 'auditoria_item' | 'ticket' | 'orden' | 'solicitud';
+export type EntidadArchivo = 'documento' | 'auditoria_item' | 'ticket' | 'orden' | 'solicitud' | EntidadConFoto;
+
+/** Lo que lleva una foto opcional en su ficha (ADR 163). */
+export type EntidadConFoto = 'articulo' | 'herramienta';
 
 /** Lo que se puede borrar de verdad si nunca se usó (ADR 105). */
 export type TipoEliminable = 'plan' | 'equipo' | 'articulo' | 'documento' | 'formulario';
@@ -987,6 +996,8 @@ export interface Articulo extends DatosArticulo {
   id: string;
   /** Suma de todos los depósitos. */
   stockTotal: number;
+  /** Foto de referencia, opcional (ADR 163). */
+  fotoId: string | null;
   version: number;
 }
 
@@ -1647,6 +1658,8 @@ export interface Repositorio {
   /** Sube el archivo y lo registra. Quién puede subir sale de la entidad. */
   subirArchivo(empresaId: string, entidad: EntidadArchivo, entidadId: string, archivo: ArchivoNuevo): Promise<Resultado<{ id: string }>>;
   abrirArchivo(empresaId: string, id: string): Promise<ArchivoAbierto | null>;
+  /** Saca la foto de la ficha (ADR 163). La de la auditoría no se borra: solo deja de mostrarse. */
+  quitarFoto(empresaId: string, entidad: EntidadConFoto, id: string): Promise<Resultado>;
   /**
    * Registra en un pedido un video corto que el navegador subió directo a Storage (ADR 135) y revisa que sea de verdad
    * un video del tipo y tamaño que dice; si no, lo saca.

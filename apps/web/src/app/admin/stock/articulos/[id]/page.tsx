@@ -13,6 +13,7 @@ import { CATEGORIA_ARTICULO, TIPO_MOVIMIENTO, cantidadConUnidad, codigoOrden, es
 import { fechaHora } from '@/lib/fechas';
 import { FormularioArticulo } from '../../FormularioArticulo';
 import { ZonaEliminar } from '@/componentes/eliminar/ZonaEliminar';
+import { AvisoFoto, FotoFicha } from '@/componentes/foto/FotoFicha';
 import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 
 export const metadata: Metadata = { title: 'Artículo' };
@@ -22,7 +23,7 @@ export default async function PaginaArticulo({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; guardado?: string; movimiento?: string; sinCambios?: string }>;
+  searchParams: Promise<{ creado?: string; guardado?: string; movimiento?: string; sinCambios?: string; foto?: string }>;
 }) {
   const { empresa, permisos } = await contexto();
   const administra = puede(permisos, 'articulos.administrar');
@@ -76,6 +77,9 @@ export default async function PaginaArticulo({
       {q.guardado ? <Alerta tono="exito">{textos.mensajes.articuloGuardado}</Alerta> : null}
       {q.movimiento ? <Alerta tono="exito">{textos.mensajes.movimientoRegistrado}</Alerta> : null}
       {q.sinCambios ? <Alerta tono="info">{textos.mensajes.ajusteSinCambios}</Alerta> : null}
+      <AvisoFoto valor={q.foto} />
+
+      <FotoFicha entidad="articulo" id={articulo.id} nombre={articulo.nombre} fotoId={articulo.fotoId} ayuda={textos.ayudas.fotoArticulo} administra={administra} />
 
       <section aria-labelledby="por-deposito" className="hoja flex flex-col gap-4 p-5">
         <h2 id="por-deposito" className="text-xl font-semibold">{textos.titulos.stockPorDeposito}</h2>

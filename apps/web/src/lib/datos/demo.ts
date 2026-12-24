@@ -315,7 +315,7 @@ interface EstadoDemo {
   propuestasIa: Array<Omit<PropuestaIa, 'areaNombre' | 'tecnicoNombre' | 'creadoPorNombre'> & { empresaId: string; creadoPorId: string | null; resueltoPorId: string | null }>;
 }
 
-interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre'> {
+interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre' | 'fotoOrigen'> {
   empresaId: string;
 }
 interface AsignacionHerrDemo {
@@ -406,7 +406,7 @@ interface EntregaDemo {
 }
 
 type PlanDemo = DatosPlan & { id: string; empresaId: string; generadas: number; version: number };
-type ArticuloDemo = DatosArticulo & { id: string; empresaId: string; version: number };
+type ArticuloDemo = DatosArticulo & { id: string; empresaId: string; version: number; fotoId: string | null };
 type DepositoDemo = DatosDeposito & { id: string; empresaId: string; version: number };
 type MovimientoDemo = Omit<MovimientoStock, 'articuloNombre' | 'unidad' | 'depositoNombre' | 'registradoPorNombre' | 'otNumero'> & {
   empresaId: string;
@@ -1188,15 +1188,15 @@ function crearStock() {
   const articulos = new Map<string, ArticuloDemo>();
   const depositos = new Map<string, DepositoDemo>();
   const movimientos: MovimientoDemo[] = [];
-  const art = (id: string, codigo: string, nombre: string, datos: Partial<DatosArticulo> = {}) =>
+  const art = (id: string, codigo: string, nombre: string, datos: Partial<ArticuloDemo> = {}) =>
     articulos.set(id, {
       id, empresaId: 'emp-demo-1', codigo, nombre, categoria: 'repuesto', unidad: 'u', marca: null, descripcion: null,
-      stockMinimo: 0, reposicionDias: null, activo: true, version: 1, ...datos,
+      stockMinimo: 0, reposicionDias: null, activo: true, version: 1, fotoId: null, ...datos,
     });
-  art('art-burlete', 'BUR-01', 'Burlete de cámara', { unidad: 'm', stockMinimo: 5 });
+  art('art-burlete', 'BUR-01', 'Burlete de cámara', { unidad: 'm', stockMinimo: 5, fotoId: 'foto-art-burlete' });
   art('art-filtro', 'FIL-CAM', 'Filtro de campana', { stockMinimo: 4, marca: 'Franke' });
   art('art-termica', 'TER-16', 'Térmica 16 A', { stockMinimo: 2, marca: 'Schneider' });
-  art('art-guantes', 'GUA-NIT', 'Guantes de nitrilo', { categoria: 'epp', unidad: 'caja', stockMinimo: 3, reposicionDias: 30 });
+  art('art-guantes', 'GUA-NIT', 'Guantes de nitrilo', { categoria: 'epp', unidad: 'caja', stockMinimo: 3, reposicionDias: 30, fotoId: 'foto-art-guantes' });
   art('art-botines', 'BOT-SEG', 'Botines de seguridad', { categoria: 'epp', unidad: 'par', stockMinimo: 2, reposicionDias: 180 });
   art('art-desengrasante', 'DES-5L', 'Desengrasante 5 L', { categoria: 'insumo', stockMinimo: 2 });
   depositos.set('dep-central', { id: 'dep-central', empresaId: 'emp-demo-1', nombre: 'Pañol central', tipo: 'central', tecnicoId: null, sitioId: null, activo: true, version: 1 });
@@ -1400,7 +1400,7 @@ function crearArchivos() {
   foto('foto-ctl-dest', 'it-ctl-dest', 'usr-tec2', [150, 50, 35], 2);
   foto('foto-ctl-lint', 'it-ctl-lint', 'usr-tec2', [30, 30, 30], 2);
   // Fotos y archivos de tickets y OTs (ADR 043): la pérdida de la bacha, y el termotanque con foto y presupuesto.
-  const adjunto = (id: string, entidad: 'ticket' | 'orden', entidadId: string, nombre: string, quien: string, horas: number, color?: [number, number, number]) => {
+  const adjunto = (id: string, entidad: 'ticket' | 'orden' | 'articulo', entidadId: string, nombre: string, quien: string, horas: number, color?: [number, number, number]) => {
     const datos = color ? pngDemo(320, 240, color) : pdfDemo(nombre);
     archivos.set(id, {
       id, empresaId: 'emp-demo-1', entidad, entidadId, nombre, tipoMime: color ? 'image/png' : 'application/pdf', datos,
@@ -1408,6 +1408,9 @@ function crearArchivos() {
       creadoEn: new Date(Date.now() - horas * 3600_000).toISOString(),
     });
   };
+  // Foto de referencia de un artículo (ADR 163).
+  adjunto('foto-art-burlete', 'articulo', 'art-burlete', 'burlete.png', 'usr-admin', 400, [90, 95, 105]);
+  adjunto('foto-art-guantes', 'articulo', 'art-guantes', 'guantes.png', 'usr-admin', 400, [60, 120, 170]);
   adjunto('foto-tk1-bacha', 'ticket', 'tk-1', 'bacha-cocina.png', 'usr-enc', 2.5, [70, 110, 150]);
   adjunto('foto-ot2-termo', 'orden', 'ot-2', 'termotanque.png', 'usr-tec', 20, [160, 90, 60]);
   adjunto('arch-ot2-presupuesto', 'orden', 'ot-2', 'presupuesto-valvula.pdf', 'usr-tec', 19);
@@ -1422,13 +1425,28 @@ async function puedeArchivoEn(empresaId: string, entidad: EntidadArchivo, entida
     const u = await usuarioActual();
     if (!i || !r || !u || i.empresaId !== empresaId) return false;
     if (accion === 'subir') return r.tecnicoId === u.usuarioId && r.estado === 'pendiente';
-    return r.tecnicoId === u.usuarioId || i.prestadaA === u.usuarioId || (await gestionaAuditoriasDemo(empresaId));
+    if (r.tecnicoId === u.usuarioId || i.prestadaA === u.usuarioId || (await gestionaAuditoriasDemo(empresaId))) return true;
+    // Si es la foto de una herramienta, la ve quien ve la herramienta (ADR 163).
+    const h = [...estado().herramientas.values()].find((x) => x.fotoId && estado().archivos.get(x.fotoId)?.entidadId === i.id);
+    return !!h && (await repositorioDemo.herramienta(empresaId, h.id)) !== null;
   }
   // Ticket u OT: quien los ve, los sube (como privado.puede_ver_ticket / puede_en_ot).
   if (entidad === 'ticket') return (await repositorioDemo.ticket(empresaId, entidadId)) !== null;
   if (entidad === 'orden') return (await repositorioDemo.orden(empresaId, entidadId)) !== null;
   // Solicitud (ADR 096): quien la ve, sube fotos (como privado.puede_ver_solicitud).
   if (entidad === 'solicitud') return (await repositorioDemo.solicitud(empresaId, entidadId)) !== null;
+  // Foto de la ficha (ADR 163): la carga quien administra; la ve quien ve el stock o puede pedir, o quien ve la herramienta.
+  if (entidad === 'articulo') {
+    if (estado().articulos.get(entidadId)?.empresaId !== empresaId) return false;
+    if (await puedeEn(empresaId, 'articulos.administrar')) return true;
+    if (accion === 'subir') return false;
+    const p = await permisosDe(empresaId);
+    return !!p['stock.ver'] || !!p['solicitudes.crear'] || !!p['solicitudes.ver'];
+  }
+  if (entidad === 'herramienta') {
+    if (accion === 'subir') return estado().herramientas.get(entidadId)?.empresaId === empresaId && (await puedeEn(empresaId, 'herramientas.administrar'));
+    return (await repositorioDemo.herramienta(empresaId, entidadId)) !== null;
+  }
   if (entidad !== 'documento') return false;
   const d = estado().documentos.get(entidadId);
   if (!d || d.empresaId !== empresaId) return false;
@@ -2411,7 +2429,9 @@ function crearHerramientas(ahora: number) {
   const movimientosHerr: MovimientoHerrDemo[] = [];
   const her = (id: string, codigo: string, nombre: string, marca: string | null, nroSerie: string | null,
     depositoId: string, estado: EstadoHerramienta, notas: string | null = null) => {
-    herramientas.set(id, { id, empresaId: 'emp-demo-1', codigo, nombre, marca, nroSerie, modalidad: 'ambas', plazoDias: 7, notas, estado, depositoId, version: 1 });
+    // Las auditadas arrancan con la foto de la auditoría (ADR 163).
+    const fotoId = ({ 'her-mano': 'foto-ctl-mano', 'her-pinza': 'foto-ctl-pinza' } as Record<string, string>)[id] ?? null;
+    herramientas.set(id, { id, empresaId: 'emp-demo-1', codigo, nombre, marca, nroSerie, modalidad: 'ambas', plazoDias: 7, notas, estado, depositoId, version: 1, fotoId });
   };
   const mov = (herramientaId: string, tipo: MovimientoHerrDemo['tipo'], estado: EstadoHerramienta, horas: number,
     extra: Partial<MovimientoHerrDemo> = {}) => {
@@ -3053,6 +3073,7 @@ function aHerramientaResumenDemo(h: HerramientaDemo, soloDe: string | null): Her
   return {
     id: h.id, codigo: h.codigo, nombre: h.nombre, marca: h.marca, nroSerie: h.nroSerie, modalidad: h.modalidad, plazoDias: h.plazoDias,
     estado: h.estado, depositoId: h.depositoId, depositoNombre: h.depositoId ? estado().depositos.get(h.depositoId)?.nombre ?? null : null,
+    fotoId: h.fotoId,
     tenencia: a
       ? { asignacionId: a.id, tecnicoId: a.tecnicoId, tecnicoNombre: nombreDe(a.tecnicoId), modalidad: a.modalidad, motivo: a.motivo,
           desde: a.desde, vence: a.vence, confirmada: !!a.confirmadaEn, version: a.version }
@@ -4131,6 +4152,9 @@ export const repositorioDemo: Repositorio = {
       id, empresaId, entidad, entidadId, nombre: archivo.nombre, tipoMime: archivo.tipoMime, datos: archivo.bytes,
       sha256: archivo.sha256, subidoPor: u.usuarioId, creadoEn: new Date().toISOString(),
     });
+    // Como privado.poner_foto_subida (ADR 163).
+    const conFoto = entidad === 'articulo' ? estado().articulos.get(entidadId) : entidad === 'herramienta' ? estado().herramientas.get(entidadId) : undefined;
+    if (conFoto) Object.assign(conFoto, { fotoId: id, version: conFoto.version + 1 });
     return { ok: true, datos: { id } };
   },
 
@@ -4162,6 +4186,22 @@ export const repositorioDemo: Repositorio = {
       sha256: sha, subidoPor: u.usuarioId, creadoEn: new Date().toISOString(),
     });
     return { ok: true, datos: { id } };
+  },
+
+  async quitarFoto(empresaId, entidad, id) {
+    // Como public.quitar_foto (ADR 163).
+    if (!(await puedeArchivoEn(empresaId, entidad, id, 'subir'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés quitar esta foto.' };
+    const e = estado();
+    const x = (entidad === 'articulo' ? e.articulos : e.herramientas).get(id)!;
+    if (!x.fotoId) return { ok: true };
+    const propia = e.archivos.get(x.fotoId)?.entidad === entidad;
+    const deAuditoria = entidad === 'herramienta' && propia
+      ? [...e.itemsAud.values()].filter((i) => i.herramientaId === id && i.fotoId)
+          .sort((a, b) => (b.respondidoEn ?? '').localeCompare(a.respondidoEn ?? ''))[0]?.fotoId ?? null
+      : null;
+    if (propia) for (const [k, a] of e.archivos) if (a.entidad === entidad && a.entidadId === id) e.archivos.delete(k);
+    Object.assign(x, { fotoId: deAuditoria, version: x.version + 1 });
+    return { ok: true };
   },
 
   // ---- Quitar archivos y borrar lo que nunca se usó (ADR 105): como public.quitar_archivo y eliminar_sin_uso.
@@ -4413,6 +4453,9 @@ export const repositorioDemo: Repositorio = {
       confirmacionPrestamo: d.situacion === 'prestada' ? 'pendiente' : null, fotoId: d.fotoId ?? i.fotoId,
       respondidoEn: new Date().toISOString(), lat: d.lat, lng: d.lng, version: i.version + 1,
     });
+    // La última foto de la auditoría es la foto de la herramienta (ADR 163).
+    const herr = i.herramientaId ? estado().herramientas.get(i.herramientaId) : undefined;
+    if (herr && d.fotoId && herr.fotoId !== d.fotoId) Object.assign(herr, { fotoId: d.fotoId, version: herr.version + 1 });
     return { ok: true, datos: null };
   },
 
@@ -4544,7 +4587,7 @@ export const repositorioDemo: Repositorio = {
     }
     if (id === null) {
       const nuevo = `art-${crypto.randomUUID()}`;
-      e.articulos.set(nuevo, { ...datos, codigo, id: nuevo, empresaId, version: 1 });
+      e.articulos.set(nuevo, { ...datos, codigo, id: nuevo, empresaId, version: 1, fotoId: null });
       return { ok: true, datos: { id: nuevo } };
     }
     const a = e.articulos.get(id);
@@ -5433,7 +5476,7 @@ export const repositorioDemo: Repositorio = {
     return [...estado().articulos.values()]
       .filter((a) => a.empresaId === empresaId && a.activo)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-      .map((a) => ({ id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad }));
+      .map((a) => ({ id: a.id, codigo: a.codigo, nombre: a.nombre, categoria: a.categoria, unidad: a.unidad, fotoId: a.fotoId }));
   },
 
   async crearSolicitud(empresaId, d) {
@@ -5759,6 +5802,10 @@ export const repositorioDemo: Repositorio = {
       ...aHerramientaResumenDemo(h, todas ? null : u.usuarioId),
       notas: datos.notas,
       version: datos.version,
+      fotoOrigen: (() => {
+        const f = h.fotoId ? estado().archivos.get(h.fotoId) : undefined;
+        return f ? { auditoria: f.entidad === 'auditoria_item', fecha: f.creadoEn } : null;
+      })(),
       historial: estado()
         .movimientosHerr.filter((m) => m.herramientaId === id && (todas || m.tecnicoId === u.usuarioId))
         .sort((a, b) => b.horaServidor.localeCompare(a.horaServidor))
@@ -5781,7 +5828,7 @@ export const repositorioDemo: Repositorio = {
       if (d.depositoId && (!lugar || lugar.empresaId !== empresaId || !lugar.activo || lugar.tipo === 'movil_tecnico')) {
         return { ok: false, codigo: 'validacion', mensaje: 'Elegí un pañol, depósito o taller activo de la empresa.' };
       }
-      e.herramientas.set(nuevo, { id: nuevo, empresaId, ...d, codigo, modalidad: 'ambas', plazoDias: 7, estado: 'disponible', version: 1 });
+      e.herramientas.set(nuevo, { id: nuevo, empresaId, ...d, codigo, modalidad: 'ambas', plazoDias: 7, estado: 'disponible', version: 1, fotoId: null });
       return { ok: true, datos: { id: nuevo } };
     }
     const h = e.herramientas.get(id);
