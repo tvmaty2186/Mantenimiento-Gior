@@ -49,20 +49,20 @@ export const GRUPOS_AYUDA: Array<{ titulo: string; fichas: Array<[id: string, ru
 
 /** Lo que más se pregunta: abre la respuesta sin buscar. `[pregunta, ficha, tema]` */
 export const FRECUENTES: Array<[pregunta: string, ficha: string, tema: string]> = [
-  [textos.ayuda.frecuentes.crearOt, 'nueva-ot', 'crear-la-ot-empezando-por-el-local'],
-  [textos.ayuda.frecuentes.asignarOt, 'asignar-tecnicos', 'asignar'],
-  [textos.ayuda.frecuentes.mandarProveedor, 'asignar-tecnicos', 'mandar-un-proveedor-y-cerrar-su-trabajo'],
-  [textos.ayuda.frecuentes.entregarPedido, 'solicitudes', 'entregar-un-pedido-en-un-toque-panol'],
-  [textos.ayuda.frecuentes.invitar, 'usuarios', 'invitar-a-una-persona-con-su-legajo'],
-  [textos.ayuda.frecuentes.contrasena, 'usuarios', 'poner-una-contrasena-nueva-a-una-persona'],
-  [textos.ayuda.frecuentes.tareasParaTildar, 'formularios', 'armar-una-lista-de-tareas-para-tildar'],
-  [textos.ayuda.frecuentes.reporteExcel, 'reportes', 'bajarlo-a-excel'],
+  [textos.preguntasAyuda.crearOt, 'nueva-ot', 'crear-la-ot-empezando-por-el-local'],
+  [textos.preguntasAyuda.asignarOt, 'asignar-tecnicos', 'asignar'],
+  [textos.preguntasAyuda.mandarProveedor, 'asignar-tecnicos', 'mandar-un-proveedor-y-cerrar-su-trabajo'],
+  [textos.preguntasAyuda.entregarPedido, 'solicitudes', 'entregar-un-pedido-en-un-toque-panol'],
+  [textos.preguntasAyuda.invitar, 'usuarios', 'invitar-a-una-persona-con-su-legajo'],
+  [textos.preguntasAyuda.contrasena, 'usuarios', 'poner-una-contrasena-nueva-a-una-persona'],
+  [textos.preguntasAyuda.tareasParaTildar, 'formularios', 'armar-una-lista-de-tareas-para-tildar'],
+  [textos.preguntasAyuda.reporteExcel, 'reportes', 'bajarlo-a-excel'],
 ];
 export const FRECUENTES_LOCAL: typeof FRECUENTES = [
-  [textos.ayuda.frecuentes.reportar, 'portal', 'reportar-un-problema'],
-  [textos.ayuda.frecuentes.quedoBien, 'portal', 'quedo-bien-pedido-resuelto'],
-  [textos.ayuda.frecuentes.whatsapp, 'portal', 'escribir-por-whatsapp'],
-  [textos.ayuda.frecuentes.avisosCelular, 'portal', 'avisos-en-este-celular'],
+  [textos.preguntasAyuda.reportar, 'portal', 'reportar-un-problema'],
+  [textos.preguntasAyuda.quedoBien, 'portal', 'quedo-bien-pedido-resuelto'],
+  [textos.preguntasAyuda.whatsapp, 'portal', 'escribir-por-whatsapp'],
+  [textos.preguntasAyuda.avisosCelular, 'portal', 'avisos-en-este-celular'],
 ];
 
 export interface QuienMira {

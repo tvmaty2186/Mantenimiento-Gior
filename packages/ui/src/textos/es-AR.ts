@@ -19,6 +19,8 @@ export const LIMITES = {
   vehiculos: 100,
   proveedores: 120,
   pedidos: 90,
+  ayuda: 100,
+  preguntasAyuda: 60,
 } as const;
 
 export const textos = {
@@ -2743,20 +2745,21 @@ export const textos = {
     mensajes: 'Mensajes que pueden aparecer',
     primerosPasos: 'Primeros pasos',
     otrasPantallas: 'App de técnicos y portal de los locales',
-    frecuentes: {
-      crearOt: '¿Cómo creo una orden de trabajo?',
-      asignarOt: '¿Cómo asigno un técnico a una OT?',
-      mandarProveedor: '¿Cómo mando un proveedor?',
-      entregarPedido: '¿Cómo entrego un pedido?',
-      invitar: '¿Cómo invito a una persona?',
-      contrasena: '¿Cómo le pongo una contraseña nueva a alguien?',
-      tareasParaTildar: '¿Cómo armo una lista de tareas para tildar?',
-      reporteExcel: '¿Cómo bajo un reporte a Excel?',
-      reportar: '¿Cómo reporto un problema?',
-      quedoBien: '¿Cómo aviso si el arreglo quedó bien?',
-      whatsapp: '¿A quién le escribo por WhatsApp?',
-      avisosCelular: '¿Cómo recibo los avisos en el celular?',
-    },
+  },
+  /** Preguntas frecuentes de Ayuda (ADR 173). */
+  preguntasAyuda: {
+    crearOt: '¿Cómo creo una orden de trabajo?',
+    asignarOt: '¿Cómo asigno un técnico a una OT?',
+    mandarProveedor: '¿Cómo mando un proveedor?',
+    entregarPedido: '¿Cómo entrego un pedido?',
+    invitar: '¿Cómo invito a una persona?',
+    contrasena: '¿Cómo le pongo una contraseña nueva a alguien?',
+    tareasParaTildar: '¿Cómo armo una lista de tareas para tildar?',
+    reporteExcel: '¿Cómo bajo un reporte a Excel?',
+    reportar: '¿Cómo reporto un problema?',
+    quedoBien: '¿Cómo aviso si el arreglo quedó bien?',
+    whatsapp: '¿A quién le escribo por WhatsApp?',
+    avisosCelular: '¿Cómo recibo los avisos en el celular?',
   },
 } as const;
 
