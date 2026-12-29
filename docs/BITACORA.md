@@ -911,3 +911,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-29 | **Todas las listas desplegables con Buscar** (ADR 171): `Selector` se dibuja como el `Desplegable`. |
 | 2026-12-29 | Ficha del pedido: **se quitó Pasar a otro sector** (ADR 172); queda **Pedir por mail**. |
 | 2026-12-29 | **Ayuda** en la barra del panel y del portal (ADR 173): el manual con buscador de preguntas. |
+| 2026-12-29 | **Papeles de los vehículos** en Documentos y en la app del técnico que lo tiene (ADR 174, migraciones `20261229000900` y `001000`). |

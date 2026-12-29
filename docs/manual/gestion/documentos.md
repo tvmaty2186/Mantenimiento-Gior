@@ -1,7 +1,7 @@
 # Documentos
 
-**Para qué sirve:** guardar habilitaciones, seguros, certificados, contratos y manuales de la empresa, de un local o
-de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento. El sistema avisa antes de que venzan.
+**Para qué sirve:** guardar habilitaciones, seguros, certificados, contratos y manuales de la empresa, de un local, de
+un equipo o de un vehículo (cédula, seguro, VTV), con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento. El sistema avisa antes de que venzan.
 **Quién la ve:** permiso `documentos.ver` o `documentos.administrar` (el encargado ve los de sus locales) ·
 **Cómo se llega:** Activos › Documentos (`/admin/documentos`)
 
@@ -9,7 +9,7 @@ de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
 | Nuevo documento | Botón | Abre la carga de un documento | Sin permiso `documentos.subir` ni `documentos.administrar` |
-| Tabla: Nombre, Estado, Vence, Categoría, Local, Equipo, Número o referencia, Documento en uso | Tabla | Documentos. El nombre abre la ficha | — |
+| Tabla: Nombre, Estado, Vence, Categoría, Local o vehículo, Equipo, Número o referencia, Documento en uso | Tabla | Documentos. El nombre abre la ficha | — |
 | Estado "Vigente" | Insignia verde | Falta para que venza | — |
 | Estado "Por vencer" | Insignia amarilla | Está dentro de los días de aviso | — |
 | Estado "Vencido" | Insignia roja | Ya venció | — |
@@ -19,8 +19,9 @@ de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Nombre | Texto | Nombre del documento | — |
-| Categoría | Lista | Habilitación, Certificado, Seguro, Contrato, Manual, Garantía, Plano u Otro | — |
-| Local | Lista desplegable con Buscar (opcional) | De qué local es. Vacía muestra "Toda la empresa"; la ✕ al lado del campo (o tocarlo otra vez) lo quita | — |
+| Categoría | Lista | Habilitación, Certificado, Seguro, Contrato, Manual, Garantía, Plano u Otro. Con un vehículo elegido: Cédula verde, Cédula azul, Seguro, VTV, Patente, Título del vehículo, Certificado, Garantía, Manual u Otro | — |
+| Vehículo | Lista desplegable con Buscar (opcional) | De qué vehículo es. Con un vehículo elegido, Nombre pasa a ser opcional: vacío, se llama como la categoría | Con un local elegido, o sin permiso `vehiculos.administrar` |
+| Local | Lista desplegable con Buscar (opcional) | De qué local es. Vacía muestra "Toda la empresa"; la ✕ al lado del campo (o tocarlo otra vez) lo quita | Con un vehículo elegido |
 | Equipo | Lista desplegable con Buscar (opcional) | **Solo los equipos del local elegido** (sin local, todos). Al final, **+ Nuevo equipo** abre la planilla del equipo; con **Guardar y volver** vuelve acá con lo cargado y el equipo nuevo elegido | "+ Nuevo equipo" sin permiso `equipos.crear` |
 | Número o referencia | Texto (opcional) | Número de habilitación, póliza, etc. | — |
 | Fecha de emisión / Vence | Fechas (opcionales) | Vence tiene que ser después de la emisión | — |
@@ -50,6 +51,13 @@ de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento
 **Resultado:** "Se cargó el documento." Se abre su ficha, donde podés subir el archivo.
 **Captura:** `gestion/documentos/nuevo`
 
+### Cargar los papeles de un vehículo
+1. En **Personal › Vehículos**, abrí el vehículo, tocá **Documentación** y **Nuevo documento** (el vehículo ya viene elegido).
+2. Elegí la **Categoría** (ejemplo: `Cédula verde` o `Seguro`) y, si vence, **Vence**.
+3. Tocá **Cargar documento** y subí el archivo en **Archivos**. De la cédula, subí el frente y el dorso, uno por vez.
+**Resultado:** queda en Documentos y en la ficha del vehículo, y lo ve en la app el técnico que tiene el vehículo.
+**Captura:** `gestion/documentos/vehiculo`
+
 ### Subir el archivo (o una versión nueva)
 1. Abrí la ficha del documento (tocá su nombre en la tabla).
 2. En **Archivos**, tocá **Archivo nuevo** y elegí el archivo (en el celular podés sacar una foto).
@@ -77,6 +85,9 @@ de un equipo, con su archivo (PDF, foto, Word o Excel) y su fecha de vencimiento
 
 ## Reglas y permisos
 - El encargado (`documentos.ver` en sus locales) ve los documentos de sus locales y sus archivos, pero no los de la empresa.
+- Los del vehículo los ve en la app el técnico que lo tiene, solo mientras lo tiene y si están **en uso**. Ve el archivo actual; de una cédula, los dos últimos (frente y dorso).
+- El aviso de vencimiento dice de qué vehículo es.
+- Conviene subir fotos: el técnico las ve aunque no tenga señal. Los PDF necesitan señal.
 - Subir archivos: `documentos.subir` en ese local o `documentos.administrar`.
 - Los archivos no se borran ni se cambian: uno nuevo es una versión nueva. Cada uno guarda su huella SHA-256.
 - Una empresa nunca ve los archivos de otra.

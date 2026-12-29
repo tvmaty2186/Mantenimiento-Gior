@@ -10,6 +10,8 @@ const PANTALLAS = [
   { ruta: '/admin/ayuda?q=asignar', nombre: 'Ayuda con respuestas', conSesion: true },
   { ruta: '/admin/ayuda/solicitudes', nombre: 'Ayuda de una pantalla', conSesion: true },
   { ruta: '/local/ayuda', nombre: 'Ayuda del portal', conSesion: true, email: 'encargado@demo.gior' },
+  { ruta: '/admin/vehiculos/veh-1?ver=documentos', nombre: 'Documentación del vehículo', conSesion: true },
+  { ruta: '/admin/documentos/nuevo?vehiculo=veh-1', nombre: 'Documento de un vehículo', conSesion: true },
   { ruta: '/admin/roles', nombre: 'Roles y permisos', conSesion: true },
   { ruta: '/admin/roles/emp-demo-1-rol-0', nombre: 'Permisos del rol', conSesion: true },
   { ruta: '/admin/locales', nombre: 'Locales', conSesion: true },

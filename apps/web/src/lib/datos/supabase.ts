@@ -462,8 +462,8 @@ function aConformidad(f: any): Conformidad {
 }
 
 const COLUMNAS_DOCUMENTO =
-  'id, nombre, categoria, local_id, equipo_id, numero, emitido_en, vence_en, aviso_dias, enlace, notas, activo, ' +
-  'actualizado_en, version, locales (nombre), equipos (nombre)';
+  'id, nombre, categoria, local_id, equipo_id, vehiculo_id, numero, emitido_en, vence_en, aviso_dias, enlace, notas, activo, ' +
+  'actualizado_en, version, locales (nombre), equipos (nombre), vehiculos (nombre)';
 
 function aDocumento(f: any): Documento {
   return {
@@ -474,6 +474,8 @@ function aDocumento(f: any): Documento {
     localNombre: f.locales?.nombre ?? null,
     equipoId: f.equipo_id,
     equipoNombre: f.equipos?.nombre ?? null,
+    vehiculoId: f.vehiculo_id,
+    vehiculoNombre: f.vehiculos?.nombre ?? null,
     numero: f.numero,
     emitidoEn: f.emitido_en,
     venceEn: f.vence_en,
@@ -491,6 +493,7 @@ const filaDocumento = (d: DatosDocumento) => ({
   categoria: d.categoria,
   local_id: d.localId,
   equipo_id: d.equipoId,
+  vehiculo_id: d.vehiculoId,
   numero: d.numero,
   emitido_en: d.emitidoEn,
   vence_en: d.venceEn,
@@ -2879,6 +2882,7 @@ export const repositorioSupabase: Repositorio = {
     let q = sb.from('documentos').select(COLUMNAS_DOCUMENTO).eq('empresa_id', empresaId);
     if (filtro.localId) q = q.eq('local_id', filtro.localId);
     if (filtro.equipoId) q = q.eq('equipo_id', filtro.equipoId);
+    if (filtro.vehiculoId) q = q.eq('vehiculo_id', filtro.vehiculoId);
     const { data, error } = await q.order('vence_en', { nullsFirst: false }).order('nombre');
     if (error) throw error;
     return (data ?? []).map(aDocumento);

@@ -696,6 +696,8 @@ export interface DatosDocumento {
   categoria: CategoriaDocumento;
   localId: string | null;
   equipoId: string | null;
+  /** De un vehículo (ADR 174): sin local ni equipo. */
+  vehiculoId: string | null;
   numero: string | null;
   emitidoEn: string | null;
   venceEn: string | null;
@@ -709,6 +711,7 @@ export interface Documento extends DatosDocumento {
   id: string;
   localNombre: string | null;
   equipoNombre: string | null;
+  vehiculoNombre: string | null;
   actualizadoEn: string;
   version: number;
 }
@@ -1696,9 +1699,9 @@ export interface Repositorio {
   /** Genera ahora las OT preventivas que caen dentro de la anticipación de cada plan activo. */
   generarPreventivas(empresaId: string): Promise<Resultado<{ creadas: number }>>;
   /** Documentos que el usuario puede ver (los de la empresa y los de sus locales). */
-  documentos(empresaId: string, filtro?: { localId?: string; equipoId?: string }): Promise<Documento[]>;
+  documentos(empresaId: string, filtro?: { localId?: string; equipoId?: string; vehiculoId?: string }): Promise<Documento[]>;
   documento(empresaId: string, id: string): Promise<Documento | null>;
-  /** Crea (id null) o edita un documento. Si tiene equipo, el local es el del equipo. */
+  /** Crea (id null) o edita un documento. Si tiene equipo, el local es el del equipo; si es de un vehículo, no lleva local. */
   guardarDocumento(
     empresaId: string,
     id: string | null,

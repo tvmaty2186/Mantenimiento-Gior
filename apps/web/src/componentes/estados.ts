@@ -90,6 +90,10 @@ export const ESTADO_DOCUMENTO: Record<EstadoDocumento, { tono: TonoEstado; texto
   sin_vencimiento: { tono: 'neutro', texto: textos.estados.sinVencimiento },
 };
 
+/** De qué es un documento: del vehículo, del equipo y su local, del local o de toda la empresa. */
+export const deQueEsDocumento = (d: { vehiculoNombre: string | null; equipoNombre: string | null; localNombre: string | null }) =>
+  d.vehiculoNombre ?? ([d.equipoNombre, d.localNombre].filter(Boolean).join(' · ') || textos.etiquetas.todaLaEmpresa);
+
 export const CATEGORIA_DOCUMENTO: Record<CategoriaDocumento, string> = {
   habilitacion: 'Habilitación',
   certificado: 'Certificado',
@@ -99,6 +103,11 @@ export const CATEGORIA_DOCUMENTO: Record<CategoriaDocumento, string> = {
   garantia: 'Garantía',
   plano: 'Plano',
   otro: 'Otro',
+  cedula_verde: 'Cédula verde',
+  cedula_azul: 'Cédula azul',
+  vtv: 'VTV',
+  patente: 'Patente',
+  titulo: 'Título del vehículo',
 };
 
 export const CATEGORIA_ARTICULO: Record<CategoriaArticulo, string> = {

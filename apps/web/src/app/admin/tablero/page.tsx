@@ -159,7 +159,7 @@ export default async function PaginaTablero() {
                   >
                     {doc.nombre}
                   </Link>
-                  <span className="min-w-0 flex-1 basis-32 text-texto-2">{doc.localNombre ?? textos.etiquetas.todaLaEmpresa}</span>
+                  <span className="min-w-0 flex-1 basis-32 text-texto-2">{doc.vehiculoNombre ?? doc.localNombre ?? textos.etiquetas.todaLaEmpresa}</span>
                   <Insignia tono={ESTADO_DOCUMENTO[estado].tono}>{ESTADO_DOCUMENTO[estado].texto}</Insignia>
                   <span className="numeros text-sm text-texto-2">
                     {textos.etiquetas.venceEn}: {fechaCorta(doc.venceEn)}

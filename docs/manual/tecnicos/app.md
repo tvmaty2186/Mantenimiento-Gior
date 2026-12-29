@@ -363,6 +363,14 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 - Errores: "Marcá bien o mal en cada punto.", "Escribí los kilómetros que marca el tablero." y "La última vez tenía 99.512. Revisá el número."
 **Captura:** `tecnicos/vehiculo/recibir`
 
+### Ver los papeles del vehículo
+1. En **Inicio**, tocá **Vehículo asignado**.
+2. Abajo de **Tomar otro vehículo**, tocá **Ver documentación**.
+3. Tocá una foto para verla grande, o **Ver documento** si es un PDF.
+**Resultado:** ves la cédula, el seguro, la VTV y lo que haya cargado la oficina, con su vencimiento. Las fotos quedan en el celular: si abriste la pantalla una vez con señal, las ves también sin señal. Los PDF necesitan señal.
+- Solo ves los del vehículo que tenés. Si no hay nada: "Todavía no tiene documentos cargados.".
+**Captura:** `tecnicos/vehiculo/documentacion`
+
 ### Entregar el vehículo
 1. En **Vehículo asignado**, tocá **Entregar vehículo**.
 2. Tocá a tu compañero, o **Queda libre**.

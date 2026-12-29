@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { CATEGORIAS_DOCUMENTO, type CategoriaDocumento } from '@gior/shared';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import { CATEGORIA_DOCUMENTO } from '@/componentes/estados';
 import { erroresPorCampo, fechaOpcional, leer, textoOpcional } from '@/lib/validacion';
 
 const esquema = z
@@ -16,6 +17,7 @@ const esquema = z
     }),
     localId: z.string().transform((v) => v || null),
     equipoId: z.string().transform((v) => v || null),
+    vehiculoId: z.string().transform((v) => v || null),
     numero: textoOpcional(60, 'Número'),
     emitidoEn: fechaOpcional,
     venceEn: fechaOpcional,
@@ -38,7 +40,7 @@ const esquema = z
     message: 'Tiene que vencer después de la fecha de emisión.',
   });
 
-const CAMPOS = ['nombre', 'categoria', 'localId', 'equipoId', 'numero', 'emitidoEn', 'venceEn', 'avisoDias', 'enlace', 'notas'] as const;
+const CAMPOS = ['nombre', 'categoria', 'localId', 'equipoId', 'vehiculoId', 'numero', 'emitidoEn', 'venceEn', 'avisoDias', 'enlace', 'notas'] as const;
 
 export interface EstadoDocumentoForm {
   mensaje?: string;
@@ -46,15 +48,19 @@ export interface EstadoDocumentoForm {
 }
 
 export async function guardarDocumento(_previo: EstadoDocumentoForm, formulario: FormData): Promise<EstadoDocumentoForm> {
-  const r = esquema.safeParse(leer(formulario, CAMPOS));
+  const cargado = leer(formulario, CAMPOS);
+  // El papel de un vehículo se llama como su categoría si no se escribe otro nombre (ADR 174).
+  if (cargado.vehiculoId && !cargado.nombre?.trim()) cargado.nombre = CATEGORIA_DOCUMENTO[cargado.categoria as CategoriaDocumento] ?? '';
+  const r = esquema.safeParse(cargado);
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const id = String(formulario.get('id') ?? '') || null;
   const version = id ? Number(formulario.get('version')) : null;
   const repo = await repositorio();
-  const resultado = await repo.guardarDocumento(empresa.id, id, { ...r.data, activo: formulario.get('activo') === 'si' }, version);
+  const resultado = await repo.guardarDocumento(empresa.id, id, { ...r.data, ...(r.data.vehiculoId ? { localId: null, equipoId: null } : {}), activo: formulario.get('activo') === 'si' }, version);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   revalidatePath('/admin/documentos');
+  revalidatePath('/admin/vehiculos/[id]', 'page');
   redirect(`/admin/documentos/${resultado.datos.id}?${id ? 'guardado' : 'creado'}=1`);
 }

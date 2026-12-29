@@ -171,6 +171,7 @@ export default function VehiculoAsignado() {
             </View>
           )}
           {!tomando && lista.length > 0 ? <Boton variante="secundario" onPress={() => setTomando(true)}>{t.tomarOtro}</Boton> : null}
+          <Boton variante="secundario" onPress={() => router.push('/documentos-vehiculo')}>{t.verDocumentacion}</Boton>
         </>
       ) : (
         <View style={estilos.mio}>

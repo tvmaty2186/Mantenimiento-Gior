@@ -47,6 +47,34 @@ test.describe('Documentos', () => {
     await expect(page.getByRole('link', { name: 'Abrir archivo' })).toHaveAttribute('href', 'https://example.com/garantia.pdf');
   });
 
+  test('papeles de un vehículo: se cargan desde su ficha y quedan en Documentos (ADR 174)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/vehiculos/veh-2');
+    await page.getByRole('link', { name: 'Documentación (0)' }).click();
+    await expect(page.getByText('Todavía no tiene documentos cargados.')).toBeVisible();
+    await page.getByRole('link', { name: 'Nuevo documento' }).click();
+    await expect(page.getByLabel(/^Local/)).toHaveCount(0);
+    await elegirOpcion(page.getByLabel('Categoría'), { label: 'Cédula azul' });
+    await page.getByLabel(/^Vence/).fill('01/02/2020');
+    await page.getByRole('button', { name: 'Cargar documento' }).click();
+    // Sin nombre, se llama como la categoría.
+    await expect(page.getByRole('heading', { name: 'Cédula azul', level: 1 })).toBeVisible();
+    await expect(page.getByText(/subí el frente y el dorso/)).toBeVisible();
+    await page.goto('/admin/vehiculos/veh-2?ver=documentos');
+    await expect(page.getByRole('listitem', { name: 'Cédula azul' })).toContainText('Vencido');
+    await page.goto('/admin/documentos');
+    await expect(page.getByRole('row', { name: /Cédula azul/ })).toContainText('Partner 2');
+    // Que no quede vencido para las otras pruebas.
+    await page.getByRole('link', { name: 'Cédula azul' }).click();
+    await page.getByLabel(/^Vence/).fill('01/02/2031');
+    await page.getByRole('button', { name: 'Guardar documento' }).click();
+    await expect(page.getByText('Se guardaron los cambios del documento.')).toBeVisible();
+    // Si se saca el vehículo, vuelve a poder ser de un local.
+    await page.goto('/admin/documentos/nuevo?vehiculo=veh-1');
+    await page.getByRole('button', { name: /^Quitar/ }).first().click();
+    await expect(page.getByLabel(/^Local/).first()).toBeVisible();
+  });
+
   test('renovar un documento vencido', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/tablero');

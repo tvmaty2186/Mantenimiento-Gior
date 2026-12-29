@@ -7,7 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { CATEGORIA_DOCUMENTO, ESTADO_DOCUMENTO, fechaCorta } from '@/componentes/estados';
+import { CATEGORIA_DOCUMENTO, ESTADO_DOCUMENTO, deQueEsDocumento, fechaCorta } from '@/componentes/estados';
 import { diaDe, fechaHora } from '@/lib/fechas';
 import { FormularioDocumento } from '../FormularioDocumento';
 import { opcionesDocumento } from '../datos';
@@ -61,9 +61,7 @@ export default async function PaginaDocumento({
             ) : null}
             <span>{CATEGORIA_DOCUMENTO[documento.categoria]}</span>
             <span>
-              {documento.equipoNombre
-                ? `${documento.equipoNombre} · ${documento.localNombre ?? ''}`
-                : documento.localNombre ?? textos.etiquetas.todaLaEmpresa}
+              {deQueEsDocumento(documento)}
             </span>
           </span>
         }
@@ -112,6 +110,7 @@ export default async function PaginaDocumento({
             ))}
           </ol>
         ) : null}
+        {puedeEditar && documento.vehiculoId ? <p className="text-texto-2">{textos.ayudas.archivoVehiculo}</p> : null}
         {puedeEditar ? <SubirArchivo documentoId={documento.id} /> : null}
       </section>
 

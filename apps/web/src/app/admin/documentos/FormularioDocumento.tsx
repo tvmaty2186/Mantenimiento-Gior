@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FilePlus, Save } from 'lucide-react';
-import { CATEGORIAS_DOCUMENTO } from '@gior/shared';
+import { categoriasPara, type CategoriaDocumento } from '@gior/shared';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, Selector, textos } from '@gior/ui';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { Documento } from '@/lib/datos/tipos';
@@ -23,7 +23,9 @@ export function FormularioDocumento({
   documento,
   locales,
   equipos,
+  vehiculos,
   localInicial,
+  vehiculoInicial,
   equipoInicial = '',
   restaurar = false,
   puedeCrearEquipo = false,
@@ -31,7 +33,9 @@ export function FormularioDocumento({
   documento?: Documento;
   locales: Opcion[];
   equipos: Array<Opcion & { localId: string }>;
+  vehiculos: Array<Opcion & { detalle: string }>;
   localInicial?: string | undefined;
+  vehiculoInicial?: string | undefined;
   equipoInicial?: string;
   /** Vuelve de crear un equipo: recupera lo que se había cargado. */
   restaurar?: boolean;
@@ -42,7 +46,23 @@ export function FormularioDocumento({
   const e = estado.errores ?? {};
   const [localId, setLocalId] = useState(documento?.localId ?? localInicial ?? '');
   const [equipoId, setEquipoId] = useState(documento?.equipoId ?? equipoInicial);
-  const borrador = useBorrador<{ localId: string }>('documento-nuevo', restaurar, (b) => {
+  const [vehiculoId, setVehiculoId] = useState(documento?.vehiculoId ?? vehiculoInicial ?? '');
+  const [categoria, setCategoria] = useState<CategoriaDocumento>(documento?.categoria ?? (vehiculoInicial ? 'cedula_verde' : 'habilitacion'));
+  const elegirVehiculo = (id: string) => {
+    setVehiculoId(id);
+    // Es de un vehículo o de un local, no de los dos.
+    if (id) {
+      setLocalId('');
+      setEquipoId('');
+    }
+    const lista = categoriasPara(id !== '');
+    if (!lista.includes(categoria)) setCategoria(lista[0]!);
+  };
+  // El de un vehículo dado de baja (o que no puede listar) sigue a la vista.
+  const vehiculosALaVista = documento?.vehiculoId && !vehiculos.some((v) => v.id === documento.vehiculoId)
+    ? [...vehiculos, { id: documento.vehiculoId, nombre: documento.vehiculoNombre ?? textos.vehiculos.vehiculo, detalle: '' }] : vehiculos;
+  const borrador = useBorrador<{ localId: string; categoria: CategoriaDocumento }>('documento-nuevo', restaurar, (b) => {
+    if (b.categoria) setCategoria(b.categoria);
     if (!localInicial) setLocalId(b.localId);
   });
   const valor = borrador.valor;
@@ -62,18 +82,30 @@ export function FormularioDocumento({
           {textos.titulos.datosDocumento}
         </h2>
         <div className="grid gap-5 md:grid-cols-2">
-          <Campo etiqueta={textos.etiquetas.nombre} error={e.nombre}>
+          <Campo etiqueta={textos.etiquetas.nombre} opcional={vehiculoId !== ''} ayuda={vehiculoId ? textos.ayudas.nombreDocumentoVehiculo : undefined} error={e.nombre}>
             <Entrada name="nombre" maxLength={120} defaultValue={valor('nombre', documento?.nombre ?? '')} />
           </Campo>
           <Campo etiqueta={textos.etiquetas.categoria} error={e.categoria}>
-            <Selector name="categoria" defaultValue={valor('categoria', documento?.categoria ?? 'habilitacion')}>
-              {CATEGORIAS_DOCUMENTO.map((c) => (
+            <Selector name="categoria" value={categoria} onChange={(ev) => setCategoria(ev.target.value as CategoriaDocumento)}>
+              {categoriasPara(vehiculoId !== '').map((c) => (
                 <option key={c} value={c}>
                   {CATEGORIA_DOCUMENTO[c]}
                 </option>
               ))}
             </Selector>
           </Campo>
+          {!localId && vehiculosALaVista.length > 0 ? (
+            <Campo etiqueta={textos.vehiculos.vehiculo} opcional ayuda={textos.ayudas.documentoVehiculo} error={e.vehiculoId}>
+              <Desplegable
+                name="vehiculoId"
+                opcional
+                opciones={vehiculosALaVista}
+                valor={vehiculoId ? [vehiculoId] : []}
+                alCambiar={(ids) => elegirVehiculo(ids[0] ?? '')}
+              />
+            </Campo>
+          ) : null}
+          {!vehiculoId ? (<>
           <Campo etiqueta={textos.etiquetas.local} opcional ayuda={textos.ayudas.deQueEs} error={e.localId}>
             <DesplegableConAlta alta="local"
               name="localId"
@@ -103,7 +135,7 @@ export function FormularioDocumento({
                   ? {
                       texto: textos.botones.nuevoEquipo,
                       alTocar: () => {
-                        borrador.guardar({ localId });
+                        borrador.guardar({ localId, categoria });
                         router.push(rutaCrear('/admin/equipos/nuevo', '/admin/documentos/nuevo?borrador=1', { local: localId }));
                       },
                     }
@@ -111,6 +143,7 @@ export function FormularioDocumento({
               }
             />
           </Campo>
+          </>) : null}
           <Campo etiqueta={textos.etiquetas.numeroDocumento} opcional error={e.numero}>
             <Entrada name="numero" maxLength={60} defaultValue={valor('numero', documento?.numero ?? '')} />
           </Campo>

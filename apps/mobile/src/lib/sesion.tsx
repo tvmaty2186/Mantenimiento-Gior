@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { olvidarDispositivoPush } from './avisos';
 import { borrarTodo } from './almacen';
+import { borrarFotosVehiculo } from './documentos';
 import { aceptarTerminos as registrarAceptacion, aceptoTerminos, misEmpresas, type EmpresaApp } from './datos';
 
 const CLAVE_EMPRESA = 'gior.empresa';
@@ -100,6 +101,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const salir = useCallback(async () => {
     await olvidarDispositivoPush();
     await supabase.auth.signOut();
+    borrarFotosVehiculo();
     borrarTodo(); // Lo guardado para trabajar sin señal no queda para el próximo (la cola sí: se manda al volver a entrar).
   }, []);
 

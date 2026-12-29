@@ -17,6 +17,7 @@ Ayuda: "Cómo está cada uno y quién lo tiene ahora."
 | Solapa | Qué muestra |
 |---|---|
 | **Quién lo usó** | **¿Quién lo tenía?**: con **Día** y **Hora**, **Buscar** dice el nombre. Abajo, **Historial de uso** (cerrado, tocá el título para abrirlo): quién, cuándo lo recibió y lo entregó, kilómetros, cómo lo recibió y qué contestó el anterior |
+| **Documentación (n)** | Cédula, seguro, VTV y demás papeles, con su vencimiento. **Nuevo documento** carga otro: ver Documentos › Cargar los papeles de un vehículo. La ve en la app quien tiene el vehículo |
 | **Pendientes (n)** | Lo que hay que hacerle, con **Hecho** y **Cancelar evento**. **Crear un evento a mano**: **Qué hay que hacer**, **Para cuándo**, **Detalle** y **Crear y avisar**. Abajo, **Ya hechos** (cerrado, tocá el título para abrirlo) |
 | **Multas (n)** | Cada multa con quién lo llevaba y si contestó "Enterado" o "No era yo". **Editar** para marcarla pagada o corregirla |
 

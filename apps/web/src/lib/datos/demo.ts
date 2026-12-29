@@ -1304,7 +1304,7 @@ function crearDocumentos() {
   const docs = new Map<string, DocumentoDemo>();
   const doc = (id: string, empresaId: string, datos: Partial<DatosDocumento> & Pick<DatosDocumento, 'nombre' | 'categoria'>) =>
     docs.set(id, {
-      id, empresaId, localId: null, equipoId: null, numero: null, emitidoEn: null, venceEn: null, avisoDias: 30,
+      id, empresaId, localId: null, equipoId: null, vehiculoId: null, numero: null, emitidoEn: null, venceEn: null, avisoDias: 30,
       enlace: null, notas: null, activo: true, actualizadoEn: '2026-11-15T12:00:00.000Z', version: 1, ...datos,
     });
   doc('doc-seguro', 'emp-demo-1', {
@@ -1325,6 +1325,10 @@ function crearDocumentos() {
   });
   doc('doc-matafuegos-recoleta', 'emp-demo-1', {
     nombre: 'Carga de matafuegos', categoria: 'certificado', localId: 'loc-recoleta', venceEn: sumarDias(hoy, 200),
+  });
+  doc('doc-veh-cedula', 'emp-demo-1', { nombre: 'Cédula verde', categoria: 'cedula_verde', vehiculoId: 'veh-1', numero: 'AB123CD' });
+  doc('doc-veh-seguro', 'emp-demo-1', {
+    nombre: 'Seguro del vehículo', categoria: 'seguro', vehiculoId: 'veh-1', numero: 'POL-778120', emitidoEn: sumarDias(hoy, -100), venceEn: sumarDias(hoy, 265),
   });
   doc('doc-cafe', 'emp-demo-2', { nombre: 'Habilitación del café', categoria: 'habilitacion', localId: 'loc-cafe-centro' });
   return docs;
@@ -1420,6 +1424,7 @@ function crearArchivos() {
   };
   arch('arch-hab-2025', 'doc-hab-palermo', 'habilitacion-2025.pdf', 'Habilitación municipal 2025', '2025-11-20T13:00:00.000Z');
   arch('arch-hab-2026', 'doc-hab-palermo', 'habilitacion-2026.pdf', 'Habilitación municipal 2026', '2026-11-18T14:30:00.000Z');
+  arch('arch-veh-cedula', 'doc-veh-cedula', 'cedula-verde.pdf', 'Cédula verde AB123CD', '2026-12-01T12:00:00.000Z');
   arch('arch-seguro', 'doc-seguro', 'poliza-rc.pdf', 'Póliza de responsabilidad civil', '2026-04-02T12:00:00.000Z');
   // Fotos de las auditorías de herramientas de ejemplo (ADR 041).
   const foto = (id: string, itemId: string, tecnicoId: string, color: [number, number, number], horas: number) => {
@@ -1498,6 +1503,7 @@ function aDocumento(d: DocumentoDemo): Documento {
     ...resto,
     localNombre: d.localId ? e.locales.get(d.localId)?.nombre ?? null : null,
     equipoNombre: d.equipoId ? e.equipos.get(d.equipoId)?.nombre ?? null : null,
+    vehiculoNombre: d.vehiculoId ? e.vehiculos.find((v) => v.id === d.vehiculoId)?.nombre ?? null : null,
   };
 }
 
@@ -4213,6 +4219,7 @@ export const repositorioDemo: Repositorio = {
       if (d.empresaId !== empresaId) continue;
       if (filtro.localId && d.localId !== filtro.localId) continue;
       if (filtro.equipoId && d.equipoId !== filtro.equipoId) continue;
+      if (filtro.vehiculoId && d.vehiculoId !== filtro.vehiculoId) continue;
       if (!(await puedeVerDocumento(d))) continue;
       lista.push(aDocumento(d));
     }
@@ -4235,6 +4242,9 @@ export const repositorioDemo: Repositorio = {
       d.localId = eq.localId;
     } else if (d.localId && e.locales.get(d.localId)?.empresaId !== empresaId) {
       return { ok: false, codigo: 'validacion', mensaje: 'El local no pertenece a la empresa del documento.' };
+    }
+    if (d.vehiculoId && !e.vehiculos.some((v) => v.id === d.vehiculoId && v.empresaId === empresaId)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'El vehículo no pertenece a la empresa del documento.' };
     }
     const puedeCargar = async (localId: string | null) =>
       (await puedeEn(empresaId, 'documentos.administrar')) || (await puedeEn(empresaId, 'documentos.subir', localId));

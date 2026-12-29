@@ -2,8 +2,22 @@
 
 export const CATEGORIAS_DOCUMENTO = [
   'habilitacion', 'certificado', 'seguro', 'contrato', 'manual', 'garantia', 'plano', 'otro',
+  'cedula_verde', 'cedula_azul', 'vtv', 'patente', 'titulo',
 ] as const;
 export type CategoriaDocumento = (typeof CATEGORIAS_DOCUMENTO)[number];
+
+/** Las que se ofrecen para un vehículo (ADR 174) y las que son solo de vehículos. */
+export const CATEGORIAS_VEHICULO: readonly CategoriaDocumento[] = [
+  'cedula_verde', 'cedula_azul', 'seguro', 'vtv', 'patente', 'titulo', 'certificado', 'garantia', 'manual', 'otro',
+];
+const SOLO_VEHICULO: readonly CategoriaDocumento[] = ['cedula_verde', 'cedula_azul', 'vtv', 'patente', 'titulo'];
+export const categoriasPara = (deVehiculo: boolean): readonly CategoriaDocumento[] =>
+  deVehiculo ? CATEGORIAS_VEHICULO : CATEGORIAS_DOCUMENTO.filter((c) => !SOLO_VEHICULO.includes(c));
+
+/** Lo que ve el técnico, con el más nuevo primero: el archivo actual; de una cédula, los dos últimos (frente y dorso). */
+export function archivosALaVista<T>(categoria: CategoriaDocumento, archivos: T[]): T[] {
+  return archivos.slice(0, categoria === 'cedula_verde' || categoria === 'cedula_azul' ? 2 : 1);
+}
 
 export const ESTADOS_DOCUMENTO = ['vencido', 'por_vencer', 'vigente', 'sin_vencimiento'] as const;
 export type EstadoDocumento = (typeof ESTADOS_DOCUMENTO)[number];

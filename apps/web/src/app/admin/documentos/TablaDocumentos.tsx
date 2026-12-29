@@ -53,7 +53,7 @@ export function TablaDocumentos({
         celda: (d) => <span className="numeros">{fechaCorta(d.venceEn)}</span>,
       },
       { id: 'categoria', titulo: textos.etiquetas.categoria, valor: (d) => CATEGORIA_DOCUMENTO[d.categoria] },
-      { id: 'local', titulo: textos.etiquetas.local, valor: (d) => d.localNombre ?? textos.etiquetas.todaLaEmpresa },
+      { id: 'local', titulo: textos.etiquetas.localOVehiculo, valor: (d) => d.vehiculoNombre ?? d.localNombre ?? textos.etiquetas.todaLaEmpresa },
       { id: 'equipo', titulo: textos.etiquetas.equipo, valor: (d) => d.equipoNombre },
       { id: 'numero', titulo: textos.etiquetas.numeroDocumento, valor: (d) => d.numero },
     ],

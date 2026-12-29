@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { FileWarning, Search, Wrench } from 'lucide-react';
+import { FileText, FileWarning, Plus, Search, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { cuandoFue, faltaEvento, fechaLatina, miles, puede, quienLoTiene, type EntregaVehiculo, type EventoVehiculo, type MultaVehiculo } from '@gior/shared';
+import { cuandoFue, estadoDocumento, faltaEvento, fechaLatina, miles, puede, quienLoTiene, type EntregaVehiculo, type EventoVehiculo, type MultaVehiculo } from '@gior/shared';
 import { Boton, Campo, Entrada, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { diaDe, esDia } from '@/lib/fechas';
 import { Encabezado } from '@/componentes/Encabezado';
 import Link from '@/componentes/Enlace';
+import { BotonEnlace } from '@/componentes/BotonEnlace';
+import { CATEGORIA_DOCUMENTO, ESTADO_DOCUMENTO } from '@/componentes/estados';
+import type { Documento } from '@/lib/datos/tipos';
 import { DibujoVehiculo } from '@/componentes/cuadrillas/dibujos';
 import { ChipsControl, clasesPastilla, colorVehiculo, conKm, textoAnterior } from '@/componentes/vehiculos/Piezas';
 import { HistorialPlegable } from '@/componentes/HistorialPlegable';
@@ -18,7 +21,7 @@ import { tecnicosDe } from '../datos';
 export const metadata: Metadata = { title: 'Vehículo' };
 
 const t = textos.vehiculos;
-const SOLAPAS = ['uso', 'pendientes', 'multas'] as const;
+const SOLAPAS = ['uso', 'documentos', 'pendientes', 'multas'] as const;
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Un vehículo (ADR 156): quién lo usó y cómo lo recibió, qué hay que hacerle y sus multas. */
@@ -38,15 +41,18 @@ export default async function PaginaVehiculo({
   const vehiculos = await repo.estadoVehiculos(empresa.id);
   const v = vehiculos?.find((x) => x.id === id);
   if (!vehiculos || !v) notFound();
-  const [historial, tenian, dia] = await Promise.all([
+  const veDocumentos = puede(permisos, 'documentos.ver') || puede(permisos, 'documentos.administrar');
+  const [historial, tenian, dia, documentos] = await Promise.all([
     repo.historialVehiculo(empresa.id, id),
     buscado ? repo.quienTeniaVehiculo(empresa.id, id, buscado.dia, buscado.hora) : Promise.resolve([]),
     ver === 'multas' ? repo.cuadrillasDelDia(empresa.id, diaDe(new Date())) : Promise.resolve(null),
+    veDocumentos ? repo.documentos(empresa.id, { vehiculoId: id }) : Promise.resolve([]),
   ]);
   if (!historial) notFound();
   const tiene = quienLoTiene(v);
   const textoSolapa = {
     uso: t.solapaUso,
+    documentos: t.solapaDocumentos.replace('{n}', String(documentos.length)),
     pendientes: t.solapaPendientes.replace('{n}', String(v.eventos.filter((e) => e.toca).length)),
     multas: t.solapaMultas.replace('{n}', String(historial.multas.length)),
   };
@@ -70,7 +76,7 @@ export default async function PaginaVehiculo({
         </div>
       </section>
       <nav aria-label={v.nombre} className="flex flex-wrap gap-2">
-        {SOLAPAS.map((s) => (
+        {SOLAPAS.filter((s) => s !== 'documentos' || veDocumentos).map((s) => (
           <Link key={s} href={`/admin/vehiculos/${encodeURIComponent(id)}?ver=${s}`} scroll={false} className={clasesPastilla(ver === s)} aria-current={ver === s ? 'page' : undefined}>
             {textoSolapa[s]}
           </Link>
@@ -94,6 +100,13 @@ export default async function PaginaVehiculo({
             <Usos entregas={historial.entregas} />
           </HistorialPlegable>
         </>
+      ) : null}
+      {ver === 'documentos' && veDocumentos ? (
+        <Documentacion
+          documentos={documentos}
+          vehiculoId={v.id}
+          puedeCargar={v.activo && (puede(permisos, 'documentos.subir') || puede(permisos, 'documentos.administrar'))}
+        />
       ) : null}
       {ver === 'pendientes' ? (
         <>
@@ -137,6 +150,46 @@ export default async function PaginaVehiculo({
         </>
       ) : null}
     </div>
+  );
+}
+
+/** Cédula, seguro, VTV… (ADR 174): lo mismo que ve en la app quien lo tiene. Lo vencido, primero. */
+function Documentacion({ documentos, vehiculoId, puedeCargar }: { documentos: Documento[]; vehiculoId: string; puedeCargar: boolean }) {
+  const hoy = diaDe(new Date());
+  return (
+    <section aria-label={t.documentacion} className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {puedeCargar ? (
+          <BotonEnlace href={`/admin/documentos/nuevo?vehiculo=${encodeURIComponent(vehiculoId)}`} icono={<Plus className="size-5" />}>
+            {textos.botones.nuevoDocumento}
+          </BotonEnlace>
+        ) : null}
+        <p className="text-texto-2">{t.documentosAyuda}</p>
+      </div>
+      {documentos.length === 0 ? <p className="hoja p-5 text-texto-2">{t.sinDocumentos}</p> : (
+        <ul className="grid gap-4 lg:grid-cols-2">
+          {documentos.map((d) => {
+            const estado = estadoDocumento(d.venceEn, d.avisoDias, hoy);
+            const e = d.activo ? ESTADO_DOCUMENTO[estado] : { tono: 'neutro' as const, texto: textos.estados.noEnUso };
+            const color = !d.activo || estado === 'sin_vencimiento' ? 'border-l-borde' : estado === 'vencido' ? 'border-l-peligro' : estado === 'por_vencer' ? 'border-l-alerta' : 'border-l-exito';
+            return (
+              <li key={d.id} aria-label={d.nombre} className={`hoja flex flex-wrap items-center gap-3 border-l-8 p-4 ${color}`}>
+                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-marca-suave text-marca">
+                  <FileText className="size-6" />
+                </span>
+                <span className="numeros flex min-w-40 flex-1 flex-col [overflow-wrap:anywhere]">
+                  <Link href={`/admin/documentos/${encodeURIComponent(d.id)}`} className="inline-flex min-h-11 items-center self-start font-semibold text-marca underline underline-offset-4 sm:min-h-0">{d.nombre}</Link>
+                  <span className="text-sm text-texto-2">
+                    {[CATEGORIA_DOCUMENTO[d.categoria], d.numero, d.venceEn ? t.venceEl.replace('{dia}', fechaLatina(d.venceEn)) : null].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <Insignia tono={e.tono}>{e.texto}</Insignia>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
