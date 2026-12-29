@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { abrirHistorial, ingresar } from './ayudas';
+import { abrirHistorial, ingresar, elegirOpcion } from './ayudas';
 
 /** Vehículos (ADR 156). En la demo: Kangoo 1 la usa Tomás, Partner 2 está libre y Kangoo 3 dada de baja. */
 test.describe('Vehículos', () => {
@@ -60,11 +60,11 @@ test.describe('Vehículos', () => {
     await page.getByRole('button', { name: 'Agregar evento' }).click();
     const v = page.getByRole('dialog', { name: 'Agregar evento' });
     await v.getByLabel('Qué hay que hacer').fill('Service de los 100.000');
-    await v.getByLabel('Cuándo toca').selectOption({ label: 'Al llegar a un kilometraje' });
+    await elegirOpcion(v.getByLabel('Cuándo toca'), { label: 'Al llegar a un kilometraje' });
     await v.getByRole('button', { name: 'Guardar evento' }).click();
     await expect(v.getByText('Escribí los kilómetros: 10.000.')).toBeVisible();
     await v.getByLabel('Cuántos kilómetros').fill('100.000');
-    await v.getByLabel('Para cuál').selectOption({ label: 'Kangoo 1' });
+    await elegirOpcion(v.getByLabel('Para cuál'), { label: 'Kangoo 1' });
     await v.getByRole('button', { name: 'Guardar evento' }).click();
     await expect(page.getByRole('listitem', { name: 'Service de los 100.000' })).toContainText('Al llegar a 100.000 km');
   });
@@ -73,11 +73,11 @@ test.describe('Vehículos', () => {
     await page.goto('/admin/vehiculos');
     await page.getByRole('button', { name: 'Cargar multa' }).click();
     const v = page.getByRole('dialog', { name: 'Cargar multa' });
-    await v.getByLabel('Vehículo').selectOption({ label: 'Kangoo 1' });
+    await elegirOpcion(v.getByLabel('Vehículo'), { label: 'Kangoo 1' });
     const dia = new Date(Date.now() - 5 * 86_400_000 - 3 * 3_600_000).toISOString().slice(0, 10).split('-').reverse().join('/');
     await v.getByLabel('Día').fill(dia);
     await expect(v.getByText('Lo tenía Tamara Técnica.')).toBeVisible();
-    await expect(v.getByLabel('Quién lo llevaba')).toHaveValue('usr-tec2');
+    await expect(v.getByLabel('Quién lo llevaba')).toHaveAttribute('data-valor', 'usr-tec2');
     await v.getByLabel('Motivo').fill('Mal estacionado');
     await v.getByLabel(/^Importe/).fill('45.000');
     await v.getByRole('button', { name: 'Guardar multa' }).click();

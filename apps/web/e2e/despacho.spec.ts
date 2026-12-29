@@ -1,18 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { completarNuevaOt, hoyEnArgentina, ingresar, irAlMenu, elegidasEn, elegirEnDesplegable } from './ayudas';
+import { completarNuevaOt, hoyEnArgentina, ingresar, irAlMenu, elegidasEn, elegirEnDesplegable, elegirOpcion } from './ayudas';
 
 /** Despacho de OTs y tickets (ADR 029). */
 async function modo(page: Page, texto: 'Manual' | 'Automático') {
   await ingresar(page);
   await irAlMenu(page, 'Configuración', 'Despacho');
   await expect(page.getByRole('heading', { name: 'Despacho de tareas', level: 1 })).toBeVisible();
-  await page.getByLabel('Cómo se asignan').selectOption({ label: texto });
+  await elegirOpcion(page.getByLabel('Cómo se asignan'), { label: texto });
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page).toHaveURL(/guardado=1/);
   await expect(page.getByText('Guardamos cómo se asignan las tareas.')).toBeVisible();
   // Esperar "red quieta" fallaba según lo que hubiera corrido antes: se confirma leyendo lo guardado.
   await page.reload();
-  await expect(page.getByLabel('Cómo se asignan')).toHaveValue(texto === 'Manual' ? 'manual' : 'automatico');
+  await expect(page.getByLabel('Cómo se asignan')).toHaveAttribute('data-valor', texto === 'Manual' ? 'manual' : 'automatico');
 }
 
 test.describe('Despacho de tareas', () => {
@@ -34,7 +34,7 @@ test.describe('Despacho de tareas', () => {
     await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
     await page.getByLabel('Título', { exact: true }).fill('Cámara no enfría (despacho)');
     await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
-    await expect(page.getByLabel('Mandar a la guardia', { exact: true })).toHaveValue('programada');
+    await expect(page.getByLabel('Mandar a la guardia', { exact: true })).toHaveAttribute('data-valor', 'programada');
     // En automático el técnico no es obligatorio: lo elige el sistema (ADR 133).
     await expect(page.getByRole('button', { name: 'Técnicos (opcional)', exact: true })).toBeVisible();
     // Hoy, sin hora: el técnico está disponible (otro día de los datos demo puede caer en sus vacaciones).
@@ -56,8 +56,8 @@ test.describe('Despacho de tareas', () => {
     // El local pide asistencia inmediata desde su portal (con prioridad Urgente queda inmediata): el ticket pasa solo a OT.
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
-    await page.getByLabel(/^Especialidad/).selectOption({ label: 'Electricidad' });
-    await page.getByLabel('Prioridad').selectOption({ label: 'Urgente' });
+    await elegirOpcion(page.getByLabel(/^Especialidad/), { label: 'Electricidad' });
+    await elegirOpcion(page.getByLabel('Prioridad'), { label: 'Urgente' });
     await page.getByLabel('Contá el problema').fill('Se cortó la luz de la cocina');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page).toHaveURL(/\/local\/tickets\/[\w-]+\?creado=1$/);
@@ -75,7 +75,7 @@ test.describe('Despacho de tareas', () => {
     await page.goto('/admin/tickets/nuevo');
     await elegirEnDesplegable(page, 'Local', 'Belgrano');
     await page.getByLabel('Qué pasa').fill('Pierde gas la hornalla');
-    await page.getByLabel('Mandar a la guardia', { exact: true }).selectOption({ label: 'Sí, ahora' });
+    await elegirOpcion(page.getByLabel('Mandar a la guardia', { exact: true }), { label: 'Sí, ahora' });
     await page.getByRole('button', { name: 'Enviar ticket' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Pierde gas la hornalla');
     await page.getByRole('button', { name: 'Crear OT' }).click();

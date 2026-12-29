@@ -10,7 +10,6 @@ import {
   type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
 import { AlertCircle, Eye, EyeOff, Paperclip } from 'lucide-react';
@@ -223,18 +222,3 @@ export function AreaTexto({ className, ...props }: TextareaHTMLAttributes<HTMLTe
   );
 }
 
-export function Selector({
-  className,
-  compacto = false,
-  children,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { compacto?: boolean; children: ReactNode }) {
-  return (
-    <select
-      className={cx(BASE_CONTROL, 'selector-gior pr-9', compacto ? 'h-11 sm:h-9 text-sm sm:text-base' : 'h-11 sm:h-10', className)}
-      {...props}
-    >
-      {children}
-    </select>
-  );
-}

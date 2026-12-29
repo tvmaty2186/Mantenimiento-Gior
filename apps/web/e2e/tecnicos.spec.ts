@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegidasEn, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { elegidasEn, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion } from './ayudas';
 
 /** "AAAA-MM-DD" del lunes de la semana de hoy + n semanas (hora de Argentina). */
 function lunesMas(semanas: number): string {
@@ -107,7 +107,7 @@ test.describe('Turnos y guardias', () => {
     await page.goto('/admin/turnos/semana');
     await page.getByRole('link', { name: 'Cargar turno' }).click();
     await elegirEnDesplegable(page, 'Persona', 'Tamara Técnica');
-    await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia pasiva' });
+    await elegirOpcion(page.getByLabel('Tipo de turno'), { label: 'Guardia pasiva' });
     await expect(page.getByText(/Puede caer en un franco/)).toBeVisible();
     await page.getByLabel('Desde', { exact: true }).fill(latino(lunes, '20:00'));
     await page.getByLabel('Hasta', { exact: true }).fill(latino(sumar(lunes, 1), '08:00'));
@@ -138,7 +138,7 @@ test.describe('Turnos y guardias', () => {
     const lunes = lunesMas(0);
     await page.goto('/admin/turnos/nuevo');
     await elegirEnDesplegable(page, 'Persona', 'Tomás Técnico');
-    await page.getByLabel('Tipo de turno').selectOption({ label: 'Guardia activa' });
+    await elegirOpcion(page.getByLabel('Tipo de turno'), { label: 'Guardia activa' });
     await page.getByLabel('Desde', { exact: true }).fill(latino(lunes, '10:00'));
     await page.getByLabel('Hasta', { exact: true }).fill(latino(lunes, '12:00'));
     await page.getByRole('button', { name: 'Cargar turno' }).click();

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { diaRelativo, ingresar, irAlMenu, elegirEnDesplegable } from './ayudas';
+import { diaRelativo, ingresar, irAlMenu, elegirEnDesplegable, elegirOpcion } from './ayudas';
 
 test.describe('Planes preventivos', () => {
   test.beforeEach(async ({ page }) => {
@@ -48,7 +48,7 @@ test.describe('Planes preventivos', () => {
     await elegirEnDesplegable(page, 'Local', 'Belgrano');
     await elegirEnDesplegable(page, /^Equipo/, 'Tablero eléctrico principal');
     await page.getByLabel('Cada', { exact: true }).fill('2');
-    await page.getByLabel('Frecuencia').selectOption({ label: 'Semanas' });
+    await elegirOpcion(page.getByLabel('Frecuencia'), { label: 'Semanas' });
     await page.getByLabel('Primera fecha').fill('01/03/2027');
     await expect(page.getByText('Cada 2 semanas')).toBeVisible();
     await expect(page.getByText('Primeras fechas: 01/03/2027, 15/03/2027, 29/03/2027.')).toBeVisible();

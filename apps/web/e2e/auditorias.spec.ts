@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ingresar, irAlMenu } from './ayudas';
+import { ingresar, irAlMenu, elegirOpcion } from './ayudas';
 
 /** PNG de 1 × 1 px (una foto mínima válida). */
 const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
@@ -69,15 +69,15 @@ test.describe('Auditorías de herramientas', () => {
     await page.getByRole('button', { name: 'Enviar auditoría' }).click();
     await expect(page.getByText('Te faltan herramientas por completar.')).toBeVisible();
 
-    await mult.getByLabel('Cómo está').selectOption({ label: 'Bien' });
-    await mult.getByLabel('Dónde está').selectOption({ label: 'Perdida' });
+    await elegirOpcion(mult.getByLabel('Cómo está'), { label: 'Bien' });
+    await elegirOpcion(mult.getByLabel('Dónde está'), { label: 'Perdida' });
     await mult.getByRole('button', { name: 'Guardar herramienta' }).click();
     await expect(mult.getByText('Se guardó la herramienta.')).toBeVisible();
     // Lo demás de su lista (lo declarado y lo que le prestó el pañol): la tiene y está bien.
     for (const herramienta of ['Juego de destornilladores aislados', 'PIN-01 · Pinza amperométrica']) {
       const r = page.getByRole('region', { name: herramienta });
-      await r.getByLabel('Cómo está').selectOption({ label: 'Bien' });
-      await r.getByLabel('Dónde está').selectOption({ label: 'La tengo' });
+      await elegirOpcion(r.getByLabel('Cómo está'), { label: 'Bien' });
+      await elegirOpcion(r.getByLabel('Dónde está'), { label: 'La tengo' });
       await r.getByLabel('Foto nueva').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: FOTO });
       await r.getByRole('button', { name: 'Guardar herramienta' }).click();
       await expect(r.getByText('Se guardó la herramienta.')).toBeVisible();
@@ -87,8 +87,8 @@ test.describe('Auditorías de herramientas', () => {
     await page.getByRole('button', { name: 'Agregar herramienta' }).click();
     const item = page.getByRole('region', { name: nombre });
     await expect(item).toBeVisible();
-    await item.getByLabel('Cómo está').selectOption({ label: 'Bien' });
-    await item.getByLabel('Dónde está').selectOption({ label: 'La tengo' });
+    await elegirOpcion(item.getByLabel('Cómo está'), { label: 'Bien' });
+    await elegirOpcion(item.getByLabel('Dónde está'), { label: 'La tengo' });
     await item.getByRole('button', { name: 'Guardar herramienta' }).click();
     await expect(item.getByText('Sacale una foto a la herramienta.')).toBeVisible();
     await item.getByLabel('Foto nueva').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: FOTO });
@@ -131,9 +131,9 @@ test.describe('Auditorías de herramientas', () => {
     await expect(page.getByRole('region', { name: 'Control quincenal' })).toBeVisible();
     const nueva = page.getByRole('region', { name: 'Nueva auditoría programada' });
     await nueva.getByLabel('Nombre').fill(nombre);
-    await nueva.getByLabel('Auditorías por mes').selectOption('4');
-    await nueva.getByLabel('Desde la hora').selectOption('8');
-    await nueva.getByLabel('Hasta la hora').selectOption('10');
+    await elegirOpcion(nueva.getByLabel('Auditorías por mes'), '4');
+    await elegirOpcion(nueva.getByLabel('Desde la hora'), '8');
+    await elegirOpcion(nueva.getByLabel('Hasta la hora'), '10');
     await nueva.getByRole('button', { name: 'Guardar programa' }).click();
     await expect(page.getByText('Se guardó la auditoría programada.')).toBeVisible();
     const programa = page.getByRole('region', { name: nombre });

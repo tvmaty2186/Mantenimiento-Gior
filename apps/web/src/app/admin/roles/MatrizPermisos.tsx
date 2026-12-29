@@ -163,7 +163,7 @@ export function MatrizPermisos({
                 onChange={(e) => cambiar(rol, f.codigo, (e.target.value || null) as Alcance | null)}
                 aria-label={`${f.descripcion} para ${rol.nombre}`}
                 title={actual ? ETIQUETA_ALCANCE[actual] : 'Sin permiso'}
-                className={cx(cambiado && 'border-2 border-alerta bg-alerta-suave')}
+                className={cx(cambiado && 'rounded ring-2 ring-alerta')}
               >
                 <option value={SIN_PERMISO}>—</option>
                 {opciones.map((a) => (

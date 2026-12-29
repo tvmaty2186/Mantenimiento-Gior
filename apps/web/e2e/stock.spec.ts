@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { abrirHistorial, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { abrirHistorial, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion } from './ayudas';
 
 test.describe('Stock', () => {
   test.beforeEach(async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe('Stock', () => {
 
     // Ingreso de térmicas: deja de estar sin stock.
     await page.getByRole('link', { name: 'Registrar movimiento' }).click();
-    await page.getByLabel('Tipo de movimiento').selectOption({ label: 'Ingreso (entra al depósito)' });
+    await elegirOpcion(page.getByLabel('Tipo de movimiento'), { label: 'Ingreso (entra al depósito)' });
     await elegirEnDesplegable(page, 'Artículo', 'Térmica 16 A (TER-16)');
     await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
     await page.getByLabel(/^Cantidad/).fill('3');
@@ -29,14 +29,14 @@ test.describe('Stock', () => {
 
     // No sale más de lo que hay.
     await page.getByRole('link', { name: 'Registrar movimiento' }).click();
-    await page.getByLabel('Tipo de movimiento').selectOption({ label: 'Egreso (sale del depósito)' });
+    await elegirOpcion(page.getByLabel('Tipo de movimiento'), { label: 'Egreso (sale del depósito)' });
     await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
     await page.getByLabel(/^Cantidad/).fill('5');
     await page.getByRole('button', { name: 'Registrar' }).click();
     await expect(page.getByText('No hay stock suficiente en el depósito (hay 3).')).toBeVisible();
 
     // Transferencia a la camioneta y ajuste por recuento.
-    await page.getByLabel('Tipo de movimiento').selectOption({ label: 'Transferencia a otro depósito' });
+    await elegirOpcion(page.getByLabel('Tipo de movimiento'), { label: 'Transferencia a otro depósito' });
     await elegirEnDesplegable(page, 'Depósito de destino', 'Camioneta de Tomás');
     await page.getByLabel(/^Cantidad/).fill('1');
     await page.getByRole('button', { name: 'Registrar' }).click();
@@ -45,7 +45,7 @@ test.describe('Stock', () => {
     await expect(porDeposito.getByRole('listitem').filter({ hasText: 'Camioneta de Tomás' })).toContainText('1 u');
 
     await page.getByRole('link', { name: 'Registrar movimiento' }).click();
-    await page.getByLabel('Tipo de movimiento').selectOption({ label: 'Ajuste por recuento' });
+    await elegirOpcion(page.getByLabel('Tipo de movimiento'), { label: 'Ajuste por recuento' });
     await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
     await page.getByLabel(/^Cantidad contada/).fill('1,5');
     await page.getByRole('button', { name: 'Registrar' }).click();
@@ -61,7 +61,7 @@ test.describe('Stock', () => {
     await ingresar(page);
     // ot-3 ya trae 2 m de burlete en los datos de demo; acá se carga 1 m más desde la ficha.
     await page.goto('/admin/stock/movimiento?ot=ot-3');
-    await expect(page.getByLabel('Tipo de movimiento')).toHaveValue('egreso');
+    await expect(page.getByLabel('Tipo de movimiento')).toHaveAttribute('data-valor', 'egreso');
     await elegirEnDesplegable(page, 'Artículo', 'Burlete de cámara (BUR-01)');
     await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
     await page.getByLabel(/^Cantidad/).fill('1');
@@ -81,18 +81,18 @@ test.describe('Stock', () => {
     await page.goto('/admin/stock/articulos/nuevo');
     await page.getByLabel('Código').fill('cin-aisl');
     await page.getByLabel('Nombre').fill('Cinta aisladora');
-    await page.getByLabel('Categoría').selectOption({ label: 'Insumo' });
+    await elegirOpcion(page.getByLabel('Categoría'), { label: 'Insumo' });
     // Unidad en lista (antes era texto libre).
-    await page.getByLabel('Unidad', { exact: true }).selectOption({ label: 'Rollo' });
+    await elegirOpcion(page.getByLabel('Unidad', { exact: true }), { label: 'Rollo' });
     await page.getByLabel('Stock mínimo').fill('2,5');
     await page.getByRole('button', { name: 'Crear artículo' }).click();
     await expect(page.getByText('Se creó el artículo.')).toBeVisible();
     await expect(page.getByText('CIN-AISL')).toBeVisible();
-    await expect(page.getByLabel('Unidad', { exact: true })).toHaveValue('rollo');
+    await expect(page.getByLabel('Unidad', { exact: true })).toHaveAttribute('data-valor', 'rollo');
 
     await page.goto('/admin/stock/depositos');
     await page.getByLabel('Nombre').fill('Caja de Tamara');
-    await page.getByLabel('Tipo de depósito').selectOption({ label: 'Móvil del técnico' });
+    await elegirOpcion(page.getByLabel('Tipo de depósito'), { label: 'Móvil del técnico' });
     await page.getByRole('button', { name: 'Crear depósito' }).click();
     await expect(page.getByText('Elegí el técnico a cargo.')).toBeVisible();
     await elegirEnDesplegable(page, 'Técnico a cargo', 'Tamara Técnica');

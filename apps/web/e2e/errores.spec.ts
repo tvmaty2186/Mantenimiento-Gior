@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirOpcion } from './ayudas';
 
 test.describe('Errores del sistema y actualizaciones (ADR 064)', () => {
   test.beforeEach(async ({ page }) => {
@@ -20,7 +20,7 @@ test.describe('Errores del sistema y actualizaciones (ADR 064)', () => {
     await expect(page.getByRole('heading', { name: unico })).toBeVisible();
     await expect(page.getByText('Nuevo', { exact: true }).first()).toBeVisible();
 
-    await page.getByLabel('Estado').selectOption('revisando');
+    await elegirOpcion(page.getByLabel('Estado'), 'revisando');
     await page.getByLabel(/^Issue/).fill('#45');
     await page.getByLabel(/^Nota/).fill('Lo mira Claude.');
     await page.getByRole('button', { name: 'Guardar estado' }).click();

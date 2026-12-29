@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirOpcion } from './ayudas';
 
 /** Dibuja una firma en zigzag dentro del recuadro. */
 async function firmar(page: Page, recuadro: Locator) {
@@ -24,13 +24,13 @@ test.describe('Conformidad del encargado', () => {
     await expect(seccion.getByText('Todavía no hay una conformidad firmada.')).toBeVisible();
     await expect(seccion.getByLabel('Nombre de quien firma')).toHaveValue('Elena Encargada');
 
-    await seccion.getByLabel('¿Quedó bien el trabajo?').selectOption({ label: 'No, algo quedó mal' });
+    await elegirOpcion(seccion.getByLabel('¿Quedó bien el trabajo?'), { label: 'No, algo quedó mal' });
     await seccion.getByRole('button', { name: 'Firmar conformidad' }).click();
     await expect(seccion.getByText('Contá qué quedó mal.')).toBeVisible();
     await expect(seccion.getByText('Dibujá la firma en el recuadro.')).toBeVisible();
 
-    await seccion.getByLabel('¿Quedó bien el trabajo?').selectOption({ label: 'Sí, quedó bien' });
-    await seccion.getByLabel(/^Calificación/).selectOption({ label: '5 · Excelente' });
+    await elegirOpcion(seccion.getByLabel('¿Quedó bien el trabajo?'), { label: 'Sí, quedó bien' });
+    await elegirOpcion(seccion.getByLabel(/^Calificación/), { label: '5 · Excelente' });
     await seccion.getByLabel(/^Cargo/).fill('Encargada');
     await firmar(page, seccion.getByRole('img', { name: 'Firma' }));
     await seccion.getByRole('button', { name: 'Firmar conformidad' }).click();

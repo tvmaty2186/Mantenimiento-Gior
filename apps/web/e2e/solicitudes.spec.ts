@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion } from './ayudas';
 
 /** Pedidos de ropa, EPP, herramientas, repuestos y compras (ADR 035). */
 test.describe('Pedidos', () => {
@@ -19,7 +19,7 @@ test.describe('Pedidos', () => {
     await expect(page.getByLabel('Para quién')).toHaveCount(0);
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('Elegí qué tipo de pedido es.')).toBeVisible();
-    await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'EPP' });
+    await elegirOpcion(page.getByLabel('Qué tipo de pedido'), { label: 'EPP' });
     await elegirEnDesplegable(page, /^Artículo 1/, 'GUA-NIT · Guantes de nitrilo');
     // Con un artículo elegido también se puede aclarar algo (ADR 167).
     await page.getByLabel(/^Descripción u observaciones/).fill('Los de puño largo');
@@ -66,7 +66,7 @@ test.describe('Pedidos', () => {
     const que = `Mecha ${Math.random().toString(36).slice(2, 7)}`;
     await ingresar(page, 'tecnico@demo.gior');
     await page.goto('/admin/solicitudes/nueva');
-    await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'Insumo' });
+    await elegirOpcion(page.getByLabel('Qué tipo de pedido'), { label: 'Insumo' });
     await page.getByLabel('Descripción u observaciones').fill(que);
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('Listo. Enviamos el pedido.')).toBeVisible();
@@ -91,7 +91,7 @@ test.describe('Pedidos', () => {
   test('no hay: a compras, llega, y se puede rechazar con motivo', async ({ page }) => {
     await ingresar(page, 'tecnico2@demo.gior');
     await page.goto('/admin/solicitudes/nueva');
-    await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'Ropa de trabajo' });
+    await elegirOpcion(page.getByLabel('Qué tipo de pedido'), { label: 'Ropa de trabajo' });
     await page.getByLabel('Descripción u observaciones').fill('Botines de seguridad');
     await page.getByLabel('Talle').fill('42');
     await page.getByLabel('Es urgente').check();
@@ -159,8 +159,8 @@ test.describe('Pedidos', () => {
     // Tipo nuevo: lleva el local, lo atiende el área nueva.
     await page.getByRole('button', { name: 'Nuevo tipo de pedido' }).click();
     await page.getByLabel('Nombre').fill(`Lámparas ${sufijo}`);
-    await page.getByLabel('Categoría').selectOption({ label: 'Repuesto' });
-    await page.getByLabel('Lo atiende').selectOption({ label: `Suministro ${sufijo}` });
+    await elegirOpcion(page.getByLabel('Categoría'), { label: 'Repuesto' });
+    await elegirOpcion(page.getByLabel('Lo atiende'), { label: `Suministro ${sufijo}` });
     await page.getByLabel('Lleva el local').check();
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Tipo de pedido guardado.')).toBeVisible();
@@ -168,7 +168,7 @@ test.describe('Pedidos', () => {
     // El técnico lo pide: sin local no sale; con local va directo al área.
     await ingresar(page, 'tecnico@demo.gior');
     await page.goto('/admin/solicitudes/nueva');
-    await page.getByLabel('Qué tipo de pedido').selectOption({ label: `Lámparas ${sufijo}` });
+    await elegirOpcion(page.getByLabel('Qué tipo de pedido'), { label: `Lámparas ${sufijo}` });
     await elegirEnDesplegable(page, /^Artículo 1/, 'GUA-NIT · Guantes de nitrilo');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('Este tipo de pedido lleva el local.')).toBeVisible();
@@ -187,7 +187,7 @@ test.describe('Pedidos', () => {
     // El pañol la pasa a compras.
     await ingresar(page);
     await page.goto(url);
-    await page.getByLabel('Sector', { exact: true }).selectOption({ label: 'Compras' });
+    await elegirOpcion(page.getByLabel('Sector', { exact: true }), { label: 'Compras' });
     await page.getByRole('button', { name: 'Pasar a otro sector' }).click();
     await expect(page.getByText('Listo. Se actualizó el pedido.')).toBeVisible();
     await expect(page.getByRole('main').getByText('En compras', { exact: true }).first()).toBeVisible();
@@ -199,7 +199,7 @@ test.describe('Pedidos', () => {
   test('el pañol entrega una herramienta desde la solicitud y queda entregada (ADR 097)', async ({ page }) => {
     await ingresar(page, 'tecnico2@demo.gior');
     await page.goto('/admin/solicitudes/nueva');
-    await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'Herramienta' });
+    await elegirOpcion(page.getByLabel('Qué tipo de pedido'), { label: 'Herramienta' });
     await page.getByLabel('Descripción u observaciones').fill('Detector de fugas');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('Listo. Enviamos el pedido.')).toBeVisible();
@@ -212,7 +212,15 @@ test.describe('Pedidos', () => {
     const entregar = page.getByRole('region', { name: 'Prestar o asignar' });
     await entregar.getByRole('button', { name: 'Entregar herramienta' }).click();
     await expect(page.getByText('Elegí la herramienta.')).toBeVisible();
-    await entregar.getByLabel('Herramienta', { exact: true }).selectOption({ index: 1 });
+    // ADR 171: toda lista desplegable tiene Buscar.
+    const herramienta = entregar.getByLabel('Herramienta', { exact: true });
+    await herramienta.click();
+    const nombre = (await page.getByRole('listbox').getByRole('option').nth(1).innerText()).split('\n')[0]!.trim();
+    await page.getByRole('combobox', { name: 'Buscar en Herramienta' }).fill('zzzz');
+    await expect(page.getByText('No hay opciones con ese nombre.')).toBeVisible();
+    await page.getByRole('combobox', { name: 'Buscar en Herramienta' }).fill(nombre);
+    await page.getByRole('listbox').getByRole('option').first().click();
+    await expect(herramienta).toContainText(nombre);
     await entregar.getByRole('button', { name: 'Entregar herramienta' }).click();
     await expect(page.getByText('Listo. Le avisamos al técnico para que la confirme y firme en su app.')).toBeVisible();
     await expect(page.getByRole('main').getByText('Entregada', { exact: true }).first()).toBeVisible();

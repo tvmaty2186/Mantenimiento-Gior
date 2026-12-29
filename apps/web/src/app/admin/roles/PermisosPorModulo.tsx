@@ -105,7 +105,7 @@ export function PermisosPorModulo({ rol, editable }: { rol: RolConPermisos; edit
                         disabled={!editable || guardando}
                         onChange={(e) => poner(codigo, e.target.value as Alcance)}
                         aria-label={`${textos.etiquetas.alcance}: ${PERMISOS[codigo].descripcion}`}
-                        className="w-auto"
+                        className="w-44 max-w-full"
                       >
                         {opciones.map((a) => (
                           <option key={a} value={a}>

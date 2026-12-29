@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion } from './ayudas';
 
 test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
   test.beforeEach(async ({ page }) => {
@@ -20,7 +20,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await page.getByLabel(/^Descripción u observaciones/).fill('Los de puño largo');
     await page.getByRole('button', { name: 'Agregar renglón' }).click();
     await page.getByLabel(/^Descripción/).nth(1).fill('Taladro percutor');
-    await page.getByLabel('Categoría').nth(1).selectOption({ label: 'Herramienta' });
+    await elegirOpcion(page.getByLabel('Categoría').nth(1), { label: 'Herramienta' });
     await page.getByRole('button', { name: 'Crear entrega' }).click();
     await expect(page.getByText('Listo. Le avisamos al técnico.')).toBeVisible();
     await expect(page.getByText('Taladro percutor')).toBeVisible();
@@ -29,8 +29,8 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
 
     // Simulamos que el celular de Tamara llega al pañol: avisa a los dos.
     await irAlMenu(page, 'Personal', 'Seguimiento GPS');
-    await page.getByRole('region', { name: 'Simular (solo demo)' }).getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tamara Técnica' });
-    await page.getByLabel('Lugar').selectOption({ label: 'Taller y pañol Barracas' });
+    await elegirOpcion(page.getByRole('region', { name: 'Simular (solo demo)' }).getByLabel('Técnico', { exact: true }), { label: 'Tamara Técnica' });
+    await elegirOpcion(page.getByLabel('Lugar'), { label: 'Taller y pañol Barracas' });
     await page.getByRole('button', { name: 'Simular llegada' }).click();
     await expect(page.getByText(/Se avisó de \d+ entregas?\./)).toBeVisible();
     await page.getByRole('link', { name: /^Avisos/ }).click();
@@ -77,7 +77,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     const enVivo = page.getByRole('region', { name: 'Ubicación en vivo' });
     await enVivo.getByRole('button', { name: 'Pedir ubicación' }).click();
     await expect(enVivo.getByText('Elegí el técnico.')).toBeVisible();
-    await enVivo.getByLabel('Técnico', { exact: true }).selectOption({ label: 'Tomás Técnico' });
+    await elegirOpcion(enVivo.getByLabel('Técnico', { exact: true }), { label: 'Tomás Técnico' });
     await enVivo.getByRole('button', { name: 'Pedir ubicación' }).click();
     await expect(enVivo.getByText('Le pedimos la ubicación. Aparece acá y en el mapa cuando el celular responda.')).toBeVisible();
     // En la demo el celular responde al instante con su última posición.
@@ -182,7 +182,7 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     const lista = page.getByRole('region', { name: 'Locales que piden atención' });
     await expect(lista.getByRole('row').nth(1)).toBeVisible();
 
-    await page.getByLabel('Qué locales').selectOption({ label: 'Solo los que piden asistencia' });
+    await elegirOpcion(page.getByLabel('Qué locales'), { label: 'Solo los que piden asistencia' });
     await page.getByRole('button', { name: 'Filtrar el mapa' }).click();
     await expect(page).toHaveURL(/ver=asistencia/);
     await expect(mapa.locator('.gior-pin').first()).toBeVisible();

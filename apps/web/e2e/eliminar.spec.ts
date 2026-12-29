@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirOpcion } from './ayudas';
 
 // Borrar para siempre lo que nunca se usó (ADR 105).
 test.describe('Eliminar lo que nunca se usó', () => {
@@ -12,7 +12,7 @@ test.describe('Eliminar lo que nunca se usó', () => {
     await page.goto('/admin/stock/articulos/nuevo');
     await page.getByLabel('Código').fill('prueba-borrar');
     await page.getByLabel('Nombre').fill('Artículo de prueba para borrar');
-    await page.getByLabel('Categoría').selectOption({ label: 'Insumo' });
+    await elegirOpcion(page.getByLabel('Categoría'), { label: 'Insumo' });
     await page.getByRole('button', { name: 'Crear artículo' }).click();
     await expect(page.getByText('Se creó el artículo.')).toBeVisible();
 

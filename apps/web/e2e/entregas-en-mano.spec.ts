@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { elegirEnDesplegable, firmar, ingresar } from './ayudas';
+import { elegirEnDesplegable, firmar, ingresar, elegirOpcion } from './ayudas';
 
 /** El pañol registra una entrega en mano a Tomás y devuelve su dirección. */
 async function entregarEnMano(page: Page, que: string) {
@@ -9,7 +9,7 @@ async function entregarEnMano(page: Page, que: string) {
   await expect(page.getByRole('button', { name: 'Dónde retira', exact: true })).toHaveCount(0);
   await elegirEnDesplegable(page, 'Técnico', 'Tomás Técnico');
   await page.getByLabel(/^Descripción/).fill(que);
-  await page.getByLabel('Categoría').selectOption({ label: 'EPP' });
+  await elegirOpcion(page.getByLabel('Categoría'), { label: 'EPP' });
   await page.getByRole('button', { name: 'Entregar ahora' }).click();
   await expect(page.getByText('Listo. Le avisamos al técnico para que confirme y firme en su app.')).toBeVisible();
   await expect(page.getByText('Por confirmar')).toBeVisible();

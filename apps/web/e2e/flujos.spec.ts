@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirOpcion } from './ayudas';
 
 test('contraseña incorrecta muestra un mensaje claro', async ({ page }) => {
   await page.goto('/ingresar');
@@ -79,14 +79,14 @@ test('cambiar un permiso, guardar y verlo después de recargar', async ({ page }
   await ingresar(page);
   await page.goto('/admin/roles');
   const celda = page.getByLabel('Crear locales para Técnico');
-  const original = await celda.inputValue();
+  const original = (await celda.getAttribute('data-valor')) ?? '';
   const nuevo = original === 'empresa' ? '' : 'empresa';
 
   // Recién cargada, la tabla (es grande) puede no estar lista todavía y perder el cambio: se repite hasta que lo toma.
   const elegir = (antes: string, valor: string) =>
     expect(async () => {
-      await celda.selectOption(antes);
-      await celda.selectOption(valor);
+      await elegirOpcion(celda, antes);
+      await elegirOpcion(celda, valor);
       await expect(page.getByText('Tenés cambios sin guardar.')).toBeVisible({ timeout: 1000 });
     }).toPass();
   await elegir(original, nuevo);
@@ -94,7 +94,7 @@ test('cambiar un permiso, guardar y verlo después de recargar', async ({ page }
   await expect(page.getByText('Los cambios se guardaron.')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByLabel('Crear locales para Técnico')).toHaveValue(nuevo);
+  await expect(page.getByLabel('Crear locales para Técnico')).toHaveAttribute('data-valor', nuevo);
 
   // Dejar todo como estaba.
   await elegir(nuevo, original);

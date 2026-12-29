@@ -17,6 +17,7 @@ import { EscanearQr } from './qr';
 import { Ubicacion } from './ubicacion';
 import { EquiposLocal, Tareas, type DatosRelevamiento } from './relevamiento';
 import { leerNumero } from '@/utils/numeros';
+import { filtrarOpciones } from '@/utils/opciones';
 
 /**
  * Dónde se suben las fotos, firmas y archivos: a la OT (ADR 043). Con `relevamiento`, los equipos del local y
@@ -88,6 +89,23 @@ function EntradaNumero({
         alCambiar(leerNumero(t));
       }}
     />
+  );
+}
+
+/** "Lista desplegable" del formulario: con Buscar arriba (ADR 171). La elegida queda siempre a la vista. */
+function ListaConBuscar({
+  opciones, valor, alCambiar,
+}: { opciones: Array<{ id: string; texto: string }>; valor: ValorCampo | undefined; alCambiar: (v: ValorCampo | undefined) => void }) {
+  const [buscado, setBuscado] = useState('');
+  const visibles = filtrarOpciones(opciones, buscado, typeof valor === 'string' ? valor : null);
+  return (
+    <>
+      <Campo etiqueta={textos.etiquetas.buscar} value={buscado} onChangeText={setBuscado} autoCorrect={false} />
+      {visibles.map((o) => (
+        <Opcion key={o.id} tipo="radio" marcada={valor === o.id} onPress={() => alCambiar(o.id)}>{o.texto}</Opcion>
+      ))}
+      {visibles.length === 0 ? <Text style={estilos.nota}>{textos.mensajes.sinOpciones}</Text> : null}
+    </>
   );
 }
 
@@ -168,6 +186,11 @@ function Pregunta({
     case 'fecha_hora':
       return <EntradaFecha tipo={c.tipo} valor={valor} alCambiar={alCambiar} {...comun} />;
     case 'lista':
+      return (
+        <Grupo {...comun}>
+          <ListaConBuscar opciones={c.config.opciones} valor={valor} alCambiar={alCambiar} />
+        </Grupo>
+      );
     case 'opcion_unica':
       return (
         <Grupo {...comun}>

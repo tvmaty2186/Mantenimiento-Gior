@@ -1,7 +1,7 @@
 export { cx } from './cx';
 export { Boton, clasesBoton, type BotonProps, type VarianteBoton, type TamanoBoton } from './componentes/Boton';
 export { GrupoBotones } from './componentes/GrupoBotones';
-export { AreaTexto, Campo, Casilla, Entrada, EntradaArchivo, EntradaContrasena, Selector } from './componentes/Campo';
+export { AreaTexto, Campo, Casilla, Entrada, EntradaArchivo, EntradaContrasena } from './componentes/Campo';
 export { EntradaFecha, type TipoNativoFecha } from './componentes/EntradaFecha';
 export { Insignia, type TonoEstado } from './componentes/Insignia';
 export { Alerta } from './componentes/Alerta';
@@ -10,6 +10,7 @@ export * from './componentes/tabla/logica';
 export { textos, LIMITES } from './textos/es-AR';
 export { BarraEstados, type PasoEstado } from './componentes/BarraEstados';
 export { PanelFirma, VerFirma } from './componentes/PanelFirma';
+export { Selector } from './componentes/desplegable/Selector';
 export { Desplegable, type DesplegableProps } from './componentes/desplegable/Desplegable';
 export { agrupar, buscar, type OpcionDesplegable } from './componentes/desplegable/logica';
 export { Ventana } from './componentes/Ventana';

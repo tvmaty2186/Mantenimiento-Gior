@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirOpcion } from './ayudas';
 
 /** Entregar una parte de un pedido (ADR 129) desde su tarjeta, con "Otra forma" (ADR 169). */
 test.describe('Entregar una parte de un pedido', () => {
@@ -46,7 +46,7 @@ test.describe('Entregar una parte de un pedido', () => {
   test('lo que no sale ahora pasa a compras', async ({ page }) => {
     await ingresar(page, 'tecnico2@demo.gior');
     await page.goto('/admin/solicitudes/nueva');
-    await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'Repuesto' });
+    await elegirOpcion(page.getByLabel('Qué tipo de pedido'), { label: 'Repuesto' });
     await page.getByLabel('Descripción u observaciones').fill('Rodamiento 6204');
     await page.getByLabel(/^Cantidad/).fill('3');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();

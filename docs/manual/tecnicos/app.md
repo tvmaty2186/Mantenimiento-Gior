@@ -283,6 +283,7 @@ Se responden dentro de la OT, en la tarjeta de cada formulario (ADR 149). Ya no 
 | "Podés guardar un borrador y seguir después. Al enviar, ya no se puede cambiar." | Ayuda | Explica la pantalla |
 | Preguntas de texto, número, medición, escala, opciones, Sí / No y checklist (Bien, Mal, No aplica) | Campos | Se responden tocando o escribiendo. Las que no dicen "(opcional)" son obligatorias |
 | Tareas para tildar | Casillas numeradas | Tocá cada tarea cuando la hiciste: queda en verde. Arriba dice "2 de 5 hechas". Si te equivocaste, tocala de nuevo. Podés guardar el borrador y seguir después. Si la lista no dice "(opcional)", hay que tildar todas para enviar ("Faltan tareas por tildar.") | Si el formulario la tiene |
+| Buscar | Campo | En una lista larga, escribí parte del nombre y quedan las que coinciden | Solo en las preguntas de lista desplegable |
 | Fuera de rango | Insignia | La medición está fuera de lo aceptable |
 | Elegir fecha · Elegir hora | Botones | Abren el calendario o el reloj del celular (24 h). La fecha queda escrita dd/mm/aaaa y la hora hh:mm |
 | Sacar foto · Elegir de la galería | Botones | Agregan una foto (se achica sola) y la muestran en miniatura. Según la pregunta aparece uno o los dos |

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirOpcion } from './ayudas';
 
 /** Plan en varios locales (ADR 052). */
 test.describe('Plan en varios locales', () => {
@@ -32,15 +32,15 @@ test.describe('Plan en varios locales', () => {
     await expect(page.getByText('Planes que se van a crear: 2')).toBeVisible();
 
     // Por tipo: un plan por cada termotanque de esos locales (hay uno, en Belgrano) y se sugiere su formulario.
-    await page.getByLabel(/^Tipo de equipo/).selectOption({ label: 'Termotanque' });
+    await elegirOpcion(page.getByLabel(/^Tipo de equipo/), { label: 'Termotanque' });
     await expect(page.getByText('Se va a crear 1 plan.')).toBeVisible();
     await page.getByRole('button', { name: /^Formulario/ }).click();
     await expect(page.getByRole('listbox').getByRole('group', { name: 'Sugeridos' }).getByRole('option')).toHaveText(['Revisión de termotanque']);
     await page.keyboard.press('Escape');
 
     // Sin tipo: uno por local.
-    await page.getByLabel(/^Tipo de equipo/).selectOption({ label: 'Sin equipo (uno por local)' });
-    await page.getByLabel('Frecuencia').selectOption({ label: 'Meses' });
+    await elegirOpcion(page.getByLabel(/^Tipo de equipo/), { label: 'Sin equipo (uno por local)' });
+    await elegirOpcion(page.getByLabel('Frecuencia'), { label: 'Meses' });
     await page.getByLabel('Cada', { exact: true }).fill('3');
     // Lejos en el tiempo: así no genera OTs ahora (no cambia lo que ven las otras pruebas).
     const enUnAnio = new Date(Date.now() + 400 * 86_400_000).toISOString().slice(0, 10).split('-').reverse().join('/');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, elegirEnDesplegable } from './ayudas';
+import { ingresar, elegirEnDesplegable, elegirOpcion } from './ayudas';
 
 /** Para qué se usa cada formulario y sugerencias al armar OTs y planes (ADR 051). */
 test.describe('Formularios: para qué se usan', () => {
@@ -15,7 +15,7 @@ test.describe('Formularios: para qué se usan', () => {
     await page.getByRole('button', { name: 'Crear formulario' }).click();
     await expect(page).toHaveURL(/\/admin\/formularios\/frm-.+/);
 
-    await page.getByLabel('Para qué se usa').selectOption({ label: 'Tipos de equipo' });
+    await elegirOpcion(page.getByLabel('Para qué se usa'), { label: 'Tipos de equipo' });
     // Sin tipo elegido no deja guardar.
     await page.getByRole('button', { name: 'Guardar borrador' }).click();
     await expect(page.getByText('Elegí al menos un tipo de equipo.')).toBeVisible();

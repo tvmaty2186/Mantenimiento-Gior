@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import writeExcelFile from 'write-excel-file/node';
-import { esperarSinProblemas, ingresar } from './ayudas';
+import { esperarSinProblemas, ingresar, elegirOpcion } from './ayudas';
 
 async function excel(filas: Array<Array<string | number>>) {
   const datos = filas.map((f) => f.map((v) => ({ value: v, type: typeof v === 'number' ? Number : String })));
@@ -8,7 +8,7 @@ async function excel(filas: Array<Array<string | number>>) {
 }
 
 async function subir(page: Page, tipo: 'Locales' | 'Equipos' | 'Artículos de stock' | 'Herramientas' | 'Personal', nombre: string, contenido: Buffer) {
-  await page.getByLabel('Qué querés importar').selectOption({ label: tipo });
+  await elegirOpcion(page.getByLabel('Qué querés importar'), { label: tipo });
   await page.getByLabel('Archivo de Excel (.xlsx)').setInputFiles({
     name: nombre,
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

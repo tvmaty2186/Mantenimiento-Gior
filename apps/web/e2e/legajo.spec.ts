@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar } from './ayudas';
+import { elegirEnDesplegable, ingresar, elegirOpcion } from './ayudas';
 
 /** Legajo de cada persona, invitación por WhatsApp e ingreso con nombre de usuario (ADR 093). */
 test.describe('Legajo', () => {
@@ -18,7 +18,7 @@ test.describe('Legajo', () => {
     await expect(page.getByLabel(/^Nombre de usuario/)).toHaveValue(`lperez${sufijo}`);
     await page.getByLabel(/^Teléfono \(WhatsApp\)/).fill('11 5555-0000');
     await elegirEnDesplegable(page, 'Rol', 'Técnico');
-    await page.getByLabel(/^Talle de remera/).selectOption('M');
+    await elegirOpcion(page.getByLabel(/^Talle de remera/), 'M');
     await page.getByRole('button', { name: 'Invitar' }).click();
     await expect(page.getByRole('heading', { name: 'Invitación lista' })).toBeVisible();
     const whatsapp = page.getByRole('link', { name: 'Mandar por WhatsApp' });
@@ -33,7 +33,7 @@ test.describe('Legajo', () => {
     await page.goto('/admin/mi-legajo');
     await expect(page.getByRole('heading', { name: 'Mi legajo', level: 1 })).toBeVisible();
     await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Lucas');
-    await expect(page.getByLabel(/^Talle de remera/)).toHaveValue('M');
+    await expect(page.getByLabel(/^Talle de remera/)).toHaveAttribute('data-valor', 'M');
     await page.getByLabel(/^Talle de zapatos/).fill('42');
     await page.getByRole('button', { name: 'Guardar legajo' }).click();
     await expect(page.getByText('Listo. Se guardó el legajo.')).toBeVisible();

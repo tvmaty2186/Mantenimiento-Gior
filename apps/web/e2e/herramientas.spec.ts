@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { abrirHistorial, confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu } from './ayudas';
+import { abrirHistorial, confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion } from './ayudas';
 
 /** Herramientas con código, asignaciones y préstamos (ADR 036). */
 test.describe('Herramientas', () => {
@@ -66,7 +66,7 @@ test.describe('Herramientas', () => {
     await expect(page.getByText('Préstamo extendido')).toBeVisible();
 
     // Devuelve dañada: pide nota y va a reparación.
-    await page.getByLabel('Cómo volvió').selectOption({ label: 'Dañada' });
+    await elegirOpcion(page.getByLabel('Cómo volvió'), { label: 'Dañada' });
     await expect(page.getByRole('img', { name: 'Firma' })).toHaveCount(1); // Solo la de la recepción, en el Historial.
     await page.getByRole('button', { name: 'Registrar devolución' }).click();
     await expect(page.getByText('Contá qué le pasó.')).toBeVisible();
@@ -80,7 +80,7 @@ test.describe('Herramientas', () => {
     await expect(page.getByText('Se trabó el mecanismo')).toBeVisible();
 
     // Reparada: vuelve a estar disponible.
-    await page.getByLabel('Nuevo estado').selectOption({ label: 'Disponible' });
+    await elegirOpcion(page.getByLabel('Nuevo estado'), { label: 'Disponible' });
     await page.getByRole('button', { name: 'Cambiar estado' }).click();
     await expect(page.getByText('Listo. Se cambió el estado.')).toBeVisible();
     await page.goto(url);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Check, ChevronDown, Pencil, Plus, X } from 'lucide-react';
 import { cx } from '../../cx';
 import { textos } from '../../textos/es-AR';
@@ -8,7 +8,7 @@ import { agrupar, alternar, buscar, type OpcionDesplegable } from './logica';
 
 export interface DesplegableProps {
   /** Nombre del campo: se envía un valor por cada opción elegida (como las casillas). */
-  name: string;
+  name?: string;
   opciones: OpcionDesplegable[];
   /** Ids elegidos (controlado). */
   valor: string[];
@@ -28,11 +28,18 @@ export interface DesplegableProps {
    */
   /** Lápiz en cada opción para editarla. Borrar NO se hace desde una lista (un toque sin querer borraba un local o un técnico). */
   gestionar?: { editar: (opcion: OpcionDesplegable) => void };
-  disabled?: boolean;
+  disabled?: boolean | undefined;
+  compacto?: boolean;
+  /**
+   * La lista abierta va suelta sobre la pantalla: no la recorta una tabla con desplazamiento y, si el campo es angosto,
+   * es más ancha que él (para que entre Buscar).
+   */
+  suelta?: boolean;
+  'aria-label'?: string | undefined;
   /** Los pone `Campo` (etiqueta, ayuda y error). */
-  id?: string;
-  'aria-describedby'?: string;
-  'aria-invalid'?: boolean;
+  id?: string | undefined;
+  'aria-describedby'?: string | undefined;
+  'aria-invalid'?: boolean | undefined;
 }
 
 /**
@@ -52,7 +59,10 @@ export function Desplegable({
   crear,
   gestionar,
   disabled,
+  compacto = false,
+  suelta = false,
   id,
+  'aria-label': ariaLabel,
   'aria-describedby': describe,
   'aria-invalid': invalido,
 }: DesplegableProps) {
@@ -65,6 +75,7 @@ export function Desplegable({
   const [activa, setActiva] = useState(0);
   const [haciaArriba, setHaciaArriba] = useState(false);
   const [altoMaximo, setAltoMaximo] = useState<number | undefined>(undefined);
+  const [lugarSuelta, setLugarSuelta] = useState<CSSProperties>({});
   const [verElegidas, setVerElegidas] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -95,22 +106,29 @@ export function Desplegable({
       if (!boton.current) return;
       const deseado = Math.min(24 * rem, window.innerHeight * 0.7);
       const { abajo, arriba } = lugar();
-      const arribaMejor = abajo < deseado && arriba > abajo;
+      // Hacia abajo mientras entre algo razonable: abrir para arriba tapa el título del campo.
+      const arribaMejor = abajo < Math.min(deseado, 16 * rem) && arriba > abajo;
       setHaciaArriba(arribaMejor);
       setAltoMaximo(Math.max(Math.min(deseado, arribaMejor ? arriba : abajo), 6 * rem));
+      if (!suelta) return;
+      const r = boton.current.getBoundingClientRect();
+      const pantalla = document.documentElement.clientWidth;
+      const ancho = Math.min(Math.max(r.width, 16 * rem), pantalla - 16);
+      const left = Math.max(8, Math.min(r.left, pantalla - ancho - 8));
+      setLugarSuelta({ width: ancho, left, ...(arribaMejor ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }) });
     };
     const { abajo, arriba } = lugar();
     if (Math.max(abajo, arriba) < Math.min(24 * rem, window.innerHeight * 0.7, 14 * rem)) boton.current.scrollIntoView({ block: 'center' });
     medir();
     // En pantallas táctiles no se abre el teclado solo (tapaba la mitad de la lista). Sin desplazar la página.
     if (window.matchMedia('(pointer: fine)').matches) entrada.current?.focus({ preventScroll: true });
-    window.addEventListener('scroll', medir, { passive: true });
+    window.addEventListener('scroll', medir, { passive: true, capture: true });
     window.addEventListener('resize', medir);
     return () => {
-      window.removeEventListener('scroll', medir);
+      window.removeEventListener('scroll', medir, { capture: true });
       window.removeEventListener('resize', medir);
     };
-  }, [abierto]);
+  }, [abierto, suelta]);
 
   useEffect(() => {
     if (!abierto) return;
@@ -138,6 +156,14 @@ export function Desplegable({
   const elegirTodas = () => {
     const ids = visibles.map((o) => o.id);
     alCambiar(todasElegidas ? valor.filter((v) => !ids.includes(v)) : [...valor, ...ids.filter((v) => !valor.includes(v))]);
+  };
+
+  const abrir = () => {
+    // El buscador se anuncia "Buscar en <campo>" (prueba con usuario inexperto).
+    setNombreCampo(ariaLabel ?? boton.current?.labels?.[0]?.textContent?.trim() ?? '');
+    // Opción única: arranca parada en la elegida, a la vista.
+    setActiva(multiple ? 0 : Math.max(0, visibles.findIndex((o) => valor.includes(o.id))));
+    setAbierto(true);
   };
 
   const tocarCrear = () => {
@@ -192,9 +218,7 @@ export function Desplegable({
 
   return (
     <div ref={raiz} className="relative flex min-w-0 flex-col gap-2">
-      {valor.map((v) => (
-        <input key={v} type="hidden" name={name} value={v} />
-      ))}
+      {name ? valor.map((v) => <input key={v} type="hidden" name={name} value={v} />) : null}
       <div className="flex min-w-0 items-center gap-1">
         <button
           ref={boton}
@@ -204,16 +228,19 @@ export function Desplegable({
           aria-haspopup="listbox"
           aria-expanded={abierto}
           aria-controls={abierto ? idLista : undefined}
+          aria-label={ariaLabel ? `${ariaLabel}: ${mostrado}` : undefined}
+          data-valor={multiple ? undefined : (valor[0] ?? '')}
           aria-describedby={describe}
           aria-invalid={invalido}
-          onClick={() => {
-            if (abierto) return cerrar();
-            // El buscador se anuncia "Buscar en <campo>" (prueba con usuario inexperto).
-            setNombreCampo(boton.current?.labels?.[0]?.textContent?.trim() ?? '');
-            setAbierto(true);
+          onClick={() => (abierto ? cerrar() : abrir())}
+          onKeyDown={(e) => {
+            if (abierto || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+            e.preventDefault();
+            abrir();
           }}
           className={cx(
-            'flex h-11 w-full min-w-0 items-center gap-2 rounded border border-borde-campo bg-fondo pl-3 pr-2 text-left text-base sm:h-10',
+            'flex h-11 w-full min-w-0 items-center gap-2 rounded border border-borde-campo bg-fondo pl-3 pr-2 text-left text-base text-texto',
+            compacto ? 'sm:h-9' : 'sm:h-10',
             'aria-[invalid=true]:border-2 aria-[invalid=true]:border-peligro disabled:cursor-not-allowed disabled:bg-superficie-2',
           )}
         >
@@ -290,10 +317,10 @@ export function Desplegable({
       {abierto ? (
         <div
           data-flotante
-          style={altoMaximo ? { maxHeight: altoMaximo } : undefined}
+          style={{ ...(altoMaximo ? { maxHeight: altoMaximo } : {}), ...(suelta ? lugarSuelta : {}) }}
           className={cx(
-            'absolute inset-x-0 z-40 flex flex-col overflow-hidden rounded border border-borde bg-fondo shadow-lg',
-            haciaArriba ? 'bottom-full mb-1' : 'top-11 mt-1 sm:top-10',
+            'z-40 flex flex-col overflow-hidden rounded border border-borde bg-fondo shadow-lg',
+            suelta ? 'fixed text-left font-normal' : haciaArriba ? 'absolute inset-x-0 bottom-full mb-1' : 'absolute inset-x-0 top-11 mt-1 sm:top-10',
           )}
         >
           <div className="shrink-0 border-b border-borde p-2">
@@ -372,6 +399,7 @@ export function Desplegable({
                             id={`${idLista}-${i}`}
                             role="option"
                             aria-selected={elegida}
+                            data-valor={o.id}
                             onPointerDown={(e) => e.preventDefault()}
                             onClick={() => elegir(o)}
                             onPointerMove={() => setActiva(i)}

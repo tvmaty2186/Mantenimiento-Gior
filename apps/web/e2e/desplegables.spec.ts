@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ANCHOS, completarNuevaOt, controlarAccesibilidad, elegidasEn, elegirEnDesplegable, esperarSinProblemas, ingresar } from './ayudas';
+import { ANCHOS, completarNuevaOt, controlarAccesibilidad, elegidasEn, elegirEnDesplegable, esperarSinProblemas, ingresar, elegirOpcion } from './ayudas';
 
 /** Listas desplegables (ADR 058): buscar, elegir varias, crear desde la lista, Sugeridos / Otros con motivo. */
 test.describe('Desplegables', () => {
@@ -37,7 +37,7 @@ test.describe('Desplegables', () => {
     await page.goto('/admin/ordenes/nueva');
     await elegirEnDesplegable(page, 'Local', 'Belgrano');
     await page.getByLabel('Título', { exact: true }).fill('Revisar la heladera nueva');
-    await page.getByLabel('Prioridad').selectOption('alta');
+    await elegirOpcion(page.getByLabel('Prioridad'), 'alta');
     await elegirEnDesplegable(page, 'Especialidad (opcional)', 'Refrigeración');
 
     // Los equipos son solo los del local elegido (filtro estricto) y abajo está "+ Nuevo equipo".
@@ -56,7 +56,7 @@ test.describe('Desplegables', () => {
     await expect(page.getByText('Guardaste el equipo y ya quedó elegido.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Belgrano');
     await expect(page.getByLabel('Título', { exact: true })).toHaveValue('Revisar la heladera nueva');
-    await expect(page.getByLabel('Prioridad')).toHaveValue('alta');
+    await expect(page.getByLabel('Prioridad')).toHaveAttribute('data-valor', 'alta');
     await expect(page.getByRole('button', { name: 'Especialidad (opcional)', exact: true })).toHaveText('Refrigeración');
     await expect(elegidasEn(page).first()).toContainText('Heladera exhibidora');
     await completarNuevaOt(page);
@@ -210,7 +210,7 @@ test.describe('Desplegables', () => {
     await page.getByRole('link', { name: 'Nuevo formulario' }).click();
     await page.getByLabel('Nombre', { exact: true }).fill('Muchos tipos');
     await page.getByRole('button', { name: 'Crear formulario' }).click();
-    await page.getByLabel('Para qué se usa').selectOption({ label: 'Tipos de equipo' });
+    await elegirOpcion(page.getByLabel('Para qué se usa'), { label: 'Tipos de equipo' });
     const campo = page.getByRole('button', { name: 'Tipos de equipo', exact: true });
     await campo.click();
     const total = await page.getByRole('listbox').getByRole('option').count();

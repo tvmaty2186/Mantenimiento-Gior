@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { ingresar, elegirOpcion } from './ayudas';
 
 /** Cuadrillas en vivo y vehículos (ADR 155). En la demo hoy Tomás está en Belgrano y Tamara en Recoleta. */
 test.describe('Cuadrillas en vivo y vehículos', () => {
@@ -39,7 +39,7 @@ test.describe('Cuadrillas en vivo y vehículos', () => {
     const ventana = page.getByRole('dialog', { name: /^Vehículo: Cuadrilla/ });
     await expect(ventana.getByText('Kangoo 3')).toHaveCount(0);
     await ventana.getByLabel(/^Partner 2/).check();
-    await ventana.getByLabel('Quién lo lleva').selectOption({ label: 'Tomás Técnico' });
+    await elegirOpcion(ventana.getByLabel('Quién lo lleva'), { label: 'Tomás Técnico' });
     await ventana.getByRole('button', { name: 'Darle el vehículo' }).click();
     await expect(page.getByText('Listo. Le llegó el aviso para que lo reciba.')).toBeVisible();
 

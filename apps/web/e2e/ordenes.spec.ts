@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { abrirHistorial, completarNuevaOt, elegidasEn, elegirEnDesplegable, ingresar } from './ayudas';
+import { abrirHistorial, completarNuevaOt, elegidasEn, elegirEnDesplegable, ingresar, elegirOpcion } from './ayudas';
 
 test.describe('Órdenes de trabajo', () => {
   test.beforeEach(async ({ page }) => {
@@ -14,7 +14,7 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveText('Palermo Soho');
     await expect(elegidasEn(page).first()).toContainText('Horno convector');
     await page.getByLabel('Título', { exact: true }).fill('Horno no enciende');
-    await page.getByLabel('Prioridad').selectOption('urgente');
+    await elegirOpcion(page.getByLabel('Prioridad'), 'urgente');
     // Formulario y fecha son obligatorios (ADR 133); el técnico es opcional (ADR 165).
     await completarNuevaOt(page);
     await page.getByRole('button', { name: 'Crear OT' }).click();
@@ -27,7 +27,7 @@ test.describe('Órdenes de trabajo', () => {
     // Tomás quedó asignado al crearla; se suma Tamara como principal.
     await expect(elegidasEn(page.getByRole('region', { name: 'Técnicos asignados' }))).toContainText('Tomás Técnico');
     await elegirEnDesplegable(page, 'Técnicos', 'Tamara Técnica');
-    await page.getByLabel('Técnico principal').selectOption({ label: 'Tamara Técnica' });
+    await elegirOpcion(page.getByLabel('Técnico principal'), { label: 'Tamara Técnica' });
     // Se guarda solo al elegir: no hay botón.
     await expect(page.getByRole('button', { name: 'Guardar asignación' })).toHaveCount(0);
     await expect(page.getByText('La asignación se guardó.')).toBeVisible();
@@ -70,7 +70,7 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByLabel('Título')).toHaveValue('Corregir: Temperatura interior y 1 más');
     await expect(page.getByLabel('Descripción')).toHaveValue(/Burletes de la puerta: Mal/);
     await expect(page.getByLabel('Descripción')).not.toHaveValue(/Condensador limpio/);
-    await expect(page.getByLabel('Prioridad')).toHaveValue('alta');
+    await expect(page.getByLabel('Prioridad')).toHaveAttribute('data-valor', 'alta');
   });
 
   test('devolver exige motivo y queda en el historial', async ({ page }) => {

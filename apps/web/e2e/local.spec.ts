@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirHistorial, ingresar } from './ayudas';
+import { abrirHistorial, ingresar, elegirOpcion } from './ayudas';
 
 /** PNG de 1×1 para simular la foto del celular. */
 const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
@@ -71,7 +71,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
     await expect(page).toHaveURL(/\/local\/nuevo\?equipo=/);
     // Con el equipo ya elegido, todo el formulario a la vista (ADR 135).
-    await expect(page.getByLabel(/¿Qué equipo\?/)).toHaveValue(/.+/);
+    await expect(page.getByLabel(/¿Qué equipo\?/)).toHaveAttribute('data-valor', /.+/);
     await expect(page.getByLabel('Contá el problema')).toBeVisible();
   });
 
@@ -115,12 +115,12 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('Escribí qué pasa.').first()).toBeVisible();
     await expect(page.getByLabel(/^Especialidad/)).toBeVisible();
-    await page.getByLabel(/¿Qué equipo\?/).selectOption({ label: 'Horno convector' });
+    await elegirOpcion(page.getByLabel(/¿Qué equipo\?/), { label: 'Horno convector' });
     // La especialidad sale del equipo.
     await expect(page.getByLabel(/^Especialidad/)).toHaveCount(0);
     await page.getByLabel('Contá el problema').fill('Se apaga solo a los 10 minutos.');
-    await expect(page.getByLabel('Prioridad')).toHaveValue('media');
-    await page.getByLabel('Prioridad').selectOption({ label: 'Alta' });
+    await expect(page.getByLabel('Prioridad')).toHaveAttribute('data-valor', 'media');
+    await elegirOpcion(page.getByLabel('Prioridad'), { label: 'Alta' });
     await expect(page.locator('[data-prueba="agregar-video"]')).toHaveCount(0);
     await page.locator('[data-prueba="agregar-foto"]').setInputFiles({ name: 'horno.png', mimeType: 'image/png', buffer: FOTO });
     await expect(page.getByRole('button', { name: 'Quitar foto 1' })).toBeVisible();
@@ -147,11 +147,11 @@ test.describe('Portal del encargado (ADR 068)', () => {
   test('escribe el equipo a mano con su especialidad, o solo cuenta el problema (ADR 157)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
-    await page.getByLabel(/¿Qué equipo\?/).selectOption({ label: 'No está en la lista, lo escribo' });
+    await elegirOpcion(page.getByLabel(/¿Qué equipo\?/), { label: 'No está en la lista, lo escribo' });
     await page.getByLabel(/Escribí qué equipo es/).fill('Anafe de la barra');
-    await page.getByLabel(/^Especialidad/).selectOption({ label: 'Gas' });
+    await elegirOpcion(page.getByLabel(/^Especialidad/), { label: 'Gas' });
     await page.getByLabel('Contá el problema').fill('Pierde gas');
-    await page.getByLabel('Prioridad').selectOption({ label: 'Urgente' });
+    await elegirOpcion(page.getByLabel('Prioridad'), { label: 'Urgente' });
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByRole('heading', { name: 'Anafe de la barra – Pierde gas', level: 1 })).toBeVisible();
     await expect(page.getByRole('main').getByText('Urgente').first()).toBeVisible();

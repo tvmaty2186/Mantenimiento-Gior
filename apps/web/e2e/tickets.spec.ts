@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, elegirEnDesplegable } from './ayudas';
+import { ingresar, elegirEnDesplegable, elegirOpcion } from './ayudas';
 
 test.describe('Tickets de los locales', () => {
   test.beforeEach(async ({ page }) => {
@@ -16,7 +16,7 @@ test.describe('Tickets de los locales', () => {
     // Los tickets se crean desde el portal (ADR 134 y 135); el panel lo devuelve ahí.
     await page.goto('/admin/tickets/nuevo');
     await expect(page).toHaveURL(/\/local\/nuevo$/);
-    await page.getByLabel(/¿Qué equipo\?/).selectOption({ label: 'Cámara frigorífica' });
+    await elegirOpcion(page.getByLabel(/¿Qué equipo\?/), { label: 'Cámara frigorífica' });
     await page.getByLabel('Contá el problema').fill('No enfría');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByText('El ticket se envió.', { exact: false })).toBeVisible();
@@ -165,7 +165,7 @@ test.describe('Tickets de los locales', () => {
     await page.getByRole('button', { name: 'Volver', exact: true }).click();
 
     await page.getByRole('button', { name: 'Unir a otro' }).click();
-    await page.getByLabel('Ticket al que se une').selectOption({ label: 'TK-000001 · Pierde agua la bacha de la cocina' });
+    await elegirOpcion(page.getByLabel('Ticket al que se une'), { label: 'TK-000001 · Pierde agua la bacha de la cocina' });
     await page.getByRole('button', { name: 'Unir tickets' }).click();
     const datos = page.getByRole('region', { name: 'Datos del ticket' });
     await expect(datos).toContainText('Unido a otro');

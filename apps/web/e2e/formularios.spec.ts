@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirHistorial, controlarAccesibilidad, esperarSinProblemas, ingresar } from './ayudas';
+import { abrirHistorial, controlarAccesibilidad, esperarSinProblemas, ingresar, elegirOpcion } from './ayudas';
 
 async function crearFormulario(page: Page, nombre: string) {
   await page.goto('/admin/formularios');
@@ -31,9 +31,9 @@ test.describe('Formularios', () => {
 
     await agregarPregunta(page, 'Texto largo');
     await page.getByLabel('Pregunta', { exact: true }).fill('¿Qué falla?');
-    await page.getByLabel('Depende de la pregunta').selectOption({ label: '¿Funciona bien?' });
-    await page.getByLabel('Valor', { exact: true }).selectOption({ label: 'No' });
-    await page.getByLabel('Qué pasa si se cumple').selectOption('mostrar');
+    await elegirOpcion(page.getByLabel('Depende de la pregunta'), { label: '¿Funciona bien?' });
+    await elegirOpcion(page.getByLabel('Valor', { exact: true }), { label: 'No' });
+    await elegirOpcion(page.getByLabel('Qué pasa si se cumple'), 'mostrar');
     await page.getByRole('button', { name: 'Listo: ¿Qué falla?' }).click();
     await expect(page.getByText('Condicional')).toBeVisible();
 
