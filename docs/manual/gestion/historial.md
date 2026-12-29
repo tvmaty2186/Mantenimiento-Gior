@@ -2,7 +2,7 @@
 
 **Para qué sirve:** ver quién creó, cambió o borró cada dato y cuándo, con lo que había antes y lo que quedó después.
 Nadie lo puede modificar.
-**Quién la ve:** permiso `auditoria.ver` (rol Administrador) y el superadministrador · **Cómo se llega:**
+**Quién la ve:** permiso `auditoria.ver` (rol Gerente) y el superadministrador · **Cómo se llega:**
 Configuración › Historial (`/admin/historial`)
 
 ## Qué hay en la pantalla
@@ -48,6 +48,6 @@ Configuración › Historial (`/admin/historial`)
 
 ## Datos demo para practicar
 - `admin@demo.gior`: cambio del horario de Palermo (hace 2 horas), soldadora a reparación, OT creada por Carlos
-  Coordinador, OT preventiva creada por el Sistema, un sitio borrado, una invitación, un cambio de prioridad hecho
+  Jefe de área, OT preventiva creada por el Sistema, un sitio borrado, una invitación, un cambio de prioridad hecho
   por una persona que ya no está y una fichada de Tomás Técnico.
 - Si cambiás un local, aparece arriba de todo.

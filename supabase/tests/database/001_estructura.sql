@@ -21,12 +21,12 @@ select ok((select count(*) from public.permisos) >= 50, 'El catálogo de permiso
 
 select set_eq(
   $$ select nombre from public.roles where es_plantilla $$,
-  array['Administrador', 'Coordinador', 'Técnico', 'Encargado de local', 'Pañol / Suministro', 'Compras', 'Solo lectura', 'Supervisor regional', 'Administrativo'],
+  array['Gerente', 'Jefe de área', 'Técnico', 'Encargado de local', 'Pañol / Suministro', 'Compras', 'Solo lectura', 'Coordinador regional', 'Administrativo'],
   'Existen las 9 plantillas de roles');
 
 select is(
   (select count(*)::int from public.rol_permisos rp join public.roles r on r.id = rp.rol_id
-    where r.es_plantilla and r.nombre = 'Administrador'),
+    where r.es_plantilla and r.nombre = 'Gerente'),
   (select count(*)::int from public.permisos),
   'La plantilla Administrador tiene todos los permisos');
 

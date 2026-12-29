@@ -9,7 +9,7 @@
 | Enlaces para compartir | Título | Con la ayuda "Mandá por WhatsApp, compartí o copiá el enlace que necesita cada persona." | — |
 | App de técnicos | Tarjeta | "Para los técnicos: bajan la app al celular (Android). Después se actualiza sola." Enlace: `…/app` (baja la última APK) | — |
 | Portal de los locales | Tarjeta | "Para los encargados de cada local: piden arreglos y ven cómo van." Enlace: `…/local` | — |
-| Panel | Tarjeta | "Para quien gestiona: coordinadores, pañol, compras y administración." Enlace: `…/ingresar` | — |
+| Panel | Tarjeta | "Para quien gestiona: jefes de área, pañol, compras y administración." Enlace: `…/ingresar` | — |
 | WhatsApp | Botón verde (en cada tarjeta) | Abre WhatsApp con el mensaje listo para elegir el contacto | — |
 | Compartir | Botón (en cada tarjeta) | Abre el menú de compartir del celular o la computadora (WhatsApp, mail, Telegram…) | Solo en equipos que lo permiten (celulares, la mayoría) |
 | Copiar enlace | Botón (en cada tarjeta) | Copia el enlace; el botón pasa a decir **Enlace copiado** | — |

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Handshake } from 'lucide-react';
+import { CircleCheck, Handshake, Lock } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Insignia, cx, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -46,9 +46,16 @@ export default async function PaginaProveedores() {
                   {p.notas ? <p className="text-texto-2">{p.notas}</p> : null}
                 </div>
               </div>
-              <span className="flex flex-wrap gap-2">
-                {!p.activo ? <Insignia tono="neutro">{textos.estados.inactivo}</Insignia> : p.paraSupervisor ? <Insignia tono="exito">{t.habilitado}</Insignia> : <Insignia tono="neutro">{t.soloCoordinacion}</Insignia>}
-              </span>
+              {!p.activo ? (
+                <span className="flex">
+                  <Insignia tono="neutro">{textos.estados.inactivo}</Insignia>
+                </span>
+              ) : (
+                <p className={cx('flex items-start gap-2 text-sm font-semibold', p.paraSupervisor ? 'text-exito' : 'text-texto-2')}>
+                  {p.paraSupervisor ? <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
+                  <span className="min-w-0">{p.paraSupervisor ? t.habilitado : t.soloCoordinacion}</span>
+                </p>
+              )}
               <div className="mt-auto flex flex-wrap items-start gap-2">
                 {p.activo ? <BotonesContacto nombre={p.nombre} telefono={p.telefono} mensaje={t.holaSolo} /> : null}
                 <BotonProveedor key={p.version} proveedor={p} areas={opciones(p.especialidades)} puedeCrearEspecialidad={puedeCrearEspecialidad} />

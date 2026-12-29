@@ -108,8 +108,8 @@ En "Local" y "Área" de Nuevo equipo y "Local de destino" del traslado, al final
 ## Personal del local
 
 Sección de la ficha del local (permiso `usuarios.ver`). Muestra quién tiene el local a cargo y su rol
-(ej.: "Elena Encargada · Encargado de local", "Sergio Supervisor · Supervisor regional").
-Ayuda: "Encargado de sucursal, supervisor regional y quien más tenga este local a cargo."
+(ej.: "Elena Encargada · Encargado de local", "Sergio Supervisor · Coordinador regional").
+Ayuda: "Encargado de sucursal, coordinador regional y quien más tenga este local a cargo."
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|

@@ -458,9 +458,9 @@ const todos = (alcance: Alcance) =>
   Object.fromEntries(CODIGOS_PERMISO.map((c) => [c, (PERMISOS[c].alcances as readonly Alcance[]).includes(alcance) ? alcance : PERMISOS[c].alcances[0]])) as Record<CodigoPermiso, Alcance>;
 
 const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial<Record<CodigoPermiso, Alcance>> }> = [
-  { nombre: 'Administrador', descripcion: 'Acceso completo a la empresa', permisos: todos('empresa') },
+  { nombre: 'Gerente', descripcion: 'Acceso completo a la empresa', permisos: todos('empresa') },
   {
-    nombre: 'Coordinador',
+    nombre: 'Jefe de área',
     descripcion: 'Recibe tickets, crea y asigna órdenes, agenda y seguimiento',
     permisos: {
       'locales.ver': 'empresa', 'equipos.ver': 'empresa', 'usuarios.ver': 'empresa', 'formularios.ver': 'empresa',
@@ -519,7 +519,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
   },
   // ADR 088: supervisor de varios locales y personal administrativo.
   {
-    nombre: 'Supervisor regional',
+    nombre: 'Coordinador regional',
     descripcion: 'Sigue los pedidos, órdenes y reportes de varios locales a su cargo',
     permisos: {
       'locales.ver': 'locales_asignados', 'equipos.ver': 'locales_asignados', 'tickets.ver': 'locales_asignados',
@@ -650,11 +650,11 @@ function crearEstado(): EstadoDemo {
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior', esSuperadmin: true,
-        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Administrador'), 'emp-demo-2': rol('emp-demo-2', 'Administrador') },
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Gerente'), 'emp-demo-2': rol('emp-demo-2', 'Gerente') },
       },
       {
         usuarioId: 'usr-coord', nombre: 'Carlos Coordinador', email: 'coordinador@demo.gior',
-        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Coordinador') },
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Jefe de área') },
       },
       {
         usuarioId: 'usr-tec', nombre: 'Tomás Técnico', email: 'tecnico@demo.gior', telefono: '11 5555-0202',
@@ -671,7 +671,7 @@ function crearEstado(): EstadoDemo {
       },
       {
         usuarioId: 'usr-sup', nombre: 'Sergio Supervisor', email: 'supervisor@demo.gior', telefono: '11 5555-0101',
-        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Supervisor regional') },
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Coordinador regional') },
         locales: { 'emp-demo-1': ['loc-palermo', 'loc-belgrano'] },
         tecnicosACargo: { 'emp-demo-1': ['usr-tec2'] },
       },
@@ -3341,7 +3341,7 @@ export const repositorioDemo: Repositorio = {
       return permisosRol?.['roles.administrar'] === 'empresa';
     });
     if (!quedaAdmin) {
-      return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un administrador activo.' };
+      return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un gerente activo.' };
     }
     rol.permisos = nuevos;
     rol.version += 1;
@@ -3944,12 +3944,12 @@ export const repositorioDemo: Repositorio = {
     const lista = estado().proveedores;
     const actual = proveedorDe(o);
     if (actual && !todos && !lista.find((x) => x.id === actual.proveedorId)?.paraSupervisor) {
-      return { ok: false, codigo: 'sin_permiso', mensaje: 'A este proveedor lo eligió coordinación: solo coordinación lo puede cambiar.' };
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'A este proveedor lo eligió el jefe de área: solo el jefe de área lo puede cambiar.' };
     }
     const p = proveedorId ? lista.find((x) => x.id === proveedorId && x.empresaId === empresaId && x.activo) : null;
     if (proveedorId && !p) return { ok: false, codigo: 'validacion', mensaje: 'Ese proveedor no está disponible.' };
     if (p && !todos && !p.paraSupervisor) {
-      return { ok: false, codigo: 'sin_permiso', mensaje: 'Coordinación no habilitó a ese proveedor para que lo asignes.' };
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'El jefe de área no habilitó a ese proveedor para que lo asignes.' };
     }
     if (p && actual?.proveedorId === p.id) return { ok: false, codigo: 'validacion', mensaje: 'Ese proveedor ya está asignado a la OT.' };
     if (!p && !actual) return { ok: false, codigo: 'validacion', mensaje: 'La OT no tiene proveedor.' };
@@ -6136,7 +6136,7 @@ export const repositorioDemo: Repositorio = {
       .empresas.map((e) => {
         const admin = usuarios.filter((u) => {
           const rol = u.membresias[e.id];
-          return rol && !u.inactivo?.[e.id] && estado().roles.get(rol)?.nombre === 'Administrador';
+          return rol && !u.inactivo?.[e.id] && estado().roles.get(rol)?.nombre === 'Gerente';
         });
         return {
           ...e,
@@ -6173,7 +6173,7 @@ export const repositorioDemo: Repositorio = {
   },
 
   async rolAdministrador(empresaId) {
-    return [...estado().roles.values()].find((r) => r.empresaId === empresaId && r.nombre === 'Administrador' && r.activo)?.id ?? null;
+    return [...estado().roles.values()].find((r) => r.empresaId === empresaId && r.nombre === 'Gerente' && r.activo)?.id ?? null;
   },
 
   async guardarEmpresa(id, d, version) {
@@ -6320,7 +6320,7 @@ export const repositorioDemo: Repositorio = {
     if (herramientas > 0) return { ok: false, codigo: 'validacion', mensaje: `Tiene ${herramientas} herramientas a cargo: que las devuelva antes de eliminarlo.` };
     const quedaAdmin = e.usuarios.some((x) => x.usuarioId !== usuarioId && !x.inactivo?.[empresaId]
       && e.roles.get(x.membresias[empresaId] ?? '')?.permisos['roles.administrar'] === 'empresa');
-    if (!quedaAdmin) return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un administrador activo.' };
+    if (!quedaAdmin) return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un gerente activo.' };
     for (const x of e.usuarios) {
       if (x.tecnicosACargo?.[empresaId]) x.tecnicosACargo[empresaId] = x.tecnicosACargo[empresaId]!.filter((t) => t !== usuarioId);
     }
@@ -6553,7 +6553,7 @@ export const repositorioDemo: Repositorio = {
       const vale = u?.telefono && id !== yo?.usuarioId && u.membresias[empresaId] && !u.inactivo?.[empresaId];
       return vale ? [{ id, nombre: nombreDe(id), telefono: u.telefono!, referente }] : [];
     };
-    const referentes = e.usuarios.filter((u) => u.locales?.[empresaId]?.includes(t.localId) && e.roles.get(u.membresias[empresaId] ?? '')?.nombre === 'Supervisor regional');
+    const referentes = e.usuarios.filter((u) => u.locales?.[empresaId]?.includes(t.localId) && e.roles.get(u.membresias[empresaId] ?? '')?.nombre === 'Coordinador regional');
     const tecnicos = o && o.estado !== 'cancelada' && !o.finalizadaEn ? o.asignados.filter((a) => enTurnoAhoraDemo(empresaId, a.id)) : [];
     return [...tecnicos.flatMap((a) => contacto(a.id, false)), ...referentes.flatMap((u) => contacto(u.usuarioId, true))];
   },
@@ -6565,7 +6565,7 @@ export const repositorioDemo: Repositorio = {
     if (!local || local.empresaId !== empresaId || !(await puedeEn(empresaId, 'locales.ver', localId))) return [];
     const activo = (u: UsuarioDemo) => !!u.membresias[empresaId] && !u.inactivo?.[empresaId];
     const referentes = e.usuarios.filter(
-      (u) => activo(u) && u.locales?.[empresaId]?.includes(localId) && e.roles.get(u.membresias[empresaId]!)?.nombre === 'Supervisor regional',
+      (u) => activo(u) && u.locales?.[empresaId]?.includes(localId) && e.roles.get(u.membresias[empresaId]!)?.nombre === 'Coordinador regional',
     );
     const tecnicos = e.usuarios.filter(
       (u) => activo(u) && !referentes.includes(u) && e.perfiles.get(`${empresaId}|${u.usuarioId}`)?.locales.includes(localId),
@@ -6774,7 +6774,7 @@ export const repositorioDemo: Repositorio = {
       return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer recorridas en este local.' };
     }
     if (!(await permisosDe(empresaId))['ordenes.ejecutar']) {
-      return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu rol no puede completar órdenes de trabajo. Pedile a un administrador que lo habilite.' };
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu rol no puede completar órdenes de trabajo. Pedile a un gerente que lo habilite.' };
     }
     const f = estado().formularios.get(formularioId);
     if (!f || f.empresaId !== empresaId || f.estado !== 'publicado' || !f.versionPublicada) {

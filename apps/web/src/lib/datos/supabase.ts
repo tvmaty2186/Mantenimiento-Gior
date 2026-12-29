@@ -114,7 +114,7 @@ function traducir(error: ErrorPostgres): { ok: false; codigo: CodigoError; mensa
       return { ok: false, codigo: 'conflicto', mensaje: 'Otra persona modificó este registro. Recargá la página y volvé a intentar.' };
     case '23514':
       if (error.hint === 'ultimo_administrador') {
-        return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un administrador activo.' };
+        return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un gerente activo.' };
       }
       return {
         ok: false,
@@ -2517,7 +2517,10 @@ export const repositorioSupabase: Repositorio = {
 
   async rolAdministrador(empresaId) {
     const sb = await clienteServidor();
-    const { data } = await sb.from('roles').select('id').eq('empresa_id', empresaId).eq('nombre', 'Administrador').eq('activo', true).maybeSingle();
+    // Por la plantilla y no por el nombre, que se puede cambiar (ADR 166).
+    const { data: plantilla } = await sb.from('roles').select('id').eq('clave', 'administrador').maybeSingle();
+    if (!plantilla) return null;
+    const { data } = await sb.from('roles').select('id').eq('empresa_id', empresaId).eq('plantilla_origen_id', plantilla.id).eq('activo', true).maybeSingle();
     return (data?.id as string | undefined) ?? null;
   },
 

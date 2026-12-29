@@ -67,7 +67,7 @@ Sirve para quien se olvidó la contraseña o para darle una a quien se cargó si
 2. En **Legajo › Contacto**, escribí el **Email** (vacío: "Vacío: queda sin mail y entra con su usuario.").
 3. Tocá **Guardar legajo**.
 **Resultado:** "Listo. Se guardó el legajo." Desde ese momento entra con el mail nuevo (o con su nombre de usuario). La contraseña no cambia.
-**Reglas:** lo pueden hacer el administrador y el coordinador (quien edita o invita usuarios) con personas de un rol menor, en cualquier momento, aunque estén dadas de baja. Cada persona cambia el suyo en **Mi legajo** (o en la app, **Editar mis datos**). Si la persona también está en otra empresa, lo cambia un superadministrador. Si otra cuenta lo usa: "Ya hay otra cuenta con ese mail." y no se guarda nada.
+**Reglas:** lo pueden hacer el gerente y el jefe de área (quien edita o invita usuarios) con personas de un rol menor, en cualquier momento, aunque estén dadas de baja. Cada persona cambia el suyo en **Mi legajo** (o en la app, **Editar mis datos**). Si la persona también está en otra empresa, lo cambia un superadministrador. Si otra cuenta lo usa: "Ya hay otra cuenta con ese mail." y no se guarda nada.
 **Captura:** `gestion/usuarios/cambiar-mail`
 
 ### Eliminar a una persona para siempre (ADR 139)
@@ -79,7 +79,7 @@ Para quien ya no trabaja más y no va a volver. Si solo querés que no entre por
 **Resultado:** vuelve a **Personal** con "Listo. Se eliminó a la persona de la empresa.". Ya no aparece en ninguna lista, no puede entrar y su mail y su nombre de usuario quedan libres para dar de alta a otra persona. Las OT, firmas y movimientos que hizo siguen mostrando su nombre.
 **Reglas:**
 - Antes hay que reasignar sus OT abiertas y que devuelva las herramientas; si no, dice "Tiene N OT abiertas: reasignalas antes de eliminarlo." o "Tiene N herramientas a cargo: que las devuelva antes de eliminarlo.".
-- Lo puede hacer quien desactiva usuarios, solo con personas de un rol menor, nunca con uno mismo, y nunca con el último administrador.
+- Lo puede hacer quien desactiva usuarios, solo con personas de un rol menor, nunca con uno mismo, y nunca con el último gerente.
 - Si la persona también está en otra empresa, solo sale de esta y sigue entrando a la otra.
 **Captura:** `gestion/usuarios/eliminar`
 
@@ -92,7 +92,7 @@ Para quien ya no trabaja más y no va a volver. Si solo querés que no entre por
 
 ## Estados y reglas
 - Nadie puede dar un rol con más permisos que los propios.
-- Cada uno gestiona solo a personas de un rol **menor** que el suyo y solo da roles menores (ADR 116). Por ejemplo, el Coordinador da de alta, cambia y desactiva a Supervisores regionales y Técnicos, pero no a otro Coordinador ni al Administrador. El Administrador puede gestionar a todos, también a otros administradores.
+- Cada uno gestiona solo a personas de un rol **menor** que el suyo y solo da roles menores (ADR 116). Por ejemplo, el Jefe de área da de alta, cambia y desactiva a Coordinadores regionales y Técnicos, pero no a otro Jefe de área ni al Gerente. El Gerente puede gestionar a todos, también a otros gerentes.
 - A alguien de tu mismo nivel o de uno mayor lo ves, pero no lo podés cambiar: arriba aparece "Es de tu mismo nivel o de uno mayor: solo lo podés ver.", **Rol**, **Locales a cargo** y **Puede entrar** quedan deshabilitados, no aparecen el enlace ni **Poner contraseña**, y en la tabla no tiene tacho.
 - Nadie puede cambiarse su propio rol ni desactivarse ("Sos vos: no podés cambiar tu rol ni desactivarte.").
 - La persona invitada recibe un mail de Supabase con un enlace a **Te damos la bienvenida** (ver `bienvenida.md`).
@@ -104,14 +104,14 @@ Para quien ya no trabaja más y no va a volver. Si solo querés que no entre por
 | Escribí un email válido. | El email no tiene forma de email | Corregilo |
 | Elegí un rol. | No se eligió rol | Elegí uno |
 | Esa persona ya es parte de la empresa. | Ya tiene membresía | Buscala en la tabla y editala |
-| No podés dar este rol: … | El rol tiene permisos que no tenés o es de tu mismo nivel | Pedile a un administrador |
-| No podés cambiar a alguien de tu mismo nivel o de uno mayor. | Intentaste cambiar a un par o a un jefe | Pedíselo a un administrador |
+| No podés dar este rol: … | El rol tiene permisos que no tenés o es de tu mismo nivel | Pedile a un gerente |
+| No podés cambiar a alguien de tu mismo nivel o de uno mayor. | Intentaste cambiar a un par o a un jefe | Pedíselo a un gerente |
 | Guardamos la invitación pero no pudimos mandar el mail. Probá de nuevo en un rato. | Límite de mails o falla del correo | Esperá y volvé a invitar |
 | Esa persona ya entró al sistema. | Reenviar a quien ya eligió contraseña | No hace falta reenviar |
 | Ya hay otra cuenta con ese mail. | Al cambiar el mail, ese mail ya lo usa otra persona | Usá otro mail |
 | Tiene N OT abiertas: reasignalas antes de eliminarlo. | Al eliminar, la persona tiene OT sin terminar | Reasigná sus OT y volvé a probar |
 | Tiene N herramientas a cargo: que las devuelva antes de eliminarlo. | Al eliminar, la persona tiene herramientas sin devolver | Registrá la devolución y volvé a probar |
-| La empresa tiene que tener al menos un administrador activo. | Era el último administrador | Dale el rol a otra persona antes |
+| La empresa tiene que tener al menos un gerente activo. | Era el último gerente | Dale el rol a otra persona antes |
 
 ## + Nuevo … en las listas
 
@@ -119,7 +119,7 @@ En "Rol" y "Locales", al final de la lista está **+ Nuevo …** para crear lo q
 
 ## Técnicos a cargo de un supervisor (ADR 132)
 
-Para que un **Supervisor regional** siga a sus técnicos aunque trabajen en locales que no son suyos.
+Para que un **Coordinador regional** siga a sus técnicos aunque trabajen en locales que no son suyos.
 
 1. En **Personal**, tocá el nombre del supervisor.
 2. En **Técnicos a cargo** (aparece cuando el rol tiene locales a cargo; ayuda: "Para supervisores: ve las OT y

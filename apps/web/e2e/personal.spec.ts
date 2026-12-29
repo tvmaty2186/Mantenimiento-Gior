@@ -13,7 +13,7 @@ test.describe('Personal', () => {
     await expect(page.getByRole('heading', { name: 'Personal', level: 1 })).toBeVisible();
     const roles = page.getByRole('navigation', { name: 'Rol' });
     await expect(roles.getByRole('link', { name: /^Todos/ })).toHaveAttribute('aria-current', 'page');
-    await roles.getByRole('link', { name: /^Supervisor regional/ }).click();
+    await roles.getByRole('link', { name: /^Coordinador regional/ }).click();
     await expect(page.getByRole('row', { name: /Sergio Supervisor/ })).toBeVisible();
     // Sergio tiene a Tamara a cargo (ADR 132): su nombre aparece en la fila de él, pero ella no tiene fila.
     await expect(page.getByRole('link', { name: 'Tamara Técnica', exact: true })).toHaveCount(0);
@@ -25,9 +25,9 @@ test.describe('Personal', () => {
     const seccion = page.getByRole('region', { name: 'Personal del local' });
     await expect(seccion.getByText('Elena Encargada')).toBeVisible();
     await expect(seccion.getByText('Sergio Supervisor')).toBeVisible();
-    await expect(seccion.getByRole('listitem').filter({ hasText: 'Sergio Supervisor' })).toContainText('Supervisor regional');
+    await expect(seccion.getByRole('listitem').filter({ hasText: 'Sergio Supervisor' })).toContainText('Coordinador regional');
 
-    await elegirEnDesplegable(seccion, 'Persona', 'Carlos Coordinador · Coordinador');
+    await elegirEnDesplegable(seccion, 'Persona', 'Carlos Coordinador · Jefe de área');
     await seccion.getByRole('button', { name: 'Asignar al local' }).click();
     await expect(seccion.getByText('Listo. Ya tiene este local a cargo.')).toBeVisible();
     await expect(seccion.getByRole('link', { name: 'Carlos Coordinador' })).toBeVisible();

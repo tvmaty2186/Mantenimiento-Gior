@@ -13,13 +13,13 @@ set local role authenticated;
 select public.crear_empresa('Empresa A', :'admin_a') as emp_a \gset
 reset role;
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador'))
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área'))
   returning id as m1 \gset
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'coord2', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador'))
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'coord2', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área'))
   returning id as m2 \gset
 insert into public.membresia_locales (membresia_id, local_id) values (:'m1', :'palermo'), (:'m2', :'palermo');
 -- En esta empresa el coordinador también puede pedir (así se prueba la regla con alguien que no administra).
-insert into public.rol_permisos (rol_id, permiso_codigo, alcance) values (pruebas.rol(:'emp_a', 'Coordinador'), 'solicitudes.crear', 'empresa')
+insert into public.rol_permisos (rol_id, permiso_codigo, alcance) values (pruebas.rol(:'emp_a', 'Jefe de área'), 'solicitudes.crear', 'empresa')
   on conflict do nothing;
 
 -- El administrador pide; hay coordinadores que aprueban, pero están por debajo: la aprueba él.

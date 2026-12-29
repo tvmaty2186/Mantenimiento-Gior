@@ -66,7 +66,7 @@ con los mismos datos. Sin técnicos: "No hay técnicos para mostrar.".
 
 ## Informe diario del técnico
 **Cómo se llega:** **Informes diarios** › el técnico, o ficha del técnico › **Informe diario** (`/admin/tecnicos/<id>/informe`) · **Quién lo ve:** permiso
-`informe_diario.ver` (Administrador, Coordinador, Administrativo y Solo lectura: todos los técnicos; Supervisor
+`informe_diario.ver` (Gerente, Jefe de área, Administrativo y Solo lectura: todos los técnicos; Supervisor
 regional: sus técnicos a cargo) · ADR 144.
 Ayuda: "Elegí un día: sus OT, las otras tareas que cargó y su recorrido por los locales."
 

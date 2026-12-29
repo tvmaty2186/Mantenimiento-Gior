@@ -19,10 +19,10 @@ reset role;
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Lejos') returning id as lejos \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id) values
-  (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador')),
+  (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área')),
   (:'juan', :'emp_a', pruebas.rol(:'emp_a', 'Técnico')),
   (:'maria', :'emp_a', pruebas.rol(:'emp_a', 'Técnico'));
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'sup', :'emp_a', pruebas.rol(:'emp_a', 'Supervisor regional')) returning id as m_sup \gset
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'sup', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador regional')) returning id as m_sup \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'enc', :'emp_a', pruebas.rol(:'emp_a', 'Encargado de local')) returning id as m_enc \gset
 insert into public.membresia_locales (membresia_id, local_id) values (:'m_sup', :'palermo'), (:'m_enc', :'palermo');
 insert into public.membresia_tecnicos (empresa_id, membresia_id, tecnico_id) values (:'emp_a', :'m_sup', :'maria');

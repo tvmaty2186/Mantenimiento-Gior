@@ -20,16 +20,16 @@ set local role authenticated;
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
 -- Como en Gior: el Coordinador gestiona usuarios y tiene lo que tienen los roles menores.
 insert into public.rol_permisos (rol_id, permiso_codigo, alcance)
-select pruebas.rol(:'emp_a', 'Coordinador'), v.p, 'empresa'
+select pruebas.rol(:'emp_a', 'Jefe de área'), v.p, 'empresa'
 from (values ('usuarios.invitar'), ('usuarios.editar'), ('usuarios.desactivar'), ('tickets.crear'),
              ('tickets.firmar_conformidad'), ('solicitudes.crear'), ('herramientas.ver'), ('ordenes.ejecutar'),
              ('recorridas.iniciar'), ('equipos.crear')) v(p);
 insert into public.membresias (usuario_id, empresa_id, rol_id)
-  values (:'admin2', :'emp_a', pruebas.rol(:'emp_a', 'Administrador')) returning id as m_admin2 \gset
+  values (:'admin2', :'emp_a', pruebas.rol(:'emp_a', 'Gerente')) returning id as m_admin2 \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id)
-  values (:'coord1', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador')) returning id as m_coord1 \gset
+  values (:'coord1', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área')) returning id as m_coord1 \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id)
-  values (:'coord2', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador')) returning id as m_coord2 \gset
+  values (:'coord2', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área')) returning id as m_coord2 \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id)
   values (:'tec', :'emp_a', pruebas.rol(:'emp_a', 'Técnico')) returning id as m_tec \gset
 reset role;
@@ -37,19 +37,19 @@ reset role;
 select pruebas.como(:'coord1');
 set local role authenticated;
 select ok((select array_agg(nombre) from public.roles_asignables(:'emp_a'))
-          @> array['Encargado de local', 'Supervisor regional', 'Técnico'], 'El coordinador da los roles menores');
-select ok(not ((select array_agg(nombre) from public.roles_asignables(:'emp_a')) && array['Administrador', 'Coordinador']),
+          @> array['Encargado de local', 'Coordinador regional', 'Técnico'], 'El coordinador da los roles menores');
+select ok(not ((select array_agg(nombre) from public.roles_asignables(:'emp_a')) && array['Gerente', 'Jefe de área']),
           'No da su mismo rol ni uno mayor');
 select throws_ok(format($$ select public.invitar_usuario(%L, 'nuevo@a.test', 'Nuevo', %L, '{}') $$,
-  :'emp_a', pruebas.rol(:'emp_a', 'Coordinador')), '42501', null, 'No invita a alguien de su mismo rol');
+  :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área')), '42501', null, 'No invita a alguien de su mismo rol');
 select lives_ok(format($$ select public.invitar_usuario(%L, 'nuevo@a.test', 'Nuevo', %L, '{}') $$,
   :'emp_a', pruebas.rol(:'emp_a', 'Técnico')), 'Invita a un técnico');
 select lives_ok(format($$ select public.guardar_membresia(%L, %L, array[%L]::uuid[], true, 1) $$,
-  :'m_tec', pruebas.rol(:'emp_a', 'Supervisor regional'), :'palermo'), 'Cambia de rol a un técnico');
+  :'m_tec', pruebas.rol(:'emp_a', 'Coordinador regional'), :'palermo'), 'Cambia de rol a un técnico');
 select throws_ok(format($$ select public.guardar_membresia(%L, %L, '{}', false, 1) $$,
-  :'m_coord2', pruebas.rol(:'emp_a', 'Coordinador')), '42501', null, 'No desactiva a otro coordinador');
+  :'m_coord2', pruebas.rol(:'emp_a', 'Jefe de área')), '42501', null, 'No desactiva a otro coordinador');
 select throws_ok(format($$ select public.guardar_membresia(%L, %L, '{}', false, 1) $$,
-  :'m_admin2', pruebas.rol(:'emp_a', 'Administrador')), '42501', null, 'No desactiva a un administrador');
+  :'m_admin2', pruebas.rol(:'emp_a', 'Gerente')), '42501', null, 'No desactiva a un administrador');
 select throws_ok(format($$ update public.membresias set activo = false where id = %L $$, :'m_admin2'),
   '42501', null, 'Tampoco directo en la tabla');
 select throws_ok(format($$ insert into public.membresia_locales (membresia_id, local_id) values (%L, %L) $$, :'m_coord2', :'palermo'),
@@ -65,10 +65,10 @@ reset role;
 -- El administrador sigue como antes: da su mismo rol y gestiona a otro administrador.
 select pruebas.como(:'admin_a');
 set local role authenticated;
-select ok((select array_agg(nombre) from public.roles_asignables(:'emp_a')) @> array['Administrador', 'Coordinador'],
+select ok((select array_agg(nombre) from public.roles_asignables(:'emp_a')) @> array['Gerente', 'Jefe de área'],
           'El administrador da cualquier rol');
 select lives_ok(format($$ select public.guardar_membresia(%L, %L, '{}', false, 1) $$,
-  :'m_admin2', pruebas.rol(:'emp_a', 'Administrador')), 'El administrador desactiva a otro administrador');
+  :'m_admin2', pruebas.rol(:'emp_a', 'Gerente')), 'El administrador desactiva a otro administrador');
 reset role;
 
 select * from finish();

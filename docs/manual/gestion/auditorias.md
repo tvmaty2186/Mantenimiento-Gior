@@ -93,7 +93,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 | Otra persona modificó este registro. Recargá la página y volvé a intentar. | Otro la cambió al mismo tiempo | Recargá |
 
 ## Reglas y permisos
-- Mandar y programar: `herramientas.auditar`. Revisar: `herramientas.administrar`. Lo tienen Administrador y Pañol / Suministro.
+- Mandar y programar: `herramientas.auditar`. Revisar: `herramientas.administrar`. Lo tienen Gerente y Pañol / Suministro.
 - Tipo automático: sin lista de herramientas (ni asignadas por el pañol ni aceptadas en una auditoría) → **Inicial**; con lista → **Control**. Las programadas siguen la misma regla.
 - Aceptar una herramienta nueva la suma a lo que tiene el técnico (aparece en el próximo control). Aceptar una pérdida la saca de la lista.
 - Las herramientas del pañol no cambian solas: el cambio se registra en su ficha.

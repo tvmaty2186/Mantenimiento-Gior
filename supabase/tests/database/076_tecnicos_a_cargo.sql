@@ -21,7 +21,7 @@ reset role;
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Quilmes') returning id as quilmes \gset
 insert into public.locales (empresa_id, nombre) values (:'emp_b', 'Otro grupo') returning id as otro \gset
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'regional', :'emp_a', pruebas.rol(:'emp_a', 'Supervisor regional'))
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'regional', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador regional'))
   returning id as m_reg, version as v_reg \gset
 insert into public.membresia_locales (membresia_id, local_id) values (:'m_reg', :'palermo');
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'tec1', :'emp_a', pruebas.rol(:'emp_a', 'Técnico'));
@@ -51,7 +51,7 @@ select is((select count(*)::int from public.ordenes_trabajo), 0, 'Sin técnicos 
 select is((select count(*)::int from public.tickets), 0, 'Ni pedidos de otros locales');
 select is((select count(*)::int from public.tecnicos_empresa(:'emp_a')), 0, 'Ni técnicos en la lista');
 select throws_ok(format($$ select public.guardar_membresia(%L, %L, array[%L]::uuid[], true, %s, array[%L]::uuid[]) $$,
-  :'m_reg', pruebas.rol(:'emp_a', 'Supervisor regional'), :'palermo', :'v_reg', :'tec1'),
+  :'m_reg', pruebas.rol(:'emp_a', 'Coordinador regional'), :'palermo', :'v_reg', :'tec1'),
   '42501', null, 'El supervisor no se elige técnicos a sí mismo');
 select throws_ok(format($$ insert into public.membresia_tecnicos (empresa_id, membresia_id, tecnico_id) values (%L, %L, %L) $$, :'emp_a', :'m_reg', :'tec1'),
   '42501', null, 'Ni escribiendo en la tabla');
@@ -61,7 +61,7 @@ reset role;
 select pruebas.como(:'admin_a');
 set local role authenticated;
 select lives_ok(format($$ select public.guardar_membresia(%L, %L, array[%L]::uuid[], true, %s, array[%L]::uuid[]) $$,
-  :'m_reg', pruebas.rol(:'emp_a', 'Supervisor regional'), :'palermo', :'v_reg', :'tec1'),
+  :'m_reg', pruebas.rol(:'emp_a', 'Coordinador regional'), :'palermo', :'v_reg', :'tec1'),
   'El administrador le asigna un técnico a cargo al supervisor');
 select is((select tecnicos from public.usuarios_empresa(:'emp_a') where usuario_id = :'regional'), array[:'tec1'::uuid],
   'Personal muestra el técnico a cargo');
@@ -70,7 +70,7 @@ select is((select locales from public.usuarios_empresa(:'emp_a') where usuario_i
 select is((select array_agg(local_id order by local_id) from public.tecnico_locales where usuario_id = :'tec1'), array[:'palermo'::uuid],
   'El técnico arranca con los locales de su supervisor');
 select lives_ok(format($$ select public.guardar_membresia(%L, %L, array[%L]::uuid[], true, %s) $$,
-  :'m_reg', pruebas.rol(:'emp_a', 'Supervisor regional'), :'palermo', :'v_reg'),
+  :'m_reg', pruebas.rol(:'emp_a', 'Coordinador regional'), :'palermo', :'v_reg'),
   'Guardar sin técnicos (null) no los toca');
 select is((select count(*)::int from public.membresia_tecnicos where membresia_id = :'m_reg'), 1, 'Sigue con su técnico');
 select lives_ok(format($$ select public.guardar_perfil_tecnico(%L, %L, '{}', array[%L]::uuid[]) $$, :'emp_a', :'tec1', :'quilmes'),
@@ -78,13 +78,13 @@ select lives_ok(format($$ select public.guardar_perfil_tecnico(%L, %L, '{}', arr
 select is((select array_agg(local_id) from public.tecnico_locales where usuario_id = :'tec1'), array[:'quilmes'::uuid],
   'Y quedan los que se eligieron');
 select throws_ok(format($$ select public.guardar_membresia(%L, %L, array[%L]::uuid[], true, %s, array[%L]::uuid[]) $$,
-  :'m_reg', pruebas.rol(:'emp_a', 'Supervisor regional'), :'palermo', :'v_reg', :'tec_b'),
+  :'m_reg', pruebas.rol(:'emp_a', 'Coordinador regional'), :'palermo', :'v_reg', :'tec_b'),
   '22023', null, 'No se elige un técnico de otra empresa');
 select throws_ok(format($$ select public.guardar_membresia(%L, %L, array[%L]::uuid[], true, %s, array[%L]::uuid[]) $$,
-  :'m_reg', pruebas.rol(:'emp_a', 'Supervisor regional'), :'palermo', :'v_reg', :'enc'),
+  :'m_reg', pruebas.rol(:'emp_a', 'Coordinador regional'), :'palermo', :'v_reg', :'enc'),
   '22023', null, 'Ni a alguien que no es técnico');
 select throws_ok(format($$ select public.guardar_membresia(%L, %L, array[%L]::uuid[], true, %s, array[%L]::uuid[]) $$,
-  :'m_reg', pruebas.rol(:'emp_a', 'Supervisor regional'), :'palermo', :'v_reg', :'regional'),
+  :'m_reg', pruebas.rol(:'emp_a', 'Coordinador regional'), :'palermo', :'v_reg', :'regional'),
   '22023', null, 'Ni a la misma persona');
 reset role;
 

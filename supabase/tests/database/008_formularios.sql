@@ -91,7 +91,7 @@ reset role;
 select pruebas.como(:'admin_a');
 set local role authenticated;
 insert into public.membresias (usuario_id, empresa_id, rol_id)
-  values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador'));
+  values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área'));
 reset role;
 
 select pruebas.como(:'coord');

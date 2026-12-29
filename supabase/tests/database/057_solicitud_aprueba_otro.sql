@@ -22,7 +22,7 @@ select ok(public.puedo_aprobar_solicitud(:'s1'), 'Sola en la empresa: puede apro
 select is(public.cambiar_estado_solicitud(:'s1', 'aprobar', null, 1)::text, 'en_panol', 'Sola en la empresa: la aprueba');
 
 -- Con otra persona que aprueba, la suya la aprueba la otra.
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'admin2', :'emp_a', pruebas.rol(:'emp_a', 'Administrador'));
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'admin2', :'emp_a', pruebas.rol(:'emp_a', 'Gerente'));
 select public.crear_solicitud(:'emp_a', 'epp', null, null, null, false, null,
   jsonb_build_array(jsonb_build_object('descripcion', 'Barbijos', 'cantidad', 5))) as s2 \gset
 select ok(not public.puedo_aprobar_solicitud(:'s2'), 'Con otra persona: no puede aprobar la suya');

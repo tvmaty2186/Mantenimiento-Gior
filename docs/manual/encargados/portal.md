@@ -2,7 +2,7 @@
 
 **Para qué sirve:** que el local reporte problemas, siga sus pedidos y firme los trabajos, sepa qué técnicos tiene y
 quién está hoy, vea sus equipos y cuándo vienen a trabajar.
-**Quién la ve:** Encargado de local y Supervisor regional · permiso `tickets.ver` (locales asignados) ·
+**Quién la ve:** Encargado de local y Coordinador regional · permiso `tickets.ver` (locales asignados) ·
 **Cómo se llega:** entrando con su usuario (o su mail) y contraseña va directo a **Mi local** (`/local`).
 El encargado de local **no entra al sistema de gestión** (ADR 134): si abre una dirección del panel (`/admin/…`), vuelve
 solo al portal (al mismo pedido, a Avisos o a Mi legajo si es eso lo que abrió; si no, al inicio de Mi local).
@@ -28,7 +28,7 @@ Está pensado para el celular. Para tenerlo como una app: en el navegador, menú
 
 **Captura:** `encargados/portal/inicio`
 
-## Cambiar de local (supervisor regional)
+## Cambiar de local (coordinador regional)
 1. En el inicio, tocá **Cambiar local**.
 2. Si tenés muchos, escribí en **Buscar local** (por ejemplo "Kentucky" o "Palermo") y tocá **Buscar**.
 3. Tocá el local. El que estás viendo tiene una tilde.
@@ -48,7 +48,7 @@ De arriba hacia abajo:
 | **¿Qué equipo? (opcional)** | Elegilo de la lista. Si no está, elegí **No está en la lista, lo escribo** y completá **Escribí qué equipo es (opcional)**. Si no sabés, dejá **No sé cuál es**. Si tu local no tiene equipos cargados, se escribe directamente |
 | **Especialidad (opcional)**: No sé, Refrigeración, Gas, Electricidad… | Elegila si la sabés. No aparece si el equipo elegido ya tiene una |
 | **Contá el problema** | Escribí qué pasa |
-| **Prioridad**: Baja, Media, Alta o Urgente | Viene en Media. "Urgente: hay peligro o el local no puede trabajar." El coordinador la puede cambiar |
+| **Prioridad**: Baja, Media, Alta o Urgente | Viene en Media. "Urgente: hay peligro o el local no puede trabajar." El jefe de área la puede cambiar |
 | **Fotos** "Podés sumar hasta 3 fotos." Botón **Agregar foto** | Sacá o elegí fotos; cada una se saca con la ✕ (**Quitar foto N**). Sin equipo de la lista suma: "Sumá una foto de la chapita con la marca y el modelo." |
 | **¿Con quién habla el técnico?** **Nombre (opcional)** y **Teléfono (opcional)** | Vienen de tu legajo: cambialos si va a atender otra persona. Si escribís un teléfono, se revisa |
 | **Enviar pedido** | Manda el pedido |
@@ -66,7 +66,7 @@ ficha del equipo (Mis equipos): se abre el pedido con ese equipo ya elegido.
 ## Escribir por WhatsApp
 Adentro de cada pedido abierto está **Escribir por WhatsApp**, con el botón **WhatsApp** al lado de cada persona:
 - **Técnico asignado, en turno ahora**: el técnico que va a hacer el trabajo, solo mientras está en su turno o de guardia.
-- **Supervisor regional, las 24 horas**: el supervisor de tu local, siempre.
+- **Coordinador regional, las 24 horas**: el supervisor de tu local, siempre.
 
 Se abre WhatsApp con el mensaje empezado: tu local, el número de pedido y el problema.
 Si no aparece alguien, es porque no está en turno o no tiene el teléfono cargado en su legajo.
@@ -117,7 +117,7 @@ Si no hay ninguno con esa búsqueda, dice "No hay pedidos terminados con esa bú
 ## Técnicos
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Referente técnico | Sección | El supervisor regional del local: a quien llamás si algo no avanza | – |
+| Referente técnico | Sección | El coordinador regional del local: a quien llamás si algo no avanza | – |
 | Llamar | Botón | Llama al referente | Si no tiene teléfono cargado |
 | WhatsApp | Botón | Abre un chat de WhatsApp con el referente, a cualquier hora, o con un técnico del local mientras está en turno | Si no tiene teléfono cargado; en los técnicos, también fuera de turno |
 | Técnicos del local (N) | Sección | Los técnicos asignados al local, con sus especialidades | – |

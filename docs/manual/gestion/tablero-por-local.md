@@ -2,7 +2,7 @@
 
 **Para qué sirve:** ver los números (KPI) de cada local: cómo está hoy y qué pasó entre las fechas que elijas. Desde la
 lista se entra al tablero de un local, con lo que tiene pendiente.
-**Quién la ve:** permiso `reportes.ver` (el Supervisor regional ve solo sus locales) · **Cómo se llega:** menú ›
+**Quién la ve:** permiso `reportes.ver` (el Coordinador regional ve solo sus locales) · **Cómo se llega:** menú ›
 Tablero › submenú **Tablero por local** (`/admin/tablero/locales`); el tablero de un local también desde la ficha del
 local, botón **Tablero del local** (`/admin/tablero/locales/<local>`).
 

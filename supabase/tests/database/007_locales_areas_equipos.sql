@@ -100,7 +100,7 @@ select throws_ok(
 
 -- Alta de coordinador, encargado (con Palermo) y técnico
 insert into public.membresias (usuario_id, empresa_id, rol_id)
-  values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador'));
+  values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área'));
 insert into public.membresias (usuario_id, empresa_id, rol_id)
   values (:'encargado', :'emp_a', pruebas.rol(:'emp_a', 'Encargado de local')) returning id as memb_enc \gset
 insert into public.membresia_locales (membresia_id, local_id) values (:'memb_enc', :'palermo');
@@ -129,7 +129,7 @@ reset role;
 select pruebas.como(:'admin_a');
 set local role authenticated;
 insert into public.rol_permisos (rol_id, permiso_codigo, alcance)
-  values (pruebas.rol(:'emp_a', 'Coordinador'), 'equipos.editar', 'empresa');
+  values (pruebas.rol(:'emp_a', 'Jefe de área'), 'equipos.editar', 'empresa');
 reset role;
 select pruebas.como(:'coord');
 set local role authenticated;
@@ -142,7 +142,7 @@ reset role;
 select pruebas.como(:'admin_a');
 set local role authenticated;
 insert into public.rol_permisos (rol_id, permiso_codigo, alcance)
-  values (pruebas.rol(:'emp_a', 'Coordinador'), 'locales.editar', 'empresa');
+  values (pruebas.rol(:'emp_a', 'Jefe de área'), 'locales.editar', 'empresa');
 reset role;
 select pruebas.como(:'coord');
 set local role authenticated;

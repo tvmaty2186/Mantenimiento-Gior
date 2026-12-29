@@ -26,10 +26,10 @@ test.describe('Empresas', () => {
 
     await page.getByLabel('Nombre de la empresa').fill(nombre);
     await page.getByLabel('Cuit').fill('30-71111111-2');
-    await page.getByLabel('Email del administrador').fill(email);
-    await page.getByLabel('Nombre del administrador').fill('Pablo Parrillero');
+    await page.getByLabel('Email del gerente').fill(email);
+    await page.getByLabel('Nombre del gerente').fill('Pablo Parrillero');
     await page.getByRole('button', { name: 'Crear empresa' }).click();
-    await expect(page.getByText('Listo. Creamos la empresa y le mandamos el mail al administrador.')).toBeVisible();
+    await expect(page.getByText('Listo. Creamos la empresa y le mandamos el mail al gerente.')).toBeVisible();
     await expect(page.getByRole('heading', { name: nombre, level: 1 })).toBeVisible();
     await expect(page.getByText(`${email} (no entró)`)).toBeVisible();
 
@@ -61,7 +61,7 @@ test.describe('Empresas', () => {
     await expect(page.getByText('Guardamos los cambios de la empresa.')).toBeVisible();
     await expect(page.getByRole('row', { name: /Bodegón Cerrado/ })).toContainText('Sin responsable');
     await page.getByRole('link', { name: 'Bodegón Cerrado S.R.L.', exact: true }).click();
-    await expect(page.getByText('Esta empresa no tiene administrador: invitá a uno.')).toBeVisible();
+    await expect(page.getByText('Esta empresa no tiene gerente: invitá a uno.')).toBeVisible();
     await page.getByLabel('Activa (se puede entrar)').uncheck();
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(page.getByRole('row', { name: /Bodegón Cerrado/ })).toContainText('Inactiva');

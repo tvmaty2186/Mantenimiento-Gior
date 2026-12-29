@@ -1,7 +1,7 @@
 # Mi empresa
 
-**Para qué sirve:** que el administrador de la empresa cambie o quite el logo que se ve en la barra de arriba y elija si lleva el control de stock.
-**Quién la ve:** permiso `configuracion.administrar` (rol Administrador) y el superadministrador · **Cómo se llega:**
+**Para qué sirve:** que el gerente de la empresa cambie o quite el logo que se ve en la barra de arriba y elija si lleva el control de stock.
+**Quién la ve:** permiso `configuracion.administrar` (rol Gerente) y el superadministrador · **Cómo se llega:**
 Configuración › Mi empresa (`/admin/mi-empresa`)
 
 ## Qué hay en la pantalla

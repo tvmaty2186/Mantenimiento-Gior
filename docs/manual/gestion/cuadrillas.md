@@ -1,8 +1,8 @@
 # Cuadrillas
 
 **Para qué sirve:** ver y armar qué técnicos trabajan juntos cada día. Lo que carga uno en su informe diario queda para toda la cuadrilla (ADR 154).
-**Quién la ve:** permiso `cuadrillas.gestionar` (Administrador y Coordinador: todos los técnicos; Supervisor regional: sus técnicos a cargo) ·
-**Cómo se llega:** Personal › Técnicos › **Cuadrillas** (`/admin/tecnicos/cuadrillas`). El supervisor regional: Personal › **Cuadrillas**, o su botón en Inicio.
+**Quién la ve:** permiso `cuadrillas.gestionar` (Gerente y Jefe de área: todos los técnicos; Coordinador regional: sus técnicos a cargo) ·
+**Cómo se llega:** Personal › Técnicos › **Cuadrillas** (`/admin/tecnicos/cuadrillas`). El coordinador regional: Personal › **Cuadrillas**, o su botón en Inicio.
 
 Ayuda: "Quién trabaja con quién. Lo que carga uno en el informe diario queda para toda la cuadrilla."
 

@@ -14,7 +14,7 @@ reset role;
 
 select pruebas.como(:'admin');
 set local role authenticated;
-select pruebas.rol(:'emp', 'Administrador') as rol_admin \gset
+select pruebas.rol(:'emp', 'Gerente') as rol_admin \gset
 
 -- Último administrador (la verificación es diferida al final de la transacción;
 -- en la prueba se fuerza inmediata para poder capturar el error).

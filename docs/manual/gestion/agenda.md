@@ -2,7 +2,7 @@
 
 **Para qué sirve:** ver las OT como un almanaque: el **mes** entero, una **semana** o un **día**, con el estado al día
 de cada OT, y encontrarlas rápido con **filtros** y **búsqueda**. También sirve para pasar una OT a otro día.
-**Quién la ve:** permiso `agenda.ver` (el técnico ve **Mi agenda**, solo lo suyo; el **Supervisor regional** ve las OT de sus locales y de sus **técnicos a cargo**, con sus técnicos como filas – ADR 132) · **Cómo se llega:** Operación ›
+**Quién la ve:** permiso `agenda.ver` (el técnico ve **Mi agenda**, solo lo suyo; el **Coordinador regional** ve las OT de sus locales y de sus **técnicos a cargo**, con sus técnicos como filas – ADR 132) · **Cómo se llega:** Operación ›
 **Agenda** (`/admin/agenda`). Se abre en la última vista que usaste (la primera vez, **Mes**).
 
 ## Qué hay en la pantalla
@@ -40,7 +40,7 @@ de cada OT, y encontrarlas rápido con **filtros** y **búsqueda**. También sir
 - Una columna por día (en el celular, un día abajo del otro), con tarjetas: hora, número (abre la OT), estado,
   título, local y técnicos. En **Mi agenda** se ve también tu turno de cada día.
 - **Por técnico** (compu): una fila por técnico que tiene OT o turno esa semana (aunque esté inactivo o sea
-  administrador) y **Sin asignar** al final. En cada celda, el turno (nombre de la ficha, ej. "Mañana") y las OT.
+  gerente) y **Sin asignar** al final. En cada celda, el turno (nombre de la ficha, ej. "Mañana") y las OT.
   Ya no aparecen filas vacías con "Sin turno".
 
 ### Vista Día
@@ -91,7 +91,7 @@ Los filtros, la vista y "Por técnico" quedan guardados para la próxima vez; lo
 - La agenda trae solo las OT de las fechas que se ven, más las atrasadas sin terminar y las sin fecha.
 
 ## Datos demo
-- Coordinador (`coordinador@demo.gior`): OT de esta semana asignadas (Freidora no calienta, con Tomás Técnico, turno
+- Jefe de área (`coordinador@demo.gior`): OT de esta semana asignadas (Freidora no calienta, con Tomás Técnico, turno
   "Trabajo 08:00–16:00") y sin asignar (Revisar pérdida del lavavajillas); hay OT en varios estados para ver los colores.
 - Técnico (`tecnico@demo.gior`): **Mi agenda**, solo sus OT.
 - Capturas por paso (doc 13 §4): Mes, Semana, Por técnico, Día, cuadro de Filtros abierto, ventana Cambiar el día.

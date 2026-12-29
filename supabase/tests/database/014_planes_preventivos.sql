@@ -24,7 +24,7 @@ insert into public.formularios (empresa_id, nombre, borrador)
   values (:'emp_a', 'Limpieza', '{"version_esquema":1,"secciones":[{"id":"s1","titulo":"G","campos":[{"id":"c1","tipo":"si_no","etiqueta":"¿Limpia?","obligatorio":true,"config":{}}]}]}')
   returning id as form \gset
 select public.publicar_formulario(:'form', 1);
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador'));
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área'));
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'tecnico', :'emp_a', pruebas.rol(:'emp_a', 'Técnico'));
 reset role;
 

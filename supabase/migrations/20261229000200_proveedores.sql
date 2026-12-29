@@ -169,7 +169,7 @@ begin
   select * into v_actual from public.ot_proveedores where ot_id = p_ot and quitado_en is null for update;
   if v_actual.id is not null and not v_todos
      and not exists (select 1 from public.proveedores p where p.id = v_actual.proveedor_id and p.para_supervisor) then
-    raise exception 'A este proveedor lo eligió coordinación: solo coordinación lo puede cambiar.' using errcode = '42501';
+    raise exception 'A este proveedor lo eligió el jefe de área: solo el jefe de área lo puede cambiar.' using errcode = '42501';
   end if;
 
   if p_proveedor is null then
@@ -182,7 +182,7 @@ begin
       raise exception 'Ese proveedor no está disponible.' using errcode = '22023';
     end if;
     if not v_todos and not v_p.para_supervisor then
-      raise exception 'Coordinación no habilitó a ese proveedor para que lo asignes.' using errcode = '42501';
+      raise exception 'El jefe de área no habilitó a ese proveedor para que lo asignes.' using errcode = '42501';
     end if;
     if v_actual.proveedor_id = p_proveedor then
       raise exception 'Ese proveedor ya está asignado a la OT.' using errcode = '22023';

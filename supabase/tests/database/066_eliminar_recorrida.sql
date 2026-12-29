@@ -24,10 +24,10 @@ insert into public.formularios (empresa_id, nombre, uso, borrador)
   returning id as form \gset
 select public.publicar_formulario(:'form', 1);
 insert into public.membresias (usuario_id, empresa_id, rol_id)
-  values (:'supervisor', :'emp_a', pruebas.rol(:'emp_a', 'Supervisor regional')) returning id as m_sup \gset
+  values (:'supervisor', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador regional')) returning id as m_sup \gset
 insert into public.membresia_locales (membresia_id, local_id) values (:'m_sup', :'palermo');
 insert into public.membresias (usuario_id, empresa_id, rol_id)
-  values (:'otro', :'emp_a', pruebas.rol(:'emp_a', 'Supervisor regional')) returning id as m_otro \gset
+  values (:'otro', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador regional')) returning id as m_otro \gset
 insert into public.membresia_locales (membresia_id, local_id) values (:'m_otro', :'palermo');
 reset role;
 

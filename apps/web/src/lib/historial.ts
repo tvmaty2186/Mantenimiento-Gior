@@ -233,7 +233,7 @@ const NOMBRE_CAMPO: Record<string, string> = {
   desde_realizada: 'Contar desde que se hizo',
   stock_minimo: 'Stock mínimo',
   proveedor_id: 'Proveedor',
-  para_supervisor: 'Lo asigna el supervisor regional',
+  para_supervisor: 'Lo asigna el coordinador regional',
   quitado_en: 'Se quitó',
   quitado_por: 'Lo quitó',
   ruta: 'Archivo',

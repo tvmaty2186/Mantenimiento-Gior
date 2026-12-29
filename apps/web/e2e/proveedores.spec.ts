@@ -8,7 +8,7 @@ async function crearSinTecnico(page: Page, titulo: string) {
   await completarNuevaOt(page, { tecnico: null });
   await page.getByRole('button', { name: 'Crear OT' }).click();
   await expect(page).toHaveURL(/creada=para-asignar/);
-  await expect(page.getByText('Asignala abajo o dejala para el supervisor regional.')).toBeVisible();
+  await expect(page.getByText('Asignala abajo o dejala para el coordinador regional.')).toBeVisible();
   return new URL(page.url()).pathname;
 }
 
@@ -31,17 +31,17 @@ test.describe('Proveedores', () => {
     await page.getByRole('listbox').getByRole('option').first().click();
     await page.keyboard.press('Escape');
     await ventana.getByLabel('Teléfono').fill('11 5555-0707');
-    await ventana.getByLabel('Lo puede asignar el supervisor regional').check();
+    await ventana.getByLabel('Lo puede asignar el coordinador regional').check();
     await ventana.getByRole('button', { name: 'Guardar proveedor' }).click();
     const tarjeta = page.getByRole('listitem', { name: 'Vidrios Rápidos' });
-    await expect(tarjeta.getByText('Habilitado para el supervisor')).toBeVisible();
+    await expect(tarjeta.getByText('Lo asigna también el coordinador regional')).toBeVisible();
     await expect(tarjeta.getByRole('link', { name: 'WhatsApp: Vidrios Rápidos' })).toHaveAttribute('href', /wa\.me/);
 
     await tarjeta.getByRole('button', { name: 'Editar Vidrios Rápidos' }).click();
     const edicion = page.getByRole('dialog', { name: 'Vidrios Rápidos' });
-    await edicion.getByLabel('Lo puede asignar el supervisor regional').uncheck();
+    await edicion.getByLabel('Lo puede asignar el coordinador regional').uncheck();
     await edicion.getByRole('button', { name: 'Guardar proveedor' }).click();
-    await expect(tarjeta.getByText('Solo coordinación')).toBeVisible();
+    await expect(tarjeta.getByText('Lo asignan solo el gerente y el jefe de área')).toBeVisible();
   });
 
   test('la OT sin técnico le llega al supervisor regional y él asigna un proveedor habilitado', async ({ page }) => {
@@ -67,12 +67,12 @@ test.describe('Proveedores', () => {
     await expect(seccion.getByText('11 5555-0303')).toBeVisible();
     await expect(page.getByText('Asignada', { exact: true }).first()).toBeVisible();
 
-    await seccion.getByRole('button', { name: 'Registrar que terminó' }).click();
-    const ventana = page.getByRole('dialog', { name: 'Registrar que terminó' });
-    await ventana.getByRole('button', { name: 'Registrar que terminó' }).click();
+    await seccion.getByRole('button', { name: 'Trabajo terminado' }).click();
+    const ventana = page.getByRole('dialog', { name: 'Trabajo terminado' });
+    await ventana.getByRole('button', { name: 'Trabajo terminado' }).click();
     await expect(ventana.getByText('Contá qué se hizo (al menos 3 letras).')).toBeVisible();
     await ventana.getByLabel('Qué hizo').fill('Destapó la cañería principal');
-    await ventana.getByRole('button', { name: 'Registrar que terminó' }).click();
+    await ventana.getByRole('button', { name: 'Trabajo terminado' }).click();
     await expect(page).toHaveURL(/estado=finalizada/);
     await expect(page.getByText('Finalizada', { exact: true }).first()).toBeVisible();
   });

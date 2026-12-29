@@ -21,14 +21,14 @@ reset role;
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
 -- Como en Gior: el Coordinador gestiona usuarios (de roles menores).
 insert into public.rol_permisos (rol_id, permiso_codigo, alcance)
-select pruebas.rol(:'emp_a', 'Coordinador'), c, 'empresa'
+select pruebas.rol(:'emp_a', 'Jefe de área'), c, 'empresa'
 from unnest(array['usuarios.invitar', 'usuarios.editar', 'usuarios.desactivar', 'tickets.crear',
   'tickets.firmar_conformidad', 'solicitudes.crear', 'herramientas.ver', 'ordenes.ejecutar', 'recorridas.iniciar',
   'equipos.crear']) c
 on conflict do nothing;
 insert into public.membresias (usuario_id, empresa_id, rol_id) values
-  (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador')),
-  (:'coord2', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador')),
+  (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área')),
+  (:'coord2', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área')),
   (:'tec2', :'emp_a', pruebas.rol(:'emp_a', 'Técnico')),
   (:'doble', :'emp_a', pruebas.rol(:'emp_a', 'Técnico')),
   (:'doble', :'emp_b', pruebas.rol(:'emp_b', 'Técnico'));

@@ -20,9 +20,9 @@ insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Lejos') retur
 insert into public.areas_gestion (empresa_id, nombre) values (:'emp_a', 'Destapes de prueba') returning id as destapes \gset
 insert into public.areas_gestion (empresa_id, nombre) values (:'emp_b', 'Ajena de prueba') returning id as ajena \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id) values
-  (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador')),
+  (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área')),
   (:'juan', :'emp_a', pruebas.rol(:'emp_a', 'Técnico'));
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'sup', :'emp_a', pruebas.rol(:'emp_a', 'Supervisor regional')) returning id as m_sup \gset
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'sup', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador regional')) returning id as m_sup \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'enc', :'emp_a', pruebas.rol(:'emp_a', 'Encargado de local')) returning id as m_enc \gset
 insert into public.membresia_locales (membresia_id, local_id) values (:'m_sup', :'palermo'), (:'m_enc', :'palermo');
 
@@ -37,7 +37,7 @@ select throws_ok(format($$ select public.guardar_proveedor(%L, null, 'Otro', '11
 select throws_ok(format($$ select public.guardar_proveedor(%L, null, 'Otro', 'no sé', null, array[%L]::uuid[], false, true, null) $$, :'emp_a', :'destapes'), '23514', null, 'Pide un teléfono');
 select throws_ok(format($$ select public.guardar_proveedor(%L, %L, 'Frío', '11 5555-2000', null, array[%L]::uuid[], false, true, 9) $$, :'emp_a', :'nohab', :'destapes'), '40001', null, 'No pisa lo que cambió otro');
 select throws_ok(format($$ insert into public.proveedores (empresa_id, nombre, telefono) values (%L, 'Directo', '1155551000') $$, :'emp_a'), '42501', null, 'Solo con la función');
-select is((select count(*)::int from public.proveedores), 2, 'Coordinación ve todos');
+select is((select count(*)::int from public.proveedores), 2, 'El jefe de área ve todos');
 reset role;
 select pruebas.como(:'sup');
 set local role authenticated;
@@ -72,7 +72,7 @@ select throws_ok(format($$ select public.asignar_proveedor_ot(%L, %L, null, 1) $
 reset role;
 select pruebas.como(:'sup');
 set local role authenticated;
-select throws_ok(format($$ select public.asignar_proveedor_ot(%L, %L, null, 1) $$, :'ot', :'nohab'), '42501', 'Coordinación no habilitó a ese proveedor para que lo asignes.', 'El supervisor no asigna uno sin habilitar');
+select throws_ok(format($$ select public.asignar_proveedor_ot(%L, %L, null, 1) $$, :'ot', :'nohab'), '42501', 'El jefe de área no habilitó a ese proveedor para que lo asignes.', 'El supervisor no asigna uno sin habilitar');
 select throws_ok(format($$ select public.asignar_proveedor_ot(%L, %L, null, 1) $$, :'ot_lejos', :'habil'), '42501', null, 'Ni en un local que no es suyo');
 select is(public.asignar_proveedor_ot(:'ot', :'habil', 'Hace falta la máquina', 1), 2, 'Asigna uno habilitado');
 select is((select estado::text from public.ordenes_trabajo where id = :'ot'), 'asignada', 'La OT queda asignada sin técnico');
@@ -85,7 +85,7 @@ reset role;
 
 select pruebas.como(:'coord');
 set local role authenticated;
-select is(public.asignar_proveedor_ot(:'ot', :'nohab', null, 3), 4, 'Coordinación asigna cualquiera');
+select is(public.asignar_proveedor_ot(:'ot', :'nohab', null, 3), 4, 'El jefe de área asigna cualquiera');
 select is(public.asignar_tecnicos_ot(:'ot', array[:'juan']::uuid[], null, 4), 5, 'Puede haber técnico y proveedor');
 select is(public.asignar_tecnicos_ot(:'ot', '{}', null, 5), 6, 'Y sacar al técnico');
 select is((select estado::text from public.ordenes_trabajo where id = :'ot'), 'asignada', 'Con proveedor sigue asignada');
@@ -93,7 +93,7 @@ select throws_ok(format($$ update public.ot_proveedores set motivo = 'x' where o
 reset role;
 select pruebas.como(:'sup');
 set local role authenticated;
-select throws_ok(format($$ select public.asignar_proveedor_ot(%L, %L, null, 6) $$, :'ot', :'habil'), '42501', null, 'El supervisor no cambia al que eligió coordinación');
+select throws_ok(format($$ select public.asignar_proveedor_ot(%L, %L, null, 6) $$, :'ot', :'habil'), '42501', null, 'El supervisor no cambia al que eligió el jefe de área');
 select is((select nombre from public.ot_proveedores where ot_id = :'ot' and quitado_en is null), 'Frío Total', 'Pero ve quién va');
 reset role;
 select pruebas.como(:'admin_b');
@@ -109,11 +109,11 @@ set local role authenticated;
 select is(public.terminar_proveedor_ot(:'ot', 'Destaparon con máquina', 6), 7, 'El supervisor registra que terminó');
 select is((select motivo from public.ot_historial where ot_id = :'ot' and estado_nuevo = 'finalizada'), 'Proveedor Frío Total: Destaparon con máquina', 'Con lo que se hizo');
 select throws_ok(format($$ select public.asignar_proveedor_ot(%L, null, null, 7) $$, :'ot'), '22023', null, 'Terminada, no se cambia el proveedor');
-select throws_ok(format($$ select public.cambiar_estado_ot(%L, 'validada', null, 7) $$, :'ot'), '42501', null, 'Validar sigue siendo de coordinación');
+select throws_ok(format($$ select public.cambiar_estado_ot(%L, 'validada', null, 7) $$, :'ot'), '42501', null, 'Validar sigue siendo de el jefe de área');
 reset role;
 select pruebas.como(:'coord');
 set local role authenticated;
-select is(public.cambiar_estado_ot(:'ot', 'devuelta', 'Quedó perdiendo', 7), 8, 'Coordinación la devuelve');
+select is(public.cambiar_estado_ot(:'ot', 'devuelta', 'Quedó perdiendo', 7), 8, 'El jefe de área la devuelve');
 select is(public.terminar_proveedor_ot(:'ot', 'Volvió y lo arregló', 8), 9, 'El proveedor vuelve y termina');
 select is(public.cambiar_estado_ot(:'ot', 'validada', null, 9), 10, 'Y se valida');
 select throws_ok(format($$ select public.terminar_proveedor_ot(%L, 'Nada', 1) $$, :'ot_lejos'), '22023', 'La OT no tiene proveedor.', 'Sin proveedor no se termina por acá');

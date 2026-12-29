@@ -1,7 +1,7 @@
 # Cuadrillas en vivo
 
 **Para qué sirve:** ver dónde está cada cuadrilla ahora, en qué vehículo anda, y mover técnicos ahí mismo (ADR 155).
-**Quién la ve:** permisos `cuadrillas.ver_en_vivo` y `cuadrillas.gestionar` (Administrador y Coordinador: todos los técnicos; Supervisor regional: sus técnicos a cargo) ·
+**Quién la ve:** permisos `cuadrillas.ver_en_vivo` y `cuadrillas.gestionar` (Gerente y Jefe de área: todos los técnicos; Coordinador regional: sus técnicos a cargo) ·
 **Cómo se llega:** Inicio › **Cuadrillas en vivo**, Personal › **Cuadrillas en vivo**, o Técnicos › **En vivo** (`/admin/tecnicos/en-vivo`)
 
 ## Qué hay en la pantalla

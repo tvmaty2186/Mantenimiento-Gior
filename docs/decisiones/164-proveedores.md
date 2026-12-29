@@ -15,7 +15,7 @@ administrador tienen que tener una opción para habilitar ese proveedor para que
 - **Un proveedor a la vez por OT** (`ot_proveedores`, con los anteriores guardados). Con proveedor, la OT nueva pasa a
   Asignada aunque no tenga técnico. Los técnicos asignados quedan (pueden acompañar). Cada cambio deja un comentario en la OT.
 - Al que eligió coordinación y no está habilitado, el Supervisor regional no lo puede cambiar ni quitar.
-- **Terminar:** como el proveedor no usa la app, quien lo asigna toca **Registrar que terminó** y cuenta qué hizo. La OT queda
+- **Terminar:** como el proveedor no usa la app, quien lo asigna toca **Trabajo terminado** y cuenta qué hizo. La OT queda
   finalizada, para validar, sin exigir los formularios del técnico.
 - Se lo contacta con **Llamar** y **WhatsApp** (mensaje empezado con el local y el trabajo). No se le manda nada solo.
 

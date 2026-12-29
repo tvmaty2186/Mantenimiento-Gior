@@ -18,12 +18,12 @@ select public.crear_empresa('Empresa A', :'admin_a') as emp_a \gset
 select public.crear_empresa('Empresa B', :'admin_b') as emp_b \gset
 reset role;
 insert into public.membresias (usuario_id, empresa_id, rol_id) values
-  (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador')),
+  (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área')),
   (:'enc', :'emp_a', pruebas.rol(:'emp_a', 'Encargado de local')),
   (:'juan', :'emp_a', pruebas.rol(:'emp_a', 'Técnico')),
   (:'luis', :'emp_a', pruebas.rol(:'emp_a', 'Técnico')),
   (:'maria', :'emp_a', pruebas.rol(:'emp_a', 'Técnico'));
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'sup', :'emp_a', pruebas.rol(:'emp_a', 'Supervisor regional')) returning id as m_sup \gset
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'sup', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador regional')) returning id as m_sup \gset
 insert into public.membresia_tecnicos (empresa_id, membresia_id, tecnico_id) values (:'emp_a', :'m_sup', :'maria');
 create function pruebas.avisos(p uuid, p_titulo text) returns integer language sql security definer as
   $$ select count(*)::int from public.notificaciones where usuario_id = p and titulo like p_titulo $$;
