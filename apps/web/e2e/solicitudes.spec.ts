@@ -20,6 +20,8 @@ test.describe('Solicitudes', () => {
     await expect(page.getByText('Elegí qué tipo de pedido es.')).toBeVisible();
     await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'EPP' });
     await elegirEnDesplegable(page, /^Artículo 1/, 'GUA-NIT · Guantes de nitrilo');
+    // Con un artículo elegido también se puede aclarar algo (ADR 167).
+    await page.getByLabel(/^Descripción u observaciones/).fill('Los de puño largo');
     // La unidad del artículo queda a la vista.
     await page.getByLabel('Cantidad (caja)').fill('2');
     await page.getByLabel('Motivo').fill(motivo);
@@ -28,6 +30,7 @@ test.describe('Solicitudes', () => {
     const guantes = page.getByRole('region', { name: 'Lo pedido' }).getByRole('row', { name: /Guantes de nitrilo/ });
     await expect(guantes.getByRole('cell', { name: '2', exact: true })).toBeVisible();
     await expect(guantes).toContainText('caja');
+    await expect(guantes).toContainText('Los de puño largo');
     const url = page.url();
 
     // Coordinación aprueba: hay stock, va al pañol.
@@ -68,7 +71,7 @@ test.describe('Solicitudes', () => {
     await ingresar(page, 'tecnico2@demo.gior');
     await page.goto('/admin/solicitudes/nueva');
     await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'Ropa de trabajo' });
-    await page.getByLabel('Descripción').fill('Botines de seguridad');
+    await page.getByLabel('Descripción u observaciones').fill('Botines de seguridad');
     await page.getByLabel('Talle').fill('42');
     await page.getByLabel('Es urgente').check();
     await page.getByRole('button', { name: 'Enviar solicitud' }).click();
@@ -176,7 +179,7 @@ test.describe('Solicitudes', () => {
     await ingresar(page, 'tecnico2@demo.gior');
     await page.goto('/admin/solicitudes/nueva');
     await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'Herramienta' });
-    await page.getByLabel('Descripción').fill('Detector de fugas');
+    await page.getByLabel('Descripción u observaciones').fill('Detector de fugas');
     await page.getByRole('button', { name: 'Enviar solicitud' }).click();
     await expect(page.getByText('Listo. Enviamos la solicitud.')).toBeVisible();
     const url = page.url();

@@ -24,7 +24,7 @@ hasta que se entrega. El jefe de área aprueba, el pañol prepara y compras cons
 | Qué tipo de pedido | Lista | Los tipos activos de la empresa (de entrada: Ropa de trabajo, EPP, Herramienta, Repuesto, Insumo, Compra y Servicio externo) | — |
 | Para quién | Lista desplegable con Buscar | Para quién es el pedido (de entrada, vos) | Si solo podés pedir para vos |
 | Local | Lista desplegable con Buscar | Local donde se usa; la ✕ al lado del campo (o tocarlo otra vez) lo quita. Es opcional salvo que el tipo **lleve el local** | Sin permiso para ver locales |
-| Artículo N, Descripción, Cantidad, Talle | Campos por renglón (con artículo elegido, la cantidad muestra su unidad: "Cantidad (caja)") | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre. Con control de stock y permiso para verlo, cada artículo de la lista dice debajo "En stock: 120 par" (suma de todos los depósitos) | — |
+| Artículo N, Descripción u observaciones, Cantidad, Talle | Campos por renglón (con artículo elegido, la cantidad muestra su unidad: "Cantidad (caja)") | Un artículo del catálogo (lista desplegable con Buscar: se puede escribir el código o el nombre) o texto libre. **Descripción u observaciones** está siempre habilitada: sin artículo, dice qué se pide; con artículo, es una aclaración opcional (hasta 120 letras). Con control de stock y permiso para verlo, cada artículo de la lista dice debajo "En stock: 120 par" (suma de todos los depósitos) | — |
 | Foto del artículo | Imagen | Chica en la lista al elegir el artículo, y más grande arriba del renglón una vez elegido | Si el artículo no tiene foto |
 | Quitar N | Botón | Saca el renglón | Si queda uno solo |
 | Agregar renglón | Botón | Suma otro renglón (hasta 30) | — |
@@ -37,7 +37,7 @@ hasta que se entrega. El jefe de área aprueba, el pañol prepara y compras cons
 |---|---|---|---|
 | Qué se pide | Sección | Para quién, quién la pidió, especialidad, local y motivo, y debajo la tabla **Lo pedido** | Siempre |
 | De la tarea | Dato (enlace) | La tarea del informe diario desde la que el técnico la pidió: "21/12/2026 · Ajusté la puerta…". Abre el informe del técnico de ese día (ADR 151). Demo: SOL-000009 | Solo si se pidió desde una tarea propia |
-| Lo pedido (1 ítem / N ítems) | Tabla | Un renglón por cosa pedida: **Ítem** (número), **Descripción**, **Talle** (si alguno lo tiene), **Cantidad** y **Unidad** ("Unidad" si va suelto). En el celular el talle va debajo de la descripción y la unidad debajo de la cantidad | Siempre |
+| Lo pedido (1 ítem / N ítems) | Tabla | Un renglón por cosa pedida: **Ítem** (número), **Descripción** (abajo, las observaciones si las hay), **Talle** (si alguno lo tiene), **Cantidad** y **Unidad** ("Unidad" si va suelto). En el celular el talle va debajo de la descripción y la unidad debajo de la cantidad | Siempre |
 | Foto chica | Imagen en Lo pedido | La foto del artículo, al lado de la descripción | Si algún artículo pedido tiene foto |
 | Entregado / En camino / Falta | Columnas de Lo pedido | Lo ya firmado o confirmado, lo que está en una entrega sin firmar, y lo pedido menos esas dos (en color cuando no es 0) | Cuando la solicitud tiene entregas |
 | Reservado | Columna de Lo pedido | Lo apartado en el depósito para esta solicitud | Con control de stock, si hay algo reservado |
@@ -79,7 +79,7 @@ hasta que se entrega. El jefe de área aprueba, el pañol prepara y compras cons
 ### Pedir algo (técnico)
 1. Tocá **Nueva solicitud**.
 2. Elegí **Qué tipo de pedido** (ejemplo: `EPP`).
-3. En el renglón elegí el **Artículo** (ejemplo: `GUA-NIT · Guantes de nitrilo`) o escribí la **Descripción** (ejemplo: `Botines de seguridad`), la **Cantidad** (ejemplo: `2`) y el **Talle** si hace falta (ejemplo: `42`).
+3. En el renglón elegí el **Artículo** (ejemplo: `GUA-NIT · Guantes de nitrilo`) o escribí qué es en **Descripción u observaciones** (ejemplo: `Botines de seguridad`). Con un artículo elegido, ahí podés aclarar algo (ejemplo: `Los de puño largo`). Completá la **Cantidad** (ejemplo: `2`) y el **Talle** si hace falta (ejemplo: `42`).
 4. Si querés, completá **Motivo** y marcá **Es urgente**.
 5. Tocá **Enviar solicitud**.
 **Resultado:** "Listo. Enviamos la solicitud." y queda "Nueva". Le llega un aviso a quien aprueba.

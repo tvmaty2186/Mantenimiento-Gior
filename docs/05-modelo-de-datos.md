@@ -143,7 +143,7 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 | `tipos_solicitud` | empresa_id, nombre, categoria (`repuesto`/`herramienta`/`epp`/`ropa`/`insumo`/`servicio`/`otro`), **referencias_requeridas** (local, equipo, ot, tecnico), requiere_aprobacion, formulario_id, activo |
 | `reglas_derivacion` | empresa_id, tipo_solicitud_id, categoria_articulo, area_con_stock_id, area_sin_stock_id, orden |
 | `solicitudes` | empresa_id, numero, tipo_id, solicitante_id, local_id, equipo_id, ot_id, tecnico_destino_id, urgencia, estado, area_actual_id, comentario |
-| `solicitud_items` | solicitud_id, articulo_id (o null), descripcion_libre, cantidad, cantidad_entregada, estado_item |
+| `solicitud_items` | solicitud_id, articulo_id (o null), descripcion_libre, observaciones (ADR 167), cantidad, cantidad_entregada, estado_item |
 | `solicitud_historial` (inmutable) | solicitud_id, estado, area_id, usuario_id, comentario |
 | `articulos` | empresa_id, codigo, nombre, categoria, unidad, marca, compatibilidad (equipos/modelos), stock_minimo, reposicion_dias (ADR 072), es_herramienta, es_epp, foto |
 | `depositos` | empresa_id, nombre, tipo (`central`/`secundario`/`movil_tecnico`), responsable_area_id, tecnico_id |

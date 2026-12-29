@@ -66,6 +66,7 @@ export function TablaItemsSolicitud({
                 <td className={`${td} [overflow-wrap:anywhere]`}>
                   <NombreConFoto fotoId={foto(i)} conFotos={conFotos} apilada>
                     <span className="font-semibold">{i.descripcion}</span>
+                    {i.observaciones ? <span className="block">{i.observaciones}</span> : null}
                     {/* En el celular el talle va abajo de la descripción (sin columna aparte). */}
                     {i.talle ? <span className="block text-sm text-texto-2 sm:hidden">{`${textos.etiquetas.talle} ${i.talle}`}</span> : null}
                   </NombreConFoto>

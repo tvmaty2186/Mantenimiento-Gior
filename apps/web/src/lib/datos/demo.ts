@@ -2423,11 +2423,11 @@ function crearSolicitudes(ahora: number) {
       historial: pasos.map(([estado, comentario, usuarioId], i) => ({ estado, comentario, usuarioId, creadoEn: hace(48 - numero * 4 - i) })),
     });
   };
-  const it = (descripcion: string, cantidad: number, unidad = 'u', articuloId: string | null = null, talle: string | null = null) =>
-    ({ articuloId, descripcion, unidad, cantidad, talle, reservada: 0 });
+  const it = (descripcion: string, cantidad: number, unidad = 'u', articuloId: string | null = null, talle: string | null = null, observaciones: string | null = null) =>
+    ({ articuloId, descripcion, observaciones, unidad, cantidad, talle, reservada: 0 });
   sol(1, { categoria: 'ropa', solicitanteId: 'usr-tec', motivo: 'La camisa se rompió en una guardia', items: [it('Camisa de trabajo', 2, 'u', null, 'L')] },
     [['nueva', null, 'usr-tec']]);
-  sol(2, { categoria: 'insumo', solicitanteId: 'usr-tec2', localId: 'loc-belgrano', items: [it('Desengrasante 5 L', 2, 'u', 'art-desengrasante')] },
+  sol(2, { categoria: 'insumo', solicitanteId: 'usr-tec2', localId: 'loc-belgrano', items: [it('Desengrasante 5 L', 2, 'u', 'art-desengrasante', null, 'El que no tiene perfume')] },
     [['nueva', null, 'usr-tec2'], ['en_panol', null, 'usr-coord']]);
   sol(3, { categoria: 'herramienta', solicitanteId: 'usr-tec2', urgente: true, motivo: 'Para medir consumo de las cámaras', items: [it('Pinza amperométrica', 1)] },
     [['nueva', null, 'usr-tec2'], ['en_compras', null, 'usr-coord'], ['en_compras', 'Pedida al proveedor, llega el jueves', 'usr-admin']]);
@@ -5652,7 +5652,8 @@ export const repositorioDemo: Repositorio = {
       if (i.articuloId && (!a || a.empresaId !== empresaId || !a.activo)) return error('Elegí artículos activos de la empresa.');
       if (!a && !i.descripcion?.trim()) return error('Cada renglón lleva un artículo o una descripción.');
       if (!(i.cantidad > 0)) return error('La cantidad tiene que ser mayor que cero.');
-      items.push({ articuloId: a?.id ?? null, descripcion: a?.nombre ?? i.descripcion!.trim().slice(0, 120), unidad: a?.unidad ?? 'u',
+      items.push({ articuloId: a?.id ?? null, descripcion: a?.nombre ?? i.descripcion!.trim().slice(0, 120),
+        observaciones: i.observaciones?.trim().slice(0, 120).trim() || null, unidad: a?.unidad ?? 'u',
         cantidad: Math.round(i.cantidad * 100) / 100, talle: i.talle?.trim().slice(0, 10) || null, reservada: 0 });
     }
     const numero = Math.max(0, ...[...e.solicitudes.values()].filter((x) => x.empresaId === empresaId).map((x) => x.numero)) + 1;
@@ -5804,7 +5805,7 @@ export const repositorioDemo: Repositorio = {
           puedoAprobar: aprobables.has(x.id),
           id: x.id, numero: x.numero, estado: x.estado, paraNombre: nombreDe(x.paraId) || 'Sin nombre',
           localNombre: x.localId ? estado().locales.get(x.localId)?.nombre ?? null : null, creadoEn: x.creadoEn,
-          items: x.items.map((i, n) => ({ id: `${x.id}:${n}`, descripcion: i.descripcion, unidad: i.unidad, talle: i.talle,
+          items: x.items.map((i, n) => ({ id: `${x.id}:${n}`, descripcion: i.descripcion, observaciones: i.observaciones, unidad: i.unidad, talle: i.talle,
             cantidad: i.cantidad, entregada: c[n]!.entregada, enCamino: c[n]!.enCamino })),
         };
       });

@@ -363,7 +363,7 @@ const filaSitio = (d: DatosSitio) => ({
 const COLUMNAS_SOLICITUD =
   'id, numero, categoria, solicitante_id, para_usuario_id, local_id, urgente, estado, creado_en, locales (nombre), ' +
   'tipo_id, area_id, tipos_solicitud (nombre), areas_solicitud (nombre), ' +
-  'solicitud_items (id, orden, articulo_id, descripcion, unidad, cantidad, talle)';
+  'solicitud_items (id, orden, articulo_id, descripcion, observaciones, unidad, cantidad, talle)';
 
 function itemsSolicitud(f: any, reservas: Map<string, number> = new Map(), entregas: EntregaDeSolicitud[] = []) {
   const suma = (itemId: string, estado: EntregaDeSolicitud['estado']) =>
@@ -371,7 +371,8 @@ function itemsSolicitud(f: any, reservas: Map<string, number> = new Map(), entre
   return [...(f.solicitud_items ?? [])]
     .sort((a: any, b: any) => a.orden - b.orden)
     .map((i: any) => ({
-      id: i.id, articuloId: i.articulo_id, descripcion: i.descripcion, unidad: i.unidad, cantidad: Number(i.cantidad), talle: i.talle,
+      id: i.id, articuloId: i.articulo_id, descripcion: i.descripcion, observaciones: i.observaciones ?? null, unidad: i.unidad,
+      cantidad: Number(i.cantidad), talle: i.talle,
       reservada: reservas.get(i.id) ?? 0, entregada: suma(i.id, 'entregada'), enCamino: suma(i.id, 'pendiente'),
     }));
 }
@@ -2083,7 +2084,7 @@ export const repositorioSupabase: Repositorio = {
     const { data, error } = await sb.rpc('crear_solicitud_v2', {
       p_empresa: empresaId, p_tipo: d.tipoId, p_para: d.paraId, p_local: d.localId, p_ot: null,
       p_urgente: d.urgente, p_motivo: d.motivo,
-      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, cantidad: i.cantidad, talle: i.talle })),
+      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, observaciones: i.observaciones, cantidad: i.cantidad, talle: i.talle })),
     });
     if (error) return traducir(error);
     return { ok: true, datos: { id: data as string } };
@@ -2274,7 +2275,7 @@ export const repositorioSupabase: Repositorio = {
       id: s.id, numero: Number(s.numero), estado: s.estado, paraNombre: s.para ?? '', localNombre: s.local ?? null, creadoEn: s.creado_en,
       puedoAprobar: s.puedo_aprobar === true,
       items: ((s.items ?? []) as any[]).map((i) => ({
-        id: i.id, descripcion: i.descripcion, unidad: i.unidad, talle: i.talle ?? null,
+        id: i.id, descripcion: i.descripcion, observaciones: i.observaciones ?? null, unidad: i.unidad, talle: i.talle ?? null,
         cantidad: Number(i.cantidad), entregada: Number(i.entregada), enCamino: Number(i.en_camino),
       })),
     }));

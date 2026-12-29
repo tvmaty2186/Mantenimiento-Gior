@@ -195,7 +195,7 @@ export default async function PaginaSolicitud({
             depositos={depositosEntrega}
             items={porEntregar.map((i) => ({
               id: i.id,
-              descripcion: `${i.descripcion}${i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}`,
+              descripcion: `${i.descripcion}${i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}${i.observaciones ? ` · ${i.observaciones}` : ''}`,
               unidad: i.unidad,
               falta: faltaItem(i),
             }))}
@@ -226,7 +226,7 @@ export default async function PaginaSolicitud({
                 motivo: s.motivo,
                 urgente: s.urgente,
               }}
-              renglones={porEntregar.map((i) => ({ id: i.id, descripcion: i.descripcion, talle: i.talle, unidad: i.unidad, pide: faltaItem(i) }))}
+              renglones={porEntregar.map((i) => ({ id: i.id, descripcion: i.descripcion, observaciones: i.observaciones, talle: i.talle, unidad: i.unidad, pide: faltaItem(i) }))}
             />
           ) : null}
         </section>

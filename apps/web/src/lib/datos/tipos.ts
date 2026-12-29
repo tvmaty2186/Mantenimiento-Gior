@@ -90,6 +90,8 @@ export interface ItemSolicitud {
   id: string;
   articuloId: string | null;
   descripcion: string;
+  /** Lo que aclaró quien pide sobre un artículo del catálogo (ADR 167). */
+  observaciones: string | null;
   unidad: string;
   cantidad: number;
   talle: string | null;
@@ -127,7 +129,7 @@ export interface PedidoParaEntregar {
   creadoEn: string;
   /** "Nueva" y quien mira la puede aprobar (ADR 141). */
   puedoAprobar: boolean;
-  items: Array<{ id: string; descripcion: string; unidad: string; talle: string | null; cantidad: number; entregada: number; enCamino: number }>;
+  items: Array<{ id: string; descripcion: string; observaciones: string | null; unidad: string; talle: string | null; cantidad: number; entregada: number; enCamino: number }>;
 }
 
 export interface SolicitudResumen {
@@ -199,7 +201,7 @@ export interface DatosSolicitud {
   localId: string | null;
   urgente: boolean;
   motivo: string | null;
-  items: Array<{ articuloId: string | null; descripcion: string | null; cantidad: number; talle: string | null }>;
+  items: Array<{ articuloId: string | null; descripcion: string | null; observaciones: string | null; cantidad: number; talle: string | null }>;
 }
 
 export interface DatosPrepararSolicitud {

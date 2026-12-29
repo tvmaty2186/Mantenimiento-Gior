@@ -64,6 +64,7 @@ export default function Materiales() {
               return (
                 <View key={n}>
                   <Text style={estilos.texto}>{textoRenglon(i)}</Text>
+                  {i.observaciones ? <Text style={estilos.texto}>{i.observaciones}</Text> : null}
                   {progreso ? <Text style={estilos.progreso}>{progreso}</Text> : null}
                 </View>
               );

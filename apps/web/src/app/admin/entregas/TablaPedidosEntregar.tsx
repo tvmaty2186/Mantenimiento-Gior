@@ -14,7 +14,7 @@ const falta = (i: Renglon) => Math.max(0, Math.round((i.cantidad - i.entregada -
 const lista = (items: Renglon[], cuanto: (i: Renglon) => number) =>
   items
     .filter((i) => cuanto(i) > 0)
-    .map((i) => `${cantidadConUnidad(cuanto(i), i.unidad)} ${i.descripcion}${i.talle ? ` (${textos.etiquetas.talle} ${i.talle})` : ''}`)
+    .map((i) => `${cantidadConUnidad(cuanto(i), i.unidad)} ${i.descripcion}${i.talle ? ` (${textos.etiquetas.talle} ${i.talle})` : ''}${i.observaciones ? ` (${i.observaciones})` : ''}`)
     .join(', ');
 
 /** Solicitudes con algo por entregar (ADR 129): quién, qué falta y Entregar (lleva a la solicitud); lo ya dado al lado.

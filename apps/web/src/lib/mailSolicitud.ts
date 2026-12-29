@@ -6,6 +6,7 @@
 
 export interface RenglonMail {
   descripcion: string;
+  observaciones: string | null;
   talle: string | null;
   /** Cantidad ya con su unidad (ej.: "2 u"). */
   cantidad: string;
@@ -32,7 +33,7 @@ export interface DatosMailSolicitud {
 export const asuntoMail = (d: DatosMailSolicitud) =>
   `${d.urgente ? 'URGENTE · ' : ''}Solicitud ${d.codigo} · ${d.tipo}${d.local ? ` · ${d.local}` : ''}`;
 
-const renglonTexto = (r: RenglonMail) => `${r.cantidad} ${r.descripcion}${r.talle ? ` (talle ${r.talle})` : ''}`;
+const renglonTexto = (r: RenglonMail) => `${r.cantidad} ${r.descripcion}${r.talle ? ` (talle ${r.talle})` : ''}${r.observaciones ? ` - ${r.observaciones}` : ''}`;
 
 export function cuerpoMail(d: DatosMailSolicitud): string {
   const l: string[] = ['Hola,', '', `Les paso la solicitud ${d.codigo} (${d.tipo}) para que gestionen lo siguiente:`, ''];

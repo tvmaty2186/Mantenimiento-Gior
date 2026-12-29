@@ -26,6 +26,8 @@ export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { tono: Tono; texto: stri
 /** Renglón de un pedido con lo que ya le dieron (ADR 129). */
 export interface RenglonSolicitudApp {
   descripcion: string;
+  /** Aclaración cargada en el panel (ADR 167). */
+  observaciones?: string | null;
   unidad: string;
   cantidad: number;
   entregada: number;

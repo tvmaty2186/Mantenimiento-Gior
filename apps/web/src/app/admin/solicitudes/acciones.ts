@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { CATEGORIAS_SOLICITUD, repositorio, type AccionSolicitud, type CategoriaSolicitud, type FuncionAreaSolicitud } from '@/lib/datos';
+import { CATEGORIAS_SOLICITUD, repositorio, type AccionSolicitud, type CategoriaSolicitud, type DatosSolicitud, type FuncionAreaSolicitud } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, textoOpcional } from '@/lib/validacion';
@@ -17,7 +17,7 @@ export interface EstadoSolicitudForm {
 
 const renglon = z.object({
   articuloId: z.string().transform((v) => v || null),
-  descripcion: textoOpcional(120, 'Descripción'),
+  descripcion: textoOpcional(120, 'Descripción u observaciones'),
   talle: textoOpcional(10, 'Talle'),
   cantidad: z
     .string()
@@ -48,7 +48,7 @@ export async function crearSolicitud(_previo: EstadoSolicitudForm, formulario: F
     localId: formulario.get('localId') ?? '', motivo: formulario.get('motivo') ?? '',
   });
   if (!r.success) Object.assign(errores, erroresPorCampo(r.error));
-  const items: Array<z.infer<typeof renglon>> = [];
+  const items: DatosSolicitud['items'] = [];
   for (const i of formulario.getAll('renglon').map(String)) {
     const crudo = {
       articuloId: String(formulario.get(`articuloId-${i}`) ?? ''), descripcion: String(formulario.get(`descripcion-${i}`) ?? ''),
@@ -64,7 +64,9 @@ export async function crearSolicitud(_previo: EstadoSolicitudForm, formulario: F
       errores[`descripcion-${i}`] = 'Elegí un artículo o escribí qué es.';
       continue;
     }
-    items.push(x.data);
+    // Con un artículo, lo escrito son observaciones: el nombre lo pone el catálogo (ADR 167).
+    const { descripcion, ...resto } = x.data;
+    items.push(resto.articuloId ? { ...resto, descripcion: null, observaciones: descripcion } : { ...resto, descripcion, observaciones: null });
   }
   if (items.length === 0 && Object.keys(errores).length === 0) return { mensaje: 'Cargá al menos un renglón.' };
   if (!r.success || Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };

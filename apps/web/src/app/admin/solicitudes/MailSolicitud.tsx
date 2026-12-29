@@ -17,7 +17,7 @@ function leerUsados(): string[] {
   }
 }
 
-export type RenglonParaMail = { id: string; descripcion: string; talle: string | null; unidad: string; pide: number };
+export type RenglonParaMail = { id: string; descripcion: string; observaciones: string | null; talle: string | null; unidad: string; pide: number };
 
 /** Mandar por mail lo elegido de la solicitud a otro sector, con el PDF del detalle (ADR 143). */
 export function MailSolicitud({
@@ -66,6 +66,7 @@ export function MailSolicitud({
       enlace: window.location.href.replace(/[?#].*$/, ''),
       renglones: lista.map(({ r, n }) => ({
         descripcion: r.descripcion,
+        observaciones: r.observaciones,
         talle: r.talle,
         cantidad: `${n.toLocaleString('es-AR', { maximumFractionDigits: 2 })} ${r.unidad}`,
       })),
@@ -123,7 +124,7 @@ export function MailSolicitud({
           {renglones.map((r) => (
             <li key={r.id} className="grid items-center gap-3 rounded border border-borde p-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
               <Casilla
-                etiqueta={`${r.descripcion}${r.talle ? ` · ${textos.etiquetas.talle} ${r.talle}` : ''}`}
+                etiqueta={`${r.descripcion}${r.talle ? ` · ${textos.etiquetas.talle} ${r.talle}` : ''}${r.observaciones ? ` · ${r.observaciones}` : ''}`}
                 checked={!!elegidos[r.id]}
                 onChange={(e) => setElegidos((x) => ({ ...x, [r.id]: e.target.checked }))}
               />

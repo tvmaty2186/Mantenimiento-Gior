@@ -50,7 +50,7 @@ export function misSolicitudes(empresaId: string, usuarioId: string): Promise<Co
   return conCache(`solicitudes2:${empresaId}:${usuarioId}`, async () => {
     const { data, error } = await supabase
       .from('solicitudes')
-      .select('id, numero, categoria, estado, urgente, creado_en, solicitud_items (id, descripcion, cantidad, unidad, orden)')
+      .select('id, numero, categoria, estado, urgente, creado_en, solicitud_items (id, descripcion, observaciones, cantidad, unidad, orden)')
       .eq('empresa_id', empresaId)
       .eq('solicitante_id', usuarioId)
       .order('numero', { ascending: false })
@@ -75,8 +75,9 @@ export function misSolicitudes(empresaId: string, usuarioId: string): Promise<Co
       creadoEn: f.creado_en,
       items: [...(f.solicitud_items ?? [])]
         .sort((a: { orden: number }, b: { orden: number }) => a.orden - b.orden)
-        .map((i: { id: string; descripcion: string; cantidad: number; unidad: string }) => ({
+        .map((i: { id: string; descripcion: string; observaciones: string | null; cantidad: number; unidad: string }) => ({
           descripcion: i.descripcion,
+          observaciones: i.observaciones,
           unidad: i.unidad,
           cantidad: Number(i.cantidad),
           entregada: cantidades.get(i.id)?.entregada ?? 0,

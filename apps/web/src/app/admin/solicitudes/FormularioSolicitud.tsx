@@ -118,12 +118,11 @@ export function FormularioSolicitud({
                   alCambiar={(ids) => cambiar(r.clave, { articuloId: ids[0] ?? '' })}
                 />
               </Campo>
-              <Campo etiqueta={textos.etiquetas.descripcion} opcional={!!r.articuloId} error={errorDe('descripcion', r.clave)}>
+              <Campo etiqueta={textos.etiquetas.descripcionObservaciones} opcional={!!r.articuloId} error={errorDe('descripcion', r.clave)}>
                 <Entrada
                   name={`descripcion-${r.clave}`}
                   maxLength={120}
-                  disabled={!!r.articuloId}
-                  value={r.articuloId ? '' : r.descripcion}
+                  value={r.descripcion}
                   onChange={(ev) => cambiar(r.clave, { descripcion: ev.target.value })}
                 />
               </Campo>

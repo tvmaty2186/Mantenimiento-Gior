@@ -78,7 +78,7 @@ export async function pdfSolicitud(d: DatosMailSolicitud): Promise<Uint8Array> {
     pag.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.5, color: rgb(0.75, 0.75, 0.75) });
   };
   fila(cols.map((c) => c.t), negrita);
-  d.renglones.forEach((r, n) => fila([String(n + 1), r.descripcion, r.talle ?? '', r.cantidad], normal));
+  d.renglones.forEach((r, n) => fila([String(n + 1), r.observaciones ? `${r.descripcion}\n${r.observaciones}` : r.descripcion, r.talle ?? '', r.cantidad], normal));
   y -= 14;
   escribir(`Ver la solicitud: ${d.enlace}`, { tam: 9, color: gris });
   return doc.save();
