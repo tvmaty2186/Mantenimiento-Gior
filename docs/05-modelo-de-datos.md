@@ -157,7 +157,7 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 
 **Implementado (ADR 027):** `entregas_programadas` (empresa_id, numero, tecnico_id, sitio_id, nota, estado
 `pendiente`/`entregada`/`cancelada`, avisado_cerca_en, entregada_en, motivo_cancelacion), `entregas_programadas_items`
-(articulo_id o descripción libre, categoría, cantidad) y `entrega_recepciones` (inmutable: nombre de quien recibe, firma o
+(articulo_id o descripción libre, observaciones (ADR 167), categoría, cantidad) y `entrega_recepciones` (inmutable: nombre de quien recibe, firma o
 firma escrita, ítems, entregado_por, hora_servidor, hash_contenido). `depositos.sitio_id` ubica un depósito en un sitio.
 
 **Implementado (ADR 036):** `herramientas` (código, nombre, marca, nro_serie, modalidad, plazo_dias, estado),

@@ -18,7 +18,7 @@ import { CATEGORIAS, prepararRenglones, type CategoriaPedido, type RenglonPedido
 /** Hasta 4 fotos por pedido (ADR 141): las saca quien pide. */
 const MAX_FOTOS = 4;
 
-const VACIO: RenglonPedido = { articuloId: null, descripcion: '', cantidad: '1' };
+const VACIO: RenglonPedido = { articuloId: null, descripcion: '', observaciones: '', cantidad: '1' };
 
 /** Botón que se elige (categoría, urgente): marcado con borde y fondo de la marca. */
 function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; onPress: () => void }) {
@@ -135,6 +135,13 @@ export default function Pedir() {
               </Pressable>
             ))}
             {elegido ? <FotoGuardada id={elegido.fotoId} nombre={elegido.nombre} lado={96} /> : null}
+            <Campo
+              etiqueta={textos.etiquetas.observaciones}
+              opcional
+              value={r.observaciones}
+              onChangeText={(t) => cambiar(i, { observaciones: t })}
+              maxLength={120}
+            />
             <Campo
               etiqueta={textos.etiquetas.cantidad}
               value={r.cantidad}

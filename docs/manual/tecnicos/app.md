@@ -394,7 +394,8 @@ cargada, avisa "El local no tiene dirección cargada.".
 2. Elegí la categoría: Repuesto, Insumo, Herramienta, EPP o Ropa de trabajo.
 3. En **¿Qué necesitás?** escribí el nombre: si está en el pañol aparece abajo, con su foto si
    tiene, y lo tocás (la foto queda a la vista); si no, queda lo que escribiste.
-4. Poné la **Cantidad**. Para pedir otra cosa, tocá **Agregar otro**.
+4. En **Observaciones (opcional)** aclará lo que haga falta (ejemplo: `Los de puño largo`), también si lo elegiste de la
+   lista. Poné la **Cantidad**. Para pedir otra cosa, tocá **Agregar otro**.
 5. En **Fotos (opcional)** tocá **Sacar foto** o **Elegir de la galería** para mostrar lo que necesitás ("Sacale una
    foto a lo que necesitás (la pieza rota, la etiqueta). Hasta 4."). Cada foto tiene **Quitar foto N**.
 6. Si hace falta ya, tocá **Es urgente**. Podés escribir el **Motivo**.

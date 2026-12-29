@@ -2281,14 +2281,14 @@ function crearSeguimiento() {
     id: 'ent-1', empresaId: 'emp-demo-1', numero: 1, tecnicoId: 'usr-tec', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: 'Para el cambio de burletes de Palermo',
     estado: 'pendiente',
     items: [
-      { articuloId: 'art-guantes', descripcion: null, categoria: 'epp', cantidad: 2 },
-      { articuloId: null, descripcion: 'Pinza amperométrica', categoria: 'herramienta', cantidad: 1 },
+      { articuloId: 'art-guantes', descripcion: null, observaciones: null, categoria: 'epp', cantidad: 2 },
+      { articuloId: null, descripcion: 'Pinza amperométrica', observaciones: null, categoria: 'herramienta', cantidad: 1 },
     ],
     avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn, creadoPor: 'usr-admin', version: 1,
   });
   entregas.set('ent-2', {
     id: 'ent-2', empresaId: 'emp-demo-1', numero: 2, tecnicoId: 'usr-tec2', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: null, estado: 'entregada',
-    items: [{ articuloId: null, descripcion: 'Ropa de trabajo talle M', categoria: 'ropa', cantidad: 2 }],
+    items: [{ articuloId: null, descripcion: 'Ropa de trabajo talle M', observaciones: null, categoria: 'ropa', cantidad: 2 }],
     avisadoCercaEn: creadoEn, entregadaEn: creadoEn, motivoCancelacion: null,
     recepcion: { nombreRecibe: 'Tamara Técnica', firma: null, firmaEscrita: true, horaServidor: creadoEn, entregadoPor: 'usr-admin', hash: 'a'.repeat(64) },
     creadoEn, creadoPor: 'usr-admin', version: 2,
@@ -2298,8 +2298,8 @@ function crearSeguimiento() {
   entregas.set('ent-3', {
     id: 'ent-3', empresaId: 'emp-demo-1', numero: 3, tecnicoId: 'usr-tec2', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: null, estado: 'entregada',
     items: [
-      { articuloId: 'art-guantes', descripcion: null, categoria: 'epp', cantidad: 1 },
-      { articuloId: 'art-botines', descripcion: null, categoria: 'epp', cantidad: 1 },
+      { articuloId: 'art-guantes', descripcion: null, observaciones: null, categoria: 'epp', cantidad: 1 },
+      { articuloId: 'art-botines', descripcion: null, observaciones: null, categoria: 'epp', cantidad: 1 },
     ],
     avisadoCercaEn: hace35, entregadaEn: hace35, motivoCancelacion: null,
     recepcion: { nombreRecibe: 'Tamara Técnica', firma: null, firmaEscrita: true, horaServidor: hace35, entregadoPor: 'usr-admin', hash: 'b'.repeat(64) },
@@ -2308,15 +2308,15 @@ function crearSeguimiento() {
   // Entrega en mano esperando que el técnico confirme y firme (ADR 083).
   entregas.set('ent-4', {
     id: 'ent-4', empresaId: 'emp-demo-1', numero: 4, tecnicoId: 'usr-tec', modo: 'en_mano', sitioId: null, depositoId: null, nota: null,
-    estado: 'pendiente', items: [{ articuloId: null, descripcion: 'Linterna recargable', categoria: 'herramienta', cantidad: 1 }],
+    estado: 'pendiente', items: [{ articuloId: null, descripcion: 'Linterna recargable', observaciones: null, categoria: 'herramienta', cantidad: 1 }],
     avisadoCercaEn: null, entregadaEn: null, motivoCancelacion: null, recepcion: null, creadoEn, creadoPor: 'usr-admin', version: 1,
   });
   // Primera parte de la solicitud 8, ya firmada (ADR 129).
   entregas.set('ent-5', {
     id: 'ent-5', empresaId: 'emp-demo-1', numero: 5, tecnicoId: 'usr-tec', modo: 'retiro', sitioId: 'sit-taller', depositoId: null, nota: 'SOL-000008', estado: 'entregada',
     items: [
-      { articuloId: null, descripcion: 'Cinta aisladora', categoria: 'insumo', cantidad: 4 },
-      { articuloId: null, descripcion: 'Precintos x100', categoria: 'insumo', cantidad: 4 },
+      { articuloId: null, descripcion: 'Cinta aisladora', observaciones: null, categoria: 'insumo', cantidad: 4 },
+      { articuloId: null, descripcion: 'Precintos x100', observaciones: null, categoria: 'insumo', cantidad: 4 },
     ],
     avisadoCercaEn: creadoEn, entregadaEn: creadoEn, motivoCancelacion: null,
     recepcion: { nombreRecibe: 'Tomás Técnico', firma: null, firmaEscrita: true, horaServidor: creadoEn, entregadoPor: 'usr-admin', hash: 'c'.repeat(64) },
@@ -5416,7 +5416,7 @@ export const repositorioDemo: Repositorio = {
       if (!i.articuloId && !i.descripcion?.trim()) return error('Cada renglón lleva un artículo o una descripción.');
       if (!(i.cantidad > 0)) return error('La cantidad tiene que ser mayor que cero.');
     }
-    const items = d.items.map((i) => ({ ...i, descripcion: i.articuloId ? null : i.descripcion!.trim(), cantidad: Math.round(i.cantidad * 100) / 100 }));
+    const items = d.items.map((i) => ({ ...i, descripcion: i.articuloId ? null : i.descripcion!.trim(), observaciones: i.observaciones?.trim().slice(0, 120).trim() || null, cantidad: Math.round(i.cantidad * 100) / 100 }));
     const u = await usuarioActual();
     if (id === null) {
       const numero = Math.max(0, ...[...e.entregas.values()].filter((x) => x.empresaId === empresaId).map((x) => x.numero)) + 1;
@@ -5480,7 +5480,7 @@ export const repositorioDemo: Repositorio = {
       if (!i.articuloId && !i.descripcion?.trim()) return error('Cada renglón lleva un artículo o una descripción.');
       if (!(i.cantidad > 0)) return error('La cantidad tiene que ser mayor que cero.');
     }
-    const items = d.items.map((i) => ({ ...i, descripcion: i.articuloId ? null : i.descripcion!.trim(), cantidad: Math.round(i.cantidad * 100) / 100 }));
+    const items = d.items.map((i) => ({ ...i, descripcion: i.articuloId ? null : i.descripcion!.trim(), observaciones: i.observaciones?.trim().slice(0, 120).trim() || null, cantidad: Math.round(i.cantidad * 100) / 100 }));
     const usaStock = e.empresas.find((x) => x.id === empresaId)?.usaStock ?? false;
     const depositoId = usaStock ? d.depositoId : null;
     const conArticulos = items.filter((i) => i.articuloId);
@@ -5747,7 +5747,7 @@ export const repositorioDemo: Repositorio = {
     if (conStock && (!dep || dep.empresaId !== empresaId || !dep.activo)) return error('Elegí de qué depósito sale.');
     const nota = d.nota?.trim() || codigoSolicitud(x.numero);
     const items = salen.map((e) => ({
-      articuloId: e.i.articuloId, descripcion: e.i.articuloId ? null : e.descripcion,
+      articuloId: e.i.articuloId, descripcion: e.i.articuloId ? null : e.descripcion, observaciones: e.i.observaciones,
       categoria: (x.categoria === 'compra' ? 'otro' : x.categoria) as ItemEntrega['categoria'], cantidad: e.cantidad,
     }));
     let r: Resultado<{ id: string }>;

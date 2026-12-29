@@ -1135,6 +1135,8 @@ export type EstadoEntrega = (typeof ESTADOS_ENTREGA)[number];
 export interface ItemEntrega {
   articuloId: string | null;
   descripcion: string | null;
+  /** Aclaración, sobre todo si es un artículo del catálogo (ADR 167). */
+  observaciones: string | null;
   categoria: CategoriaArticulo;
   cantidad: number;
 }

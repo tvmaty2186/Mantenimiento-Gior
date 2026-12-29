@@ -56,7 +56,7 @@ no las solicitudes.
 | Dónde retira | Lista desplegable con Buscar | Solo con **Lo retira en un pañol**. Pañol, depósito o taller donde lo retira. Si hay uno solo, ya viene elegido. Si no está, **+ Nuevo sitio** (abajo de la lista) abre la ventana "Nuevo sitio" con lo que escribiste como nombre; completá latitud, longitud y tipo y tocá **Crear**: queda elegido sin salir de la entrega | **+ Nuevo sitio** solo con permiso `configuracion.administrar` |
 | Qué se entrega | Sección | Un renglón por cosa | — |
 | Artículo N | Lista desplegable con Buscar (opcional) | Artículo del stock ("código · nombre"; se puede buscar por código). Tocar el elegido lo quita | — |
-| Descripción | Texto | Qué es, si no es un artículo del stock | Deshabilitada con artículo elegido |
+| Descripción u observaciones | Texto (opcional con artículo elegido) | Sin artículo, qué es. Con artículo, una aclaración (ejemplo: `Los de puño largo`): el técnico la ve antes de firmar y queda en la constancia | — |
 | Categoría | Lista | Tipo de cosa | Con artículo elegido toma la del artículo y queda deshabilitada |
 | Cantidad | Número | Cuánto. Con artículo elegido muestra su unidad (ejemplo: "Cantidad (caja)") | — |
 | Quitar N | Botón (tacho) | Saca el renglón | Deshabilitado si hay un solo renglón |
@@ -69,7 +69,7 @@ no las solicitudes.
 ### Entregar algo en mano
 1. Tocá **Nueva entrega**. **Cómo se entrega** ya viene en **En mano: firma en su app**.
 2. Elegí el **Técnico** (ejemplo: `Tomás Técnico`).
-3. En **Artículo 1** elegí el artículo (ejemplo: `Guantes de nitrilo`) o escribí la **Descripción** (ejemplo: `Zapatos de seguridad`). Completá la **Cantidad**.
+3. En **Artículo 1** elegí el artículo (ejemplo: `Guantes de nitrilo`) o escribí qué es en **Descripción u observaciones** (ejemplo: `Zapatos de seguridad`). Completá la **Cantidad**.
 4. Si la empresa lleva el control de stock, elegí **Sale del depósito**.
 5. Tocá **Entregar ahora**.
 **Resultado:** aparece "Listo. Le avisamos al técnico para que confirme y firme en su app." y la entrega queda **Por confirmar**.
@@ -93,7 +93,7 @@ la firma. Si el técnico avisó que no le llegó, queda **Cancelada** con lo que
 2. Tocá **Técnico**, escribí parte del nombre y elegilo (ejemplo: `Tamara Técnica`).
 3. Elegí **Dónde retira** (ejemplo: `Taller y pañol Barracas`).
 4. En **Artículo 1** escribí el código o el nombre (ejemplo: `gua`) y elegí `GUA-NIT · Guantes de nitrilo`. Completá la **Cantidad**.
-5. Para algo que no está en el stock, tocá **Agregar renglón** y escribí la **Descripción** (ejemplo: `Taladro percutor`) y la **Categoría**.
+5. Para algo que no está en el stock, tocá **Agregar renglón** y escribí qué es en **Descripción u observaciones** (ejemplo: `Taladro percutor`) y la **Categoría**.
 6. Tocá **Crear entrega**. Aparece "Listo. Le avisamos al técnico.".
 
 ### Dar lo que se retira en el pañol

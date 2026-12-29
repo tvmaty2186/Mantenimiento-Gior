@@ -4,6 +4,8 @@ import { fallo } from './datos';
 
 export interface ItemEntrega {
   nombre: string;
+  /** Aclaración del pañol o de quien pidió (ADR 167). */
+  observaciones: string | null;
   cantidad: number;
   unidad: string;
 }
@@ -35,7 +37,7 @@ export async function entregasPorConfirmar(empresaId: string): Promise<EntregaPo
     creadoEn: e.creado_en,
     entrega: e.entrega,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    items: ((e.items ?? []) as any[]).map((i) => ({ nombre: i.nombre, cantidad: Number(i.cantidad), unidad: i.unidad })),
+    items: ((e.items ?? []) as any[]).map((i) => ({ nombre: i.nombre, observaciones: i.observaciones ?? null, cantidad: Number(i.cantidad), unidad: i.unidad })),
   }));
 }
 

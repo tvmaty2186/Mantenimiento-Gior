@@ -82,6 +82,7 @@ export default async function PaginaComprobanteEntrega({ params }: { params: Pro
                   <td className="py-2 pr-4 [overflow-wrap:anywhere]">
                     {i.codigo ? `${i.codigo} · ` : ''}
                     {i.nombre}
+                    {i.observaciones ? <span className="block text-texto-2">{i.observaciones}</span> : null}
                   </td>
                   <td className="py-2">{CATEGORIA_ARTICULO[i.categoria]}</td>
                 </tr>

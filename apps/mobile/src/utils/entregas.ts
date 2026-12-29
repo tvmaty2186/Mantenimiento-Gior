@@ -1,10 +1,10 @@
 import type { Punto, Trazos } from '@gior/shared';
 import { aLienzo } from '@gior/shared';
 
-/** "1 par Botines de seguridad": cantidad sin decimales de más, unidad y nombre. */
-export function textoItem(i: { nombre: string; cantidad: number; unidad: string }): string {
+/** "1 par Botines de seguridad (talle 42)": cantidad sin decimales de más, unidad, nombre y observaciones. */
+export function textoItem(i: { nombre: string; observaciones?: string | null; cantidad: number; unidad: string }): string {
   const n = Number.isInteger(i.cantidad) ? String(i.cantidad) : String(i.cantidad).replace('.', ',');
-  return `${n} ${i.unidad} ${i.nombre}`;
+  return `${n} ${i.unidad} ${i.nombre}${i.observaciones ? ` (${i.observaciones})` : ''}`;
 }
 
 /** Suma un punto tocado en pantalla (lienzo de ancho × alto) al último trazo, ya en el lienzo de 600 × 200. */

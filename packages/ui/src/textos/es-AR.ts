@@ -848,6 +848,7 @@ export const textos = {
     nombreRol: 'Nombre del rol',
     descripcion: 'Descripción',
     descripcionObservaciones: 'Descripción u observaciones',
+    observaciones: 'Observaciones',
     copiarDe: 'Copiar permisos de',
     buscar: 'Buscar',
     buscarEn: 'Buscar en',

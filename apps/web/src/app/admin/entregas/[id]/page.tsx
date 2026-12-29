@@ -98,6 +98,7 @@ export default async function PaginaEntrega({
                 <span className="min-w-0 flex-1 basis-40">
                   {i.codigo ? `${i.codigo} · ` : ''}
                   {i.nombre}
+                  {i.observaciones ? <span className="block text-texto-2 [overflow-wrap:anywhere]">{i.observaciones}</span> : null}
                 </span>
                 <Insignia tono="neutro">{CATEGORIA_ARTICULO[i.categoria]}</Insignia>
               </li>

@@ -17,12 +17,14 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await elegirEnDesplegable(page, 'Dónde retira', 'Taller y pañol Barracas');
     await elegirEnDesplegable(page, /^Artículo 1/, 'GUA-NIT · Guantes de nitrilo');
     await page.getByLabel(/^Cantidad/).fill('1');
+    await page.getByLabel(/^Descripción u observaciones/).fill('Los de puño largo');
     await page.getByRole('button', { name: 'Agregar renglón' }).click();
     await page.getByLabel(/^Descripción/).nth(1).fill('Taladro percutor');
     await page.getByLabel('Categoría').nth(1).selectOption({ label: 'Herramienta' });
     await page.getByRole('button', { name: 'Crear entrega' }).click();
     await expect(page.getByText('Listo. Le avisamos al técnico.')).toBeVisible();
     await expect(page.getByText('Taladro percutor')).toBeVisible();
+    await expect(page.getByText('Los de puño largo')).toBeVisible();
     const url = page.url();
 
     // Simulamos que el celular de Tamara llega al pañol: avisa a los dos.

@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-29 | gestion/entregas.md, tecnicos/app.md | **Observaciones también al entregar y al pedir desde la app** (ADR 167): en Nueva entrega, **Descripción u observaciones** queda siempre habilitada; en la app, **Pedir materiales** suma **Observaciones**. El técnico las ve antes de firmar. Rehacer el video de Pedir materiales. |
 | 2026-12-29 | todas las de gestion | **Al publicarse una versión nueva no se pierde lo que se está cargando** (ADR 168). Si algo no se puede guardar, dice "No se guardó: hay una versión nueva. Copiá lo escrito y actualizá." No hace falta rehacer videos. |
 | 2026-12-29 | gestion/solicitudes.md | **Descripción u observaciones** (ADR 167): en Nueva solicitud, el campo **Descripción** cambia de nombre y queda siempre habilitado, también con un artículo elegido. Se ve en **Lo pedido**, al preparar la entrega, en Pedidos para entregar, en el mail y en el PDF. Rehacer el video de Nueva solicitud. |
 | 2026-12-29 | todas | **Los roles cambian de nombre** (ADR 166): Administrador es **Gerente**, Coordinador es **Jefe de área** y Supervisor regional es **Coordinador regional**. Hacen lo mismo que antes. Rehacer los videos que nombran un rol. |

@@ -402,13 +402,14 @@ function aSolicitudResumen(f: any, n: Map<string, string>) {
 
 const COLUMNAS_ENTREGA =
   'id, numero, tecnico_id, modo, sitio_id, nota, estado, avisado_cerca_en, entregada_en, motivo_cancelacion, dada_en, creado_en, creado_por, version, ' +
-  'sitios (nombre), entregas_programadas_items (orden, articulo_id, descripcion, categoria, cantidad, articulos (nombre, codigo, unidad, categoria))';
+  'sitios (nombre), entregas_programadas_items (orden, articulo_id, descripcion, observaciones, categoria, cantidad, articulos (nombre, codigo, unidad, categoria))';
 function aEntrega(f: any, n: Map<string, string>): Entrega & EntregaResumen {
   const items = [...(f.entregas_programadas_items ?? [])]
     .sort((a: any, b: any) => a.orden - b.orden)
     .map((i: any) => ({
       articuloId: i.articulo_id,
       descripcion: i.descripcion,
+      observaciones: i.observaciones ?? null,
       categoria: i.articulos?.categoria ?? i.categoria,
       cantidad: Number(i.cantidad),
       nombre: i.articulos?.nombre ?? i.descripcion ?? '',
@@ -1918,7 +1919,7 @@ export const repositorioSupabase: Repositorio = {
       p_tecnico: d.tecnicoId,
       p_sitio: d.sitioId,
       p_nota: d.nota,
-      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, categoria: i.categoria, cantidad: i.cantidad })),
+      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, observaciones: i.observaciones, categoria: i.categoria, cantidad: i.cantidad })),
       p_version: version,
     });
     if (error) return traducir(error);
@@ -1946,7 +1947,7 @@ export const repositorioSupabase: Repositorio = {
       p_tecnico: d.tecnicoId,
       p_deposito: d.depositoId,
       p_nota: d.nota,
-      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, categoria: i.categoria, cantidad: i.cantidad })),
+      p_items: d.items.map((i) => ({ articulo_id: i.articuloId, descripcion: i.descripcion, observaciones: i.observaciones, categoria: i.categoria, cantidad: i.cantidad })),
     });
     if (error) return traducir(error);
     return { ok: true, datos: { id: data as string } };

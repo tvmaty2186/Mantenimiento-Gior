@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { firmaValida } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
-import { CATEGORIAS_ARTICULO, repositorio, type CategoriaArticulo } from '@/lib/datos';
+import { CATEGORIAS_ARTICULO, repositorio, type CategoriaArticulo, type ItemEntrega } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
 
@@ -16,7 +16,7 @@ export interface EstadoEntrega {
 
 const renglon = z.object({
   articuloId: z.string().transform((v) => v || null),
-  descripcion: textoOpcional(120, 'Descripción'),
+  descripcion: textoOpcional(120, 'Descripción u observaciones'),
   categoria: z.enum(CATEGORIAS_ARTICULO as unknown as [CategoriaArticulo, ...CategoriaArticulo[]]).catch('otro'),
   cantidad: z
     .string()
@@ -47,7 +47,7 @@ const esquemaEnMano = z.object({
 /** Lee los renglones del formulario (articuloId-0, descripcion-0, ...). Los vacíos se ignoran. */
 function leerRenglones(formulario: FormData) {
   const errores: Record<string, string> = {};
-  const items: Array<z.infer<typeof renglon>> = [];
+  const items: ItemEntrega[] = [];
   const indices = formulario.getAll('renglon').map(String);
   for (const i of indices) {
     const crudo = {
@@ -66,7 +66,9 @@ function leerRenglones(formulario: FormData) {
       errores[`descripcion-${i}`] = 'Elegí un artículo o escribí qué es.';
       continue;
     }
-    items.push(r.data);
+    // Con un artículo, lo escrito son observaciones: el nombre lo pone el catálogo (ADR 167).
+    const { descripcion, ...resto } = r.data;
+    items.push(resto.articuloId ? { ...resto, descripcion: null, observaciones: descripcion } : { ...resto, descripcion, observaciones: null });
   }
   return { items, errores };
 }

@@ -4,22 +4,22 @@ import { codigoSolicitud, progresoRenglon, textoRenglon, diaConAnio, estadoRepos
 describe('pedido de materiales', () => {
   it('arma los renglones: artículo del catálogo o texto libre', () => {
     const r = prepararRenglones([
-      { articuloId: 'a1', descripcion: '', cantidad: '2' },
-      { articuloId: null, descripcion: ' Cinta aisladora ', cantidad: '1,5' },
-      { articuloId: null, descripcion: '', cantidad: '' },
+      { articuloId: 'a1', descripcion: 'Guantes', observaciones: ' Los de puño largo ', cantidad: '2' },
+      { articuloId: null, descripcion: ' Cinta aisladora ', observaciones: '', cantidad: '1,5' },
+      { articuloId: null, descripcion: '', observaciones: '', cantidad: '' },
     ]);
     expect(r).toEqual({
       ok: true,
       items: [
-        { articulo_id: 'a1', descripcion: null, cantidad: 2, talle: null },
-        { articulo_id: null, descripcion: 'Cinta aisladora', cantidad: 1.5, talle: null },
+        { articulo_id: 'a1', descripcion: null, observaciones: 'Los de puño largo', cantidad: 2, talle: null },
+        { articulo_id: null, descripcion: 'Cinta aisladora', observaciones: null, cantidad: 1.5, talle: null },
       ],
     });
   });
   it('pide algo y una cantidad válida', () => {
-    expect(prepararRenglones([{ articuloId: null, descripcion: '', cantidad: '' }]).ok).toBe(false);
-    expect(prepararRenglones([{ articuloId: null, descripcion: '', cantidad: '3' }]).ok).toBe(false);
-    expect(prepararRenglones([{ articuloId: 'a1', descripcion: '', cantidad: '0' }]).ok).toBe(false);
+    expect(prepararRenglones([{ articuloId: null, descripcion: '', observaciones: '', cantidad: '' }]).ok).toBe(false);
+    expect(prepararRenglones([{ articuloId: null, descripcion: '', observaciones: '', cantidad: '3' }]).ok).toBe(false);
+    expect(prepararRenglones([{ articuloId: 'a1', descripcion: '', observaciones: '', cantidad: '0' }]).ok).toBe(false);
   });
   it('código como en el panel', () => {
     expect(codigoSolicitud(42)).toBe('SOL-000042');

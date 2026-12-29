@@ -8,6 +8,7 @@ describe('textoItem', () => {
   it('arma cantidad, unidad y nombre', () => {
     expect(textoItem({ nombre: 'Botines', cantidad: 1, unidad: 'par' })).toBe('1 par Botines');
     expect(textoItem({ nombre: 'Cable', cantidad: 2.5, unidad: 'm' })).toBe('2,5 m Cable');
+    expect(textoItem({ nombre: 'Guantes', observaciones: 'Los de puño largo', cantidad: 1, unidad: 'par' })).toBe('1 par Guantes (Los de puño largo)');
   });
 });
 

@@ -26,7 +26,7 @@ export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { tono: Tono; texto: stri
 /** Renglón de un pedido con lo que ya le dieron (ADR 129). */
 export interface RenglonSolicitudApp {
   descripcion: string;
-  /** Aclaración cargada en el panel (ADR 167). */
+  /** Lo que se aclaró al pedir (ADR 167). */
   observaciones?: string | null;
   unidad: string;
   cantidad: number;
@@ -64,21 +64,23 @@ export function codigoSolicitud(numero: number): string {
 export interface RenglonPedido {
   articuloId: string | null;
   descripcion: string;
+  /** Aclaración opcional, con o sin artículo (ADR 167). */
+  observaciones: string;
   cantidad: string;
 }
 
 /** Valida los renglones y los deja listos para la base; devuelve el error a mostrar si hay. */
 export function prepararRenglones(
   renglones: RenglonPedido[],
-): { ok: true; items: Array<{ articulo_id: string | null; descripcion: string | null; cantidad: number; talle: null }> } | { ok: false; mensaje: string } {
-  const usados = renglones.filter((r) => r.articuloId || r.descripcion.trim() || r.cantidad.trim());
+): { ok: true; items: Array<{ articulo_id: string | null; descripcion: string | null; observaciones: string | null; cantidad: number; talle: null }> } | { ok: false; mensaje: string } {
+  const usados = renglones.filter((r) => r.articuloId || r.descripcion.trim() || r.observaciones.trim() || r.cantidad.trim());
   if (usados.length === 0) return { ok: false, mensaje: textos.mensajes.elegiArticulo };
   const items = [];
   for (const r of usados) {
     if (!r.articuloId && !r.descripcion.trim()) return { ok: false, mensaje: textos.mensajes.elegiArticulo };
     const cantidad = Number(r.cantidad.replace(',', '.'));
     if (!Number.isFinite(cantidad) || cantidad <= 0) return { ok: false, mensaje: 'La cantidad tiene que ser mayor que cero.' };
-    items.push({ articulo_id: r.articuloId, descripcion: r.articuloId ? null : r.descripcion.trim().slice(0, 120), cantidad, talle: null });
+    items.push({ articulo_id: r.articuloId, descripcion: r.articuloId ? null : r.descripcion.trim().slice(0, 120), observaciones: r.observaciones.trim().slice(0, 120) || null, cantidad, talle: null });
   }
   if (items.length > 30) return { ok: false, mensaje: 'Cargá entre 1 y 30 renglones.' };
   return { ok: true, items };

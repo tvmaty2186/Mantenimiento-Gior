@@ -29,5 +29,29 @@ select pruebas.como(:'admin_b');
 select is_empty('select 1 from public.solicitud_items', 'Otra empresa no las ve');
 reset role;
 
+-- La entrega armada desde la solicitud lleva lo que aclaró quien pidió, y el técnico lo ve antes de firmar.
+select pruebas.crear_usuario('juan@a.test') as juan \gset
+select pruebas.como(null);
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'juan', :'emp_a', pruebas.rol(:'emp_a', 'Técnico'));
+select pruebas.como(:'juan');
+set local role authenticated;
+select public.crear_solicitud(:'emp_a', 'epp', null, null, null, false, null, jsonb_build_array(
+  jsonb_build_object('articulo_id', :'guantes', 'cantidad', 1, 'observaciones', 'Zurdo'))) as sol2 \gset
+select pruebas.como(:'admin_a');
+select public.cambiar_estado_solicitud(:'sol2', 'aprobar', null, (select version from public.solicitudes where id = :'sol2'));
+select public.cambiar_estado_solicitud(:'sol2', 'a_panol', null, (select version from public.solicitudes where id = :'sol2'))
+ where (select estado from public.solicitudes where id = :'sol2') <> 'en_panol';
+select public.entregar_solicitud(:'sol2', null, 'en_mano', null, null, null, (select version from public.solicitudes where id = :'sol2')) as ent \gset
+select public.registrar_entrega_en_mano(:'emp_a', :'juan', null, null, jsonb_build_array(
+  jsonb_build_object('articulo_id', :'guantes', 'cantidad', 1, 'observaciones', ' Par nuevo '),
+  jsonb_build_object('articulo_id', null, 'descripcion', 'Taladro', 'cantidad', 1))) as ent2 \gset
+select results_eq(format('select observaciones from public.entregas_programadas_items where entrega_id in (%L, %L) order by observaciones nulls last', :'ent', :'ent2'),
+  $$ values ('Par nuevo'), ('Zurdo'), (null) $$, 'Las entregas guardan las observaciones, vengan o no de una solicitud');
+select pruebas.como(:'juan');
+select set_eq(format($$ select i ->> 'observaciones' from jsonb_array_elements(public.entregas_para_confirmar(%L)) e, jsonb_array_elements(e -> 'items') i $$, :'emp_a'),
+  $$ values ('Par nuevo'), ('Zurdo'), (null) $$, 'El técnico las ve antes de firmar');
+reset role;
+select is((select privado.items_entrega(:'ent') -> 0 ->> 'observaciones'), 'Zurdo', 'Y quedan en la constancia');
+
 select * from finish();
 rollback;

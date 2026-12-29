@@ -14,6 +14,7 @@ import { guardarEntrega, type EstadoEntrega } from './acciones';
 
 type Renglon = ItemEntrega & { clave: number };
 
+/** En pantalla hay un solo campo (descripcion); la acción decide si son observaciones (ADR 167). */
 export function FormularioEntrega({
   entrega,
   tecnicos,
@@ -45,10 +46,11 @@ export function FormularioEntrega({
     clave,
     articuloId: null,
     descripcion: null,
+    observaciones: null,
     categoria: 'otro',
     cantidad: 1,
   });
-  const [renglones, setRenglones] = useState<Renglon[]>(entrega?.items.map((i, clave) => ({ ...i, clave })) ?? [vacio(0)]);
+  const [renglones, setRenglones] = useState<Renglon[]>(entrega?.items.map((i, clave) => ({ ...i, descripcion: i.descripcion ?? i.observaciones, clave })) ?? [vacio(0)]);
   const [siguiente, setSiguiente] = useState(renglones.length);
   const [tecnicoId, setTecnicoId] = useState(entrega?.tecnicoId ?? '');
   const [opcionesSitios, setOpcionesSitios] = useState(sitios);
@@ -152,12 +154,11 @@ export function FormularioEntrega({
                     }}
                   />
                 </Campo>
-                <Campo etiqueta={textos.etiquetas.descripcion} opcional={!!r.articuloId} error={errorDe('descripcion', r.clave)}>
+                <Campo etiqueta={textos.etiquetas.descripcionObservaciones} opcional={!!r.articuloId} error={errorDe('descripcion', r.clave)}>
                   <Entrada
                     name={`descripcion-${r.clave}`}
                     maxLength={120}
-                    disabled={!!r.articuloId}
-                    value={r.articuloId ? '' : (r.descripcion ?? '')}
+                    value={r.descripcion ?? ''}
                     onChange={(ev) => cambiar(r.clave, { descripcion: ev.target.value })}
                   />
                 </Campo>

@@ -11,5 +11,12 @@ lista como para uno agregado a mano").
 - Se ve en Lo pedido, al preparar la entrega, en Pedidos para entregar, en el mail, en el PDF y en Mis pedidos de la app.
 
 ## Consecuencias
-- La app no cambia al pedir: un renglón sin `observaciones` sigue siendo válido.
+- Un renglón sin `observaciones` sigue siendo válido (versiones viejas de la app).
 - Migración `20261229000500`; prueba `104_observaciones_del_pedido.sql`.
+
+## Ampliación (29/12, pedido del dueño: "dejalos igual que este")
+- **Nueva entrega** (panel) tiene el mismo campo único, siempre habilitado.
+- **Pedir materiales** (app) suma **Observaciones** debajo de cada cosa, elegida de la lista o escrita.
+- Lo aclarado al pedir pasa a la entrega armada desde la solicitud. El técnico lo ve antes de firmar y queda en la
+  constancia: `items_entrega` lo incluye, así que las constancias nuevas lo firman; las viejas no cambian.
+- Se guarda en `entregas_programadas_items.observaciones`. Migración `20261229000600`.
