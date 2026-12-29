@@ -1,6 +1,6 @@
 # ADR 143 – Pedir por mail lo elegido de una solicitud, con el PDF del detalle
 
-**Fecha:** 2026-12-21 · **Estado:** aceptada · **Completa:** ADR 096 (pasar a otro sector).
+**Fecha:** 2026-12-21 · **Estado:** aceptada · **Completa:** ADR 096 (pasar a otro sector). **Actualizada:** ADR 172 (es una sección propia de la ficha).
 
 Pedido del dueño (21/12): "Pasar a otro sector debe tener un botón que dispare un mail con la solicitud, si se puede
 con el PDF adjunto y el cuerpo con el texto… poder seleccionar de los artículos cuáles voy a pedir… que abra Outlook o

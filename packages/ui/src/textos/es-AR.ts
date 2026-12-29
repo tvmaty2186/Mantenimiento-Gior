@@ -90,7 +90,6 @@ export const textos = {
     aplicarSugerencia: 'Aplicar sugerencia',
     descartarSugerencia: 'Descartar',
     usarComoRespuesta: 'Usar como respuesta',
-    pasarAOtraArea: 'Pasar a otro sector',
     tiposYAreas: 'Tipos y sectores',
     nuevoTipoPedido: 'Nuevo tipo de pedido',
     nuevaAreaPedido: 'Nuevo sector',

@@ -76,7 +76,6 @@ Arriba están los mismos botones de la tarjeta. Debajo:
 | Entregado / En camino / Falta | Columnas | Lo firmado, lo que espera la firma y lo que falta | Si ya salió algo |
 | Reservado / En pañol | Columnas | Lo apartado para este pedido y lo que hay en los depósitos | Con control de stock |
 | Prestar o asignar | Sección | Elegir la herramienta con código y entregarla | Pedidos de herramienta |
-| Sector, Comentario, Pasar a otro sector | Lista, texto y botón | Lo pasa a otro sector | Por resolver o En compras, quien lo resuelve |
 | Pedir por mail · Qué va en el mail | Casillas y Cantidad (unidad) | Una casilla por artículo que falta entregar, tildada, con lo que falta. Destildá lo que no pedís y cambiá la cantidad si pedís otra | Pedido abierto con algo por entregar, para compras o pañol |
 | Para (mail) | Texto (opcional) | A quién va (varios, separados con coma o punto y coma). Trae lo de la última vez. Al escribir, abajo aparece la lista **Mails usados antes** con las direcciones ya usadas en esa PC que coinciden: tocá una y queda puesta con una coma para sumar otra | Sin direcciones usadas que coincidan, no aparece la lista |
 | Texto para el mail | Texto (opcional) | Una línea que se agrega al mail y al PDF | — |
@@ -143,20 +142,15 @@ pedido se cierra; si falta alguna, el historial dice "Falta 1.".
 **Resultado:** le llega el aviso a quien lo pidió. Quien lo pidió puede tocar **Cancelar pedido** mientras no esté listo para retirar.
 **Captura:** `gestion/pedidos/rechazar`
 
-### Pasar a otro sector
-1. Abrí el pedido y, en **Pasar a otro sector**, elegí el **Sector** (ejemplo: `Compras`) y, si querés, un **Comentario**.
-2. Tocá **Pasar a otro sector**.
-**Resultado:** "Listo. Se actualizó el pedido." En el historial queda "Pasó a Compras." y avisa a los integrantes.
-
 ### Pedir por mail lo de un pedido (todo o una parte)
-1. Abrí el pedido y bajá a **Pasar a otro sector** › **Pedir por mail**.
+1. Abrí el pedido y bajá a **Pedir por mail**.
 2. En **Qué va en el mail**, destildá lo que no pedís (ejemplo: dejá solo `Cinta aisladora`) y corregí la **Cantidad** si hace falta.
 3. Escribí **Para (mail)** (ejemplo: `compras@empresa.com`): si ya lo usaste, escribí unas letras (ejemplo: `comp`) y tocalo en **Mails usados antes**. Si querés, un **Texto para el mail**.
 4. Tocá **Armar mail con PDF**. El navegador baja `SOL-000008.eml`: abrilo (en la barra de descargas) y Outlook muestra
    el mail nuevo con el asunto "Pedido SOL-000008 · Insumo · Palermo Soho", el detalle y el PDF adjunto. Tocá **Enviar** en Outlook.
 5. Si tu programa de mail no es Outlook, tocá **Abrir mail sin PDF** (abre el mail con el texto) y **Descargar PDF** para adjuntarlo a mano.
 Si no tildaste nada: "Elegí al menos un artículo para el mail.". Con cantidad 0 o vacía: "Las cantidades tienen que ser mayores a 0.".
-**Resultado:** el mail sale desde tu programa de mail; el pedido no cambia (para que lo vea otro sector en el sistema, usá **Pasar a otro sector**).
+**Resultado:** el mail sale desde tu programa de mail; el pedido no cambia (para mandarlo a comprar en el sistema, tocá **A compras**).
 **Captura:** `gestion/solicitudes/pedir-por-mail`
 
 ### Configurar tipos y sectores

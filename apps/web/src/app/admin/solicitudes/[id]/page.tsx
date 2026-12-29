@@ -13,7 +13,7 @@ import { CATEGORIA_SOLICITUD, ESTADO_SOLICITUD, TIPO_ENTREGA_HERRAMIENTA, cantid
 import { diaConAnio, fechaHora } from '@/lib/fechas';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { HistorialPlegable } from '@/componentes/HistorialPlegable';
-import { ComentarSolicitud, DerivarSolicitud, EntregarHerramientaSolicitud } from '../AccionesSolicitud';
+import { ComentarSolicitud, EntregarHerramientaSolicitud } from '../AccionesSolicitud';
 import { AccionesFicha } from '../ListaPedidos';
 import { accionesDePedido, estaCerrado } from '../acciones-pedido';
 import { TablaItemsSolicitud } from '../TablaItemsSolicitud';
@@ -54,15 +54,12 @@ export default async function PaginaSolicitud({
   // Sin control de stock (configuración de la empresa) no se habla de stock en la solicitud (ADR 140).
   const veStock = empresa.usaStock && puede(permisos, 'stock.ver');
   const prepara = p.panol && (s.estado === 'en_panol' || s.estado === 'en_compras');
-  const deriva = ['en_panol', 'en_compras'].includes(s.estado)
-    && (p.aprueba || (s.estado === 'en_panol' && p.panol) || (s.estado === 'en_compras' && p.compras));
   // Herramientas con código: el pañol las entrega desde la solicitud y quien la recibe firma (ADR 097).
   const daHerramientas = prepara && s.categoria === 'herramienta' && puede(permisos, 'herramientas.administrar');
-  const [saldos, depositos, sitios, areas, archivos, herramientas, catalogo] = await Promise.all([
+  const [saldos, depositos, sitios, archivos, herramientas, catalogo] = await Promise.all([
     veStock ? repo.saldosStock(empresa.id) : Promise.resolve([]),
     veStock || prepara ? repo.depositos(empresa.id) : Promise.resolve([]),
     prepara ? repo.sitios(empresa.id) : Promise.resolve([]),
-    deriva ? repo.areasSolicitud(empresa.id) : Promise.resolve([]),
     repo.archivos(empresa.id, 'solicitud', s.id),
     daHerramientas ? repo.herramientas(empresa.id) : Promise.resolve([]),
     s.items.some((i) => i.articuloId) ? repo.catalogoSolicitudes(empresa.id) : Promise.resolve([]),
@@ -85,8 +82,7 @@ export default async function PaginaSolicitud({
     { yo: sesion.usuarioId, panol: p.panol, compras: p.compras, aprueba: p.aprueba, herramientas: daHerramientas },
   );
   const comenta = !estaCerrado(s.estado) && (s.solicitanteId === sesion.usuarioId || s.paraId === sesion.usuarioId || p.aprueba || p.compras || p.panol);
-  const derivaArea = deriva && areas.some((a) => a.activo && a.id !== s.areaId);
-  // Pedir por mail lo que falta, todo o una parte, a otro sector (compras, proveedor – ADR 143).
+  // Pedir por mail lo que falta, todo o una parte (compras, proveedor – ADR 143).
   const mandaMail = !estaCerrado(s.estado) && (p.aprueba || p.compras || p.panol)
     && s.items.some((i) => faltaItem(i) > 0);
   const reservado = s.items.some((i) => i.reservada > 0);
@@ -183,33 +179,23 @@ export default async function PaginaSolicitud({
           )}
         </section>
       ) : null}
-      {derivaArea || mandaMail ? (
-        <section aria-labelledby="derivar" className="hoja flex flex-col gap-6 p-5">
-          <h2 id="derivar" className="text-xl font-semibold">{textos.botones.pasarAOtraArea}</h2>
-          {derivaArea ? (
-            <DerivarSolicitud
-              id={s.id}
-              version={s.version}
-              areas={areas.filter((a) => a.activo && a.id !== s.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
-            />
-          ) : null}
-          {mandaMail ? (
-            <MailSolicitud
-              datos={{
-                codigo: codigoSolicitud(s.numero),
-                tipo: s.tipoNombre ?? CATEGORIA_SOLICITUD[s.categoria],
-                empresa: empresa.nombre,
-                paraNombre: s.paraNombre,
-                pedidoPor: s.solicitanteNombre,
-                fecha: fechaHora(s.creadoEn),
-                area: s.areaNombre,
-                local: s.localNombre,
-                motivo: s.motivo,
-                urgente: s.urgente,
-              }}
-              renglones={porEntregar.map((i) => ({ id: i.id, descripcion: i.descripcion, observaciones: i.observaciones, talle: i.talle, unidad: i.unidad, pide: faltaItem(i) }))}
-            />
-          ) : null}
+      {mandaMail ? (
+        <section aria-labelledby="por-mail" className="hoja p-5">
+          <MailSolicitud
+            datos={{
+              codigo: codigoSolicitud(s.numero),
+              tipo: s.tipoNombre ?? CATEGORIA_SOLICITUD[s.categoria],
+              empresa: empresa.nombre,
+              paraNombre: s.paraNombre,
+              pedidoPor: s.solicitanteNombre,
+              fecha: fechaHora(s.creadoEn),
+              area: s.areaNombre,
+              local: s.localNombre,
+              motivo: s.motivo,
+              urgente: s.urgente,
+            }}
+            renglones={porEntregar.map((i) => ({ id: i.id, descripcion: i.descripcion, observaciones: i.observaciones, talle: i.talle, unidad: i.unidad, pide: faltaItem(i) }))}
+          />
         </section>
       ) : null}
       {conEntregas || (s.entregaId && veEntregas) || s.herramientas.length > 0 ? (

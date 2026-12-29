@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-29 | gestion/solicitudes.md | Se quitó **Pasar a otro sector** de la ficha del pedido (ADR 172). **Pedir por mail** queda con su propio título; para comprar, **A compras**. Rehacer: ficha del pedido, pedir-por-mail. |
 | 2026-12-29 | todas | **Todas las listas desplegables tienen Buscar** (ADR 171): también las que antes eran comunes (Herramienta, Sector, Prioridad, Categoría…). En la app, la pregunta Lista desplegable de un formulario también. No hace falta rehacer videos, salvo los que muestran una lista abierta. |
 | 2026-12-29 | gestion/formularios.md, tecnicos/app.md | **Tareas para tildar** (ADR 170): tipo de pregunta nuevo en los formularios. Tareas numeradas que se tildan al hacerlas. Grabar "Armar una lista de tareas para tildar". |
 | 2026-12-29 | gestion/solicitudes.md, gestion/entregas.md, tecnicos/app.md, gestion/mis-avisos.md | **Pedidos y entregas en una sola pantalla** (ADR 169): Solicitudes y Entregas se unen en **Pedidos y entregas**, con tarjetas y las pestañas **Por resolver**, **En compras**, **Falta firmar** y **Cerrados**. Sin autorizaciones; **Entregar** en un toque, aunque no figure stock; el depósito se elige solo; **Deshacer**; lo que se retira lo cierra el técnico con su firma. Rehacer todos los videos de Solicitudes y Entregas, y grabar "Retirar un pedido" en la app. |

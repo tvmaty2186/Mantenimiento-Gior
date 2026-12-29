@@ -909,3 +909,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-29 | **Pedidos y entregas en una sola pantalla** (ADR 169, migración `20261229000700`): sin autorizaciones, **Entregar** en un toque aunque no figure stock, depósito automático, Deshacer, y lo que se retira lo cierra el técnico con su firma. |
 | 2026-12-29 | **Tareas para tildar** en los formularios (ADR 170, migración `20261229000800`): tareas numeradas que se tildan al hacerlas, en panel y app. |
 | 2026-12-29 | **Todas las listas desplegables con Buscar** (ADR 171): `Selector` se dibuja como el `Desplegable`. |
+| 2026-12-29 | Ficha del pedido: **se quitó Pasar a otro sector** (ADR 172); queda **Pedir por mail**. |

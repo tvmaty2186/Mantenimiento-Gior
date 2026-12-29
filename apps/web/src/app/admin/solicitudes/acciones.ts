@@ -164,18 +164,6 @@ export async function deshacerEntrega(entregaId: string, version: number | null,
   return {};
 }
 
-export async function derivarSolicitud(id: string, _previo: EstadoSolicitudForm, formulario: FormData): Promise<EstadoSolicitudForm> {
-  const { empresa } = await contexto();
-  if (!empresa) return { mensaje: 'Elegí una empresa.' };
-  const areaId = String(formulario.get('areaId') ?? '');
-  if (!areaId) return { errores: { areaId: 'Elegí el área.' }, mensaje: 'Revisá los campos marcados.' };
-  const comentario = String(formulario.get('comentarioArea') ?? '').trim().slice(0, 500) || null;
-  const res = await (await repositorio()).derivarSolicitud(empresa.id, id, areaId, comentario, Number(formulario.get('version')));
-  if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath('/admin/solicitudes');
-  redirect(`/admin/solicitudes/${encodeURIComponent(id)}?actualizada=1`);
-}
-
 // ---- Tipos de pedido y áreas (ADR 096), en /admin/solicitudes/configuracion.
 
 export async function guardarAreaSolicitud(id: string | null, _previo: EstadoSolicitudForm, formulario: FormData): Promise<EstadoSolicitudForm> {

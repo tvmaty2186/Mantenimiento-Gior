@@ -176,3 +176,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [169](169-pedidos-en-una-pantalla.md) | Pedidos y entregas en una sola pantalla: sin autorizaciones, entregar en un toque aunque no figure stock | Aceptada |
 | [170](170-tareas-para-tildar.md) | Tareas para tildar: tipo de pregunta para confirmar tareas hechas | Aceptada |
 | [171](171-listas-con-buscador.md) | Todas las listas desplegables tienen Buscar | Aceptada |
+| [172](172-sin-pasar-a-otro-sector.md) | La ficha del pedido no tiene más Pasar a otro sector; queda Pedir por mail | Aceptada |

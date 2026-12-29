@@ -5898,26 +5898,6 @@ export const repositorioDemo: Repositorio = {
     return { ok: true, datos: { id: t.id } };
   },
 
-  async derivarSolicitud(empresaId, id, areaId, comentario, version) {
-    // Como public.derivar_solicitud(): pasa a otra área; el estado sigue a la función del área.
-    const u = await usuarioActual();
-    const x = estado().solicitudes.get(id);
-    if (!u || !x || x.empresaId !== empresaId) return { ok: false, codigo: 'sin_permiso', mensaje: 'La solicitud no existe.' };
-    if (x.version !== version) return CONFLICTO;
-    const puede =
-      (x.estado === 'en_panol' && (await puedeEn(empresaId, 'entregas.registrar')))
-      || (x.estado === 'en_compras' && (await puedeEn(empresaId, 'solicitudes.gestionar_area')))
-      || (['en_panol', 'en_compras'].includes(x.estado) && (await puedeEn(empresaId, 'solicitudes.aprobar', x.localId)));
-    if (!puede) return { ok: false, codigo: 'sin_permiso', mensaje: 'No podés hacer esto con la solicitud en este momento.' };
-    const area = estado().areasSolicitud.get(areaId);
-    if (!area || area.empresaId !== empresaId || !area.activo) return { ok: false, codigo: 'validacion', mensaje: 'Elegí un área activa.' };
-    if (area.id === x.areaId) return { ok: false, codigo: 'validacion', mensaje: 'La solicitud ya está en esa área.' };
-    const c = comentario?.trim().slice(0, 500) || null;
-    const nuevo: EstadoSolicitud = area.funcion === 'compras' ? 'en_compras' : 'en_panol';
-    moverSolicitudDemo(x, nuevo, area.id, `Pasó a ${area.nombre}${c ? `: ${c}` : '.'}`, u.usuarioId);
-    return { ok: true, datos: { estado: nuevo } };
-  },
-
   async entregarHerramientaSolicitud(empresaId, id, d) {
     // Como public.entregar_herramienta_solicitud() (ADR 097).
     const u = await usuarioActual();

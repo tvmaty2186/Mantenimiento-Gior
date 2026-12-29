@@ -187,11 +187,11 @@ test.describe('Pedidos', () => {
     // El pañol la pasa a compras.
     await ingresar(page);
     await page.goto(url);
-    await elegirOpcion(page.getByLabel('Sector', { exact: true }), { label: 'Compras' });
-    await page.getByRole('button', { name: 'Pasar a otro sector' }).click();
-    await expect(page.getByText('Listo. Se actualizó el pedido.')).toBeVisible();
+    // ADR 172: sin "Pasar a otro sector"; para comprar está A compras y para afuera, Pedir por mail.
+    await expect(page.getByText('Pasar a otro sector')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Pedir por mail', level: 2 })).toBeVisible();
+    await page.getByRole('button', { name: 'A compras' }).click();
     await expect(page.getByRole('main').getByText('En compras', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Pasó a Compras.')).toBeVisible();
     // Fotos y archivos en el pedido.
     await expect(page.getByRole('heading', { name: 'Fotos y archivos' })).toBeVisible();
   });
@@ -228,10 +228,10 @@ test.describe('Pedidos', () => {
     await expect(page.getByRole('region', { name: 'Prestar o asignar' })).toHaveCount(0);
   });
 
-  test('pasar a otro sector por mail: se eligen los artículos y sale el borrador con el PDF (ADR 143)', async ({ page }) => {
+  test('pedir por mail: se eligen los artículos y sale el borrador con el PDF (ADR 143)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/solicitudes/sol-8');
-    const region = page.getByRole('region', { name: 'Pasar a otro sector' });
+    const region = page.getByRole('region', { name: 'Pedir por mail' });
     await expect(region.getByRole('heading', { name: 'Pedir por mail' })).toBeVisible();
     // Viene con lo que falta entregar (otra prueba puede haber entregado una parte antes).
     await expect(region.getByLabel('Cantidad (u)')).toHaveValue(/^[1-9]\d*$/);
@@ -256,7 +256,7 @@ test.describe('Pedidos', () => {
   test('Pedir por mail recuerda las direcciones usadas y las sugiere al escribir (ADR 143)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/solicitudes/sol-8');
-    const region = page.getByRole('region', { name: 'Pasar a otro sector' });
+    const region = page.getByRole('region', { name: 'Pedir por mail' });
     await region.getByLabel('Para (mail)').fill('compras@demo.gior, proveedor@otra.com');
     const bajada = page.waitForEvent('download');
     await region.getByRole('button', { name: 'Armar mail con PDF' }).click();

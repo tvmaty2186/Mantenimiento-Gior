@@ -19,7 +19,7 @@ function leerUsados(): string[] {
 
 export type RenglonParaMail = { id: string; descripcion: string; observaciones: string | null; talle: string | null; unidad: string; pide: number };
 
-/** Mandar por mail lo elegido de la solicitud a otro sector, con el PDF del detalle (ADR 143). */
+/** Mandar por mail lo elegido de la solicitud (compras, proveedor), con el PDF del detalle (ADR 143). */
 export function MailSolicitud({
   datos,
   renglones,
@@ -114,7 +114,7 @@ export function MailSolicitud({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h3 className="text-lg font-semibold">{textos.titulos.pedirPorMail}</h3>
+        <h2 id="por-mail" className="text-xl font-semibold">{textos.titulos.pedirPorMail}</h2>
         <p className="text-texto-2">{textos.ayudas.pedirPorMail}</p>
       </div>
       {error ? <Alerta tono="peligro">{error}</Alerta> : null}

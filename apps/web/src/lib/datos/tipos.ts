@@ -1890,10 +1890,6 @@ export interface Repositorio {
   areasSolicitud(empresaId: string): Promise<AreaSolicitud[]>;
   guardarTipoSolicitud(empresaId: string, datos: DatosTipoSolicitud): Promise<Resultado<{ id: string }>>;
   guardarAreaSolicitud(empresaId: string, datos: DatosAreaSolicitud): Promise<Resultado<{ id: string }>>;
-  /** Pasa la solicitud a otra área; el estado sigue a la función del área. */
-  derivarSolicitud(
-    empresaId: string, id: string, areaId: string, comentario: string | null, version: number,
-  ): Promise<Resultado<{ estado: EstadoSolicitud }>>;
   /** El pañol entrega una herramienta disponible a quien es la solicitud (ADR 097). Con todas, queda entregada. */
   entregarHerramientaSolicitud(
     empresaId: string, id: string, datos: DatosHerramientaSolicitud,

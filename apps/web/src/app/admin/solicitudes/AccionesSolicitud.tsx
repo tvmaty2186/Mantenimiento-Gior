@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRightLeft, Hammer, MessageSquare } from 'lucide-react';
+import { Hammer, MessageSquare } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
 import { useEnvio } from '@/componentes/useEnvio';
 import { TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
-import { comentarSolicitud, derivarSolicitud, entregarHerramientaSolicitud, type EstadoSolicitudForm } from './acciones';
+import { comentarSolicitud, entregarHerramientaSolicitud, type EstadoSolicitudForm } from './acciones';
 
 /** Dejar algo escrito en el pedido: lo ve quien lo pidió y queda en el historial. */
 export function ComentarSolicitud({ id, version }: { id: string; version: number }) {
@@ -20,37 +20,6 @@ export function ComentarSolicitud({ id, version }: { id: string; version: number
       <div>
         <Boton type="submit" variante="secundario" icono={<MessageSquare className="size-5" />} cargando={enviando}>
           {textos.botones.comentar}
-        </Boton>
-      </div>
-    </form>
-  );
-}
-
-/** Pasar la solicitud a otra área (ADR 096): el estado sigue a lo que hace el área. */
-export function DerivarSolicitud({ id, version, areas }: { id: string; version: number; areas: Array<{ id: string; nombre: string }> }) {
-  const { estado, enviar, enviando } = useEnvio<EstadoSolicitudForm>(derivarSolicitud.bind(null, id), {});
-  return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
-      {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
-      <input type="hidden" name="version" value={version} />
-      <div className="grid gap-5 md:grid-cols-2">
-        <Campo etiqueta={textos.etiquetas.areaDestino} error={estado.errores?.areaId}>
-          <Selector name="areaId" defaultValue={areas.length === 1 ? areas[0]!.id : ''}>
-            <option value="">—</option>
-            {areas.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nombre}
-              </option>
-            ))}
-          </Selector>
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.comentario} opcional>
-          <Entrada name="comentarioArea" maxLength={500} />
-        </Campo>
-      </div>
-      <div>
-        <Boton type="submit" variante="secundario" icono={<ArrowRightLeft className="size-5" />} cargando={enviando}>
-          {textos.botones.pasarAOtraArea}
         </Boton>
       </div>
     </form>

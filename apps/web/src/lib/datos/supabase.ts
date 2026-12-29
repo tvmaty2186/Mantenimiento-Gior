@@ -2321,13 +2321,6 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { id: data as string } };
   },
 
-  async derivarSolicitud(_empresaId, id, areaId, comentario, version) {
-    const sb = await clienteServidor();
-    const { data, error } = await sb.rpc('derivar_solicitud', { p_solicitud: id, p_area: areaId, p_comentario: comentario, p_version: version });
-    if (error) return traducir(error);
-    return { ok: true, datos: { estado: data as EstadoSolicitud } };
-  },
-
   async entregarHerramientaSolicitud(_empresaId, id, d) {
     const sb = await clienteServidor();
     const { error } = await sb.rpc('entregar_herramienta_solicitud', {
