@@ -1,7 +1,7 @@
 # Usuarios
 
 **Para qué sirve:** ver quién usa el sistema en la empresa, invitar personas por WhatsApp (o por mail) y cambiarles el rol, los locales o si pueden entrar.
-**Quién la ve:** administración · permiso `usuarios.ver` (invitar: `usuarios.invitar`; cambiar rol y locales: `usuarios.editar`; activar/desactivar: `usuarios.desactivar`) · **Cómo se llega:** Personal › Todo el personal (`/admin/personal`; `/admin/usuarios` lleva ahí)
+**Quién la ve:** administración · permiso `usuarios.ver` (invitar: `usuarios.invitar`; cambiar rol y locales: `usuarios.editar`; activar/desactivar: `usuarios.desactivar`) · **Cómo se llega:** Personal › Todo el personal (`/admin/personal`)
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
@@ -117,19 +117,19 @@ Para quien ya no trabaja más y no va a volver. Si solo querés que no entre por
 
 En "Rol" y "Locales", al final de la lista está **+ Nuevo …** para crear lo que falta sin salir: ver [Inicio › Crear lo que falta desde una lista](inicio.md#crear-lo-que-falta-desde-una-lista-nuevo-). Lo nuevo queda elegido.
 
-## Técnicos a cargo de un supervisor (ADR 132)
+## Técnicos a cargo de un coordinador regional (ADR 132)
 
 Para que un **Coordinador regional** siga a sus técnicos aunque trabajen en locales que no son suyos.
 
-1. En **Personal**, tocá el nombre del supervisor.
+1. En **Personal**, tocá el nombre del coordinador regional.
 2. En **Técnicos a cargo** (aparece cuando el rol tiene locales a cargo; ayuda: "Para supervisores: ve las OT y
    pedidos de estos técnicos. Cada técnico nuevo arranca con sus mismos locales."), elegí los técnicos. Es la misma
    lista con Buscar, ✕ en cada elegido y **+N más** si son más de 5.
 3. Tocá **Guardar**. Vuelve a **Personal** con "Listo. Se guardaron los cambios." y la columna **Técnicos a cargo**.
 
 Qué pasa:
-- Cada técnico que sumás **arranca con los mismos locales que el supervisor** (se suman a los que ya tenía). Después
+- Cada técnico que sumás **arranca con los mismos locales que el coordinador regional** (se suman a los que ya tenía). Después
   se cambian en **Técnicos › ficha del técnico › Locales**.
-- El supervisor ve las OT de sus técnicos, los pedidos que hicieron o que están en esas OT, sus técnicos en la
+- El coordinador regional ve las OT de sus técnicos, los pedidos que hicieron o que están en esas OT, sus técnicos en la
   **Agenda**, y los reportes con ese trabajo. Solo para ver: no ejecuta ni asigna esas OT.
 - Para sacarle un técnico, tocá su ✕ y **Guardar**. Los locales del técnico no se tocan.

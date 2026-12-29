@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-29 | gestion/ayuda.md (nueva), gestion/inicio.md, encargados/portal.md | **Ayuda** en la barra de arriba, en el panel y en Mi local (ADR 173): el manual con buscador de preguntas. Video corto nuevo: buscar una respuesta. |
 | 2026-12-29 | gestion/solicitudes.md | Se quitó **Pasar a otro sector** de la ficha del pedido (ADR 172). **Pedir por mail** queda con su propio título; para comprar, **A compras**. Rehacer: ficha del pedido, pedir-por-mail. |
 | 2026-12-29 | todas | **Todas las listas desplegables tienen Buscar** (ADR 171): también las que antes eran comunes (Herramienta, Sector, Prioridad, Categoría…). En la app, la pregunta Lista desplegable de un formulario también. No hace falta rehacer videos, salvo los que muestran una lista abierta. |
 | 2026-12-29 | gestion/formularios.md, tecnicos/app.md | **Tareas para tildar** (ADR 170): tipo de pregunta nuevo en los formularios. Tareas numeradas que se tildan al hacerlas. Grabar "Armar una lista de tareas para tildar". |

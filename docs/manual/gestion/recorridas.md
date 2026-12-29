@@ -1,6 +1,6 @@
 # Recorridas de local
 
-**Para qué sirve:** el supervisor recorre un local, completa el formulario "Recorrida general del local" y, al
+**Para qué sirve:** el coordinador regional recorre un local, completa el formulario "Recorrida general del local" y, al
 enviarlo, cada trabajo a programar y cada equipo que no funciona se vuelve un **ticket** para que el jefe de área lo
 asigne a un técnico.
 **Quién la ve:** Coordinador regional (sus locales), Gerente y, en Gior, Jefe de área · permiso `recorridas.iniciar` · **Cómo se llega:**
@@ -60,8 +60,8 @@ jefe de área recibe el aviso de ticket nuevo.
 **Captura:** `gestion/recorridas/nueva`, `gestion/recorridas/completar`, `gestion/recorridas/tickets-generados`
 
 ### Recorrida asignada (OT o plan preventivo)
-1. El jefe de área crea una OT o un plan con el formulario de uso Local y lo asigna al supervisor.
-2. El supervisor la empieza y completa el formulario como cualquier OT.
+1. El jefe de área crea una OT o un plan con el formulario de uso Local y lo asigna al coordinador regional.
+2. El coordinador regional la empieza y completa el formulario como cualquier OT.
 **Resultado:** igual que arriba.
 
 ### Eliminar una recorrida empezada por error
@@ -93,4 +93,4 @@ eliminada por quien la empezó." y se borra lo que habías cargado.
 ## Reglas
 - Reenviar una recorrida devuelta no duplica tickets.
 - Un equipo de baja no aparece en la lista.
-- El supervisor aparece como técnico en las listas para asignar (puede completar OT).
+- El coordinador regional aparece como técnico en las listas para asignar (puede completar OT).

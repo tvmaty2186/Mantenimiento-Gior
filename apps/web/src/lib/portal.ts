@@ -51,6 +51,7 @@ export function rutaDelPortal(ruta: string | null | undefined): string {
   if (/^\/admin\/avisos\/configurar\/?$/.test(r)) return '/local/avisos/configurar';
   if (/^\/admin\/avisos\/?$/.test(r)) return '/local/avisos';
   if (/^\/admin\/mi-legajo\/?$/.test(r)) return '/local/mi-legajo';
+  if (/^\/admin\/ayuda(\/|$)/.test(r)) return '/local/ayuda';
   return '/local';
 }
 

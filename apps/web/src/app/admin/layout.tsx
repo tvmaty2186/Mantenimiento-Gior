@@ -18,6 +18,7 @@ import { Actualizaciones } from '@/componentes/Actualizaciones';
 import { BotonVolver } from '@/componentes/BotonVolver';
 import { PermisosCliente } from '@/componentes/crear/PermisosCliente';
 import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
+import { BotonAyuda } from '@/componentes/ayuda/BotonAyuda';
 
 /** Iniciales para el avatar de la barra (como en Odoo). */
 function iniciales(nombre: string) {
@@ -90,6 +91,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
               </span>
               <span className="hidden truncate sm:inline lg:hidden 2xl:inline">{sesion.nombre}</span>
             </Link>
+            {empresa ? <BotonAyuda base="/admin" /> : null}
             {empresa ? (
               <Link
                 href="/admin/avisos"

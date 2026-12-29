@@ -177,3 +177,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [170](170-tareas-para-tildar.md) | Tareas para tildar: tipo de pregunta para confirmar tareas hechas | Aceptada |
 | [171](171-listas-con-buscador.md) | Todas las listas desplegables tienen Buscar | Aceptada |
 | [172](172-sin-pasar-a-otro-sector.md) | La ficha del pedido no tiene más Pasar a otro sector; queda Pedir por mail | Aceptada |
+| [173](173-ayuda-con-buscador.md) | Ayuda en la barra: el manual con buscador de preguntas | Aceptada |

@@ -7,7 +7,7 @@ jefes de área, encargados de suministros, administrativos, encargados de sucurs
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Ayuda: "Todas las personas por rol: técnicos, jefes de área, suministros, administrativos, encargados y supervisores." | Texto | — | — |
+| Ayuda: "Todas las personas por rol: técnicos, jefes de área, suministros, administrativos, encargados y coordinadores regionales." | Texto | — | — |
 | Invitar | Botón | Abre Invitar a una persona (mail, nombre, rol y locales) | Sin permiso `usuarios.invitar` |
 | Todos (n) y un botón por rol con su cantidad (ej.: "Coordinador regional 1") | Filtros | Muestran solo las personas de ese rol; el elegido queda pintado | — |
 | Tabla: Nombre, Email, Rol, Locales a cargo, Estado, Último ingreso | Tabla | El nombre abre la ficha de la persona (rol, locales, activar/desactivar) | — |

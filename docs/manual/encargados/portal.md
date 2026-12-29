@@ -12,6 +12,7 @@ Está pensado para el celular. Para tenerlo como una app: en el navegador, menú
 ## Inicio
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
+| Ayuda | Botón de la barra de arriba (signo de pregunta) | Abre las preguntas frecuentes y un buscador para saber cómo se hace cada cosa del portal | – |
 | Hola, (nombre) | Texto | Saludo | – |
 | Logo, nombre y dirección del local | Texto | El local que estás viendo | – |
 | Cambiar local | Botón | Abre **Elegir local** | Si tenés un solo local |
@@ -66,7 +67,7 @@ ficha del equipo (Mis equipos): se abre el pedido con ese equipo ya elegido.
 ## Escribir por WhatsApp
 Adentro de cada pedido abierto está **Escribir por WhatsApp**, con el botón **WhatsApp** al lado de cada persona:
 - **Técnico asignado, en turno ahora**: el técnico que va a hacer el trabajo, solo mientras está en su turno o de guardia.
-- **Coordinador regional, las 24 horas**: el supervisor de tu local, siempre.
+- **Coordinador regional, las 24 horas**: el que tiene a cargo tu local, siempre.
 
 Se abre WhatsApp con el mensaje empezado: tu local, el número de pedido y el problema.
 Si no aparece alguien, es porque no está en turno o no tiene el teléfono cargado en su legajo.

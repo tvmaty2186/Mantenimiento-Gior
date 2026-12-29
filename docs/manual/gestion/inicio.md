@@ -30,9 +30,8 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 | 12 | Seguimiento GPS | Dónde están los técnicos |
 | 13 | Stock | Repuestos y materiales |
 | 14 | Herramientas | Herramientas y préstamos. Adentro, el botón **Auditorías** |
-| 15 | Solicitudes | Pedidos de materiales y herramientas |
-| 16 | Entregas | Entregas de materiales y herramientas a técnicos |
-| 17 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho, historial y errores (ver [Configuración](configuracion.md)) |
+| 15 | Pedidos y entregas | Lo que piden los técnicos y lo que se les entrega |
+| 16 | Configuración | Empresa, usuarios, roles, especialidades, sitios, importar, formularios, despacho, historial y errores (ver [Configuración](configuracion.md)) |
 
 El menú de la barra de arriba (Operación, Activos, Personal, Materiales, Configuración) sigue teniendo **todas** las pantallas, en el mismo orden que Inicio. En Configuración, la primera opción, **Ver todo**, abre la pantalla Configuración.
 
@@ -43,7 +42,7 @@ aparece directo en Inicio en lugar del botón Configuración.
 ## Arriba de todas las pantallas
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Barra de arriba | Barra | Inicio, menús, empresa, tu nombre, campanita de avisos y **Salir**. En pantallas medianas el nombre de la empresa y el tuyo no se ven y **Salir** queda como ícono | En Ingresar, Bienvenida y la página pública de la credencial |
+| Barra de arriba | Barra | Inicio, menús, empresa, tu nombre, **Ayuda** (el manual, con buscador), campanita de avisos y **Salir**. En pantallas medianas el nombre de la empresa y el tuyo no se ven y **Salir** queda como ícono | En Ingresar, Bienvenida y la página pública de la credencial |
 | Volver | Botón (flecha a la izquierda) | Vuelve a la pantalla anterior, como la flecha del navegador. Si entraste directo (desde un aviso o un enlace), va a la lista de esa sección (ejemplo: de una OT, a Órdenes de trabajo). En el portal del encargado, a **Mi local** | En Inicio (y en Mi local), porque no hay a dónde volver. No sale impreso |
 
 ### Volver a la pantalla anterior

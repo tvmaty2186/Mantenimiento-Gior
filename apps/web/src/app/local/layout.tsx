@@ -11,6 +11,7 @@ import { salir } from '../admin/acciones';
 import { BotonVolver } from '@/componentes/BotonVolver';
 import { Actualizaciones } from '@/componentes/Actualizaciones';
 import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
+import { BotonAyuda } from '@/componentes/ayuda/BotonAyuda';
 
 export const metadata: Metadata = { title: { template: '%s · Mi local', default: 'Mi local' }, manifest: '/manifest.webmanifest' };
 
@@ -39,7 +40,8 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
           <Link href="/local" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold hover:bg-marca-hover">
             <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
           </Link>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+            {empresa ? <BotonAyuda base="/local" /> : null}
             {empresa ? (
               <Link
                 href="/local/avisos"

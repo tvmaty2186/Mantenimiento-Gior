@@ -1,7 +1,7 @@
 # Manual de usuario – Mantenimiento Gior
 
 Manual técnico: qué hace cada pantalla, cada botón y cada acción, por perfil. Es la fuente de los videos
-tutoriales. **Reglas y formato: [doc 13](../13-manual-y-material-para-videos.md).** Se actualiza en el mismo
+tutoriales y de **Ayuda**, donde lo leen las personas (ADR 173): lo que se escribe acá se ve en el panel. **Reglas y formato: [doc 13](../13-manual-y-material-para-videos.md).** Se actualiza en el mismo
 cambio que la pantalla, y cada cambio se anota en [NOVEDADES.md](NOVEDADES.md).
 
 ## Índice

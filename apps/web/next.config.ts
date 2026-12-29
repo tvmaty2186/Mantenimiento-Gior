@@ -1,4 +1,9 @@
+import { join } from 'node:path';
 import type { NextConfig } from 'next';
+import { actualizarManual } from './src/lib/manual/generar';
+
+// Ayuda siempre sale con el manual del mismo commit (ADR 173).
+actualizarManual(join(process.cwd(), '../../docs/manual'), join(process.cwd(), 'src/lib/manual/manual.json'));
 
 // Cabeceras de seguridad (RNF-SEG-12). La política CSP con nonce se agrega al conectar Supabase.
 const cabecerasSeguridad = [
