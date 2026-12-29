@@ -72,9 +72,9 @@ export function SeccionProveedor({
             {actual.motivo ? <p>{actual.motivo}</p> : null}
           </div>
           {ficha ? (
-            <GrupoBotones>
+            <div className="flex flex-wrap gap-2">
               <BotonesContacto nombre={actual.nombre} telefono={ficha.telefono} mensaje={t.hola.replace('{local}', orden.localNombre).replace('{titulo}', orden.titulo)} />
-            </GrupoBotones>
+            </div>
           ) : null}
         </div>
       ) : puedeAsignar && paraElegir.length > 0 ? (
@@ -82,7 +82,7 @@ export function SeccionProveedor({
       ) : null}
 
       {puedeAsignar && actual ? (
-        <GrupoBotones>
+        <div className="flex flex-wrap gap-2">
           {CON_FINAL.includes(orden.estado) ? (
             <Boton icono={<CheckCheck className="size-5" />} onClick={() => setTerminando(true)}>
               {t.termino}
@@ -102,7 +102,7 @@ export function SeccionProveedor({
               </Boton>
             </form>
           ) : null}
-        </GrupoBotones>
+        </div>
       ) : null}
       {ajeno ? <p className="text-sm text-texto-2">{t.deCoordinacion}</p> : null}
 
