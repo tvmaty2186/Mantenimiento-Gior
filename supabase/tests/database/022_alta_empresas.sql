@@ -18,7 +18,7 @@ select (:'alta'::jsonb ->> 'rol_administrador')::uuid as rol_c \gset
 select is((select nombre from public.empresas where id = :'emp_c'), 'Parrilla Norte', 'El superadministrador crea la empresa');
 select is((select count(*)::int from public.roles where empresa_id = :'emp_c'),
           (select count(*)::int from public.roles where es_plantilla and activo), 'Con los roles de las plantillas');
-select is((select nombre from public.roles where id = :'rol_c'), 'Administrador', 'Devuelve el rol de administrador');
+select is((select nombre from public.roles where id = :'rol_c'), 'Gerente', 'Devuelve el rol de administrador');
 select is((select count(*)::int from public.membresias where empresa_id = :'emp_c'), 0, 'Sin miembros hasta invitar');
 
 select pruebas.como(:'super');

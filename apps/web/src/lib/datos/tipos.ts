@@ -552,6 +552,8 @@ export interface OrdenResumen extends DatosOrden {
   estado: EstadoOrden;
   tecnicos: string[]; // nombres
   tecnicoIds: string[];
+  /** Proveedor que hace la OT, si va uno (ADR 164). */
+  proveedor: string | null;
   creadoEn: string;
   version: number;
   /** Plan preventivo del que salió (ADR 020). */
@@ -560,6 +562,31 @@ export interface OrdenResumen extends DatosOrden {
   finalizadaEn: string | null;
   /** De dónde salió: manual, programada o recorrida (ADR 114). */
   origen?: string;
+}
+
+/** Proveedor de la empresa (ADR 164). */
+export interface DatosProveedor {
+  nombre: string;
+  telefono: string;
+  notas: string | null;
+  /** Áreas de gestión: las mismas especialidades que los técnicos. */
+  especialidades: string[];
+  /** Lo puede asignar quien asigna solo en sus locales (supervisor regional). */
+  paraSupervisor: boolean;
+  activo: boolean;
+}
+export interface Proveedor extends DatosProveedor {
+  id: string;
+  version: number;
+}
+/** Un proveedor que hace o hizo una OT; el actual tiene `hasta` en null. */
+export interface ProveedorOrden {
+  id: string;
+  proveedorId: string;
+  nombre: string;
+  motivo: string | null;
+  desde: string;
+  hasta: string | null;
 }
 
 /** OT del almanaque (ADR 127): la OT con sus equipos (y su tipo) para filtrar sin abrirla. */
@@ -1747,6 +1774,15 @@ export interface Repositorio {
   terminarCuadrilla(cuadrillaId: string): Promise<Resultado>;
   /** Dónde está cada técnico ahora (ADR 155). null si no puede verlo; el supervisor regional ve a sus técnicos a cargo. */
   cuadrillasEnVivo(empresaId: string): Promise<EnVivo | null>;
+  /** Proveedores que la persona puede ver, por nombre: todos quien administra; los habilitados, el supervisor regional. */
+  proveedores(empresaId: string): Promise<Proveedor[]>;
+  guardarProveedor(empresaId: string, id: string | null, datos: DatosProveedor, version: number | null): Promise<Resultado<{ id: string }>>;
+  /** El actual y los anteriores de la OT, el último primero. */
+  proveedoresOrden(empresaId: string, ordenId: string): Promise<ProveedorOrden[]>;
+  /** Asigna, cambia o (con null) quita el proveedor de la OT. */
+  asignarProveedor(empresaId: string, ordenId: string, proveedorId: string | null, motivo: string | null, version: number): Promise<Resultado<{ version: number }>>;
+  /** El proveedor terminó: la OT queda finalizada, para validar. */
+  terminarProveedor(empresaId: string, ordenId: string, comentario: string, version: number): Promise<Resultado<{ version: number }>>;
   /** Todos los vehículos, activos o no, por nombre. */
   /** Vehículos (ADR 156): quién tiene cada uno, cómo lo recibió y qué le falta. Null sin permiso. */
   estadoVehiculos(empresaId: string): Promise<EstadoVehiculo[] | null>;

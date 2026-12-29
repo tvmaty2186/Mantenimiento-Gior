@@ -78,8 +78,7 @@ export default async function PaginaNuevaOrden({
                   tecnicos,
                   turnos: turnos?.map((t) => ({ usuarioId: t.usuarioId, tipo: t.tipo, inicio: t.inicio, fin: t.fin })) ?? null,
                   ordenes: ordenes.map((o) => ({ id: o.id, estado: o.estado, tecnicoIds: o.tecnicoIds })),
-                  // ADR 133: el técnico es obligatorio, salvo en despacho automático (ahí lo elige el sistema).
-                  obligatorio: despacho?.modo !== 'automatico',
+                  automatico: despacho?.modo === 'automatico',
                   cuadrillas,
                 }
               : undefined

@@ -20,7 +20,9 @@ test.describe('Exportar a Excel', () => {
     expect(filas[0]?.slice(0, 4)).toEqual(['OT', 'Título', 'Tipo', 'Estado']);
     const freidora = filas.find((f) => f[1] === 'Freidora no calienta');
     expect(freidora?.[5]).toBe('Palermo Soho');
-    expect(freidora?.[8]).toBeInstanceOf(Date);
+    expect(filas[0]?.[8]).toBe('Proveedor');
+    expect(freidora?.[9]).toBeInstanceOf(Date);
+    expect(filas.find((f) => f[1] === 'Limpieza de desagües')?.[8]).toBe('Destapes del Sur');
   });
 
   test('cada listado tiene su exportación', async ({ page }) => {

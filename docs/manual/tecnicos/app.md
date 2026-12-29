@@ -72,7 +72,7 @@ Dice con quién trabajás. Está debajo del turno, y también arriba de todo en 
 |---|---|---|---|
 | "Hoy trabajás solo" y **Armar cuadrilla** | Tarjeta blanca | Abre **Mi cuadrilla** para elegir con quién estás | Sin cuadrilla hoy |
 | "Juan te sumó a su cuadrilla" | Tarjeta amarilla | **Confirmar** (quedan juntos) o **No estamos juntos** | Un compañero te eligió |
-| "Hoy estás en cuadrilla con…" · "La armó Carla" | Tarjeta amarilla | Lo mismo. Si es para otro día dice "El 26/12/2026 estás en cuadrilla con…" | La armó el coordinador |
+| "Hoy estás en cuadrilla con…" · "La armó Carla" | Tarjeta amarilla | Lo mismo. Si es para otro día dice "El 26/12/2026 estás en cuadrilla con…" | La armó el jefe de área |
 | "Esperando que confirme Pedro" y **Cancelar pedido** | Tarjeta celeste | Cancela el pedido | Elegiste a alguien y no confirmó todavía |
 | "En cuadrilla con Pedro" · "Desde las 09:15" · Cuadrilla N | Tarjeta verde | **Sumar a alguien**, **Cambiar** (elegís a otro) y **Salir** | Están juntos |
 | "Luis quiere sumarse a tu cuadrilla" | Recuadro amarillo dentro de la verde | **Confirmar** o **No estamos juntos** | Alguien pidió sumarse |
@@ -122,8 +122,8 @@ Sin señal se ve lo último que se cargó de ese mes.
 | Lista de días | Tarjetas | Día ("Hoy 19/12", "Lunes 21/12"), nombre del turno y horario ("08:00 a 17:00" o "Todo el día"). En el mes actual, de hoy en adelante | Con turnos cargados |
 | "Sin turnos cargados este mes" | Aviso | — | Mes sin turnos |
 
-Los turnos los carga el coordinador en la planilla de turnos del panel; en la app solo se miran, y se ven recién
-cuando el coordinador los **publica** (ADR 147). Al publicar, si te cambió algo de hoy en adelante, te llega el aviso
+Los turnos los carga el jefe de área en la planilla de turnos del panel; en la app solo se miran, y se ven recién
+cuando el jefe de área los **publica** (ADR 147). Al publicar, si te cambió algo de hoy en adelante, te llega el aviso
 "Ya están tus turnos" o "Cambiaron tus turnos" con los días que cambiaron; después de **Confirmo que lo leí**, el botón
 **Mis turnos** abre esta pantalla.
 **Captura:** `tecnicos/app/mis-turnos`
@@ -140,7 +140,7 @@ cuando el coordinador los **publica** (ADR 147). Al publicar, si te cambió algo
 
 ### Informe diario
 Lo que hiciste en el día (ADR 144). Las OT y el recorrido salen solos; las tareas que no son OT las sumás vos.
-Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
+Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
@@ -192,7 +192,7 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Título del aviso | Texto | Qué pasó (por ejemplo "Trabajo nuevo: Cambiar burletes de heladera" o "Urgente: No enfría la cámara") | Siempre |
 | Recibido el dd/mm/aaaa hh:mm | Texto | Cuándo llegó el aviso | Siempre |
 | Mensaje | Texto | El detalle del aviso. En una OT asignada: local, dirección y cuándo ("Café Belgrano, Cabildo 2100. Mañana a las 09:00"); si la OT es sin hora, solo el día (ADR 133). El código (OT-000128) va al lado de la fecha en que llegó | Si el aviso tiene detalle |
-| Confirmo que lo leí | Botón | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer. En una OT asignada, además, frena la alarma: hasta que lo confirmes suena de nuevo cada 2 minutos ("Sin confirmar: …") y a los 5 minutos se avisa a tu coordinador (ADR 130) | Si todavía no lo confirmaste |
+| Confirmo que lo leí | Botón | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer. En una OT asignada, además, frena la alarma: hasta que lo confirmes suena de nuevo cada 2 minutos ("Sin confirmar: …") y a los 5 minutos se avisa a tu jefe de área (ADR 130) | Si todavía no lo confirmaste |
 | Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
 | Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
 | Ver trabajo, Confirmar y firmar, Firmar devolución, Ver mis turnos… | Botón | El mismo botón de la tarjeta: abre lo que hay que hacer y deja el aviso como leído | Si el aviso tiene algo para abrir |
@@ -268,7 +268,7 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Escribile al local · Enviar mensaje | Campo y botón | Escribís un mensaje y lo mandás | Siempre en la sección |
 | Mandar una foto | Botón | Abre la cámara; la foto queda en **Fotos y archivos** del pedido (en el portal) y se manda el mensaje "Te mandé una foto del trabajo." | Siempre en la sección |
 | Datos de la OT | Sección | Los mismos datos que el panel: **Mandar a la guardia** (Sí, ahora o No), **Especialidad**, **Creada**, **Iniciada** y **Finalizada** (con "—" si todavía no pasó) | Siempre (sin señal, lo último guardado) |
-| Técnicos asignados | Sección | Quiénes trabajan la OT; el responsable dice "(técnico principal)". Si no hay: "Todavía no hay técnicos asignados." | Siempre |
+| Técnicos asignados | Sección | Quiénes trabajan la OT; el responsable dice "(técnico principal)". Si no hay: "Todavía no hay técnicos asignados.". Si va un proveedor: "Proveedor: Destapes del Sur". Quien puede asignar ve **Asignar en el panel** (ADR 165) | Siempre |
 | Fotos y archivos | Sección | Lo subido a la OT (desde el panel, los formularios o la app) en miniaturas: las fotos se ven chiquitas, los videos con el ícono ▶ y los demás archivos con el ícono de documento; debajo, nombre y fecha. Tocá uno para abrirlo. Si no hay: "Todavía no hay archivos subidos." | Siempre |
 | Agregar foto | Botón | Abre la cámara y sube la foto a la OT: "La foto se agregó." | OT no validada ni cancelada |
 | Comentarios | Sección | Los comentarios de la OT (los mismos del panel; los internos de la oficina no se ven). Si no hay: "Todavía no hay comentarios." | Siempre |
@@ -369,7 +369,7 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 
 ### Salir de la cuadrilla o cambiar
 1. En la tarjeta verde tocá **Salir** (seguís solo) o **Cambiar** (elegís a otro).
-**Resultado:** lo que hicieron juntos queda en los dos informes. Al compañero y al coordinador les llega el aviso. A la noche la cuadrilla termina sola.
+**Resultado:** lo que hicieron juntos queda en los dos informes. Al compañero y al jefe de área les llega el aviso. A la noche la cuadrilla termina sola.
 **Captura:** `tecnicos/cuadrilla/salir`
 
 ### Sacar de tu informe una tarea en la que no estuviste
@@ -469,7 +469,7 @@ queda sin leer.
 ### Finalizar una OT
 1. En la OT en curso, con todo completo, tocá **Finalizar** (abajo de todo).
 2. Si falta algo aparece **Para finalizar falta:**; tocá cada botón para ir a esa parte, completala y volvé a tocar **Finalizar**.
-**Resultado:** aviso "Finalizaste la OT."; en el Almanaque pasa a Finalizada y queda para que la valide el coordinador.
+**Resultado:** aviso "Finalizaste la OT."; en el Almanaque pasa a Finalizada y queda para que la valide el jefe de área.
 En el panel, la OT muestra el **Cierre del técnico**. Sin señal: "Sin señal: lo guardamos y se manda solo cuando vuelva."
 **Captura:** `tecnicos/app/finalizar`, `tecnicos/app/finalizar-falta`
 
@@ -531,7 +531,7 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 
 ## Estados y reglas
 - Solo ves las OT asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
-- Asignada → En curso → (Pausada ↔ En curso) → Para validar (el coordinador la valida). Si el coordinador la devuelve, aparece Devuelta y la seguís.
+- Asignada → En curso → (Pausada ↔ En curso) → Para validar (el jefe de área la valida). Si el jefe de área la devuelve, aparece Devuelta y la seguís.
 - Para finalizar, los formularios de la OT tienen que estar enviados.
 - **Iniciar, pausar, seguir y finalizar toman tu ubicación** (sello de ubicación, ADR 060). Sin GPS no se puede: el
   panel muestra a qué distancia del local estabas.
@@ -549,7 +549,7 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
   borra lo guardado (lo que falta mandar queda y sale cuando vuelvas a entrar).
 - **Llegadas y salidas automáticas** (ADR 145): no hay que marcar nada. Cuando el celular está a 100 m o menos de
   un local durante 2 minutos, cuenta como llegada; cuando te alejás más de 200 m, como salida. Pasar por la puerta no
-  cuenta. Al coordinador y al administrador les llega un aviso ("(Tu nombre) llegó a (local)" y cuando te vas). Si
+  cuenta. Al jefe de área y al gerente les llega un aviso ("(Tu nombre) llegó a (local)" y cuando te vas). Si
   el celular deja de mandar la ubicación 45 minutos (apagado, sin batería o la app cerrada con **Forzar detención**),
   la visita se cierra sola y también se avisa. Por eso conviene no forzar el cierre de la app.
   La salida la marca solo el celular con el que llegaste (ADR 148): si tu cuenta está abierta en otro celular, ese no
@@ -577,7 +577,7 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 | Sin señal: ves lo último que bajó (hh:mm). | No hay conexión | Nada: trabajá igual |
 | Sin señal: lo guardamos y se manda solo cuando vuelva. | Hiciste algo sin conexión | Nada: se manda solo |
 | Cambios sin enviar (se mandan solos con señal): N | Quedan cosas por mandar | Buscá señal o esperá |
-| No se pudo enviar: … | La base no aceptó lo guardado (dice por qué) | Leelo, tocá **Entendido** y avisale al coordinador si hace falta |
+| No se pudo enviar: … | La base no aceptó lo guardado (dice por qué) | Leelo, tocá **Entendido** y avisale al jefe de área si hace falta |
 | La hora del celular no es válida. Revisá la fecha y la hora del teléfono. | El celular tiene mal la fecha | Corregí la fecha del teléfono |
 | Usuario o contraseña incorrectos. Revisalos y probá de nuevo. | Datos mal escritos o vacíos | Revisalos (usá el ojo) |
 | No pudimos conectarnos. Revisá la señal y probá de nuevo. | Sin internet | Buscá señal y tocá Probar de nuevo o tirá hacia abajo |

@@ -4,7 +4,7 @@ import { puede, type Alcance, type CodigoPermiso, type PermisosEfectivos } from 
 export interface ItemMenu {
   href: string;
   texto: string;
-  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'informes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'errores' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion' | 'enlaces' | 'enVivo' | 'vehiculos';
+  icono: 'inicio' | 'roles' | 'locales' | 'equipos' | 'areas' | 'importar' | 'formularios' | 'ordenes' | 'informes' | 'tecnicos' | 'turnos' | 'tickets' | 'agenda' | 'planes' | 'tablero' | 'documentos' | 'stock' | 'seguimiento' | 'sitios' | 'entregas' | 'despacho' | 'usuarios' | 'empresas' | 'solicitudes' | 'herramientas' | 'auditorias' | 'historial' | 'errores' | 'marca' | 'miEmpresa' | 'reportes' | 'configuracion' | 'enlaces' | 'enVivo' | 'vehiculos' | 'proveedores';
   /** Menú desplegable de la barra superior donde va el ítem (estilo Odoo, ADR 018). Sin grupo: enlace directo. */
   grupo?: GrupoMenu;
   /**
@@ -55,6 +55,7 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; alcance?: Alcance
   { href: '/admin/tecnicos/cuadrillas', texto: textos.menu.cuadrillas, icono: 'usuarios', grupo: 'personal', permiso: 'cuadrillas.gestionar', alcance: 'locales_asignados', sinPermisos: ['tecnicos.ver', 'tecnicos.administrar'] },
   { href: '/admin/tecnicos/en-vivo', texto: textos.menu.enVivo, icono: 'enVivo', grupo: 'personal', permiso: 'cuadrillas.ver_en_vivo', alcance: 'locales_asignados' },
   { href: '/admin/vehiculos', texto: textos.menu.vehiculos, icono: 'vehiculos', grupo: 'personal', permiso: 'vehiculos.administrar', inicio: 'adentro' },
+  { href: '/admin/proveedores', texto: textos.menu.proveedores, icono: 'proveedores', grupo: 'personal', permiso: 'proveedores.administrar' },
   { href: '/admin/tecnicos/indicadores', texto: textos.menu.indicadoresTecnicos, icono: 'reportes', grupo: 'personal', permiso: 'reportes.ver', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'], inicio: 'adentro' },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
   // Materiales y herramientas
@@ -122,6 +123,7 @@ export const ORDEN_INICIO = [
   '/admin/tecnicos/cuadrillas',
   '/admin/tecnicos/en-vivo',
   '/admin/vehiculos',
+  '/admin/proveedores',
   '/admin/tecnicos/indicadores',
   '/admin/turnos',
   '/admin/seguimiento',

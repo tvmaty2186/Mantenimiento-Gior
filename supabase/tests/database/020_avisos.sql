@@ -20,7 +20,7 @@ select pruebas.como(:'admin_a');
 set local role authenticated;
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Belgrano') returning id as belgrano \gset
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'gerente', :'emp_a', pruebas.rol(:'emp_a', 'Administrador'));
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'gerente', :'emp_a', pruebas.rol(:'emp_a', 'Gerente'));
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'tecnico', :'emp_a', pruebas.rol(:'emp_a', 'Técnico'));
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'panol', :'emp_a', pruebas.rol(:'emp_a', 'Pañol / Suministro'));
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'encargado', :'emp_a', pruebas.rol(:'emp_a', 'Encargado de local'))

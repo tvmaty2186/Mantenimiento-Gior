@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { diaRelativo, ingresar } from './ayudas';
+
+const latino = (dia: string) => dia.split('-').reverse().join('/');
 
 test.describe('Control de visitas (ADR 071)', () => {
   test('ve por técnico lo hecho en la app y lo que hizo lejos del local', async ({ page }) => {
@@ -7,8 +9,8 @@ test.describe('Control de visitas (ADR 071)', () => {
     await page.goto('/admin/seguimiento');
     await page.getByRole('link', { name: 'Control de visitas' }).click();
     await expect(page.getByRole('heading', { name: 'Control de visitas', level: 1 })).toBeVisible();
-    await page.getByLabel('Desde').fill('01/11/2026');
-    await page.getByLabel('Hasta').fill('31/12/2026');
+    await page.getByLabel('Desde').fill(latino(diaRelativo(-60)));
+    await page.getByLabel('Hasta').fill(latino(diaRelativo(0)));
     await page.getByRole('button', { name: 'Ver reporte' }).click();
     const porTecnico = page.getByRole('region', { name: 'Por técnico' });
     await expect(porTecnico.getByRole('rowheader', { name: 'Tomás Técnico' })).toBeVisible();

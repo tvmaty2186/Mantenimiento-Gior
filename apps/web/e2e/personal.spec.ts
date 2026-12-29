@@ -13,7 +13,7 @@ test.describe('Personal', () => {
     await expect(page.getByRole('heading', { name: 'Personal', level: 1 })).toBeVisible();
     const roles = page.getByRole('navigation', { name: 'Rol' });
     await expect(roles.getByRole('link', { name: /^Todos/ })).toHaveAttribute('aria-current', 'page');
-    await roles.getByRole('link', { name: /^Supervisor regional/ }).click();
+    await roles.getByRole('link', { name: /^Coordinador regional/ }).click();
     await expect(page.getByRole('row', { name: /Sergio Supervisor/ })).toBeVisible();
     // Sergio tiene a Tamara a cargo (ADR 132): su nombre aparece en la fila de él, pero ella no tiene fila.
     await expect(page.getByRole('link', { name: 'Tamara Técnica', exact: true })).toHaveCount(0);
@@ -25,9 +25,9 @@ test.describe('Personal', () => {
     const seccion = page.getByRole('region', { name: 'Personal del local' });
     await expect(seccion.getByText('Elena Encargada')).toBeVisible();
     await expect(seccion.getByText('Sergio Supervisor')).toBeVisible();
-    await expect(seccion.getByRole('listitem').filter({ hasText: 'Sergio Supervisor' })).toContainText('Supervisor regional');
+    await expect(seccion.getByRole('listitem').filter({ hasText: 'Sergio Supervisor' })).toContainText('Coordinador regional');
 
-    await elegirEnDesplegable(seccion, 'Persona', 'Carlos Coordinador · Coordinador');
+    await elegirEnDesplegable(seccion, 'Persona', 'Carlos Coordinador · Jefe de área');
     await seccion.getByRole('button', { name: 'Asignar al local' }).click();
     await expect(seccion.getByText('Listo. Ya tiene este local a cargo.')).toBeVisible();
     await expect(seccion.getByRole('link', { name: 'Carlos Coordinador' })).toBeVisible();
@@ -73,5 +73,15 @@ test.describe('Personal', () => {
     await expect(page.getByText('Plancha con encendido intermitente')).toBeVisible();
     await page.goto('/admin/agenda');
     await expect(page.getByRole('heading', { name: 'Agenda', level: 1 })).toBeVisible();
+
+    // Queda como estaba: otras pruebas cuentan con que Tomás no es de Sergio.
+    await page.context().clearCookies();
+    await ingresar(page);
+    await page.goto('/admin/personal');
+    await page.getByRole('link', { name: 'Sergio Supervisor', exact: true }).click();
+    await elegidasEn(page).last().getByRole('button', { name: 'Quitar Tomás Técnico' }).click();
+    await page.getByRole('button', { name: 'Guardar' }).first().click();
+    await expect(page).toHaveURL(/guardado=1/);
+    await expect(page.getByRole('row', { name: /Sergio Supervisor/ })).not.toContainText('Tomás Técnico');
   });
 });

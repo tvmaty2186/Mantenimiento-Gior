@@ -13,16 +13,16 @@ select public.crear_empresa('Grupo A', :'admin_a') as emp_a \gset
 select public.crear_empresa('Grupo B', :'admin_b') as emp_b \gset
 reset role;
 
-select isnt(pruebas.rol(:'emp_a', 'Supervisor regional'), null, 'Una empresa nueva trae el rol Supervisor regional');
+select isnt(pruebas.rol(:'emp_a', 'Coordinador regional'), null, 'Una empresa nueva trae el rol Supervisor regional');
 select isnt(pruebas.rol(:'emp_a', 'Administrativo'), null, 'Una empresa nueva trae el rol Administrativo');
-select is((select count(*)::int from public.rol_permisos where rol_id = pruebas.rol(:'emp_a', 'Supervisor regional') and alcance <> 'locales_asignados'),
+select is((select count(*)::int from public.rol_permisos where rol_id = pruebas.rol(:'emp_a', 'Coordinador regional') and alcance <> 'locales_asignados'),
   0, 'El supervisor regional solo ve sus locales');
 
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Belgrano') returning id as belgrano \gset
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Caballito');
 insert into public.locales (empresa_id, nombre) values (:'emp_b', 'Otro grupo');
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'regional', :'emp_a', pruebas.rol(:'emp_a', 'Supervisor regional'))
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'regional', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador regional'))
   returning id as m_reg \gset
 insert into public.membresia_locales (membresia_id, local_id) values (:'m_reg', :'palermo'), (:'m_reg', :'belgrano');
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'administrativo', :'emp_a', pruebas.rol(:'emp_a', 'Administrativo'));

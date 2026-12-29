@@ -2,7 +2,7 @@
 
 **Para qué sirve:** pedirle a la IA que proponga cómo clasificar un ticket y qué contestarle al local. No cambia
 nada hasta que una persona aplica la sugerencia.
-**Quién la ve:** coordinación y administración · permiso `tickets.gestionar` · **Cómo se llega:** Operación › Tickets ›
+**Quién la ve:** el jefe de área y administración · permiso `tickets.gestionar` · **Cómo se llega:** Operación › Tickets ›
 un ticket abierto o en revisión (`/admin/tickets/<id>`), sección **Sugerencia de la IA**.
 
 ## Qué hay en la pantalla
@@ -38,7 +38,7 @@ un ticket abierto o en revisión (`/admin/tickets/<id>`), sección **Sugerencia 
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
 |---|---|---|
 | La IA dejó una sugerencia. Revisala antes de aplicarla. | La IA respondió | Revisarla |
-| La IA todavía no está configurada. | Falta la clave de la IA en el servidor | Pedirle al administrador del sistema que la cargue |
+| La IA todavía no está configurada. | Falta la clave de la IA en el servidor | Pedirle al gerente del sistema que la cargue |
 | La IA está ocupada. Probá en un rato. | Muchos pedidos a la vez | Probar más tarde |
 | Esta sugerencia ya se resolvió. | Otra persona la aplicó o la descartó | Recargar la página |
 

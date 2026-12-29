@@ -16,18 +16,19 @@ sello de ubicación. Las transiciones no listadas no están permitidas (se valid
 
 | Transición | Quién | Condiciones |
 |-----------|-------|-------------|
-| nueva → asignada | `ordenes.asignar` o el sistema (despacho automático) | Al menos un técnico. Recién ahí avisa al técnico (urgente si es inmediata). Ver §1.1. |
+| nueva → asignada | `ordenes.asignar` o el sistema (despacho automático) | Al menos un técnico, o un proveedor (`proveedores.asignar`, ADR 164). Recién ahí avisa al técnico (urgente si es inmediata). Ver §1.1. |
 | asignada → en_curso | Técnico asignado | Ubicación activa; check-in en el local (o confirmar ubicación si el local no tiene). Sello `inicio_ot`. |
 | en_curso → pausada | Técnico | Motivo obligatorio (falta repuesto, local cerrado, requiere otro técnico…). |
 | pausada → en_curso | Técnico | Nuevo sello de ubicación. |
 | en_curso → finalizada | Técnico | Formularios obligatorios enviados; conformidad del encargado firmada (si el tipo de OT lo exige); sello `fin_ot`. |
 | finalizada → validada | `ordenes.validar` | Revisión de coordinación. Cierra el ticket asociado. |
 | finalizada → devuelta | `ordenes.validar` | Comentario obligatorio; notifica al técnico. |
+| asignada/pausada/devuelta → finalizada | `proveedores.asignar` | Solo si la hace un proveedor: comentario obligatorio, sin exigir formularios (ADR 164). |
 | nueva/asignada → cancelada | `ordenes.crear` | Motivo obligatorio. |
 
 ### 1.1 Despacho (ADR 029)
 - Toda OT y ticket entra al sistema de gestión con **atención** `programada` o `inmediata`.
-- **Manual:** la OT queda `nueva` y la asigna una persona. Si es inmediata, avisa "Urgente para asignar".
+- **Manual:** la OT queda `nueva` y la asigna una persona. Si es inmediata, avisa "Urgente para asignar"; si no, le avisa al Supervisor regional del local para que la asigne (ADR 165).
 - **Automático:** el sistema elige por especialidad, cobertura del local, disponibilidad (turnos, vacaciones),
   guardia, carga y cercanía. Sin nadie apto, avisa "Sin técnico disponible".
 - Inmediata sin empezar pasado el tiempo configurado: avisa una vez a quien gestiona.

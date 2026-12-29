@@ -102,6 +102,9 @@ Una condición solo puede depender de una pregunta anterior.
 | `config_despacho` | empresa_id (PK), modo (`manual`/`automatico`), tickets_a_ot, minutos_respuesta (ADR 029) |
 | `ot_equipos` | ot_id, equipo_id |
 | `ot_tecnicos` | ot_id, usuario_id, principal bool |
+| `proveedores` | nombre (único por empresa), telefono, notas, para_supervisor (lo asigna el Supervisor regional), activo, version (ADR 164) |
+| `proveedor_especialidades` | proveedor_id, area_gestion_id |
+| `ot_proveedores` | ot_id, proveedor_id, nombre (copiado), motivo, quitado_en/por; uno solo sin quitar por OT. Se escribe con `asignar_proveedor_ot()` |
 | `tecnico_especialidades` | empresa_id, usuario_id, area_gestion_id. Especialidades del técnico (las áreas son las especialidades). Solo con `guardar_perfil_tecnico` (ADR 016). |
 | `tecnico_locales` | empresa_id, usuario_id, local_id. Locales donde trabaja (no da permisos). |
 | `turnos` | empresa_id, usuario_id, **tipo** (`trabajo`/`guardia_activa`/`guardia_pasiva`/`vacaciones`/`licencia`/`franco`), inicio, fin, area_gestion_id, nota, version. Sin superposición por persona (salvo guardia pasiva sobre franco). |

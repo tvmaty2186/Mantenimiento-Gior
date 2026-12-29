@@ -21,6 +21,7 @@ const ot = (x: Partial<OrdenAgenda> & { id: string }): OrdenAgenda => ({
   venceEn: null,
   tecnicos: ['Tomás'],
   tecnicoIds: ['u-1'],
+  proveedor: null,
   creadoEn: '2026-12-01T12:00:00.000Z',
   version: 1,
   iniciadaEn: null,

@@ -25,7 +25,7 @@ insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'enc', :
   returning id as m_enc \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'enc2', :'emp_a', pruebas.rol(:'emp_a', 'Encargado de local'))
   returning id as m_enc2 \gset
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'sup', :'emp_a', pruebas.rol(:'emp_a', 'Supervisor regional'))
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'sup', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador regional'))
   returning id as m_sup \gset
 insert into public.membresias (usuario_id, empresa_id, rol_id) values
   (:'tec1', :'emp_a', pruebas.rol(:'emp_a', 'Técnico')),

@@ -68,6 +68,7 @@ export const TIPOS_AVISO = {
   'local.ot_estado': { grupo: 'mi_local', etiqueta: 'Una OT de mi local empieza, se pausa o termina', permisos: ['ordenes.ver'], destino: 'local' },
   // Quien gestiona (coordinación, gerencia).
   'ticket.nuevo': { grupo: 'gestion', etiqueta: 'Llega un ticket nuevo', permisos: ['tickets.gestionar'], destino: 'gestion' },
+  'ot.para_asignar': { grupo: 'gestion', etiqueta: 'Entra una OT en mis locales para asignar', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.inmediata': { grupo: 'gestion', etiqueta: 'Hay una urgencia para asignar', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.sin_tecnico': { grupo: 'gestion', etiqueta: 'El sistema no encontró técnico', permisos: ['ordenes.asignar'], destino: 'gestion' },
   'ot.sin_atender': { grupo: 'gestion', etiqueta: 'Una urgencia no empezó a tiempo', permisos: ['ordenes.asignar'], destino: 'gestion' },

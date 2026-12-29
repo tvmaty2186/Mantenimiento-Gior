@@ -1,9 +1,9 @@
 # Recorridas de local
 
 **Para qué sirve:** el supervisor recorre un local, completa el formulario "Recorrida general del local" y, al
-enviarlo, cada trabajo a programar y cada equipo que no funciona se vuelve un **ticket** para que el coordinador lo
+enviarlo, cada trabajo a programar y cada equipo que no funciona se vuelve un **ticket** para que el jefe de área lo
 asigne a un técnico.
-**Quién la ve:** Supervisor regional (sus locales), Administrador y, en Gior, Coordinador · permiso `recorridas.iniciar` · **Cómo se llega:**
+**Quién la ve:** Coordinador regional (sus locales), Gerente y, en Gior, Jefe de área · permiso `recorridas.iniciar` · **Cómo se llega:**
 menú › Operación › **Nueva recorrida** (`/admin/recorridas/nueva`), o el botón **Nueva recorrida** en Órdenes de trabajo.
 
 ## Qué hay en la pantalla
@@ -44,7 +44,7 @@ Al pie de la OT y del formulario, solo para quien empezó la recorrida, mientras
 | Sí, eliminar · Volver | Botones | Confirma o vuelve atrás |
 
 ### Tickets generados
-En la OT y en el formulario enviado: "Al enviar se crearon estos tickets para que el coordinador los asigne:" y la
+En la OT y en el formulario enviado: "Al enviar se crearon estos tickets para que el jefe de área los asigne:" y la
 lista "TK-000123 · Título" con su estado. Cada uno abre la ficha del ticket.
 
 ## Acciones
@@ -56,11 +56,11 @@ lista "TK-000123 · Título" con su estado. Cada uno abre la ficha del ticket.
 5. Si hay equipos fuera de servicio, respondé **Sí** y marcalos en la lista. Si falta uno, **Cargar equipo**.
 6. Tocá **Enviar formulario**.
 **Resultado:** un ticket por tarea y uno por equipo (urgencia Alta); los equipos quedan **Fuera de servicio**. El
-coordinador recibe el aviso de ticket nuevo.
+jefe de área recibe el aviso de ticket nuevo.
 **Captura:** `gestion/recorridas/nueva`, `gestion/recorridas/completar`, `gestion/recorridas/tickets-generados`
 
 ### Recorrida asignada (OT o plan preventivo)
-1. El coordinador crea una OT o un plan con el formulario de uso Local y lo asigna al supervisor.
+1. El jefe de área crea una OT o un plan con el formulario de uso Local y lo asigna al supervisor.
 2. El supervisor la empieza y completa el formulario como cualquier OT.
 **Resultado:** igual que arriba.
 
@@ -72,7 +72,7 @@ eliminada por quien la empezó." y se borra lo que habías cargado.
 **Captura:** `gestion/recorridas/eliminar`
 
 ### Después
-- El coordinador abre cada ticket y lo pasa a OT con un técnico (ficha del ticket › **Crear OT**).
+- El jefe de área abre cada ticket y lo pasa a OT con un técnico (ficha del ticket › **Crear OT**).
 - Al **validar** la OT de un equipo, el equipo vuelve a **Operativo** solo.
 
 ## Mensajes posibles

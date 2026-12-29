@@ -2,7 +2,7 @@
 
 **Para qué sirve:** mostrar el problema y el trabajo con fotos (antes y después) y sumar papeles como un presupuesto
 o un remito. Si te equivocaste, tocá **Quitar** en ese archivo.
-**Quién la ve:** quien puede ver el ticket o la OT: el encargado de ese local, el técnico asignado, coordinación y
+**Quién la ve:** quien puede ver el ticket o la OT: el encargado de ese local, el técnico asignado, el jefe de área y
 administración · **Cómo se llega:** abrí un ticket (Tickets › tocá el ticket) o una OT (Órdenes de trabajo › tocá la OT);
 la sección **Fotos y archivos** está en la ficha.
 

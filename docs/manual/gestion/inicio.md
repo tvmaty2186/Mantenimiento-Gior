@@ -19,7 +19,7 @@ Inicio muestra **lo que se usa todos los días**. Lo que se arma una vez está e
 | 1 | Tablero | Indicadores del día. Submenú **General** / **Tablero por local** (ver `tablero-por-local.md`) y botón **Reportes** (resumen por local y por técnico) |
 | 2 | Tickets | Pedidos de los locales |
 | 3 | Órdenes de trabajo | Las órdenes de trabajo (OT) |
-| 4 | Informes diarios | Todos los técnicos de un día: sus OT, tareas y recorrido; desde cada uno se abre su informe (ver `tecnicos.md`). Ocupa el lugar de **Nueva recorrida**, que sigue en el menú Operación y en Órdenes de trabajo; el supervisor regional (no ve Técnicos) sigue teniendo **Nueva recorrida** en Inicio |
+| 4 | Informes diarios | Todos los técnicos de un día: sus OT, tareas y recorrido; desde cada uno se abre su informe (ver `tecnicos.md`). Ocupa el lugar de **Nueva recorrida**, que sigue en el menú Operación y en Órdenes de trabajo; el coordinador regional (no ve Técnicos) sigue teniendo **Nueva recorrida** en Inicio |
 | 5 | Agenda | Calendario de trabajos |
 | 6 | Preventivos | Mantenimiento preventivo que se repite |
 | 7 | Locales | Los locales que se mantienen |
@@ -121,7 +121,7 @@ está la sección **Eliminar para siempre** ("Se borra para siempre. Solo se pue
 
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|
-| No tenés permiso para cambiar esto. | Tu rol no puede editar o eliminar eso | Pedírselo a un administrador |
+| No tenés permiso para cambiar esto. | Tu rol no puede editar o eliminar eso | Pedírselo a un gerente |
 | Ya no está en la lista: recargá la página. | Otra persona lo eliminó recién | Recargar |
 | No podés quitarte a vos. | Intentaste eliminar tu propio usuario | — |
 | Es la empresa en la que estás: elegí otra primero. | Intentaste eliminar la empresa activa | Cambiar de empresa arriba |

@@ -15,7 +15,7 @@ test.describe('Órdenes de trabajo', () => {
     await expect(elegidasEn(page).first()).toContainText('Horno convector');
     await page.getByLabel('Título', { exact: true }).fill('Horno no enciende');
     await page.getByLabel('Prioridad').selectOption('urgente');
-    // Técnico, formulario y fecha son obligatorios (ADR 133).
+    // Formulario y fecha son obligatorios (ADR 133); el técnico es opcional (ADR 165).
     await completarNuevaOt(page);
     await page.getByRole('button', { name: 'Crear OT' }).click();
 

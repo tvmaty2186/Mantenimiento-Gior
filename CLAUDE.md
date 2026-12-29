@@ -31,7 +31,7 @@ una línea en §11 (historial), en el mismo commit que se une a `main`.
 - `pnpm --filter @gior/shared gen:sql-permisos` – genera el SQL del catálogo de permisos.
 - Panel en modo demo (sin Supabase): `GIOR_MODO_DEMO=1 pnpm --filter @gior/web build` y luego
   `GIOR_MODO_DEMO=1 pnpm --filter @gior/web start`. Usuarios: `admin@demo.gior`, `coordinador@demo.gior`,
-  `tecnico@demo.gior`, `tecnico2@demo.gior`, `encargado@demo.gior` (solo el local Palermo), `supervisor@demo.gior` (supervisor regional de Palermo y Belgrano), contraseña `demo1234`.
+  `tecnico@demo.gior`, `tecnico2@demo.gior`, `encargado@demo.gior` (solo el local Palermo), `supervisor@demo.gior` (Coordinador regional de Palermo y Belgrano), contraseña `demo1234`.
   Datos nuevos del panel: agregarlos a la interfaz `Repositorio` y a sus DOS implementaciones (demo y Supabase).
 - `pnpm --filter @gior/web e2e:cambios` – mientras se trabaja: solo las e2e de lo cambiado (~1 min; doc 09 §2.1).
 - `pnpm --filter @gior/web e2e` – todas: flujos y controles de diseño (doc 11 §13) con Playwright, después del build demo (~11 min).

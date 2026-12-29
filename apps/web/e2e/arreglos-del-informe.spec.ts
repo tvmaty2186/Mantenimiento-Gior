@@ -96,7 +96,7 @@ test.describe('Arreglos del informe del 24/12', () => {
   test('un turno se repite de lunes a viernes y la semana marca hoy', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/turnos/semana');
-    await expect(page.getByRole('columnheader', { name: /· Hoy$/ })).toHaveCount(1);
+    await expect(page.getByRole('columnheader', { name: /· Hoy\b/ })).toHaveCount(1);
     // Un viernes lejos de lo que usan las otras pruebas: repetido hasta el lunes, quedan 2 turnos y no 4.
     const hoy = new Date();
     const viernes = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate() + 70));

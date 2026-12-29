@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, irAlMenu, elegirEnDesplegable } from './ayudas';
+import { diaRelativo, ingresar, irAlMenu, elegirEnDesplegable } from './ayudas';
 
 test.describe('Planes preventivos', () => {
   test.beforeEach(async ({ page }) => {
@@ -34,7 +34,8 @@ test.describe('Planes preventivos', () => {
     await expect(page.getByRole('heading', { name: 'Calendario preventivo' })).toBeVisible();
     const anio = new Date().getFullYear();
     await expect(page.getByRole('heading', { name: String(anio), exact: true })).toBeVisible();
-    await expect(page.getByRole('table').getByRole('link', { name: 'Limpieza de campana y filtros' })).toBeVisible();
+    // El plan de la demo arranca en 3 días: a fin de diciembre, recién en el año que viene.
+    if (diaRelativo(3).startsWith(String(anio))) await expect(page.getByRole('table').getByRole('link', { name: 'Limpieza de campana y filtros' })).toBeVisible();
     await page.getByRole('link', { name: 'Año siguiente' }).click();
     await expect(page.getByRole('heading', { name: String(anio + 1), exact: true })).toBeVisible();
     await expect(page.getByRole('table').getByRole('link', { name: 'Limpieza de campana y filtros' })).toBeVisible();

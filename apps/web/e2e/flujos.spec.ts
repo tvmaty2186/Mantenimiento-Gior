@@ -82,8 +82,14 @@ test('cambiar un permiso, guardar y verlo después de recargar', async ({ page }
   const original = await celda.inputValue();
   const nuevo = original === 'empresa' ? '' : 'empresa';
 
-  await celda.selectOption(nuevo);
-  await expect(page.getByText('Tenés cambios sin guardar.')).toBeVisible();
+  // Recién cargada, la tabla (es grande) puede no estar lista todavía y perder el cambio: se repite hasta que lo toma.
+  const elegir = (antes: string, valor: string) =>
+    expect(async () => {
+      await celda.selectOption(antes);
+      await celda.selectOption(valor);
+      await expect(page.getByText('Tenés cambios sin guardar.')).toBeVisible({ timeout: 1000 });
+    }).toPass();
+  await elegir(original, nuevo);
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText('Los cambios se guardaron.')).toBeVisible();
 
@@ -91,7 +97,7 @@ test('cambiar un permiso, guardar y verlo después de recargar', async ({ page }
   await expect(page.getByLabel('Crear locales para Técnico')).toHaveValue(nuevo);
 
   // Dejar todo como estaba.
-  await page.getByLabel('Crear locales para Técnico').selectOption(original);
+  await elegir(nuevo, original);
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(page.getByText('Los cambios se guardaron.')).toBeVisible();
 });

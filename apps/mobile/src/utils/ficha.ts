@@ -11,6 +11,10 @@ export interface FichaOt {
   iniciadaEn: string | null;
   finalizadaEn: string | null;
   tecnicos: { nombre: string; principal: boolean }[];
+  /** Proveedor que va, si va uno (ADR 164). */
+  proveedor: string | null;
+  /** Puede elegir técnico o proveedor (ADR 165): lo hace en el panel. */
+  puedeAsignar: boolean;
   comentarios: { id: string; texto: string; interno: boolean; fecha: string; por: string | null }[];
   archivos: { id: string; nombre: string; esFoto: boolean; esVideo: boolean; fecha: string }[];
   historial: { de: EstadoOrden | null; a: EstadoOrden; motivo: string | null; fecha: string; por: string | null }[];
@@ -28,6 +32,8 @@ export function aFicha(d: any): FichaOt {
     iniciadaEn: d.iniciada_en ?? null,
     finalizadaEn: d.finalizada_en ?? null,
     tecnicos: d.tecnicos ?? [],
+    proveedor: d.proveedor ?? null,
+    puedeAsignar: d.puede_asignar === true,
     comentarios: d.comentarios ?? [],
     archivos: (d.archivos ?? []).map((a: { id: string; nombre: string; tipo_mime: string; fecha: string }) => ({
       id: a.id,

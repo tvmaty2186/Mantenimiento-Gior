@@ -64,6 +64,8 @@ export default async function PaginaOrdenes({ searchParams }: { searchParams: Pr
     repo.preferencia(CLAVE_PREFERENCIAS, empresa.id),
   ]);
   const { filas: ordenes, nombre: filtro } = filtrar(todas, await searchParams);
+  // ADR 165: lo que falta asignar, a la vista de quien asigna.
+  const paraAsignar = !filtro && puede(permisos, 'ordenes.asignar', 'locales_asignados') ? todas.filter((o) => o.estado === 'nueva').length : 0;
   return (
     <div className="flex flex-col gap-6">
       <Encabezado
@@ -85,6 +87,14 @@ export default async function PaginaOrdenes({ searchParams }: { searchParams: Pr
           </>
         }
       />
+      {paraAsignar > 0 ? (
+        <Alerta tono="alerta">
+          {paraAsignar === 1 ? textos.proveedores.paraAsignar1 : textos.proveedores.paraAsignar.replace('{n}', String(paraAsignar))}{' '}
+          <Link href="/admin/ordenes?estado=nueva" className="font-semibold text-marca underline underline-offset-4">
+            {textos.proveedores.verlas}
+          </Link>
+        </Alerta>
+      ) : null}
       {filtro ? (
         <Alerta tono="info">
           {`Solo: ${filtro} (${ordenes.length}).`}{' '}

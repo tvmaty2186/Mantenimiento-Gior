@@ -95,6 +95,7 @@ export default async function PaginaInformeOrden({ params }: { params: Promise<{
           <Dato etiqueta={textos.etiquetas.tipoOrden}>{orden.tipo === 'preventiva' ? textos.estados.otPreventiva : textos.estados.otCorrectiva}</Dato>
           <Dato etiqueta={textos.etiquetas.especialidad}>{orden.areaNombre ?? '—'}</Dato>
           <Dato etiqueta={textos.etiquetas.tecnicos}>{orden.asignados.map((a) => a.nombre).join(', ') || '—'}</Dato>
+          {orden.proveedor ? <Dato etiqueta={textos.proveedores.seccion}>{orden.proveedor}</Dato> : null}
           <Dato etiqueta={textos.etiquetas.creada}>{fechaHora(orden.creadoEn) || '—'}</Dato>
           <Dato etiqueta={textos.etiquetas.iniciada}>{fechaHora(orden.iniciadaEn) || '—'}</Dato>
           <Dato etiqueta={textos.etiquetas.finalizada}>{fechaHora(orden.finalizadaEn) || '—'}</Dato>

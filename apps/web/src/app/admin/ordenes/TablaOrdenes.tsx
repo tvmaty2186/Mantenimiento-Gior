@@ -8,6 +8,9 @@ import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componen
 import { fechaHora, fechaProgramada } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
+const quienVa = (o: OrdenResumen) =>
+  [...o.tecnicos, ...(o.proveedor ? [textos.proveedores.enLista.replace('{nombre}', o.proveedor)] : [])].join(', ');
+
 export function TablaOrdenes({
   ordenes,
   preferencias,
@@ -60,7 +63,14 @@ export function TablaOrdenes({
         celda: (o) => <Insignia tono={ESTADO_ORDEN[o.estado].tono}>{ESTADO_ORDEN[o.estado].texto}</Insignia>,
         anchoContenido: 120,
       },
-      { id: 'tecnicos', titulo: textos.etiquetas.tecnicos, valor: (o) => o.tecnicos.join(', '), anchoMax: 200 },
+      {
+        id: 'tecnicos',
+        titulo: textos.etiquetas.tecnicos,
+        // Quién va: técnicos y proveedor (ADR 164); si no tiene a nadie, se ve que hay que asignarla (ADR 165).
+        valor: (o) => quienVa(o) || (o.estado === 'nueva' ? textos.etiquetas.sinAsignar : ''),
+        celda: (o) => quienVa(o) || (o.estado === 'nueva' ? <Insignia tono="alerta">{textos.etiquetas.sinAsignar}</Insignia> : '—'),
+        anchoMax: 200,
+      },
       { id: 'programada', secundaria: true, titulo: textos.etiquetas.programadaPara, valor: (o) => fechaProgramada(o.programadaPara) },
       { id: 'vence', titulo: textos.etiquetas.venceEn, valor: (o) => fechaHora(o.venceEn) },
       { id: 'area', secundaria: true, titulo: textos.etiquetas.area, valor: (o) => o.areaNombre },

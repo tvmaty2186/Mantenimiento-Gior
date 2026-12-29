@@ -1,6 +1,6 @@
 # Roles y permisos
 
-**Para qué sirve:** decidir qué puede hacer cada rol (Técnico, Coordinador, Encargado de local…).
+**Para qué sirve:** decidir qué puede hacer cada rol (Técnico, Jefe de área, Encargado de local…).
 **Quién la ve:** permiso `roles.ver` (cambiar: `roles.administrar`) · **Cómo se llega:** Configuración › Roles y permisos (`/admin/roles`)
 
 ## Qué hay en la pantalla

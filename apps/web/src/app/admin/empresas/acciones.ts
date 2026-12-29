@@ -82,7 +82,7 @@ export async function invitarAdministrador(_previo: EstadoEmpresa, formulario: F
   const id = String(formulario.get('id') ?? '');
   const repo = await repositorio();
   const rolId = await repo.rolAdministrador(id);
-  if (!rolId) return { mensaje: 'La empresa no tiene el rol "Administrador". Revisalo en Roles y permisos.' };
+  if (!rolId) return { mensaje: 'La empresa no tiene el rol "Gerente". Revisalo en Roles y permisos.' };
   const res = await repo.invitarUsuario(id, { email: a.data.email, nombre: a.data.nombreAdmin, rolId, locales: [] }, await urlBienvenida());
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/empresas');

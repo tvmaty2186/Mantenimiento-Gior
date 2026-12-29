@@ -33,11 +33,12 @@ Cada módulo nuevo agrega sus permisos al catálogo en `packages/shared/permisos
 | Usuarios | `usuarios.ver`, `usuarios.invitar`, `usuarios.editar`, `usuarios.desactivar` |
 | Roles | `roles.ver`, `roles.administrar` |
 | Formularios | `formularios.ver`, `formularios.editar`, `formularios.publicar` |
-| Órdenes | `ordenes.ver`, `ordenes.crear`, `ordenes.asignar`, `ordenes.ejecutar`, `ordenes.validar` |
+| Órdenes | `ordenes.ver`, `ordenes.crear`, `ordenes.asignar` (Coordinador regional: en sus locales y solo a sus técnicos a cargo, ADR 165), `ordenes.ejecutar`, `ordenes.validar` |
+| Proveedores | `proveedores.administrar` (Gerente y Jefe de área), `proveedores.asignar` (los mismos, empresa; Coordinador regional, en sus locales y solo los habilitados, ADR 164) |
 | Preventivo | `planes.ver`, `planes.administrar` |
 | Tickets | `tickets.ver`, `tickets.crear`, `tickets.gestionar`, `tickets.firmar_conformidad` |
 | Agenda | `agenda.ver`, `agenda.editar` |
-| Técnicos | `tecnicos.ver`, `tecnicos.administrar`, `tecnicos.consultar_ubicacion`, `visitas.auditar`, `informe_diario.cargar` (propio), `informe_diario.ver` (ADR 144), `cuadrillas.gestionar` (ADR 154: Administrador y Coordinador, empresa; Supervisor regional, sus técnicos a cargo; Técnico, propio), `cuadrillas.ver_en_vivo` (ADR 155: Administrador y Coordinador, empresa; Supervisor regional, sus técnicos a cargo), `vehiculos.administrar` (ADR 155: Administrador y Coordinador) |
+| Técnicos | `tecnicos.ver`, `tecnicos.administrar`, `tecnicos.consultar_ubicacion`, `visitas.auditar`, `informe_diario.cargar` (propio), `informe_diario.ver` (ADR 144), `cuadrillas.gestionar` (ADR 154: Gerente y Jefe de área, empresa; Coordinador regional, sus técnicos a cargo; Técnico, propio), `cuadrillas.ver_en_vivo` (ADR 155: Gerente y Jefe de área, empresa; Coordinador regional, sus técnicos a cargo), `vehiculos.administrar` (ADR 155: Gerente y Jefe de área) |
 | Turnos y guardias | `turnos.ver` (empresa o propio), `turnos.editar` |
 | Solicitudes | `solicitudes.ver`, `solicitudes.crear`, `solicitudes.aprobar`, `solicitudes.gestionar_area` |
 | Stock | `stock.ver`, `stock.mover`, `stock.ajustar`, `articulos.administrar` |
@@ -52,8 +53,8 @@ Cada módulo nuevo agrega sus permisos al catálogo en `packages/shared/permisos
 
 | Rol | Resumen |
 |-----|---------|
-| Administrador | Todos los permisos, alcance empresa |
-| Coordinador | Locales/equipos (ver), órdenes, agenda, tickets, planes, consultar ubicación, reportes |
+| Gerente | Todos los permisos, alcance empresa |
+| Jefe de área | Locales/equipos (ver), órdenes, agenda, tickets, planes, consultar ubicación, reportes |
 | Técnico | Órdenes (ver/ejecutar, propio), solicitudes (crear/ver, propio), documentos de sus equipos, entregas (ver, propio) |
 | Encargado de local | Tickets (crear/ver, locales asignados), firmar conformidad, equipos y órdenes (ver, locales asignados; ADR 030) |
 | Pañol / Suministro | Solicitudes (gestionar área), stock, herramientas, entregas |
@@ -91,9 +92,9 @@ En la interfaz, el mismo catálogo define qué menús y botones se muestran (car
 
 ### 2.5 Protecciones
 
-- No se puede desactivar, quitar el rol ni quitar `roles.administrar` al último administrador de una empresa (trigger).
+- No se puede desactivar, quitar el rol ni quitar `roles.administrar` al último gerente de una empresa (trigger).
 - Un usuario no puede darse a sí mismo permisos que no tiene.
-- Cambios en roles y permisos quedan en auditoría y se notifican a los administradores.
+- Cambios en roles y permisos quedan en auditoría y se notifican a los gerentes.
 
 ## 3. Autenticación
 
@@ -130,7 +131,7 @@ En la interfaz, el mismo catálogo define qué menús y botones se muestran (car
   escribe por funciones de la base; las tablas no aceptan cambios directos.
 - **Celular del técnico (ADR 157):** el encargado del local lo ve solo mientras el técnico está en un turno publicado de
   trabajo o guardia, para escribirle por WhatsApp; lo controla la base (`tecnicos_del_local`, `contactos_del_pedido`). El
-  del Supervisor regional del local se ve siempre.
+  del Coordinador regional del local se ve siempre.
 - **Firma de lo recibido (ADR 159):** solo la cuenta del técnico al que se le entregó puede confirmar o rechazar; quien entrega no
   puede firmar por él. Lo controla la base (`confirmar_entrega`, `rechazar_entrega`). Lo mismo con las devoluciones (ADR 160: `firmar_devolucion`, `objetar_devolucion`).
 

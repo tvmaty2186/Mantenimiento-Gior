@@ -7,6 +7,8 @@ después me tiene que pedir el formulario"; "el formulario tiene que ser obligat
 obligatoria, pero el horario no: fecha y horario en dos campos diferentes"; "el horario está incómodo para
 seleccionar").
 
+> Desde el ADR 165 el técnico es **opcional** al crear.
+
 ## Decisión
 - **Primera sección de Nueva OT:** **Técnicos** y **Local**, y enseguida **Formularios a completar** y **Equipos**
   (en celular, uno abajo del otro en ese orden). El resto (título, prioridad, fecha…) va después.

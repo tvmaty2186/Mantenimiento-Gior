@@ -113,6 +113,8 @@ import type {
   Formulario,
   FormularioResumen,
   Orden,
+  Proveedor,
+  ProveedorOrden,
   OrdenAgenda,
   OrdenResumen,
   PasoHistorialOrden,
@@ -219,13 +221,14 @@ type EmpresaDemo = Omit<EmpresaResumen, 'logoUrl'> & { cuit: string | null; acti
 
 type LocalDemo = Omit<Local, 'cantidadEquipos' | 'imagenUrl' | 'logoMarcaUrl'> & { empresaId: string };
 type EquipoDemo = Omit<Equipo, 'localNombre' | 'areaNombre'> & { empresaId: string };
-interface OrdenDemo extends Omit<Orden, 'localNombre' | 'areaNombre' | 'tecnicos' | 'tecnicoIds' | 'equipos' | 'formularios' | 'asignados'> {
+interface OrdenDemo extends Omit<Orden, 'localNombre' | 'areaNombre' | 'tecnicos' | 'tecnicoIds' | 'equipos' | 'formularios' | 'asignados' | 'proveedor'> {
   empresaId: string;
   equipos: string[];
   formularios: Array<{ id: string; version: number }>;
   asignados: Array<{ id: string; principal: boolean }>;
   historial: PasoHistorialOrden[];
   comentarios: ComentarioOrden[];
+  proveedores?: ProveedorOrden[];
 }
 type FormularioDemo = Omit<Formulario, 'areaNombre' | 'cantidadCampos'> & {
   empresaId: string;
@@ -248,6 +251,7 @@ interface EstadoDemo {
   contadores: Map<string, number>;
   formularios: Map<string, FormularioDemo>;
   ordenes: Map<string, OrdenDemo>;
+  proveedores: Array<Proveedor & { empresaId: string }>;
   /** empresaId|usuarioId → especialidades (áreas) y locales del técnico. */
   perfiles: Map<string, { especialidades: string[]; locales: string[] }>;
   turnos: Map<string, TurnoDemo>;
@@ -454,9 +458,9 @@ const todos = (alcance: Alcance) =>
   Object.fromEntries(CODIGOS_PERMISO.map((c) => [c, (PERMISOS[c].alcances as readonly Alcance[]).includes(alcance) ? alcance : PERMISOS[c].alcances[0]])) as Record<CodigoPermiso, Alcance>;
 
 const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial<Record<CodigoPermiso, Alcance>> }> = [
-  { nombre: 'Administrador', descripcion: 'Acceso completo a la empresa', permisos: todos('empresa') },
+  { nombre: 'Gerente', descripcion: 'Acceso completo a la empresa', permisos: todos('empresa') },
   {
-    nombre: 'Coordinador',
+    nombre: 'Jefe de área',
     descripcion: 'Recibe tickets, crea y asigna órdenes, agenda y seguimiento',
     permisos: {
       'locales.ver': 'empresa', 'equipos.ver': 'empresa', 'usuarios.ver': 'empresa', 'formularios.ver': 'empresa',
@@ -468,6 +472,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'tecnicos.consultar_ubicacion': 'empresa', 'visitas.auditar': 'empresa', 'solicitudes.ver': 'empresa',
       'informe_diario.ver': 'empresa', 'informe_diario.cargar': 'propio', 'cuadrillas.gestionar': 'empresa',
       'cuadrillas.ver_en_vivo': 'empresa', 'vehiculos.administrar': 'empresa',
+      'proveedores.administrar': 'empresa', 'proveedores.asignar': 'empresa',
       'solicitudes.aprobar': 'empresa', 'documentos.ver': 'empresa', 'reportes.ver': 'empresa', 'reportes.exportar': 'empresa',
     },
   },
@@ -514,7 +519,7 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
   },
   // ADR 088: supervisor de varios locales y personal administrativo.
   {
-    nombre: 'Supervisor regional',
+    nombre: 'Coordinador regional',
     descripcion: 'Sigue los pedidos, órdenes y reportes de varios locales a su cargo',
     permisos: {
       'locales.ver': 'locales_asignados', 'equipos.ver': 'locales_asignados', 'tickets.ver': 'locales_asignados',
@@ -524,6 +529,8 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       // ADR 114: hace recorridas, carga equipos y completa sus OT.
       'recorridas.iniciar': 'locales_asignados', 'ordenes.ejecutar': 'locales_asignados', 'equipos.crear': 'locales_asignados',
       'informe_diario.ver': 'locales_asignados', 'cuadrillas.gestionar': 'locales_asignados', 'cuadrillas.ver_en_vivo': 'locales_asignados',
+      // ADR 164 y 165: asigna a sus técnicos a cargo o a un proveedor habilitado.
+      'ordenes.asignar': 'locales_asignados', 'proveedores.asignar': 'locales_asignados',
     },
   },
   {
@@ -597,6 +604,7 @@ function crearEstado(): EstadoDemo {
     ...estructura,
     formularios: crearFormularios(),
     ordenes: crearOrdenes(),
+    proveedores: crearProveedores(),
     perfiles: new Map([
       ['emp-demo-1|usr-tec', { especialidades: ['area-0', 'area-2'], locales: ['loc-palermo', 'loc-belgrano'] }],
       ['emp-demo-1|usr-tec2', { especialidades: ['area-1', 'area-3', 'area-4'], locales: ['loc-belgrano', 'loc-caballito', 'loc-recoleta'] }],
@@ -642,11 +650,11 @@ function crearEstado(): EstadoDemo {
     usuarios: [
       {
         usuarioId: 'usr-admin', nombre: 'Ana Administradora', email: 'admin@demo.gior', esSuperadmin: true,
-        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Administrador'), 'emp-demo-2': rol('emp-demo-2', 'Administrador') },
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Gerente'), 'emp-demo-2': rol('emp-demo-2', 'Gerente') },
       },
       {
         usuarioId: 'usr-coord', nombre: 'Carlos Coordinador', email: 'coordinador@demo.gior',
-        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Coordinador') },
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Jefe de área') },
       },
       {
         usuarioId: 'usr-tec', nombre: 'Tomás Técnico', email: 'tecnico@demo.gior', telefono: '11 5555-0202',
@@ -663,7 +671,7 @@ function crearEstado(): EstadoDemo {
       },
       {
         usuarioId: 'usr-sup', nombre: 'Sergio Supervisor', email: 'supervisor@demo.gior', telefono: '11 5555-0101',
-        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Supervisor regional') },
+        membresias: { 'emp-demo-1': rol('emp-demo-1', 'Coordinador regional') },
         locales: { 'emp-demo-1': ['loc-palermo', 'loc-belgrano'] },
         tecnicosACargo: { 'emp-demo-1': ['usr-tec2'] },
       },
@@ -1130,6 +1138,10 @@ function crearOrdenes() {
     tipo: 'preventiva', areaId: 'area-4', asignados: [{ id: 'usr-tec2', principal: true }],
     programadaPara: inicioDia(sumarDias(hoy, -10), '09:00'), venceEn: inicioDia(sumarDias(hoy, -7), '18:00'),
     pasos: [['asignada', null]],
+    proveedores: [
+      { id: 'op-2', proveedorId: 'prov-destapes', nombre: 'Destapes del Sur', motivo: 'Hace falta la máquina', desde: `${sumarDias(hoy, -2)}T13:00:00.000Z`, hasta: null },
+      { id: 'op-1', proveedorId: 'prov-gas', nombre: 'Rubén Paz Gasista', motivo: null, desde: `${sumarDias(hoy, -4)}T13:00:00.000Z`, hasta: `${sumarDias(hoy, -2)}T13:00:00.000Z` },
+    ],
   });
   // Correctiva que salió de un ticket del local y espera la conformidad del encargado.
   orden('ot-9', 'emp-demo-1', 'loc-palermo', 'Puerta de la cámara no cierra', {
@@ -1152,8 +1164,23 @@ function crearOrdenes() {
     pasos: [['asignada', null]],
   });
   orden('ot-cafe', 'emp-demo-2', 'loc-cafe-centro', 'Descalcificar cafetera', { equipos: ['eq-emp-demo-2-1'] });
+  // Las fechas de arriba se escribieron el 07/12/2026: se corren hasta hoy, para que los reportes de 30 días no queden vacíos.
+  const corrimiento = Math.max(0, Date.parse(hoy) - Date.parse('2026-12-07'));
+  const correr = <T extends string | null | undefined>(f: T) => (f ? new Date(Date.parse(f) + corrimiento).toISOString() : f) as T;
+  for (const o of ordenes.values()) {
+    for (const campo of ['creadoEn', 'iniciadaEn', 'finalizadaEn', 'validadaEn'] as const) o[campo] = correr(o[campo]) as string;
+    for (const h of o.historial) Object.assign(h, { fecha: correr(h.fecha), horaCelular: correr(h.horaCelular) });
+    for (const c of o.comentarios) c.fecha = correr(c.fecha);
+  }
   return ordenes;
 }
+
+/** Proveedores (ADR 164): uno habilitado para el supervisor regional, uno solo de coordinación y uno que ya no se usa. */
+const crearProveedores = (): EstadoDemo['proveedores'] => [
+  { id: 'prov-destapes', empresaId: 'emp-demo-1', nombre: 'Destapes del Sur', telefono: '11 5555-0303', notas: 'Atiende las 24 horas.', especialidades: ['area-4'], paraSupervisor: true, activo: true, version: 1 },
+  { id: 'prov-frio', empresaId: 'emp-demo-1', nombre: 'Frío Norte Service', telefono: '11 5555-0404', notas: null, especialidades: ['area-0', 'area-2'], paraSupervisor: false, activo: true, version: 1 },
+  { id: 'prov-gas', empresaId: 'emp-demo-1', nombre: 'Rubén Paz Gasista', telefono: '11 5555-0505', notas: null, especialidades: ['area-1'], paraSupervisor: false, activo: false, version: 1 },
+];
 
 /** Planes preventivos de ejemplo, con fechas relativas a hoy (así "Generar" siempre crea una OT). */
 function crearPlanes() {
@@ -1860,8 +1887,10 @@ function aFormulario(f: FormularioDemo): Formulario {
 
 const nombreUsuario = (id: string) => estado().usuarios.find((u) => u.usuarioId === id)?.nombre ?? '';
 
+const proveedorDe = (o: OrdenDemo) => o.proveedores?.find((p) => !p.hasta);
+
 function aOrden(o: OrdenDemo): Orden {
-  const { empresaId: _e, historial: _h, comentarios: _c, equipos, formularios, asignados, ...resto } = o;
+  const { empresaId: _e, historial: _h, comentarios: _c, proveedores: _p, equipos, formularios, asignados, ...resto } = o;
   const ordenados = [...asignados].sort((a, b) => Number(b.principal) - Number(a.principal));
   return {
     ...resto,
@@ -1869,6 +1898,7 @@ function aOrden(o: OrdenDemo): Orden {
     areaNombre: o.areaId ? estado().areas.get(o.areaId)?.nombre ?? null : null,
     tecnicos: ordenados.map((a) => nombreUsuario(a.id)),
     tecnicoIds: ordenados.map((a) => a.id),
+    proveedor: proveedorDe(o)?.nombre ?? null,
     asignados: ordenados.map((a) => ({ ...a, nombre: nombreUsuario(a.id) })),
     equipos: equipos.flatMap((id) => {
       const e = estado().equipos.get(id);
@@ -2757,21 +2787,33 @@ function avisarConPermisoDemo(permiso: CodigoPermiso, empresaId: string, localId
     if (u.usuarioId !== actor) notificarDemo(empresaId, u.usuarioId, a.tipo, a.titulo, a.cuerpo, a.enlace);
   }
 }
-function avisarLocalDemo(permiso: CodigoPermiso, empresaId: string, localId: string, a: Aviso, actor: string | null) {
+function avisarLocalDemo(permiso: CodigoPermiso, empresaId: string, localId: string, a: Aviso, actor: string | null, excluir: string[] = []) {
   for (const u of usuariosConPermiso(permiso, empresaId, localId)) {
-    if (u.usuarioId === actor) continue;
+    if (u.usuarioId === actor || excluir.includes(u.usuarioId)) continue;
     if (alcanceDemo(u, empresaId, permiso) === 'locales_asignados' || estado().avisos.get(`${empresaId}|${u.usuarioId}|${a.tipo}`) === true) {
       notificarDemo(empresaId, u.usuarioId, a.tipo, a.titulo, a.cuerpo, a.enlace);
     }
   }
 }
+/** Quienes asignan las OT de ese local por tenerlo a cargo (como privado.asigna_en_su_local). */
+const asignanEnSuLocalDemo = (empresaId: string, localId: string) =>
+  usuariosConPermiso('ordenes.asignar', empresaId, localId).filter((u) => alcanceDemo(u, empresaId, 'ordenes.asignar') === 'locales_asignados').map((u) => u.usuarioId);
 function avisosOtCreadaDemo(o: OrdenDemo, actor: string | null) {
   const local = estado().locales.get(o.localId)?.nombre ?? 'tu local';
   const urgente = o.atencion === 'inmediata';
+  const asignan = asignanEnSuLocalDemo(o.empresaId, o.localId);
+  // ADR 165: el supervisor regional recibe el suyo, para asignar (las urgencias en manual ya avisan aparte).
+  if (!urgente || (estado().despacho.get(o.empresaId)?.modo ?? 'manual') !== 'manual') {
+    for (const id of asignan) {
+      if (id === actor) continue;
+      notificarDemo(o.empresaId, id, 'ot.para_asignar', `${urgente ? 'Urgente' : 'OT nueva'} en ${local}: ${o.titulo}`,
+        `Si todavía no tiene técnico, asignalo vos. · ${codigoOt(o.numero)}`, `/admin/ordenes/${o.id}`);
+    }
+  }
   avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, {
     tipo: urgente ? 'local.urgencia' : 'local.ot_nueva',
     titulo: `${urgente ? 'Urgencia' : 'OT nueva'} en ${local}: ${codigoOt(o.numero)}`, cuerpo: o.titulo, enlace: `/admin/ordenes/${o.id}`,
-  }, actor);
+  }, actor, asignan);
 }
 function avisosOtTecnicoDemo(o: OrdenDemo, tecnicoId: string, actor: string | null) {
   const local = estado().locales.get(o.localId)?.nombre ?? 'tu local';
@@ -3299,7 +3341,7 @@ export const repositorioDemo: Repositorio = {
       return permisosRol?.['roles.administrar'] === 'empresa';
     });
     if (!quedaAdmin) {
-      return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un administrador activo.' };
+      return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un gerente activo.' };
     }
     rol.permisos = nuevos;
     rol.version += 1;
@@ -3815,11 +3857,21 @@ export const repositorioDemo: Repositorio = {
     if (!['nueva', 'asignada', 'pausada', 'devuelta'].includes(o.estado)) {
       return { ok: false, codigo: 'validacion', mensaje: 'En este estado no se pueden cambiar los técnicos.' };
     }
-    if ((o.estado === 'pausada' || o.estado === 'devuelta') && lista.length === 0) {
+    const conProveedor = !!proveedorDe(o);
+    if ((o.estado === 'pausada' || o.estado === 'devuelta') && lista.length === 0 && !conProveedor) {
       return { ok: false, codigo: 'validacion', mensaje: 'Una OT empezada tiene que tener al menos un técnico.' };
     }
     if (lista.some((t) => !esTecnico(t, empresaId))) {
       return { ok: false, codigo: 'validacion', mensaje: 'Una de las personas elegidas no puede ejecutar órdenes en esta empresa.' };
+    }
+    // En sus locales (supervisor regional): solo sus técnicos a cargo o él mismo (ADR 165).
+    if (!(await puedeEn(empresaId, 'ordenes.asignar'))) {
+      const yo = await usuarioActual();
+      const suyos = [yo?.usuarioId, ...aCargoDe(yo, empresaId)];
+      const previos = o.asignados.map((a) => a.id);
+      if ([...lista, ...previos].some((t) => lista.includes(t) !== previos.includes(t) && !suyos.includes(t))) {
+        return { ok: false, codigo: 'sin_permiso', mensaje: 'Solo podés asignar o sacar a tus técnicos a cargo.' };
+      }
     }
     if (principal && !lista.includes(principal)) {
       return { ok: false, codigo: 'validacion', mensaje: 'El técnico principal tiene que estar entre los asignados.' };
@@ -3834,13 +3886,114 @@ export const repositorioDemo: Repositorio = {
       avisosOtTecnicoDemo(o, t, actor);
     }
     const nuevo: EstadoOrden =
-      o.estado === 'nueva' && lista.length > 0 ? 'asignada' : o.estado === 'asignada' && lista.length === 0 ? 'nueva' : o.estado;
+      o.estado === 'nueva' && lista.length > 0 ? 'asignada' : o.estado === 'asignada' && lista.length === 0 && !conProveedor ? 'nueva' : o.estado;
     if (nuevo !== o.estado) {
       const u = await usuarioActual();
       o.historial.push({ id: crypto.randomUUID(), fecha: new Date().toISOString(), de: o.estado, a: nuevo, motivo: null, por: u?.nombre ?? null });
       o.estado = nuevo;
     }
     o.version += 1;
+    return { ok: true, datos: { version: o.version } };
+  },
+
+  async proveedores(empresaId) {
+    const p = await permisosDe(empresaId);
+    const todos = p['proveedores.administrar'] === 'empresa' || p['proveedores.asignar'] === 'empresa';
+    if (!todos && !p['proveedores.asignar']) return [];
+    return estado()
+      .proveedores.filter((x) => x.empresaId === empresaId && (todos || (x.paraSupervisor && x.activo)))
+      .map(({ empresaId: _e, ...x }) => ({ ...x }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  },
+
+  async guardarProveedor(empresaId, id, datos, version) {
+    if (!(await puedeEn(empresaId, 'proveedores.administrar'))) return SIN_PERMISO;
+    const e = estado();
+    if (e.proveedores.some((x) => x.empresaId === empresaId && x.id !== id && x.nombre.toLowerCase() === datos.nombre.toLowerCase())) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Ya hay un proveedor con ese nombre.' };
+    }
+    if (!id) {
+      const nuevo = { ...datos, id: `prov-${crypto.randomUUID()}`, empresaId, version: 1 };
+      e.proveedores.push(nuevo);
+      return { ok: true, datos: { id: nuevo.id } };
+    }
+    const x = e.proveedores.find((y) => y.id === id && y.empresaId === empresaId);
+    if (!x) return SIN_PERMISO;
+    if (x.version !== version) return CONFLICTO;
+    Object.assign(x, datos, { version: x.version + 1 });
+    return { ok: true, datos: { id } };
+  },
+
+  async proveedoresOrden(empresaId, ordenId) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return [];
+    return [...(o.proveedores ?? [])].sort((a, b) => b.desde.localeCompare(a.desde));
+  },
+
+  // Como public.asignar_proveedor_ot().
+  async asignarProveedor(empresaId, ordenId, proveedorId, motivo, version) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId || !(await puedeEn(empresaId, 'proveedores.asignar', o.localId))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para asignar proveedores a esta OT.' };
+    }
+    if (o.version !== version) return CONFLICTO;
+    if (!['nueva', 'asignada', 'pausada', 'devuelta'].includes(o.estado)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'En este estado no se puede cambiar el proveedor.' };
+    }
+    const todos = await puedeEn(empresaId, 'proveedores.asignar');
+    const lista = estado().proveedores;
+    const actual = proveedorDe(o);
+    if (actual && !todos && !lista.find((x) => x.id === actual.proveedorId)?.paraSupervisor) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'A este proveedor lo eligió el jefe de área: solo el jefe de área lo puede cambiar.' };
+    }
+    const p = proveedorId ? lista.find((x) => x.id === proveedorId && x.empresaId === empresaId && x.activo) : null;
+    if (proveedorId && !p) return { ok: false, codigo: 'validacion', mensaje: 'Ese proveedor no está disponible.' };
+    if (p && !todos && !p.paraSupervisor) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'El jefe de área no habilitó a ese proveedor para que lo asignes.' };
+    }
+    if (p && actual?.proveedorId === p.id) return { ok: false, codigo: 'validacion', mensaje: 'Ese proveedor ya está asignado a la OT.' };
+    if (!p && !actual) return { ok: false, codigo: 'validacion', mensaje: 'La OT no tiene proveedor.' };
+    if (!p && (o.estado === 'pausada' || o.estado === 'devuelta') && o.asignados.length === 0) {
+      return { ok: false, codigo: 'validacion', mensaje: 'Antes de quitarlo, asigná un técnico: la OT ya empezó.' };
+    }
+    const u = await usuarioActual();
+    const ahora = new Date().toISOString();
+    if (actual) actual.hasta = ahora;
+    if (p) (o.proveedores ??= []).push({ id: crypto.randomUUID(), proveedorId: p.id, nombre: p.nombre, motivo, desde: ahora, hasta: null });
+    const nuevo: EstadoOrden = o.estado === 'nueva' && p ? 'asignada' : o.estado === 'asignada' && !p && o.asignados.length === 0 ? 'nueva' : o.estado;
+    if (nuevo !== o.estado) {
+      o.historial.push({ id: crypto.randomUUID(), fecha: ahora, de: o.estado, a: nuevo, motivo: null, por: u?.nombre ?? null });
+      o.estado = nuevo;
+    }
+    o.comentarios.push({
+      id: crypto.randomUUID(), fecha: ahora, interno: false, por: u?.nombre ?? null,
+      texto: p ? `Lo hace un proveedor: ${p.nombre}.${motivo ? ` ${motivo}` : ''}` : `Se quitó al proveedor ${actual!.nombre}.`,
+    });
+    o.version += 1;
+    return { ok: true, datos: { version: o.version } };
+  },
+
+  // Como public.terminar_proveedor_ot(): sin los formularios del técnico.
+  async terminarProveedor(empresaId, ordenId, comentario, version) {
+    const o = estado().ordenes.get(ordenId);
+    if (!o || o.empresaId !== empresaId || !(await puedeEn(empresaId, 'proveedores.asignar', o.localId))) {
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para terminar esta OT.' };
+    }
+    if (o.version !== version) return CONFLICTO;
+    const actual = proveedorDe(o);
+    if (!actual) return { ok: false, codigo: 'validacion', mensaje: 'La OT no tiene proveedor.' };
+    if (!['asignada', 'pausada', 'devuelta'].includes(o.estado)) {
+      return { ok: false, codigo: 'validacion', mensaje: 'En este estado no se puede terminar el trabajo del proveedor.' };
+    }
+    const u = await usuarioActual();
+    const ahora = new Date().toISOString();
+    o.historial.push({ id: crypto.randomUUID(), fecha: ahora, de: o.estado, a: 'finalizada', motivo: `Proveedor ${actual.nombre}: ${comentario}`, por: u?.nombre ?? null });
+    o.estado = 'finalizada';
+    o.finalizadaEn = ahora;
+    o.version += 1;
+    avisosOtEstadoDemo(o, 'finalizada', u?.usuarioId ?? null);
+    const delPlan = o.planId ? estado().planes.get(o.planId) : undefined;
+    if (delPlan?.desdeRealizada) generarPlan(delPlan);
     return { ok: true, datos: { version: o.version } };
   },
 
@@ -5983,7 +6136,7 @@ export const repositorioDemo: Repositorio = {
       .empresas.map((e) => {
         const admin = usuarios.filter((u) => {
           const rol = u.membresias[e.id];
-          return rol && !u.inactivo?.[e.id] && estado().roles.get(rol)?.nombre === 'Administrador';
+          return rol && !u.inactivo?.[e.id] && estado().roles.get(rol)?.nombre === 'Gerente';
         });
         return {
           ...e,
@@ -6020,7 +6173,7 @@ export const repositorioDemo: Repositorio = {
   },
 
   async rolAdministrador(empresaId) {
-    return [...estado().roles.values()].find((r) => r.empresaId === empresaId && r.nombre === 'Administrador' && r.activo)?.id ?? null;
+    return [...estado().roles.values()].find((r) => r.empresaId === empresaId && r.nombre === 'Gerente' && r.activo)?.id ?? null;
   },
 
   async guardarEmpresa(id, d, version) {
@@ -6167,7 +6320,7 @@ export const repositorioDemo: Repositorio = {
     if (herramientas > 0) return { ok: false, codigo: 'validacion', mensaje: `Tiene ${herramientas} herramientas a cargo: que las devuelva antes de eliminarlo.` };
     const quedaAdmin = e.usuarios.some((x) => x.usuarioId !== usuarioId && !x.inactivo?.[empresaId]
       && e.roles.get(x.membresias[empresaId] ?? '')?.permisos['roles.administrar'] === 'empresa');
-    if (!quedaAdmin) return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un administrador activo.' };
+    if (!quedaAdmin) return { ok: false, codigo: 'ultimo_admin', mensaje: 'La empresa tiene que tener al menos un gerente activo.' };
     for (const x of e.usuarios) {
       if (x.tecnicosACargo?.[empresaId]) x.tecnicosACargo[empresaId] = x.tecnicosACargo[empresaId]!.filter((t) => t !== usuarioId);
     }
@@ -6400,7 +6553,7 @@ export const repositorioDemo: Repositorio = {
       const vale = u?.telefono && id !== yo?.usuarioId && u.membresias[empresaId] && !u.inactivo?.[empresaId];
       return vale ? [{ id, nombre: nombreDe(id), telefono: u.telefono!, referente }] : [];
     };
-    const referentes = e.usuarios.filter((u) => u.locales?.[empresaId]?.includes(t.localId) && e.roles.get(u.membresias[empresaId] ?? '')?.nombre === 'Supervisor regional');
+    const referentes = e.usuarios.filter((u) => u.locales?.[empresaId]?.includes(t.localId) && e.roles.get(u.membresias[empresaId] ?? '')?.nombre === 'Coordinador regional');
     const tecnicos = o && o.estado !== 'cancelada' && !o.finalizadaEn ? o.asignados.filter((a) => enTurnoAhoraDemo(empresaId, a.id)) : [];
     return [...tecnicos.flatMap((a) => contacto(a.id, false)), ...referentes.flatMap((u) => contacto(u.usuarioId, true))];
   },
@@ -6412,7 +6565,7 @@ export const repositorioDemo: Repositorio = {
     if (!local || local.empresaId !== empresaId || !(await puedeEn(empresaId, 'locales.ver', localId))) return [];
     const activo = (u: UsuarioDemo) => !!u.membresias[empresaId] && !u.inactivo?.[empresaId];
     const referentes = e.usuarios.filter(
-      (u) => activo(u) && u.locales?.[empresaId]?.includes(localId) && e.roles.get(u.membresias[empresaId]!)?.nombre === 'Supervisor regional',
+      (u) => activo(u) && u.locales?.[empresaId]?.includes(localId) && e.roles.get(u.membresias[empresaId]!)?.nombre === 'Coordinador regional',
     );
     const tecnicos = e.usuarios.filter(
       (u) => activo(u) && !referentes.includes(u) && e.perfiles.get(`${empresaId}|${u.usuarioId}`)?.locales.includes(localId),
@@ -6621,7 +6774,7 @@ export const repositorioDemo: Repositorio = {
       return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para hacer recorridas en este local.' };
     }
     if (!(await permisosDe(empresaId))['ordenes.ejecutar']) {
-      return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu rol no puede completar órdenes de trabajo. Pedile a un administrador que lo habilite.' };
+      return { ok: false, codigo: 'sin_permiso', mensaje: 'Tu rol no puede completar órdenes de trabajo. Pedile a un gerente que lo habilite.' };
     }
     const f = estado().formularios.get(formularioId);
     if (!f || f.empresaId !== empresaId || f.estado !== 'publicado' || !f.versionPublicada) {
@@ -6688,9 +6841,10 @@ export const repositorioDemo: Repositorio = {
   async tecnicosDetalle(empresaId) {
     const u = await usuarioActual();
     const p = await permisosDe(empresaId);
-    const todos = !!(p['tecnicos.ver'] || p['tecnicos.administrar'] || p['ordenes.asignar'] || p['turnos.ver'] === 'empresa');
+    const todos = !!(p['tecnicos.ver'] || p['tecnicos.administrar'] || p['ordenes.asignar'] === 'empresa' || p['turnos.ver'] === 'empresa');
+    const suyos = aCargoDe(u, empresaId);
     return estado()
-      .usuarios.filter((x) => esTecnico(x.usuarioId, empresaId) && (todos || x.usuarioId === u?.usuarioId))
+      .usuarios.filter((x) => esTecnico(x.usuarioId, empresaId) && (todos || x.usuarioId === u?.usuarioId || suyos.includes(x.usuarioId)))
       .map((x) => {
         const perfil = estado().perfiles.get(`${empresaId}|${x.usuarioId}`);
         return { id: x.usuarioId, nombre: x.nombre, especialidades: [...(perfil?.especialidades ?? [])], locales: [...(perfil?.locales ?? [])] };

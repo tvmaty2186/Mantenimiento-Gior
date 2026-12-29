@@ -17,7 +17,7 @@ reset role;
 select pruebas.como(:'admin_a');
 set local role authenticated;
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
-insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Coordinador'));
+insert into public.membresias (usuario_id, empresa_id, rol_id) values (:'coord', :'emp_a', pruebas.rol(:'emp_a', 'Jefe de área'));
 
 -- Lista con email y si ya entró.
 select is((select count(*)::int from public.usuarios_empresa(:'emp_a')), 2, 'El administrador ve los usuarios de la empresa');

@@ -86,7 +86,7 @@ test.describe('Usuarios', () => {
     const marcar = async (marcado: boolean) => {
       await ingresar(page);
       await page.goto('/admin/roles');
-      await page.getByRole('link', { name: /^Coordinador/ }).first().click();
+      await page.getByRole('link', { name: /^Jefe de área/ }).first().click();
       for (const p of permisosExtra) await page.getByLabel(p, { exact: true }).setChecked(marcado);
       await page.getByRole('button', { name: 'Guardar cambios' }).click();
       await expect(page.getByText('Los cambios se guardaron.')).toBeVisible();
@@ -109,8 +109,8 @@ test.describe('Usuarios', () => {
       await page.getByRole('button', { name: 'Rol', exact: true }).click();
       const lista = page.getByRole('listbox');
       await expect(lista.getByRole('option', { name: 'Técnico', exact: true })).toBeVisible();
-      await expect(lista.getByRole('option', { name: 'Coordinador', exact: true })).toHaveCount(0);
-      await expect(lista.getByRole('option', { name: 'Administrador', exact: true })).toHaveCount(0);
+      await expect(lista.getByRole('option', { name: 'Jefe de área', exact: true })).toHaveCount(0);
+      await expect(lista.getByRole('option', { name: 'Gerente', exact: true })).toHaveCount(0);
       await page.keyboard.press('Escape');
     } finally {
       await marcar(false);

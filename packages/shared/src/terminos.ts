@@ -35,7 +35,7 @@ export const TERMINOS: SeccionTerminos[] = [
     titulo: 'Tus datos',
     parrafos: [
       'Tus datos los ve solo la gente de tu empresa que tiene permiso para verlos. No se venden ni se usan para publicidad.',
-      'Si tenés dudas o querés saber qué datos tuyos hay, hablá con el administrador de tu empresa.',
+      'Si tenés dudas o querés saber qué datos tuyos hay, hablá con el gerente de tu empresa.',
     ],
   },
 ];

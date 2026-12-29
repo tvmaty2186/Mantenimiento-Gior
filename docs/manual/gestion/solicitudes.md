@@ -1,7 +1,7 @@
 # Solicitudes
 
 **Para qué sirve:** pedir ropa de trabajo, EPP, herramientas, repuestos, insumos o compras, y seguir el pedido
-hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigue lo que falta.
+hasta que se entrega. El jefe de área aprueba, el pañol prepara y compras consigue lo que falta.
 **Quién la ve:** permiso `solicitudes.ver` o `solicitudes.crear` (el técnico ve solo las suyas) · **Cómo se llega:** Materiales › Solicitudes (`/admin/solicitudes`)
 
 ## Qué hay en la pantalla
@@ -85,7 +85,7 @@ hasta que se entrega. Coordinación aprueba, el pañol prepara y compras consigu
 **Resultado:** "Listo. Enviamos la solicitud." y queda "Nueva". Le llega un aviso a quien aprueba.
 **Captura:** `gestion/solicitudes/nueva`
 
-### Aprobar (coordinación)
+### Aprobar (el jefe de área)
 1. Abrí la solicitud.
 2. Tocá **Aprobar**.
 **Resultado:** "Listo. Se actualizó la solicitud." Queda "En el pañol" o "En compras". Con control de stock, si falta,
@@ -93,7 +93,7 @@ antes de aprobar se ve: "No alcanza el stock de algún renglón: al aprobarla va
 aparece ningún aviso de stock.
 
 **¿Quién aprueba la que pediste vos?** Otra persona que pueda aprobar ("La pediste vos: la aprueba otra persona.").
-Si sos **administrador**, solo cuenta otro administrador: si no hay otro, la aprobás vos mismo con **Aprobar**
+Si sos **gerente**, solo cuenta otro gerente: si no hay otro, la aprobás vos mismo con **Aprobar**
 (ADR 140).
 **Captura:** `gestion/solicitudes/aprobar`
 
