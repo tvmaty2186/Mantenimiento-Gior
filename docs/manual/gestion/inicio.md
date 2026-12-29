@@ -57,6 +57,8 @@ aparece directo en Inicio en lugar del botón Configuración.
 | Versión del sistema: (código) | Texto | Qué versión del panel estás usando (ADR 064) |
 | Buscar actualizaciones | Botón | Mira si hay una versión nueva. Si no hay, dice "Ya tenés la última versión." |
 | "Hay una versión nueva. Se actualiza sola al dejar de usarla." + **Actualizar ahora** | Aviso abajo | Aparece solo cuando se publicó una versión nueva. **Actualizar ahora** recarga la pantalla con la versión nueva; si no lo tocás, se actualiza sola cuando cambiás de pestaña |
+| "No se guardó: hay una versión nueva. Copiá lo escrito y actualizá." | Aviso en el formulario | Se publicó una versión justo mientras cargabas. Lo escrito sigue en la pantalla: copialo, tocá **Actualizar ahora** y volvé a cargarlo | Casi nunca: lo normal es que se guarde igual |
+| "Hay una versión nueva. Actualizá y volvé a hacerlo." + **Actualizar ahora** | Pantalla | Lo mismo, cuando no era un formulario | Casi nunca |
 
 El panel busca actualizaciones solo cada 5 minutos y al volver a la pestaña.
 

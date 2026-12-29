@@ -1691,6 +1691,8 @@ export const textos = {
     guardadoSinSenal: 'Sin señal: lo guardamos y se manda solo cuando vuelva.',
     ultimaVersion: 'Ya tenés la última versión.',
     hayVersionNueva: 'Hay una versión nueva. Se actualiza sola al dejar de usarla.',
+    versionVieja: 'No se guardó: hay una versión nueva. Copiá lo escrito y actualizá.',
+    versionViejaRecargar: 'Hay una versión nueva. Actualizá y volvé a hacerlo.',
     buscandoActualizaciones: 'Buscando actualizaciones…',
     descargandoActualizacion: 'Descargando la actualización…',
     actualizacionLista: 'La actualización está lista. Tocá Actualizar ahora.',

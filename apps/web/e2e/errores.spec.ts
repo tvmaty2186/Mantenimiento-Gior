@@ -46,4 +46,21 @@ test.describe('Errores del sistema y actualizaciones (ADR 064)', () => {
     const v = await (await page.request.get('/api/version')).json();
     expect(typeof v.version).toBe('string');
   });
+
+  test('si se publica una versión nueva mientras se carga algo, avisa y no se pierde lo escrito (ADR 168)', async ({ page }) => {
+    await ingresar(page, 'coordinador@demo.gior');
+    await page.goto('/admin/proveedores');
+    // Como responde el servidor cuando la pantalla es de una versión anterior.
+    await page.route('**/admin/proveedores', (r) =>
+      r.request().method() === 'POST' ? r.fulfill({ status: 404, headers: { 'x-nextjs-action-not-found': '1' }, body: 'Server action not found.' }) : r.continue(),
+    );
+    await page.getByRole('button', { name: 'Agregar proveedor' }).click();
+    const ventana = page.getByRole('dialog');
+    await ventana.getByLabel('Nombre').fill('Destapaciones Prueba');
+    await ventana.getByLabel(/^Teléfono/).fill('11 5555-0999');
+    await ventana.getByRole('button', { name: /^Guardar|^Agregar/ }).last().click();
+    await expect(page.getByText('No se guardó: hay una versión nueva. Copiá lo escrito y actualizá.')).toBeVisible();
+    await expect(ventana.getByLabel('Nombre')).toHaveValue('Destapaciones Prueba');
+    await expect(page.getByRole('button', { name: 'Actualizar ahora', includeHidden: true })).toHaveCount(1);
+  });
 });

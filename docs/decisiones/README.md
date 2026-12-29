@@ -172,3 +172,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [165](165-asigna-el-supervisor-regional.md) | El Supervisor regional asigna las OT de sus locales a sus técnicos o a un proveedor; el técnico es opcional en Nueva OT | Aceptada |
 | [166](166-nombres-de-roles.md) | Administrador, Coordinador y Supervisor regional pasan a Gerente, Jefe de área y Coordinador regional; las funciones usan `roles.clave` | Aceptada |
 | [167](167-observaciones-del-pedido.md) | Descripción u observaciones siempre habilitada en cada renglón de una solicitud | Aceptada |
+| [168](168-publicar-sin-cortar-a-nadie.md) | Clave fija de acciones del servidor y no perder lo escrito cuando se publica una versión | Aceptada |

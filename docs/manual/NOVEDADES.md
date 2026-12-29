@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-29 | todas las de gestion | **Al publicarse una versión nueva no se pierde lo que se está cargando** (ADR 168). Si algo no se puede guardar, dice "No se guardó: hay una versión nueva. Copiá lo escrito y actualizá." No hace falta rehacer videos. |
 | 2026-12-29 | gestion/solicitudes.md | **Descripción u observaciones** (ADR 167): en Nueva solicitud, el campo **Descripción** cambia de nombre y queda siempre habilitado, también con un artículo elegido. Se ve en **Lo pedido**, al preparar la entrega, en Pedidos para entregar, en el mail y en el PDF. Rehacer el video de Nueva solicitud. |
 | 2026-12-29 | todas | **Los roles cambian de nombre** (ADR 166): Administrador es **Gerente**, Coordinador es **Jefe de área** y Supervisor regional es **Coordinador regional**. Hacen lo mismo que antes. Rehacer los videos que nombran un rol. |
 | 2026-12-29 | gestion/proveedores.md (nueva), gestion/asignar-tecnicos.md, gestion/nueva-ot.md, tecnicos/app.md | **Proveedores y asignación del supervisor regional** (ADR 164 y 165): pantalla **Proveedores** en Personal; en la OT, sección **Proveedor** con **Asignar proveedor** y **Trabajo terminado**; en **Nueva OT**, **Técnicos** es opcional; el Coordinador regional (antes Supervisor regional) asigna en sus locales. Grabar "Agregar un proveedor", "Mandar un proveedor" y "Tomar una OT que dejó coordinación"; rehacer Nueva OT. |

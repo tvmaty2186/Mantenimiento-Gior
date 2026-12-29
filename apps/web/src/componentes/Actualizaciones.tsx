@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { RefreshCw } from 'lucide-react';
 import { Boton, textos } from '@gior/ui';
 import { VERSION_CARGADA } from '@/lib/reportar-cliente';
+import { EVENTO_VERSION_VIEJA } from '@/lib/versionVieja';
 
 const CADA_MS = 5 * 60_000;
 
@@ -21,6 +23,7 @@ async function versionPublicada(): Promise<string | null> {
 /**
  * Actualizaciones automáticas del panel (ADR 064): cada 5 minutos y al volver a la pestaña mira si hay
  * una versión nueva. Si la pestaña no se está usando, recarga sola; si se está usando, avisa con un botón.
+ * Con algo escrito en la pantalla nunca recarga sola: se perdería (ADR 168).
  * Al pie: la versión y el botón "Buscar actualizaciones".
  */
 export function Actualizaciones() {
@@ -28,13 +31,18 @@ export function Actualizaciones() {
   const [buscando, setBuscando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const nueva = useRef(false);
+  const escribio = useRef(false);
+  const ruta = usePathname();
+  useEffect(() => {
+    escribio.current = false;
+  }, [ruta]);
 
   const revisar = useCallback(async (manual: boolean) => {
     const v = await versionPublicada();
     if (v && v !== VERSION_CARGADA) {
       nueva.current = true;
       setHayNueva(true);
-      if (document.visibilityState === 'hidden') window.location.reload();
+      if (document.visibilityState === 'hidden' && !escribio.current) window.location.reload();
       return;
     }
     if (manual) setMensaje(v ? textos.mensajes.ultimaVersion : textos.mensajes.sinConexion);
@@ -44,13 +52,24 @@ export function Actualizaciones() {
     const intervalo = window.setInterval(() => void revisar(false), CADA_MS);
     const alCambiarVisibilidad = () => {
       // Si ya se sabe que hay versión nueva y la persona se fue de la pestaña, se recarga sola.
-      if (document.visibilityState === 'hidden' && nueva.current) window.location.reload();
+      if (document.visibilityState === 'hidden' && nueva.current && !escribio.current) window.location.reload();
       if (document.visibilityState === 'visible') void revisar(false);
     };
+    const alEscribir = () => {
+      escribio.current = true;
+    };
+    const alQuedarVieja = () => {
+      nueva.current = true;
+      setHayNueva(true);
+    };
     document.addEventListener('visibilitychange', alCambiarVisibilidad);
+    document.addEventListener('input', alEscribir);
+    window.addEventListener(EVENTO_VERSION_VIEJA, alQuedarVieja);
     return () => {
       window.clearInterval(intervalo);
       document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+      document.removeEventListener('input', alEscribir);
+      window.removeEventListener(EVENTO_VERSION_VIEJA, alQuedarVieja);
     };
   }, [revisar]);
 
