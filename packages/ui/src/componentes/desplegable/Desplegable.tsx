@@ -245,6 +245,11 @@ export function Desplegable({
           )}
         >
           {/* Con "…" si no entra (renglones angostos, texto agrandado): el texto completo queda en el title. */}
+          {!multiple && elegidas[0]?.icono ? (
+            <span aria-hidden="true" className="inline-flex size-5 shrink-0 items-center justify-center text-texto-2 [&>svg]:size-5">
+              {elegidas[0].icono}
+            </span>
+          ) : null}
           <span className={cx('min-w-0 flex-1 truncate', resumen ? 'text-texto' : 'text-texto-2')} title={mostrado}>
             {mostrado}
           </span>
@@ -389,7 +394,8 @@ export function Desplegable({
                       role="group"
                       aria-label={g.clave ? (g.clave === 'sugeridos' ? textos.etiquetas.sugeridos : textos.etiquetas.otros) : undefined}
                     >
-                      {g.opciones.map((o) => {
+                      {g.opciones.map((o, enGrupo) => {
+                        const cambiaTramo = enGrupo > 0 && g.opciones[enGrupo - 1]!.tramo !== o.tramo;
                         posicion += 1;
                         const i = posicion;
                         const elegida = valor.includes(o.id);
@@ -403,23 +409,33 @@ export function Desplegable({
                             onPointerDown={(e) => e.preventDefault()}
                             onClick={() => elegir(o)}
                             onPointerMove={() => setActiva(i)}
-                            className={cx('flex min-h-11 cursor-pointer items-start gap-3 px-3 py-2 sm:min-h-10', i === activa && 'bg-superficie')}
+                            className={cx(
+                              'flex min-h-11 cursor-pointer items-start gap-3 px-3 py-2 sm:min-h-10',
+                              cambiaTramo && 'border-t border-borde',
+                              i === activa ? 'bg-superficie' : Boolean(o.icono) && elegida && 'bg-marca-suave',
+                            )}
                           >
-                            <span
-                              aria-hidden="true"
-                              className={cx(
-                                'mt-0.5 flex size-5 shrink-0 items-center justify-center border-2',
-                                multiple ? 'rounded' : 'rounded-full',
-                                elegida ? 'border-marca bg-marca text-sobre-marca' : 'border-borde-campo',
-                              )}
-                            >
-                              {elegida ? <Check className="size-3.5" strokeWidth={3} /> : null}
-                            </span>
+                            {o.icono ? (
+                              <span aria-hidden="true" className={cx('mt-0.5 inline-flex size-5 shrink-0 items-center justify-center [&>svg]:size-5', elegida ? 'text-marca' : 'text-texto-2')}>
+                                {o.icono}
+                              </span>
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className={cx(
+                                  'mt-0.5 flex size-5 shrink-0 items-center justify-center border-2',
+                                  multiple ? 'rounded' : 'rounded-full',
+                                  elegida ? 'border-marca bg-marca text-sobre-marca' : 'border-borde-campo',
+                                )}
+                              >
+                                {elegida ? <Check className="size-3.5" strokeWidth={3} /> : null}
+                              </span>
+                            )}
                             {o.imagen ? (
                               <img src={o.imagen} alt="" loading="lazy" className="size-11 shrink-0 rounded border border-borde bg-superficie object-cover" />
                             ) : null}
                             <span className="flex min-w-0 flex-1 flex-col">
-                              <span className="font-semibold [overflow-wrap:anywhere]">{o.nombre}</span>
+                              <span className={cx('[overflow-wrap:anywhere]', (!o.icono || elegida) && 'font-semibold')}>{o.nombre}</span>
                               {o.motivos?.length ? <span className="text-sm text-texto-2">{o.motivos.join(' · ')}</span> : null}
                             </span>
                             {gestionar ? (

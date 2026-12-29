@@ -1,5 +1,7 @@
 /** Lógica pura del desplegable (sin React), probada en `test/desplegable-logica.test.ts`. */
 
+import type { ReactNode } from 'react';
+
 export interface OpcionDesplegable {
   id: string;
   nombre: string;
@@ -12,6 +14,10 @@ export interface OpcionDesplegable {
   imagen?: string;
   /** Filtro sugerido: `true` va en "Sugeridos", `false` en "Otros". Sin definir: lista sin grupos. */
   sugerida?: boolean;
+  /** Ícono a la izquierda del nombre, en la lista y en el campo (en lugar del redondel). */
+  icono?: ReactNode;
+  /** Separa la lista con una línea fina cada vez que cambia (sin título). */
+  tramo?: string;
 }
 
 export interface GrupoDesplegable {

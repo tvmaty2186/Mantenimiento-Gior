@@ -365,6 +365,7 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-29)
+**Editor de formularios nuevo (29/12, ADR 175):** `app/admin/formularios/[id]/Constructor.tsx` (pestañas, guardado solo, deshacer) y `componentes/formularios/` (`EditorCampo`, `MuestraPregunta`, `iconosTipo`, `useArrastre`); reglas nuevas en `@gior/shared` (`cambiarTipoCampo`, `completarBorrador`, `abrirBorrador`). Sin migraciones ni cambios en la app.
 **Papeles de los vehículos (29/12, ADR 174):** `documentos.vehiculo_id`; solapa Documentación en `app/admin/vehiculos/[id]`; app `documentos-vehiculo.tsx` y `lib/documentos.ts` (fotos guardadas en el celular); migraciones `20261229000900` y `001000` aplicadas en producción, prueba 106. **Ayuda (ADR 173):** `manual.json` se regenera con `node apps/web/scripts/manual.mjs` al tocar `docs/manual`.
 **Pedidos y entregas en una pantalla (29/12, ADR 169):** `app/admin/solicitudes/` (`ListaPedidos`, `BotonesPedido`, `acciones-pedido.ts`:
 qué puede hacer cada uno), `public.pedidos()`; migración `20261229000700`, prueba 105. No hay autorizaciones y se entrega aunque no figure
@@ -913,3 +914,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-29 | Ficha del pedido: **se quitó Pasar a otro sector** (ADR 172); queda **Pedir por mail**. |
 | 2026-12-29 | **Ayuda** en la barra del panel y del portal (ADR 173): el manual con buscador de preguntas. |
 | 2026-12-29 | **Papeles de los vehículos** en Documentos y en la app del técnico que lo tiene (ADR 174, migraciones `20261229000900` y `001000`). |
+| 2026-12-29 | **Editor de formularios nuevo** (ADR 175): tres pestañas, tarjetas, tipo de pregunta que se puede cambiar, se guarda solo y tiene Deshacer. |

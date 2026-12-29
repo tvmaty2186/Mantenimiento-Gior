@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, elegirEnDesplegable, elegirOpcion } from './ayudas';
+import { agregarPregunta, ingresar, elegirEnDesplegable, elegirOpcion } from './ayudas';
 
 /** Para qué se usa cada formulario y sugerencias al armar OTs y planes (ADR 051). */
 test.describe('Formularios: para qué se usan', () => {
@@ -16,18 +16,15 @@ test.describe('Formularios: para qué se usan', () => {
     await expect(page).toHaveURL(/\/admin\/formularios\/frm-.+/);
 
     await elegirOpcion(page.getByLabel('Para qué se usa'), { label: 'Tipos de equipo' });
-    // Sin tipo elegido no deja guardar.
-    await page.getByRole('button', { name: 'Guardar borrador' }).click();
+    // Sin tipo elegido avisa que falta.
     await expect(page.getByText('Elegí al menos un tipo de equipo.')).toBeVisible();
+    await expect(page.getByText('Incompleto')).toBeVisible();
     await page.getByRole('button', { name: 'Tipos de equipo', exact: true }).click();
     await page.getByRole('listbox').getByRole('option', { name: 'Freidora', exact: true }).click();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Agregar pregunta' }).last().click();
-    await page.getByRole('button', { name: 'Sí / No', exact: true }).click();
-    await page.getByLabel('Pregunta', { exact: true }).fill('¿Se cambió el aceite?');
-    await page.getByRole('button', { name: 'Listo: ¿Se cambió el aceite?' }).click();
-    await page.getByRole('button', { name: 'Guardar borrador' }).click();
-    await expect(page.getByRole('button', { name: 'Publicar' })).toBeEnabled();
+    await page.getByRole('tab', { name: 'Preguntas' }).click();
+    await agregarPregunta(page, 'Sí / No', '¿Se cambió el aceite?');
+    // Publicar guarda primero lo que falte.
     await page.getByRole('button', { name: 'Publicar' }).click();
     await expect(page.getByText('Se publicó la versión 1.')).toBeVisible();
 
@@ -69,12 +66,13 @@ test.describe('Formularios: para qué se usan', () => {
   test('la ficha del formulario muestra dónde se usa', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/formularios/frm-termo');
+    await page.getByRole('tab', { name: 'Dónde se usa' }).click();
     const donde = page.getByRole('region', { name: 'Dónde se usa' });
     await expect(donde.getByRole('heading', { name: /^Planes preventivos \(\d+\)$/ })).toBeVisible();
     await donde.locator('a[href^="/admin/planes/"]').first().click();
     await expect(page).toHaveURL(/\/admin\/planes\/plan-/);
 
-    await page.goto('/admin/formularios/frm-visita');
+    await page.goto('/admin/formularios/frm-visita?ver=uso');
     await expect(
       page.getByRole('region', { name: 'Dónde se usa' }).getByText('Todavía no está en ningún plan ni en OT sin terminar.'),
     ).toBeVisible();

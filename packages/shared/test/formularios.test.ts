@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   TIPOS_CAMPO,
+  abrirBorrador,
+  cambiarTipoCampo,
+  completarBorrador,
+  todosLosCampos,
+  type TipoCampo,
   configInicial,
   describirValor,
   definicionInicial,
@@ -348,5 +353,59 @@ describe('mensajes de zod en español (ADR 120)', () => {
   it('deja los mensajes propios del esquema', () => {
     const r = validarDefinicion(conCampo({ etiqueta: '' }));
     expect(r.ok ? [] : r.problemas.map((p) => p.mensaje)).toContain('Hay un campo sin pregunta.');
+  });
+});
+
+describe('editor de formularios (ADR 175)', () => {
+  const pregunta = (tipo: TipoCampo, etiqueta: string) => nuevoCampo(tipo, etiqueta);
+  const con = (...campos: Campo[]): DefinicionFormulario => ({ version_esquema: 1, secciones: [{ id: 's_1', titulo: 'Uno', campos }] });
+
+  it('cambiar el tipo conserva el texto, Obligatoria y las opciones', () => {
+    const c = { ...pregunta('opcion_unica', '¿Cómo está?'), obligatorio: true, ayuda: 'Mirá bien' } as Campo;
+    const r = todosLosCampos(cambiarTipoCampo(con(c), c.id, 'checklist'))[0]!;
+    expect(r).toMatchObject({ id: c.id, tipo: 'checklist', etiqueta: '¿Cómo está?', obligatorio: true, ayuda: 'Mirá bien' });
+    expect(r.tipo === 'checklist' && r.config.items).toEqual(c.tipo === 'opcion_unica' && c.config.opciones);
+  });
+
+  it('las opciones vuelven aunque haya pasado por un tipo sin opciones', () => {
+    const c = pregunta('lista', 'Color');
+    const opciones = [{ id: 'o_a', texto: 'Rojo' }];
+    const texto = cambiarTipoCampo(con(c), c.id, 'texto_corto');
+    const r = todosLosCampos(cambiarTipoCampo(texto, c.id, 'opcion_multiple', opciones))[0]!;
+    expect(r.tipo === 'opcion_multiple' && r.config.opciones).toEqual(opciones);
+  });
+
+  it('todos los cambios de tipo dan un formulario válido', () => {
+    for (const a of TIPOS_CAMPO) {
+      for (const b of TIPOS_CAMPO) {
+        const c = pregunta(a, 'X');
+        expect(validarDefinicion(cambiarTipoCampo(con(c), c.id, b)).ok, `${a} a ${b}`).toBe(true);
+      }
+    }
+  });
+
+  it('quita solo las condiciones que dejan de tener sentido', () => {
+    const c = pregunta('si_no', '¿Anda?');
+    const porNo = { ...pregunta('texto_largo', 'Falla'), condicion: { campo: c.id, operador: 'igual', valor: false, accion: 'mostrar' } } as Campo;
+    const siempre = { ...pregunta('imagen', 'Foto'), condicion: { campo: c.id, operador: 'tiene_valor', accion: 'mostrar' } } as Campo;
+    const [, x, y] = todosLosCampos(cambiarTipoCampo(con(c, porNo, siempre), c.id, 'numero'));
+    expect(x!.condicion).toBeUndefined();
+    expect(y!.condicion).toBeDefined();
+  });
+
+  it('un borrador a medio escribir se puede guardar, y al abrirlo sigue marcando lo que falta', () => {
+    const c = pregunta('opcion_unica', ' ');
+    if (c.tipo === 'opcion_unica') c.config.opciones = [{ id: 'o_a', texto: 'Opción 2' }, { id: 'o_b', texto: '' }];
+    const d = { ...con(c), secciones: [{ id: 's_1', titulo: '', campos: [c] }] };
+    expect(validarDefinicion(d).ok).toBe(false);
+    const guardado = validarDefinicion(completarBorrador(d));
+    expect(guardado.ok).toBe(true);
+    if (!guardado.ok) return;
+    const abierto = abrirBorrador(guardado.definicion);
+    expect(abierto.secciones[0]!.titulo).toBe('');
+    expect(todosLosCampos(abierto)[0]!.etiqueta).toBe('');
+    expect(validarDefinicion(abierto).ok).toBe(false);
+    const listo = todosLosCampos(guardado.definicion)[0]!;
+    expect(listo.tipo === 'opcion_unica' && listo.config.opciones.map((o) => o.texto)).toEqual(['Opción 2', 'Opción 3']);
   });
 });

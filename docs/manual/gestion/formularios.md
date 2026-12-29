@@ -5,8 +5,7 @@ y usarlo en todas las OT y planes que haga falta. El sistema te lo sugiere segú
 **Quién la ve:** permiso `formularios.ver` (cambiarlo pide `formularios.editar`) · **Cómo se llega:**
 menú › Formularios (`/admin/formularios`)
 
-> Esta ficha cubre "Para qué se usa", las sugerencias y "Dónde se usa" (ADR 051). Las preguntas, condiciones y versiones se
-> explican en el doc 05 (ADR 005 y 013).
+> El editor es del ADR 175; "Para qué se usa" y las sugerencias, del ADR 051.
 
 ## Qué hay en la pantalla
 ### Lista de formularios
@@ -14,14 +13,46 @@ menú › Formularios (`/admin/formularios`)
 |---|---|---|---|
 | Para qué se usa | Columna | "Cualquier tarea", "El local entero" o "Tipos de equipo: Freidora, ..." | — |
 
-### Ficha del formulario (Datos del formulario)
+### Editor: barra de arriba
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
+| Volver (flecha) | Botón | Vuelve a la pantalla anterior. Lo escrito queda guardado | — |
+| Nombre, estado y Versión N | Texto | Borrador, Publicado o Archivado. **Con cambios**: hay cambios que todavía no publicaste | En el celular |
+| Guardado / Guardando… | Aviso con una nube | Los cambios se guardan solos en el borrador. **Incompleto**: falta el nombre o el tipo de equipo. **Sin guardar**: hay algo marcado para corregir | Si solo podés mirar |
+| Deshacer | Botón (flecha curva) | Vuelve atrás el último cambio; se puede tocar varias veces | Si solo podés mirar |
+| Vista previa | Botón (ojo) | Muestra el formulario como lo va a ver quien completa. **Seguir editando** o el mismo ojo vuelven | Si solo podés mirar |
+| Publicar | Botón | Pone los cambios en uso para las OT nuevas | Sin permiso de publicar, o si está archivado |
+| Más opciones del formulario | Tres puntos | **Duplicar** y **Archivar** (o **Reactivar**) | Sin permisos |
+| Configuración · Preguntas · Dónde se usa | Pestañas | Uno nuevo abre en Configuración; uno ya armado, en Preguntas | — |
+
+### Editor: pestaña Configuración
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Especialidad (opcional) | Lista | Refrigeración, Gas, Electricidad… | — |
 | Para qué se usa | Lista | Cualquier tarea · Tipos de equipo · El local entero | — |
 | Ayuda: "Sirve para sugerirlo al armar una OT o un plan. Los tipos salen de los equipos cargados." | Texto | — | — |
 | Tipos de equipo | Lista (varios, con buscador) | Los tipos de la lista [Tipos de equipo](tipos-equipo.md) (Freidora, Cámara, Termotanque...). Los elegidos quedan abajo como etiquetas con ✕ para quitarlos; arriba dice "Elegiste N" | Si no elegiste "Tipos de equipo" |
+| Ir a Preguntas | Botón | Pasa a la pestaña Preguntas | Si ya tiene preguntas |
+| Versiones publicadas | Lista plegada | Cada versión con su fecha y cantidad de preguntas | — |
+| Eliminar para siempre | Botón | Borra un formulario que nunca se publicó | Si se publicó alguna vez |
 
-### Ficha del formulario (sección Dónde se usa)
+### Editor: pestaña Preguntas
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Nombre del formulario · Descripción (opcional) | Se escriben en la primera tarjeta | El título grande y lo que se lee abajo | — |
+| Tarjeta de una pregunta | Tarjeta | Cerrada, se ve como la va a ver quien completa (* es obligatoria). Tocala para editarla; las otras quedan cerradas | — |
+| Pregunta | Texto | Lo que se pregunta | Tarjeta cerrada |
+| Tipo de pregunta | Lista con íconos y **Buscar** | Texto, opciones, números, fechas, fotos, firma, QR… Se puede cambiar cuando quieras: lo escrito y las opciones se conservan | Tarjeta cerrada |
+| Opciones | Renglones | Se escriben directo. Enter agrega otra, ✕ la quita y los puntitos de la izquierda la mueven. Si pegás varias líneas, entra una opción por línea | Tipos sin opciones |
+| Agregar opción / ítem / tarea | Botón | Suma un renglón | Tipos sin opciones |
+| Seis puntitos de arriba | Manija | Arrastrala para mover la pregunta (también con las flechas del teclado) | Tarjeta cerrada |
+| Duplicar · Eliminar | Botones con ícono | Copian o sacan la pregunta. Si te equivocás, **Deshacer** | Tarjeta cerrada |
+| Obligatoria | Llave | Prendida: no se puede enviar sin responder | Tarjeta cerrada |
+| Más opciones de la pregunta | Tres puntos | **Texto de ayuda**, **Mostrar según otra respuesta**, **Subir** y **Bajar** | Tarjeta cerrada |
+| Sección N de N | Solapa de color | Título de cada parte. En sus tres puntos: **Subir**, **Bajar** y **Eliminar** (con sus preguntas) | — |
+| Pregunta · Sección | Botones al costado (en el celular, abajo) | Agregan debajo de lo que tenés elegido. La pregunta nueva sale del mismo tipo que la elegida | — |
+
+### Editor: pestaña Dónde se usa
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Dónde se usa | Sección | Lista los planes y las OT sin terminar que tienen este formulario | — |
@@ -46,8 +77,8 @@ menú › Formularios (`/admin/formularios`)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Tareas para tildar | Tipo de pregunta (en **Opciones**) | Lista de tareas numeradas. Quien completa tilda cada una cuando la hizo | — |
-| Obligatoria | Casilla | Tildada: hay que tildar todas las tareas para poder enviar. Sin tildar: se envía igual y se ve cuáles faltaron | — |
-| Tareas (se tildan al hacerlas) | Lista | **Tarea 1**, **Tarea 2**…, con flechas para ordenarlas y ✕ para quitarlas (hasta 100) | Solo en Tareas para tildar |
+| Obligatoria | Llave | Prendida: hay que tildar todas las tareas para poder enviar. Apagada: se envía igual y se ve cuáles faltaron | — |
+| Tareas (se tildan al hacerlas) | Lista | **Tarea 1**, **Tarea 2**…, con puntitos para moverlas y ✕ para quitarlas (hasta 100) | Solo en Tareas para tildar |
 | Agregar tarea | Botón | Suma otra tarea | Solo en Tareas para tildar |
 
 Diferencia con **Checklist**: el checklist pregunta cómo está cada cosa (Bien / Mal / No aplica); esta solo confirma que la tarea se hizo.
@@ -65,20 +96,41 @@ Diferencia con **Tareas a programar**: esas las escribe quien completa y se vuel
 Cómo se completan: ver [Recorridas de local](recorridas.md).
 
 ## Acciones
+### Crear un formulario
+1. Andá a **Formularios** › **Nuevo formulario**, escribí el **Nombre** y tocá **Crear formulario**.
+2. En **Configuración** elegí la **Especialidad** y **Para qué se usa**. Tocá **Ir a Preguntas**.
+3. Tocá **Pregunta**, elegí el **Tipo de pregunta** y escribila. Si tiene opciones, escribí una por renglón con Enter.
+4. Si no se puede enviar sin responderla, prendé **Obligatoria**.
+5. Repetí con cada pregunta. Con **Sección** separás en partes.
+6. Tocá el ojo (**Vista previa**) para probarlo y después **Publicar**.
+**Resultado:** "Se publicó la versión 1.". Ya se puede elegir en las OT y los planes.
+**Captura:** `gestion/formularios/crear`
+
+### Cambiar el tipo de una pregunta
+1. En la pestaña **Preguntas**, tocá la pregunta.
+2. Tocá **Tipo de pregunta**, escribí para buscar y elegí el nuevo.
+**Resultado:** queda el mismo texto y, si los dos tipos tienen opciones, las mismas opciones.
+**Captura:** `gestion/formularios/cambiar-tipo`
+
+### Mostrar una pregunta solo según otra respuesta
+1. Tocá la pregunta, después los tres puntos y **Mostrar según otra respuesta**.
+2. Elegí de qué pregunta anterior depende, la condición y el valor (ejemplo: `¿Funciona?` es igual a `No`).
+**Resultado:** la tarjeta dice **Condicional** y quien completa la ve solo si se cumple.
+**Captura:** `gestion/formularios/condicion`
+
 ### Marcar un formulario para un tipo de equipo
 1. Andá a **Formularios** y abrí el formulario.
-2. En **Para qué se usa** elegí **Tipos de equipo**.
+2. En la pestaña **Configuración**, en **Para qué se usa** elegí **Tipos de equipo**.
 3. Tocá **Tipos de equipo**, escribí para buscar y elegí los tipos, por ejemplo **Freidora**.
-4. Tocá **Guardar borrador**.
-**Resultado:** "El borrador se guardó." y en la lista se ve "Tipos de equipo: Freidora".
+**Resultado:** se guarda solo (arriba dice **Guardado**) y en la lista se ve "Tipos de equipo: Freidora".
 **Captura:** `gestion/formularios/uso`
 
 ### Armar una lista de tareas para tildar
-1. En el formulario, tocá **Agregar pregunta** › **Tareas para tildar**.
+1. En la pestaña **Preguntas**, tocá **Pregunta** y en **Tipo de pregunta** elegí **Tareas para tildar**.
 2. En **Pregunta** escribí el título (ejemplo: `Limpieza semanal`).
 3. Escribí las tareas: **Tarea 1** (ejemplo: `Limpiar filtros`), **Tarea 2** (ejemplo: `Limpiar bandeja`). Con **Agregar tarea** sumás más.
-4. Si tienen que estar todas hechas para enviar, tildá **Obligatoria**.
-5. Tocá **Guardar borrador** y **Publicar**.
+4. Si tienen que estar todas hechas para enviar, prendé **Obligatoria**.
+5. Tocá **Publicar**.
 **Resultado:** quien completa ve "1. Limpiar filtros", "2. Limpiar bandeja" con una casilla cada una y arriba "1 de 2 hechas".
 En **Ver respuestas** dice "1. Limpiar filtros: Hecha" o "Sin hacer".
 **Captura:** `gestion/formularios/tareas-para-tildar`
@@ -110,7 +162,7 @@ se completan solo desde la app.
 
 ### Ver a quién afecta un cambio
 1. Abrí el formulario.
-2. Bajá hasta **Dónde se usa**.
+2. Tocá la pestaña **Dónde se usa**.
 3. Tocá un plan o una OT para abrirlo.
 **Resultado:** sabés qué planes y OT lo usan antes de publicar una versión nueva.
 **Captura:** `gestion/formularios/donde-se-usa`
@@ -118,6 +170,9 @@ se completan solo desde la app.
 ## Mensajes posibles
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|
+| Corregí lo marcado y volvé a tocar Publicar. | Falta el texto de una pregunta u otro dato | Completá las tarjetas con borde rojo |
+| Los cambios no se guardaron. Corregí lo marcado y se guardan solos. | Algo no es válido (ejemplo: un mínimo mayor que el máximo) | Corregí la tarjeta con borde rojo |
+| No se pudo guardar. Revisá la conexión y tocá Reintentar. | Se cortó internet | Tocá **Reintentar**. No cierres la pantalla |
 | Faltan tareas por tildar. | Se quiso enviar con una lista obligatoria incompleta | Tildá las que faltan, o guardá el borrador y seguí después |
 | Agregá al menos una tarea. | Una lista sin tareas | Agregá una |
 | Elegí al menos un tipo de equipo. | Elegiste "Tipos de equipo" sin elegir ninguno | Elegí uno o cambiá "Para qué se usa" |
@@ -133,6 +188,7 @@ se completan solo desde la app.
 - La sugerencia no tilda nada sola: solo ordena. Podés elegir cualquier formulario publicado.
 - El tipo se compara sin importar mayúsculas: "freidora" y "Freidora" son lo mismo.
 - Cambiar "Para qué se usa" no pide volver a publicar.
+- Los cambios de las preguntas se guardan solos, pero nadie los ve hasta que tocás **Publicar**.
 
 ## + Nuevo … en las listas
 

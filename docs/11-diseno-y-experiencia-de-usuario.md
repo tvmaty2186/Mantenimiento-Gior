@@ -196,7 +196,7 @@ Recortar con "…" **solo** se usa con datos variables; nunca en textos fijos de
 | Celular | 360–599 px | Una columna; tablas como tarjetas |
 | Tablet | 600–1023 px | Dos columnas donde sirva; menú desplegable con el botón "Menú" |
 | Escritorio | 1024–1439 px | Barra superior con menús desplegables, lista + detalle |
-| Escritorio ancho | ≥ 1440 px | **El contenido usa todo el ancho de la pantalla, de izquierda a derecha** (sin columna angosta centrada, ADR 026). Los párrafos largos sí tienen ancho de lectura limitado |
+| Escritorio ancho | ≥ 1440 px | **El contenido usa todo el ancho de la pantalla, de izquierda a derecha** (sin columna angosta centrada, ADR 026; única excepción: las tarjetas del editor de formularios, ADR 175). Los párrafos largos sí tienen ancho de lectura limitado |
 
 - Largo de línea de párrafos: máximo ~75 caracteres.
 - Se diseña primero para el celular más chico (320 px) y se expande.

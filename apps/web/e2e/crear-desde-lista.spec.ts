@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar } from './ayudas';
+import { agregarPregunta, ingresar } from './ayudas';
 
 /** "+ Nuevo …" al final de las listas: se crea lo que falta sin salir y queda elegido (ADR 086). */
 test.describe('Crear desde la lista', () => {
@@ -45,12 +45,8 @@ test.describe('Crear desde la lista', () => {
     await page.getByLabel('Nombre', { exact: true }).fill(nombre);
     await page.getByRole('button', { name: 'Crear formulario' }).click();
     await expect(page.getByText('Armá las preguntas y publicalo. Después volvé a la planilla: queda elegido.')).toBeVisible();
-    await page.getByRole('button', { name: 'Agregar pregunta' }).last().click();
-    await page.getByRole('button', { name: 'Sí / No', exact: true }).click();
-    await page.getByLabel('Pregunta', { exact: true }).fill('¿Funciona bien?');
-    await page.getByRole('button', { name: 'Listo: ¿Funciona bien?' }).click();
-    await page.getByRole('button', { name: 'Guardar borrador' }).click();
-    await expect(page.getByText('El borrador se guardó.')).toBeVisible();
+    await page.getByRole('tab', { name: 'Preguntas' }).click();
+    await agregarPregunta(page, 'Sí / No', '¿Funciona bien?');
     await page.getByRole('button', { name: 'Publicar' }).click();
     await page.getByRole('link', { name: 'Volver a la planilla' }).click();
     await expect(page).toHaveURL(/\/admin\/planes\/nuevo\?/);

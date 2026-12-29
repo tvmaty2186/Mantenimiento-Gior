@@ -59,7 +59,7 @@ cada 3 meses en todos los locales" o "limpieza de freidoras cada mes" para todas
 En la lista **Formulario** de un plan nuevo (y en **Formularios** de una OT nueva) está **+ Nuevo formulario**:
 1. Abre **Nuevo formulario** con lo que escribiste como nombre. Tocá **Crear formulario**.
 2. Arriba aparece "Armá las preguntas y publicalo. Después volvé a la planilla: queda elegido."
-3. Agregá las preguntas, **Guardar borrador** y **Publicar**.
+3. En la pestaña **Preguntas**, agregá las preguntas (se guardan solas) y tocá **Publicar**.
 4. Tocá **Volver a la planilla**: vuelve al plan (o la OT) con lo que habías cargado y el formulario elegido
    ("Publicaste el formulario y ya quedó elegido.").
 

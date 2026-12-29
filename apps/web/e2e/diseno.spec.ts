@@ -167,6 +167,8 @@ const PANTALLAS = [
   { ruta: '/admin/ordenes/ot-3/formularios/ot-3%7Cfrm-camara', nombre: 'Respuestas de formulario', conSesion: true },
   { ruta: '/admin/formularios/nuevo', nombre: 'Nuevo formulario', conSesion: true },
   { ruta: '/admin/formularios/frm-camara', nombre: 'Constructor de formulario', conSesion: true },
+  { ruta: '/admin/formularios/frm-camara?ver=configuracion', nombre: 'Configuración de formulario', conSesion: true },
+  { ruta: '/admin/formularios/frm-camara?ver=uso', nombre: 'Dónde se usa un formulario', conSesion: true },
 ] as const;
 
 for (const pantalla of PANTALLAS) {

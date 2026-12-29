@@ -138,6 +138,14 @@ export async function controlarDiseno(page: Page): Promise<Problema[]> {
         if (!esEnlaceTexto && (izq < 8 || der < 8)) {
           problemas.push({ regla: 'boton-sin-aire', detalle: `${nombre(b)} izq ${izq.toFixed(0)} der ${der.toFixed(0)}` });
         }
+        // Ícono arriba y texto abajo: se mide el conjunto (ADR 175).
+        if (eb.flexDirection === 'column') {
+          for (const svg of b.querySelectorAll('svg')) {
+            const ri = svg.getBoundingClientRect();
+            rt.top = Math.min(rt.top, ri.top);
+            rt.bottom = Math.max(rt.bottom, ri.bottom);
+          }
+        }
         const centradoV = Math.abs(rt.top - rb.top - (rb.bottom - rt.bottom));
         if (centradoV > 4) problemas.push({ regla: 'boton-descentrado', detalle: `${nombre(b)} Δ${centradoV.toFixed(0)}` });
       }
@@ -219,6 +227,20 @@ export async function elegirOpcion(campo: Locator, opcion: string | { label: str
   else if ('label' in opcion) await lista.getByRole('option', { name: opcion.label, exact: true }).click();
   else await lista.getByRole('option').nth(opcion.index).click();
   await expect(lista).toHaveCount(0);
+}
+
+/** En el editor de formularios (ADR 175): agrega una pregunta de ese tipo con ese texto y la deja abierta. */
+export async function agregarPregunta(page: Page, tipo: string, texto: string) {
+  const antes = await page.locator('[data-soltar^="c_"]').count();
+  await page.getByRole('button', { name: 'Agregar pregunta' }).last().click();
+  await expect(page.locator('[data-soltar^="c_"]')).toHaveCount(antes + 1);
+  await elegirOpcion(page.getByRole('button', { name: /^Tipo de pregunta/ }), { label: tipo });
+  await page.getByLabel('Pregunta', { exact: true }).fill(texto);
+}
+
+/** Espera a que el editor de formularios termine de guardar solo. */
+export async function seGuardoSolo(page: Page) {
+  await expect(page.getByRole('status').getByText('Guardado', { exact: true })).toBeVisible();
 }
 
 /** Opciones elegidas de un desplegable múltiple (las etiquetas que quedan a la vista). */

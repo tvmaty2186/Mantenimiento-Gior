@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { conParametros, volverSeguro } from '@/lib/volver';
 import { z } from 'zod';
-import { definicionInicial, validarDefinicion, type ProblemaDefinicion } from '@gior/shared';
+import { abrirBorrador, definicionInicial, validarDefinicion, type ProblemaDefinicion } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
 import { repositorio, type DatosFormulario } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
@@ -76,8 +77,9 @@ export async function publicarFormulario(id: string, version: number): Promise<R
   // Lo guardado puede venir de una versión anterior del sistema: se valida de nuevo antes de congelarlo.
   const actual = await repo.formulario(empresa.id, id);
   if (!actual) return { ok: false, mensaje: 'No tenés permiso para publicar este formulario.' };
-  const def = validarDefinicion(actual.borrador);
-  if (!def.ok) return { ok: false, mensaje: 'Corregí lo marcado antes de guardar.', problemas: def.problemas };
+  // Lo que se guardó sin escribir cuenta como vacío: no se publica una "Pregunta sin título" (ADR 175).
+  const def = validarDefinicion(abrirBorrador(actual.borrador));
+  if (!def.ok) return { ok: false, mensaje: textos.editor.revisarParaPublicar, problemas: def.problemas };
   const r = await repo.publicarFormulario(empresa.id, id, Number(version));
   if (!r.ok) return { ok: false, mensaje: r.mensaje };
   revalidatePath('/admin/formularios');

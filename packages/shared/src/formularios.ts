@@ -62,7 +62,7 @@ export const INFO_TIPO_CAMPO: Record<TipoCampo, { nombre: string; grupo: GrupoTi
   tareas: {
     nombre: 'Tareas a programar',
     grupo: 'especiales',
-    descripcion: 'Cada tarea se vuelve un ticket del local al enviar (ADR 114).',
+    descripcion: 'Cada tarea se vuelve un ticket del local al enviar.',
   },
   equipos_local: {
     nombre: 'Equipos del local',
@@ -780,4 +780,91 @@ export function duplicarCampo(c: Campo): Campo {
   if ('items' in copia.config) copia.config.items = copia.config.items.map((o) => ({ ...o, id: nuevoId('o') }));
   delete copia.condicion; // la condición original puede no tener sentido en la copia
   return copia;
+}
+
+type OpcionTexto = { id: string; texto: string };
+
+const opcionesDe = (c: Campo): OpcionTexto[] | null =>
+  'opciones' in c.config ? c.config.opciones : 'items' in c.config ? c.config.items : null;
+
+/**
+ * Cambia el tipo de una pregunta sin perder lo escrito (ADR 175): conserva el texto, la ayuda, Obligatoria, la condición y,
+ * entre tipos parecidos, las opciones y la unidad. `recordadas`: opciones que tenía antes de pasar por un tipo sin opciones.
+ * Las condiciones de otras preguntas que dejan de tener sentido con el tipo nuevo se quitan.
+ */
+export function cambiarTipoCampo(d: DefinicionFormulario, id: string, tipo: TipoCampo, recordadas?: OpcionTexto[]): DefinicionFormulario {
+  const actual = todosLosCampos(d).find((c) => c.id === id);
+  if (!actual || actual.tipo === tipo) return d;
+  const config = configInicial(tipo) as Record<string, unknown>;
+  const opciones = opcionesDe(actual) ?? recordadas;
+  if (opciones?.length) {
+    if ('opciones' in config) config.opciones = opciones.slice(0, LIMITES_FORMULARIO.opciones);
+    if ('items' in config) config.items = opciones.slice(0, LIMITES_FORMULARIO.itemsChecklist);
+  }
+  if ((actual.tipo === 'numero' && tipo === 'medicion') || (actual.tipo === 'medicion' && tipo === 'numero')) {
+    if (actual.config.unidad) config.unidad = actual.config.unidad;
+    config.decimales = actual.config.decimales;
+  }
+  const nuevo = { ...actual, tipo, config } as Campo;
+  return {
+    ...d,
+    secciones: d.secciones.map((s) => ({
+      ...s,
+      campos: s.campos.map((c) => {
+        if (c.id === id) return nuevo;
+        if (c.condicion?.campo !== id || !problemaCondicion(c.condicion, nuevo)) return c;
+        const { condicion: _c, ...resto } = c;
+        return resto as Campo;
+      }),
+    })),
+  };
+}
+
+/** Lo que se guarda en el borrador cuando todavía no se escribió el texto. Al abrirlo vuelve a quedar vacío. */
+export const SIN_TITULO = { pregunta: 'Pregunta sin título', seccion: 'Sección sin título' } as const;
+
+const NOMBRE_OPCION_VACIA = (tipo: TipoCampo) => (tipo === 'checklist' ? 'Ítem' : tipo === 'tareas_hechas' ? 'Tarea' : 'Opción');
+
+/** Texto para una opción que quedó vacía: "Opción 3", o el número siguiente que no esté usado. */
+export function textoOpcionVacia(tipo: TipoCampo, lista: OpcionTexto[], i: number): string {
+  const usados = new Set(lista.map((o) => o.texto.trim().toLowerCase()));
+  let n = i + 1;
+  while (usados.has(`${NOMBRE_OPCION_VACIA(tipo)} ${n}`.toLowerCase())) n += 1;
+  return `${NOMBRE_OPCION_VACIA(tipo)} ${n}`;
+}
+
+/** Completa lo que falta escribir para poder guardar el borrador solo, a medio armar (ADR 175). */
+export function completarBorrador(d: DefinicionFormulario): DefinicionFormulario {
+  const completar = (tipo: TipoCampo, lista: OpcionTexto[]) => {
+    const copia = lista.map((o) => ({ ...o }));
+    copia.forEach((o, i) => {
+      if (!o.texto.trim()) o.texto = textoOpcionVacia(tipo, copia, i);
+    });
+    return copia;
+  };
+  return {
+    ...d,
+    secciones: d.secciones.map((s) => ({
+      ...s,
+      titulo: s.titulo.trim() || SIN_TITULO.seccion,
+      campos: s.campos.map((c) => {
+        const config: Record<string, unknown> = { ...c.config };
+        if ('opciones' in c.config) config.opciones = completar(c.tipo, c.config.opciones);
+        if ('items' in c.config) config.items = completar(c.tipo, c.config.items);
+        return { ...c, etiqueta: c.etiqueta.trim() || SIN_TITULO.pregunta, config } as Campo;
+      }),
+    })),
+  };
+}
+
+/** Borrador para seguir editando (o para publicar): lo que se guardó sin escribir vuelve a estar vacío. */
+export function abrirBorrador(d: DefinicionFormulario): DefinicionFormulario {
+  return {
+    ...d,
+    secciones: d.secciones.map((s) => ({
+      ...s,
+      titulo: s.titulo === SIN_TITULO.seccion ? '' : s.titulo,
+      campos: s.campos.map((c) => (c.etiqueta === SIN_TITULO.pregunta ? { ...c, etiqueta: '' } : c)),
+    })),
+  };
 }
