@@ -14,6 +14,7 @@ import { Miniatura } from '@/components/formulario/fotos';
 import { colores, espacio, letra } from '@/theme';
 import { mensajeError } from '@/utils/errores';
 import { ESTADO_ORDEN } from '@/utils/ordenes';
+import { PANEL_URL } from '@/utils/perfil';
 
 const fecha = (v: string | null) => (v ? fechaHoraLatina(v) : '—');
 
@@ -39,11 +40,12 @@ export function DatosOt({ ficha }: { ficha: FichaOt }) {
   );
 }
 
-export function TecnicosOt({ ficha }: { ficha: FichaOt }) {
+export function TecnicosOt({ ficha, otId }: { ficha: FichaOt; otId: string }) {
   return (
     <Seccion titulo={textos.titulos.asignacion}>
+      {ficha.proveedor ? <Text style={e.texto}>{textos.proveedores.enLista.replace('{nombre}', ficha.proveedor)}</Text> : null}
       {ficha.tecnicos.length === 0 ? (
-        <Text style={e.vacio}>{textos.mensajes.sinAsignados}</Text>
+        ficha.proveedor ? null : <Text style={e.vacio}>{textos.mensajes.sinAsignados}</Text>
       ) : (
         ficha.tecnicos.map((t, i) => (
           <Text key={`${t.nombre}-${i}`} style={e.texto}>
@@ -52,6 +54,12 @@ export function TecnicosOt({ ficha }: { ficha: FichaOt }) {
           </Text>
         ))
       )}
+      {/* Técnicos y proveedores se eligen en el panel (ADR 165). */}
+      {ficha.puedeAsignar ? (
+        <Boton variante="secundario" onPress={() => void Linking.openURL(`${PANEL_URL}/admin/ordenes/${otId}`)}>
+          {textos.proveedores.irAlPanel}
+        </Boton>
+      ) : null}
     </Seccion>
   );
 }

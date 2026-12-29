@@ -88,28 +88,27 @@ export async function crearOrden(_previo: EstadoAccion, formulario: FormData): P
   const equipos = formulario.getAll('equipos').map(String).filter(Boolean);
   const formularios = formulario.getAll('formularios').map(String).filter(Boolean);
   const tecnicos = formulario.getAll('tecnicos').map(String).filter(Boolean);
-  // Obligatorios en Nueva OT (ADR 133): local, formulario, fecha y, si quien crea puede asignar, el técnico.
+  // Obligatorios en Nueva OT (ADR 133): local, formulario y fecha. El técnico puede quedar para después (ADR 165).
   if (!localId) errores.localId = 'Elegí el local.';
   if (formularios.length === 0) errores.formularios = 'Elegí al menos un formulario.';
   if (!conFecha && !errores.programadaPara && !errores.programadaHora) errores.programadaPara = 'Elegí la fecha.';
   const repo = await repositorio();
-  if (tecnicos.length === 0 && puede(permisos, 'ordenes.asignar', 'locales_asignados')) {
-    // En despacho automático lo elige el sistema (ADR 133).
-    if ((await repo.configDespacho(empresa.id)).modo !== 'automatico') errores.tecnicos = 'Elegí al menos un técnico.';
-  }
   if (!r.success || Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
   const resultado = await repo.crearOrden(empresa.id, localId, r.data, equipos, formularios);
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   const id = resultado.datos.id;
   // Técnicos elegidos al crear (el primero queda como principal). Si no se puede, la OT queda creada igual.
-  let asignada = true;
-  if (tecnicos.length && puede(permisos, 'ordenes.asignar', 'locales_asignados')) {
-    const nueva = await repo.orden(empresa.id, id);
-    const a = nueva ? await repo.asignarTecnicos(empresa.id, id, tecnicos, tecnicos[0]!, nueva.version) : null;
-    asignada = !!a?.ok;
+  let creada = '1';
+  const nueva = puede(permisos, 'ordenes.asignar', 'locales_asignados') ? await repo.orden(empresa.id, id) : null;
+  if (tecnicos.length && nueva) {
+    const a = await repo.asignarTecnicos(empresa.id, id, tecnicos, tecnicos[0]!, nueva.version);
+    if (!a.ok) creada = 'sin-asignar';
+  } else if (nueva?.estado === 'nueva') {
+    // En despacho automático ya la asignó el sistema; si no, queda para asignar (ADR 165).
+    creada = 'para-asignar';
   }
   rutas();
-  redirect(`/admin/ordenes/${id}?creada=${asignada ? '1' : 'sin-asignar'}`);
+  redirect(`/admin/ordenes/${id}?creada=${creada}`);
 }
 
 export async function guardarOrden(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
@@ -142,6 +141,38 @@ export async function asignarTecnicos(_previo: EstadoAccion, formulario: FormDat
   if (!resultado.ok) return { mensaje: resultado.mensaje };
   rutas(id);
   return { ok: true };
+}
+
+/** Asigna, cambia o quita (sin proveedor elegido) el proveedor de la OT (ADR 164). */
+export async function asignarProveedor(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const quitar = formulario.get('quitar') === '1';
+  const proveedor = quitar ? null : String(formulario.get('proveedor') ?? '') || null;
+  if (!quitar && !proveedor) return { errores: { proveedor: 'Elegí el proveedor.' } };
+  const motivo = quitar ? '' : String(formulario.get('motivo') ?? '').trim();
+  if (motivo.length > 300) return { errores: { motivo: 'Usá hasta 300 caracteres.' } };
+  const repo = await repositorio();
+  const r = await repo.asignarProveedor(empresa.id, id, proveedor, motivo || null, Number(formulario.get('version')));
+  if (!r.ok) return { mensaje: r.mensaje };
+  rutas(id);
+  return { ok: true, mensaje: proveedor ? textos.proveedores.asignado : textos.proveedores.quitado };
+}
+
+/** El proveedor terminó (ADR 164): la OT queda finalizada, para validar. */
+export async function terminarProveedor(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
+  const comentario = String(formulario.get('comentario') ?? '').trim();
+  if (comentario.length < 3) return { errores: { comentario: 'Contá qué se hizo (al menos 3 letras).' } };
+  if (comentario.length > 400) return { errores: { comentario: 'Usá hasta 400 caracteres.' } };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const id = String(formulario.get('id'));
+  const repo = await repositorio();
+  const r = await repo.terminarProveedor(empresa.id, id, comentario, Number(formulario.get('version')));
+  if (!r.ok) return { mensaje: r.mensaje };
+  rutas(id);
+  redirect(`/admin/ordenes/${id}?estado=finalizada`);
 }
 
 const ESTADOS_PANEL: EstadoOrden[] = ['validada', 'devuelta', 'cancelada'];

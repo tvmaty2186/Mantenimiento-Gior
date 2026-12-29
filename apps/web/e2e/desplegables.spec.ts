@@ -70,7 +70,7 @@ test.describe('Desplegables', () => {
     await ingresar(page);
     await page.goto('/admin/ordenes/nueva');
     // Técnico primero: en Local solo sus locales (Tamara: Belgrano, Caballito y Recoleta; no Palermo).
-    await elegirEnDesplegable(page, 'Técnicos', 'Tamara Técnica');
+    await elegirEnDesplegable(page, 'Técnicos (opcional)', 'Tamara Técnica');
     await page.getByRole('button', { name: 'Local', exact: true }).click();
     await expect(page.getByRole('listbox').getByRole('option', { name: 'Belgrano' })).toBeVisible();
     await expect(page.getByRole('listbox').getByRole('option', { name: 'Palermo Soho' })).toHaveCount(0);
@@ -80,7 +80,7 @@ test.describe('Desplegables', () => {
 
     // Local primero: sus técnicos van en Sugeridos y el resto en Otros (no se ocultan).
     await elegirEnDesplegable(page, 'Local', 'Palermo Soho');
-    await page.getByRole('button', { name: 'Técnicos', exact: true }).click();
+    await page.getByRole('button', { name: 'Técnicos (opcional)', exact: true }).click();
     const lista = page.getByRole('listbox');
     await expect(lista.getByRole('group', { name: 'Sugeridos' }).getByRole('option', { name: /Tomás Técnico/ })).toBeVisible();
     await expect(lista.getByRole('group', { name: 'Otros' }).getByRole('option', { name: /Tamara Técnica/ })).toBeVisible();

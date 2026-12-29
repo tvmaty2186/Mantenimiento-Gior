@@ -73,5 +73,15 @@ test.describe('Personal', () => {
     await expect(page.getByText('Plancha con encendido intermitente')).toBeVisible();
     await page.goto('/admin/agenda');
     await expect(page.getByRole('heading', { name: 'Agenda', level: 1 })).toBeVisible();
+
+    // Queda como estaba: otras pruebas cuentan con que Tomás no es de Sergio.
+    await page.context().clearCookies();
+    await ingresar(page);
+    await page.goto('/admin/personal');
+    await page.getByRole('link', { name: 'Sergio Supervisor', exact: true }).click();
+    await elegidasEn(page).last().getByRole('button', { name: 'Quitar Tomás Técnico' }).click();
+    await page.getByRole('button', { name: 'Guardar' }).first().click();
+    await expect(page).toHaveURL(/guardado=1/);
+    await expect(page.getByRole('row', { name: /Sergio Supervisor/ })).not.toContainText('Tomás Técnico');
   });
 });

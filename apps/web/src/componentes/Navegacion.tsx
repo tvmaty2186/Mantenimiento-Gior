@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from '@/componentes/Enlace';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Bug, Building, Building2, CalendarClock, CalendarDays, Camera, ChevronDown, ClipboardCheck, ClipboardList, FileText, FileUp, Gauge, Hammer, HandHelping, HardHat, History, Home, Layers, MapPinned, Navigation, NotebookText, Package, PackageOpen, Palette, Radio, Repeat, Settings, Share2, ShieldCheck, Store, Ticket, Truck, Users, Workflow, Wrench } from 'lucide-react';
+import { BarChart3, Bug, Building, Building2, CalendarClock, CalendarDays, Camera, ChevronDown, ClipboardCheck, ClipboardList, FileText, FileUp, Gauge, Hammer, HandHelping, Handshake, HardHat, History, Home, Layers, MapPinned, Navigation, NotebookText, Package, PackageOpen, Palette, Radio, Repeat, Settings, Share2, ShieldCheck, Store, Ticket, Truck, Users, Workflow, Wrench } from 'lucide-react';
 import { cx } from '@gior/ui';
 import { armarMenu, type ItemMenu } from './menu';
 
-const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, informes: NotebookText, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package, seguimiento: Navigation, sitios: MapPinned, entregas: HandHelping, despacho: Workflow, usuarios: Users, empresas: Building2, solicitudes: PackageOpen, herramientas: Hammer, auditorias: Camera, historial: History, errores: Bug, marca: Palette, miEmpresa: Building, reportes: BarChart3, configuracion: Settings, enlaces: Share2, enVivo: Radio, vehiculos: Truck };
+const ICONOS_MENU = { inicio: Home, roles: ShieldCheck, locales: Store, equipos: Wrench, areas: Layers, importar: FileUp, formularios: ClipboardList, ordenes: ClipboardCheck, informes: NotebookText, tecnicos: HardHat, turnos: CalendarClock, tickets: Ticket, agenda: CalendarDays, planes: Repeat, tablero: Gauge, documentos: FileText, stock: Package, seguimiento: Navigation, sitios: MapPinned, entregas: HandHelping, despacho: Workflow, usuarios: Users, empresas: Building2, solicitudes: PackageOpen, herramientas: Hammer, auditorias: Camera, historial: History, errores: Bug, marca: Palette, miEmpresa: Building, reportes: BarChart3, configuracion: Settings, enlaces: Share2, enVivo: Radio, vehiculos: Truck, proveedores: Handshake };
 
 // Las fichas de personas (/admin/usuarios/…) son parte de Personal (ADR 103).
 const esActual = (ruta: string, href: string) =>

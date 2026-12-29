@@ -7,7 +7,7 @@
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Técnicos | Lista desplegable (varias), **primera de arriba** | Quién va. Si la elegís **antes que el local**, en Local ves solo los locales de esos técnicos (ayuda: "Si lo elegís antes que el local, en Local ves solo los suyos."). Con el local ya elegido: grupos **Sugeridos** (los asignados a ese local) y **Otros** (el resto, con el motivo en gris). Ayuda con local: "El primero que elijas queda como principal. Podés cambiarlo después en la OT." **Obligatorio** | Sin permiso `ordenes.asignar`. Con despacho **Automático** dice "Técnicos (opcional)" y "Despacho automático: si no elegís, lo asigna el sistema al crearla." |
+| Técnicos | Lista desplegable (varias), **primera de arriba** | Quién va. Si la elegís **antes que el local**, en Local ves solo los locales de esos técnicos (ayuda: "Si lo elegís antes que el local, en Local ves solo los suyos."). Con el local ya elegido: grupos **Sugeridos** (los asignados a ese local) y **Otros** (el resto, con el motivo en gris). Ayuda con local: "El primero que elijas queda como principal. Podés cambiarlo después en la OT." **Opcional** (ADR 165): "Podés dejarlo vacío: la asigna el supervisor regional del local, o vos después, a un técnico o a un proveedor." | Sin permiso `ordenes.asignar`. Con despacho **Automático** dice "Técnicos (opcional)" y "Despacho automático: si no elegís, lo asigna el sistema al crearla." |
 | "… hoy está en cuadrilla con …" y **Sumar a la OT** | Aviso y botón, debajo de Técnicos | Si el técnico elegido hoy anda en cuadrilla, suma al compañero de un toque (ADR 154) | Sin `cuadrillas.gestionar`, si la OT es para otro día o si ya están todos |
 | Local | Lista desplegable (una opción) con Buscar, al lado de Técnicos | Elige el local. Si elegiste primero el técnico: solo sus locales (ayuda "Solo los locales de los técnicos elegidos."); si el técnico no tiene locales asignados, se ven todos ("El técnico no tiene locales asignados: se ven todos."). **Obligatorio** | — |
 | + Nuevo local | Última opción de la lista Local | Abre "Nuevo local"; al tocar **Guardar y volver** regresa con lo cargado y el local nuevo elegido | Sin permiso `locales.crear` |
@@ -49,6 +49,11 @@
 **Resultado:** "La OT se creó." y el técnico ya asignado. Si no se pudo asignar: "La OT se creó, pero no se pudo asignar. Elegí los técnicos abajo."
 **Captura:** `gestion/ordenes/nueva-con-tecnico`
 
+### Dejar que la asigne el supervisor regional
+1. Completá todo menos **Técnicos** y tocá **Crear OT**.
+**Resultado:** "La OT se creó. Asignala abajo o dejala para el supervisor regional." A él le llega el aviso en el momento.
+**Captura:** `gestion/ordenes/nueva-sin-tecnico`
+
 ### Crear la OT correctiva desde las fallas de un formulario
 1. Abrí la OT donde se completó el formulario y tocá **Ver respuestas**.
 2. Si dice **Con fallas**, tocá **Crear OT correctiva**.
@@ -67,7 +72,7 @@ Dejá **Hora (opcional)** vacía. La OT queda para ese día: en la Agenda va pri
 | Mensaje | Cuándo |
 |---|---|
 | Elegí el local. | Al crear sin local |
-| Elegí al menos un técnico. | Al crear sin técnico (despacho manual) |
+| La OT se creó. Asignala abajo o dejala para el supervisor regional. | Se creó sin técnico |
 | Elegí al menos un formulario. | Al crear sin formulario |
 | Elegí la fecha. | Al crear sin fecha |
 | Para poner hora, elegí también la fecha. | Hora elegida sin fecha |

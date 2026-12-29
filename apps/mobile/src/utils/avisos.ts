@@ -54,6 +54,7 @@ export const esUrgente = (tipo: string) => URGENTES.includes(tipo);
 
 const DIBUJO: Record<string, { color: ColorAviso; icono: IconoAviso }> = {
   'ot.asignada': { color: 'azul', icono: 'build' },
+  'ot.para_asignar': { color: 'ambar', icono: 'groups' },
   'ot.devuelta': { color: 'ambar', icono: 'undo' },
   'ot.cancelada': { color: 'gris', icono: 'block' },
   'ot.vencida': { color: 'rojo', icono: 'schedule' },

@@ -10,7 +10,7 @@ test.describe('Cuadrillas de técnicos', () => {
   test('en Nueva OT se suma al compañero de un toque', async ({ page }) => {
     await ingresar(page, 'coordinador@demo.gior');
     await page.goto('/admin/ordenes/nueva');
-    await elegirEnDesplegable(page, 'Técnicos', 'Tomás Técnico');
+    await elegirEnDesplegable(page, 'Técnicos (opcional)', 'Tomás Técnico');
     await expect(page.getByText('Tamara Técnica hoy está en cuadrilla con Tomás Técnico.')).toBeVisible();
     await page.getByRole('button', { name: 'Sumar a la OT' }).click();
     await expect(elegidasEn(page).first()).toContainText('Tamara Técnica');

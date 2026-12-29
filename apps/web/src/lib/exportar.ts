@@ -56,6 +56,7 @@ export const EXPORTACIONES: Record<string, Exportacion<unknown>> = {
       { titulo: 'Local', valor: (o) => o.localNombre, ancho: 22 },
       { titulo: 'Especialidad', valor: (o) => o.areaNombre },
       { titulo: 'Técnicos', valor: (o) => o.tecnicos.join(', '), ancho: 28 },
+      { titulo: 'Proveedor', valor: (o) => o.proveedor, ancho: 24 },
       { titulo: 'Programada', valor: (o) => programada(o.programadaPara), ancho: 18 },
       { titulo: 'Vence', valor: (o) => hora(o.venceEn), ancho: 18 },
       { titulo: 'Creada', valor: (o) => hora(o.creadoEn), ancho: 18 },

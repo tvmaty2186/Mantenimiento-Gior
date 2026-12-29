@@ -364,7 +364,10 @@ herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramient
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-24)
+## 10. Para seguir desde otro chat (al 2026-12-29)
+**Proveedores y asignación del supervisor regional (29/12, ADR 164 y 165):** `/admin/proveedores`,
+`app/admin/ordenes/SeccionProveedor.tsx`; migraciones `20261229000100` a `000300`, pruebas 101 y 102. Técnico opcional en Nueva OT;
+aviso `ot.para_asignar`. No hay precios ni facturas de proveedores.
 **Avisos de la app (24/12, ADR 161):** tarjetas en `components/tarjeta-aviso.tsx`, reglas en `utils/avisos.ts`; migración
 `20261224001300_avisos_que_se_entienden.sql` (prueba 099).
 **Devolución en la app (24/12, ADR 160):** migración `20261224001200_devolucion_en_la_app.sql` (prueba 098); pantalla
@@ -892,3 +895,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-24 | **Carga de inventario y personal desde planillas** en producción: 600 equipos, 136 herramientas, 40 artículos con stock y 3 técnicos nuevos (§10). |
 | 2026-12-24 | **Foto opcional de artículos y herramientas** (ADR 163, migración `20261224001400`, aplicada en producción; app por EAS): la herramienta toma sola la última foto de la auditoría; se ve en fichas, tablas, al pedir y en la app. |
 | 2026-12-24 | **Fotos de referencia cargadas en 39 de los 41 artículos** (solo datos de producción): de Wikimedia Commons, con autor y licencia en el nombre del archivo. Varias se comparten (correas, térmicas tetrapolares, motores) y no siempre son de la marca. Sin foto: Válvula minisip (no se sabe qué es) y Tubo LED verde 9W. Se cargaron con la Edge Function temporal `cargar-fotos-articulos`, ya desactivada (se puede borrar desde el panel de Supabase). |
+| 2026-12-29 | **Proveedores y asignación del supervisor regional** (ADR 164 y 165, migraciones `20261229000100` a `000300`, aplicadas en producción; app por EAS). De paso, la agenda se lee bien cuando hoy es feriado. |

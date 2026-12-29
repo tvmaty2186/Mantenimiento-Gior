@@ -64,6 +64,9 @@ export const PERMISOS = {
   'ordenes.ejecutar': { modulo: 'ordenes', descripcion: 'Ejecutar órdenes de trabajo', alcances: [E, L, P] },
   'ordenes.validar': { modulo: 'ordenes', descripcion: 'Validar órdenes terminadas', alcances: [E, L] },
   'recorridas.iniciar': { modulo: 'ordenes', descripcion: 'Iniciar recorridas de local', alcances: [E, L] },
+  // Proveedores (ADR 164)
+  'proveedores.administrar': { modulo: 'proveedores', descripcion: 'Cargar y habilitar proveedores', alcances: [E] },
+  'proveedores.asignar': { modulo: 'proveedores', descripcion: 'Asignar proveedores a una OT', alcances: [E, L] },
   // Preventivo
   'planes.ver': { modulo: 'planes', descripcion: 'Ver planes preventivos', alcances: [E, L] },
   'planes.administrar': { modulo: 'planes', descripcion: 'Crear y editar planes preventivos', alcances: [E] },
@@ -173,6 +176,7 @@ export const ETIQUETA_MODULO: Record<string, string> = {
   roles: 'Roles',
   formularios: 'Formularios',
   ordenes: 'Órdenes de trabajo',
+  proveedores: 'Proveedores',
   planes: 'Preventivo',
   tickets: 'Tickets',
   agenda: 'Agenda',

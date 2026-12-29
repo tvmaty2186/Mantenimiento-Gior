@@ -15,6 +15,7 @@ import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { diaDe, fechaHora } from '@/lib/fechas';
 import { AccionesOrden } from '../AccionesOrden';
 import { Asignacion } from '../Asignacion';
+import { SeccionProveedor } from '../SeccionProveedor';
 import { sugerirTecnicos } from '../sugerencias';
 import { FormularioOrden } from '../FormularioOrden';
 import { NuevoComentario } from '../NuevoComentario';
@@ -76,8 +77,9 @@ export default async function PaginaOrden({
   const coordina = (p: Parameters<typeof puede>[1]) => puede(permisos, p, 'locales_asignados');
   const cerrada = CERRADAS.includes(orden.estado);
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
+  const asignaProveedor = coordina('proveedores.asignar');
   const veStock = puede(permisos, 'stock.ver');
-  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades, archivos, repuestos, cierre] = await Promise.all([
+  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades, archivos, repuestos, cierre, proveedoresOt, proveedores] = await Promise.all([
     repo.areas(empresa.id),
     puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
@@ -88,6 +90,8 @@ export default async function PaginaOrden({
     repo.archivos(empresa.id, 'orden', id),
     veStock ? repo.movimientosStock(empresa.id, { otId: id }) : Promise.resolve([]),
     repo.cierreOrden(empresa.id, id),
+    repo.proveedoresOrden(empresa.id, id),
+    asignaProveedor ? repo.proveedores(empresa.id) : Promise.resolve([]),
   ]);
   // Recorrida enviada (ADR 114): tickets que salieron de sus respuestas.
   const relevados = formularios.some((f) => f.respuesta?.estado === 'enviada') ? await repo.ticketsRelevados(empresa.id, id) : [];
@@ -134,7 +138,9 @@ export default async function PaginaOrden({
 
   // Sin técnico, asignar es lo primero que hay que hacer: va arriba de Cancelar OT (informe de prueba 15/12).
   // La clave fija evita que el formulario se arme de nuevo al cambiar de lugar y pierda el aviso de guardado.
-  const asignarPrimero = puedeAsignar && orden.asignados.length === 0;
+  const asignarPrimero = (puedeAsignar || asignaProveedor) && CON_ASIGNACION.includes(orden.estado) && orden.asignados.length === 0;
+  // El supervisor regional no saca a los que puso coordinación (ADR 165).
+  const deOtros = puedeAsignar && !puede(permisos, 'ordenes.asignar', 'empresa') ? orden.asignados.filter((a) => !tecnicos.some((t) => t.id === a.id)) : [];
   const seccionAsignacion = (
         <Seccion key="asignacion" id="asignacion" titulo={textos.titulos.asignacion}>
           {puedeAsignar ? (
@@ -142,6 +148,7 @@ export default async function PaginaOrden({
               orden={{ id: orden.id, version: orden.version, asignados: orden.asignados }}
               tecnicos={sugerirTecnicos(tecnicos, { orden, areas, turnos: turnosAsignacion, ordenes: ordenesAsignacion })}
               cuadrillas={cuadrillas}
+              deOtros={deOtros}
               {...(cercanos ? { cercanos: { lista: cercanos.lista, aviso: avisoCercanos(cercanos) } } : {})}
             />
           ) : orden.asignados.length === 0 ? (
@@ -161,9 +168,23 @@ export default async function PaginaOrden({
               <span className="font-semibold">{textos.mensajes.asignadaSistema}:</span> {motivosAsignacion(automatica)}
             </p>
           ) : null}
-          {!cerrada ? <p className="text-sm text-texto-2">{textos.mensajes.ejecucionEnApp}</p> : null}
+          {!cerrada && (orden.asignados.length > 0 || !orden.proveedor) ? <p className="text-sm text-texto-2">{textos.mensajes.ejecucionEnApp}</p> : null}
         </Seccion>
   );
+  // Proveedor (ADR 164): al lado de los técnicos, para quien asigna; los demás lo ven solo si va o fue alguno.
+  const seccionProveedor = (asignaProveedor && CON_ASIGNACION.includes(orden.estado)) || proveedoresOt.length > 0 ? (
+        <Seccion key="proveedor" id="proveedor" titulo={textos.proveedores.seccion}>
+          <SeccionProveedor
+            key={`proveedor-${orden.version}`}
+            orden={{ id: orden.id, version: orden.version, estado: orden.estado, titulo: orden.titulo, localNombre: orden.localNombre, areaId: orden.areaId }}
+            deLaOt={proveedoresOt}
+            proveedores={proveedores}
+            areas={areas.map((a) => ({ id: a.id, nombre: a.nombre }))}
+            puedeAsignar={asignaProveedor && CON_ASIGNACION.includes(orden.estado)}
+            administra={puede(permisos, 'proveedores.administrar')}
+          />
+        </Seccion>
+  ) : null;
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -201,6 +222,8 @@ export default async function PaginaOrden({
       ) : null}
       {creada === 'sin-formulario' ? (
         <Alerta tono="alerta">{textos.mensajes.formularioNoAgregado}</Alerta>
+      ) : creada === 'para-asignar' && orden.estado === 'nueva' ? (
+        <Alerta tono="exito">{textos.mensajes.ordenParaAsignar}</Alerta>
       ) : creada === 'sin-asignar' ? (
         <Alerta tono="alerta">{textos.mensajes.ordenCreadaSinAsignar}</Alerta>
       ) : creada ? (
@@ -230,6 +253,7 @@ export default async function PaginaOrden({
       {puedeTerminarRecorrida(orden, sesion.usuarioId, formularios.map((f) => f.respuesta)) ? <TerminarRecorrida ordenId={orden.id} version={orden.version} /> : null}
 
       {asignarPrimero ? seccionAsignacion : null}
+      {asignarPrimero ? seccionProveedor : null}
 
       {acciones.length > 0 ? (
         <Seccion id="acciones" titulo={textos.titulos.acciones}>
@@ -260,6 +284,7 @@ export default async function PaginaOrden({
       {ticketOrigen?.reporte ? <FichaReporte reporte={ticketOrigen.reporte} /> : null}
 
       {asignarPrimero ? null : seccionAsignacion}
+      {asignarPrimero ? null : seccionProveedor}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Seccion id="equipos" titulo={textos.titulos.equiposOrden}>

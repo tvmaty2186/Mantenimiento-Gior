@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ANCHOS, controlarAccesibilidad, esperarSinProblemas, ingresar } from './ayudas';
+import { ANCHOS, controlarAccesibilidad, esperarSinProblemas, ingresar, diaRelativo } from './ayudas';
 
 /** Controles de diseño del doc 11 §13 en cada ancho de pantalla. */
 const PANTALLAS = [
@@ -32,6 +32,7 @@ const PANTALLAS = [
   { ruta: '/admin/tablero/locales/loc-palermo', nombre: 'Tablero del local', conSesion: true },
   { ruta: '/admin/tecnicos/cuadrillas', nombre: 'Cuadrillas', conSesion: true },
   { ruta: '/admin/tecnicos/en-vivo', nombre: 'Cuadrillas en vivo', conSesion: true },
+  { ruta: '/admin/proveedores', nombre: 'Proveedores', conSesion: true },
   { ruta: '/admin/vehiculos', nombre: 'Vehículos', conSesion: true },
   { ruta: '/admin/vehiculos/veh-1', nombre: 'Vehículo, quién lo usó', conSesion: true },
   { ruta: '/admin/vehiculos/veh-1?ver=pendientes', nombre: 'Vehículo, pendientes', conSesion: true },
@@ -130,7 +131,7 @@ const PANTALLAS = [
   { ruta: '/admin/planes', nombre: 'Planes preventivos', conSesion: true },
   { ruta: '/admin/planes/nuevo', nombre: 'Nuevo plan', conSesion: true },
   { ruta: '/admin/planes/calendario', nombre: 'Calendario preventivo', conSesion: true },
-  { ruta: '/admin/seguimiento/visitas?desde=2026-11-01&hasta=2026-12-31', nombre: 'Control de visitas', conSesion: true },
+  { ruta: `/admin/seguimiento/visitas?desde=${diaRelativo(-60)}&hasta=${diaRelativo(0)}`, nombre: 'Control de visitas', conSesion: true },
   { ruta: '/admin/planes/plan-camara', nombre: 'Ficha de plan', conSesion: true },
   { ruta: '/admin/tickets', nombre: 'Tickets', conSesion: true },
   { ruta: '/admin/tickets/nuevo', nombre: 'Nuevo ticket', conSesion: true },
@@ -145,6 +146,9 @@ const PANTALLAS = [
   { ruta: '/admin/recorridas/nueva', nombre: 'Nueva recorrida', conSesion: true, email: 'supervisor@demo.gior' },
   { ruta: '/admin/ordenes/ot-recorrida/formularios/ot-recorrida%7Cfrm-recorrida', nombre: 'Completar recorrida', conSesion: true, email: 'supervisor@demo.gior' },
   { ruta: '/admin/ordenes/nueva?desde=ot-3&formulario=ot-3%7Cfrm-camara', nombre: 'Nueva OT correctiva', conSesion: true },
+  { ruta: '/admin/ordenes/ot-8', nombre: 'OT con proveedor', conSesion: true },
+  { ruta: '/admin/ordenes/ot-4', nombre: 'OT para asignar', conSesion: true },
+  { ruta: '/admin/ordenes/ot-1', nombre: 'OT, la ve el supervisor regional', conSesion: true, email: 'supervisor@demo.gior' },
   { ruta: '/admin/ordenes/ot-3', nombre: 'Ficha de OT finalizada', conSesion: true },
   { ruta: '/admin/ordenes/ot-9', nombre: 'OT con conformidad', conSesion: true },
   { ruta: '/admin/tickets/tk-5', nombre: 'Ticket con conformidad', conSesion: true },

@@ -33,7 +33,8 @@ Cada módulo nuevo agrega sus permisos al catálogo en `packages/shared/permisos
 | Usuarios | `usuarios.ver`, `usuarios.invitar`, `usuarios.editar`, `usuarios.desactivar` |
 | Roles | `roles.ver`, `roles.administrar` |
 | Formularios | `formularios.ver`, `formularios.editar`, `formularios.publicar` |
-| Órdenes | `ordenes.ver`, `ordenes.crear`, `ordenes.asignar`, `ordenes.ejecutar`, `ordenes.validar` |
+| Órdenes | `ordenes.ver`, `ordenes.crear`, `ordenes.asignar` (Supervisor regional: en sus locales y solo a sus técnicos a cargo, ADR 165), `ordenes.ejecutar`, `ordenes.validar` |
+| Proveedores | `proveedores.administrar` (Administrador y Coordinador), `proveedores.asignar` (los mismos, empresa; Supervisor regional, en sus locales y solo los habilitados, ADR 164) |
 | Preventivo | `planes.ver`, `planes.administrar` |
 | Tickets | `tickets.ver`, `tickets.crear`, `tickets.gestionar`, `tickets.firmar_conformidad` |
 | Agenda | `agenda.ver`, `agenda.editar` |

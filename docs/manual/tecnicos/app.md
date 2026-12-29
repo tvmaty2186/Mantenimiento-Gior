@@ -268,7 +268,7 @@ Lo ve tu coordinador o administrador en el panel, en tu ficha de técnico.
 | Escribile al local · Enviar mensaje | Campo y botón | Escribís un mensaje y lo mandás | Siempre en la sección |
 | Mandar una foto | Botón | Abre la cámara; la foto queda en **Fotos y archivos** del pedido (en el portal) y se manda el mensaje "Te mandé una foto del trabajo." | Siempre en la sección |
 | Datos de la OT | Sección | Los mismos datos que el panel: **Mandar a la guardia** (Sí, ahora o No), **Especialidad**, **Creada**, **Iniciada** y **Finalizada** (con "—" si todavía no pasó) | Siempre (sin señal, lo último guardado) |
-| Técnicos asignados | Sección | Quiénes trabajan la OT; el responsable dice "(técnico principal)". Si no hay: "Todavía no hay técnicos asignados." | Siempre |
+| Técnicos asignados | Sección | Quiénes trabajan la OT; el responsable dice "(técnico principal)". Si no hay: "Todavía no hay técnicos asignados.". Si va un proveedor: "Proveedor: Destapes del Sur". Quien puede asignar ve **Asignar en el panel** (ADR 165) | Siempre |
 | Fotos y archivos | Sección | Lo subido a la OT (desde el panel, los formularios o la app) en miniaturas: las fotos se ven chiquitas, los videos con el ícono ▶ y los demás archivos con el ícono de documento; debajo, nombre y fecha. Tocá uno para abrirlo. Si no hay: "Todavía no hay archivos subidos." | Siempre |
 | Agregar foto | Botón | Abre la cámara y sube la foto a la OT: "La foto se agregó." | OT no validada ni cancelada |
 | Comentarios | Sección | Los comentarios de la OT (los mismos del panel; los internos de la oficina no se ven). Si no hay: "Todavía no hay comentarios." | Siempre |

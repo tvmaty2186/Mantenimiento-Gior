@@ -13,7 +13,11 @@ describe('aFicha (ADR 138)', () => {
         { id: 'b', nombre: 'informe.pdf', tipo_mime: 'application/pdf', fecha: '2026-12-19T12:00:00Z' },
       ],
       ticket_id: 't1',
+      proveedor: 'Destapes del Sur',
+      puede_asignar: true,
     });
+    expect(f.proveedor).toBe('Destapes del Sur');
+    expect(f.puedeAsignar).toBe(true);
     expect(f.atencion).toBe('inmediata');
     expect(f.especialidad).toBe('Frío');
     expect(f.archivos.map((a) => a.esFoto)).toEqual([true, false]);
@@ -23,6 +27,8 @@ describe('aFicha (ADR 138)', () => {
   });
   it('sin atención ni pedido: programada y sin mensajes', () => {
     const f = aFicha({});
+    expect(f.proveedor).toBeNull();
+    expect(f.puedeAsignar).toBe(false);
     expect(f.atencion).toBe('programada');
     expect(f.ticketId).toBeNull();
     expect(f.iniciadaEn).toBeNull();

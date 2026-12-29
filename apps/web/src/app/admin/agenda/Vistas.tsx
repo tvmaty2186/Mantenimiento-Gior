@@ -119,7 +119,7 @@ export function TarjetaOt({ o, ahora, conFecha = false, detalle = false }: { o: 
         </p>
         <p className="flex min-w-0 items-start gap-1 text-texto-2 [overflow-wrap:anywhere]">
           <Users aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {o.tecnicos.join(', ') || textos.etiquetas.sinAsignar}
+          {[...o.tecnicos, ...(o.proveedor ? [textos.proveedores.enLista.replace('{nombre}', o.proveedor)] : [])].join(', ') || textos.etiquetas.sinAsignar}
         </p>
         {detalle ? (
           <>

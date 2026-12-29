@@ -1,7 +1,7 @@
-# Asignar técnicos a una OT
+# Asignar técnicos o un proveedor a una OT
 
 **Para qué sirve:** elegir quién hace la OT, viendo primero a los que mejor corresponden.
-**Quién la ve:** permiso `ordenes.asignar` (coordinación), con la OT sin terminar ·
+**Quién la ve:** permiso `ordenes.asignar` (coordinación; supervisor regional en sus locales), con la OT sin terminar ·
 **Cómo se llega:** Operación › Órdenes de trabajo › la OT › sección **Técnicos asignados** (si la OT no tiene técnico, la sección está arriba de todo, antes de **Cancelar OT**)
 
 ## Qué hay en la sección
@@ -17,7 +17,21 @@
 | Técnico principal | Lista | Quién es el responsable | Con un solo técnico elegido |
 | Guardando la asignación… | Texto | Aparece mientras se guarda; se guarda solo al elegir | Sin cambios |
 
+| También van, asignados por coordinación: … | Texto | Los que puso coordinación: el supervisor regional no los saca | Para coordinación |
+
+### Sección Proveedor (ADR 164)
+Está al lado de los técnicos, para quien tiene `proveedores.asignar`.
+| Elemento (texto exacto) | Tipo | Qué hace |
+|---|---|---|
+| **Proveedor** | Lista desplegable | Primero los de la especialidad de la OT. El supervisor regional ve solo los habilitados |
+| **Por qué va un proveedor (opcional)** | Campo | Queda en los comentarios de la OT |
+| **Asignar proveedor** | Botón | La OT pasa a "Asignada", aunque no tenga técnico |
+| **Llamar** · **WhatsApp** | Botones | WhatsApp abre el mensaje empezado con el local y el trabajo |
+| **Registrar que terminó** | Botón | Pide **Qué hizo** y deja la OT para validar |
+| **Cambiar proveedor** · **Quitar proveedor** | Botones | No están si lo eligió coordinación y no está habilitado para el supervisor |
+
 Notas:
+- El supervisor regional ve en **Técnicos** solo a sus técnicos a cargo y a él mismo (ADR 165).
 - "De turno" se mira para la fecha programada de la OT (o ahora, si no tiene). Si la empresa no carga turnos, no cuenta.
 - Las **OT abiertas** se muestran a todos y los menos cargados van primero, pero no sacan a nadie de Sugeridos.
 - Elegir de **Otros** está permitido y no pide confirmación (ej.: el de la especialidad no está disponible).
@@ -30,6 +44,19 @@ Notas:
 4. No hay que tocar nada más: se guarda solo al elegir (aparece "Guardando la asignación…").
 **Resultado:** "La asignación se guardó." y la OT pasa a "Asignada".
 **Captura:** `gestion/ordenes/asignar-sugeridos`
+
+### Tomar una OT que dejó coordinación (supervisor regional)
+1. Te llega el aviso "OT nueva en Palermo Soho: …". También está en Órdenes de trabajo, en "Hay 1 OT para asignar.", con **Ver para asignar**.
+2. Abrí la OT y elegí un técnico tuyo en **Técnicos**, o un **Proveedor** y tocá **Asignar proveedor**.
+**Resultado:** la OT pasa a "Asignada".
+**Captura:** `gestion/ordenes/asigna-supervisor`
+
+### Mandar un proveedor y cerrar su trabajo
+1. En **Proveedor**, elegilo, escribí el motivo si querés y tocá **Asignar proveedor**.
+2. Avisale con **Llamar** o **WhatsApp**.
+3. Cuando termine, tocá **Registrar que terminó**, escribí **Qué hizo** y confirmá.
+**Resultado:** la OT queda "Para validar".
+**Captura:** `gestion/ordenes/proveedor`
 
 ## Datos demo
 `coordinador@demo.gior`, OT de Gas en Palermo (`/admin/ordenes/ot-1`): Tomás aparece en Otros con "No tiene Gas".

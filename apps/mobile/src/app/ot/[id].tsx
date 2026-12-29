@@ -451,7 +451,7 @@ export default function DetalleOt() {
       {ficha && empresa ? (
         <>
           <DatosOt ficha={ficha} />
-          <TecnicosOt ficha={ficha} />
+          <TecnicosOt ficha={ficha} otId={orden.id} />
           <ArchivosOt ficha={ficha} empresaId={empresa.id} otId={orden.id} puedeSubir={abierta} alCambiar={() => void cargar()} avisar={avisar} />
           <ComentariosOt ficha={ficha} empresaId={empresa.id} otId={orden.id} puedeComentar={abierta} alCambiar={() => void cargar()} avisar={avisar} />
           <HistorialOt ficha={ficha} />

@@ -213,17 +213,20 @@ export function elegidasEn(lugar: Page | Locator) {
 }
 
 /**
- * Completa lo obligatorio de "Nueva OT" que no es el local (ADR 133): técnico, formulario y fecha (sin hora).
- * `tecnico: null` lo deja vacío (despacho automático, o para probar el error).
+ * Completa "Nueva OT" salvo el local (ADR 133): técnico, formulario y fecha (sin hora).
+ * `tecnico: null` lo deja vacío: es opcional (ADR 165).
  */
 export async function completarNuevaOt(
   page: Page,
   { tecnico = 'Tomás Técnico', formulario = 'Control de cámara frigorífica', fecha = '21122026' }: { tecnico?: string | null; formulario?: string; fecha?: string } = {},
 ) {
-  if (tecnico) await elegirEnDesplegable(page, 'Técnicos', tecnico);
+  if (tecnico) await elegirEnDesplegable(page, 'Técnicos (opcional)', tecnico);
   await elegirEnDesplegable(page, 'Formularios a completar', formulario);
   await page.getByLabel('Fecha', { exact: true }).pressSequentially(fecha);
 }
+
+/** Día de Argentina, tantos días desde hoy, como "aaaa-mm-dd". */
+export const diaRelativo = (dias: number) => new Date(Date.now() - 3 * 3600_000 + dias * 86_400_000).toISOString().slice(0, 10);
 
 /** Hoy en Argentina como se tipea en una fecha: "ddmmaaaa". */
 export function hoyEnArgentina(): string {

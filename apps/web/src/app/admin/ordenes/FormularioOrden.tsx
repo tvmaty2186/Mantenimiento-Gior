@@ -87,7 +87,7 @@ export function FormularioOrden({
   puedeCrearFormulario?: boolean;
   formularioNuevo?: string;
   /** Si el usuario puede asignar: técnicos con Sugeridos / Otros ya al crear la OT. */
-  asignacion?: { tecnicos: Tecnico[]; turnos: ContextoSugerencia['turnos']; ordenes: ContextoSugerencia['ordenes']; obligatorio?: boolean; /** Cuadrillas de hoy (ADR 154). */ cuadrillas?: CuadrillasDelDia | null };
+  asignacion?: { tecnicos: Tecnico[]; turnos: ContextoSugerencia['turnos']; ordenes: ContextoSugerencia['ordenes']; /** Despacho automático: si no se elige, lo asigna el sistema. */ automatico?: boolean; /** Cuadrillas de hoy (ADR 154). */ cuadrillas?: CuadrillasDelDia | null };
 }) {
   const nueva = !orden;
   const router = useRouter();
@@ -231,13 +231,13 @@ export function FormularioOrden({
                 <Campo
                   etiqueta={textos.etiquetas.tecnicos}
                   error={e.tecnicos}
-                  opcional={!asignacion.obligatorio}
+                  opcional
                   ayuda={
-                    !asignacion.obligatorio
+                    asignacion.automatico
                       ? textos.ayudas.tecnicoAutomatico
-                      : localId
+                      : tecnicosElegidos.length > 0
                         ? textos.ayudas.tecnicosAlCrear
-                        : textos.ayudas.tecnicoPrimero
+                        : textos.ayudas.tecnicoOpcional
                   }
                 >
                   <DesplegableConAlta

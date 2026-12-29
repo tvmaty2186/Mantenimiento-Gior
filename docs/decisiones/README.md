@@ -168,3 +168,5 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [161](161-avisos-que-se-entienden.md) | Avisos en tarjetas, con título que dice qué pasó y el botón a mano; tocarlo cuenta como leído | Aceptada |
 | [162](162-historiales-cerrados.md) | Los historiales de las fichas arrancan cerrados y se abren tocando el título; lo importante se ve igual | Aceptada |
 | [163](163-fotos-de-articulos-y-herramientas.md) | Foto opcional de artículos y herramientas; la herramienta usa la última, de la auditoría o del panel | Aceptada |
+| [164](164-proveedores.md) | Proveedores con especialidad y teléfono; se asignan a una OT y se habilitan de a uno para el Supervisor regional | Aceptada |
+| [165](165-asigna-el-supervisor-regional.md) | El Supervisor regional asigna las OT de sus locales a sus técnicos o a un proveedor; el técnico es opcional en Nueva OT | Aceptada |
