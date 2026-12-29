@@ -31,12 +31,12 @@ export interface DatosMailSolicitud {
 }
 
 export const asuntoMail = (d: DatosMailSolicitud) =>
-  `${d.urgente ? 'URGENTE · ' : ''}Solicitud ${d.codigo} · ${d.tipo}${d.local ? ` · ${d.local}` : ''}`;
+  `${d.urgente ? 'URGENTE · ' : ''}Pedido ${d.codigo} · ${d.tipo}${d.local ? ` · ${d.local}` : ''}`;
 
 const renglonTexto = (r: RenglonMail) => `${r.cantidad} ${r.descripcion}${r.talle ? ` (talle ${r.talle})` : ''}${r.observaciones ? ` - ${r.observaciones}` : ''}`;
 
 export function cuerpoMail(d: DatosMailSolicitud): string {
-  const l: string[] = ['Hola,', '', `Les paso la solicitud ${d.codigo} (${d.tipo}) para que gestionen lo siguiente:`, ''];
+  const l: string[] = ['Hola,', '', `Les paso el pedido ${d.codigo} (${d.tipo}) para que gestionen lo siguiente:`, ''];
   d.renglones.forEach((r, n) => l.push(`${n + 1}. ${renglonTexto(r)}`));
   l.push('');
   if (d.comentario) l.push(d.comentario, '');
@@ -46,7 +46,7 @@ export function cuerpoMail(d: DatosMailSolicitud): string {
   if (d.area) l.push(`Sector: ${d.area}`);
   if (d.motivo) l.push(`Motivo: ${d.motivo}`);
   if (d.urgente) l.push('Es urgente.');
-  l.push('', `Ver la solicitud: ${d.enlace}`, '', 'Gracias.', d.empresa);
+  l.push('', `Ver el pedido: ${d.enlace}`, '', 'Gracias.', d.empresa);
   return l.join('\r\n');
 }
 

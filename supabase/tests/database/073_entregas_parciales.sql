@@ -27,14 +27,11 @@ select public.mover_stock(:'emp_a', 'ingreso', :'guantes', :'central', 10, null,
 select public.crear_solicitud(:'emp_a', 'epp', :'tecnico', null, null, false, null,
   jsonb_build_array(jsonb_build_object('articulo_id', :'guantes', 'cantidad', 10),
                     jsonb_build_object('descripcion', 'Linterna', 'cantidad', 2))) as sol \gset
-select public.cambiar_estado_solicitud(:'sol', 'aprobar', null, 1);
--- Las linternas no están en el catálogo (va a compras); ya llegaron: al pañol.
-select public.derivar_solicitud(:'sol', (select id from public.areas_solicitud where nombre = 'Pañol' and empresa_id = :'emp_a'), 'Llegaron', 2);
 reset role;
 select id as i_gua from public.solicitud_items where solicitud_id = :'sol' and articulo_id is not null \gset
 select id as i_lin from public.solicitud_items where solicitud_id = :'sol' and articulo_id is null \gset
 
-select is((select estado::text from public.solicitudes where id = :'sol'), 'en_panol', 'Aprobada: en el pañol');
+select is((select estado::text from public.solicitudes where id = :'sol'), 'en_panol', 'Entra directo al pañol');
 
 -- Primera entrega parcial, para retirar: 4 pares y 1 linterna.
 select pruebas.como(:'panol');
@@ -57,14 +54,14 @@ select throws_ok(format($$ select public.guardar_entrega_programada(%L, %L, %L, 
     :'emp_a', :'ent1', :'tecnico', :'sitio'),
   '22023', 'Esta entrega es de una solicitud: cancelala y prepará otra desde la solicitud.', 'La entrega de una solicitud no se edita');
 reset role;
-select ok((select comentario like 'Entrega ENT-%Guantes: 4 par; Linterna: 1 u. Falta: Guantes: 6 par; Linterna: 1 u.%'
-           from public.solicitud_historial where solicitud_id = :'sol' and comentario like 'Entrega ENT-%'),
+select ok((select comentario = 'Listo para retirar: Guantes: 4 par; Linterna: 1 u. Falta: Guantes: 6 par; Linterna: 1 u.'
+           from public.solicitud_historial where solicitud_id = :'sol' and comentario like 'Listo para retirar%'),
   'El historial dice qué salió y qué falta');
 select is(privado.saldo_stock(:'guantes', :'central'), 10.00, 'Para retirar: todavía no sale del depósito');
 select is((select sum(cantidad) from public.stock_reservas where solicitud_id = :'sol' and liberada_en is null), 10.00,
   'La reserva sigue cubriendo lo que no salió');
-select is((select count(*)::int from public.notificaciones where entidad_id = :'sol' and usuario_id = :'tecnico' and titulo like '%entrega parcial'), 1,
-  'Al técnico le llega la entrega parcial');
+select is((select count(*)::int from public.notificaciones where entidad_id = :'sol' and usuario_id = :'admin_a' and titulo like 'Entregaron una parte%'), 1,
+  'A quien lo pidió le llega qué falta');
 
 -- Segunda, en mano: el resto. Lo que falta queda en camino: lista para retirar.
 select pruebas.como(:'panol');

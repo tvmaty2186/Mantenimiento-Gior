@@ -10,7 +10,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { CATEGORIA_ARTICULO, cantidadConUnidad, codigoEntrega, estadoDeEntrega } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { FormularioEntrega } from '../FormularioEntrega';
-import { CancelarEntrega, ConfirmarEntrega, RecibirEntrega, RechazarEntrega } from '../RecibirEntrega';
+import { CancelarEntrega, ConfirmarEntrega, RechazarEntrega } from '../RecibirEntrega';
 
 export const metadata: Metadata = { title: 'Entrega' };
 
@@ -121,15 +121,11 @@ export default async function PaginaEntrega({
             )}
             <p className="numeros break-all text-sm text-texto-2">SHA-256: {entrega.recepcion.hash}</p>
           </section>
-        ) : esperaFirma && esMia ? (
+        ) : pendiente && esMia ? (
           <section aria-labelledby="confirmar" className="hoja flex flex-col gap-4 p-5">
             <h2 id="confirmar" className="text-xl font-semibold">{textos.titulos.confirmarEntrega}</h2>
+            {!esperaFirma ? <p>{textos.pedidos.retiraEn.replace('{lugar}', entrega.sitioNombre ?? '')}</p> : null}
             <ConfirmarEntrega id={entrega.id} />
-          </section>
-        ) : registra && pendiente && !esperaFirma ? (
-          <section aria-labelledby="recibir" className="hoja flex flex-col gap-4 p-5">
-            <h2 id="recibir" className="text-xl font-semibold">{textos.botones.registrarEntrega}</h2>
-            <RecibirEntrega id={entrega.id} />
           </section>
         ) : null}
       </div>

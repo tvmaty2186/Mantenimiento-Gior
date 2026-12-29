@@ -11,7 +11,7 @@ test('Inicio: botones de uso diario y Configuración al final', async ({ page })
     'Tablero', 'Reportes', 'Tickets', 'Órdenes de trabajo', 'Informes diarios', 'Agenda', 'Preventivos',
     'Locales', 'Equipos', 'Documentos',
     'Todo el personal', 'Técnicos', 'Cuadrillas en vivo', 'Proveedores', 'Seguimiento GPS',
-    'Stock', 'Herramientas', 'Solicitudes', 'Entregas',
+    'Stock', 'Herramientas', 'Pedidos y entregas',
     'Configuración',
   ]);
   await page.screenshot({ path: process.env.CAPTURA_INICIO ?? 'test-results/inicio.png', fullPage: true });
@@ -31,7 +31,7 @@ test('el menú de arriba sigue el orden y los grupos de Inicio', async ({ page }
     return nombres;
   };
   expect(await abrir('Operación')).toEqual(['Tickets', 'Órdenes de trabajo', 'Informes diarios', 'Nueva recorrida', 'Agenda', 'Preventivos']);
-  expect(await abrir('Materiales')).toEqual(['Stock', 'Depósitos', 'Herramientas', 'Auditorías', 'Solicitudes', 'Entregas']);
+  expect(await abrir('Materiales')).toEqual(['Stock', 'Depósitos', 'Herramientas', 'Auditorías', 'Pedidos y entregas']);
   const config = await abrir('Configuración');
   expect(config[0]).toBe('Ver todo');
   expect(config.filter((n) => ['Mi empresa', 'Roles y permisos', 'Historial'].includes(n))).toEqual(['Mi empresa', 'Roles y permisos', 'Historial']);

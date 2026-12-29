@@ -46,7 +46,7 @@ export async function pdfSolicitud(d: DatosMailSolicitud): Promise<Uint8Array> {
 
   escribir(d.empresa, { tam: 10, color: gris });
   y -= 4;
-  escribir(`Solicitud ${d.codigo}`, { f: negrita, tam: 18 });
+  escribir(`Pedido ${d.codigo}`, { f: negrita, tam: 18 });
   escribir(`${d.tipo}${d.urgente ? ' · URGENTE' : ''}`, { tam: 12 });
   y -= 8;
   const datos: Array<[string, string | null]> = [
@@ -80,6 +80,6 @@ export async function pdfSolicitud(d: DatosMailSolicitud): Promise<Uint8Array> {
   fila(cols.map((c) => c.t), negrita);
   d.renglones.forEach((r, n) => fila([String(n + 1), r.observaciones ? `${r.descripcion}\n${r.observaciones}` : r.descripcion, r.talle ?? '', r.cantidad], normal));
   y -= 14;
-  escribir(`Ver la solicitud: ${d.enlace}`, { tam: 9, color: gris });
+  escribir(`Ver el pedido: ${d.enlace}`, { tam: 9, color: gris });
   return doc.save();
 }

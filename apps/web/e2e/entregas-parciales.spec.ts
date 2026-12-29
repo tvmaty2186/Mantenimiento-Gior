@@ -1,68 +1,72 @@
 import { expect, test } from '@playwright/test';
 import { ingresar } from './ayudas';
 
-/** Entregas parciales de solicitudes (ADR 129): desde Entregas se ve lo que falta y se entrega todo o una parte. */
-test.describe('Entregas parciales de solicitudes', () => {
+/** Entregar una parte de un pedido (ADR 129) desde su tarjeta, con "Otra forma" (ADR 169). */
+test.describe('Entregar una parte de un pedido', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
-  test('desde Entregas se ve lo que falta y se entrega una parte; la solicitud sigue con el resto', async ({ page }) => {
+  test('sale una parte para retirar y el pedido sigue con lo que falta', async ({ page }) => {
     await ingresar(page);
-    await page.goto('/admin/entregas');
-    const pedidos = page.getByRole('region', { name: 'Pedidos para entregar' }).first();
-    await expect(pedidos).toBeVisible();
-    const fila = pedidos.getByRole('row', { name: /SOL-000008/ });
-    await expect(fila).toContainText('6 u Cinta aisladora');
-    await fila.getByRole('link', { name: 'Entregar', exact: true }).click();
-
-    // La ficha muestra lo entregado y lo que falta de cada renglón.
-    await expect(page.getByTitle('Entregado: 4 u')).toBeVisible();
-    await expect(page.getByTitle('Falta: 6 u')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'ENT-000005' })).toBeVisible();
+    await page.goto('/admin/solicitudes');
+    const tarjeta = page.locator('[data-prueba="pedido-sol-8"]');
+    await expect(tarjeta).toContainText('6 u Cinta aisladora');
+    await expect(tarjeta).toContainText('Ya entregado: 4 u');
+    await tarjeta.getByRole('button', { name: 'Otra forma' }).click();
+    const ventana = page.getByRole('dialog', { name: 'Entregar a Tomás Técnico' });
 
     // No se puede dar más de lo que falta.
-    const cantidad = page.getByLabel('Cantidad a entregar: Cinta aisladora');
+    const cantidad = ventana.getByLabel('Cantidad a entregar: Cinta aisladora');
     await expect(cantidad).toHaveValue('6');
     await cantidad.fill('7');
-    await page.getByLabel('Dónde retira').selectOption({ label: 'Taller y pañol Barracas' });
-    await page.getByRole('button', { name: 'Preparar entrega' }).click();
-    await expect(page.getByText('De Cinta aisladora falta entregar 6.')).toBeVisible();
+    await ventana.getByRole('button', { name: 'Entregar', exact: true }).click();
+    await expect(ventana.getByText('De Cinta aisladora falta entregar 6.')).toBeVisible();
 
-    // Sale una parte: 2 de las 6.
-    await page.getByLabel('Cantidad a entregar: Cinta aisladora').fill('2');
-    await page.getByLabel('Dónde retira').selectOption({ label: 'Taller y pañol Barracas' });
-    await page.getByRole('button', { name: 'Preparar entrega' }).click();
-    await expect(page.getByText('Listo. Armamos la entrega y le avisamos para que la retire.')).toBeVisible();
+    // Sale una parte: 2 de las 6, para que la retire. El lugar se elige solo.
+    await cantidad.fill('2');
+    await ventana.getByLabel('Le aviso para que pase a retirarlo').check();
+    await ventana.getByRole('button', { name: 'Avisar que está listo' }).click();
+    await expect(page.getByText('Listo. Le avisamos a Tomás Técnico que pase a retirarlo.')).toBeVisible();
+    await expect(tarjeta).toContainText('4 u Cinta aisladora');
+    await expect(tarjeta).toContainText(/Listo para retirar en .+/);
+
+    // En la ficha, el detalle por renglón.
+    await tarjeta.getByRole('link', { name: /Ver detalle/ }).click();
     await expect(page.getByTitle('En camino: 2 u')).toBeVisible();
     await expect(page.getByTitle('Falta: 4 u')).toBeVisible();
-    await expect(page.getByText(/Falta: Cinta aisladora: 4 u\./)).toBeVisible();
-    await expect(page.getByLabel('Cantidad a entregar: Cinta aisladora')).toHaveValue('4');
+    await expect(page.getByRole('link', { name: 'ENT-000005' })).toBeVisible();
 
-    // En Entregas sigue el pedido con lo que falta y lo que está en camino.
-    await page.goto('/admin/entregas');
-    const fila2 = page.getByRole('region', { name: 'Pedidos para entregar' }).first().getByRole('row', { name: /SOL-000008/ });
-    await expect(fila2).toContainText('4 u Cinta aisladora');
-    await expect(fila2).toContainText('2 u Cinta aisladora');
+    // Se deshace y vuelve a faltar todo.
+    await page.goto('/admin/solicitudes');
+    await tarjeta.getByRole('button', { name: 'Deshacer' }).click();
+    await expect(tarjeta).toContainText('6 u Cinta aisladora');
   });
 
-  test('en Entregas también aparecen las solicitudes nuevas, con todo lo pedido y Aprobar (ADR 141)', async ({ page }) => {
+  test('lo que no sale ahora pasa a compras', async ({ page }) => {
+    await ingresar(page, 'tecnico2@demo.gior');
+    await page.goto('/admin/solicitudes/nueva');
+    await page.getByLabel('Qué tipo de pedido').selectOption({ label: 'Repuesto' });
+    await page.getByLabel('Descripción u observaciones').fill('Rodamiento 6204');
+    await page.getByLabel(/^Cantidad/).fill('3');
+    await page.getByRole('button', { name: 'Enviar pedido' }).click();
+    await expect(page.getByText('Listo. Enviamos el pedido.')).toBeVisible();
+    const url = page.url();
     await ingresar(page);
-    await page.goto('/admin/entregas');
-    const fila = page.getByRole('region', { name: 'Pedidos para entregar' }).first().getByRole('row', { name: /SOL-000001/ });
-    await expect(fila).toContainText('Nueva');
-    await expect(fila).toContainText('Camisa de trabajo');
-    await fila.getByRole('link', { name: 'Aprobar', exact: true }).click();
-    await expect(page).toHaveURL(/\/admin\/solicitudes\/.+#acciones$/);
-    await expect(page.getByRole('button', { name: 'Aprobar' })).toBeVisible();
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Otra forma' }).click();
+    await page.getByLabel('Cantidad a entregar: Rodamiento 6204').fill('1');
+    await page.getByLabel('Lo que no sale ahora, pasarlo a compras').check();
+    await page.getByRole('dialog').getByRole('button', { name: 'Entregar', exact: true }).click();
+    await expect(page.getByText('Listo. Tamara Técnica ya lo tiene en su app para firmar.')).toBeVisible();
+    await expect(page.getByRole('main').getByText('En compras', { exact: true }).first()).toBeVisible();
+    await expect(page.getByTitle('Falta: 2 u')).toBeVisible();
   });
 
-  test('Nueva entrega muestra las solicitudes activas para entregar (ADR 142)', async ({ page }) => {
+  test('"Entregar algo" avisa que hay pedidos por resolver', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/entregas/nueva');
-    const region = page.getByRole('region', { name: 'Pedidos para entregar' });
-    await expect(region.getByRole('row', { name: /SOL-000001/ })).toBeVisible();
-    await expect(page.getByText('Si es para una de estas solicitudes, tocá Entregar en su fila. Si no, cargala abajo.')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Entregar algo sin solicitud' })).toBeVisible();
+    await page.getByRole('link', { name: 'Ver pedidos' }).click();
+    await expect(page.getByRole('heading', { name: 'Pedidos y entregas', level: 1 })).toBeVisible();
   });
 });

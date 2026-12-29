@@ -8,10 +8,10 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
 
   test('programar una entrega, avisar al llegar al pañol y firmar la recepción', async ({ page }) => {
     await ingresar(page);
-    await irAlMenu(page, 'Materiales', 'Entregas');
-    await expect(page.getByRole('heading', { name: 'Entregas a técnicos', level: 1 })).toBeVisible();
-    await page.getByRole('link', { name: 'Nueva entrega' }).click();
-    await expect(page.getByRole('heading', { name: 'Nueva entrega', level: 1 })).toBeVisible();
+    await irAlMenu(page, 'Materiales', 'Pedidos y entregas');
+    await expect(page.getByRole('heading', { name: 'Pedidos y entregas', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Entregar algo' }).click();
+    await expect(page.getByRole('heading', { name: 'Entregar algo', level: 1 })).toBeVisible();
     await page.getByLabel('Lo retira en un pañol').check();
     await elegirEnDesplegable(page, 'Técnico', 'Tamara Técnica');
     await elegirEnDesplegable(page, 'Dónde retira', 'Taller y pañol Barracas');
@@ -39,17 +39,11 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     // La técnica ve su aviso.
     await ingresar(page, 'tecnico2@demo.gior');
     await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
-    await expect(page.getByRole('link', { name: 'Tenés cosas para retirar' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Tu pedido está listo para retirar' }).first()).toBeVisible();
     await page.getByRole('link', { name: 'Estás en Taller y pañol Barracas: retirá tu entrega' }).first().click();
     await expect(page.getByText('Taladro percutor')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Registrar entrega' })).toHaveCount(0);
 
-    // En el pañol se la dan y ella la firma en su app (ADR 159).
-    await ingresar(page);
-    await page.goto(url);
-    await page.getByRole('button', { name: 'Registrar entrega' }).click();
-    await expect(page.getByText('Listo. Le avisamos al técnico para que confirme y firme en su app.')).toBeVisible();
-    await ingresar(page, 'tecnico2@demo.gior');
+    // Al tenerla, la firma ella misma: el pañol no registra nada más (ADR 169).
     await page.goto(url.replace(/\?.*$/, ''));
     await confirmarYFirmar(page);
     await expect(page.getByRole('heading', { name: 'Recepción firmada' })).toBeVisible();

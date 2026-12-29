@@ -59,7 +59,7 @@ export default function AMiCargo() {
         <View key={e.id} style={estilos.tarjeta}>
           <Text style={estilos.nombre}>{e.items.map(textoItem).join(', ')}</Text>
           <View style={estilos.fila}>
-            <Text style={estilos.codigo}>{`${textos.etiquetas.entregadaPor}: ${e.entrega} · ${fechaHora(e.creadoEn)}`}</Text>
+            <Text style={estilos.codigo}>{e.retiraEn ? textos.pedidos.listoEn.replace('{lugar}', e.retiraEn) : `${textos.etiquetas.entregadaPor}: ${e.entrega} · ${fechaHora(e.creadoEn)}`}</Text>
             <Insignia tono="info" texto={textos.estados.porConfirmar} />
             {e.tipo !== 'articulos' ? <Insignia tono="neutro" texto={e.tipo === 'prestamo' ? textos.estados.prestada : textos.estados.asignada} /> : null}
           </View>

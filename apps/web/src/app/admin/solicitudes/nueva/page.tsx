@@ -7,7 +7,7 @@ import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { FormularioSolicitud } from '../FormularioSolicitud';
 
-export const metadata: Metadata = { title: 'Nueva solicitud' };
+export const metadata: Metadata = { title: 'Nuevo pedido' };
 
 export default async function PaginaNuevaSolicitud() {
   const { empresa, permisos, sesion } = await contexto();

@@ -65,14 +65,20 @@ test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () =>
     await expect(page.getByText('El técnico no la recibió: No me dieron nada')).toBeVisible();
   });
 
-  test('con control de stock, el artículo sale del depósito elegido', async ({ page }) => {
+  test('con control de stock, sin elegir depósito sale del que tenga, aunque no figure (ADR 169)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/entregas/nueva');
     await elegirEnDesplegable(page, 'Técnico', 'Tamara Técnica');
     await expect(page.getByLabel('Sale del depósito')).toHaveCount(0);
     await elegirEnDesplegable(page, /^Artículo 1/, 'BUR-01 · Burlete de cámara');
+    await expect(page.getByText('Si no elegís, sale del que tenga.')).toBeVisible();
+    await page.getByLabel(/^Cantidad/).fill('9999');
     await page.getByRole('button', { name: 'Entregar ahora' }).click();
-    await expect(page.getByText('Elegí de qué depósito sale.')).toBeVisible();
+    await expect(page.getByText('Listo. Le avisamos al técnico para que confirme y firme en su app.')).toBeVisible();
+    // Se deshace para no dejar el depósito en negativo en las demás pruebas.
+    await page.goto('/admin/solicitudes?ver=firmar');
+    await page.getByRole('listitem').filter({ hasText: 'Tamara Técnica' }).filter({ hasText: /9\.999/ }).getByRole('button', { name: 'Deshacer' }).click();
+    await expect(page.getByText(/9\.999/)).toHaveCount(0);
   });
 
   test('al elegir el artículo se borra el cartel "Elegí un artículo o escribí qué es" (informe 19/12)', async ({ page }) => {
@@ -84,7 +90,7 @@ test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () =>
     await elegirEnDesplegable(page, /^Artículo 1/, 'BUR-01 · Burlete de cámara');
     await expect(page.getByText('Elegí un artículo o escribí qué es.')).toHaveCount(0);
     await page.getByRole('button', { name: 'Entregar ahora' }).click();
-    await expect(page.getByText('Elegí de qué depósito sale.')).toBeVisible();
+    await expect(page.getByText('Por confirmar')).toBeVisible();
     await expect(page.getByText('Elegí un artículo o escribí qué es.')).toHaveCount(0);
   });
 

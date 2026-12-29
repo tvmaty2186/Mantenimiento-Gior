@@ -91,9 +91,11 @@ export default function ConfirmarEntrega() {
       {e ? (
         <View style={estilos.bloque}>
           <Text accessibilityRole="header" style={estilos.titulo}>
-            {textos.titulos.confirmarEntrega}
+            {e.retiraEn ? textos.pedidos.listoParaRetirar : textos.titulos.confirmarEntrega}
           </Text>
-          <Text style={estilos.dato}>{`${textos.etiquetas.entregadaPor}: ${e.entrega} · ${fechaHora(e.creadoEn)}`}</Text>
+          <Text style={estilos.dato}>
+            {e.retiraEn ? textos.pedidos.retiraEn.replace('{lugar}', e.retiraEn) : `${textos.etiquetas.entregadaPor}: ${e.entrega} · ${fechaHora(e.creadoEn)}`}
+          </Text>
           <View style={estilos.items}>
             {e.items.map((i, n) => (
               <Text key={n} style={estilos.item}>{`• ${textoItem(i)}`}</Text>
@@ -108,9 +110,11 @@ export default function ConfirmarEntrega() {
               <Boton onPress={confirmar} cargando={enviando}>
                 {textos.botones.confirmarYFirmar}
               </Boton>
-              <Boton variante="secundario" deshabilitado={enviando} onPress={() => setNoLlego(true)}>
-                {textos.botones.noLoRecibi}
-              </Boton>
+              {!e.retiraEn ? (
+                <Boton variante="secundario" deshabilitado={enviando} onPress={() => setNoLlego(true)}>
+                  {textos.botones.noLoRecibi}
+                </Boton>
+              ) : null}
             </>
           ) : (
             <>

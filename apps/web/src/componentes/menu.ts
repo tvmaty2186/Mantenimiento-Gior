@@ -64,8 +64,8 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; alcance?: Alcance
   { href: '/admin/stock/depositos', texto: textos.menu.depositos, icono: 'stock', grupo: 'materiales', algunPermiso: ['stock.ver', 'articulos.administrar'], inicio: 'adentro' },
   { href: '/admin/herramientas', texto: textos.menu.herramientas, icono: 'herramientas', grupo: 'materiales', algunPermiso: ['herramientas.ver', 'herramientas.administrar'] },
   { href: '/admin/auditorias', texto: textos.menu.auditorias, icono: 'auditorias', grupo: 'materiales', algunPermiso: ['herramientas.ver', 'herramientas.auditar', 'herramientas.administrar'], inicio: 'adentro' },
-  { href: '/admin/entregas', texto: textos.menu.entregas, icono: 'entregas', grupo: 'materiales', algunPermiso: ['entregas.ver', 'entregas.registrar'] },
-  { href: '/admin/solicitudes', texto: textos.menu.solicitudes, icono: 'solicitudes', grupo: 'materiales', algunPermiso: ['solicitudes.ver', 'solicitudes.crear'] },
+  // Pedidos y entregas, en una sola pantalla (ADR 169).
+  { href: '/admin/solicitudes', texto: textos.menu.solicitudes, icono: 'solicitudes', grupo: 'materiales', algunPermiso: ['solicitudes.ver', 'solicitudes.crear', 'entregas.ver', 'entregas.registrar'] },
   // Trabajo
   { href: '/admin/formularios', texto: textos.menu.formularios, icono: 'formularios', grupo: 'configuracion', permiso: 'formularios.ver', inicio: 'configuracion' },
   { href: '/admin/planes', texto: textos.menu.planes, icono: 'planes', grupo: 'operacion', algunPermiso: ['planes.ver', 'planes.administrar'] },
@@ -131,9 +131,7 @@ export const ORDEN_INICIO = [
   '/admin/stock/depositos',
   '/admin/herramientas',
   '/admin/auditorias',
-  // Primero se pide y después se entrega (pedido del dueño, 21/12).
   '/admin/solicitudes',
-  '/admin/entregas',
 ];
 
 /** Grupos de la pantalla Configuración (ADR 059), con los ítems en este orden. */

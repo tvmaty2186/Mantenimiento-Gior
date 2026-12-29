@@ -60,7 +60,7 @@ reset role;
 
 select pruebas.como(:'tecnico');
 set local role authenticated;
-select is((select titulo from public.notificaciones where tipo = 'entrega.asignada'), 'Tenés cosas para retirar',
+select is((select titulo from public.notificaciones where tipo = 'entrega.asignada'), 'Tu pedido está listo para retirar',
   'El técnico recibe el aviso de la entrega');
 select ok((select cuerpo from public.notificaciones where tipo = 'entrega.asignada') like '%2 caja Guantes de nitrilo, 1 u Pinza amperométrica%',
   'El aviso dice qué tiene que retirar');

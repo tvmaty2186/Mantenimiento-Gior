@@ -38,16 +38,16 @@ select is((select titulo || '/' || cuerpo from public.notificaciones where entid
   'Se canceló: No enfría la cámara/Palermo · OT-000081', 'Cancelada: dice cuál');
 
 -- Pedidos: lo que está para retirar va aparte de los otros cambios.
-insert into public.solicitudes (empresa_id, numero, categoria, solicitante_id, para_usuario_id, estado) values (:'emp_a', 9, 'repuesto', :'tec', :'tec', 'para_retirar') returning id as sol \gset
+insert into public.solicitudes (empresa_id, numero, categoria, solicitante_id, para_usuario_id, estado) values (:'emp_a', 9, 'repuesto', :'admin_a', :'tec', 'para_retirar') returning id as sol \gset
 insert into public.solicitud_items (empresa_id, solicitud_id, orden, descripcion, unidad, cantidad) values (:'emp_a', :'sol', 1, 'Burlete', 'u', 2);
 select privado.avisos_solicitud(s, null) from public.solicitudes s where id = :'sol';
-select is((select titulo || '/' || cuerpo from public.notificaciones where tipo = 'solicitud.retirar'), 'Ya podés retirar tu pedido/2 u Burlete · SOL-000009', 'Dice qué hay para retirar');
+select is((select titulo || '/' || cuerpo from public.notificaciones where tipo = 'solicitud.retirar'), 'Está listo para retirar el pedido para tec/2 u Burlete · SOL-000009', 'Dice qué hay para retirar');
 set local session_replication_role = replica;
 update public.solicitudes set estado = 'rechazada' where id = :'sol';
 set local session_replication_role = origin;
 select privado.avisos_solicitud(s, 'Todavía tenés') from public.solicitudes s where id = :'sol';
-select is((select titulo || '/' || cuerpo from public.notificaciones where tipo = 'solicitud.estado'), 'Rechazaron tu pedido/Todavía tenés · SOL-000009', 'Rechazado: por qué');
-select is((select count(*)::int from public.notificaciones where entidad_id = :'sol' and usuario_id = :'tec'), 2, 'Un solo aviso por cambio, aunque la pida para sí');
+select is((select titulo || '/' || cuerpo from public.notificaciones where tipo = 'solicitud.estado' and usuario_id = :'tec'), 'Rechazaron tu pedido/Todavía tenés · SOL-000009', 'Rechazado: por qué');
+select is((select count(*)::int from public.notificaciones where entidad_id = :'sol' and usuario_id = :'tec'), 1, 'Un solo aviso por cambio: el de retirar le llega con la entrega');
 
 select privado.notificar(:'emp_a', :'tec', 'ot.vencida', repeat('a', 120), null, null, null, null);
 select is((select titulo from public.notificaciones where tipo = 'ot.vencida'), repeat('a', 79) || '…', 'Un título largo muestra que sigue');

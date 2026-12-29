@@ -60,7 +60,8 @@ export function FormularioEntrega({
   // Alta: por defecto se entrega en mano y el técnico confirma con su firma (ADR 083). Al editar, sigue como está.
   const [modo, setModo] = useState<ModoEntrega>(entrega?.modo ?? 'en_mano');
   const enMano = modo === 'en_mano';
-  const pideDeposito = enMano && usaStock && renglones.some((r) => r.articuloId);
+  // Sin elegir, sale del que tenga (ADR 169). Con uno solo no hay nada que elegir.
+  const pideDeposito = enMano && usaStock && depositos.length > 1 && renglones.some((r) => r.articuloId);
   const opcionesArticulos = articulos.map((a) => ({
     id: a.id,
     nombre: `${a.codigo} · ${a.nombre}`,
@@ -104,8 +105,8 @@ export function FormularioEntrega({
           </Campo>
           {enMano ? (
             pideDeposito ? (
-              <Campo etiqueta={textos.etiquetas.saleDelDeposito} error={e.depositoId}>
-                <ElegirConAlta alta="deposito" name="depositoId" opciones={depositos} inicial={depositos.length === 1 ? depositos[0]!.id : ''} />
+              <Campo etiqueta={textos.etiquetas.saleDelDeposito} opcional ayuda={textos.pedidos.depositoSolo} error={e.depositoId}>
+                <ElegirConAlta alta="deposito" name="depositoId" opciones={depositos} opcional />
               </Campo>
             ) : null
           ) : (

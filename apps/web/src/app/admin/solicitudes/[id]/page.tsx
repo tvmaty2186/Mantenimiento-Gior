@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { HandHelping } from 'lucide-react';
+import { HandHelping, PenLine } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
-import { repositorio, type AccionSolicitud, type Solicitud } from '@/lib/datos';
+import { repositorio } from '@/lib/datos';
 import { faltaItem } from '@/lib/datos/tipos';
 import Link from '@/componentes/Enlace';
 import { contexto } from '@/lib/contexto';
@@ -13,11 +13,13 @@ import { CATEGORIA_SOLICITUD, ESTADO_SOLICITUD, TIPO_ENTREGA_HERRAMIENTA, cantid
 import { diaConAnio, fechaHora } from '@/lib/fechas';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { HistorialPlegable } from '@/componentes/HistorialPlegable';
-import { AccionesSolicitud, DerivarSolicitud, EntregarHerramientaSolicitud, PrepararEntrega } from '../AccionesSolicitud';
+import { ComentarSolicitud, DerivarSolicitud, EntregarHerramientaSolicitud } from '../AccionesSolicitud';
+import { AccionesFicha } from '../ListaPedidos';
+import { accionesDePedido, estaCerrado } from '../acciones-pedido';
 import { TablaItemsSolicitud } from '../TablaItemsSolicitud';
 import { MailSolicitud } from '../MailSolicitud';
 
-export const metadata: Metadata = { title: 'Solicitud' };
+export const metadata: Metadata = { title: 'Pedido' };
 
 function Dato({ etiqueta, children, ancho }: { etiqueta: string; children: React.ReactNode; ancho?: boolean }) {
   return (
@@ -28,26 +30,12 @@ function Dato({ etiqueta, children, ancho }: { etiqueta: string; children: React
   );
 }
 
-/** Qué botones mostrar (lo mismo que controla public.cambiar_estado_solicitud). */
-function accionesPosibles(s: Solicitud, yo: string, p: { aprueba: boolean; apruebo: boolean; compras: boolean; panol: boolean }): AccionSolicitud[] {
-  const propia = s.solicitanteId === yo || s.paraId === yo;
-  const abierta = !['entregada', 'rechazada', 'cancelada'].includes(s.estado);
-  const a: AccionSolicitud[] = [];
-  if (s.estado === 'nueva' && p.apruebo) a.push('aprobar');
-  if (s.estado === 'en_compras' && p.compras) a.push('a_panol');
-  if (s.estado === 'en_panol' && p.panol) a.push('a_compras');
-  if (abierta && (propia || p.aprueba || p.compras || p.panol)) a.push('comentar');
-  if ((s.estado === 'nueva' && p.aprueba) || (s.estado === 'en_compras' && p.compras) || (s.estado === 'en_panol' && p.panol)) a.push('rechazar');
-  if (['nueva', 'en_compras', 'en_panol'].includes(s.estado) && propia) a.push('cancelar');
-  return a;
-}
-
 export default async function PaginaSolicitud({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string; actualizada?: string; preparada?: string; subido?: string; quitado?: string; herramienta?: string }>;
+  searchParams: Promise<{ creada?: string; actualizada?: string; subido?: string; quitado?: string; herramienta?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa) notFound();
@@ -65,7 +53,7 @@ export default async function PaginaSolicitud({
   };
   // Sin control de stock (configuración de la empresa) no se habla de stock en la solicitud (ADR 140).
   const veStock = empresa.usaStock && puede(permisos, 'stock.ver');
-  const prepara = p.panol && s.estado === 'en_panol';
+  const prepara = p.panol && (s.estado === 'en_panol' || s.estado === 'en_compras');
   const deriva = ['en_panol', 'en_compras'].includes(s.estado)
     && (p.aprueba || (s.estado === 'en_panol' && p.panol) || (s.estado === 'en_compras' && p.compras));
   // Herramientas con código: el pañol las entrega desde la solicitud y quien la recibe firma (ADR 097).
@@ -90,32 +78,25 @@ export default async function PaginaSolicitud({
   const enPanol = new Set(depositos.filter((d) => d.activo && d.tipo !== 'movil_tecnico').map((d) => d.id));
   const disponible = (articuloId: string) =>
     saldos.filter((x) => x.articuloId === articuloId && enPanol.has(x.depositoId)).reduce((t, x) => t + x.cantidad, 0);
-  const faltaStock = veStock && s.estado === 'nueva' && s.items.some((i) => !i.articuloId || disponible(i.articuloId) < i.cantidad);
-  const acciones = accionesPosibles(s, sesion.usuarioId, p);
+  const porEntregar = s.items.filter((i) => faltaItem(i) > 0);
+  // Los mismos botones que en la tarjeta de Pedidos (ADR 169).
+  const acciones = accionesDePedido(
+    { clase: 'pedido', estado: s.estado, categoria: s.categoria, paraId: s.paraId, solicitanteId: s.solicitanteId, puedoAprobar: p.apruebo, falta: porEntregar.length > 0, pendientes: [] },
+    { yo: sesion.usuarioId, panol: p.panol, compras: p.compras, aprueba: p.aprueba, herramientas: daHerramientas },
+  );
+  const comenta = !estaCerrado(s.estado) && (s.solicitanteId === sesion.usuarioId || s.paraId === sesion.usuarioId || p.aprueba || p.compras || p.panol);
   const derivaArea = deriva && areas.some((a) => a.activo && a.id !== s.areaId);
   // Pedir por mail lo que falta, todo o una parte, a otro sector (compras, proveedor – ADR 143).
-  const mandaMail = !['entregada', 'rechazada', 'cancelada'].includes(s.estado) && (p.aprueba || p.compras || p.panol)
+  const mandaMail = !estaCerrado(s.estado) && (p.aprueba || p.compras || p.panol)
     && s.items.some((i) => faltaItem(i) > 0);
   const reservado = s.items.some((i) => i.reservada > 0);
   // Entregas parciales (ADR 129): por renglón, cuánto se entregó, cuánto está en camino y cuánto falta.
   const conEntregas = s.entregas.length > 0;
-  const porEntregar = s.items.filter((i) => faltaItem(i) > 0);
   const veEntregas = puede(permisos, 'entregas.ver') || p.panol;
-  const aviso = q.creada ? textos.mensajes.solicitudCreada : q.herramienta ? textos.mensajes.herramientaEntregada : q.preparada ? textos.mensajes.entregaPreparada : q.actualizada ? textos.mensajes.solicitudActualizada : null;
+  const aviso = q.creada ? textos.mensajes.solicitudCreada : q.herramienta ? textos.mensajes.herramientaEntregada : q.actualizada ? textos.mensajes.solicitudActualizada : null;
   const e = ESTADO_SOLICITUD[s.estado];
   // Lo último que se escribió (por qué se rechazó, por ejemplo) se ve aunque el historial esté cerrado (ADR 162).
   const ultimoComentario = s.historial.filter((h) => h.comentario).at(-1);
-
-  // Orden de la ficha (ADR 140): qué se pide, la tabla de lo pedido y enseguida lo que hay que hacer.
-  const seccionAcciones = acciones.length > 0 ? (
-    <section aria-labelledby="acciones" className="hoja flex flex-col gap-4 p-5">
-      <h2 id="acciones" className="text-xl font-semibold">{textos.titulos.acciones}</h2>
-      {p.aprueba && !p.apruebo && s.estado === 'nueva' && s.solicitanteId === sesion.usuarioId ? (
-        <p className="text-texto-2">{textos.ayudas.apruebaOtro}</p>
-      ) : null}
-      <AccionesSolicitud id={s.id} version={s.version} acciones={acciones} />
-    </section>
-  ) : null;
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -129,7 +110,25 @@ export default async function PaginaSolicitud({
         }
       />
       {aviso ? <Alerta tono="exito">{aviso}</Alerta> : null}
-      {faltaStock ? <Alerta tono="alerta">{textos.mensajes.faltaStock}</Alerta> : null}
+      {p.aprueba && !p.apruebo && s.estado === 'nueva' && s.solicitanteId === sesion.usuarioId ? <p className="text-texto-2">{textos.ayudas.apruebaOtro}</p> : null}
+      {/* Lo que sigue, arriba de todo y a la vista. */}
+      <AccionesFicha
+        pedido={{
+          id: s.id,
+          version: s.version,
+          estado: s.estado,
+          para: s.paraNombre,
+          faltan: porEntregar.map((i) => ({
+            id: i.id,
+            descripcion: [i.descripcion, i.talle ? `${textos.etiquetas.talle} ${i.talle}` : null, i.observaciones].filter(Boolean).join(' · '),
+            unidad: i.unidad,
+            falta: faltaItem(i),
+          })),
+        }}
+        acciones={acciones}
+        sitios={sitios.filter((x) => x.activo).map((x) => ({ id: x.id, nombre: x.nombre }))}
+        depositos={depositosEntrega}
+      />
 
       <section aria-labelledby="datos" className="hoja flex flex-col gap-5 p-5">
         <h2 id="datos" className="text-xl font-semibold">{textos.etiquetas.queSePide}</h2>
@@ -138,7 +137,7 @@ export default async function PaginaSolicitud({
           <Dato etiqueta={textos.etiquetas.pedidoPor}>
             {s.solicitanteNombre} · <span className="numeros">{fechaHora(s.creadoEn)}</span>
           </Dato>
-          {s.areaNombre ? <Dato etiqueta={textos.etiquetas.area}>{s.areaNombre}</Dato> : null}
+          {s.areaNombre ? <Dato etiqueta={textos.etiquetas.areaDestino}>{s.areaNombre}</Dato> : null}
           {s.localNombre ? <Dato etiqueta={textos.etiquetas.local}>{s.localNombre}</Dato> : null}
           {s.tarea ? (
             <Dato etiqueta={textos.etiquetas.deLaTarea} ancho>
@@ -174,7 +173,6 @@ export default async function PaginaSolicitud({
         </div>
       </section>
 
-      {seccionAcciones}
       {daHerramientas ? (
         <section aria-labelledby="entregar-herramienta" className="hoja flex flex-col gap-4 p-5">
           <h2 id="entregar-herramienta" className="text-xl font-semibold">{textos.titulos.entregarHerramienta}</h2>
@@ -183,23 +181,6 @@ export default async function PaginaSolicitud({
           ) : (
             <p className="text-texto-2">{textos.mensajes.sinHerramientasDisponibles}</p>
           )}
-        </section>
-      ) : null}
-      {p.panol && s.estado === 'en_panol' && porEntregar.length > 0 ? (
-        <section aria-labelledby="preparar" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="preparar" className="text-xl font-semibold">{textos.botones.prepararEntrega}</h2>
-          <PrepararEntrega
-            id={s.id}
-            version={s.version}
-            sitios={sitios.filter((x) => x.activo).map((x) => ({ id: x.id, nombre: x.nombre }))}
-            depositos={depositosEntrega}
-            items={porEntregar.map((i) => ({
-              id: i.id,
-              descripcion: `${i.descripcion}${i.talle ? ` · ${textos.etiquetas.talle} ${i.talle}` : ''}${i.observaciones ? ` · ${i.observaciones}` : ''}`,
-              unidad: i.unidad,
-              falta: faltaItem(i),
-            }))}
-          />
         </section>
       ) : null}
       {derivaArea || mandaMail ? (
@@ -249,6 +230,11 @@ export default async function PaginaSolicitud({
                     )}
                     <Insignia tono={estadoDeEntrega(en).tono}>{estadoDeEntrega(en).texto}</Insignia>
                     <span className="numeros text-sm text-texto-2">{fechaHora(en.creadoEn)}</span>
+                    {en.estado === 'pendiente' && s.paraId === sesion.usuarioId ? (
+                      <BotonEnlace href={`/admin/entregas/${encodeURIComponent(en.id)}`} icono={<PenLine className="size-5" />}>
+                        {textos.botones.confirmarYFirmar}
+                      </BotonEnlace>
+                    ) : null}
                     <span className="min-w-0 flex-1 basis-full [overflow-wrap:anywhere] text-sm">
                       {en.items
                         .map((x) => {
@@ -286,6 +272,12 @@ export default async function PaginaSolicitud({
           ) : null}
         </section>
       ) : null}
+      {comenta ? (
+        <section aria-labelledby="comentar" className="hoja flex flex-col gap-4 p-5">
+          <h2 id="comentar" className="text-xl font-semibold">{textos.botones.comentar}</h2>
+          <ComentarSolicitud id={s.id} version={s.version} />
+        </section>
+      ) : null}
       <HistorialPlegable
         titulo={textos.titulos.historial}
         cantidad={s.historial.length}
@@ -315,7 +307,7 @@ export default async function PaginaSolicitud({
         entidad="solicitud"
         entidadId={s.id}
         archivos={archivos}
-        puedeSubir={!['entregada', 'rechazada', 'cancelada'].includes(s.estado)}
+        puedeSubir={!estaCerrado(s.estado)}
         subido={!!q.subido}
         quitado={!!q.quitado}
       />

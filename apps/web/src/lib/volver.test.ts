@@ -30,7 +30,7 @@ describe('destinoVolver (ADR 084)', () => {
   it('va a la lista de la sección', () => {
     expect(destinoVolver('/admin/ordenes')).toBe('/admin');
     expect(destinoVolver('/admin/ordenes/ot-3/informe')).toBe('/admin/ordenes');
-    expect(destinoVolver('/admin/entregas/ent-4?confirmada=1')).toBe('/admin/entregas');
+    expect(destinoVolver('/admin/entregas/ent-4?confirmada=1')).toBe('/admin/solicitudes');
     expect(destinoVolver('/local/tickets/tk-5')).toBe('/local');
   });
 });

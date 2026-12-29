@@ -38,9 +38,6 @@ set local role authenticated;
 select public.crear_solicitud(:'emp_a', 'epp', null, null, null, false, null, jsonb_build_array(
   jsonb_build_object('articulo_id', :'guantes', 'cantidad', 1, 'observaciones', 'Zurdo'))) as sol2 \gset
 select pruebas.como(:'admin_a');
-select public.cambiar_estado_solicitud(:'sol2', 'aprobar', null, (select version from public.solicitudes where id = :'sol2'));
-select public.cambiar_estado_solicitud(:'sol2', 'a_panol', null, (select version from public.solicitudes where id = :'sol2'))
- where (select estado from public.solicitudes where id = :'sol2') <> 'en_panol';
 select public.entregar_solicitud(:'sol2', null, 'en_mano', null, null, null, (select version from public.solicitudes where id = :'sol2')) as ent \gset
 select public.registrar_entrega_en_mano(:'emp_a', :'juan', null, null, jsonb_build_array(
   jsonb_build_object('articulo_id', :'guantes', 'cantidad', 1, 'observaciones', ' Par nuevo '),

@@ -24,7 +24,7 @@ set local role authenticated;
 insert into public.herramientas (empresa_id, codigo, nombre) values (:'emp_b', 'OTR-01', 'Otra') returning id as otra \gset
 reset role;
 
--- El técnico pide 2 herramientas; el admin aprueba y va al pañol.
+-- El técnico pide 2 herramientas; van al pañol.
 select pruebas.como(:'tecnico');
 set local role authenticated;
 select public.crear_solicitud(:'emp_a', 'herramienta', null, null, null, false, 'Para la obra',
@@ -35,7 +35,7 @@ reset role;
 
 select pruebas.como(:'admin_a');
 set local role authenticated;
-select is(public.cambiar_estado_solicitud(:'s1', 'aprobar', null, 1)::text, 'en_panol', 'Aprobada, al pañol');
+select is((select estado::text from public.solicitudes where id = :'s1'), 'en_panol', 'Al pañol, sin aprobar');
 select (select version from public.solicitudes where id = :'s1') as v1 \gset
 select throws_ok(format($$ select public.entregar_herramienta_solicitud(%L, %L, 'prestamo', null, %s) $$, :'s1', :'otra', :'v1'),
   '22023', 'Elegí una herramienta de la empresa.', 'Herramienta de otra empresa');

@@ -16,6 +16,8 @@ export interface EntregaPorConfirmar {
   tipo: 'articulos' | 'prestamo' | 'asignacion';
   /** Herramienta prestada: hasta cuándo la tiene. */
   devolverAntes: string | null;
+  /** Todavía no la tiene: dónde la retira. Al tenerla, firma y queda entregada (ADR 169). */
+  retiraEn: string | null;
   numero: number;
   nota: string | null;
   creadoEn: string;
@@ -32,6 +34,7 @@ export async function entregasPorConfirmar(empresaId: string): Promise<EntregaPo
     id: e.id,
     tipo: e.tipo ?? 'articulos',
     devolverAntes: e.devolver_antes ?? null,
+    retiraEn: e.retira_en ?? null,
     numero: Number(e.numero),
     nota: e.nota ?? null,
     creadoEn: e.creado_en,

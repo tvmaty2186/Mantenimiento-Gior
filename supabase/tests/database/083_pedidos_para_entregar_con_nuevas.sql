@@ -13,6 +13,8 @@ set local role authenticated;
 select public.crear_empresa('Empresa A', :'admin_a') as emp_a \gset
 select public.crear_empresa('Empresa B', :'admin_b') as emp_b \gset
 reset role;
+-- El trámite con aprobación sigue en la base aunque la pantalla ya no lo ofrezca (ADR 169).
+update public.tipos_solicitud set requiere_aprobacion = true where empresa_id = :'emp_a';
 
 select pruebas.como(:'admin_a');
 set local role authenticated;

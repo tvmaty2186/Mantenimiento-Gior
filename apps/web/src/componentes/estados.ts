@@ -126,6 +126,8 @@ export const TIPO_MOVIMIENTO: Record<TipoMovimientoStock, string> = {
 
 /** Estado del stock de un artículo frente a su mínimo. */
 export function estadoStock(total: number, minimo: number): { tono: TonoEstado; texto: string } {
+  // En negativo: se entregó algo que no estaba cargado (ADR 169).
+  if (total < 0) return { tono: 'peligro', texto: textos.estados.faltaIngreso };
   if (total <= 0) return { tono: 'peligro', texto: textos.estados.sinStock };
   if (total < minimo) return { tono: 'alerta', texto: textos.estados.bajoMinimo };
   return { tono: 'exito', texto: textos.estados.conStock };

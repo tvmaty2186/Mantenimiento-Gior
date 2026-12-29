@@ -160,6 +160,9 @@ Distancia y `dentro_radio` se calculan en el servidor (trigger/función) compara
 (articulo_id o descripción libre, observaciones (ADR 167), categoría, cantidad) y `entrega_recepciones` (inmutable: nombre de quien recibe, firma o
 firma escrita, ítems, entregado_por, hora_servidor, hash_contenido). `depositos.sitio_id` ubica un depósito en un sitio.
 
+**Pedidos (ADR 169):** `public.pedidos(empresa, cerrados)` junta `solicitudes` y las `entregas_programadas` sin solicitud para la pantalla única.
+`tipos_solicitud.requiere_aprobacion` queda en `false`; el saldo de stock puede ser negativo.
+
 **Implementado (ADR 036):** `herramientas` (código, nombre, marca, nro_serie, modalidad, plazo_dias, estado),
 `asignaciones_herramienta` (tecnico_id, modalidad, motivo, entregada_en, devolucion_prevista_en, devuelta_en,
 estado_devolucion, nota; una abierta por herramienta) y `herramienta_movimientos` (inmutable: entrega, devolución,

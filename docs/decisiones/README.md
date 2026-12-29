@@ -173,3 +173,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [166](166-nombres-de-roles.md) | Administrador, Coordinador y Supervisor regional pasan a Gerente, Jefe de área y Coordinador regional; las funciones usan `roles.clave` | Aceptada |
 | [167](167-observaciones-del-pedido.md) | Descripción u observaciones siempre habilitada en cada renglón de una solicitud | Aceptada |
 | [168](168-publicar-sin-cortar-a-nadie.md) | Clave fija de acciones del servidor y no perder lo escrito cuando se publica una versión | Aceptada |
+| [169](169-pedidos-en-una-pantalla.md) | Pedidos y entregas en una sola pantalla: sin autorizaciones, entregar en un toque aunque no figure stock | Aceptada |

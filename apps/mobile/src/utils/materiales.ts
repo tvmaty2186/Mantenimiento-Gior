@@ -15,7 +15,7 @@ export type EstadoSolicitud = 'nueva' | 'en_compras' | 'en_panol' | 'para_retira
 
 export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { tono: Tono; texto: string }> = {
   nueva: { tono: 'info', texto: textos.estados.nueva },
-  en_panol: { tono: 'alerta', texto: textos.estados.enPanol },
+  en_panol: { tono: 'alerta', texto: textos.pedidos.enPreparacion },
   en_compras: { tono: 'alerta', texto: textos.estados.enCompras },
   para_retirar: { tono: 'info', texto: textos.estados.paraRetirar },
   entregada: { tono: 'exito', texto: textos.estados.entregada },

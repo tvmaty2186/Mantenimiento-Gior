@@ -1926,13 +1926,6 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { id: data as string } };
   },
 
-  async entregar(_empresaId, id) {
-    const sb = await clienteServidor();
-    const { error } = await sb.rpc('dar_entrega', { p_entrega: id });
-    if (error) return traducir(error);
-    return { ok: true, datos: undefined };
-  },
-
   async cancelarEntrega(_empresaId, id, motivo, version) {
     const sb = await clienteServidor();
     const { error } = await sb.rpc('cancelar_entrega_programada', { p_entrega: id, p_motivo: motivo, p_version: version });
@@ -2011,15 +2004,6 @@ export const repositorioSupabase: Repositorio = {
     if (grupo === 'hacer') q = q.not('tipo', 'in', `(${AVISOS_PARA_SABER.join(',')})`);
     const { error } = await q;
     if (error) throw error;
-  },
-
-  async solicitudes(empresaId) {
-    const sb = await clienteServidor();
-    const { data, error } = await sb.from('solicitudes').select(COLUMNAS_SOLICITUD).eq('empresa_id', empresaId).order('numero', { ascending: false }).limit(500);
-    if (error) throw error;
-    const filas = (data ?? []) as any[];
-    const n = await nombres(empresaId, filas.flatMap((f) => [f.solicitante_id, f.para_usuario_id]));
-    return filas.map((f) => aSolicitudResumen(f, n));
   },
 
   async solicitud(empresaId, id) {
@@ -2268,16 +2252,21 @@ export const repositorioSupabase: Repositorio = {
     return leerDias(data);
   },
 
-  async solicitudesParaEntregar(empresaId) {
+  async pedidos(empresaId, cerrados) {
     const sb = await clienteServidor();
-    const { data, error } = await sb.rpc('solicitudes_para_entregar', { p_empresa: empresaId });
+    const { data, error } = await sb.rpc('pedidos', { p_empresa: empresaId, p_cerrados: cerrados });
     if (error) throw error;
-    return ((data ?? []) as any[]).map((s) => ({
-      id: s.id, numero: Number(s.numero), estado: s.estado, paraNombre: s.para ?? '', localNombre: s.local ?? null, creadoEn: s.creado_en,
-      puedoAprobar: s.puedo_aprobar === true,
-      items: ((s.items ?? []) as any[]).map((i) => ({
-        id: i.id, descripcion: i.descripcion, observaciones: i.observaciones ?? null, unidad: i.unidad, talle: i.talle ?? null,
-        cantidad: Number(i.cantidad), entregada: Number(i.entregada), enCamino: Number(i.en_camino),
+    return ((data ?? []) as any[]).map((p) => ({
+      clase: p.clase, id: p.id, numero: Number(p.numero), estado: p.estado, version: Number(p.version), categoria: p.categoria ?? null,
+      tipoNombre: p.tipo ?? null, urgente: p.urgente === true, motivo: p.motivo ?? null, creadoEn: p.creado_en, paraId: p.para_id, paraNombre: p.para ?? '',
+      localNombre: p.local ?? null, solicitanteId: p.solicitante_id ?? null, puedoAprobar: p.puedo_aprobar === true,
+      items: ((p.items ?? []) as any[]).map((i) => ({
+        id: i.id, articuloId: i.articulo_id ?? null, descripcion: i.descripcion, observaciones: i.observaciones ?? null, unidad: i.unidad, talle: i.talle ?? null,
+        fotoId: i.foto_id ?? null, cantidad: Number(i.cantidad), entregada: Number(i.entregada), enCamino: Number(i.en_camino),
+        stock: i.stock === null || i.stock === undefined ? null : Number(i.stock),
+      })),
+      pendientes: ((p.pendientes ?? []) as any[]).map((e) => ({
+        id: e.id, version: Number(e.version), modo: e.modo, dada: e.modo === 'en_mano' || e.dada === true, sitioNombre: e.sitio ?? null, creadoEn: e.creado_en,
       })),
     }));
   },

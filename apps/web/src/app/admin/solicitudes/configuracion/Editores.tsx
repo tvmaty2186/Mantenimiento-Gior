@@ -36,7 +36,7 @@ export function TipoSolicitudEditable({ tipo, areas, areaNombre }: { tipo: TipoS
       <li className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2">
         <span className="min-w-32 flex-1 font-semibold [overflow-wrap:anywhere]">{tipo.nombre}</span>
         <span className="text-texto-2">
-          {CATEGORIA_SOLICITUD[tipo.categoria]} · {textos.etiquetas.pideAprobacion}: {tipo.requiereAprobacion ? textos.botones.si : textos.botones.no} ·{' '}
+          {CATEGORIA_SOLICITUD[tipo.categoria]} ·{' '}
           {textos.etiquetas.loAtiende}: {areaNombre}
         </span>
         {tipo.requiereLocal ? <Insignia tono="neutro">{textos.estados.conLocal}</Insignia> : null}
@@ -80,7 +80,6 @@ export function TipoSolicitudEditable({ tipo, areas, areaNombre }: { tipo: TipoS
           </Campo>
         </div>
         <div className="flex flex-wrap gap-x-6">
-          <Casilla name="requiereAprobacion" value="si" etiqueta={textos.etiquetas.necesitaAprobacion} defaultChecked={tipo?.requiereAprobacion ?? true} />
           <Casilla name="requiereLocal" value="si" etiqueta={textos.etiquetas.llevaLocal} defaultChecked={tipo?.requiereLocal ?? false} />
           {tipo ? <Casilla name="activo" value="si" etiqueta={textos.etiquetas.activo} defaultChecked={tipo.activo} /> : null}
         </div>

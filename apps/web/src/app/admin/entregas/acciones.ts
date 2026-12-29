@@ -88,7 +88,7 @@ export async function guardarEntrega(_previo: EstadoEntrega, formulario: FormDat
   const repo = await repositorio();
   const res = await repo.guardarEntrega(empresa.id, id, { ...r.data, items }, version);
   if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath('/admin/entregas');
+  revalidatePath('/admin/solicitudes', 'layout');
   redirect(`/admin/entregas/${res.datos.id}?${id ? 'guardado' : 'creado'}=1`);
 }
 
@@ -107,7 +107,7 @@ async function entregarEnMano(formulario: FormData): Promise<EstadoEntrega> {
       ? { errores: { depositoId: res.mensaje }, mensaje: 'Revisá los campos marcados.' }
       : { mensaje: res.mensaje };
   }
-  revalidatePath('/admin/entregas');
+  revalidatePath('/admin/solicitudes', 'layout');
   redirect(`/admin/entregas/${res.datos.id}?enMano=1`);
 }
 
@@ -124,7 +124,7 @@ export async function confirmarEntrega(id: string, herramientaId: string | null,
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const res = await (await repositorio()).confirmarEntrega(empresa.id, id, trazos as never);
   if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath(herramientaId ? '/admin/herramientas' : '/admin/entregas');
+  revalidatePath(herramientaId ? '/admin/herramientas' : '/admin/solicitudes', 'layout');
   redirect(`${herramientaId ? `/admin/herramientas/${encodeURIComponent(herramientaId)}` : `/admin/entregas/${id}`}?confirmada=1`);
 }
 
@@ -136,18 +136,8 @@ export async function rechazarEntrega(id: string, herramientaId: string | null, 
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const res = await (await repositorio()).rechazarEntrega(empresa.id, id, motivo.slice(0, 250));
   if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath(herramientaId ? '/admin/herramientas' : '/admin/entregas');
+  revalidatePath(herramientaId ? '/admin/herramientas' : '/admin/solicitudes', 'layout');
   redirect(`${herramientaId ? `/admin/herramientas/${encodeURIComponent(herramientaId)}` : `/admin/entregas/${id}`}?rechazada=1`);
-}
-
-/** Se la dan al técnico (retiro en pañol): le llega a su app para firmarla (ADR 159). */
-export async function registrarEntrega(id: string, _previo: EstadoEntrega, _formulario: FormData): Promise<EstadoEntrega> {
-  const { empresa } = await contexto();
-  if (!empresa) return { mensaje: 'Elegí una empresa.' };
-  const res = await (await repositorio()).entregar(empresa.id, id);
-  if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath('/admin/entregas');
-  redirect(`/admin/entregas/${id}?enMano=1`);
 }
 
 export async function cancelarEntrega(id: string, version: number, _previo: EstadoEntrega, formulario: FormData): Promise<EstadoEntrega> {
@@ -157,6 +147,6 @@ export async function cancelarEntrega(id: string, version: number, _previo: Esta
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const res = await (await repositorio()).cancelarEntrega(empresa.id, id, motivo.slice(0, 300), version);
   if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath('/admin/entregas');
+  revalidatePath('/admin/solicitudes', 'layout');
   redirect(`/admin/entregas/${id}`);
 }

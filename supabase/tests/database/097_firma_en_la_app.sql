@@ -28,13 +28,13 @@ insert into public.herramientas (empresa_id, codigo, nombre) values (:'emp_a', '
 select public.guardar_entrega_programada(:'emp_a', null, :'tecnico', :'sitio', null, '[{"descripcion":"Guantes","categoria":"epp","cantidad":2}]') as ent \gset
 reset role;
 
--- Retiro en el pañol: antes de que se la den no hay nada para firmar.
+-- Retiro en el pañol: le aparece dónde retirarla y la puede firmar cuando la tiene (ADR 169).
 select pruebas.como(:'tecnico');
 set local role authenticated;
-select throws_ok(format($$ select public.confirmar_entrega(%L, %L) $$, :'ent', :firma), '22023', 'Todavía no te la dieron: retirala en el pañol.', 'Sin retirarla no se firma');
-select throws_ok(format($$ select public.rechazar_entrega(%L, 'No') $$, :'ent'), '22023', null, 'Ni se rechaza');
+select is(public.entregas_para_confirmar(:'emp_a') -> 0 ->> 'retira_en', 'Taller', 'Dice dónde se retira');
+select throws_ok(format($$ select public.rechazar_entrega(%L, 'No') $$, :'ent'), '22023', null, 'Sin que se la den no hay nada que rechazar');
 select throws_ok(format($$ select public.dar_entrega(%L) $$, :'ent'), '42501', null, 'El técnico no se entrega a sí mismo');
-select is(jsonb_array_length(public.entregas_para_confirmar(:'emp_a')), 0, 'No figura para firmar');
+select is(jsonb_array_length(public.entregas_para_confirmar(:'emp_a')), 1, 'Figura para firmar');
 reset role;
 select pruebas.como(:'admin_b');
 set local role authenticated;
@@ -104,7 +104,6 @@ select public.crear_solicitud(:'emp_a', 'herramienta', null, null, null, false, 
 reset role;
 select pruebas.como(:'admin_a');
 set local role authenticated;
-select public.cambiar_estado_solicitud(:'sol', 'aprobar', null, 1);
 select public.entregar_herramienta_solicitud(:'sol', :'pinza', 'asignacion', null, (select version from public.solicitudes where id = :'sol')) as a4 \gset
 reset role;
 select pruebas.como(:'tecnico');

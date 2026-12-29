@@ -32,5 +32,7 @@ export function destinoVolver(ruta: string): string | null {
   if (partes[1] === 'usuarios') return '/admin/personal';
   // Una recorrida se arma desde Informes diarios; `/admin/recorridas` no es una pantalla (ADR 158).
   if (partes[1] === 'recorridas') return '/admin/informes';
+  // Las entregas están en Pedidos (ADR 169).
+  if (partes[1] === 'entregas') return '/admin/solicitudes';
   return partes.length === 2 ? `/${partes[0]}` : `/${partes[0]}/${partes[1]}`;
 }

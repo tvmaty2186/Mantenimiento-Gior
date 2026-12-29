@@ -6,10 +6,10 @@ test.describe('Botón Volver', () => {
   test('vuelve a la pantalla anterior y no aparece en el inicio', async ({ page }) => {
     await ingresar(page);
     await expect(page.getByRole('link', { name: 'Volver', exact: true })).toHaveCount(0);
-    await page.goto('/admin/entregas');
+    await page.goto('/admin/solicitudes?ver=firmar');
     await page.goto('/admin/entregas/ent-4');
     await page.getByRole('link', { name: 'Volver', exact: true }).click();
-    await expect(page).toHaveURL(/\/admin\/entregas$/);
+    await expect(page).toHaveURL(/\/admin\/solicitudes\?ver=firmar$/);
   });
 
   test('si se entra directo (desde un aviso), va a la lista de la sección', async ({ page, context }) => {

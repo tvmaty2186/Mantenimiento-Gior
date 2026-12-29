@@ -152,7 +152,7 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | **Agregar tarea** | Botón | Abre **Nueva tarea** | Hoy y ayer |
 | **Recorrido** | Sección (al final) | Ayuda "Las llegadas y salidas las marca el sistema solo, con el GPS del celular." y, por cada local, "Llegó 10:05 · Se fue 11:20 · 1 h 15 min". Si seguís ahí: "Sigue ahí"; si el celular dejó de mandar la ubicación: "Sin ubicación desde las hh:mm" (ADR 145) | Siempre. Sin locales: "No estuviste en ningún local este día." |
 | **Materiales usados** | Sección (debajo de Recorrido) | Todo lo que usaste ese día: "2,5 m · Burlete de goma" y abajo la hora, la OT ("OT 123") o la tarea, y el local. Sale de las OT que finalizaste (ADR 149) y de tus tareas (ADR 150) | Siempre. Sin nada: "No se anotaron materiales usados este día." |
-| **Solicitudes** | Sección (al final) | Lo que pediste ese día: "SOL 9" (y la OT si es de una), "De la tarea: …" si la pediste desde una tarea (sale en el día de la tarea), qué pediste, el motivo, el estado (Nueva, En el pañol, En compras, Para retirar, Entregada, Rechazada, Cancelada), **Urgente** si lo marcaste y la hora | Siempre. Sin pedidos: "No hubo solicitudes de materiales este día." |
+| **Pedidos del día** | Sección (al final) | Lo que pediste ese día: "SOL 9" (y la OT si es de una), "De la tarea: …" si la pediste desde una tarea (sale en el día de la tarea), qué pediste, el motivo, el estado (En preparación, En compras, Para retirar, Entregada, Rechazada, Cancelada), **Urgente** si lo marcaste y la hora | Siempre. Sin pedidos: "No hubo solicitudes de materiales este día." |
 | **Nueva tarea** / **Editar tarea** | Formulario | **Dónde la hiciste** (lista de tus locales con **Buscar local**, o **Otro lugar** para escribirlo; **Cambiar** vuelve a elegir) y **Qué hiciste** (hasta 2000 letras). Después **Materiales usados** (ayuda "Si usaste materiales en esta tarea, anotalos acá."; por material **Descripción**, **Cantidad**, **Unidad** y **Quitar**; botón **Agregar material**) y **Pedido de materiales** (ayuda "Si te falta algo, pedilo: se guarda la tarea y el pedido queda unido a ella."; botón **Pedir materiales**). Botones **Guardar tarea**, **Borrar tarea** (solo al editar) y **Cancelar** | Al tocar Agregar tarea o una tarea |
 
 **Captura:** `tecnicos/app/informe-diario`, `tecnicos/app/informe-nueva-tarea`
@@ -399,9 +399,9 @@ cargada, avisa "El local no tiene dirección cargada.".
 5. En **Fotos (opcional)** tocá **Sacar foto** o **Elegir de la galería** para mostrar lo que necesitás ("Sacale una
    foto a lo que necesitás (la pieza rota, la etiqueta). Hasta 4."). Cada foto tiene **Quitar foto N**.
 6. Si hace falta ya, tocá **Es urgente**. Podés escribir el **Motivo**.
-7. Tocá **Enviar pedido**. Las fotos quedan en **Fotos y archivos** de la solicitud (las ve el pañol en el panel). Si
-   alguna no sube: "La solicitud se envió, pero una foto no se pudo subir."
-**Resultado:** en **Mis pedidos** ves cada pedido con su estado: Nueva, En el pañol, En compras, Para retirar,
+7. Tocá **Enviar pedido**. Las fotos quedan en **Fotos y archivos** del pedido (las ve el pañol en el panel). Si
+   alguna no sube: "El pedido se envió, pero una foto no se pudo subir."
+**Resultado:** en **Mis pedidos** ves cada pedido con su estado: En preparación, En compras, Para retirar,
 Entregada, Rechazada o Cancelada.
 Si el pañol te dio una parte, abajo de cada renglón ves qué te dieron, qué tenés para retirar y qué falta (ejemplo:
 "Te dieron 4 · Para retirar 2 · Falta 4"). Cuando te dieron todo, esa línea desaparece. Datos demo: SOL-000008 de
@@ -413,6 +413,13 @@ Si el pañol te dio una parte, abajo de cada renglón ves qué te dieron, qué t
 **Vencida** en rojo. Arriba, **Entregas por confirmar** (con **Por confirmar** y el botón **Confirmar y firmar**) si te dieron algo
 (EPP, ropa, insumos o una herramienta, que dice **Prestada** o **Asignada**) que todavía no firmaste. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
 y **Hay que reponer** o **Reponer pronto** cuando corresponde.
+
+### Retirar un pedido que está listo
+1. Te llega "Tu pedido está listo para retirar", con el lugar y qué es. También está en **Herramientas y EPP** › **Entregas por confirmar**, con "Listo para retirar en …".
+2. Pasá a buscarlo. **Cuando lo tengas**, tocá **Confirmar y firmar**, firmá y tocá **Confirmar y firmar**.
+**Resultado:** "Listo. Quedó firmado que lo recibiste." El pedido queda **Entregada**; el pañol no tiene que registrar nada.
+Mientras no lo tenés no aparece **No lo recibí**.
+**Captura:** `tecnicos/app/retirar-pedido`
 
 ### Confirmar algo que te entregaron
 1. Te llega el aviso "Juan Pérez te entregó: 1 par Botines de seguridad" o "Te prestaron: Taladro percutor". Tocalo y tocá **Confirmar y firmar**.

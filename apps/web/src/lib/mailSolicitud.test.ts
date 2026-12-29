@@ -11,12 +11,12 @@ const d: DatosMailSolicitud = {
 
 describe('mail de la solicitud (ADR 143)', () => {
   it('asunto y texto con solo los renglones elegidos', () => {
-    expect(asuntoMail(d)).toBe('URGENTE · Solicitud SOL-000003 · EPP · Palermo');
+    expect(asuntoMail(d)).toBe('URGENTE · Pedido SOL-000003 · EPP · Palermo');
     const c = cuerpoMail(d);
     expect(c).toContain('1. 2 u Gafas de seguridad - Con lente oscuro');
     expect(c).toContain('2. 1 u Camisa (talle L)');
     expect(c).toContain('Cotizar por favor');
-    expect(c).toContain('Ver la solicitud: https://x/admin/solicitudes/1');
+    expect(c).toContain('Ver el pedido: https://x/admin/solicitudes/1');
   });
   it('mailto con varios destinatarios y texto codificado', () => {
     const m = enlaceMailto('a@x.com; b@x.com', d);

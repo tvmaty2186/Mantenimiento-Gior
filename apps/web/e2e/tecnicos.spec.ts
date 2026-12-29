@@ -196,7 +196,7 @@ test.describe('Técnicos: informe diario (ADR 144)', () => {
     await expect(page.getByRole('region', { name: 'Días con actividad' }).getByRole('link').first()).toBeVisible();
   });
 
-  test('abajo de todo, los materiales usados y las solicitudes del día, unidas a su tarea (ADR 150 y 151)', async ({ page }) => {
+  test('abajo de todo, los materiales usados y los pedidos del día, unidas a su tarea (ADR 150 y 151)', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await ingresar(page);
     await page.goto('/admin/tecnicos/usr-tec/informe');
@@ -207,9 +207,9 @@ test.describe('Técnicos: informe diario (ADR 144)', () => {
     await expect(fila).toContainText('2,5 m');
     await expect(fila).toContainText('Ajusté la puerta de la cámara de frío');
     await expect(fila).toContainText('Palermo');
-    const solicitudes = page.getByRole('region', { name: /Solicitudes/ });
+    const solicitudes = page.getByRole('region', { name: /Pedidos del día/ });
     await expect(solicitudes).toContainText('5 m Burlete de goma');
-    await expect(solicitudes).toContainText('Nueva');
+    await expect(solicitudes).toContainText('Por resolver');
     // ADR 151: el pedido hecho desde la tarea queda unido a ella, en los dos sentidos.
     await expect(solicitudes).toContainText('De la tarea: Ajusté la puerta de la cámara de frío');
     await expect(page.getByRole('region', { name: /Otras tareas/ })).toContainText('Pedidos: SOL-000009');

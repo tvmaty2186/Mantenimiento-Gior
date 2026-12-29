@@ -82,11 +82,11 @@ export const TIPOS_AVISO = {
   'vehiculo.gestion': { grupo: 'gestion', etiqueta: 'Un vehículo necesita algo', permisos: ['vehiculos.administrar'], destino: 'gestion' },
   'ot.finalizada': { grupo: 'gestion', etiqueta: 'Una OT terminó y falta validarla', permisos: ['ordenes.validar'], destino: 'gestion' },
   // Solicitudes de ropa, EPP, herramientas, repuestos y compras (ADR 035).
-  'solicitud.estado': { grupo: 'solicitudes', etiqueta: 'Cambia el estado de mi solicitud', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
+  'solicitud.estado': { grupo: 'solicitudes', etiqueta: 'Hay novedades de mi pedido', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
   'solicitud.retirar': { grupo: 'solicitudes', etiqueta: 'Mi pedido está listo para retirar', permisos: ['solicitudes.crear', 'solicitudes.ver'], destino: 'propio' },
-  'solicitud.nueva': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para aprobar', permisos: ['solicitudes.aprobar'], destino: 'gestion' },
-  'solicitud.panol': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para preparar', permisos: ['entregas.registrar'], destino: 'gestion' },
-  'solicitud.compras': { grupo: 'solicitudes', etiqueta: 'Hay una solicitud para comprar', permisos: ['solicitudes.gestionar_area'], destino: 'gestion' },
+  'solicitud.nueva': { grupo: 'solicitudes', etiqueta: 'Hay un pedido para aprobar', permisos: ['solicitudes.aprobar'], destino: 'gestion' },
+  'solicitud.panol': { grupo: 'solicitudes', etiqueta: 'Hay un pedido para entregar', permisos: ['entregas.registrar'], destino: 'gestion' },
+  'solicitud.compras': { grupo: 'solicitudes', etiqueta: 'Hay un pedido para comprar', permisos: ['solicitudes.gestionar_area'], destino: 'gestion' },
   // Pañol, administración y compras.
   'entrega.recibida': { grupo: 'panol', etiqueta: 'El técnico recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
   'entrega.rechazada': { grupo: 'panol', etiqueta: 'El técnico dice que no recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },

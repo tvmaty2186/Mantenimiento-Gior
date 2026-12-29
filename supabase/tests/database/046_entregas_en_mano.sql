@@ -82,10 +82,15 @@ select pruebas.como(:'admin_a');
 set local role authenticated;
 insert into public.depositos (empresa_id, nombre) values (:'emp_a', 'Pañol central') returning id as deposito \gset
 select public.mover_stock(:'emp_a', 'ingreso', :'botines', :'deposito', 5);
-select throws_ok(format($$ select public.registrar_entrega_en_mano(%L, %L, null, null, '[{"articulo_id":"%s","cantidad":1}]') $$,
-  :'emp_a', :'tecnico', :'botines'), '22023', 'Elegí de qué depósito sale.', 'Con stock hay que decir de dónde sale');
-select throws_ok(format($$ select public.registrar_entrega_en_mano(%L, %L, %L, null, '[{"articulo_id":"%s","cantidad":9}]') $$,
-  :'emp_a', :'tecnico', :'deposito', :'botines'), '22023', null, 'No entrega más de lo que hay');
+-- ADR 169: sin elegir depósito sale del que tiene, y se entrega aunque el sistema diga que no alcanza.
+select public.registrar_entrega_en_mano(:'emp_a', :'tecnico', null, null,
+  jsonb_build_array(jsonb_build_object('articulo_id', :'botines', 'cantidad', 9))) as e3 \gset
+select is((select deposito_id from public.entregas_programadas where id = :'e3'), :'deposito'::uuid, 'El depósito se elige solo');
+reset role;
+select is(privado.saldo_stock(:'botines', :'deposito'), -4::numeric, 'Entrega más de lo que figura: queda en negativo');
+select pruebas.como(:'admin_a');
+set local role authenticated;
+select public.cancelar_entrega_programada(:'e3', 'Se deshizo', 1);
 select public.registrar_entrega_en_mano(:'emp_a', :'tecnico', :'deposito', null,
   jsonb_build_array(jsonb_build_object('articulo_id', :'botines', 'cantidad', 2))) as e2 \gset
 reset role;

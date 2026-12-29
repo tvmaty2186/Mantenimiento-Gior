@@ -91,7 +91,8 @@ export function botonesInicio(permisos: ReadonlySet<string>, r: ResumenApp, otAb
     b.push({ ruta: '/auditorias', titulo: t.auditorias, icono: 'fact-check', cantidad: r.auditorias, detalle: contar(r.auditorias, t.responderUna, t.responderVarias, t.nadaPendiente) });
   }
   if (permisos.has('solicitudes.ver')) {
-    b.push({ ruta: '/materiales', titulo: t.misPedidos, icono: 'inventory-2', cantidad: r.pedidos_para_retirar, detalle: contar(r.pedidos_para_retirar, t.retirarUno, t.retirarVarios, t.verEstado) });
+    // Lo que hay para retirar se firma en A cargo: ahí va la burbuja, para no contarlo dos veces (ADR 169).
+    b.push({ ruta: '/materiales', titulo: t.misPedidos, icono: 'inventory-2', cantidad: permisos.has('herramientas.ver') ? 0 : r.pedidos_para_retirar, detalle: contar(r.pedidos_para_retirar, t.retirarUno, t.retirarVarios, t.verEstado) });
   }
   if (permisos.has('solicitudes.crear')) {
     b.push({ ruta: '/pedir', titulo: t.pedir, icono: 'add-shopping-cart', cantidad: 0, detalle: t.pedirDetalle });

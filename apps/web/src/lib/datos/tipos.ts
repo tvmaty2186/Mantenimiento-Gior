@@ -119,17 +119,52 @@ export interface EntregaDeSolicitud {
   items: Array<{ itemId: string; cantidad: number }>;
 }
 
-/** Solicitud en el pañol o lista para retirar, con lo que falta de cada renglón (Entregas › Pedidos para entregar). */
-export interface PedidoParaEntregar {
+/** Un renglón de la pantalla Pedidos (ADR 169). */
+export interface ItemPedido {
+  id: string;
+  articuloId: string | null;
+  descripcion: string;
+  observaciones: string | null;
+  unidad: string;
+  talle: string | null;
+  fotoId: string | null;
+  cantidad: number;
+  entregada: number;
+  enCamino: number;
+  /** Lo que figura en los depósitos; null: sin control de stock, sin artículo del catálogo o sin permiso. */
+  stock: number | null;
+}
+
+/** Entrega que espera la firma del técnico (o que la retire). */
+export interface EntregaPendiente {
+  id: string;
+  version: number;
+  modo: 'retiro' | 'en_mano';
+  /** En mano, o retirada en el pañol. */
+  dada: boolean;
+  sitioNombre: string | null;
+  creadoEn: string;
+}
+
+/** La pantalla única de Pedidos (ADR 169): lo que se pidió, y lo que se entregó sin que nadie lo pida (clase "entrega"). */
+export interface Pedido {
+  clase: 'pedido' | 'entrega';
   id: string;
   numero: number;
   estado: EstadoSolicitud;
+  version: number;
+  categoria: CategoriaSolicitud | null;
+  tipoNombre: string | null;
+  urgente: boolean;
+  motivo: string | null;
+  creadoEn: string;
+  paraId: string;
   paraNombre: string;
   localNombre: string | null;
-  creadoEn: string;
-  /** "Nueva" y quien mira la puede aprobar (ADR 141). */
+  solicitanteId: string | null;
   puedoAprobar: boolean;
-  items: Array<{ id: string; descripcion: string; observaciones: string | null; unidad: string; talle: string | null; cantidad: number; entregada: number; enCamino: number }>;
+  items: ItemPedido[];
+  pendientes: EntregaPendiente[];
 }
 
 export interface SolicitudResumen {
@@ -207,6 +242,7 @@ export interface DatosSolicitud {
 export interface DatosPrepararSolicitud {
   /** retiro: la retira en un sitio y firma; en_mano: se la dan ahí y sale del depósito al registrarla. */
   modo: 'retiro' | 'en_mano';
+  /** null: los elige la base (el depósito que tiene, y el lugar de ese depósito). */
   sitioId: string | null;
   depositoId: string | null;
   nota: string | null;
@@ -1820,8 +1856,6 @@ export interface Repositorio {
   entregas(empresaId: string): Promise<EntregaResumen[]>;
   entrega(empresaId: string, id: string): Promise<Entrega | null>;
   guardarEntrega(empresaId: string, id: string | null, datos: DatosEntrega, version: number | null): Promise<Resultado<{ id: string }>>;
-  /** Se la dan al técnico (retiro): le llega a su app para firmarla (ADR 159). */
-  entregar(empresaId: string, id: string): Promise<Resultado>;
   cancelarEntrega(empresaId: string, id: string, motivo: string, version: number): Promise<Resultado>;
   /** Entrega en mano: avisa al técnico para que confirme y firme (ADR 083). */
   registrarEntregaEnMano(empresaId: string, datos: DatosEntregaEnMano): Promise<Resultado<{ id: string }>>;
@@ -1837,8 +1871,6 @@ export interface Repositorio {
   leerNotificaciones(empresaId: string, ids: string[] | null, grupo?: GrupoLista): Promise<void>;
   /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */
   usuariosEmpresa(empresaId: string): Promise<UsuarioEmpresa[]>;
-  /** Solicitudes que ve la persona (ADR 035), las más nuevas primero. */
-  solicitudes(empresaId: string): Promise<SolicitudResumen[]>;
   solicitud(empresaId: string, id: string): Promise<Solicitud | null>;
   /** Si la persona actual puede aprobarla: quien la pidió no, salvo que no haya otra persona que apruebe (ADR 103). */
   puedoAprobarSolicitud(empresaId: string, id: string): Promise<boolean>;
@@ -1851,7 +1883,8 @@ export interface Repositorio {
   /** El pañol arma la entrega programada con los renglones (ADR 027). */
   prepararEntregaSolicitud(empresaId: string, id: string, datos: DatosPrepararSolicitud): Promise<Resultado<{ entregaId: string }>>;
   /** Solicitudes con algo para entregar o en camino (ADR 129); quien tiene entregas.registrar. */
-  solicitudesParaEntregar(empresaId: string): Promise<PedidoParaEntregar[]>;
+  /** Pedidos y entregas sin pedido, abiertos o cerrados (ADR 169). */
+  pedidos(empresaId: string, cerrados: boolean): Promise<Pedido[]>;
   /** Tipos de pedido y áreas (ADR 096): todos los ven; los cambia quien administra la configuración. */
   tiposSolicitud(empresaId: string): Promise<TipoSolicitud[]>;
   areasSolicitud(empresaId: string): Promise<AreaSolicitud[]>;

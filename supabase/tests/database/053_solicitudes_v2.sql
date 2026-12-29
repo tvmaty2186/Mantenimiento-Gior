@@ -70,10 +70,10 @@ set local role authenticated;
 select ok(not privado.puede_subir_entidad('solicitud', :'s2', :'emp_a'), 'Otro técnico no sube fotos');
 reset role;
 
--- Sin control de stock: aprobar manda al área del tipo (pañol), aunque no haya existencias cargadas.
+-- Sin control de stock: va al área del tipo (pañol), aunque no haya existencias cargadas.
 select pruebas.como(:'admin_a');
 set local role authenticated;
-select is(public.cambiar_estado_solicitud(:'s2', 'aprobar', null, 1)::text, 'en_panol', 'Sin control de stock: al pañol');
+select is((select estado::text from public.solicitudes where id = :'s2'), 'en_panol', 'Sin control de stock: al pañol');
 select is((select count(*)::int from public.stock_reservas), 0, 'Sin control de stock no reserva');
 reset role;
 
@@ -86,9 +86,10 @@ select public.crear_solicitud(:'emp_a', 'epp', :'tecnico', null, null, false, nu
   jsonb_build_array(jsonb_build_object('articulo_id', :'guantes', 'cantidad', 6))) as s3 \gset
 select public.crear_solicitud(:'emp_a', 'epp', :'tecnico2', null, null, false, null,
   jsonb_build_array(jsonb_build_object('articulo_id', :'guantes', 'cantidad', 6))) as s4 \gset
-select is(public.cambiar_estado_solicitud(:'s3', 'aprobar', null, 1)::text, 'en_panol', 'Hay 10: al pañol');
+select is((select estado::text from public.solicitudes where id = :'s3'), 'en_panol', 'Hay 10: al pañol');
 select is((select cantidad from public.stock_reservas where solicitud_id = :'s3' and liberada_en is null), 6.00, 'Reserva lo pedido');
-select is(public.cambiar_estado_solicitud(:'s4', 'aprobar', null, 1)::text, 'en_compras', 'Quedan 4 libres: a compras');
+select is((select estado::text from public.solicitudes where id = :'s4'), 'en_panol', 'Quedan 4 libres: igual al pañol (ADR 169)');
+select is(public.cambiar_estado_solicitud(:'s4', 'a_compras', null, 2)::text, 'en_compras', 'Y de ahí a compras si hace falta');
 select is((select area_id from public.solicitudes where id = :'s4'), :'compras_area'::uuid, 'Queda en el área de compras');
 -- Pasar a otra área.
 select is(public.derivar_solicitud(:'s3', :'compras_area', 'Mejor comprarlos', 2)::text, 'en_compras', 'Derivar a compras');
@@ -99,11 +100,9 @@ reset role;
 -- En mano: descuenta al registrarla. Para retirar: al firmar.
 select pruebas.como(:'panol');
 set local role authenticated;
-select throws_ok(format($$ select public.preparar_entrega_solicitud(%L, null, null, 4, 'en_mano', null) $$, :'s3'),
-  '22023', 'Elegí de qué depósito sale.', 'Con stock pide el depósito');
-select public.preparar_entrega_solicitud(:'s3', null, null, 4, 'en_mano', :'central') as ent3 \gset
+select public.preparar_entrega_solicitud(:'s3', null, null, 4, 'en_mano', null) as ent3 \gset
 reset role;
-select is(privado.saldo_stock(:'guantes', :'central'), 4.00, 'En mano: sale del depósito al registrarla');
+select is(privado.saldo_stock(:'guantes', :'central'), 4.00, 'En mano, sin elegir depósito: sale del que tiene');
 select pruebas.como(:'panol');
 set local role authenticated;
 select is((select count(*)::int from public.stock_reservas where solicitud_id = :'s3' and liberada_en is null), 0, 'Y ya no queda reservado');
@@ -117,11 +116,11 @@ reset role;
 select pruebas.como(:'admin_a');
 set local role authenticated;
 select public.mover_stock(:'emp_a', 'ingreso', :'guantes', :'central', 10, null, 'Compra');
-select public.derivar_solicitud(:'s4', (select id from public.areas_solicitud where nombre = 'Pañol' and empresa_id = :'emp_a'), 'Llegaron', 2);
+select public.derivar_solicitud(:'s4', (select id from public.areas_solicitud where nombre = 'Pañol' and empresa_id = :'emp_a'), 'Llegaron', 3);
 reset role;
 select pruebas.como(:'panol');
 set local role authenticated;
-select public.preparar_entrega_solicitud(:'s4', :'sitio', null, 3, 'retiro', :'central') as ent4 \gset
+select public.preparar_entrega_solicitud(:'s4', :'sitio', null, 4, 'retiro', :'central') as ent4 \gset
 reset role;
 select is(privado.saldo_stock(:'guantes', :'central'), 14.00, 'Para retirar: todavía no sale');
 select pruebas.como(:'panol');

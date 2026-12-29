@@ -365,6 +365,9 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-29)
+**Pedidos y entregas en una pantalla (29/12, ADR 169):** `app/admin/solicitudes/` (`ListaPedidos`, `BotonesPedido`, `acciones-pedido.ts`:
+qué puede hacer cada uno), `public.pedidos()`; migración `20261229000700`, prueba 105. No hay autorizaciones y se entrega aunque no figure
+stock (pedido del dueño). `/admin/entregas` redirige; quedan `entregas/nueva` y `entregas/[id]`.
 **Proveedores y asignación del supervisor regional (29/12, ADR 164 y 165):** `/admin/proveedores`,
 `app/admin/ordenes/SeccionProveedor.tsx`; migraciones `20261229000100` a `000300`, pruebas 101 y 102. Técnico opcional en Nueva OT;
 aviso `ot.para_asignar`. No hay precios ni facturas de proveedores.
@@ -903,3 +906,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-29 | **Descripción u observaciones** en Nueva solicitud, siempre habilitada, también con un artículo elegido (ADR 167, migración `20261229000500`). |
 | 2026-12-29 | **Publicar ya no corta a quien está cargando algo** (ADR 168): clave `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` en Vercel (Production) y, si igual falla, el formulario conserva lo escrito. |
 | 2026-12-29 | **Observaciones también en Nueva entrega y en Pedir materiales de la app** (ADR 167, migración `20261229000600`): pasan del pedido a la entrega, y el técnico las ve antes de firmar. |
+| 2026-12-29 | **Pedidos y entregas en una sola pantalla** (ADR 169, migración `20261229000700`): sin autorizaciones, **Entregar** en un toque aunque no figure stock, depósito automático, Deshacer, y lo que se retira lo cierra el técnico con su firma. |
