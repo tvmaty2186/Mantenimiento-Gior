@@ -47,7 +47,7 @@ Prioridad: **A** = imprescindible para la fase en que se construye, **B** = impo
 | RF-FRM-02 | Dividir el formulario en **secciones**: agregar, renombrar, reordenar, eliminar. | A |
 | RF-FRM-03 | Agregar, editar, duplicar, reordenar (arrastrar y soltar) y eliminar **campos**. | A |
 | RF-FRM-04 | Configuración por campo: etiqueta, texto de ayuda, obligatorio, valor por defecto, validaciones. | A |
-| RF-FRM-05 | Tipos de campo: texto corto, texto largo, número, fecha, hora, fecha y hora, lista desplegable, opción única, opción múltiple, casilla sí/no, checklist, escala/puntuación, medición con rango aceptable. | A |
+| RF-FRM-05 | Tipos de campo: texto corto, texto largo, número, fecha, hora, fecha y hora, lista desplegable, opción única, opción múltiple, casilla sí/no, checklist, tareas para tildar, escala/puntuación, medición con rango aceptable. | A |
 | RF-FRM-06 | Campo **archivo**: tipos permitidos configurables (PDF, Excel, Word, etc.), tamaño máximo y cantidad máxima. | A |
 | RF-FRM-07 | Campo **imagen**: desde cámara o galería, una o varias, compresión automática, cantidad máxima. | A |
 | RF-FRM-08 | Campos especiales: firma, ubicación GPS, escaneo de QR de equipo. | A |

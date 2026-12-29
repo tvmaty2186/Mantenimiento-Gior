@@ -213,12 +213,19 @@ function ConfigPorTipo({
     case 'checklist':
       return (
         <>
-          <EditorOpciones titulo={textos.etiquetas.items} esItem opciones={c.config.items} alCambiar={(o) => config({ items: o })} />
+          <EditorOpciones titulo={textos.etiquetas.items} de="item" opciones={c.config.items} alCambiar={(o) => config({ items: o })} />
           <Casilla
             etiqueta={textos.etiquetas.permitirNa}
             checked={c.config.permitir_na}
             onChange={(e) => config({ permitir_na: e.target.checked })}
           />
+        </>
+      );
+    case 'tareas_hechas':
+      return (
+        <>
+          <p className="text-texto-2">{textos.ayudas.campoTareasHechas}</p>
+          <EditorOpciones titulo={textos.etiquetas.tareasParaTildar} de="tarea" opciones={c.config.items} alCambiar={(o) => config({ items: o })} />
         </>
       );
     case 'archivo': {
@@ -324,25 +331,30 @@ function Decimales({ valor, alCambiar }: { valor: number; alCambiar: (d: number)
   );
 }
 
+const NOMBRE_OPCION = {
+  opcion: { nombre: textos.etiquetas.opcion, agregar: textos.botones.agregarOpcion, max: LIMITES_FORMULARIO.opciones },
+  item: { nombre: textos.etiquetas.item, agregar: textos.botones.agregarItem, max: LIMITES_FORMULARIO.itemsChecklist },
+  tarea: { nombre: textos.etiquetas.tarea, agregar: textos.botones.agregarTarea, max: LIMITES_FORMULARIO.itemsChecklist },
+};
+
 function EditorOpciones({
   titulo,
   opciones,
   alCambiar,
-  esItem = false,
+  de = 'opcion',
 }: {
   titulo: string;
   opciones: Opcion[];
   alCambiar: (o: Opcion[]) => void;
-  esItem?: boolean;
+  de?: keyof typeof NOMBRE_OPCION;
 }) {
-  const nombre = esItem ? textos.etiquetas.item : textos.etiquetas.opcion;
+  const { nombre, agregar, max } = NOMBRE_OPCION[de];
   const mover = (i: number, d: number) => {
     const copia = [...opciones];
     const [x] = copia.splice(i, 1);
     copia.splice(i + d, 0, x!);
     alCambiar(copia);
   };
-  const max = esItem ? LIMITES_FORMULARIO.itemsChecklist : LIMITES_FORMULARIO.opciones;
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1.5 font-semibold">{titulo}</legend>
@@ -383,7 +395,7 @@ function EditorOpciones({
           disabled={opciones.length >= max}
           onClick={() => alCambiar([...opciones, { id: nuevoId('o'), texto: `${nombre} ${opciones.length + 1}` }])}
         >
-          {esItem ? textos.botones.agregarItem : textos.botones.agregarOpcion}
+          {agregar}
         </Boton>
       </div>
     </fieldset>

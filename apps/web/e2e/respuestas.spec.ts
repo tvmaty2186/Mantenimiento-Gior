@@ -55,6 +55,10 @@ test.describe('Formularios de la OT', () => {
     for (const item of ['Válvula de seguridad', 'Sin pérdidas de gas', 'Ventilación libre']) {
       await page.getByRole('radiogroup', { name: item }).getByRole('radio', { name: 'Bien' }).check();
     }
+    // Tareas para tildar (ADR 170): opcional, se puede enviar con una pendiente.
+    await page.getByRole('checkbox', { name: '1. Purgar el tanque' }).check();
+    await page.getByRole('checkbox', { name: '2. Limpiar el quemador' }).check();
+    await expect(page.getByText('2 de 3 hechas')).toBeVisible();
     await page.getByRole('button', { name: 'Enviar formulario' }).click();
 
     await expect(page.getByText('Formulario enviado.')).toBeVisible();
@@ -62,6 +66,8 @@ test.describe('Formularios de la OT', () => {
     await expect(lista.getByText('Con fallas')).toBeVisible();
     await lista.getByRole('link', { name: 'Ver respuestas' }).click();
     await expect(page.getByText('45 °C')).toBeVisible();
+    await expect(page.getByText('2. Limpiar el quemador: Hecha')).toBeVisible();
+    await expect(page.getByText('3. Dejar el sector limpio: Sin hacer')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Enviar formulario' })).toHaveCount(0);
   });
 });

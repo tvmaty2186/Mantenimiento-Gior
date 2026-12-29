@@ -42,6 +42,17 @@ menú › Formularios (`/admin/formularios`)
 |---|---|---|---|
 | Sugeridos / Otros formularios | Grupos dentro de la lista Formulario | Los que sirven para el equipo elegido van arriba | Si no hay sugeridos |
 
+### Editor: Tareas para tildar (ADR 170)
+| Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
+|---|---|---|---|
+| Tareas para tildar | Tipo de pregunta (en **Opciones**) | Lista de tareas numeradas. Quien completa tilda cada una cuando la hizo | — |
+| Obligatoria | Casilla | Tildada: hay que tildar todas las tareas para poder enviar. Sin tildar: se envía igual y se ve cuáles faltaron | — |
+| Tareas (se tildan al hacerlas) | Lista | **Tarea 1**, **Tarea 2**…, con flechas para ordenarlas y ✕ para quitarlas (hasta 100) | Solo en Tareas para tildar |
+| Agregar tarea | Botón | Suma otra tarea | Solo en Tareas para tildar |
+
+Diferencia con **Checklist**: el checklist pregunta cómo está cada cosa (Bien / Mal / No aplica); esta solo confirma que la tarea se hizo.
+Diferencia con **Tareas a programar**: esas las escribe quien completa y se vuelven tickets.
+
 ### Editor: preguntas de recorrida (ADR 114)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
@@ -61,6 +72,16 @@ Cómo se completan: ver [Recorridas de local](recorridas.md).
 4. Tocá **Guardar borrador**.
 **Resultado:** "El borrador se guardó." y en la lista se ve "Tipos de equipo: Freidora".
 **Captura:** `gestion/formularios/uso`
+
+### Armar una lista de tareas para tildar
+1. En el formulario, tocá **Agregar pregunta** › **Tareas para tildar**.
+2. En **Pregunta** escribí el título (ejemplo: `Limpieza semanal`).
+3. Escribí las tareas: **Tarea 1** (ejemplo: `Limpiar filtros`), **Tarea 2** (ejemplo: `Limpiar bandeja`). Con **Agregar tarea** sumás más.
+4. Si tienen que estar todas hechas para enviar, tildá **Obligatoria**.
+5. Tocá **Guardar borrador** y **Publicar**.
+**Resultado:** quien completa ve "1. Limpiar filtros", "2. Limpiar bandeja" con una casilla cada una y arriba "1 de 2 hechas".
+En **Ver respuestas** dice "1. Limpiar filtros: Hecha" o "Sin hacer".
+**Captura:** `gestion/formularios/tareas-para-tildar`
 
 ### Usarlo en una OT (tarea suelta)
 1. Andá a **Órdenes de trabajo** › **Nueva OT**.
@@ -97,6 +118,8 @@ se completan solo desde la app.
 ## Mensajes posibles
 | Mensaje (texto exacto) | Cuándo aparece | Qué hacer |
 |---|---|---|
+| Faltan tareas por tildar. | Se quiso enviar con una lista obligatoria incompleta | Tildá las que faltan, o guardá el borrador y seguí después |
+| Agregá al menos una tarea. | Una lista sin tareas | Agregá una |
 | Elegí al menos un tipo de equipo. | Elegiste "Tipos de equipo" sin elegir ninguno | Elegí uno o cambiá "Para qué se usa" |
 | No hay tipos de equipo. Sumalos en Configuración › Tipos de equipo. | La lista de tipos está vacía o toda dada de baja | Creá los tipos en Tipos de equipo |
 | Elegí tipos de equipo de la lista. | Un tipo elegido ya no está en la lista | Elegí otro |

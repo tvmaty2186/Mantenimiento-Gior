@@ -246,6 +246,40 @@ describe('describirValor', () => {
   });
 });
 
+describe('tareas para tildar (ADR 170)', () => {
+  const def = (obligatorio: boolean): DefinicionFormulario => ({
+    version_esquema: 1,
+    secciones: [{ id: 's_1', titulo: 'Limpieza', campos: [{
+      id: 'c_t', tipo: 'tareas_hechas', etiqueta: 'Tareas', obligatorio,
+      config: { items: [{ id: 'o_1', texto: 'Purgar' }, { id: 'o_2', texto: 'Limpiar' }] },
+    }] }],
+  });
+  it('obligatoria: no se envía hasta tildar todas, pero el borrador se guarda', () => {
+    expect(validarRespuesta(def(true), {}, 'enviar').errores).toEqual({ c_t: 'Este dato es obligatorio.' });
+    expect(validarRespuesta(def(true), { c_t: ['o_2'] }, 'enviar').errores).toEqual({ c_t: 'Faltan tareas por tildar.' });
+    expect(validarRespuesta(def(true), { c_t: ['o_2'] }, 'borrador').ok).toBe(true);
+    expect(validarRespuesta(def(true), { c_t: ['o_2', 'o_1'] }, 'enviar').ok).toBe(true);
+  });
+  it('opcional: se envía con pendientes y se lee cuál faltó, en orden', () => {
+    const r = validarRespuesta(def(false), { c_t: ['o_2'] }, 'enviar');
+    expect(r.ok).toBe(true);
+    expect(r.noConforme).toBe(false);
+    expect(describirValor(def(false).secciones[0]!.campos[0]!, r.valores.c_t)).toEqual(['1. Purgar: Sin hacer', '2. Limpiar: Hecha']);
+  });
+  it('rechaza tareas desconocidas o repetidas, en la respuesta y en la definición', () => {
+    expect(validarRespuesta(def(false), { c_t: ['otra'] }, 'borrador').ok).toBe(false);
+    expect(validarRespuesta(def(false), { c_t: ['o_1', 'o_1'] }, 'borrador').ok).toBe(false);
+    const d = def(false);
+    (d.secciones[0]!.campos[0]!.config as { items: { texto: string }[] }).items[1]!.texto = 'purgar';
+    expect(validarDefinicion(d).ok).toBe(false);
+  });
+  it('al duplicar, las tareas llevan identificadores nuevos', () => {
+    const c = def(false).secciones[0]!.campos[0]!;
+    const copia = duplicarCampo(c);
+    expect((copia.config as { items: { id: string }[] }).items[0]!.id).not.toBe('o_1');
+  });
+});
+
 describe('recorridas: tareas y equipos del local (ADR 114)', () => {
   const def = (): DefinicionFormulario => ({
     version_esquema: 1,

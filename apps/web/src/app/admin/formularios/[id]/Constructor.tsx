@@ -250,7 +250,7 @@ export function Constructor({
         {formulario.estado === 'publicado' && formulario.cambiosSinPublicar ? (
           <Insignia tono="info">{textos.estados.conCambios}</Insignia>
         ) : null}
-        {sucio ? <span className="font-semibold text-alerta">{textos.mensajes.cambiosSinGuardar}</span> : null}
+        {sucio ? <span className="font-semibold text-texto">{textos.mensajes.cambiosSinGuardar}</span> : null}
       </div>
 
       {archivado ? <Alerta tono="alerta">{textos.mensajes.archivadoAviso}</Alerta> : null}

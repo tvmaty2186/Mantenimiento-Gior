@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(20);
+select plan(21);
 
 select pruebas.crear_usuario('super@gior.test', true) as super \gset
 select pruebas.crear_usuario('admin.a@a.test') as admin_a \gset
@@ -39,6 +39,9 @@ select throws_ok(
 select throws_ok(
   format($$ insert into public.formularios (empresa_id, nombre, borrador) values (%L, 'Roto', '{"secciones":[{"id":"s","titulo":"T","campos":[{"id":"c","tipo":"inventado","etiqueta":"X","config":{}}]}]}') $$, :'emp_a'),
   '23514', null, 'No se guarda un tipo de campo desconocido');
+select lives_ok(
+  format($$ insert into public.formularios (empresa_id, nombre, borrador) values (%L, 'Limpieza', '{"secciones":[{"id":"s","titulo":"T","campos":[{"id":"c","tipo":"tareas_hechas","etiqueta":"Tareas","config":{"items":[{"id":"o1","texto":"Limpiar filtros"}]}}]}]}') $$, :'emp_a'),
+  'Se guarda un formulario con tareas para tildar (ADR 170)');
 select throws_ok(
   format($$ insert into public.formularios (empresa_id, nombre, estado, borrador) values (%L, 'Forzado', 'publicado', %L) $$, :'emp_a', :'def_una'),
   '42501', null, 'El estado no se puede elegir al crear');

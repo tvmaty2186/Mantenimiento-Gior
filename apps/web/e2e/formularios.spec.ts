@@ -103,6 +103,38 @@ test.describe('Formularios', () => {
     await expect(page.getByText('Fecha (copia)')).toHaveCount(0);
   });
 
+  test('tareas para tildar: enumerarlas y, si es obligatoria, exigir todas (ADR 170)', async ({ page }) => {
+    await ingresar(page);
+    await crearFormulario(page, 'Limpieza semanal');
+    await agregarPregunta(page, 'Tareas para tildar');
+    await page.getByLabel('Pregunta', { exact: true }).fill('Limpieza');
+    await page.getByLabel('Obligatoria').check();
+    await page.getByLabel('Tarea 1', { exact: true }).fill('Limpiar filtros');
+    await page.getByLabel('Tarea 2', { exact: true }).fill('Limpiar bandeja');
+    await page.getByRole('button', { name: 'Agregar tarea' }).click();
+    await page.getByLabel('Tarea 3', { exact: true }).fill('Probar el equipo');
+    await controlarAccesibilidad(page);
+    for (const ancho of [390, 1280]) {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await esperarSinProblemas(page, `Editor de tareas a ${ancho} px`);
+    }
+    await page.getByRole('button', { name: 'Guardar borrador' }).click();
+    await expect(page.getByText('El borrador se guardó.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Vista previa' }).click();
+    const vista = page.locator('[data-prueba="vista-previa"]');
+    await vista.getByRole('checkbox', { name: '1. Limpiar filtros' }).check();
+    await expect(vista.getByText('1 de 3 hechas')).toBeVisible();
+    await page.getByRole('button', { name: 'Probar envío' }).click();
+    await expect(vista.getByText('Faltan tareas por tildar.')).toBeVisible();
+    await controlarAccesibilidad(page);
+    await vista.getByRole('checkbox', { name: '2. Limpiar bandeja' }).check();
+    await vista.getByRole('checkbox', { name: '3. Probar el equipo' }).check();
+    await page.getByRole('button', { name: 'Probar envío' }).click();
+    await expect(vista.getByText('Faltan tareas por tildar.')).toHaveCount(0);
+  });
+
   test('constructor con editor y selector de tipos abiertos: diseño y accesibilidad', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/formularios/frm-camara');

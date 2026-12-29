@@ -989,6 +989,16 @@ function crearFormularios() {
               ],
             },
           },
+          {
+            id: 'c_tareas_termo', tipo: 'tareas_hechas', etiqueta: 'Tareas de limpieza', obligatorio: false,
+            config: {
+              items: [
+                { id: 'o_purgar', texto: 'Purgar el tanque' },
+                { id: 'o_quemador', texto: 'Limpiar el quemador' },
+                { id: 'o_ordenar', texto: 'Dejar el sector limpio' },
+              ],
+            },
+          },
           { id: 'c_obs_termo', tipo: 'texto_largo', etiqueta: 'Observaciones', obligatorio: false, config: { max_largo: 1000 } },
         ],
       },

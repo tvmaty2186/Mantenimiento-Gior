@@ -907,3 +907,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-29 | **Publicar ya no corta a quien está cargando algo** (ADR 168): clave `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` en Vercel (Production) y, si igual falla, el formulario conserva lo escrito. |
 | 2026-12-29 | **Observaciones también en Nueva entrega y en Pedir materiales de la app** (ADR 167, migración `20261229000600`): pasan del pedido a la entrega, y el técnico las ve antes de firmar. |
 | 2026-12-29 | **Pedidos y entregas en una sola pantalla** (ADR 169, migración `20261229000700`): sin autorizaciones, **Entregar** en un toque aunque no figure stock, depósito automático, Deshacer, y lo que se retira lo cierra el técnico con su firma. |
+| 2026-12-29 | **Tareas para tildar** en los formularios (ADR 170, migración `20261229000800`): tareas numeradas que se tildan al hacerlas, en panel y app. |

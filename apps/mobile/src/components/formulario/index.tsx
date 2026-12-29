@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   esNoConforme, evaluarCondiciones,
@@ -221,6 +222,35 @@ function Pregunta({
         </Grupo>
       );
     }
+    case 'tareas_hechas': {
+      const hechas = Array.isArray(valor) ? (valor as string[]) : [];
+      const total = c.config.items.length;
+      return (
+        <Grupo {...comun}>
+          <Text style={[estilos.cuenta, hechas.length === total && { color: colores.exito }]}>
+            {textos.etiquetas.tareasHechas.replace('{n}', String(hechas.length)).replace('{total}', String(total))}
+          </Text>
+          <View style={estilos.tareas}>
+            {c.config.items.map((i, n) => {
+              const hecha = hechas.includes(i.id);
+              return (
+                <Pressable
+                  key={i.id}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: hecha }}
+                  accessibilityLabel={`${n + 1}. ${i.texto}`}
+                  onPress={() => alCambiar(hecha ? hechas.filter((x) => x !== i.id) : [...hechas, i.id])}
+                  style={[estilos.tarea, n > 0 && estilos.tareaSeparada, hecha && { backgroundColor: colores.exitoSuave }]}
+                >
+                  <Ionicons name={hecha ? 'checkbox' : 'square-outline'} size={28} color={hecha ? colores.exito : colores.bordeCampo} />
+                  <Text style={[estilos.textoTarea, hecha && { fontWeight: '600' }]}>{`${n + 1}. ${i.texto}`}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Grupo>
+      );
+    }
     case 'imagen':
       return (
         <Grupo {...comun}>
@@ -277,5 +307,10 @@ const estilos = StyleSheet.create({
   nota: { fontSize: letra.chica, color: colores.texto2 },
   item: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, paddingHorizontal: espacio.m, paddingTop: espacio.m, paddingBottom: espacio.s },
   textoItem: { fontSize: letra.base, color: colores.texto, fontWeight: '600' },
+  cuenta: { fontSize: letra.chica, fontWeight: '600', color: colores.texto2 },
+  tareas: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, overflow: 'hidden' },
+  tarea: { minHeight: ALTO_TACTIL + 8, flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingHorizontal: espacio.m, paddingVertical: espacio.s },
+  tareaSeparada: { borderTopWidth: 1, borderColor: colores.borde },
+  textoTarea: { flex: 1, fontSize: letra.base, color: colores.texto },
   estadosItem: { flexDirection: 'row', flexWrap: 'wrap', columnGap: espacio.l },
 });

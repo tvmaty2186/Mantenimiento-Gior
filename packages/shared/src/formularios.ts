@@ -23,6 +23,7 @@ export const TIPOS_CAMPO = [
   'opcion_multiple',
   'si_no',
   'checklist',
+  'tareas_hechas',
   'escala',
   'medicion',
   'archivo',
@@ -52,6 +53,7 @@ export const INFO_TIPO_CAMPO: Record<TipoCampo, { nombre: string; grupo: GrupoTi
   opcion_multiple: { nombre: 'Opción múltiple', grupo: 'opciones', descripcion: 'Elegir varias opciones.' },
   si_no: { nombre: 'Sí / No', grupo: 'opciones', descripcion: 'Pregunta de sí o no.' },
   checklist: { nombre: 'Checklist', grupo: 'opciones', descripcion: 'Lista de ítems: Bien / Mal / No aplica.' },
+  tareas_hechas: { nombre: 'Tareas para tildar', grupo: 'opciones', descripcion: 'Tareas numeradas: se tilda cada una cuando está hecha.' },
   archivo: { nombre: 'Archivo', grupo: 'adjuntos', descripcion: 'PDF, Excel, Word u otros documentos.' },
   imagen: { nombre: 'Foto', grupo: 'adjuntos', descripcion: 'Desde la cámara o la galería.' },
   firma: { nombre: 'Firma', grupo: 'especiales', descripcion: 'Firma con el dedo en la pantalla.' },
@@ -149,6 +151,12 @@ export const esquemaConfig = {
       .min(1, 'Agregá al menos un ítem.')
       .max(LIMITES_FORMULARIO.itemsChecklist, `Máximo ${LIMITES_FORMULARIO.itemsChecklist} ítems.`),
     permitir_na: z.boolean().default(true),
+  }),
+  tareas_hechas: z.object({
+    items: z
+      .array(opcion)
+      .min(1, 'Agregá al menos una tarea.')
+      .max(LIMITES_FORMULARIO.itemsChecklist, `Máximo ${LIMITES_FORMULARIO.itemsChecklist} tareas.`),
   }),
   archivo: z.object({
     extensiones: z.array(z.enum(EXTENSIONES_ARCHIVO)).min(1, 'Elegí al menos un tipo de archivo.'),
@@ -280,13 +288,14 @@ export function validarDefinicion(
     if (ids.has(c.id)) problemas.push({ ref: c.id, mensaje: `El campo "${c.etiqueta}" repite un identificador.` });
     ids.add(c.id);
 
-    if ('opciones' in c.config || c.tipo === 'checklist') {
-      const lista = c.tipo === 'checklist' ? c.config.items : (c.config as { opciones: { id: string; texto: string }[] }).opciones;
+    if ('opciones' in c.config || 'items' in c.config) {
+      const lista = 'items' in c.config ? c.config.items : c.config.opciones;
+      const que = c.tipo === 'tareas_hechas' ? 'la tarea' : 'la opción';
       const textos = new Set<string>();
       const idsOp = new Set<string>();
       for (const o of lista) {
         const t = o.texto.toLowerCase();
-        if (textos.has(t)) problemas.push({ ref: c.id, mensaje: `"${c.etiqueta}": la opción "${o.texto}" está repetida.` });
+        if (textos.has(t)) problemas.push({ ref: c.id, mensaje: `"${c.etiqueta}": ${que} "${o.texto}" está repetida.` });
         if (idsOp.has(o.id)) problemas.push({ ref: c.id, mensaje: `"${c.etiqueta}": hay opciones con el mismo identificador.` });
         textos.add(t);
         idsOp.add(o.id);
@@ -527,6 +536,10 @@ export function validarValor(campo: Campo, v: unknown): string | null {
       }
       return null;
     }
+    case 'tareas_hechas':
+      return Array.isArray(v) && new Set(v).size === v.length && v.every((x) => campo.config.items.some((i) => i.id === x))
+        ? null
+        : 'Tildá las tareas de nuevo.';
     case 'archivo':
     case 'imagen': {
       if (!Array.isArray(v) || !v.every((a) => a && typeof a === 'object' && typeof (a as Adjunto).adjunto_id === 'string')) {
@@ -594,6 +607,10 @@ function problemaEquipos(v: unknown): string | null {
 const checklistIncompleto = (campo: Campo, v: unknown) =>
   campo.tipo === 'checklist' && campo.config.items.some((i) => !(v as Record<string, unknown> | null)?.[i.id]);
 
+/** ¿Quedaron tareas sin tildar? (tipo "tareas_hechas", ADR 170) */
+const tareasSinTildar = (campo: Campo, v: unknown) =>
+  campo.tipo === 'tareas_hechas' && campo.config.items.some((i) => !(Array.isArray(v) && (v as unknown[]).includes(i.id)));
+
 export interface ResultadoRespuesta {
   ok: boolean;
   /** Errores por id de campo (mensaje para mostrar debajo del campo). */
@@ -609,7 +626,7 @@ export interface ResultadoRespuesta {
 /**
  * Valida una respuesta contra la versión del formulario.
  * - `borrador`: solo revisa los valores cargados (se puede guardar incompleto).
- * - `enviar`: además exige los obligatorios visibles y checklists completos.
+ * - `enviar`: además exige los obligatorios visibles, checklists completos y todas las tareas tildadas.
  */
 export function validarRespuesta(def: DefinicionFormulario, entrada: Valores, modo: 'borrador' | 'enviar'): ResultadoRespuesta {
   const estado = evaluarCondiciones(def, entrada);
@@ -631,6 +648,10 @@ export function validarRespuesta(def: DefinicionFormulario, entrada: Valores, mo
     }
     if (modo === 'enviar' && e.obligatorio && checklistIncompleto(c, v)) {
       errores[c.id] = 'Respondé todos los ítems del checklist.';
+      continue;
+    }
+    if (modo === 'enviar' && e.obligatorio && tareasSinTildar(c, v)) {
+      errores[c.id] = 'Faltan tareas por tildar.';
       continue;
     }
     valores[c.id] = v;
@@ -679,6 +700,8 @@ export function describirValor(campo: Campo, valor: unknown): string[] {
       const v = valor as Record<string, EstadoItemChecklist>;
       return campo.config.items.filter((i) => v[i.id]).map((i) => `${i.texto}: ${TEXTO_ITEM_CHECKLIST[v[i.id]!]}`);
     }
+    case 'tareas_hechas':
+      return campo.config.items.map((i, n) => `${n + 1}. ${i.texto}: ${Array.isArray(valor) && (valor as unknown[]).includes(i.id) ? 'Hecha' : 'Sin hacer'}`);
     case 'fecha':
       return typeof valor === 'string' ? [valorALatino(valor, 'fecha')] : [];
     case 'fecha_hora':
@@ -729,6 +752,8 @@ export function configInicial(tipo: TipoCampo): Campo['config'] {
       return { opciones: [op('Opción 1'), op('Opción 2')] };
     case 'checklist':
       return { items: [op('Ítem 1'), op('Ítem 2')], permitir_na: true };
+    case 'tareas_hechas':
+      return { items: [op('Tarea 1'), op('Tarea 2')] };
     case 'medicion':
       return { unidad: '°C', decimales: 1 };
     case 'archivo':
@@ -752,7 +777,7 @@ export function duplicarCampo(c: Campo): Campo {
   copia.id = nuevoId('c');
   copia.etiqueta = `${c.etiqueta} (copia)`.slice(0, LIMITES_FORMULARIO.etiqueta);
   if ('opciones' in copia.config) copia.config.opciones = copia.config.opciones.map((o) => ({ ...o, id: nuevoId('o') }));
-  if (copia.tipo === 'checklist') copia.config.items = copia.config.items.map((o) => ({ ...o, id: nuevoId('o') }));
+  if ('items' in copia.config) copia.config.items = copia.config.items.map((o) => ({ ...o, id: nuevoId('o') }));
   delete copia.condicion; // la condición original puede no tener sentido en la copia
   return copia;
 }

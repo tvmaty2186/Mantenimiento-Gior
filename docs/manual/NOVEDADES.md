@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-29 | gestion/formularios.md, tecnicos/app.md | **Tareas para tildar** (ADR 170): tipo de pregunta nuevo en los formularios. Tareas numeradas que se tildan al hacerlas. Grabar "Armar una lista de tareas para tildar". |
 | 2026-12-29 | gestion/solicitudes.md, gestion/entregas.md, tecnicos/app.md, gestion/mis-avisos.md | **Pedidos y entregas en una sola pantalla** (ADR 169): Solicitudes y Entregas se unen en **Pedidos y entregas**, con tarjetas y las pestañas **Por resolver**, **En compras**, **Falta firmar** y **Cerrados**. Sin autorizaciones; **Entregar** en un toque, aunque no figure stock; el depósito se elige solo; **Deshacer**; lo que se retira lo cierra el técnico con su firma. Rehacer todos los videos de Solicitudes y Entregas, y grabar "Retirar un pedido" en la app. |
 | 2026-12-29 | gestion/entregas.md, tecnicos/app.md | **Observaciones también al entregar y al pedir desde la app** (ADR 167): en Nueva entrega, **Descripción u observaciones** queda siempre habilitada; en la app, **Pedir materiales** suma **Observaciones**. El técnico las ve antes de firmar. Rehacer el video de Pedir materiales. |
 | 2026-12-29 | todas las de gestion | **Al publicarse una versión nueva no se pierde lo que se está cargando** (ADR 168). Si algo no se puede guardar, dice "No se guardó: hay una versión nueva. Copiá lo escrito y actualizá." No hace falta rehacer videos. |

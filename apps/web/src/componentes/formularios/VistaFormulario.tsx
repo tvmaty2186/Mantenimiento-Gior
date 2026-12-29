@@ -290,6 +290,38 @@ function Pregunta({
         </Grupo>
       );
     }
+    case 'tareas_hechas': {
+      const hechas = Array.isArray(valor) ? (valor as string[]) : [];
+      const total = c.config.items.length;
+      return (
+        <Grupo {...comun}>
+          <p aria-live="polite" className={cx('text-sm font-semibold', hechas.length === total ? 'text-exito' : 'text-texto-2')}>
+            {textos.etiquetas.tareasHechas.replace('{n}', String(hechas.length)).replace('{total}', String(total))}
+          </p>
+          <ol className="flex flex-col divide-y divide-borde overflow-hidden rounded-lg border border-borde">
+            {c.config.items.map((i, n) => {
+              const hecha = hechas.includes(i.id);
+              return (
+                <li key={i.id}>
+                  <label className={cx('flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2', hecha && 'bg-exito-suave')}>
+                    <input
+                      type="checkbox"
+                      name={nombre}
+                      checked={hecha}
+                      onChange={(e) => alCambiar(e.target.checked ? [...hechas, i.id] : hechas.filter((x) => x !== i.id))}
+                      className="size-6 shrink-0 accent-exito"
+                    />
+                    <span className={cx('min-w-0 [overflow-wrap:anywhere]', hecha && 'font-semibold')}>
+                      {n + 1}. {i.texto}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ol>
+        </Grupo>
+      );
+    }
     case 'tareas':
       return (
         <Grupo {...comun}>
