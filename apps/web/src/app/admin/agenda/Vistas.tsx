@@ -373,7 +373,7 @@ export function VistaDia({ dias, ahora, ordenes, turnos, general }: DatosVista) 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <DiaDestino dia={d} className="min-h-24 gap-3">
-        {feriado(d) ? <p className="text-sm font-semibold text-alerta">{textos.etiquetas.feriado}: {feriado(d)}</p> : null}
+        {feriado(d) ? <p className="text-sm font-semibold text-texto">{textos.etiquetas.feriado}: {feriado(d)}</p> : null}
         {lista.length === 0 ? <p className="text-texto-2">—</p> : null}
         {lista.map((o) => (
           <TarjetaOt key={o.id} o={o} ahora={ahora} detalle />
