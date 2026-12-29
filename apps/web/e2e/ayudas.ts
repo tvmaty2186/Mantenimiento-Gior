@@ -209,8 +209,12 @@ export async function elegirEnDesplegable(lugar: Page | Locator, etiqueta: strin
 
 /** Elige en una lista de una sola opción (`Selector`, ADR 171): por texto, por valor o por posición. */
 export async function elegirOpcion(campo: Locator, opcion: string | { label: string } | { index: number }) {
-  await campo.click();
   const lista = campo.page().getByRole('listbox');
+  // Recién cargada una pantalla grande, el primer toque puede llegar antes de que responda: se repite hasta que abre.
+  await expect(async () => {
+    if ((await campo.getAttribute('aria-expanded')) !== 'true') await campo.click();
+    await expect(lista).toBeVisible({ timeout: 1000 });
+  }).toPass();
   if (typeof opcion === 'string') await lista.locator(`[role="option"][data-valor="${opcion}"]`).click();
   else if ('label' in opcion) await lista.getByRole('option', { name: opcion.label, exact: true }).click();
   else await lista.getByRole('option').nth(opcion.index).click();

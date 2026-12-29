@@ -221,4 +221,3 @@ export function AreaTexto({ className, ...props }: TextareaHTMLAttributes<HTMLTe
     />
   );
 }
-
