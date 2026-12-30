@@ -18,6 +18,7 @@ function DespuesDelAlta({ usuarioId, aviso }: { usuario?: string; usuarioId?: st
             {textos.botones.verSuFicha}
           </Enlace>
         ) : null}
+        {/* Recarga la pantalla de invitar para que el formulario quede vacío. */}
         <a href="/admin/usuarios/invitar" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md border border-borde-campo px-4 font-semibold sm:min-h-10">
           {textos.botones.invitarOtra}
         </a>

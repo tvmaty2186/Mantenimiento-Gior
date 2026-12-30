@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { Check, MessageSquareWarning, Plus, Save, Send, Trash2, TriangleAlert } from 'lucide-react';
+import { Check, MessageSquareWarning, Plus, Save, Send, Trash2, TriangleAlert, CheckCheck } from 'lucide-react';
 import { TAMANO_MAXIMO_ARCHIVO } from '@gior/shared';
 import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
 import type { EstadoHerrAuditada, ItemAuditoria, SituacionAuditada, TipoEntregaHerramienta } from '@/lib/datos/tipos';
 import { ESTADO_HERR_AUDITADA, SITUACION_AUDITADA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
 import { achicarFoto, reemplazarArchivo } from '@/lib/fotos';
-import { agregarItem, enviarAuditoria, quitarItem, responderItem, revisarItem, type EstadoAuditoriaForm } from '../../acciones';
+import { agregarItem, enviarAuditoria, quitarItem, responderItem, revisarItem, type EstadoAuditoriaForm, aceptarLasBien } from '../../acciones';
 
 /** Ubicación del celular (si la persona la permite). */
 function ubicacion(): Promise<GeolocationPosition | null> {
@@ -237,6 +237,24 @@ export function RevisarItem({ respuestaId, item }: { respuestaId: string; item: 
           {textos.botones.observarItem}
         </Boton>
       </div>
+    </form>
+  );
+}
+
+/** Acepta juntas las que están bien (ADR 184). */
+export function AceptarLasBien({ respuestaId, items }: { respuestaId: string; items: Array<{ id: string; version: number }> }) {
+  const { estado, enviar, enviando } = useEnvio<EstadoAuditoriaForm>(aceptarLasBien.bind(null, respuestaId), {});
+  if (items.length === 0) return estado.ok ? <Alerta tono="exito">{textos.oficina.aceptadasLasBien}</Alerta> : null;
+  return (
+    <form onSubmit={enviar} noValidate className="hoja flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+      {items.map((i) => (
+        <input key={i.id} type="hidden" name="item" value={`${i.id}:${i.version}`} />
+      ))}
+      {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
+      <p className="text-texto-2">{textos.oficina.aceptarLasBienAyuda}</p>
+      <Boton type="submit" icono={<CheckCheck className="size-5" />} cargando={enviando}>
+        {items.length === 1 ? textos.oficina.aceptarLaBien : textos.oficina.aceptarLasBien.replace('{n}', String(items.length))}
+      </Boton>
     </form>
   );
 }

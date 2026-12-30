@@ -172,6 +172,27 @@ export async function revisarItem(
   return { ok: true };
 }
 
+/**
+ * "Aceptar las N que están bien" (ADR 184): acepta de una vez las herramientas que el técnico tiene y están bien,
+ * sin nota. Las demás se revisan una por una.
+ */
+export async function aceptarLasBien(respuestaId: string, _previo: EstadoAuditoriaForm, formulario: FormData): Promise<EstadoAuditoriaForm> {
+  const emp = await empresaId();
+  if (!emp) return { mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  for (const valor of formulario.getAll('item').map(String)) {
+    const [itemId, version] = valor.split(':');
+    if (!itemId) continue;
+    const r = await repo.revisarItemAuditoria(emp, itemId, 'aceptada', null, Number(version));
+    if (!r.ok) {
+      revalidatePath(`/admin/auditorias/respuesta/${respuestaId}`);
+      return { mensaje: r.mensaje };
+    }
+  }
+  revalidatePath(`/admin/auditorias/respuesta/${respuestaId}`);
+  return { ok: true };
+}
+
 export async function guardarPrograma(_previo: EstadoAuditoriaForm, formulario: FormData): Promise<EstadoAuditoriaForm> {
   const errores: Record<string, string> = {};
   const nombre = String(formulario.get('nombre') ?? '').trim();
