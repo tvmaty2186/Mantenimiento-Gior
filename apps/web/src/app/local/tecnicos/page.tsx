@@ -10,7 +10,7 @@ import { datosPortal } from '../portal';
 export const metadata: Metadata = { title: 'Técnicos' };
 
 /**
- * Técnicos del local (ADR 128): arriba el referente técnico (el Supervisor regional del local) con Llamar y
+ * Técnicos del local (ADR 128): arriba "Tu coordinador" (el Coordinador regional del local, ADR 181) con Llamar y
  * WhatsApp; abajo los técnicos asignados y cómo están hoy (en tu local, en otro, disponible, franco...), con WhatsApp
  * mientras están en turno (ADR 157).
  */
@@ -50,10 +50,9 @@ export default async function PaginaTecnicos() {
 
 function Persona({ tecnico: t, local }: { tecnico: TecnicoDelLocal; local: string }) {
   const estado = ESTADO_TECNICO_HOY[t.estado];
-  const detalle = [
-    t.desde ? textos.portal.llegoA.replace('{hora}', horaDe(t.desde)) : null,
-    t.turno ? textos.portal.turnoHoy.replace('{turno}', [t.turno, t.horario].filter(Boolean).join(' · ')) : null,
-  ].filter(Boolean);
+  // Si está en el local, eso es lo que importa; el turno va aparte, en otro renglón (ADR 181).
+  const llego = t.desde ? textos.portal.llegoA.replace('{hora}', horaDe(t.desde)) : null;
+  const turno = t.horario ? textos.portal.turnoHoy.replace('{turno}', t.horario) : null;
   const telefono = t.telefono?.replace(/[^\d+]/g, '') ?? '';
   return (
     <li className="hoja flex flex-col gap-2 p-4">
@@ -62,9 +61,11 @@ function Persona({ tecnico: t, local }: { tecnico: TecnicoDelLocal; local: strin
         <Insignia tono={estado.tono}>{estado.texto}</Insignia>
       </div>
       {t.especialidades.length > 0 ? <p className="text-sm text-texto-2">{t.especialidades.join(', ')}</p> : null}
-      {detalle.length > 0 ? <p className="numeros text-sm">{detalle.join(' · ')}</p> : null}
+      {llego ? <p className="numeros font-semibold">{llego}</p> : null}
+      {turno ? <p className="numeros text-sm text-texto-2">{turno}</p> : null}
+      {!telefono && !t.referente ? <p className="text-sm text-texto-2">{textos.portal.hablarConCoordinador}</p> : null}
       {telefono ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="grid gap-2 sm:flex sm:flex-wrap [&>*]:w-full sm:[&>*]:w-auto">
           {t.referente ? (
             <a href={`tel:${telefono}`} className={clasesBoton({ variante: 'secundario' })}>
               <Phone aria-hidden="true" className="size-5" />

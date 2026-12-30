@@ -57,7 +57,8 @@ test.describe('Despacho de tareas', () => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
     await elegirOpcion(page.getByLabel(/^Especialidad/), { label: 'Electricidad' });
-    await elegirOpcion(page.getByLabel('Prioridad'), { label: 'Urgente' });
+    // Con peligro, la prioridad sale Urgente (ADR 181).
+    await page.getByRole('group', { name: /¿Hay peligro\?/ }).getByRole('button', { name: 'Sí', exact: true }).click();
     await page.getByLabel('Contá el problema').fill('Se cortó la luz de la cocina');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page).toHaveURL(/\/local\/tickets\/[\w-]+\?creado=1$/);

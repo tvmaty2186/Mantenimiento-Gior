@@ -45,9 +45,30 @@ export interface ReporteLocal {
   contactoTelefono: string | null;
 }
 
-/** Prioridad que elige el local en la lista desplegable (ADR 157). El coordinador la puede cambiar. */
+/** Prioridad del pedido (ADR 157). Desde el ADR 181 sale de las respuestas del local; el coordinador la puede cambiar. */
 export const PRIORIDADES_REPORTE = ['baja', 'media', 'alta', 'urgente'] as const;
 export type PrioridadReporte = (typeof PRIORIDADES_REPORTE)[number];
+
+/**
+ * Prioridad que sale de lo que contestó el local (ADR 181): con peligro, urgente; si no funciona o paró un sector,
+ * alta; a medias o afecta un poco, media; si funciona y no afecta la venta, baja. Sin respuestas, media.
+ */
+export function prioridadDelReporte(r: { funciona: Funciona | null; hayPeligro: boolean; afectaVenta: AfectaVenta | null }): PrioridadReporte {
+  if (r.hayPeligro) return 'urgente';
+  if (r.funciona === 'no' || r.afectaVenta === 'paro_sector') return 'alta';
+  if (r.funciona === 'a_medias' || r.afectaVenta === 'un_poco') return 'media';
+  if (r.funciona === 'si' || r.afectaVenta === 'no') return 'baja';
+  return 'media';
+}
+
+const normalizar = (t: string) => t.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+
+/** Primera letra en minúscula si la palabra no es una sigla ("No enfría" → "no enfría"; "LED" queda). */
+function minusculaInicial(t: string): string {
+  const palabra = t.split(' ')[0] ?? '';
+  if (palabra.length > 1 && palabra === palabra.toLocaleUpperCase('es')) return t;
+  return t.charAt(0).toLocaleLowerCase('es') + t.slice(1);
+}
 
 function recortar(texto: string, max: number): string {
   if (texto.length <= max) return texto;
@@ -63,7 +84,9 @@ function recortar(texto: string, max: number): string {
 export function tituloDelReporte(objeto: string, descripcion: string): string {
   const renglon = descripcion.trim().split(/\r?\n/)[0]!.trim().replace(/\s+/g, ' ');
   const base = recortar(objeto.trim(), 60);
-  return base ? `${base} – ${recortar(renglon, 57)}` : recortar(renglon, 80);
+  // Si lo que escribió ya nombra el equipo, no se repite (ADR 181): "La freidora no calienta", no "Freidora – La freidora…".
+  if (!base || normalizar(renglon).includes(normalizar(objeto))) return recortar(renglon, 80);
+  return `${base} – ${recortar(minusculaInicial(renglon), 57)}`;
 }
 
 /** Teléfono escrito a mano: dígitos, espacios, +, guiones y paréntesis (entre 6 y 40 caracteres). */

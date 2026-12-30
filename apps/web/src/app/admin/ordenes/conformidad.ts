@@ -51,7 +51,11 @@ export async function firmarConformidad(
   formulario: FormData,
 ): Promise<EstadoConformidad> {
   const r = esquema.safeParse(leer(formulario, CAMPOS));
-  if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
+  if (!r.success) {
+    // Se dice qué falta ("Dibujá la firma en el recuadro."), no solo "revisá" (ADR 181).
+    const errores = erroresPorCampo(r.error);
+    return { errores, mensaje: Object.values(errores)[0] ?? 'Revisá los campos marcados.' };
+  }
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const d = r.data;

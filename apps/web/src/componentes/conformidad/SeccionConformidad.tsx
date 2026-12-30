@@ -60,7 +60,8 @@ export function SeccionConformidad({
   );
 }
 
-export function FichaConformidad({ c }: { c: Conformidad }) {
+/** `portal`: sin la huella ni quién la registró, que no le dicen nada al encargado (ADR 181). */
+export function FichaConformidad({ c, portal = false }: { c: Conformidad; portal?: boolean }) {
   return (
     <article className="flex flex-col gap-3 rounded border border-borde p-4">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -75,10 +76,14 @@ export function FichaConformidad({ c }: { c: Conformidad }) {
       ) : (
         <p className="italic text-texto-2">{textos.etiquetas.firmaEscrita}</p>
       )}
-      <p className="numeros text-sm text-texto-2">
-        {fechaHora(c.horaServidor)} · {textos.etiquetas.registradaPor}: {c.registradoPorNombre || '—'} ·{' '}
-        {textos.etiquetas.huella}: <span title={c.hash}>{c.hash.slice(0, 12)}…</span>
-      </p>
+      {portal ? (
+        <p className="numeros text-sm text-texto-2">{fechaHora(c.horaServidor)}</p>
+      ) : (
+        <p className="numeros text-sm text-texto-2">
+          {fechaHora(c.horaServidor)} · {textos.etiquetas.registradaPor}: {c.registradoPorNombre || '—'} ·{' '}
+          {textos.etiquetas.huella}: <span title={c.hash}>{c.hash.slice(0, 12)}…</span>
+        </p>
+      )}
     </article>
   );
 }

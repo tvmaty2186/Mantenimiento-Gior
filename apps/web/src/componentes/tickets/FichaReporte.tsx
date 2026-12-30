@@ -1,5 +1,5 @@
 import Link from '@/componentes/Enlace';
-import { AlertTriangle, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import type { ReporteLocal } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { ESTADO_ORDEN, ESTADO_TICKET, codigoOrden, codigoTicket, fechaCorta } from '@/componentes/estados';
@@ -22,16 +22,15 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactN
  * Lo que contó el local con el reporte guiado (ADR 131): peligro, qué pasa, si funciona, si afecta la venta,
  * desde cuándo, horario para ir y contacto. Sirve para saber qué pasó y a quién mandar sin llamar al local.
  */
-export function FichaReporte({ reporte }: { reporte: ReporteLocal }) {
+export function FichaReporte({ reporte, incrustada = false }: { reporte: ReporteLocal; incrustada?: boolean }) {
   const telefono = reporte.contactoTelefono?.replace(/[^\d+]/g, '') ?? '';
-  return (
-    <section aria-labelledby="lo-que-conto" className="hoja p-5" data-prueba="ficha-reporte">
-      <h2 id="lo-que-conto" className="mb-4 text-xl font-semibold">{T.loQueConto}</h2>
+  const contenido = (
+    <>
       {reporte.peligros.length ? (
         <div className="mb-4">
+          {/* Un solo ícono: el de la alerta (ADR 181). */}
           <Alerta tono="peligro">
-            <span className="inline-flex items-center gap-2 font-semibold">
-              <AlertTriangle aria-hidden="true" className="size-5" />
+            <span className="font-semibold">
               {T.peligro}: {reporte.peligros.map((p) => TEXTO_PELIGRO[p]).join(', ')}
             </span>
           </Alerta>
@@ -76,6 +75,14 @@ export function FichaReporte({ reporte }: { reporte: ReporteLocal }) {
           </Dato>
         ) : null}
       </dl>
+    </>
+  );
+  // En el portal va dentro de "Lo que contaste", sin tarjeta ni título propios (ADR 181).
+  if (incrustada) return <div data-prueba="ficha-reporte">{contenido}</div>;
+  return (
+    <section aria-labelledby="lo-que-conto" className="hoja p-5" data-prueba="ficha-reporte">
+      <h2 id="lo-que-conto" className="mb-4 text-xl font-semibold">{T.loQueConto}</h2>
+      {contenido}
     </section>
   );
 }
