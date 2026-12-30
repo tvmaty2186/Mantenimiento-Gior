@@ -88,6 +88,7 @@ test.describe('Despacho de tareas', () => {
     await expect(page.getByText('La asignó el sistema:')).toHaveCount(0);
     const codigo = (await page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ }).textContent())!.match(/OT-\d{6}/)![0];
     await page.getByRole('link', { name: /^Avisos/ }).click();
-    await expect(page.getByRole('link', { name: `Urgente para asignar: ${codigo}`, exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Urgente para asignar: Pierde gas la hornalla', exact: true }).first()).toBeVisible();
+    await expect(page.getByText(codigo, { exact: true }).first()).toBeVisible();
   });
 });

@@ -20,6 +20,6 @@
 
 ## Estados y reglas
 - El sistema elige por especialidad, locales que cubre el técnico, turno o guardia (inmediatas), carga de trabajo y cercanía.
-- Si nadie sirve, avisa "Sin técnico disponible" a quien gestiona.
-- En manual, una OT **inmediata** avisa "Urgente para asignar".
+- Si nadie sirve, avisa "Sin técnico disponible: (qué es el trabajo)" a quien gestiona, con el local y el código abajo.
+- En manual, una OT **inmediata** avisa "Urgente para asignar: (qué es el trabajo)"; abajo, el local, "Todavía no tiene técnico." y el código.
 - Al técnico le llega el aviso recién cuando queda asignado.

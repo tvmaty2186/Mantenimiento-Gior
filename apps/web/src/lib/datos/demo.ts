@@ -2907,6 +2907,11 @@ function avisoTicketEstadoDemo(t: TicketDemo, actor: string | null) {
     `${estado().locales.get(t.localId)?.nombre ?? ''} · ${codigoTicket(t.numero)}`, `/admin/tickets/${t.id}`);
 }
 
+/** Nombre del local de la OT para el renglón de abajo de los avisos. */
+function localDemo(o: OrdenDemo) {
+  return estado().locales.get(o.localId)?.nombre ?? 'Sin local';
+}
+
 function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: string) {
   for (const u of usuariosConPermiso('ordenes.asignar', o.empresaId, o.localId)) {
     notificarDemo(o.empresaId, u.usuarioId, tipo, titulo, cuerpo, `/admin/ordenes/${o.id}`);
@@ -2969,12 +2974,14 @@ function despacharDemo(o: OrdenDemo) {
   if (o.estado !== 'nueva' || o.asignados.length > 0) return;
   const cod = codigoOt(o.numero);
   if ((estado().despacho.get(o.empresaId)?.modo ?? 'manual') === 'manual') {
-    if (o.atencion === 'inmediata') avisarGestoresDemo(o, 'ot.inmediata', `Urgente para asignar: ${cod}`, o.titulo);
+    if (o.atencion === 'inmediata') {
+      avisarGestoresDemo(o, 'ot.inmediata', `Urgente para asignar: ${o.titulo}`, `${localDemo(o)}. Todavía no tiene técnico. · ${cod}`);
+    }
     return;
   }
   const c = candidatosDemo(o).find((x) => x.apto);
   if (!c) {
-    avisarGestoresDemo(o, 'ot.sin_tecnico', `Sin técnico disponible: ${cod}`, `${o.titulo}. Asignala a mano.`);
+    avisarGestoresDemo(o, 'ot.sin_tecnico', `Sin técnico disponible: ${o.titulo}`, `${localDemo(o)}. Asignala a mano. · ${cod}`);
     return;
   }
   const ahora = new Date().toISOString();

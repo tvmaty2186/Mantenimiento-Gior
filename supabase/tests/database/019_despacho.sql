@@ -1,6 +1,6 @@
 begin;
 \ir ../helpers/comunes.psql
-select plan(24);
+select plan(25);
 
 -- El despacho corre al terminar la transacción; en la prueba se corre al terminar cada sentencia.
 set constraints all immediate;
@@ -48,8 +48,11 @@ select pruebas.como(:'admin_a');
 set local role authenticated;
 select public.crear_orden_trabajo(:'emp_a', :'palermo', 'Se inunda el baño', null, 'urgente', :'plomeria', null, null, null, null, 'inmediata') as ot2 \gset
 select is((select titulo from public.notificaciones where entidad_id = :'ot2' and tipo = 'ot.inmediata'),
-  'Urgente para asignar: OT-' || lpad((select numero::text from public.ordenes_trabajo where id = :'ot2'), 6, '0'),
-  'Manual e inmediata: quien gestiona recibe el aviso urgente');
+  'Urgente para asignar: Se inunda el baño',
+  'Manual e inmediata: quien gestiona recibe el aviso urgente, con qué es el trabajo (ADR 185)');
+select is((select cuerpo from public.notificaciones where entidad_id = :'ot2' and tipo = 'ot.inmediata' limit 1),
+  'Palermo. Todavía no tiene técnico. · OT-' || lpad((select numero::text from public.ordenes_trabajo where id = :'ot2'), 6, '0'),
+  'El código va al final, abajo');
 
 -- Asignar a mano: recién ahí le llega el aviso al técnico.
 select public.asignar_tecnicos_ot(:'ot1', array[:'tecnico2']::uuid[], :'tecnico2', 1);
