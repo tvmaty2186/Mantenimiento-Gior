@@ -41,6 +41,9 @@ export function BotonesPedido({
   alListo?: (r: EstadoPedidoForm) => void;
 }) {
   const [ventana, setVentana] = useState<'entregar' | 'cerrar' | null>(null);
+  const [cierre, setCierre] = useState<'rechazar' | 'cancelar'>(acciones.rechazar ? 'rechazar' : 'cancelar');
+  // Con un solo renglón, el botón dice cuánto entrega ("Entregar 5 m"): antes no se sabía (auditoría, hallazgo 15).
+  const unico = pedido.faltan.length === 1 ? pedido.faltan[0]! : null;
   const { estado, enviar, enviando } = useEnvio<EstadoPedidoForm>(async (previo, datos) => {
     const r = await resolverPedido(pedido.id, previo, datos);
     if (r.listo) {
@@ -70,7 +73,7 @@ export function BotonesPedido({
             </BotonEnlace>
           ) : a.entregar ? (
             <Boton type="submit" name="accion" value="entregar" icono={<HandHelping className="size-5" />} cargando={enviando}>
-              {textos.botones.entregar}
+              {unico ? textos.pedidos.entregarCantidad.replace('{n}', numero(unico.falta)).replace('{unidad}', unico.unidad).trim() : textos.botones.entregar}
             </Boton>
           ) : a.llego ? (
             <Boton type="submit" name="accion" value="a_panol" icono={<PackageCheck className="size-5" />} cargando={enviando}>
@@ -119,7 +122,7 @@ export function BotonesPedido({
               <legend className="sr-only">{textos.pedidos.rechazarOCancelar}</legend>
               {(['rechazar', 'cancelar'] as const).map((x) => (
                 <label key={x} className="flex min-h-11 cursor-pointer items-center gap-3">
-                  <input type="radio" name="accion" value={x} defaultChecked={x === 'rechazar'} className="size-5 shrink-0 accent-marca" />
+                  <input type="radio" name="accion" value={x} checked={cierre === x} onChange={() => setCierre(x)} className="size-5 shrink-0 accent-marca" />
                   <span>{x === 'rechazar' ? textos.pedidos.rechazarQue : textos.pedidos.cancelarQue}</span>
                 </label>
               ))}
@@ -135,7 +138,7 @@ export function BotonesPedido({
           </Campo>
           <div className="flex flex-wrap gap-3">
             <Boton type="submit" variante="peligro" icono={<X className="size-5" />} cargando={enviando}>
-              {textos.botones.confirmar}
+              {(a.rechazar && a.cancelar ? cierre : a.rechazar ? 'rechazar' : 'cancelar') === 'rechazar' ? textos.pedidos.rechazarPedido : textos.pedidos.cancelarPedido}
             </Boton>
             <Boton variante="secundario" onClick={() => setVentana(null)} disabled={enviando}>
               {textos.botones.dejarComoEsta}

@@ -21,7 +21,7 @@ import { MailSolicitud } from '../MailSolicitud';
 
 export const metadata: Metadata = { title: 'Pedido' };
 
-function Dato({ etiqueta, children, ancho }: { etiqueta: string; children: React.ReactNode; ancho?: boolean }) {
+function Dato({ etiqueta, children, ancho }: { etiqueta: string; children: React.ReactNode; ancho?: boolean }) {;
   return (
     <div className={`flex flex-col gap-0.5${ancho ? ' sm:col-span-2 xl:col-span-4' : ''}`}>
       <dt className="text-sm font-semibold text-texto-2">{etiqueta}</dt>
@@ -94,6 +94,25 @@ export default async function PaginaSolicitud({
   // Lo último que se escribió (por qué se rechazó, por ejemplo) se ve aunque el historial esté cerrado (ADR 162).
   const ultimoComentario = s.historial.filter((h) => h.comentario).at(-1);
 
+  // Stock en pañol para todo lo que falta: entonces lo normal es entregar, no pedir por mail.
+  const hayStock = veStock && porEntregar.length > 0 && porEntregar.every((i) => i.articuloId && disponible(i.articuloId) >= faltaItem(i));
+  const mail = (
+    <MailSolicitud
+      datos={{
+        codigo: codigoSolicitud(s.numero),
+        tipo: s.tipoNombre ?? CATEGORIA_SOLICITUD[s.categoria],
+        empresa: empresa.nombre,
+        paraNombre: s.paraNombre,
+        pedidoPor: s.solicitanteNombre,
+        fecha: fechaHora(s.creadoEn),
+        area: s.areaNombre,
+        local: s.localNombre,
+        motivo: s.motivo,
+        urgente: s.urgente,
+      }}
+      renglones={porEntregar.map((i) => ({ id: i.id, descripcion: i.descripcion, observaciones: i.observaciones, talle: i.talle, unidad: i.unidad, pide: faltaItem(i) }))}
+    />
+  )
   return (
     <div className="flex w-full flex-col gap-6">
       <Encabezado
@@ -179,23 +198,15 @@ export default async function PaginaSolicitud({
           )}
         </section>
       ) : null}
-      {mandaMail ? (
+      {mandaMail && hayStock ? (
+        // Con stock para entregar, pedir por mail queda plegado y no compite con "Entregar" (auditoría, hallazgo 15).
+        <details className="hoja p-5">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-texto-2">{textos.pedidos.verPedirPorMail}</summary>
+          <div className="mt-3">{mail}</div>
+        </details>
+      ) : mandaMail ? (
         <section aria-labelledby="por-mail" className="hoja p-5">
-          <MailSolicitud
-            datos={{
-              codigo: codigoSolicitud(s.numero),
-              tipo: s.tipoNombre ?? CATEGORIA_SOLICITUD[s.categoria],
-              empresa: empresa.nombre,
-              paraNombre: s.paraNombre,
-              pedidoPor: s.solicitanteNombre,
-              fecha: fechaHora(s.creadoEn),
-              area: s.areaNombre,
-              local: s.localNombre,
-              motivo: s.motivo,
-              urgente: s.urgente,
-            }}
-            renglones={porEntregar.map((i) => ({ id: i.id, descripcion: i.descripcion, observaciones: i.observaciones, talle: i.talle, unidad: i.unidad, pide: faltaItem(i) }))}
-          />
+          {mail}
         </section>
       ) : null}
       {conEntregas || (s.entregaId && veEntregas) || s.herramientas.length > 0 ? (
