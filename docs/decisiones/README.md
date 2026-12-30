@@ -180,3 +180,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [173](173-ayuda-con-buscador.md) | Ayuda en la barra: el manual con buscador de preguntas | Aceptada |
 | [174](174-documentos-de-vehiculos.md) | Papeles de los vehículos en Documentos, a mano del técnico que lo lleva | Aceptada |
 | [175](175-editor-de-formularios.md) | Editor de formularios: tarjetas limpias, tres pestañas y guardado solo | Aceptada |
+| [182](182-avisos-en-tarjetas-y-colores-de-estado.md) | Avisos en tarjetas en el panel y el portal, y un solo criterio de color para los estados | Aceptada |

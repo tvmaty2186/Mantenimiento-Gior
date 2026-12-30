@@ -24,7 +24,7 @@ Van agrupadas en **Urgentes** (tarjeta roja, siempre arriba), **Hoy**, **Ayer**,
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Círculo con dibujo | Color | Rojo urgente, azul por resolver, amarillo en compras, verde falta firmar | Siempre |
+| Círculo con dibujo | Color | Rojo urgente, azul por resolver o en compras, amarillo falta firmar (ADR 182) | Siempre |
 | Nombre, y abajo local y tipo | Título (enlace) | Para quién es. Tocarlo abre el pedido | Siempre |
 | `2 caja Guantes de nitrilo` | Renglones | Lo que falta darle, con talle, observaciones y foto si tiene | Siempre |
 | Hay N / Figuran N / No figura stock | Insignia | Lo que dice el sistema en los depósitos: alcanza (verde), no alcanza o no figura (amarillo). Es solo un dato: **se puede entregar igual** | Con control de stock y artículo del catálogo |
@@ -35,7 +35,7 @@ Van agrupadas en **Urgentes** (tarjeta roja, siempre arriba), **Hoy**, **Ayer**,
 | A compras | Botón | Lo pasa a **En compras** | En Por resolver |
 | Llegó | Botón | Lo vuelve a **Por resolver** | En compras, permiso `solicitudes.gestionar_area` |
 | Rechazar / Cancelar pedido | Botón | Lo cierra sin entregar (abre una ventana) | Quien lo resuelve / quien lo pidió, antes de que esté listo |
-| Entregado: falta que lo firme / Listo para retirar en … | Cartel verde | Lo que ya salió y espera la firma | Con algo sin firmar |
+| Entregado: falta que lo firme / Listo para retirar en … | Cartel amarillo | Lo que ya salió y espera la firma | Con algo sin firmar |
 | Deshacer | Botón | Anula esa entrega: vuelve el stock y el pedido vuelve a Por resolver | Permiso `entregas.registrar`, mientras no firmó |
 | Confirmar y firmar | Botón | Lleva a firmar | Si es para vos |
 | Ver detalle · SOL-000008 | Enlace | Abre el pedido | Siempre |
