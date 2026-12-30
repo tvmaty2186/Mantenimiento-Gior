@@ -12,13 +12,13 @@ async function crearOt(page: Page, titulo: string) {
   await expect(page.getByRole('heading', { level: 1, name: new RegExp(titulo) })).toBeVisible();
 }
 
+/** Mis avisos se guarda solo al tocar (ADR 182): no hay botón Guardar. */
 async function elegir(page: Page, aviso: string, activo: boolean) {
   await page.goto('/admin/avisos/configurar');
-  const casilla = page.getByLabel(aviso);
+  const casilla = page.getByLabel(aviso, { exact: true });
   if (activo) await casilla.check();
   else await casilla.uncheck();
-  await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Guardamos tus avisos.')).toBeVisible();
+  await expect(page.getByRole('status').getByText('Guardado')).toBeVisible();
 }
 
 test.describe('Mis avisos', () => {
@@ -27,35 +27,40 @@ test.describe('Mis avisos', () => {
   });
 
   test('a cada uno le muestra sus avisos y respeta lo que elige', async ({ page }) => {
-    // Encargado: sus tickets y su local; no los de técnico.
+    // Encargado: sus pedidos y su local, en sus palabras (ADR 182); no los de técnico.
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/avisos');
     await page.getByRole('link', { name: 'Mis avisos' }).click();
     await expect(page.getByRole('heading', { name: 'Mis avisos', level: 1 })).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Mi local y sus técnicos' })).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Mis tickets' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Mi local' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Mis pedidos' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Mis tareas' })).toHaveCount(0);
-    await expect(page.getByLabel('OT nueva en mi local')).toBeChecked();
+    await expect(page.getByLabel('Arman un trabajo para mi local')).toBeChecked();
+    await expect(page.getByText('Si ves toda la empresa')).toHaveCount(0);
 
-    // Le llega la OT nueva de su local.
+    // Le llega el trabajo nuevo de su local: un solo aviso aunque también le asignen técnico.
     await crearOt(page, 'Aviso al encargado');
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/avisos');
-    await expect(page.getByRole('link', { name: /^OT nueva en Palermo Soho: OT-\d{6}$/ }).first()).toBeVisible();
-    // Al crearla con técnico también llega "va a Palermo": se mira el aviso de la OT nueva.
-    await expect(page.getByRole('listitem').filter({ hasText: 'OT nueva en Palermo Soho' }).getByText('Aviso al encargado').first()).toBeVisible();
+    const tarjetas = page.getByRole('listitem').filter({ hasText: 'Aviso al encargado' });
+    await expect(tarjetas).toHaveCount(1);
+    await expect(tarjetas.getByRole('link', { name: /^(Trabajo nuevo|Asignamos a .+): Aviso al encargado$/ })).toBeVisible();
+    await expect(tarjetas.getByText(/^OT-\d{6}$/)).toBeVisible();
+    await expect(tarjetas.getByRole('link', { name: /^Ver pedido: / })).toBeVisible();
 
     // La apaga: ya no le llega.
-    await elegir(page, 'OT nueva en mi local', false);
+    await elegir(page, 'Arman un trabajo para mi local', false);
     await crearOt(page, 'Sin aviso al encargado');
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/avisos');
-    await expect(page.getByRole('listitem').filter({ hasText: 'OT nueva en Palermo Soho' }).filter({ hasText: 'Sin aviso al encargado' })).toHaveCount(0);
-    await elegir(page, 'OT nueva en mi local', true);
+    await expect(page.getByRole('listitem').filter({ hasText: 'Trabajo nuevo: Sin aviso al encargado' })).toHaveCount(0);
+    await elegir(page, 'Arman un trabajo para mi local', true);
 
-    // Gerencia: ve toda la empresa, "mi local" viene apagado y lo puede prender.
+    // Gerencia: ve toda la empresa, "mi local" viene apagado y lo puede prender. No ve los del técnico (ADR 182).
     await ingresar(page);
     await page.goto('/admin/avisos/configurar');
+    await expect(page.getByRole('group', { name: 'Mis tareas' })).toHaveCount(0);
+    await expect(page.getByLabel('Me suman a una cuadrilla')).toHaveCount(0);
     await expect(page.getByLabel('Urgencia en mi local')).not.toBeChecked();
     await expect(page.getByLabel('Hay una urgencia para asignar')).toBeChecked();
 
@@ -70,8 +75,11 @@ test.describe('Mis avisos', () => {
     await expect(page.getByLabel('Me asignan una OT')).toBeDisabled();
     await expect(page.getByLabel('Me asignan una urgencia')).toBeDisabled();
     await expect(page.getByText('Siempre activo: no se puede apagar.').first()).toBeVisible();
-    await page.getByRole('button', { name: 'Guardar' }).click();
-    await expect(page.getByText('Guardamos tus avisos.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Guardar' })).toHaveCount(0);
+    await page.getByLabel('Cancelan una OT mía').uncheck();
+    await expect(page.getByRole('status').getByText('Guardado')).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Cancelan una OT mía')).not.toBeChecked();
     await expect(page.getByLabel('Me asignan una OT')).toBeChecked();
   });
 });

@@ -1,5 +1,5 @@
 import { textos } from '@gior/ui/textos';
-import { fechaLatina } from '@gior/shared';
+import { esSinHora, fechaLatina } from '@gior/shared';
 import type { Tono } from '@/theme';
 
 export type EstadoOrden =
@@ -45,14 +45,61 @@ export const PRIORIDAD_ORDEN: Record<PrioridadOrden, { tono: Tono; texto: string
 };
 
 const PESO_PRIORIDAD: Record<PrioridadOrden, number> = { urgente: 0, alta: 1, media: 2, baja: 3 };
-const PESO_ESTADO: Partial<Record<EstadoOrden, number>> = { en_curso: 0, devuelta: 1, pausada: 2, asignada: 3 };
+const HORA_MS = 3_600_000;
 
-/** Primero lo que está en curso o devuelto, después por prioridad y por fecha (sin fecha al final). */
-export function ordenarOrdenes<T extends OrdenApp>(lista: T[]): T[] {
+/** Fecha AAAA-MM-DD en Argentina de un instante. */
+const diaAR = (iso: string) => new Date(Date.parse(iso) - 3 * HORA_MS).toISOString().slice(0, 10);
+
+/** OT que se pasó de la hora (ADR 180): "vencida" si pasó el vencimiento, "atrasada" si no se empezó a la hora. */
+export interface Atraso {
+  tipo: 'vencida' | 'atrasada';
+  /** Horas desde el vencimiento o desde la hora programada. */
+  horas: number;
+}
+
+/**
+ * ¿Está atrasada o vencida? Solo las abiertas. Vencida: pasó `vence_en`. Atrasada: asignada o devuelta y ya pasó la
+ * hora programada (una OT sin hora, ADR 133, recién al día siguiente).
+ */
+export function atrasoOrden(o: Pick<OrdenApp, 'estado' | 'programadaPara' | 'venceEn'>, ahora: number = Date.now()): Atraso | null {
+  if (!ESTADOS_ABIERTOS.includes(o.estado)) return null;
+  if (o.venceEn && Date.parse(o.venceEn) < ahora) return { tipo: 'vencida', horas: Math.floor((ahora - Date.parse(o.venceEn)) / HORA_MS) };
+  if (o.programadaPara && (o.estado === 'asignada' || o.estado === 'devuelta')) {
+    const desde = Date.parse(o.programadaPara) + (esSinHora(o.programadaPara) ? 24 * HORA_MS : 0);
+    if (desde < ahora) return { tipo: 'atrasada', horas: Math.floor((ahora - desde) / HORA_MS) };
+  }
+  return null;
+}
+
+/** "Vencida", "Atrasada 13 h" o "Atrasada 2 días" (menos de una hora: solo "Atrasada"). */
+export function textoAtraso(a: Atraso): string {
+  if (a.tipo === 'vencida') return textos.tecnicos.vencida;
+  if (a.horas < 1) return textos.tecnicos.atrasada;
+  if (a.horas < 48) return textos.tecnicos.atrasadaHoras.replace('{n}', String(a.horas));
+  return textos.tecnicos.atrasadaDias.replace('{n}', String(Math.floor(a.horas / 24)));
+}
+
+/**
+ * Orden de las listas y de "Lo que sigue" (ADR 180): primero la que está en curso; después las vencidas o
+ * atrasadas; después las urgentes de hoy (o sin fecha); después las devueltas; después las de hoy y por último el
+ * resto. Dentro de cada grupo, por prioridad y por fecha (sin fecha al final).
+ */
+export function grupoDeOrden(o: OrdenApp, ahora: number = Date.now()): number {
+  if (o.estado === 'en_curso') return 0;
+  if (atrasoOrden(o, ahora)) return 1;
+  const f = o.programadaPara ?? o.venceEn;
+  const deHoy = !f || diaAR(f) <= diaAR(new Date(ahora).toISOString());
+  if (o.prioridad === 'urgente' && deHoy && ESTADOS_ABIERTOS.includes(o.estado)) return 2;
+  if (o.estado === 'devuelta') return 3;
+  if (f && deHoy) return 4;
+  return 5;
+}
+
+export function ordenarOrdenes<T extends OrdenApp>(lista: T[], ahora: number = Date.now()): T[] {
   const fecha = (o: OrdenApp) => o.programadaPara ?? o.venceEn ?? '9999';
   return [...lista].sort(
     (a, b) =>
-      (PESO_ESTADO[a.estado] ?? 9) - (PESO_ESTADO[b.estado] ?? 9) ||
+      grupoDeOrden(a, ahora) - grupoDeOrden(b, ahora) ||
       PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad] ||
       fecha(a).localeCompare(fecha(b)) ||
       a.numero - b.numero,

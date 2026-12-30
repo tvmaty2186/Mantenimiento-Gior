@@ -213,7 +213,7 @@ test.describe('Mostrador del pañol (ADR 184)', () => {
     await expect(page.getByText(`Se agregó ${codigos[0]}.`)).toBeVisible();
     // O buscándola por nombre.
     await elegirEnDesplegable(page, 'O buscala por nombre', `${codigos[1]} · Pinza de mostrador`);
-    await expect(page.getByRole('list', { name: 'Herramientas en la lista' }).getByRole('listitem')).toHaveCount(2);
+    await expect(page.getByRole('list', { name: 'Herramientas para entregar' }).getByRole('listitem')).toHaveCount(2);
 
     // Firma en el mostrador: el técnico está presente.
     await page.getByRole('button', { name: 'Entregar (2)' }).click();
@@ -223,11 +223,12 @@ test.describe('Mostrador del pañol (ADR 184)', () => {
     await page.getByRole('button', { name: 'Entregar (2)' }).click();
     await expect(page.getByText('Se entregaron 2 herramientas a Tomás Técnico, con su firma.')).toBeVisible();
     await expect(page.getByText('Todavía no agregaste herramientas.')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0)); // la barra de arriba es fija
     await esperarSinProblemas(page, 'Mostrador del pañol');
 
     // Quedó firmada: no espera la firma en la app.
     await page.goto('/admin/herramientas');
-    await page.getByRole('link', { name: codigos[0]! }).click();
+    await page.getByRole('link', { name: codigos[0]!, exact: true }).click();
     await expect(page.getByText('Por confirmar', { exact: true })).toHaveCount(0);
     await abrirHistorial(page);
     await expect(page.getByText('Recibida y firmada').first()).toBeVisible();

@@ -4,6 +4,7 @@ import {
 } from '@gior/shared';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, View, type ScrollView } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
@@ -16,7 +17,10 @@ import { ArchivosOt, ComentariosOt, DatosOt, HistorialOt, TecnicosOt } from '@/c
 import { Bloque, Comentarios, FirmaLocal, FirmaTecnico, MaterialesUsados, PedidoMateriales } from '@/components/cierre-ot';
 import { VistaFormulario } from '@/components/formulario';
 import type { DatosRelevamiento } from '@/components/formulario/relevamiento';
-import { MensajesLocal } from '@/components/mensajes-local';
+import { MensajesLocal, RespuestasRapidas } from '@/components/mensajes-local';
+import { Resultado } from '@/components/resultado';
+import { EtiquetaAtraso } from '@/components/tarjeta-orden';
+import { enlaceTelefono } from '@/utils/pedido';
 import { fichaOtGuardada, type FichaOt } from '@/lib/ficha';
 import { pedidoDeOt, type PedidoDeOt } from '@/lib/pedido';
 import { miPerfil } from '@/lib/perfil';
@@ -36,10 +40,10 @@ import {
 import { useSesion } from '@/lib/sesion';
 import { estadoConCola, pendientesDeOrden, respuestaConCola } from '@/utils/cola';
 import { borradorVacio, datosCierre, faltantesCierre, type BorradorCierre, type MaterialEntregado } from '@/utils/cierre';
-import { colores, espacio, letra, type Tono } from '@/theme';
+import { ALTO_TACTIL, SEPARACION_BOTONES, colores, espacio, letra, type Tono } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { urlComoLlegar } from '@/utils/materiales';
-import { ESTADO_ORDEN, PRIORIDAD_ORDEN, accionesDisponibles, codigoOrden, textoAccion, type AccionOrden } from '@/utils/ordenes';
+import { ESTADO_ORDEN, PRIORIDAD_ORDEN, accionesDisponibles, atrasoOrden, codigoOrden, textoAccion, textoAtraso, type AccionOrden } from '@/utils/ordenes';
 
 const ESTADO_RESPUESTA: Record<'sin' | 'borrador' | 'enviada', { tono: Tono; texto: string }> = {
   sin: { tono: 'neutro', texto: textos.estados.sinEmpezar },
@@ -64,6 +68,10 @@ const claveBorrador = (otId: string) => `borrador.ot.${otId}`;
  * La OT en una sola pantalla (ADR 149): se lee todo; con Iniciar se completan los formularios (cada uno en su
  * tarjeta), los comentarios, los materiales usados, el pedido de materiales, la firma del local y la del técnico,
  * y Finalizar manda todo junto. Si falta algo, lo dice y lleva a esa parte.
+ *
+ * ADR 180: arriba, una tarjeta con el local, la hora, Cómo llegar, Llamar y los mensajes rápidos al local; abajo,
+ * una barra fija con la acción que sigue (Iniciar, Finalizar) y el resultado de lo último que se hizo, siempre a
+ * la vista. La lista de lo que falta se actualiza sola mientras se completa.
  */
 export default function DetalleOt() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -83,6 +91,8 @@ export default function DetalleOt() {
   const [entregados, setEntregados] = useState<MaterialEntregado[]>([]);
   const [relevamiento, setRelevamiento] = useState<DatosRelevamiento | undefined>(undefined);
   const [faltan, setFaltan] = useState<{ clave: string; texto: string }[] | null>(null);
+  /** El aviso de lo que falta, en la barra de abajo; la cuenta se actualiza sola (ADR 180). */
+  const [avisoFaltan, setAvisoFaltan] = useState(false);
   const [miNombre, setMiNombre] = useState('');
   const { sesion, empresa } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
@@ -204,11 +214,8 @@ export default function DetalleOt() {
     }
   }
 
-  /** Revisa todo, y si está completo manda los formularios y el cierre en orden (con señal o por la cola). */
-  async function finalizar() {
-    if (!orden || !empresa) return;
-    setError(null);
-    setOk(null);
+  /** Qué falta para finalizar, con los errores de cada formulario y lo que ya está listo para mandar. */
+  function revisar() {
     const falta: { clave: string; texto: string }[] = [];
     const nuevosErrores: Record<string, Record<string, string>> = {};
     const listos: { f: FormularioDeOrden; r: ResultadoRespuesta }[] = [];
@@ -222,12 +229,25 @@ export default function DetalleOt() {
       }
     }
     for (const x of faltantesCierre(cierre, entregados)) falta.push({ clave: x.parte, texto: x.texto });
+    return { falta, nuevosErrores, listos };
+  }
+
+  /** Revisa todo, y si está completo manda los formularios y el cierre en orden (con señal o por la cola). */
+  async function finalizar() {
+    if (!orden || !empresa) return;
+    setError(null);
+    setOk(null);
+    const { falta, nuevosErrores, listos } = revisar();
     setErrores(nuevosErrores);
     if (falta.length) {
       setFaltan(falta);
+      // El aviso queda en la barra de abajo y la pantalla va a la lista de lo que falta (ADR 180).
+      setAvisoFaltan(true);
+      setTimeout(() => irA('faltan'), 50);
       return;
     }
     setFaltan(null);
+    setAvisoFaltan(false);
     setEnviando('finalizada');
     try {
       const posicion = await posicionActual();
@@ -256,7 +276,6 @@ export default function DetalleOt() {
         setOk(textos.mensajes.otFinalizada);
       }
       await cargar();
-      refScroll.current?.scrollTo({ y: 0 });
     } catch (e) {
       setError(mensajeError(e));
     } finally {
@@ -298,7 +317,6 @@ export default function DetalleOt() {
   const enCurso = estadoVisto === 'en_curso';
   const abierta = estadoVisto !== 'validada' && estadoVisto !== 'cancelada';
   const empezar = acciones.find((a) => a === 'en_curso');
-  const errorDe = (clave: string) => faltan?.find((f) => f.clave === clave)?.texto;
   const avisar = (o: string | null, e: string | null) => {
     setOk(o);
     setError(e);
@@ -310,61 +328,146 @@ export default function DetalleOt() {
     </View>
   );
 
-  return (
-    <Pantalla refScroll={refScroll}>
-      <Stack.Screen options={{ title: codigoOrden(orden.numero) }} />
-      <Text accessibilityRole="header" style={estilos.titulo}>
-        {orden.titulo}
-      </Text>
-      <View style={estilos.fila}>
-        <Insignia tono={estado.tono} texto={estado.texto} />
-        <Insignia tono={prioridad.tono} texto={prioridad.texto} />
-        {ficha?.atencion === 'inmediata' ? <Insignia tono="peligro" texto={textos.estados.inmediata} /> : null}
-        {sinEnviar ? <Insignia tono="alerta" texto={textos.estados.sinEnviar} /> : null}
-      </View>
-      {usuarioId ? <EstadoCola usuarioId={usuarioId} guardadoEn={guardadoEn} /> : null}
-      {ok ? <Aviso tono="exito">{ok}</Aviso> : null}
-      {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+  // Lo que falta, recalculado en cada cambio (ADR 180): lo resuelto queda tachado en verde.
+  const faltanAhora = faltan ? new Set(revisar().falta.map((f) => f.clave)) : null;
+  const errorFirma = (clave: 'firmaLocal' | 'firmaTecnico') =>
+    faltanAhora?.has(clave) ? (clave === 'firmaLocal' ? textos.tecnicos.errorFirmaLocal : textos.tecnicos.errorFirmaTecnico) : undefined;
+  const atraso = atrasoOrden({ ...orden, estado: estadoVisto });
+  const telefono = pedido?.contactoTelefono ?? null;
+  const ultimoDelLocal = ficha?.mensajes.filter((m) => !m.mio && !m.sistema).at(-1) ?? null;
+  const cuandoVa = orden.programadaPara ? fechaProgramadaLatina(orden.programadaPara) : null;
 
-      <Dato etiqueta={textos.etiquetas.local} valor={orden.local} />
-      {orden.lugar?.direccion ? <Dato etiqueta={textos.etiquetas.direccion} valor={orden.lugar.direccion} /> : null}
-      <View style={estilos.fila}>
-        <View style={{ flex: 1 }}>
-          <Boton
-            variante="secundario"
-            onPress={() => {
-              const url = orden.lugar ? urlComoLlegar(orden.lugar) : null;
-              if (url) void Linking.openURL(url);
-              else setError(textos.mensajes.sinUbicacionLocal);
-            }}
-          >
-            {textos.botones.comoLlegar}
+  // La barra de abajo: el resultado de lo último y la acción que sigue (ADR 180).
+  const resultado = error ? (
+    <Resultado tono="peligro" texto={error} alCerrar={() => setError(null)} />
+  ) : avisoFaltan && faltanAhora && enCurso ? (
+    faltanAhora.size === 0 ? (
+      <Resultado tono="exito" texto={textos.tecnicos.yaPodesFinalizar} alCerrar={() => setAvisoFaltan(false)} />
+    ) : (
+      <Resultado
+        tono="peligro"
+        texto={faltanAhora.size === 1 ? textos.tecnicos.faltaUnaCosa : textos.tecnicos.faltanCosas.replace('{n}', String(faltanAhora.size))}
+        alCerrar={() => setAvisoFaltan(false)}
+      />
+    )
+  ) : ok ? (
+    <Resultado tono={ok === textos.mensajes.guardadoSinSenal ? 'alerta' : 'exito'} texto={ok} alCerrar={() => setOk(null)} />
+  ) : null;
+  const accionAbajo = pausando ? (
+    <View style={estilos.pausa}>
+      <Campo
+        etiqueta={textos.etiquetas.motivoPausa}
+        ayuda={textos.ayudas.motivoPausa}
+        value={motivo}
+        onChangeText={setMotivo}
+        maxLength={500}
+        multiline
+        autoFocus
+      />
+      <View style={estilos.filaBotones}>
+        <View style={estilos.chico}>
+          <Boton variante="secundario" onPress={() => setPausando(false)}>
+            {textos.botones.volver}
           </Boton>
         </View>
-        {enCurso ? null : (
-          <View style={{ flex: 1 }}>
-            <Boton variante="secundario" onPress={pedir}>
-              {textos.botones.pedirMateriales}
+        <View style={estilos.crece}>
+          <Boton grande onPress={() => hacer('pausada')} cargando={enviando === 'pausada'}>
+            {textos.tecnicos.confirmarPausa}
+          </Boton>
+        </View>
+      </View>
+    </View>
+  ) : enCurso ? (
+    <View style={estilos.filaBotones}>
+      <View style={estilos.chico}>
+        <Boton variante="secundario" deshabilitado={enviando !== null} onPress={() => setPausando(true)}>
+          {textoAccion('pausada', estadoVisto)}
+        </Boton>
+      </View>
+      <View style={estilos.doble}>
+        <Boton grande cargando={enviando === 'finalizada'} deshabilitado={enviando !== null} onPress={() => void finalizar()}>
+          {textoAccion('finalizada', estadoVisto)}
+        </Boton>
+      </View>
+    </View>
+  ) : empezar ? (
+    <Boton grande cargando={enviando === 'en_curso'} deshabilitado={enviando !== null} onPress={() => hacer('en_curso')}>
+      {textoAccion('en_curso', estadoVisto)}
+    </Boton>
+  ) : null;
+  const abajo = resultado || accionAbajo ? (
+    <>
+      {resultado}
+      {accionAbajo}
+    </>
+  ) : undefined;
+
+  return (
+    <Pantalla refScroll={refScroll} abajo={abajo}>
+      <Stack.Screen options={{ title: codigoOrden(orden.numero) }} />
+      {usuarioId ? <EstadoCola usuarioId={usuarioId} guardadoEn={guardadoEn} /> : null}
+
+      {/* Tarjeta de arriba: qué, dónde, cuándo, cómo llegar, llamar y avisarle al local (ADR 180) */}
+      <View style={[estilos.cabecera, atraso && estilos.cabeceraAtrasada]}>
+        <Text accessibilityRole="header" style={estilos.titulo}>
+          {orden.titulo}
+        </Text>
+        <View style={estilos.fila}>
+          {atraso ? <EtiquetaAtraso texto={textoAtraso(atraso)} /> : null}
+          <Insignia tono={estado.tono} texto={estado.texto} />
+          <Insignia tono={prioridad.tono} texto={prioridad.texto} />
+          {ficha?.atencion === 'inmediata' ? <Insignia tono="peligro" texto={textos.estados.inmediata} /> : null}
+          {sinEnviar ? <Insignia tono="alerta" texto={textos.estados.sinEnviar} /> : null}
+        </View>
+        <Linea icono="storefront" texto={[orden.local, orden.lugar?.direccion].filter(Boolean).join(' · ')} />
+        {cuandoVa ? <Linea icono="schedule" texto={`${textos.etiquetas.programadaPara}: ${cuandoVa}`} /> : null}
+        {orden.venceEn ? <Linea icono="alarm" texto={`${textos.etiquetas.venceEn}: ${fechaHoraLatina(orden.venceEn)}`} peligro={atraso?.tipo === 'vencida'} /> : null}
+        <View style={estilos.filaBotones}>
+          <View style={estilos.crece}>
+            <Boton
+              variante="secundario"
+              onPress={() => {
+                const url = orden.lugar ? urlComoLlegar(orden.lugar) : null;
+                if (url) void Linking.openURL(url);
+                else setError(textos.mensajes.sinUbicacionLocal);
+              }}
+            >
+              {textos.botones.comoLlegar}
             </Boton>
           </View>
-        )}
+          {telefono ? (
+            <View style={estilos.crece}>
+              <Boton variante="secundario" onPress={() => void Linking.openURL(enlaceTelefono(telefono))}>
+                {textos.inicio.llamar}
+              </Boton>
+            </View>
+          ) : null}
+        </View>
+        {ficha?.ticketId && empresa && abierta ? (
+          <View style={estilos.dato}>
+            {ultimoDelLocal ? (
+              <View style={estilos.ultimo}>
+                <Text style={estilos.ultimoMeta}>{`${ultimoDelLocal.por ?? textos.etiquetas.local} · ${fechaHoraLatina(ultimoDelLocal.fecha)}`}</Text>
+                <Text style={estilos.valor}>{ultimoDelLocal.texto}</Text>
+              </View>
+            ) : null}
+            <Text style={estilos.etiqueta}>{textos.tecnicos.avisarAlLocal}</Text>
+            <RespuestasRapidas empresaId={empresa.id} ticketId={ficha.ticketId} alCambiar={() => void cargar()} avisar={avisar} />
+          </View>
+        ) : null}
       </View>
-      {orden.programadaPara ? <Dato etiqueta={textos.etiquetas.programadaPara} valor={fechaProgramadaLatina(orden.programadaPara)} /> : null}
-      {orden.venceEn ? <Dato etiqueta={textos.etiquetas.venceEn} valor={fechaHoraLatina(orden.venceEn)} /> : null}
+
+      {empezar ? <Text style={estilos.ayuda}>{textos.ayudas.antesDeIniciar}</Text> : null}
       {orden.descripcion ? <Dato etiqueta={textos.etiquetas.descripcion} valor={orden.descripcion} /> : null}
       {orden.equipos.length ? (
         <Dato etiqueta={textos.etiquetas.equipos} valor={orden.equipos.map((e) => `${e.codigo} · ${e.nombre}`).join('\n')} />
       ) : null}
       {pedido ? <PedidoLocal pedido={pedido} alFallar={setError} /> : null}
-
-      {empezar ? (
-        <View style={estilos.dato}>
-          <Text style={estilos.ayuda}>{textos.ayudas.antesDeIniciar}</Text>
-          <Boton cargando={enviando === 'en_curso'} deshabilitado={enviando !== null} onPress={() => hacer('en_curso')}>
-            {textoAccion('en_curso', estadoVisto)}
-          </Boton>
-        </View>
-      ) : null}
+      {enCurso ? null : (
+        <Boton variante="secundario" onPress={pedir}>
+          {textos.botones.pedirMateriales}
+        </Boton>
+      )}
 
       {formulariosVistos.map((f) => {
         const enviada = f.respuesta?.estado === 'enviada';
@@ -399,54 +502,37 @@ export default function DetalleOt() {
           {parte('comentarios', <Comentarios b={cierre} cambiar={cambiarCierre} />)}
           {parte('materiales', <MaterialesUsados b={cierre} cambiar={cambiarCierre} entregados={entregados} />)}
           {parte('pedido', <PedidoMateriales alPedir={pedir} />)}
-          {parte('firmaLocal', <FirmaLocal b={cierre} cambiar={cambiarCierre} error={errorDe('firmaLocal')} />)}
-          {parte('firmaTecnico', <FirmaTecnico b={cierre} cambiar={cambiarCierre} nombre={miNombre} error={errorDe('firmaTecnico')} />)}
+          {parte('firmaLocal', <FirmaLocal b={cierre} cambiar={cambiarCierre} error={errorFirma('firmaLocal')} />)}
+          {parte('firmaTecnico', <FirmaTecnico b={cierre} cambiar={cambiarCierre} nombre={miNombre} error={errorFirma('firmaTecnico')} />)}
           <Text style={estilos.ayuda}>{textos.ayudas.seGuardaEnCelular}</Text>
         </>
       ) : null}
 
-      {faltan?.length ? (
-        <View style={estilos.faltan} accessibilityRole="alert">
-          <Text style={estilos.faltanTitulo}>{textos.mensajes.faltaParaFinalizar}</Text>
-          {faltan.map((f) => (
-            <Boton key={f.clave} variante="secundario" onPress={() => irA(f.clave)}>
-              {f.texto}
-            </Boton>
-          ))}
-        </View>
-      ) : null}
-
-      {pausando ? (
-        <View style={estilos.dato}>
-          <Campo
-            etiqueta={textos.etiquetas.motivoPausa}
-            ayuda={textos.ayudas.motivoPausa}
-            value={motivo}
-            onChangeText={setMotivo}
-            maxLength={500}
-            multiline
-            autoFocus
-          />
-          <Boton onPress={() => hacer('pausada')} cargando={enviando === 'pausada'}>
-            {textos.botones.confirmar}
-          </Boton>
-          <Boton variante="secundario" onPress={() => setPausando(false)}>
-            {textos.botones.volver}
-          </Boton>
-        </View>
-      ) : enCurso ? (
-        <View style={estilos.dato}>
-          <Boton cargando={enviando === 'finalizada'} deshabilitado={enviando !== null} onPress={() => void finalizar()}>
-            {textoAccion('finalizada', estadoVisto)}
-          </Boton>
-          <Boton variante="secundario" deshabilitado={enviando !== null} onPress={() => setPausando(true)}>
-            {textoAccion('pausada', estadoVisto)}
-          </Boton>
-        </View>
+      {faltan?.length && enCurso ? (
+        parte(
+          'faltan',
+          <View style={[estilos.faltan, faltanAhora?.size === 0 && estilos.faltanListo]} accessibilityRole="alert">
+            <Text style={[estilos.faltanTitulo, faltanAhora?.size === 0 && { color: colores.exito }]}>
+              {faltanAhora?.size === 0 ? textos.tecnicos.yaPodesFinalizar : textos.mensajes.faltaParaFinalizar}
+            </Text>
+            {faltan.map((f) =>
+              faltanAhora?.has(f.clave) ? (
+                <Boton key={f.clave} variante="secundario" onPress={() => irA(f.clave)}>
+                  {f.texto}
+                </Boton>
+              ) : (
+                <View key={f.clave} style={estilos.resuelto} accessibilityLabel={`${f.texto}: ${textos.tecnicos.listo}`}>
+                  <MaterialIcons name="check-circle" size={24} color={colores.exito} />
+                  <Text style={estilos.textoResuelto}>{f.texto}</Text>
+                </View>
+              ),
+            )}
+          </View>,
+        )
       ) : null}
 
       {ficha?.ticketId && empresa ? (
-        <MensajesLocal ficha={{ ...ficha, ticketId: ficha.ticketId }} empresaId={empresa.id} alCambiar={() => void cargar()} avisar={avisar} />
+        <MensajesLocal ficha={{ ...ficha, ticketId: ficha.ticketId }} empresaId={empresa.id} alCambiar={() => void cargar()} avisar={avisar} conRapidas={false} />
       ) : null}
       {ficha && empresa ? (
         <>
@@ -461,6 +547,16 @@ export default function DetalleOt() {
   );
 }
 
+/** Un renglón de la tarjeta de arriba: ícono y texto. */
+function Linea({ icono, texto, peligro = false }: { icono: keyof typeof MaterialIcons.glyphMap; texto: string; peligro?: boolean }) {
+  return (
+    <View style={estilos.linea}>
+      <MaterialIcons name={icono} size={22} color={peligro ? colores.peligro : colores.texto} />
+      <Text style={[estilos.valor, estilos.crece, peligro && { color: colores.peligro, fontWeight: '700' }]}>{texto}</Text>
+    </View>
+  );
+}
+
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <View style={estilos.dato}>
@@ -471,14 +567,27 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 }
 
 const estilos = StyleSheet.create({
+  cabecera: { gap: espacio.m, padding: espacio.l, borderRadius: 12, borderWidth: 1, borderColor: colores.borde, backgroundColor: colores.fondo },
+  cabeceraAtrasada: { borderColor: colores.peligro, borderWidth: 2 },
+  linea: { flexDirection: 'row', alignItems: 'flex-start', gap: espacio.m },
+  crece: { flex: 1 },
+  chico: { flex: 1 },
+  doble: { flex: 2 },
+  filaBotones: { flexDirection: 'row', gap: SEPARACION_BOTONES, alignItems: 'center' },
+  pausa: { gap: espacio.m },
+  ultimo: { borderLeftWidth: 4, borderLeftColor: colores.marca, paddingLeft: espacio.m, gap: 2 },
+  ultimoMeta: { fontSize: letra.chica, color: colores.texto, fontWeight: '600' },
+  faltanListo: { borderColor: colores.exito, backgroundColor: colores.exitoSuave },
+  resuelto: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, minHeight: ALTO_TACTIL, paddingHorizontal: espacio.m },
+  textoResuelto: { flex: 1, fontSize: letra.base, color: colores.exito, textDecorationLine: 'line-through', fontWeight: '600' },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colores.fondo },
   titulo: { fontSize: letra.titulo, fontWeight: '700', color: colores.texto },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
   dato: { gap: espacio.s },
-  etiqueta: { fontSize: letra.chica, fontWeight: '600', color: colores.texto2 },
+  etiqueta: { fontSize: letra.chica, fontWeight: '700', color: colores.texto },
   valor: { fontSize: letra.base, color: colores.texto, lineHeight: 24 },
-  ayuda: { fontSize: letra.chica, color: colores.texto2 },
+  ayuda: { fontSize: letra.base, color: colores.texto },
   apagado: { opacity: 0.55 },
-  faltan: { gap: espacio.s, borderWidth: 2, borderColor: colores.peligro, borderRadius: 8, padding: espacio.m, backgroundColor: '#fff5f5' },
+  faltan: { gap: SEPARACION_BOTONES, borderWidth: 2, borderColor: colores.peligro, borderRadius: 8, padding: espacio.m, backgroundColor: colores.peligroSuave },
   faltanTitulo: { fontSize: letra.base, fontWeight: '700', color: colores.peligro },
 });

@@ -42,7 +42,7 @@ function Insignias({ i }: { i: ItemAuditoria }) {
       {i.situacion ? (
         <Insignia tono={SITUACION_AUDITADA[i.situacion].tono}>{SITUACION_AUDITADA[i.situacion].texto}</Insignia>
       ) : (
-        <Insignia tono="neutro">{textos.estados.sinCompletar}</Insignia>
+        <Insignia tono="alerta">{textos.estados.sinCompletar}</Insignia>
       )}
       {/* Si se perdió, no tiene sentido decir cómo está (revisión con usuario inexperto). */}
       {i.estado && i.situacion && i.situacion !== 'perdida' ? <Insignia tono={ESTADO_HERR_AUDITADA[i.estado].tono}>{ESTADO_HERR_AUDITADA[i.estado].texto}</Insignia> : null}

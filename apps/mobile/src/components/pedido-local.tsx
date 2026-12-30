@@ -3,7 +3,8 @@ import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { textos } from '@gior/ui/textos';
 import { Boton } from '@/components/boton';
 import { urlArchivoPedido, type PedidoDeOt } from '@/lib/pedido';
-import { enlaceTelefono, textosPedido } from '@/utils/pedido';
+import { resumenPedido, textosPedido } from '@/utils/pedido';
+import { MaterialIcons } from '@expo/vector-icons';
 import { colores, espacio, letra } from '@/theme';
 
 /**
@@ -12,6 +13,7 @@ import { colores, espacio, letra } from '@/theme';
  */
 export function PedidoLocal({ pedido, alFallar }: { pedido: PedidoDeOt; alFallar: (mensaje: string) => void }) {
   const t = textosPedido(pedido);
+  const resumen = resumenPedido(t);
   const fotos = pedido.archivos.filter((a) => !a.esVideo);
   const videos = pedido.archivos.filter((a) => a.esVideo);
   const [vistas, setVistas] = useState<Record<string, string>>({});
@@ -48,21 +50,17 @@ export function PedidoLocal({ pedido, alFallar }: { pedido: PedidoDeOt; alFallar
           </Text>
         </View>
       ) : null}
-      {t.quePasa ? <Dato etiqueta={textos.reporte.sintomasEtiqueta} valor={t.quePasa} /> : null}
-      {t.funciona ? <Dato etiqueta={textos.reporte.funciona} valor={t.funciona} /> : null}
-      {t.afecta ? <Dato etiqueta={textos.reporte.afectaVenta} valor={t.afecta} /> : null}
-      {t.desde ? <Dato etiqueta={textos.reporte.desde} valor={t.desde} /> : null}
+      {/* En una línea, con palabras y no con los valores de la base (ADR 180). */}
+      {resumen ? (
+        <View style={estilos.resumen}>
+          <MaterialIcons name="report-problem" size={22} color={colores.alerta} />
+          <Text style={estilos.textoResumen}>{resumen}</Text>
+        </View>
+      ) : null}
       {pedido.descripcion ? <Dato etiqueta={textos.reporte.loQueEscribio} valor={pedido.descripcion} /> : null}
       {t.horario ? <Dato etiqueta={textos.reporte.horarioEtiqueta} valor={t.horario} /> : null}
       {pedido.contactoNombre || pedido.contactoTelefono ? (
-        <View style={estilos.dato}>
-          <Dato etiqueta={textos.reporte.contactoEtiqueta} valor={[pedido.contactoNombre, pedido.contactoTelefono].filter(Boolean).join(' · ')} />
-          {pedido.contactoTelefono ? (
-            <Boton variante="secundario" onPress={() => void Linking.openURL(enlaceTelefono(pedido.contactoTelefono!))}>
-              {textos.inicio.llamar}
-            </Boton>
-          ) : null}
-        </View>
+        <Dato etiqueta={textos.reporte.contactoEtiqueta} valor={[pedido.contactoNombre, pedido.contactoTelefono].filter(Boolean).join(' · ')} />
       ) : null}
       {fotos.length ? (
         <View style={estilos.fotos}>
@@ -103,7 +101,9 @@ const estilos = StyleSheet.create({
   peligro: { backgroundColor: colores.peligroSuave, borderColor: colores.peligro, borderWidth: 1, borderRadius: 8, padding: espacio.m },
   textoPeligro: { fontSize: letra.base, fontWeight: '700', color: colores.peligro },
   dato: { gap: espacio.s },
-  etiqueta: { fontSize: letra.chica, fontWeight: '600', color: colores.texto2 },
+  etiqueta: { fontSize: letra.chica, fontWeight: '600', color: colores.texto },
+  resumen: { flexDirection: 'row', gap: espacio.m, alignItems: 'flex-start' },
+  textoResumen: { flex: 1, fontSize: letra.base, fontWeight: '700', color: colores.texto, lineHeight: 24 },
   valor: { fontSize: letra.base, color: colores.texto, lineHeight: 24 },
   fotos: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
   foto: { width: 96, height: 96, borderRadius: 8, borderWidth: 1, borderColor: colores.borde, overflow: 'hidden', backgroundColor: colores.borde },

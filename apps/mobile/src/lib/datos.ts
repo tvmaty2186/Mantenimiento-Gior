@@ -6,6 +6,7 @@ import { supabase } from './supabase';
 import { conCache } from './almacen';
 import type { AccionGuardada } from '@/utils/cola';
 import type { DatosCierre, MaterialEntregado } from '@/utils/cierre';
+import { errorServidor } from '@/utils/errores';
 import { rangoMes, type OrdenAlmanaque } from '@/utils/almanaque';
 import { ESTADOS_ABIERTOS, aOrden, ordenarOrdenes, type AccionOrden, type OrdenApp } from '@/utils/ordenes';
 
@@ -26,8 +27,8 @@ export interface DetalleOrden extends OrdenApp {
 
 const COLUMNAS = 'id, numero, titulo, descripcion, estado, prioridad, tipo, programada_para, vence_en, version, locales (nombre, direccion, lat, lng)';
 
-export function fallo(error: { message?: string } | null): never {
-  throw new Error(error?.message ?? 'Error');
+export function fallo(error: { message?: string; code?: string } | null): never {
+  throw errorServidor(error);
 }
 
 export async function misEmpresas(): Promise<EmpresaApp[]> {

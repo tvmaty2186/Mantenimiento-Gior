@@ -5,7 +5,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import {
-  PRIORIDADES_REPORTE,
+  AFECTA_VENTA,
+  FUNCIONA,
+  PELIGROS,
   MAX_VIDEOS_REPORTE,
   TAMANO_MAXIMO_ARCHIVO,
   TAMANO_MAXIMO_VIDEO,
@@ -14,6 +16,7 @@ import {
   rutaVideo,
   type TipoVideo,
   nombreArchivoSeguro,
+  prioridadDelReporte,
   telefonoValido,
   tituloDelReporte,
 } from '@gior/shared';
@@ -29,7 +32,11 @@ const esquema = z.object({
   areaId: z.string().transform((v) => v || null),
   objeto: z.string().trim().max(100, 'Usá hasta 100 caracteres.'),
   descripcion: z.string().trim().min(1, textos.reporte.contaQuePasa).max(4000, 'Usá hasta 4000 caracteres.'),
-  prioridad: z.enum(PRIORIDADES_REPORTE, 'Elegí la prioridad.'),
+  // Tres preguntas con botones (ADR 181); la prioridad sale de las respuestas.
+  funciona: z.enum(FUNCIONA).or(z.literal('')).transform((v) => v || null),
+  afectaVenta: z.enum(AFECTA_VENTA).or(z.literal('')).transform((v) => v || null),
+  hayPeligro: z.string().transform((v) => v === 'si'),
+  peligros: z.array(z.enum(PELIGROS)).max(PELIGROS.length),
   contactoNombre: z.string().trim().max(120, 'Usá hasta 120 caracteres.').transform((v) => v || null),
   contactoTelefono: z
     .string()
@@ -46,11 +53,12 @@ export interface EstadoReporte {
   creado?: { ticketId: string; rutas: string[]; fotosFallaron: boolean };
 }
 
-const CAMPOS = ['localId', 'equipoId', 'areaId', 'objeto', 'descripcion', 'prioridad', 'contactoNombre', 'contactoTelefono'] as const;
+const CAMPOS = ['localId', 'equipoId', 'areaId', 'objeto', 'descripcion', 'funciona', 'afectaVenta', 'hayPeligro', 'contactoNombre', 'contactoTelefono'] as const;
 
 /**
- * El encargado reporta un problema desde el portal, todo en una sola pantalla (ADR 135 y 157): equipo (de la lista o
- * escrito), especialidad, qué pasa, prioridad, fotos y contacto. Solo hace falta escribir qué pasa.
+ * El encargado reporta un problema desde el portal, todo en una sola pantalla (ADR 135, 157 y 181): equipo (de la lista o
+ * escrito), especialidad, qué pasa, tres preguntas con botones (¿funciona?, ¿hay peligro?, ¿afecta la venta?), fotos y
+ * contacto. Solo hace falta escribir qué pasa. La prioridad la calcula el servidor con las respuestas.
  * El título se arma con el equipo y lo que escribió; la especialidad sale del equipo o de lo que eligió.
  * Las fotos (achicadas, hasta 4 MB) viajan con el formulario; los videos (hasta 30 MB) los sube después el navegador
  * directo a Storage, a las rutas que devuelve esta acción, y se registran con `registrarVideoReporte`.
@@ -59,6 +67,7 @@ export async function reportarProblema(_previo: EstadoReporte, formulario: FormD
   const r = esquema.safeParse({
     ...leer(formulario, [...CAMPOS]),
     videos: formulario.getAll('videos').map(String),
+    peligros: formulario.getAll('peligros').map(String),
   });
   if (!r.success) return { errores: erroresPorCampo(r.error), mensaje: 'Revisá los campos marcados.' };
   const elegidas = formulario.getAll('fotos').filter((f): f is File => f instanceof File && f.size > 0);
@@ -74,6 +83,8 @@ export async function reportarProblema(_previo: EstadoReporte, formulario: FormD
   const { empresa } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const d = r.data;
+  const hayPeligro = d.hayPeligro || d.peligros.length > 0;
+  const prioridad = prioridadDelReporte({ funciona: d.funciona, afectaVenta: d.afectaVenta, hayPeligro });
   const repo = await repositorio();
   const creado = await repo.crearTicket(empresa.id, {
     localId: d.localId,
@@ -81,13 +92,13 @@ export async function reportarProblema(_previo: EstadoReporte, formulario: FormD
     areaId: d.areaId,
     titulo: tituloDelReporte(d.objeto, d.descripcion),
     descripcion: d.descripcion,
-    urgencia: d.prioridad,
-    atencion: d.prioridad === 'urgente' ? 'inmediata' : 'programada',
+    urgencia: prioridad,
+    atencion: prioridad === 'urgente' ? 'inmediata' : 'programada',
     reporte: {
       sintomas: [],
-      peligros: [],
-      funciona: null,
-      afectaVenta: null,
+      peligros: d.peligros,
+      funciona: d.funciona,
+      afectaVenta: d.afectaVenta,
       desde: null,
       horario: null,
       horarioDetalle: null,

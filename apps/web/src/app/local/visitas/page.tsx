@@ -1,19 +1,31 @@
 import type { Metadata } from 'next';
-import { Insignia, textos } from '@gior/ui';
-import { ESTADO_ORDEN } from '@/componentes/estados';
+import { ChevronRight } from 'lucide-react';
+import { Insignia, textos, type TonoEstado } from '@gior/ui';
+import Link from '@/componentes/Enlace';
 import { cuandoCorto, diaDe, diaLargo, horaOt } from '@/lib/fechas';
-import type { VisitaProgramada } from '@/lib/datos';
+import type { EstadoOrden, TicketResumen, VisitaProgramada } from '@/lib/datos';
 import { datosPortal } from '../portal';
+
+/** Estado de la visita en palabras del encargado (ADR 181). */
+function estadoVisita(e: EstadoOrden): { texto: string; tono: TonoEstado } {
+  if (e === 'en_curso') return { texto: textos.portal.estTrabajando, tono: 'info' };
+  if (e === 'pausada') return { texto: textos.portal.estPausa, tono: 'alerta' };
+  return { texto: textos.portal.estProgramada, tono: 'neutro' };
+}
 
 export const metadata: Metadata = { title: 'Próximas visitas' };
 
 /**
  * Próximas visitas al local (ADR 128): lo que se está haciendo ahora y las OT programadas para el próximo mes
- * (preventivos y arreglos), agrupadas por día, con quién va.
+ * (controles de rutina y arreglos), agrupadas por día, con quién va. La que viene de un pedido lleva a él (ADR 181).
  */
 export default async function PaginaVisitas() {
   const { empresa, repo, local, variosLocales } = await datosPortal();
-  const visitas = local ? await repo.proximasVisitasLocal(empresa.id, local.id) : [];
+  const [visitas, tickets] = local
+    ? await Promise.all([repo.proximasVisitasLocal(empresa.id, local.id), repo.tickets(empresa.id)])
+    : [[], []];
+  // La visita que viene de un pedido se llama como el pedido y lleva a él (ADR 181).
+  const pedidoDe = new Map(tickets.filter((t) => t.otId).map((t) => [t.otId!, t]));
   const ahora = visitas.filter((v) => v.estado === 'en_curso');
   const porDia = new Map<string, VisitaProgramada[]>();
   for (const v of visitas) {
@@ -31,7 +43,7 @@ export default async function PaginaVisitas() {
           <h2 id="ahora" className="text-xl font-semibold">{textos.portal.trabajandoAhora}</h2>
           <ul className="flex flex-col gap-3">
             {ahora.map((v) => (
-              <Visita key={v.otId} visita={v} />
+              <Visita key={v.otId} visita={v} pedido={pedidoDe.get(v.otId)} />
             ))}
           </ul>
         </section>
@@ -42,7 +54,7 @@ export default async function PaginaVisitas() {
           <h2 id={`dia-${dia}`} className="text-xl font-semibold first-letter:uppercase">{diaLargo(dia)}</h2>
           <ul className="flex flex-col gap-3">
             {lista.map((v) => (
-              <Visita key={v.otId} visita={v} />
+              <Visita key={v.otId} visita={v} pedido={pedidoDe.get(v.otId)} />
             ))}
           </ul>
         </section>
@@ -51,22 +63,37 @@ export default async function PaginaVisitas() {
   );
 }
 
-function Visita({ visita: v }: { visita: VisitaProgramada }) {
+function Visita({ visita: v, pedido }: { visita: VisitaProgramada; pedido: TicketResumen | undefined }) {
+  const estado = estadoVisita(v.estado);
+  const contenido = (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="flex items-start justify-between gap-3">
+          <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{pedido?.titulo ?? v.titulo}</span>
+          <Insignia tono={estado.tono}>{estado.texto}</Insignia>
+        </span>
+        <span className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-texto-2">
+          {pedido ? <span>{textos.portal.correctiva}</span> : v.tipo === 'preventiva' ? <span>{textos.portal.preventiva}</span> : null}
+          {v.estado === 'en_curso' && v.iniciadaEn ? (
+            <span className="numeros">{textos.portal.empezo.replace('{cuando}', cuandoCorto(v.iniciadaEn))}</span>
+          ) : v.programadaPara ? (
+            <span className="numeros">{horaOt(v.programadaPara)}</span>
+          ) : null}
+        </span>
+        <span className="text-sm">{v.tecnicos.length > 0 ? v.tecnicos.join(', ') : textos.portal.sinTecnicoTodavia}</span>
+      </span>
+      {pedido ? <ChevronRight aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-texto-2" /> : null}
+    </>
+  );
   return (
-    <li className="hoja flex flex-col gap-2 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold [overflow-wrap:anywhere]">{v.titulo}</span>
-        <Insignia tono={ESTADO_ORDEN[v.estado].tono}>{ESTADO_ORDEN[v.estado].texto}</Insignia>
-      </div>
-      <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-texto-2">
-        <span>{v.tipo === 'preventiva' ? textos.portal.preventiva : textos.portal.correctiva}</span>
-        {v.estado === 'en_curso' && v.iniciadaEn ? (
-          <span className="numeros">{textos.portal.empezo.replace('{cuando}', cuandoCorto(v.iniciadaEn))}</span>
-        ) : v.programadaPara ? (
-          <span className="numeros">{horaOt(v.programadaPara)}</span>
-        ) : null}
-      </p>
-      <p className="text-sm">{v.tecnicos.length > 0 ? v.tecnicos.join(', ') : textos.portal.sinTecnicoTodavia}</p>
+    <li>
+      {pedido ? (
+        <Link href={`/local/tickets/${pedido.id}`} className="hoja flex items-start gap-3 p-4 hover:bg-superficie-2">
+          {contenido}
+        </Link>
+      ) : (
+        <div className="hoja flex items-start gap-3 p-4">{contenido}</div>
+      )}
     </li>
   );
 }

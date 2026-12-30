@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enlaceTelefono, textosPedido } from './pedido';
+import { enlaceTelefono, resumenPedido, textosPedido } from './pedido';
 
 describe('lo que mandó el local (ADR 137)', () => {
   it('arma los textos de peligro, qué pasa y horario', () => {
@@ -22,5 +22,11 @@ describe('lo que mandó el local (ADR 137)', () => {
   it('funciona, afecta la venta y desde cuándo, como en el panel (ADR 138)', () => {
     const t = textosPedido({ peligros: [], sintomas: [], horario: null, horarioDetalle: null, funciona: 'a_medias', afectaVenta: 'paro_sector', desde: 'ayer' });
     expect([t.funciona, t.afecta, t.desde]).toEqual(['A medias', 'Paramos un sector', 'Ayer']);
+  });
+  it('nunca muestra el valor crudo de la base y resume en una línea (ADR 180)', () => {
+    const t = textosPedido({ peligros: [], sintomas: ['no_calienta'], horario: 'cualquier_hora', horarioDetalle: null, funciona: 'a_medias', afectaVenta: 'muy_poco', desde: 'ayer' });
+    expect(t.afecta).toBe('Muy poco');
+    expect(t.horario).toBe('Cualquier hora');
+    expect(resumenPedido(t)).toBe('No calienta · Funciona: a medias · Afecta la venta: muy poco · Desde cuándo: ayer');
   });
 });

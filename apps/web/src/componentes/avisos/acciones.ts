@@ -1,7 +1,6 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { avisoObligatorio, avisosDisponibles } from '@gior/shared';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -21,18 +20,21 @@ export async function leerTodos(formulario: FormData) {
   revalidatePath('/local', 'layout');
 }
 
-/** Guarda sí o no para cada aviso que le corresponde a la persona (los demás no se tocan). */
-export async function guardarMisAvisos(_previo: EstadoAvisos, formulario: FormData): Promise<EstadoAvisos> {
+/**
+ * Guarda sí o no para cada aviso que le corresponde a la persona (los demás no se tocan). Se llama sola en cada cambio
+ * de Mis avisos (ADR 182): no hay botón Guardar.
+ */
+export async function guardarMisAvisos(elegidos: Record<string, boolean>): Promise<EstadoAvisos> {
   const { empresa, permisos } = await contexto();
   if (!empresa) return { mensaje: 'Elegí una empresa.' };
   const valores = Object.fromEntries(
-    avisosDisponibles(permisos).filter((c) => !avisoObligatorio(c)).map((c) => [c, formulario.get(c) === 'si']),
+    avisosDisponibles(permisos).filter((c) => !avisoObligatorio(c) && typeof elegidos?.[c] === 'boolean').map((c) => [c, elegidos[c] === true]),
   );
   const res = await (await repositorio()).guardarPreferenciasAvisos(empresa.id, valores);
   if (!res.ok) return { mensaje: res.mensaje };
-  const volver = formulario.get('volver') === '/local/avisos/configurar' ? '/local/avisos/configurar' : '/admin/avisos/configurar';
-  revalidatePath(volver);
-  redirect(`${volver}?guardado=1`);
+  revalidatePath('/admin/avisos/configurar');
+  revalidatePath('/local/avisos/configurar');
+  return {};
 }
 
 /** El navegador de este celular empieza a recibir avisos (Web Push, ADR 125). */

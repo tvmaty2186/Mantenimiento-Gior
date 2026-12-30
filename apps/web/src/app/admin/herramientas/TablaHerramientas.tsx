@@ -53,7 +53,7 @@ export function TablaHerramientas({
           vencido(h, ahora) ? (
             <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia>
           ) : faltaFirma(h) ? (
-            <Insignia tono="info">{textos.estados.porConfirmar}</Insignia>
+            <Insignia tono="alerta">{textos.estados.porConfirmar}</Insignia>
           ) : (
             <Insignia tono={ESTADO_HERRAMIENTA[h.estado].tono}>{ESTADO_HERRAMIENTA[h.estado].texto}</Insignia>
           ),

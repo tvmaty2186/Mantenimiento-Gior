@@ -39,8 +39,10 @@ export default async function PaginaElegirLocal({ searchParams }: { searchParams
               aria-current={l.id === local?.id ? 'true' : undefined}
               className="hoja flex w-full items-center gap-3 p-4 hover:bg-superficie-2"
             >
-              <LogoMarcaLocal nombre={l.marca ?? l.nombre} url={l.logoMarcaUrl} />
+              {/* Sin logo, sin iniciales: se leían como un error (ADR 181). La marca va escrita. */}
+              {l.logoMarcaUrl ? <LogoMarcaLocal nombre={l.marca ?? l.nombre} url={l.logoMarcaUrl} /> : null}
               <span className="flex min-w-0 flex-1 flex-col">
+                {l.marca ? <span className="text-sm text-texto-2 [overflow-wrap:anywhere]">{l.marca}</span> : null}
                 <span className="font-semibold [overflow-wrap:anywhere]">{l.nombre}</span>
                 {l.direccion ? <span className="text-sm text-texto-2 [overflow-wrap:anywhere]">{l.direccion}</span> : null}
               </span>

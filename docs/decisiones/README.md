@@ -180,3 +180,10 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [173](173-ayuda-con-buscador.md) | Ayuda en la barra: el manual con buscador de preguntas | Aceptada |
 | [174](174-documentos-de-vehiculos.md) | Papeles de los vehículos en Documentos, a mano del técnico que lo lleva | Aceptada |
 | [175](175-editor-de-formularios.md) | Editor de formularios: tarjetas limpias, tres pestañas y guardado solo | Aceptada |
+| [176](176-permisos-una-vez-por-consulta.md) | Los permisos se calculan una vez por consulta | Aceptada |
+| [177](177-volver-a-mandar.md) | App: una falla del servidor se reintenta y lo rechazado se puede volver a mandar | Aceptada |
+| [178](178-copias-de-seguridad.md) | Copias de seguridad cifradas en el Google Drive del dueño | Aceptada |
+| [180](180-app-tecnicos-mas-facil.md) | App de técnicos más fácil: el paso que sigue abajo, sin señal en todas las pantallas y lo urgente primero | Aceptada |
+| [181](181-portal-del-encargado-en-palabras-simples.md) | Portal del encargado en palabras simples: quién viene, qué día y firmar arriba | Aceptada |
+| [182](182-avisos-en-tarjetas-y-colores-de-estado.md) | Avisos en tarjetas en el panel y el portal, y un solo criterio de color para los estados | Aceptada |
+| [184](184-panol-mostrador-y-oficina.md) | Mostrador del pañol y pantallas de oficina más directas | Aceptada |

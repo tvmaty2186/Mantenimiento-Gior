@@ -88,6 +88,17 @@ create policy ot_select on ordenes_trabajo for select using (
 En las reglas, `auth.uid()` va siempre como `(select auth.uid())`, para que se calcule una vez por consulta y no por
 cada fila (ADR 119; una prueba pgTAP lo controla).
 
+Las reglas de **lectura** calculan también el permiso una vez por consulta (ADR 176), con funciones que devuelven conjuntos y dicen lo
+mismo que `tiene_permiso`:
+
+```sql
+alter policy ordenes_ver on ordenes_trabajo using (
+  empresa_id in (select privado.empresas_con('ordenes.ver'))      -- alcance empresa
+  or local_id in (select privado.locales_con('ordenes.ver'))      -- sus locales
+  or id in (select privado.ots_con('ordenes.ver'))                -- propias y de sus técnicos a cargo
+);
+```
+
 En la interfaz, el mismo catálogo define qué menús y botones se muestran (cargando los permisos del usuario al iniciar sesión).
 
 ### 2.5 Protecciones

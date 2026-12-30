@@ -50,7 +50,7 @@ export default async function PaginaSitios({ searchParams }: { searchParams: Pro
                     {s.nombre}
                   </Link>
                   {s.tipos.map((t) => (
-                    <Insignia key={t} tono="info">{TIPO_SITIO[t]}</Insignia>
+                    <Insignia key={t} tono="neutro">{TIPO_SITIO[t]}</Insignia>
                   ))}
                   <span className="min-w-0 flex-1 basis-40 text-texto-2">{s.direccion ?? ''}</span>
                   {depositoDe.get(s.id) ? (

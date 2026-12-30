@@ -18,8 +18,10 @@ interface Base {
   id: string;
   /** Hora del celular cuando se hizo (ISO). */
   hora: string;
-  /** Motivo si la base no la aceptó; queda a la vista hasta que el técnico toca "Entendido". */
+  /** Motivo si la base no la aceptó; queda a la vista hasta que el técnico la reintenta o la descarta. */
   rechazo?: string;
+  /** Veces que el servidor falló al recibirla (ADR 177). Al llegar a MAXIMO_FALLAS queda a la vista. */
+  fallas?: number;
 }
 
 export interface AccionGuardada extends Base {
@@ -54,12 +56,26 @@ export interface VisitaGuardada extends Base {
   posicion: PosicionGuardada;
 }
 
-export type ItemCola = AccionGuardada | RespuestaGuardada | VisitaGuardada;
+/** Pedido de materiales hecho sin señal (ADR 180): se crea en la base cuando vuelve, con sus fotos. */
+export interface PedidoGuardado extends Base {
+  tipo: 'pedido';
+  categoria: string;
+  otId: string | null;
+  tareaId: string | null;
+  urgente: boolean;
+  motivo: string | null;
+  items: unknown[];
+  /** Copias de las fotos en el celular; se suben al crear el pedido. */
+  fotos: { uri_local: string; nombre: string }[];
+}
+
+export type ItemCola = AccionGuardada | RespuestaGuardada | VisitaGuardada | PedidoGuardado;
 /** Lo que se agrega (el id y la hora los pone la cola). */
 export type NuevoItemCola =
   | Omit<AccionGuardada, 'id' | 'hora'>
   | Omit<RespuestaGuardada, 'id' | 'hora'>
-  | Omit<VisitaGuardada, 'id' | 'hora'>;
+  | Omit<VisitaGuardada, 'id' | 'hora'>
+  | Omit<PedidoGuardado, 'id' | 'hora'>;
 
 /** Foto, archivo o firma tomada sin señal: queda en el celular hasta que se pueda subir. */
 export type AdjuntoLocal = Adjunto & { uri_local: string };
@@ -71,11 +87,38 @@ export const esAdjuntoLocal = (a: unknown): a is AdjuntoLocal =>
 export const pendientes = (cola: ItemCola[]) => cola.filter((i) => !i.rechazo);
 export const rechazadas = (cola: ItemCola[]) => cola.filter((i) => !!i.rechazo);
 
+/** Con un intento cada 30 s, unos 20 minutos con la app abierta: después se muestra, para no trabar lo que sigue. */
+export const MAXIMO_FALLAS = 40;
+
+/** Anota que el servidor falló al recibir una acción; si ya falló muchas veces, la deja a la vista con el motivo. */
+export const conFalla = (cola: ItemCola[], id: string, motivo: string): ItemCola[] =>
+  cola.map((i) => {
+    if (i.id !== id) return i;
+    const fallas = (i.fallas ?? 0) + 1;
+    return fallas >= MAXIMO_FALLAS ? { ...i, fallas, rechazo: motivo || '—' } : { ...i, fallas };
+  });
+
+/**
+ * Vuelve a poner para mandar algo que no se pudo enviar, en su lugar. Lleva un id nuevo: la base recuerda el rechazo
+ * de cada operación y con el mismo id contestaría siempre lo mismo.
+ */
+export const reintentada = (cola: ItemCola[], id: string, idNuevo: string): ItemCola[] =>
+  cola.map((i) => {
+    if (i.id !== id) return i;
+    const { rechazo: _r, fallas: _f, ...resto } = i;
+    return { ...resto, id: idNuevo } as ItemCola;
+  });
+
+/** Saca lo rechazado de un formulario que se volvió a guardar: reintentarlo pisaría lo nuevo con lo viejo. */
+export const sinRechazadasDe = (cola: ItemCola[], otFormularioId: string): ItemCola[] =>
+  cola.filter((i) => !(i.tipo === 'respuesta' && i.rechazo && i.otFormularioId === otFormularioId));
+
 /**
  * Agrega a la cola respetando el orden en que se hizo. De un mismo formulario vale lo último: un borrador nuevo
  * reemplaza al anterior en su lugar; al enviarlo, el borrador viejo se saca.
  */
-export function agregarACola(cola: ItemCola[], item: ItemCola): ItemCola[] {
+export function agregarACola(actual: ItemCola[], item: ItemCola): ItemCola[] {
+  const cola = item.tipo === 'respuesta' ? sinRechazadasDe(actual, item.otFormularioId) : actual;
   if (item.tipo === 'respuesta') {
     const i = cola.findIndex((x) => x.tipo === 'respuesta' && !x.rechazo && !x.enviar && x.otFormularioId === item.otFormularioId);
     // Otro borrador: toma su lugar. El envío: el borrador viejo sobra y el envío va al final (después de iniciar).
@@ -105,7 +148,10 @@ export function respuestaConCola<R extends { estado: 'borrador' | 'enviada'; val
 }
 
 export const pendientesDeOrden = (otId: string, cola: ItemCola[]) =>
-  pendientes(cola).filter((i) => i.tipo !== 'visita' && i.otId === otId).length;
+  pendientes(cola).filter((i) => i.tipo !== 'visita' && i.tipo !== 'pedido' && i.otId === otId).length;
+
+/** Pedidos de materiales que esperan señal para mandarse (se muestran en Mis pedidos). */
+export const pedidosEnCola = (cola: ItemCola[]) => pendientes(cola).filter((i): i is PedidoGuardado => i.tipo === 'pedido');
 
 /** Dónde está el técnico según la base (ADR 094): el local de la última llegada sin salida. */
 export interface VisitaAbierta {

@@ -32,11 +32,11 @@ export function SeccionArchivos({
   const videos = archivos.filter((a) => a.tipoMime.startsWith('video/'));
   const otros = archivos.filter((a) => !a.tipoMime.startsWith('image/') && !a.tipoMime.startsWith('video/'));
   return (
-    <section id="archivos" aria-labelledby="titulo-archivos" className="hoja flex scroll-mt-20 flex-col gap-4 p-5">
-      <h2 id="titulo-archivos" className="text-xl font-semibold">{textos.titulos.fotosArchivos}</h2>
-      {subido ? <Alerta tono="exito">{textos.mensajes.archivoSubido}</Alerta> : null}
+    <section id="archivos" aria-labelledby="titulo-archivos" className={`hoja flex scroll-mt-20 flex-col gap-4 ${portal ? 'p-4' : 'p-5'}`}>
+      <h2 id="titulo-archivos" className="text-xl font-semibold">{portal ? textos.portal.fotos : textos.titulos.fotosArchivos}</h2>
+      {subido ? <Alerta tono="exito">{portal ? textos.portal.fotoSubida : textos.mensajes.archivoSubido}</Alerta> : null}
       {quitado ? <Alerta tono="exito">{textos.mensajes.archivoQuitado}</Alerta> : null}
-      {archivos.length === 0 ? <p className="text-texto-2">{textos.mensajes.sinFotosArchivos}</p> : null}
+      {archivos.length === 0 ? <p className="text-texto-2">{portal ? textos.portal.sinFotos : textos.mensajes.sinFotosArchivos}</p> : null}
       {fotos.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {fotos.map((a) => (

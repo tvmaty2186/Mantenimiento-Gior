@@ -50,7 +50,8 @@ export function CamposLegajo({
   emailObligatorio = true,
   ponerContrasena = false,
 }: {
-  modo: 'invitar' | 'editar' | 'propio';
+  /** `local`: el legajo del encargado en su portal (ADR 181), sin trabajo, ropa ni contraseña. */
+  modo: 'invitar' | 'editar' | 'propio' | 'local';
   valores?: Partial<Legajo>;
   errores?: Record<string, string>;
   sectores?: string[];
@@ -68,6 +69,7 @@ export function CamposLegajo({
   const [errorFoto, setErrorFoto] = useState<string | null>(null);
   const usuarioMostrado = usuarioTocado ? usuario : generarNombreUsuario(nombre, apellido);
   const e = errores;
+  const local = modo === 'local';
 
   // La contraseña gris con puntos (sin ojo y que mandaba a un botón de otra pantalla) se sacó: la persona la elige
   // con el enlace, o se la ponés con "Poner contraseña" en su ficha (ADR 184).
@@ -241,13 +243,22 @@ export function CamposLegajo({
         {/* ADR 139: el mail se cambia o se agrega acá, la persona en el suyo y quien gestiona en el de otros. */}
         <Campo
           etiqueta={textos.etiquetas.emailOpcional}
-          ayuda={modo === 'propio' ? textos.ayudas.mailPropio : textos.ayudas.mailVacio}
+          ayuda={modo === 'propio' || local ? textos.ayudas.mailPropio : textos.ayudas.mailVacio}
           error={e.email}
         >
           <Entrada name="email" type="email" inputMode="email" autoComplete="off" maxLength={254} defaultValue={v.email ?? ''} />
         </Campo>
       </Seccion>
 
+      {local ? (
+        // El encargado no ve datos de técnico (vehículo, talles, sector): se guardan como estaban (ADR 181).
+        <>
+          {(['sector', 'vehiculo', 'talleRemera', 'tallePantalon', 'talleCalzado', 'talleCampera'] as const).map((c) => (
+            <input key={c} type="hidden" name={c} value={v[c] ?? ''} />
+          ))}
+        </>
+      ) : (
+      <>
       <Seccion titulo={textos.titulos.trabajo}>
         {extraTrabajo}
         {modo === 'propio' ? (
@@ -287,6 +298,8 @@ export function CamposLegajo({
           <Talle name="talleCampera" valor={v.talleCampera ?? ''} />
         </Campo>
       </Seccion>
+      </>
+      )}
 
       {acceso}
     </div>

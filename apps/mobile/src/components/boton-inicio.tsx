@@ -16,6 +16,7 @@ export function Burbuja({ cantidad, estilo }: { cantidad: number; estilo?: objec
 /** Botón grande del inicio: ícono, nombre y detalle, con la burbuja roja arriba a la derecha (ADR 121). */
 export function BotonDeInicio({ boton, onPress }: { boton: BotonInicio; onPress: () => void }) {
   const pendiente = boton.cantidad > 0;
+  const alerta = boton.alerta;
   return (
     <Pressable
       accessibilityRole="button"
@@ -31,7 +32,7 @@ export function BotonDeInicio({ boton, onPress }: { boton: BotonInicio; onPress:
         {boton.titulo}
       </Text>
       {boton.detalle ? (
-        <Text style={[estilos.detalle, pendiente && estilos.detallePendiente]} numberOfLines={1}>
+        <Text style={[estilos.detalle, alerta ? estilos.detalleAlerta : pendiente && estilos.detallePendiente]} numberOfLines={1}>
           {boton.detalle}
         </Text>
       ) : null}
@@ -42,7 +43,7 @@ export function BotonDeInicio({ boton, onPress }: { boton: BotonInicio; onPress:
 const estilos = StyleSheet.create({
   boton: {
     flex: 1,
-    minHeight: 132,
+    minHeight: 120,
     backgroundColor: colores.fondo,
     borderRadius: 16,
     borderWidth: 1,
@@ -63,8 +64,10 @@ const estilos = StyleSheet.create({
   },
   iconoPendiente: { backgroundColor: '#efe3ec' },
   titulo: { fontSize: letra.base + 1, fontWeight: '700', color: colores.texto },
-  detalle: { fontSize: letra.chica, color: colores.texto2 },
-  detallePendiente: { color: colores.peligro, fontWeight: '600' },
+  detalle: { fontSize: letra.chica, color: colores.texto },
+  // Rojo solo para lo urgente o vencido; lo pendiente normal, en el color de la marca (ADR 180).
+  detallePendiente: { color: colores.marca, fontWeight: '700' },
+  detalleAlerta: { color: colores.peligro, fontWeight: '700' },
   burbuja: {
     minWidth: 24,
     height: 24,

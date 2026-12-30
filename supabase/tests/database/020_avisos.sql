@@ -69,7 +69,7 @@ select is((select count(*)::int from public.notificaciones where entidad_id = :'
 select is((select count(*)::int from public.notificaciones where entidad_id = :'ot2' and usuario_id = :'encargado'), 0,
   'El encargado que lo desactivó no lo recibe');
 select is((select titulo from public.notificaciones where entidad_id = :'ot3' and usuario_id = :'encargado'),
-  'Urgencia en Palermo: OT-' || lpad((select numero::text from public.ordenes_trabajo where id = :'ot3'), 6, '0'),
+  'Urgencia: Se inunda el baño',
   'Urgencia en el local: le llega al encargado');
 
 -- Técnico asignado: aviso al técnico y al encargado. El técnico la empieza y termina.

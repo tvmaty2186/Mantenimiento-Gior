@@ -1,4 +1,5 @@
 import 'server-only';
+import { unirRepetidos } from '../avisos-lista';
 import { createHash } from 'node:crypto';
 import {
   AVISOS_PARA_SABER,
@@ -1976,21 +1977,26 @@ export const repositorioSupabase: Repositorio = {
 
   async avisosSinLeer(empresaId) {
     const sb = await clienteServidor();
-    // Solo cuenta (sin traer filas): RLS ya limita a los avisos del usuario.
-    const { count, error } = await sb
+    // RLS ya limita a los avisos del usuario. Un aviso por hecho, como en la lista (ADR 182).
+    const { data, error } = await sb
       .from('notificaciones')
-      .select('id', { count: 'exact', head: true })
+      .select('id, tipo, entidad_id, creado_en')
       .eq('empresa_id', empresaId)
-      .is('leida_en', null);
+      .is('leida_en', null)
+      .limit(500);
     if (error) throw error;
-    return count ?? 0;
+    return unirRepetidos(
+      (data ?? []).map((f: any) => ({
+        id: f.id, tipo: f.tipo, titulo: '', cuerpo: null, enlace: null, entidadId: f.entidad_id ?? null, leida: false, creadoEn: f.creado_en,
+      })),
+    ).length;
   },
 
   async notificaciones(empresaId, grupo) {
     const sb = await clienteServidor();
     let q = sb
       .from('notificaciones')
-      .select('id, tipo, titulo, cuerpo, enlace, leida_en, creado_en')
+      .select('id, tipo, titulo, cuerpo, enlace, entidad_id, leida_en, creado_en')
       .eq('empresa_id', empresaId)
       .order('creado_en', { ascending: false })
       .limit(100);
@@ -2004,6 +2010,7 @@ export const repositorioSupabase: Repositorio = {
       titulo: f.titulo,
       cuerpo: f.cuerpo,
       enlace: f.enlace,
+      entidadId: f.entidad_id ?? null,
       leida: f.leida_en !== null,
       creadoEn: f.creado_en,
     }));

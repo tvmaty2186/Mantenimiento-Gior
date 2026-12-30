@@ -10,18 +10,16 @@ test.describe('Fotos y archivos en tickets y OTs', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
-  test('el encargado ve la foto de su ticket y sube otra', async ({ page }) => {
+  test('el encargado ve la foto de su pedido y suma otra con un toque (ADR 181)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/admin/tickets/tk-1');
-    const seccion = page.getByRole('region', { name: 'Fotos y archivos' });
+    const seccion = page.getByRole('region', { name: 'Fotos' });
     await expect(seccion.getByRole('img', { name: 'bacha-cocina.png' })).toBeVisible();
-    await seccion.getByRole('button', { name: 'Subir foto o archivo' }).click();
-    await expect(seccion.getByText('Elegí un archivo.')).toBeVisible();
     const nombre = `piso-${Math.random().toString(36).slice(2, 7)}.png`;
-    await seccion.getByLabel('Foto o archivo').setInputFiles({ name: nombre, mimeType: 'image/png', buffer: FOTO });
-    await seccion.getByRole('button', { name: 'Subir foto o archivo' }).click();
-    await expect(page.getByText('Archivo subido.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Fotos y archivos' }).getByRole('img', { name: nombre })).toBeVisible();
+    // Elegir la foto la sube sola, sin otro botón.
+    await seccion.locator('[data-prueba="agregar-foto-pedido"]').setInputFiles({ name: nombre, mimeType: 'image/png', buffer: FOTO });
+    await expect(page.getByText('Listo, se sumó la foto.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Fotos' }).getByRole('img', { name: nombre })).toBeVisible();
   });
 
   test('el técnico ve la foto y el PDF de su OT, y no puede subir cualquier tipo', async ({ page }) => {

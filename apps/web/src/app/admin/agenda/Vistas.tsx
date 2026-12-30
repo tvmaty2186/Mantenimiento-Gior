@@ -6,7 +6,7 @@ import {
   Wrench, type LucideIcon,
 } from 'lucide-react';
 import { feriado, horaProgramada } from '@gior/shared';
-import { cx, textos } from '@gior/ui';
+import { BLOQUE_DE_TONO, cx, textos, type TonoEstado } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, codigoOrden } from '@/componentes/estados';
 import type { EstadoOrden, OrdenAgenda } from '@/lib/datos/tipos';
@@ -15,16 +15,22 @@ import { diaDe, horaDe, horaOt } from '@/lib/fechas';
 import { Arrastrable, DiaDestino, useArrastre } from './Arrastre';
 
 /** Color e ícono de cada estado (nunca solo color: siempre ícono y texto en la tarjeta y en las referencias). */
-const ESTILO: Record<EstadoOrden, { clases: string; punto: string; icono: LucideIcon }> = {
-  nueva: { clases: 'border-l-info bg-info-suave', punto: 'bg-info', icono: CircleDot },
-  asignada: { clases: 'border-l-marca bg-marca-suave', punto: 'bg-marca', icono: UserCheck },
-  en_curso: { clases: 'border-l-alerta bg-alerta-suave', punto: 'bg-alerta', icono: Wrench },
-  pausada: { clases: 'border-l-alerta bg-superficie-2', punto: 'bg-alerta', icono: Pause },
-  finalizada: { clases: 'border-l-exito bg-exito-suave', punto: 'bg-exito', icono: CheckCircle2 },
-  validada: { clases: 'border-l-exito bg-superficie', punto: 'bg-exito', icono: BadgeCheck },
-  devuelta: { clases: 'border-l-peligro bg-peligro-suave', punto: 'bg-peligro', icono: Undo2 },
-  cancelada: { clases: 'border-l-neutro bg-neutro-suave', punto: 'bg-neutro', icono: Ban },
+const PUNTO: Record<TonoEstado, string> = { peligro: 'bg-peligro', alerta: 'bg-alerta', info: 'bg-info', exito: 'bg-exito', neutro: 'bg-neutro' };
+const BORDE: Record<TonoEstado, string> = {
+  peligro: 'border-l-peligro', alerta: 'border-l-alerta', info: 'border-l-info', exito: 'border-l-exito', neutro: 'border-l-neutro',
 };
+const ICONO: Record<EstadoOrden, LucideIcon> = {
+  nueva: CircleDot, asignada: UserCheck, en_curso: Wrench, pausada: Pause,
+  finalizada: CheckCircle2, validada: BadgeCheck, devuelta: Undo2, cancelada: Ban,
+};
+/** El color sale del mismo mapa que las insignias (ADR 182); nueva y validada, más claras para distinguirlas. */
+const ESTILO = Object.fromEntries(
+  (Object.keys(ICONO) as EstadoOrden[]).map((e) => {
+    const tono = ESTADO_ORDEN[e].tono;
+    const clases = e === 'nueva' || e === 'validada' ? `${BORDE[tono]} bg-superficie` : BLOQUE_DE_TONO[tono];
+    return [e, { clases, punto: PUNTO[tono], icono: ICONO[e] }];
+  }),
+) as Record<EstadoOrden, { clases: string; punto: string; icono: LucideIcon }>;
 
 const DIAS_SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;

@@ -59,8 +59,9 @@ test.describe('Importar desde Excel', () => {
     const datos = await readSheet(archivo);
     expect(datos).toHaveLength(1); // solo los títulos
     expect(datos[0]?.[0]).toBe('Código *');
-    const como = await readSheet(archivo, { sheet: 'Cómo completar' } as never);
+    const como = await readSheet(archivo, 'Cómo completar');
     expect(como.some((f) => f[0] === 'Categoría' && String(f[3]).includes('Repuesto'))).toBe(true);
+    await elegirOpcion(page.getByLabel('Qué querés importar'), { label: 'Artículos de stock' });
     await page.getByText('Qué columnas lleva').click();
     await expect(page.getByRole('cell', { name: 'Unidad', exact: true })).toBeVisible();
   });

@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { textos } from '@gior/ui/textos';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
-import { accionDeAviso, dibujoAviso, esUrgente, faltaFirmar, hace, partirCuerpo, type AvisoParaMostrar, type ColorAviso } from '@/utils/avisos';
+import { accionDeAviso, dibujoAviso, esUrgente, faltaFirmar, hace, partirCuerpo, tituloCorto, type AvisoParaMostrar, type ColorAviso } from '@/utils/avisos';
 
 const COLOR: Record<ColorAviso, string> = {
   rojo: colores.peligro, azul: colores.azul, verde: colores.exito, ambar: colores.alerta, gris: colores.neutro,
@@ -48,7 +48,7 @@ export function TarjetaAviso({ a, sinFirmar, conBoton, ahora, alAbrir, alActuar 
         </View>
         <View style={estilos.textos}>
           <View style={estilos.arriba}>
-            <Text style={[estilos.titulo, { color: tinta, fontWeight: nuevo ? '700' : '500' }]}>{a.titulo}</Text>
+            <Text numberOfLines={2} style={[estilos.titulo, { color: tinta, fontWeight: nuevo ? '700' : '500' }]}>{tituloCorto(a.titulo)}</Text>
             {nuevo ? <View style={[estilos.punto, { backgroundColor: urgente ? colores.fondo : COLOR[dibujoAviso(a.tipo).color] }]} /> : null}
           </View>
           {detalle ? <Text numberOfLines={3} style={[estilos.detalle, { color: tinta }]}>{detalle}</Text> : null}

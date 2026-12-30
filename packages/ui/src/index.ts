@@ -4,6 +4,7 @@ export { GrupoBotones } from './componentes/GrupoBotones';
 export { AreaTexto, Campo, Casilla, Entrada, EntradaArchivo, EntradaContrasena } from './componentes/Campo';
 export { EntradaFecha, type TipoNativoFecha } from './componentes/EntradaFecha';
 export { Insignia, type TonoEstado } from './componentes/Insignia';
+export { BLOQUE_DE_TONO, CIRCULO_DE_TONO, TONO_DE_SENTIDO, estado, type SentidoEstado } from './estados';
 export { Alerta } from './componentes/Alerta';
 export { MenuAutofiltro, TablaDatos, type Columna, type TablaDatosProps } from './componentes/tabla/TablaDatos';
 export * from './componentes/tabla/logica';

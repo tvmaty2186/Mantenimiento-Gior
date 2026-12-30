@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: 'Avisos' };
 export default async function PaginaAvisos({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
   const { ver } = await searchParams;
   const clavePublica = await (await repositorio()).clavePublicaAvisosWeb();
-  return <ListaAvisos base="/admin" grupo={ver === 'saber' ? 'saber' : 'hacer'} arriba={<AvisosCelular clavePublica={clavePublica} panel />} />;
+  return <ListaAvisos base="/admin" grupo={ver === 'saber' ? 'saber' : 'hacer'} abajo={<AvisosCelular clavePublica={clavePublica} panel ayuda="/admin/ayuda/mis-avisos" />} />;
 }

@@ -520,7 +520,7 @@ export function Constructor({
                 {textos.etiquetas.version} {formulario.versionPublicada}
               </span>
             ) : null}
-            {formulario.estado === 'publicado' && (formulario.cambiosSinPublicar || sucio) ? <Insignia tono="info">{textos.estados.conCambios}</Insignia> : null}
+            {formulario.estado === 'publicado' && (formulario.cambiosSinPublicar || sucio) ? <Insignia tono="alerta">{textos.estados.conCambios}</Insignia> : null}
           </span>
           {puedeEditar ? (
             <EstadoGuardado
@@ -837,7 +837,7 @@ export function Constructor({
                               <MuestraPregunta campo={c} />
                               {c.condicion ? (
                                 <span className="self-start">
-                                  <Insignia tono="info">{textos.estados.condicional}</Insignia>
+                                  <Insignia tono="neutro">{textos.estados.condicional}</Insignia>
                                 </span>
                               ) : null}
                               <Problemas lista={suyos} />

@@ -33,7 +33,7 @@ local y equipo tenían varios "Guardar" y lo importante abajo, y las listas gran
   enlace vencido con salida; sin coordenadas crudas a la vista.
 
 ## Consecuencias
-- Migración `20261230005001_panol_mostrador.sql` y prueba `107_panol_mostrador.sql`. `entregar_herramienta` queda como envoltorio
+- Migración `20261230005001_panol_mostrador.sql` y prueba `109_panol_mostrador.sql`. `entregar_herramienta` queda como envoltorio
   de la misma lógica (la app no cambia). La app muestra `devolucion_anulada` como un movimiento más del historial.
 - Hallazgos que no se tomaron: el cero sin barra (la letra Atkinson no trae esa variante), el encabezado (tanda 4) y los colores de
   estado (tanda 3).

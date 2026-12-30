@@ -42,8 +42,9 @@ test.describe('Etiquetas QR compradas (ya impresas)', () => {
     await expect(page).toHaveURL(/\/admin\/equipos\/nuevo/);
     await page.getByRole('button', { name: 'Guardar equipo' }).click();
     await expect(page.getByText('El equipo se guardó.')).toBeVisible();
-    await expect(page.getByText('ROLLO-0001', { exact: true })).toBeVisible();
     const url = page.url();
+    await page.getByRole('link', { name: /^Etiqueta QR/ }).click(); // pestaña (ADR 184)
+    await expect(page.getByText('Etiqueta asignada: ROLLO-0001')).toBeVisible();
     await page.goto('/e/ROLLO-0001');
     await expect(page).toHaveURL(url.replace(/\?.*$/, ''));
   });
