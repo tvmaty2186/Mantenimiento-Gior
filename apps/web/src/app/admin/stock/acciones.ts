@@ -181,9 +181,9 @@ export async function moverStockVarios(previo: EstadoMovimientos, formulario: Fo
     revalidatePath(`/admin/ordenes/${otId}`);
     redirect(`/admin/ordenes/${otId}?repuesto=1`);
   }
-  const volverA = String(formulario.get('volverA') ?? '');
-  if (volverA && renglones.length === 1 && renglones[0]!.articuloId === volverA) {
-    redirect(`/admin/stock/articulos/${volverA}?${res.datos.hechos ? 'movimiento' : 'sinCambios'}=1`);
+  // Un solo artículo: a su ficha, donde se ve cómo quedó (como antes). Varios: la pantalla queda lista para otro.
+  if (renglones.length === 1) {
+    redirect(`/admin/stock/articulos/${renglones[0]!.articuloId}?${res.datos.hechos ? 'movimiento' : 'sinCambios'}=1`);
   }
   return { listo: { renglones: renglones.length, hechos: res.datos.hechos, vez: (previo.listo?.vez ?? 0) + 1 } };
 }

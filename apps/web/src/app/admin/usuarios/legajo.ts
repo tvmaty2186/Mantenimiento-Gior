@@ -9,14 +9,15 @@ import type { DatosLegajo } from '@/lib/datos/tipos';
 import { contexto } from '@/lib/contexto';
 import { NOMBRE_USUARIO_VALIDO } from '@/lib/legajo';
 import { erroresPorCampo, leer } from '@/lib/validacion';
+import { textos } from '@gior/ui/textos';
 
 export interface EstadoLegajo {
   mensaje?: string;
   errores?: Record<string, string>;
   /** Invitación por WhatsApp: el enlace para mandar y a quién. */
-  compartir?: { enlace: string; nombre: string; telefono: string; usuario: string };
+  compartir?: { enlace: string; nombre: string; telefono: string; usuario: string; usuarioId?: string | null; aviso?: string | null };
   /** Alta con contraseña (ADR 112): con qué usuario entra. */
-  creado?: { nombre: string; telefono: string; usuario: string };
+  creado?: { nombre: string; telefono: string; usuario: string; usuarioId?: string | null; aviso?: string | null };
   /** Contraseña puesta desde la ficha de la persona (ADR 112). */
   contrasenaPuesta?: boolean;
 }
@@ -150,15 +151,26 @@ export async function invitarConLegajo(_previo: EstadoLegajo, formulario: FormDa
       if (g.ok) await subirFoto(empresa.id, res.datos.usuarioId, formulario);
     }
   }
+  // Técnico (ADR 184): especialidades y locales donde trabaja en el mismo paso. Si no se puede, queda el alta igual
+  // y se avisa que se completan en su ficha.
+  const especialidades = formulario.getAll('especialidades').map(String).filter(Boolean);
+  const localesTrabajo = formulario.getAll('localesTrabajo').map(String).filter(Boolean);
+  let aviso: string | null = null;
+  if (res.datos.usuarioId && (especialidades.length > 0 || localesTrabajo.length > 0)) {
+    const p = await repo.guardarPerfilTecnico(empresa.id, res.datos.usuarioId, especialidades, localesTrabajo);
+    if (!p.ok) aviso = textos.mensajes.perfilTecnicoPendiente;
+  }
   revalidatePath('/admin/usuarios');
   revalidatePath('/admin/personal');
+  revalidatePath('/admin/tecnicos');
+  const usuarioId = res.datos.usuarioId ?? null;
   if (res.datos.resultado === 'creado') {
     const usuario = res.datos.usuarioId ? (await repo.legajo(empresa.id, res.datos.usuarioId))?.nombreUsuario ?? datos.nombreUsuario : datos.nombreUsuario;
-    return { creado: { nombre: datos.nombre, telefono: datos.telefono, usuario } };
+    return { creado: { nombre: datos.nombre, telefono: datos.telefono, usuario, usuarioId, aviso } };
   }
   if (res.datos.enlace) {
     const usuario = res.datos.usuarioId ? (await repo.legajo(empresa.id, res.datos.usuarioId))?.nombreUsuario ?? datos.nombreUsuario : datos.nombreUsuario;
-    return { compartir: { enlace: res.datos.enlace, nombre: datos.nombre, telefono: datos.telefono, usuario } };
+    return { compartir: { enlace: res.datos.enlace, nombre: datos.nombre, telefono: datos.telefono, usuario, usuarioId, aviso } };
   }
   redirect(`/admin/personal?${res.datos.resultado}=1`);
 }

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from '@/componentes/Enlace';
-import { Send } from 'lucide-react';
+import { Send, Wrench } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { Alerta, Boton, textos } from '@gior/ui';
+import { Alerta, Boton, clasesBoton, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -35,7 +35,8 @@ export default async function PaginaUsuario({
     repo.locales(empresa.id),
     repo.tecnicos(empresa.id),
   ]);
-  const u = usuarios.find((x) => x.membresiaId === id);
+  // También por el id de la persona: así llega "Ver su ficha" después de invitarla (ADR 184).
+  const u = usuarios.find((x) => x.membresiaId === id) ?? usuarios.find((x) => x.usuarioId === id);
   if (!u) notFound();
   // Herramientas a cargo (ADR 078): avisar antes (o después) de desactivar a alguien que todavía tiene cosas.
   const veHerramientas = puede(permisos, 'herramientas.ver') || puede(permisos, 'herramientas.administrar');
@@ -59,6 +60,7 @@ export default async function PaginaUsuario({
     ? rolesAsignables
     : [{ id: u.rolId, nombre: u.rolNombre, usaLocales: false }, ...rolesAsignables];
   const nombre = `${u.nombre} ${u.apellido}`.trim() || u.nombreUsuario || u.email;
+  const esTecnico = (puede(permisos, 'tecnicos.ver') || puede(permisos, 'tecnicos.administrar')) && tecnicosEmpresa.some((t) => t.id === u.usuarioId);
   // Técnicos a cargo (ADR 132): los técnicos de la empresa menos la misma persona; los ya elegidos siempre aparecen.
   const nombrePersona = new Map(usuarios.map((x) => [x.usuarioId, `${x.nombre} ${x.apellido}`.trim() || x.nombreUsuario || x.email]));
   const tecnicos = [
@@ -71,15 +73,26 @@ export default async function PaginaUsuario({
         titulo={nombre}
         ayuda={[sinMail ? '' : u.email, u.nombreUsuario ? `${textos.etiquetas.nombreUsuario}: ${u.nombreUsuario}` : ''].filter(Boolean).join(' · ')}
         acciones={
-          puedeEnlace && !sinMail ? (
-            <form action={reenviar}>
-              <input type="hidden" name="membresiaId" value={u.membresiaId} />
-              <input type="hidden" name="usuarioId" value={u.usuarioId} />
-              <Boton type="submit" variante="secundario" icono={<Send className="size-5" />}>
-                {pendiente ? textos.botones.reenviarMail : textos.botones.mailClaveNueva}
-              </Boton>
-            </form>
-          ) : null
+          <>
+            {/* Especialidades y locales donde trabaja se editan en la ficha del técnico (ADR 184). */}
+            {esTecnico ? (
+              <Link href={`/admin/tecnicos/${u.usuarioId}`} className={clasesBoton({ variante: 'secundario' })}>
+                <span aria-hidden="true" className="inline-flex size-5 items-center justify-center">
+                  <Wrench className="size-5" />
+                </span>
+                <span>{textos.botones.fichaTecnico}</span>
+              </Link>
+            ) : null}
+            {puedeEnlace && !sinMail ? (
+              <form action={reenviar}>
+                <input type="hidden" name="membresiaId" value={u.membresiaId} />
+                <input type="hidden" name="usuarioId" value={u.usuarioId} />
+                <Boton type="submit" variante="secundario" icono={<Send className="size-5" />}>
+                  {pendiente ? textos.botones.reenviarMail : textos.botones.mailClaveNueva}
+                </Boton>
+              </form>
+            ) : null}
+          </>
         }
       />
       {q.reenviado ? <Alerta tono="exito">{textos.mensajes.invitacionReenviada}</Alerta> : null}

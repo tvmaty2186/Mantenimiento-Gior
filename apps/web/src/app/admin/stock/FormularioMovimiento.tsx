@@ -111,7 +111,6 @@ export function FormularioMovimiento({
         </Alerta>
       ) : null}
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
-      {articuloInicial ? <input type="hidden" name="volverA" value={articuloInicial} /> : null}
 
       <section className="hoja grid gap-5 p-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.tipoMovimiento} error={e.tipo}>
