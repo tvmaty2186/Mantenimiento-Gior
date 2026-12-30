@@ -83,14 +83,14 @@ export function TablaOrdenes({
         // Vencida y sin terminar: en rojo y con el dibujo, como en el Tablero (ADR 182).
         celda: (o) =>
           vencida(o) ? (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-peligro">
+            <span className="inline-flex items-center gap-1 font-semibold text-peligro" title={textos.estados.vencida}>
               <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
-              <span className="numeros">{`${textos.estados.vencida} ${fechaHora(o.venceEn)}`}</span>
+              <span className="sr-only">{`${textos.estados.vencida}:`}</span>
+              <span className="numeros">{fechaHora(o.venceEn)}</span>
             </span>
           ) : (
             <span className="numeros">{fechaHora(o.venceEn)}</span>
           ),
-        anchoContenido: 190,
       },
       { id: 'area', secundaria: true, titulo: textos.etiquetas.area, valor: (o) => o.areaNombre },
     ];
