@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import { clasesBoton, cx, textos } from '@gior/ui';
 
@@ -49,6 +49,17 @@ export function MenuMas({
   const boton = useRef<HTMLButtonElement>(null);
   const lista = useRef<HTMLDivElement>(null);
   const esMenu = !!opciones;
+  // Nunca sale de la pantalla: se abre del lado pedido y se corre lo justo (en el celular el botón puede estar al medio).
+  const [izquierda, setIzquierda] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!abierto || !lista.current || !caja.current) return;
+    const c = caja.current.getBoundingClientRect();
+    const w = lista.current.offsetWidth;
+    const ancho = document.documentElement.clientWidth;
+    // Posición (respecto del botón) del lado pedido, corrida lo justo para no salir de la pantalla.
+    const deseada = alinear === 'izquierda' ? 0 : c.width - w;
+    setIzquierda(Math.max(8 - c.left, Math.min(deseada, ancho - 8 - w - c.left)));
+  }, [abierto, alinear]);
   const visibles = (opciones ?? []).filter((o) => o.texto.toLowerCase().includes(buscado.trim().toLowerCase()));
 
   const cerrar = (foco = true) => {
@@ -127,6 +138,7 @@ export function MenuMas({
           role={esMenu ? 'menu' : undefined}
           aria-label={etiqueta}
           onKeyDown={mover}
+          style={izquierda === null ? undefined : { left: izquierda, right: 'auto' }}
           className={cx(
             'absolute top-full z-50 mt-1 flex w-64 max-w-[calc(100vw-2rem)] flex-col gap-1 rounded-md border border-borde bg-fondo p-2 text-texto shadow-lg',
             alinear === 'derecha' ? 'right-0' : 'left-0',
