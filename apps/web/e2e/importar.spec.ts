@@ -42,13 +42,51 @@ test.describe('Importar desde Excel', () => {
         ['Flores', 'PAL', '', ''],
       ]),
     );
-    await expect(page.getByText('2 de 2 filas tienen problemas.')).toBeVisible();
+    // La que ya existe no es un problema: se saltea (ADR 184).
+    await expect(page.getByText('1 de 2 filas tienen problemas.')).toBeVisible();
     await expect(page.getByText('Completá latitud y longitud, o dejá las dos vacías.')).toBeVisible();
+    await expect(page.getByText('1 ya existe: se saltea')).toBeVisible();
     await expect(page.getByText('El código "PAL" ya existe en el sistema.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Importar', exact: true })).toHaveCount(0);
     await esperarSinProblemas(page, 'Importar con errores (escritorio)');
     await page.setViewportSize({ width: 360, height: 800 });
     await esperarSinProblemas(page, 'Importar con errores (celular)');
+  });
+
+  test('la plantilla no trae datos y explica cada columna (ADR 184)', async ({ page }) => {
+    const { readSheet } = await import('read-excel-file/node');
+    const archivo = await (await page.request.get('/admin/importar/plantilla/articulos')).body();
+    const datos = await readSheet(archivo);
+    expect(datos).toHaveLength(1); // solo los títulos
+    expect(datos[0]?.[0]).toBe('Código *');
+    const como = await readSheet(archivo, { sheet: 'Cómo completar' } as never);
+    expect(como.some((f) => f[0] === 'Categoría' && String(f[3]).includes('Repuesto'))).toBe(true);
+    await page.getByText('Qué columnas lleva').click();
+    await expect(page.getByRole('cell', { name: 'Unidad', exact: true })).toBeVisible();
+  });
+
+  test('importa las filas buenas y deja bajar las que fallan (ADR 184)', async ({ page }) => {
+    await subir(
+      page,
+      'Artículos de stock',
+      'articulos-mezclados.xlsx',
+      await excel([
+        ['Código *', 'Nombre *', 'Categoría', 'Unidad', 'Stock mínimo'],
+        ['MEZ-01', 'Cinta mezclada', 'Insumo', 'u', 0],
+        ['MEZ-02', 'Pegamento mezclado', 'Comida', 'u', 0],
+        ['bur-01', 'Burlete que ya existe', 'Repuesto', 'm', 0],
+      ]),
+    );
+    await expect(page.getByText('1 lista para importar')).toBeVisible();
+    await expect(page.getByText('1 con problemas')).toBeVisible();
+    await expect(page.getByText('1 ya existe: se saltea')).toBeVisible();
+    const descarga = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Bajar las que fallan' }).click();
+    expect((await descarga).suggestedFilename()).toBe('articulos-para-corregir.xlsx');
+    await page.getByRole('button', { name: 'Importar (1)' }).click();
+    await expect(page.getByText('Se importaron 1 artículos.').or(page.getByText('Se importó 1 artículo.'))).toBeVisible();
+    await expect(page.getByText('Quedó 1 fila sin importar: corregila y subila de nuevo.')).toBeVisible();
+    await esperarSinProblemas(page, 'Importar mezclado');
   });
 
   test('importa la planilla del grupo con marca, sociedad y CUIT (ADR 085)', async ({ page }) => {
@@ -128,7 +166,7 @@ test.describe('Importar desde Excel', () => {
     );
     await expect(page.getByText('El código "BUR-01" ya existe en el sistema.')).toBeVisible();
     await expect(page.getByText(/Categoría "Comida" no válida/)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Importar', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Importar/ })).toHaveCount(0);
 
     await subir(
       page,
@@ -206,7 +244,7 @@ test.describe('Importar desde Excel', () => {
     );
     await expect(page.getByText('Sin mail ni teléfono')).toBeVisible();
     await page.getByRole('button', { name: 'Importar', exact: true }).click();
-    await expect(page.getByText('Se importaron 1 personas.')).toBeVisible();
+    await expect(page.getByText('Se importó 1 persona.')).toBeVisible();
     await page.goto('/admin/personal');
     await expect(page.getByRole('row').filter({ hasText: 'Ramiro' }).filter({ hasText: 'No entró' })).toBeVisible();
   });

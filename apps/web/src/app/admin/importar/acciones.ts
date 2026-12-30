@@ -39,6 +39,8 @@ export interface Revision {
   total?: number;
   validas?: number;
   problemas?: Array<{ numero: number; errores: string[] }>;
+  /** Filas cuyo código ya existe: se saltean (ADR 184). */
+  saltadas?: Array<{ numero: number; errores: string[] }>;
   /** Primeras filas correctas, para mostrar cómo quedan. */
   muestra?: Array<{ numero: number; nombre: string; detalle: string }>;
   importadas?: number;
@@ -105,13 +107,17 @@ async function analizarArchivo(formulario: FormData) {
 
 function resumir(tipo: TipoImportacion, a: ResultadoAnalisis<{ nombre: string }>, detalle: (d: never) => string): Revision {
   if (a.errorGeneral) return { tipo, error: a.errorGeneral, columnasIgnoradas: a.columnasIgnoradas };
-  const problemas = a.filas.filter((f) => f.errores.length > 0);
+  // Lo único que tiene es que ya existe: se saltea, no es un problema para corregir.
+  const saltada = (f: (typeof a.filas)[number]) => !!f.yaExiste && f.errores.length === 1;
+  const problemas = a.filas.filter((f) => f.errores.length > 0 && !saltada(f));
+  const saltadas = a.filas.filter(saltada);
   return {
     tipo,
     columnasIgnoradas: a.columnasIgnoradas,
     total: a.filas.length,
-    validas: a.filas.length - problemas.length,
+    validas: a.filas.filter((f) => f.datos).length,
     problemas: problemas.slice(0, MAX_PROBLEMAS).map((f) => ({ numero: f.numero, errores: f.errores })),
+    saltadas: saltadas.slice(0, MAX_PROBLEMAS).map((f) => ({ numero: f.numero, errores: f.errores })),
     muestra: a.filas
       .filter((f) => f.datos)
       .slice(0, 10)
@@ -220,12 +226,13 @@ export async function revisarPlanilla(formulario: FormData): Promise<Revision> {
 
 /**
  * Paso 2: importar. Se vuelve a leer y revisar el mismo archivo (no se confía en lo que mande el navegador)
- * y se guarda solo si todas las filas están bien.
+ * y se guardan las filas que están bien (ADR 184): las que tienen problemas quedan para corregir y subir después,
+ * y las que ya existen se saltean.
  */
 export async function importarPlanilla(formulario: FormData): Promise<Revision> {
   const { revision, listo } = await revisarYResumir(formulario);
   if (revision.error || !listo) return revision;
-  if ((revision.problemas?.length ?? 0) > 0) return { ...revision, error: textos.mensajes.filasConProblemas };
+  if (!revision.validas) return { ...revision, error: textos.oficina.nadaParaImportar };
   const resultado = await listo();
   if (resultado.importadas) {
     revalidatePath('/admin/locales');
@@ -235,4 +242,27 @@ export async function importarPlanilla(formulario: FormData): Promise<Revision> 
     revalidatePath('/admin/personal');
   }
   return resultado;
+}
+
+/**
+ * Las filas con problemas, con el error en una columna al lado, para corregirlas en Excel y volver a subirlas
+ * (ADR 184). Devuelve el archivo en base64 (lo baja el navegador).
+ */
+export async function planillaConProblemas(formulario: FormData): Promise<{ archivo?: string; error?: string }> {
+  const { revision } = await revisarYResumir(formulario);
+  if (revision.error) return { error: revision.error };
+  const archivo = formulario.get('archivo');
+  if (!(archivo instanceof File)) return { error: textos.mensajes.elegiArchivo };
+  const hoja = (await readSheet(Buffer.from(await archivo.arrayBuffer()))) as ValorCeldaImportada[][];
+  const errores = new Map((revision.problemas ?? []).map((p) => [p.numero, p.errores.join(' ')]));
+  const [titulos = []] = hoja;
+  const celda = (v: ValorCeldaImportada) =>
+    v === null || v === undefined ? null : v instanceof Date ? { value: v, type: Date, format: 'dd/mm/yyyy' } : typeof v === 'number' ? { value: v, type: Number } : { value: String(v), type: String };
+  const filas = [
+    [{ value: textos.oficina.columnaProblema, fontWeight: 'bold', backgroundColor: '#fde2e1' }, ...titulos.map((t) => ({ value: String(t ?? ''), fontWeight: 'bold', backgroundColor: '#e2e8f0' }))],
+    ...[...errores].map(([numero, error]) => [{ value: error, type: String }, ...(hoja[numero - 1] ?? []).map(celda)]),
+  ];
+  const { default: writeExcelFile } = await import('write-excel-file/node');
+  const buffer = await writeExcelFile(filas as never, { columns: [{ width: 60 }, ...titulos.map(() => ({ width: 18 }))] } as never).toBuffer();
+  return { archivo: Buffer.from(buffer).toString('base64') };
 }

@@ -154,7 +154,7 @@ export async function moverStockVarios(previo: EstadoMovimientos, formulario: Fo
   if (tipo === 'ajuste' && !motivo) errores.motivo = 'Contá el motivo del ajuste.';
   const renglones: Array<{ articuloId: string; cantidad: number }> = [];
   const claves = formulario.getAll('renglon').map(String);
-  claves.forEach((k, i) => {
+  claves.forEach((k) => {
     const articuloId = String(formulario.get(`articuloId-${k}`) ?? '');
     const texto = String(formulario.get(`cantidad-${k}`) ?? '').trim();
     // Un renglón vacío al final no cuenta.
@@ -166,7 +166,6 @@ export async function moverStockVarios(previo: EstadoMovimientos, formulario: Fo
     }
     if (articuloId && renglones.some((r) => r.articuloId === articuloId)) errores[`articulo-${k}`] = 'Ya está en otro renglón.';
     renglones.push({ articuloId, cantidad: n });
-    void i;
   });
   if (renglones.length === 0) errores.renglones = 'Agregá al menos un artículo.';
   if (Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
