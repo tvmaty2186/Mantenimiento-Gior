@@ -19,7 +19,7 @@ botón."), con los botones **Bajar la app** (baja la APK, `/app`) y **Salir**.
 | Mostrar contraseña / Ocultar contraseña | Botón (ojo) | Muestra u oculta lo que escribiste en Contraseña | – |
 | Logo y "Gior Técnicos" | Texto | Arriba, el nombre de la app | Siempre |
 | Ingresar | Botón grande | Entra a la app. Con un campo vacío dice "Escribí tu usuario y tu contraseña." | Deshabilitado si la app no está configurada |
-| "¿No podés entrar? Pedile a tu jefe que te reinicie la contraseña." | Ayuda | Qué hacer si no podés entrar | Siempre |
+| "¿No podés entrar? Llamá a coordinación y te ayudan con el usuario." | Ayuda | Qué hacer si no podés entrar | Siempre |
 
 ### Elegí la empresa
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
