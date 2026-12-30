@@ -20,6 +20,19 @@ En **Cerradas** y **Todas** aparecen **Desde** y **Hasta** ("Las cerradas se ven
 entrada, los últimos 90 días. Para ver otras, cambiá las fechas y tocá **Ver esas fechas**, o usá **Este mes**, **Mes pasado** o
 **Últimos 30 días**. Si no queda nada por hacer: "No hay órdenes de trabajo pendientes.".
 
+### En el celular (ADR 187)
+- No se muestra la descripción de la pantalla; arriba queda **Nueva OT** y, al lado, **Más** con **Nueva recorrida** y
+  **Exportar a Excel**. Escape o tocar afuera cierran el menú.
+- Las pestañas van en un solo renglón: deslizalo de costado para ver **Cerradas** y **Todas**.
+- Abajo del buscador, "Mostrando N de N" y **Filtrar y ordenar**. Abre una hoja desde abajo con:
+  **Ordenar por** (lista con buscador; "Como viene" = sin orden) y **A → Z / menor a mayor** o **Z → A / mayor a menor**;
+  **Filtrar por** (una lista con buscador por cada dato: Prioridad, Estado, Técnicos…; "Todos" = sin filtrar);
+  **Qué se ve en cada tarjeta** › **Ver todos los datos** (y **Ver también lo inactivo (n)** donde hay inactivos).
+  Abajo, **Borrar filtros**, **Restablecer vista** y **Ver N resultados** (cierra la hoja). Cada cambio se aplica al momento.
+  Con filtros u orden, el botón dice cuántos: "Filtrar y ordenar (2)". Tocar afuera o Escape también la cierran.
+- Lo mismo vale para todas las listas del panel en el celular (Tickets, Equipos, Planes, Stock…). En Equipos y Planes,
+  lo que no es el botón principal también va en **Más**.
+
 ## Orden de la ficha (ADR 183)
 Siempre en el mismo orden, sea cual sea el estado:
 1. **← Órdenes de trabajo**, el título y **OT en PDF** (arriba a la derecha).

@@ -1,7 +1,7 @@
 # Pedidos y entregas
 
 **Para qué sirve:** todo lo que piden los técnicos y todo lo que se les da (ropa, EPP, herramientas, repuestos, insumos), en
-una sola pantalla. Cada pedido se resuelve desde su tarjeta: hay, **Entregar**; no hay, **A compras**. Nadie tiene que
+una sola pantalla. Cada pedido se resuelve desde su tarjeta: hay, **Entregar**; no hay, **Más** › **Mandar a compras**. Nadie tiene que
 autorizar nada. El técnico firma en su app y el pedido se cierra solo (ADR 169).
 **Quién la ve:** permiso `solicitudes.ver`, `solicitudes.crear`, `entregas.ver` o `entregas.registrar` (el técnico ve solo lo suyo) · **Cómo se llega:** Materiales › Pedidos y entregas (`/admin/solicitudes`)
 
@@ -27,20 +27,21 @@ Van agrupadas en **Urgentes** (tarjeta roja, siempre arriba), **Hoy**, **Ayer**,
 | Círculo con dibujo | Color | Rojo urgente, azul por resolver o en compras, amarillo falta firmar (ADR 182) | Siempre |
 | Nombre, y abajo local y tipo | Título (enlace) | Para quién es. Tocarlo abre el pedido | Siempre |
 | `2 caja Guantes de nitrilo` | Renglones | Lo que falta darle, con talle, observaciones y foto si tiene | Siempre |
-| Hay N / Figuran N / No figura stock | Insignia | Lo que dice el sistema en los depósitos: alcanza (verde), no alcanza o no figura (amarillo). Es solo un dato: **se puede entregar igual** | Con control de stock y artículo del catálogo |
+| Hay N / Figuran N / Sin stock | Insignia | Lo que dice el sistema en los depósitos: alcanza (verde), no alcanza (amarillo), no hay nada (**Sin stock**, en rojo – ADR 187). Es solo un dato: **se puede entregar igual** | Con control de stock y artículo del catálogo |
 | Ya entregado: N | Texto | Lo que ya se le dio de ese renglón | Si se entregó una parte |
 | Entregar (con la cantidad si es un solo artículo, ej. "Entregar 2 caja") | Botón | Entrega todo lo que falta, en mano, en un toque. El depósito se elige solo. Con un solo artículo dice cuánto entrega (ADR 183) | Permiso `entregas.registrar` |
 | Elegir herramienta | Botón | Abre el pedido en **Prestar o asignar** | Pedidos de herramienta, con permiso para administrarlas |
-| Parte o retiro | Botón | Abre la ventana para dar una parte, avisar que lo retire o elegir el depósito. Antes se llamaba **Otra forma** | Permiso `entregas.registrar` |
-| A compras | Botón | Lo pasa a **En compras** | En Por resolver |
+| Más | Botón que abre un menú (ADR 187) | Lo que no es lo principal: **Entregar una parte** y **Avisar para retirar** (abren la ventana Entregar a … con esa opción ya elegida), **Llegó**, **Mandar a compras** y **Rechazar** (en rojo). Se maneja con las flechas; Escape o tocar afuera lo cierran. Si queda una sola opción (el técnico que cancela lo suyo), aparece como botón | — |
+| Entregar una parte / Avisar para retirar | Opción de **Más** | Abre la ventana para dar una parte, avisar que lo retire o elegir el depósito. Antes era el botón **Parte o retiro** | Permiso `entregas.registrar` |
+| Mandar a compras | Opción de **Más** | Lo pasa a **En compras** | En Por resolver |
 | Llegó | Botón | Lo vuelve a **Por resolver** | En compras, permiso `solicitudes.gestionar_area` |
-| Rechazar / Cancelar pedido | Botón | Lo cierra sin entregar (abre una ventana) | Quien lo resuelve / quien lo pidió, antes de que esté listo |
+| Rechazar / Cancelar pedido | Opción de **Más** (o botón, si es la única) | Lo cierra sin entregar (abre una ventana) | Quien lo resuelve / quien lo pidió, antes de que esté listo |
 | Entregado: falta que lo firme / Listo para retirar en … | Cartel amarillo | Lo que ya salió y espera la firma | Con algo sin firmar |
 | Deshacer | Botón | Anula esa entrega: vuelve el stock y el pedido vuelve a Por resolver | Permiso `entregas.registrar`, mientras no firmó |
 | Confirmar y firmar | Botón | Lleva a firmar | Si es para vos |
 | Ver detalle · SOL-000008 | Enlace | Abre el pedido | Siempre |
 
-### Ventana Entregar a … (Parte o retiro)
+### Ventana Entregar a … (Más › Entregar una parte / Avisar para retirar)
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
 | Se lo doy ahora y firma en su app / Le aviso para que pase a retirarlo | Opciones | Cómo se entrega. Viene la primera |
@@ -110,13 +111,13 @@ Arriba están los mismos botones de la tarjeta. Debajo:
 1. En **Por resolver**, buscá la tarjeta.
 2. Tocá **Entregar**.
 **Resultado:** "Listo. Tomás Técnico ya lo tiene en su app para firmar." El pedido pasa a **Falta firmar** y, cuando firma, a
-**Cerrados**. Con control de stock se descuenta en el momento. Se puede entregar aunque diga **No figura stock**: el artículo
+**Cerrados**. Con control de stock se descuenta en el momento. Se puede entregar aunque diga **Sin stock**: el artículo
 queda en negativo y en Stock dice **Falta ingreso** hasta que se carga la compra.
 Si te equivocaste, tocá **Deshacer** en el mismo cartel.
 **Captura:** `gestion/pedidos/entregar`
 
 ### Dar una parte, o avisar que lo pase a buscar (pañol)
-1. En la tarjeta, tocá **Parte o retiro**.
+1. En la tarjeta, tocá **Más** y elegí **Entregar una parte** (o **Avisar para retirar**, que deja elegida esa forma).
 2. Para una parte, bajá **Cuánto sale ahora** (ejemplo: de `6` a `2`). Si lo demás hay que comprarlo, tildá **Lo que no sale ahora, pasarlo a compras**.
 3. Para que lo retire, elegí **Le aviso para que pase a retirarlo**.
 4. Tocá **Entregar** o **Avisar que está listo**.
@@ -125,7 +126,7 @@ nada más. Lo que falta sigue en la tarjeta.
 **Captura:** `gestion/pedidos/otra-forma`
 
 ### Mandar a comprar, y cuando llega
-1. En la tarjeta, tocá **A compras**. Pasa a la pestaña **En compras** y le avisa a ese sector.
+1. En la tarjeta, tocá **Más** › **Mandar a compras**. Pasa a la pestaña **En compras** y le avisa a ese sector.
 2. Cuando llega, tocá **Entregar** ahí mismo (o **Llegó**, si solo hacés compras: vuelve a **Por resolver** y le avisa al pañol).
 **Captura:** `gestion/pedidos/compras`
 
@@ -137,7 +138,7 @@ nada más. Lo que falta sigue en la tarjeta.
 pedido se cierra; si falta alguna, el historial dice "Falta 1.".
 
 ### Rechazar o cancelar
-1. En la tarjeta, tocá **Rechazar**.
+1. En la tarjeta, tocá **Más** › **Rechazar**.
 2. Elegí **Rechazar: no se va a dar** (el **Motivo** es obligatorio) o **Cancelar: ya no hace falta**.
 3. Tocá **Rechazar pedido** (o **Cancelar pedido**, si elegiste cancelar). **No, dejar como está** cierra la ventana.
 **Resultado:** le llega el aviso a quien lo pidió. Quien lo pidió puede tocar **Cancelar pedido** mientras no esté listo para retirar.
@@ -151,7 +152,7 @@ pedido se cierra; si falta alguna, el historial dice "Falta 1.".
    el mail nuevo con el asunto "Pedido SOL-000008 · Insumo · Palermo Soho", el detalle y el PDF adjunto. Tocá **Enviar** en Outlook.
 5. Si tu programa de mail no es Outlook, tocá **Abrir mail sin PDF** (abre el mail con el texto) y **Descargar PDF** para adjuntarlo a mano.
 Si no tildaste nada: "Elegí al menos un artículo para el mail.". Con cantidad 0 o vacía: "Las cantidades tienen que ser mayores a 0.".
-**Resultado:** el mail sale desde tu programa de mail; el pedido no cambia (para mandarlo a comprar en el sistema, tocá **A compras**).
+**Resultado:** el mail sale desde tu programa de mail; el pedido no cambia (para mandarlo a comprar en el sistema, tocá **Más** › **Mandar a compras**).
 **Captura:** `gestion/solicitudes/pedir-por-mail`
 
 ### Configurar tipos y sectores
@@ -182,7 +183,7 @@ Si no tildaste nada: "Elegí al menos un artículo para el mail.". Con cantidad 
 | De Cinta aisladora falta entregar 6. | Pusiste más de lo que falta | Bajala |
 | Poné cuánto sale de al menos un renglón. | Todas las cantidades en 0 | Poné cuánto sale |
 | Este pedido ya no se puede entregar. | Otra persona ya lo cerró | Recargá la página |
-| Elegí la herramienta. / No hay herramientas disponibles para entregar. | Falta elegirla, o están todas ocupadas | Elegila, o usá **Parte o retiro** |
+| Elegí la herramienta. / No hay herramientas disponibles para entregar. | Falta elegirla, o están todas ocupadas | Elegila, o usá **Más** › **Entregar una parte** |
 | El registro fue modificado por otra persona. Volvé a cargarlo. | Otra persona lo tocó al mismo tiempo | Recargá la página |
 
 ## Datos demo
