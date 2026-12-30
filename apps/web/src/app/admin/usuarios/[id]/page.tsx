@@ -106,7 +106,9 @@ export default async function PaginaUsuario({
       {puedeEnlace ? <PonerContrasena usuarioId={u.usuarioId} usuario={u.nombreUsuario ?? u.email} /> : null}
       {herramientas > 0 ? (
         <Alerta tono="alerta">
-          {(u.activo ? textos.mensajes.tieneHerramientas : textos.mensajes.desactivadoConHerramientas).replace('{n}', String(herramientas))}{' '}
+          {(herramientas === 1
+            ? u.activo ? textos.mensajes.tieneUnaHerramienta : textos.mensajes.desactivadoConUnaHerramienta
+            : (u.activo ? textos.mensajes.tieneHerramientas : textos.mensajes.desactivadoConHerramientas).replace('{n}', String(herramientas)))}{' '}
           <Link href="/admin/herramientas/a-cargo" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
             {textos.botones.verACargo}
           </Link>

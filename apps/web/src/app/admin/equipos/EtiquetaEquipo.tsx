@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { RefreshCw, Tag } from 'lucide-react';
+import { Check, RefreshCw, Tag } from 'lucide-react';
 import { normalizarCodigoQr } from '@gior/shared';
 import { Alerta, Boton, Campo, Entrada, GrupoBotones, textos } from '@gior/ui';
 import { EscanerQr } from '@/componentes/EscanerQr';
@@ -18,8 +18,16 @@ export function EtiquetaEquipo({ equipo }: { equipo: { id: string; version: numb
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <input type="hidden" name="id" value={equipo.id} />
       <input type="hidden" name="version" value={equipo.version} />
-      <p className="text-texto-2">
-        {textos.etiquetas.codigoActual}: <span className="font-mono font-semibold text-texto [overflow-wrap:anywhere]">{equipo.codigoQr}</span>
+      {/* Sin el código largo del sistema a la vista (ADR 184): se muestra solo el de una etiqueta del rollo. */}
+      <p className="flex flex-wrap items-center gap-2 text-texto-2">
+        <Check aria-hidden className="size-5 text-exito" />
+        {equipo.codigoQr.length > 16 ? (
+          textos.oficina.etiquetaDelSistema
+        ) : (
+          <>
+            {textos.oficina.etiquetaAsignada}: <span className="numeros font-semibold text-texto [overflow-wrap:anywhere]">{equipo.codigoQr}</span>
+          </>
+        )}
       </p>
       <Campo etiqueta={textos.etiquetas.codigoEtiqueta} ayuda={textos.ayudas.etiquetaEquipo} error={estado.errores?.codigo}>
         <Entrada

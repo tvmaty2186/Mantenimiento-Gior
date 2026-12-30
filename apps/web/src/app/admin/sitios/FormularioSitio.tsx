@@ -49,10 +49,10 @@ export function FormularioSitio({ sitio, enVentana }: { sitio?: Sitio; enVentana
           <Entrada name="radioM" type="number" inputMode="numeric" min={20} max={2000} defaultValue={sitio?.radioM ?? 100} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.latitud} error={e.lat}>
-          <Entrada name="lat" inputMode="decimal" value={lat} onChange={(ev) => setLat(ev.target.value)} placeholder="-34.603700" />
+          <Entrada name="lat" inputMode="decimal" value={lat} onChange={(ev) => setLat(ev.target.value)} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.longitud} error={e.lng}>
-          <Entrada name="lng" inputMode="decimal" value={lng} onChange={(ev) => setLng(ev.target.value)} placeholder="-58.381600" />
+          <Entrada name="lng" inputMode="decimal" value={lng} onChange={(ev) => setLng(ev.target.value)} />
         </Campo>
       </div>
       {enVentana ? null : <ElegirEnMapa lat={lat} lng={lng} alCambiar={(a, b) => { setLat(a); setLng(b); }} />}
@@ -70,7 +70,7 @@ export function FormularioSitio({ sitio, enVentana }: { sitio?: Sitio; enVentana
         ) : null}
       </fieldset>
       <Casilla name="activo" value="si" etiqueta={textos.etiquetas.activo} defaultChecked={sitio?.activo ?? true} />
-      <GrupoBotones>
+      <GrupoBotones alinear={enVentana ? 'fin' : 'inicio'}>
         <Boton type="submit" icono={sitio ? <Save className="size-5" /> : <MapPinPlus className="size-5" />} cargando={enviando}>
           {sitio ? textos.botones.guardar : enVentana ? textos.botones.crear : textos.botones.crearSitio}
         </Boton>

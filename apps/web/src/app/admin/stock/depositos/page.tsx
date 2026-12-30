@@ -36,24 +36,28 @@ export default async function PaginaDepositos({ searchParams }: { searchParams: 
         ) : (
           <ul className="flex flex-col divide-y divide-borde">
             {depositos.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
-                {administra ? (
-                  <Link
-                    href={`/admin/stock/depositos/${d.id}`}
-                    className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0"
-                  >
-                    {d.nombre}
-                  </Link>
-                ) : (
-                  <span className="font-semibold">{d.nombre}</span>
-                )}
-                <span className="text-texto-2">{TIPO_DEPOSITO[d.tipo]}</span>
-                {d.tecnicoNombre ? <span className="text-texto-2">{d.tecnicoNombre}</span> : null}
-                {d.sitioNombre ? <span className="text-texto-2">{d.sitioNombre}</span> : null}
-                <span className="text-texto-2">
-                  {conStock.get(d.id) ?? 0} {textos.etiquetas.articulosConStock}
+              <li key={d.id} className="grid gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center">
+                {/* Nombre, tipo, de quién o dónde y cuántos artículos, cada uno en su columna (ADR 184). */}
+                <span className="flex flex-wrap items-center gap-2">
+                  {administra ? (
+                    <Link
+                      href={`/admin/stock/depositos/${d.id}`}
+                      className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0"
+                    >
+                      {d.nombre}
+                    </Link>
+                  ) : (
+                    <span className="font-semibold">{d.nombre}</span>
+                  )}
+                  {d.activo ? null : <Insignia tono="neutro">{textos.estados.inactivo}</Insignia>}
                 </span>
-                {d.activo ? null : <Insignia tono="neutro">{textos.estados.inactivo}</Insignia>}
+                <span className="text-texto-2">{TIPO_DEPOSITO[d.tipo]}</span>
+                <span className="text-texto-2">{[d.tecnicoNombre, d.sitioNombre].filter(Boolean).join(' · ') || '—'}</span>
+                <span className="numeros text-texto-2 sm:text-right">
+                  {(conStock.get(d.id) ?? 0) === 1
+                    ? textos.oficina.unArticuloConStock
+                    : textos.oficina.nArticulosConStock.replace('{n}', String(conStock.get(d.id) ?? 0))}
+                </span>
               </li>
             ))}
           </ul>

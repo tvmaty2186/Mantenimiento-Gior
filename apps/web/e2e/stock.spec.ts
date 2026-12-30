@@ -13,7 +13,7 @@ test.describe('Stock', () => {
     await expect(page.getByText('Hay 2 artículos sin stock.')).toBeVisible();
     await expect(page.getByText('Hay 1 artículo bajo el mínimo.')).toBeVisible();
     const tabla = page.getByRole('table');
-    await expect(tabla.getByRole('row', { name: /Filtro de campana/ }).getByText('Bajo el mínimo')).toBeVisible();
+    await expect(tabla.getByRole('row', { name: /Filtro de campana/ }).getByText('Bajo mínimo')).toBeVisible();
 
     // Ingreso de térmicas: deja de estar sin stock.
     await page.getByRole('link', { name: 'Registrar movimiento' }).click();
