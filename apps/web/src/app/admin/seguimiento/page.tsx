@@ -276,7 +276,8 @@ export default async function PaginaSeguimiento({
                 {(elegido ? filas.filter((f) => f.p.usuarioId === elegido) : filas).map(({ p, persona, cerca }) => {
                   const esElegido = elegido === p.usuarioId;
                   return (
-                    <li key={p.usuarioId} className={`flex gap-3 rounded-lg border p-3 ${esElegido ? 'border-marca bg-marca-suave' : 'border-borde bg-fondo'}`}>
+                    <li key={p.usuarioId} className={`flex flex-col gap-2 rounded-lg border p-3 ${esElegido ? 'border-marca bg-marca-suave' : 'border-borde bg-fondo'}`}>
+                      <div className="flex gap-3">
                       <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-marca text-sm font-bold text-sobre-marca">
                         {iniciales(p.usuarioNombre)}
                       </span>
@@ -295,7 +296,9 @@ export default async function PaginaSeguimiento({
                               ? `${persona.lugar || cerca.dentro ? textos.etiquetas.lugar : textos.etiquetas.cercaDe}: ${cerca.punto.nombre} (${metros(cerca.distanciaM)})`
                               : ''}
                         </p>
-                        <div className="pt-1">
+                      </div>
+                      </div>
+                        <div>
                           <BotonEnlace
                             href={esElegido ? conFiltros() : conFiltros(p.usuarioId)}
                             variante="secundario"
@@ -303,10 +306,9 @@ export default async function PaginaSeguimiento({
                             icono={esElegido ? <Users className="size-4" /> : <Route className="size-4" />}
                             aria-current={esElegido ? 'true' : undefined}
                           >
-                            {esElegido ? textos.oficina.verTodosLosTecnicos : textos.botones.verRecorrido}
+                            {esElegido ? textos.botones.verTodos : textos.botones.verRecorrido}
                           </BotonEnlace>
                         </div>
-                      </div>
                     </li>
                   );
                 })}

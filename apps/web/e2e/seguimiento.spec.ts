@@ -58,9 +58,9 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(lista.getByText('Tomás Técnico')).toBeVisible();
     await lista.getByRole('listitem').filter({ hasText: 'Tomás Técnico' }).getByRole('link', { name: 'Ver recorrido' }).click();
     await expect(page.getByRole('heading', { name: 'Recorrido de hoy: Tomás Técnico', level: 2 }).last()).toBeVisible();
-    // Los tramos van al lado del mapa (ADR 187); la lista queda con el elegido y "Ver todos los técnicos".
+    // Los tramos van al lado del mapa (ADR 187); la lista queda con el elegido y "Ver todos".
     await expect(page.getByRole('region', { name: 'Tramos del recorrido' }).getByText('Palermo Soho').first()).toBeVisible();
-    await expect(lista.getByRole('link', { name: 'Ver todos los técnicos' })).toBeVisible();
+    await expect(lista.getByRole('link', { name: 'Ver todos', exact: true })).toBeVisible();
 
     await page.getByRole('link', { name: 'Configurar' }).click();
     await page.getByLabel('Sábado').check();

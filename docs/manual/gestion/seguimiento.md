@@ -28,7 +28,7 @@ Para ver a las **cuadrillas** y mover técnicos, usá **Cuadrillas en vivo** (`c
 | Lugares del mapa | Marcas con letras | Al pasar el mouse dicen el nombre, qué son y sus avisos (ej.: "Belgrano (Local) – Pide asistencia: 1 · Tareas programadas: 1"). Los técnicos se dibujan **encima** de los locales | — |
 | + / − | Botones | Acercan o alejan el mapa | — |
 | Última posición | Panel a la izquierda del mapa (en el celular, debajo) | Una tarjeta por técnico: círculo con sus iniciales, nombre, **En el local**, **En el lugar**, **En viaje**, **Detenido** o **Sin señal** (la misma regla que Cuadrillas en vivo), "última señal …" y el lugar donde está o el más cercano ("Cerca de: … (120 m)") | — |
-| Ver recorrido / Ver todos los técnicos | Botón de cada tarjeta | Muestra en el mapa el recorrido de hoy de ese técnico y sus tramos al lado; la lista queda solo con él. **Ver todos los técnicos** vuelve a todos | — |
+| Ver recorrido / Ver todos | Botón de cada tarjeta | Muestra en el mapa el recorrido de hoy de ese técnico y sus tramos al lado; la lista queda solo con él. **Ver todos** vuelve a todos | — |
 | Ubicación en vivo | Sección | "Le pide la ubicación al celular del técnico en este momento. Solo en el horario de seguimiento." | Sin permiso `tecnicos.consultar_ubicacion` |
 | Técnico | Lista (en Ubicación en vivo) | El técnico al que se le pide la ubicación | — |
 | Pedir ubicación | Botón | Le manda al celular un aviso que no se ve; la app contesta sola con su posición | — |
@@ -43,7 +43,7 @@ En el celular los filtros quedan guardados en **Filtros**, así el mapa se ve pr
 ### Ver por dónde anduvo un técnico hoy
 1. En **Última posición**, tocá **Ver recorrido** al lado del técnico.
 **Resultado:** el mapa muestra su recorrido y, al lado, aparece **Tramos del recorrido**.
-2. Tocá **Ver todos los técnicos** para volver.
+2. Tocá **Ver todos** para volver.
 **Captura:** `gestion/seguimiento/recorrido`
 
 ### Saber dónde está un técnico ahora

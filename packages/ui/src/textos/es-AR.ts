@@ -3257,7 +3257,6 @@ export const textos = {
     capas: 'Capas',
     tecnicosDeHoy: 'Técnicos',
     tramosDelRecorrido: 'Tramos del recorrido',
-    verTodosLosTecnicos: 'Ver todos los técnicos',
     entregarParte: 'Entregar una parte',
     avisarParaRetirar: 'Avisar para retirar',
     mandarACompras: 'Mandar a compras',

@@ -29,7 +29,7 @@ de pedido) y 19 (reportes sin gráfico y tablas cortadas a 1440).
   suelto. Sin nada en depósito, **Sin stock** en rojo. Igual en la tarjeta y en la ficha (ADR 169).
 - **Seguimiento GPS**: mapa a `60vh` (celular) / `70vh` (computadora); a la izquierda (desde `xl`) el panel
   **Última posición** con iniciales, estado, última señal, lugar y el botón **Ver recorrido**; al ver uno, la lista queda
-  con ese técnico (**Ver todos los técnicos**) y debajo **Tramos del recorrido** numerados. Las capas pasan a **Capas ▾**
+  con ese técnico (**Ver todos**) y debajo **Tramos del recorrido** numerados. Las capas pasan a **Capas ▾**
   sobre el mapa (con buscador, Escape y tocar afuera), para todos los mapas. El botón "Filtrar el mapa" queda en
   `<noscript>` (los filtros ya se aplican al elegir). "Locales que piden atención" en tarjetas en el celular.
 - **Reportes**: gráfico **OT por local** de barras CSS (sin librería): los 12 locales con más OT, barra = creadas y parte
