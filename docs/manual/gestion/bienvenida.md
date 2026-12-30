@@ -21,6 +21,6 @@
 ## Errores y mensajes
 | Mensaje (texto exacto) | Por qué aparece | Qué hacer |
 |---|---|---|
-| El enlace venció o ya se usó. Pedí que te inviten de nuevo. | Enlace viejo o ya usado | Pedir "Reenviar mail" |
+| Este enlace ya no sirve · El enlace venció o ya se usó. Pedí que te inviten de nuevo. · "Pedile a quien te invitó un enlace nuevo. Si ya tenés contraseña, entrá con tu usuario." y el botón **Ir a ingresar** (ADR 184) | Enlace viejo o ya usado | Pedir "Reenviar mail" o entrar con **Ir a ingresar** |
 | Usá entre 8 y 72 caracteres. | Contraseña corta o muy larga | Elegir otra |
 | Las contraseñas no coinciden. | Las dos no son iguales | Escribirlas de nuevo |

@@ -18,15 +18,15 @@
 ### Invitar a una persona (con su legajo)
 1. Tocá **Invitar**.
 2. En **Cómo le mandamos la invitación** dejá **Por WhatsApp** (viene elegido de entrada), elegí **Por mail** (ayuda: "Por WhatsApp no hace falta que tenga mail: entra con su nombre de usuario.") o **Con contraseña** (ayuda: "La cuenta queda lista: vos le ponés la contraseña y se la pasás. No le llega nada."). Ver [Crear un usuario con contraseña](#crear-un-usuario-con-contraseña).
-3. Completá el legajo, en este orden (todo es opcional menos el **Nombre**; ver [Mi legajo](mi-legajo.md)):
-   - **Datos personales:** **Foto**, **Nombre** (ejemplo: `Lucas`), **Apellido** (`Pérez`).
-   - **Contacto:** **Teléfono (WhatsApp)** (`11 5555-0000`), **Email** (obligatorio solo **Por mail**). **Por WhatsApp** el teléfono es obligatorio.
-   - **Trabajo:** **Rol**, **Locales a cargo** (para encargados; arriba de la lista, **Seleccionar todos** elige todos los locales de una vez y, si ya están todos, el mismo botón dice **Quitar todos**; con todos elegidos el campo dice **Todos (66)**. Con más de 5 locales elegidos se ven los primeros 4 y **+N más**: tocalo para ver todos en un cuadro con desplazamiento y **Ver menos** para achicarlo), **Sector**, **Vehículo a cargo**.
-   - **Ropa de trabajo:** **Talle de remera**, **Talle de pantalón**, **Talle de zapatos**, **Talle de campera**.
+3. Lo que no hace falta para empezar va plegado en **Más datos (opcional)**: **Foto, sector y vehículo** (Foto, Sector, Vehículo a cargo) y **Ropa de trabajo** (Talle de remera, **Talle de pantalón** —una lista: 36 a 60 o letras—, Talle de zapatos, Talle de campera).
+   Completá el legajo, en este orden (todo es opcional menos el **Nombre**; ver [Mi legajo](mi-legajo.md)):
+   - **Datos personales:** **Nombre** (ejemplo: `Lucas`), **Apellido** (`Pérez`), **Teléfono (WhatsApp)** (`11 5555-0000`), **Email** (obligatorio solo **Por mail**). **Por WhatsApp** el teléfono es obligatorio.
+   - **Trabajo:** **Rol**. Si es un rol de técnico (ADR 184), también **Especialidades** (con Buscar, varias) y **Locales donde trabaja**: queda la ficha de técnico completa en el mismo paso. **Locales a cargo** (para encargados; arriba de la lista, **Seleccionar todos** elige todos los locales de una vez y, si ya están todos, el mismo botón dice **Quitar todos**; con todos elegidos el campo dice **Todos (66)**. Con más de 5 locales elegidos se ven los primeros 4 y **+N más**: tocalo para ver todos en un cuadro con desplazamiento y **Ver menos** para achicarlo), **Sector**, **Vehículo a cargo**.
    - **Acceso al sistema:** **Nombre de usuario** se arma solo con la inicial del nombre y el apellido (`lperez`); se puede cambiar. **Contraseña**: "La elige la persona con el enlace, o se la ponés con Poner contraseña." (con **Con contraseña**, la escribís acá).
 4. Tocá **Invitar**.
 **Resultado por mail:** "Listo. Le mandamos el mail de invitación." y aparece en la tabla como "No entró". Si ya tenía cuenta (de otra empresa): "Ya tenía cuenta: la sumamos a la empresa."
 **Resultado por WhatsApp:** aparece **Invitación lista** con "Mandale este enlace por WhatsApp. Sirve una sola vez.", el enlace y los botones **Mandar por WhatsApp** (abre WhatsApp con el mensaje listo, al número cargado) y **Copiar enlace** (cambia a "Enlace copiado").
+Al terminar se ve el **Nombre de usuario** con el que va a entrar y los botones **Ver su ficha**, **Invitar a otra persona** e **Ir a Personal** (ADR 184). Si no se pudo guardar la ficha de técnico, lo avisa para completarla desde **Ficha de técnico**.
 **Captura:** `gestion/usuarios/invitar`, `gestion/usuarios/invitacion-whatsapp`
 
 ### Crear un usuario con contraseña

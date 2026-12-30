@@ -21,9 +21,9 @@ menú › Formularios (`/admin/formularios`)
 | Guardado / Guardando… | Aviso con una nube | Los cambios se guardan solos en el borrador. **Incompleto**: falta el nombre o el tipo de equipo. **Sin guardar**: hay algo marcado para corregir | Si solo podés mirar |
 | Deshacer | Botón (flecha curva) | Vuelve atrás el último cambio; se puede tocar varias veces | Si solo podés mirar |
 | Vista previa | Botón (ojo) | Muestra el formulario como lo va a ver quien completa. **Seguir editando** o el mismo ojo vuelven | Si solo podés mirar |
-| Publicar | Botón | Pone los cambios en uso para las OT nuevas | Sin permiso de publicar, o si está archivado |
+| Publicar | Botón | Pone los cambios en uso para las OT nuevas. Apagado, al pasar el mouse dice por qué: "Agregá al menos una pregunta para publicar." o "No hay cambios para publicar." | Sin permiso de publicar, o si está archivado |
 | Más opciones del formulario | Tres puntos | **Duplicar** y **Archivar** (o **Reactivar**) | Sin permisos |
-| Configuración · Preguntas · Dónde se usa | Pestañas | Uno nuevo abre en Configuración; uno ya armado, en Preguntas | — |
+| Configuración · Preguntas · Dónde se usa | Pestañas | Siempre abre en Preguntas, también uno recién creado (ADR 184) | — |
 
 ### Editor: pestaña Configuración
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
@@ -37,6 +37,8 @@ menú › Formularios (`/admin/formularios`)
 | Eliminar para siempre | Botón | Borra un formulario que nunca se publicó | Si se publicó alguna vez |
 
 ### Editor: pestaña Preguntas
+Las obligatorias dicen **Obligatoria** al lado del título (no un asterisco).
+
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Nombre del formulario · Descripción (opcional) | Se escriben en la primera tarjeta | El título grande y lo que se lee abajo | — |

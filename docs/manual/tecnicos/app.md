@@ -234,7 +234,7 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | Nombre, Empresa y Rol | Datos | De la persona de la credencial | Si el código existe |
 | Vigente / Inactivo y "Credencial vigente: trabaja en la empresa." / "Esta credencial no está vigente." | Etiqueta y mensaje | Si la persona sigue activa en la empresa en este momento | Si el código existe |
 | Verificada el dd/mm/aa hh:mm | Texto | Cuándo se consultó (hora de Argentina) | Si el código existe |
-| No encontramos esta credencial. | Mensaje rojo | El código no es de ninguna credencial | Si el código no existe |
+| No encontramos esta credencial. | Mensaje rojo, con "Puede estar dada de baja. Pedile a la persona que te muestre la credencial desde su app." | El código no es de ninguna credencial | Si el código no existe |
 
 ### Detalle de la OT
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |

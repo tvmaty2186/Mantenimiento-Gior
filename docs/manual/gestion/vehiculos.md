@@ -1,7 +1,7 @@
 # Vehículos
 
 **Para qué sirve:** ver cómo está cada vehículo, quién lo tiene, quién lo usó cada día, qué hay que hacerle y las multas (ADR 156).
-**Quién la ve:** permiso `vehiculos.administrar` (Gerente y Jefe de área) · **Cómo se llega:** Personal › **Vehículos**, o el botón **Vehículos** de Cuadrillas en vivo (`/admin/vehiculos`)
+**Quién la ve:** permiso `vehiculos.administrar` (Gerente y Jefe de área) · **Cómo se llega:** Activos › **Vehículos**, o el botón **Vehículos** de Cuadrillas en vivo (`/admin/vehiculos`)
 
 Ayuda: "Cómo está cada uno y quién lo tiene ahora."
 
