@@ -32,9 +32,8 @@ y la semana de turnos no coincidían, que "Salir" era lo más visible de la barr
   con fechas), Despacho y Agenda (textos), Técnicos (sin "clic derecho", columna alineada, cuadrilla "separados").
 
 ## Consecuencias
-- Migración `20261230004001_revision_de_informes.sql` y prueba pgTAP `108_revision_de_informes.sql`. La regla de lectura
-  usa `tiene_permiso(..., tecnico_id)` (alcance propio, tabla chica); al unir con `main` conviene pasarla a la forma del
-  ADR 176 (`empresas_con` + `tiene_permiso`).
+- Migración `20261230004001_revision_de_informes.sql` y prueba pgTAP `110_revision_de_informes.sql`. La regla de lectura
+  sigue el ADR 176: `empresas_con('informe_diario.ver')` y, para el alcance por técnicos a cargo, `tiene_permiso(..., tecnico_id)`.
 - `BotonVolver` acepta `ocultarEn`; `Desplegable` acepta `sinTodos`; `TablaDatos` no muestra "Ajustar columnas" en tarjetas.
 - Inicio hace una consulta más por técnico (informe de ayer): con muchos técnicos convendrá un conteo en la base.
 - No se tocaron los avisos ni los colores de estado (tanda 3), las fichas de local/equipo/stock (tanda 5) ni el portal

@@ -46,7 +46,9 @@ create trigger auditar after insert on public.revisiones_informe
 alter table public.revisiones_informe enable row level security;
 
 create policy revisiones_informe_ver on public.revisiones_informe for select to authenticated
-  using (privado.tiene_permiso('informe_diario.ver', empresa_id, null, tecnico_id));
+  -- ADR 176: primero el conjunto de empresas donde ve todo (se calcula una vez); si no, lo de sus técnicos a cargo.
+  using (empresa_id in (select privado.empresas_con('informe_diario.ver'))
+         or privado.tiene_permiso('informe_diario.ver', empresa_id, null, tecnico_id));
 create policy revisiones_informe_crear on public.revisiones_informe for insert to authenticated
   with check (creado_por = (select auth.uid())
               and tecnico_id <> (select auth.uid())
