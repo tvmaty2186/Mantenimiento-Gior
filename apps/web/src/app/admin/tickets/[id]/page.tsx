@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { Bot, FileText, Info } from 'lucide-react';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -121,13 +122,27 @@ export default async function PaginaTicket({
     .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
   const puedeCerrar = gestiona || puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId;
 
+  const editable = gestiona && abierto;
+  const acciones = (
+    <AccionesTicket
+      ticket={{ id: ticket.id, version: ticket.version, estado: ticket.estado }}
+      gestiona={gestiona}
+      puedeCrearOt={puedeCrearOt}
+      puedeCerrar={puedeCerrar}
+      otros={otros}
+      tecnicos={opcionesTecnicos}
+      formularios={formularios}
+      delLocal={delLocal}
+      otsDelLocal={otsDelLocal}
+    />
+  );
+  const hayAcciones = (gestiona && abierto) || (ticket.estado === 'resuelto' && puedeCerrar);
+
+  // ADR 183: la acción principal arriba, y en dos columnas a pantalla ancha: a la izquierda lo que contó el local,
+  // las fotos y la conversación; a la derecha los datos (editables si se gestiona: una sola vez, no repetidos).
   return (
     <div className="flex w-full flex-col gap-6">
-      <p>
-        <Link href="/admin/tickets" className="text-marca underline underline-offset-4">
-          {textos.titulos.tickets}
-        </Link>
-      </p>
+      <Miga href="/admin/tickets">{textos.titulos.tickets}</Miga>
       <Encabezado
         titulo={`${codigoTicket(ticket.numero)} · ${ticket.titulo}`}
         acciones={
@@ -153,132 +168,140 @@ export default async function PaginaTicket({
         </Alerta>
       ) : null}
 
-      <section aria-labelledby="datos-ticket" className="hoja p-5">
-        <h2 id="datos-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.datosTicket}</h2>
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Dato etiqueta={textos.etiquetas.estado}>
-            <Insignia tono={ESTADO_TICKET[ticket.estado].tono}>{ESTADO_TICKET[ticket.estado].texto}</Insignia>
-          </Dato>
-          <Dato etiqueta={textos.etiquetas.urgencia}>
-            <Insignia tono={PRIORIDAD_ORDEN[ticket.urgencia].tono}>{PRIORIDAD_ORDEN[ticket.urgencia].texto}</Insignia>
-          </Dato>
-          <Dato etiqueta={textos.etiquetas.atencion}>
-            <Insignia tono={ATENCION[ticket.atencion ?? 'programada'].tono}>{ATENCION[ticket.atencion ?? 'programada'].texto}</Insignia>
-          </Dato>
-          <Dato etiqueta={textos.etiquetas.especialidad}>{ticket.areaNombre ?? '—'}</Dato>
-          <Dato etiqueta={textos.etiquetas.local}>{ticket.localNombre}</Dato>
-          <Dato etiqueta={textos.etiquetas.equipo}>{ticket.equipoNombre ?? '—'}</Dato>
-          <Dato etiqueta={textos.etiquetas.creadoPor}>
-            {ticket.creadoPorNombre} · <span className="numeros">{fechaHora(ticket.creadoEn)}</span>
-          </Dato>
-          {ticket.otId && ticket.otNumero !== null ? (
-            <Dato etiqueta={textos.etiquetas.ordenTrabajo}>
-              <Link href={`/admin/ordenes/${ticket.otId}`} className="font-semibold text-marca underline underline-offset-4">
-                {codigoOrden(ticket.otNumero)}
-              </Link>
-            </Dato>
-          ) : null}
-          {ticket.unidoAId && ticket.unidoANumero !== null ? (
-            <Dato etiqueta={textos.etiquetas.ticketDestino}>
-              <Link href={`/admin/tickets/${ticket.unidoAId}`} className="font-semibold text-marca underline underline-offset-4">
-                {codigoTicket(ticket.unidoANumero)}
-              </Link>
-            </Dato>
-          ) : null}
-          {ticket.motivo ? <Dato etiqueta={textos.etiquetas.motivoCambio}>{ticket.motivo}</Dato> : null}
-        </dl>
-        {ticket.descripcion ? <p className="mt-4 whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
-      </section>
-
-      {ticket.reporte ? <FichaReporte reporte={ticket.reporte} /> : null}
-      {ticket.equipoId ? <HistorialEquipo pedidos={pedidosEquipo} ordenes={ordenesEquipo} /> : null}
-
-      {ticket.otId && otConformidad ? (
-        <SeccionConformidad
-          ordenId={ticket.otId}
-          ot={otConformidad}
-          conformidades={conformidades}
-          volverA={`/admin/tickets/${ticket.id}`}
-          nombreInicial={sesion.nombre}
-          enDispositivoTecnico={false}
-          firmada={!!q.conformidad}
-        />
-      ) : null}
-
-      <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} quitado={!!q.quitado} />
-
-      <section aria-labelledby="acciones-ticket" className="hoja p-5">
-        <h2 id="acciones-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.gestionTicket}</h2>
-        {ticket.estado === 'cerrado' ? <p className="mb-4 text-texto-2">{textos.mensajes.ticketCerradoAviso}</p> : null}
-        <AccionesTicket
-          ticket={{ id: ticket.id, version: ticket.version, estado: ticket.estado }}
-          gestiona={gestiona}
-          puedeCrearOt={puedeCrearOt}
-          puedeCerrar={puedeCerrar}
-          otros={otros}
-          tecnicos={opcionesTecnicos}
-          formularios={formularios}
-          delLocal={delLocal}
-          otsDelLocal={otsDelLocal}
-        />
-        {cercanos ? (
-          <div className="mt-6 border-t border-borde pt-6">
-            <TecnicosCerca lista={cercanos.lista} aviso={avisoCercanos(cercanos)} />
-          </div>
-        ) : null}
-        {gestiona && abierto ? (
-          <div className="mt-6 border-t border-borde pt-6">
-            <FormularioTicket
-              key={ticket.version}
-              ticket={ticket}
-              areas={areas.filter((a) => a.activo || a.id === ticket.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
-            />
-          </div>
-        ) : null}
-      </section>
-
-      {gestiona && abierto ? (
-        <section id="sugerencia-ia" aria-labelledby="titulo-sugerencia-ia" className="hoja p-5">
-          <h2 id="titulo-sugerencia-ia" className="mb-4 flex items-center gap-2 text-xl font-semibold">
-            <Bot aria-hidden="true" className="size-5" />
-            {textos.titulos.sugerenciaIa}
-          </h2>
-          <SugerenciaIa
-            ticket={{ id: ticket.id, version: ticket.version }}
-            disponible={iaDisponible()}
-            propuesta={propuestaPendiente}
-            recienPedida={!!q.ia}
-          />
+      {hayAcciones ? (
+        <section aria-label={textos.titulos.gestionTicket} className="hoja p-4">
+          {ticket.estado === 'cerrado' ? <p className="mb-4 text-texto-2">{textos.mensajes.ticketCerradoAviso}</p> : null}
+          {acciones}
         </section>
       ) : null}
 
-      <section aria-labelledby="conversacion" className="hoja p-5">
-        <h2 id="conversacion" className="mb-4 text-xl font-semibold">{textos.titulos.conversacion}</h2>
-        {mensajes.length === 0 ? <p className="mb-4 text-texto-2">{textos.mensajes.sinMensajes}</p> : null}
-        <ol className="mb-6 flex flex-col gap-3">
-          {mensajes.map((m) => {
-            const propio = m.autorTipo === 'usuario' && m.autorNombre === sesion.nombre;
-            return (
-              <li
-                key={m.id}
-                className={cx(
-                  'rounded-lg border border-borde px-4 py-3',
-                  m.autorTipo === 'sistema' ? 'bg-superficie-2 text-texto-2' : propio ? 'bg-marca-suave' : 'bg-fondo',
-                )}
-              >
-                <p className="flex flex-wrap items-center gap-x-3 text-sm">
-                  {m.autorTipo === 'sistema' ? <Info aria-hidden="true" className="size-4" /> : null}
-                  {m.autorTipo === 'agente_ia' ? <Bot aria-hidden="true" className="size-4" /> : null}
-                  <span className="font-semibold">{m.autorNombre || '—'}</span>
-                  <span className="numeros text-texto-2">{fechaHora(m.creadoEn)}</span>
-                </p>
-                <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">{m.texto}</p>
-              </li>
-            );
-          })}
-        </ol>
-        {['cerrado', 'rechazado', 'unido'].includes(ticket.estado) ? null : <NuevoMensaje id={ticket.id} />}
-      </section>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {ticket.descripcion ? (
+            <section aria-labelledby="detalle-ticket" className="hoja p-5">
+              <h2 id="detalle-ticket" className="mb-2 text-xl font-semibold">{textos.etiquetas.descripcion}</h2>
+              <p className="whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p>
+            </section>
+          ) : null}
+          {ticket.reporte ? <FichaReporte reporte={ticket.reporte} /> : null}
+
+          {ticket.otId && otConformidad ? (
+            <SeccionConformidad
+              ordenId={ticket.otId}
+              ot={otConformidad}
+              conformidades={conformidades}
+              volverA={`/admin/tickets/${ticket.id}`}
+              nombreInicial={sesion.nombre}
+              enDispositivoTecnico={false}
+              firmada={!!q.conformidad}
+            />
+          ) : null}
+
+          <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} quitado={!!q.quitado} />
+
+          <section aria-labelledby="conversacion" className="hoja p-5">
+            <h2 id="conversacion" className="mb-4 text-xl font-semibold">{textos.titulos.conversacion}</h2>
+            {mensajes.length === 0 ? <p className="mb-4 text-texto-2">{textos.mensajes.sinMensajes}</p> : null}
+            <ol className="mb-6 flex flex-col gap-3">
+              {mensajes.map((m) => {
+                const propio = m.autorTipo === 'usuario' && m.autorNombre === sesion.nombre;
+                return (
+                  <li
+                    key={m.id}
+                    className={cx(
+                      'rounded-lg border border-borde px-4 py-3',
+                      m.autorTipo === 'sistema' ? 'bg-superficie-2 text-texto-2' : propio ? 'bg-marca-suave' : 'bg-fondo',
+                    )}
+                  >
+                    <p className="flex flex-wrap items-center gap-x-3 text-sm">
+                      {m.autorTipo === 'sistema' ? <Info aria-hidden="true" className="size-4" /> : null}
+                      {m.autorTipo === 'agente_ia' ? <Bot aria-hidden="true" className="size-4" /> : null}
+                      <span className="font-semibold">{m.autorNombre || '—'}</span>
+                      <span className="numeros text-texto-2">{fechaHora(m.creadoEn)}</span>
+                    </p>
+                    <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">{m.texto}</p>
+                  </li>
+                );
+              })}
+            </ol>
+            {['cerrado', 'rechazado', 'unido'].includes(ticket.estado) ? null : <NuevoMensaje id={ticket.id} />}
+          </section>
+
+          {ticket.equipoId ? <HistorialEquipo pedidos={pedidosEquipo} ordenes={ordenesEquipo} /> : null}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="datos-ticket" className="hoja p-5">
+            <h2 id="datos-ticket" className="mb-4 text-xl font-semibold">{textos.titulos.datosTicket}</h2>
+            <dl className={cx('grid gap-4', editable ? 'sm:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2')}>
+              <Dato etiqueta={textos.etiquetas.estado}>
+                <Insignia tono={ESTADO_TICKET[ticket.estado].tono}>{ESTADO_TICKET[ticket.estado].texto}</Insignia>
+              </Dato>
+              {editable ? null : (
+                <>
+                  <Dato etiqueta={textos.etiquetas.urgencia}>
+                    <Insignia tono={PRIORIDAD_ORDEN[ticket.urgencia].tono}>{PRIORIDAD_ORDEN[ticket.urgencia].texto}</Insignia>
+                  </Dato>
+                  <Dato etiqueta={textos.etiquetas.atencion}>
+                    <Insignia tono={ATENCION[ticket.atencion ?? 'programada'].tono}>{ATENCION[ticket.atencion ?? 'programada'].texto}</Insignia>
+                  </Dato>
+                  <Dato etiqueta={textos.etiquetas.especialidad}>{ticket.areaNombre ?? '—'}</Dato>
+                </>
+              )}
+              <Dato etiqueta={textos.etiquetas.local}>{ticket.localNombre}</Dato>
+              <Dato etiqueta={textos.etiquetas.equipo}>{ticket.equipoNombre ?? '—'}</Dato>
+              <Dato etiqueta={textos.etiquetas.creadoPor}>
+                {ticket.creadoPorNombre} · <span className="numeros">{fechaHora(ticket.creadoEn)}</span>
+              </Dato>
+              {ticket.otId && ticket.otNumero !== null ? (
+                <Dato etiqueta={textos.etiquetas.ordenTrabajo}>
+                  <Link href={`/admin/ordenes/${ticket.otId}`} className="font-semibold text-marca underline underline-offset-4">
+                    {codigoOrden(ticket.otNumero)}
+                  </Link>
+                </Dato>
+              ) : null}
+              {ticket.unidoAId && ticket.unidoANumero !== null ? (
+                <Dato etiqueta={textos.etiquetas.ticketDestino}>
+                  <Link href={`/admin/tickets/${ticket.unidoAId}`} className="font-semibold text-marca underline underline-offset-4">
+                    {codigoTicket(ticket.unidoANumero)}
+                  </Link>
+                </Dato>
+              ) : null}
+              {ticket.motivo ? <Dato etiqueta={textos.etiquetas.motivoCambio}>{ticket.motivo}</Dato> : null}
+            </dl>
+            {editable ? (
+              <div className="mt-5 border-t border-borde pt-5">
+                <FormularioTicket
+                  key={ticket.version}
+                  ticket={ticket}
+                  areas={areas.filter((a) => a.activo || a.id === ticket.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
+                />
+              </div>
+            ) : null}
+          </section>
+
+          {cercanos ? (
+            <div className="hoja p-5">
+              <TecnicosCerca lista={cercanos.lista} aviso={avisoCercanos(cercanos)} />
+            </div>
+          ) : null}
+
+          {editable ? (
+            <section id="sugerencia-ia" aria-labelledby="titulo-sugerencia-ia" className="hoja p-5">
+              <h2 id="titulo-sugerencia-ia" className="mb-4 flex items-center gap-2 text-xl font-semibold">
+                <Bot aria-hidden="true" className="size-5" />
+                {textos.titulos.sugerenciaIa}
+              </h2>
+              <SugerenciaIa
+                ticket={{ id: ticket.id, version: ticket.version }}
+                disponible={iaDisponible()}
+                propuesta={propuestaPendiente}
+                recienPedida={!!q.ia}
+              />
+            </section>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

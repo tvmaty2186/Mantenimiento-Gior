@@ -57,7 +57,7 @@ export function TicketsDeLaOt({
               {textos.botones.sumarAOt}
             </Boton>
             <Boton type="button" variante="terciario" onClick={() => setAbierto(false)} disabled={envio.enviando}>
-              {textos.botones.volver}
+              {textos.botones.cancelar}
             </Boton>
           </GrupoBotones>
         </form>

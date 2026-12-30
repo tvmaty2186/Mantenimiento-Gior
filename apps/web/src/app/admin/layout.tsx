@@ -1,6 +1,6 @@
 import Link from '@/componentes/Enlace';
-import { Bell, LayoutGrid, LogOut } from 'lucide-react';
-import { Alerta, Boton, textos } from '@gior/ui';
+import { Bell, LayoutGrid } from 'lucide-react';
+import { Alerta, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -19,6 +19,7 @@ import { BotonVolver } from '@/componentes/BotonVolver';
 import { PermisosCliente } from '@/componentes/crear/PermisosCliente';
 import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
 import { BotonAyuda } from '@/componentes/ayuda/BotonAyuda';
+import { MenuUsuario } from '@/componentes/MenuUsuario';
 
 /** Iniciales para el avatar de la barra (como en Odoo). */
 function iniciales(nombre: string) {
@@ -53,14 +54,14 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
       </a>
 
       {modo === 'demo' ? (
-        <div className="border-b border-info bg-info-suave px-4 py-2 text-sm text-texto print:hidden" role="status">
-          <strong>{textos.titulos.modoDemo}.</strong> {textos.ayudas.modoDemo}
+        <div className="border-b border-info bg-info-suave px-4 py-1.5 text-sm text-texto print:hidden" role="status">
+          <strong>{textos.titulos.modoDemo}.</strong> <span className="hidden sm:inline">{textos.ayudas.modoDemo}</span>
         </div>
       ) : null}
 
       {/* Barra superior al estilo Odoo (ADR 018): marca, menús desplegables y usuario. */}
       <header data-barra-fija className="z-40 bg-marca text-sobre-marca shadow-sm md:sticky md:top-0 print:hidden">
-        <div className="flex min-h-14 flex-wrap items-center gap-x-1 gap-y-2 px-2 py-2 sm:gap-x-3 sm:px-4">
+        <div className="flex min-h-14 flex-wrap items-center gap-x-1 gap-y-2 px-2 py-1.5 sm:gap-x-3 sm:px-4">
           <MenuMovil items={items} />
           <Link href={usaPortalLocal(permisos) ? '/local' : '/admin'} className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold sm:h-10 hover:bg-marca-hover">
             <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} soloLogoEnCelular />
@@ -68,30 +69,17 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
           <div className="hidden lg:block">
             <NavegacionBarra items={items} />
           </div>
-          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-3">
-            {empresa && empresas.length > 1 ? <SelectorEmpresa empresas={empresas} actual={empresa.id} /> : null}
+          <div className="ml-auto flex min-w-0 items-center justify-end gap-1 sm:gap-2">
             {empresa?.logoUrl ? (
+              // Logo de la empresa sobre una placa blanca: sobre el color de la barra no se veía (ADR 183).
               // eslint-disable-next-line @next/next/no-img-element -- logo de la empresa (ADR 040)
-              <img src={empresa.logoUrl} alt={empresas.length > 1 ? `${textos.titulos.logoEmpresa}: ${empresa.nombre}` : ''} className="hidden h-8 w-auto max-w-24 rounded bg-superficie object-contain sm:block" />
+              <img src={empresa.logoUrl} alt={`${textos.titulos.logoEmpresa}: ${empresa.nombre}`} className="hidden h-9 w-auto max-w-28 rounded bg-white object-contain p-1 shadow-sm sm:block" />
             ) : null}
-            {empresa && empresas.length === 1 ? (
-              <p className="hidden truncate text-base sm:block lg:hidden 2xl:block">{empresa.nombre}</p>
-            ) : null}
-            <Link
-              href="/admin/mi-legajo"
-              aria-label={`${textos.titulos.miLegajo}: ${sesion.nombre}`}
-              className="flex min-h-11 max-w-[220px] items-center gap-2 rounded px-1 hover:bg-marca-hover sm:min-h-10"
-              title={textos.titulos.miLegajo}
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-acento text-sm font-bold text-sobre-marca"
-              >
-                {iniciales(sesion.nombre)}
+            {empresa ? (
+              <span className="hidden sm:inline-flex">
+                <BotonAyuda base="/admin" />
               </span>
-              <span className="hidden truncate sm:inline lg:hidden 2xl:inline">{sesion.nombre}</span>
-            </Link>
-            {empresa ? <BotonAyuda base="/admin" /> : null}
+            ) : null}
             {empresa ? (
               <Link
                 href="/admin/avisos"
@@ -110,18 +98,21 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
                 ) : null}
               </Link>
             ) : null}
-            <form action={salir}>
-              <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />} aria-label={textos.botones.salir} title={textos.botones.salir} className="max-sm:min-w-11! max-sm:px-2!">
-                {/* En celulares y pantallas medianas la barra ocupa menos: Salir queda solo con el ícono (informes 15/12 y 24/12). */}
-                <span className="sr-only sm:not-sr-only lg:sr-only 2xl:not-sr-only">{textos.botones.salir}</span>
-              </Boton>
-            </form>
+            {/* Mi legajo, Mis avisos, la empresa y Salir van en el menú de la persona (ADR 183). */}
+            <MenuUsuario
+              nombre={sesion.nombre}
+              iniciales={iniciales(sesion.nombre)}
+              empresa={empresa?.nombre.replace(/\.$/, '')}
+              base="/admin"
+              salir={salir}
+              extra={empresa && empresas.length > 1 ? <SelectorEmpresa empresas={empresas} actual={empresa.id} /> : undefined}
+            />
           </div>
         </div>
       </header>
 
       <main id="contenido" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        <BotonVolver />
+        <BotonVolver ocultarEn={[...items.map((i) => i.href), '/admin/configuracion']} />
         <PermisosCliente permisos={[...permisos.entries()]}>
           {empresa ? children : <Alerta tono="alerta">{textos.mensajes.sinEmpresa}</Alerta>}
         </PermisosCliente>

@@ -138,7 +138,7 @@ export function BotonesPedido({
               {textos.botones.confirmar}
             </Boton>
             <Boton variante="secundario" onClick={() => setVentana(null)} disabled={enviando}>
-              {textos.botones.volver}
+              {textos.botones.dejarComoEsta}
             </Boton>
           </div>
         </form>

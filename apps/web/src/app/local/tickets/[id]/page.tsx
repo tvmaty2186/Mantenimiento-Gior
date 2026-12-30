@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { Info } from 'lucide-react';
 import { puede } from '@gior/shared';
@@ -46,11 +46,9 @@ export default async function PaginaPedido({
 
   return (
     <>
-      <p>
-        <Link href="/local" className="text-marca underline underline-offset-4">
-          {textos.titulos.miLocal}
-        </Link>
-      </p>
+      <Miga href="/local">
+        {textos.titulos.miLocal}
+      </Miga>
       <h1 className="text-2xl font-bold [overflow-wrap:anywhere]">{ticket.titulo}</h1>
       {q.creado ? <Alerta tono="exito">{textos.mensajes.ticketCreado}</Alerta> : null}
       {q.fotos === '0' ? <Alerta tono="alerta">{textos.mensajes.fotosNoSubidas}</Alerta> : null}

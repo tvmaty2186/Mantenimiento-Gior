@@ -26,6 +26,8 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    marcarRevisado: 'Marcar revisado',
+    dejarComoEsta: 'No, dejar como está',
     irAlInicio: 'Ir al inicio',
     // Cuadrillas en vivo y vehículos (ADR 155)
     dibujo: 'Dibujo',
@@ -430,6 +432,12 @@ export const textos = {
     desactivarAvisos: 'Desactivar avisos',
   },
   etiquetas: {
+    comentarioRevision: 'Comentario',
+    revisadoPor: 'Revisado por {quien}, {cuando}',
+    revisado: 'Revisado',
+    sinCompaneros: 'Sin compañeros',
+    atajosHora: 'Horas comunes',
+    corregirTexto: 'Corregir qué pasa y el detalle',
     // Cuadrillas en vivo y vehículos (ADR 155)
     enLocalesN: '{n} en locales',
     enViajeN: '{n} en viaje',
@@ -1281,6 +1289,8 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    revision: 'Revisión',
+    menuUsuario: 'Tu cuenta',
     paginaNoExiste: 'No encontramos la página',
     enVivo: 'Cuadrillas en vivo',
     enVivoCorto: 'En vivo',
@@ -1546,6 +1556,8 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    sinRevisar: 'Todavía no lo revisó nadie.',
+    informeRevisado: 'El informe quedó revisado.',
     nadieEnLaCalle: 'No hay nadie en viaje.',
     nadieEnLocales: 'Todavía no hay nadie en un local.',
     pedidoSinAsignar: '1 pedido sin asignar',
@@ -2022,6 +2034,8 @@ export const textos = {
     sinTerminadosBusqueda: 'No hay pedidos terminados con esa búsqueda.',
   },
   ayudas: {
+    revisarInforme: 'Dejá constancia de que leíste el informe. Si algo no cierra, contalo en el comentario.',
+    otSeGuardaSola: 'Los cambios se guardan solos.',
     enVivoTecnicos: 'Arrastralos a una cuadrilla o usá los tres puntos.',
     sinVehiculos: 'Se cargan en Personal, Vehículos.',
     cuadrillas: 'Quién trabaja con quién. Lo que carga uno en el informe diario queda para toda la cuadrilla.',

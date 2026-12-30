@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { puede } from '@gior/shared';
 import { Alerta, textos } from '@gior/ui';
@@ -24,11 +24,9 @@ export default async function PaginaNuevoTicket({
   const equipo = equipos.find((e) => e.id === (q.equipoNuevo || q.equipo));
   return (
     <div className="flex w-full flex-col gap-6">
-      <p>
-        <Link href="/admin/tickets" className="text-marca underline underline-offset-4">
-          {textos.titulos.tickets}
-        </Link>
-      </p>
+      <Miga href="/admin/tickets">
+        {textos.titulos.tickets}
+      </Miga>
       <Encabezado titulo={textos.titulos.nuevoTicket} ayuda={textos.ayudas.nuevoTicket} />
       {q.equipoNuevo ? <Alerta tono="exito">{textos.mensajes.equipoElegido}</Alerta> : null}
       {activos.length === 0 ? (

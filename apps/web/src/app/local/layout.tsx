@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from '@/componentes/Enlace';
-import { Bell, LayoutGrid, LogOut, UserRound } from 'lucide-react';
-import { Boton, textos } from '@gior/ui';
+import { Bell, LayoutGrid } from 'lucide-react';
+import { textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
 import { soloDesdeLaApp } from '@/lib/solo-app';
 import { repositorio } from '@/lib/datos';
@@ -12,6 +12,15 @@ import { BotonVolver } from '@/componentes/BotonVolver';
 import { Actualizaciones } from '@/componentes/Actualizaciones';
 import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
 import { BotonAyuda } from '@/componentes/ayuda/BotonAyuda';
+import { MenuUsuario } from '@/componentes/MenuUsuario';
+
+const iniciales = (nombre: string) =>
+  nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join('');
 
 export const metadata: Metadata = { title: { template: '%s · Mi local', default: 'Mi local' }, manifest: '/manifest.webmanifest' };
 
@@ -31,17 +40,21 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
     <div className="flex min-h-dvh flex-col">
       <IndicadorNavegacion />
       {modo === 'demo' ? (
-        <div className="border-b border-info bg-info-suave px-4 py-2 text-sm text-texto" role="status">
-          <strong>{textos.titulos.modoDemo}.</strong> {textos.ayudas.modoDemo}
+        <div className="border-b border-info bg-info-suave px-4 py-1.5 text-sm text-texto" role="status">
+          <strong>{textos.titulos.modoDemo}.</strong> <span className="hidden sm:inline">{textos.ayudas.modoDemo}</span>
         </div>
       ) : null}
       <header className="z-40 bg-marca text-sobre-marca shadow-sm">
-        <div className="mx-auto flex min-h-14 w-full max-w-2xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2">
-          <Link href="/local" className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold hover:bg-marca-hover">
-            <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} />
+        <div className="mx-auto flex min-h-14 w-full max-w-2xl items-center gap-x-2 px-2 py-1.5 sm:px-4">
+          <Link href="/local" className="inline-flex h-11 min-w-0 items-center gap-2 whitespace-nowrap rounded px-2 text-lg font-bold hover:bg-marca-hover">
+            <LogoMarca marca={marca} icono={<LayoutGrid aria-hidden="true" className="size-5" />} className="inline-flex min-w-0 items-center gap-2 truncate" />
           </Link>
-          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
-            {empresa ? <BotonAyuda base="/local" /> : null}
+          <div className="ml-auto flex min-w-0 items-center justify-end gap-1">
+            {empresa ? (
+              <span className="hidden sm:inline-flex">
+                <BotonAyuda base="/local" />
+              </span>
+            ) : null}
             {empresa ? (
               <Link
                 href="/local/avisos"
@@ -57,19 +70,8 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
                 ) : null}
               </Link>
             ) : null}
-            <Link
-              href="/local/mi-legajo"
-              aria-label={textos.titulos.miLegajo}
-              title={textos.titulos.miLegajo}
-              className="inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover"
-            >
-              <UserRound aria-hidden="true" className="size-5" />
-            </Link>
-            <form action={salir}>
-              <Boton type="submit" variante="barra" icono={<LogOut className="size-5" />}>
-                {textos.botones.salir}
-              </Boton>
-            </form>
+            {/* Mi legajo, Mis avisos, Ayuda (en el celular) y Salir, en el menú de la persona (ADR 183). */}
+            <MenuUsuario nombre={sesion.nombre} iniciales={iniciales(sesion.nombre)} empresa={empresa?.nombre.replace(/\.$/, '')} base="/local" salir={salir} />
           </div>
         </div>
       </header>
