@@ -60,6 +60,8 @@ const POR_TIPO: Record<string, Dibujo> = {
   'herramienta.vencida_panol': { color: 'rojo', dibujo: 'reloj' },
   'auditoria.respondida': { color: 'ambar', dibujo: 'revisar' },
   'stock.bajo_minimo': { color: 'ambar', dibujo: 'stock' },
+  // Una copia que no se guardó: mismo rojo que en la app (ADR 178).
+  'sistema.copia': { color: 'rojo', dibujo: 'urgente' },
   'documento.vence': { color: 'ambar', dibujo: 'documento' },
 };
 

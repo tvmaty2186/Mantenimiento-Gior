@@ -94,6 +94,8 @@ export const TIPOS_AVISO = {
   'herramienta.vencida_panol': { grupo: 'panol', etiqueta: 'Un técnico no devolvió un préstamo', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'auditoria.respondida': { grupo: 'panol', etiqueta: 'Un técnico respondió una auditoría', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'stock.bajo_minimo': { grupo: 'panol', etiqueta: 'Un artículo quedó bajo el mínimo', permisos: ['stock.mover', 'stock.ajustar'], destino: 'gestion' },
+  // El sistema mismo (ADR 178).
+  'sistema.copia': { grupo: 'gestion', etiqueta: 'No se guardó la copia de seguridad', permisos: ['configuracion.administrar'], destino: 'gestion', siempre: true },
   // Documentos (habilitaciones, certificados).
   'documento.vence': { grupo: 'documentos', etiqueta: 'Un documento está por vencer', permisos: ['documentos.administrar', 'documentos.ver'], destino: 'gestion' },
 } as const satisfies Record<string, TipoAviso>;

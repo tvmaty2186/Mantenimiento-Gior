@@ -59,6 +59,7 @@ const DIBUJO: Record<string, { color: ColorAviso; icono: IconoAviso }> = {
   'ot.cancelada': { color: 'gris', icono: 'block' },
   'ot.vencida': { color: 'rojo', icono: 'schedule' },
   'ot.vencida_gestion': { color: 'rojo', icono: 'schedule' },
+  'sistema.copia': { color: 'rojo', icono: 'notification-important' },
   'ot.finalizada': { color: 'ambar', icono: 'fact-check' },
   'turnos.publicados': { color: 'gris', icono: 'calendar-month' },
   'cuadrilla.invitacion': { color: 'ambar', icono: 'groups' },

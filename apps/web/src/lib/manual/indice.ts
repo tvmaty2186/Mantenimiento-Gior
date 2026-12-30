@@ -41,7 +41,7 @@ export const GRUPOS_AYUDA: Array<{ titulo: string; fichas: Array<[id: string, ru
     fichas: [
       ['configuracion', '/admin/configuracion'], ['mi-empresa', '/admin/mi-empresa'], ['roles', '/admin/roles'], ['enlaces', '/admin/enlaces'],
       ['formularios', '/admin/formularios'], ['despacho', '/admin/despacho'], ['historial', '/admin/historial'],
-      ['empresas', '/admin/empresas'], ['marca', '/admin/marca'], ['errores', '/admin/errores'],
+      ['empresas', '/admin/empresas'], ['marca', '/admin/marca'], ['errores', '/admin/errores'], ['copias-de-seguridad'],
     ],
   },
   { titulo: textos.ayuda.otrasPantallas, fichas: [['app'], ['app-auditorias'], ['portal']] },
