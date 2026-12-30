@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Detalle del cambio' };
 
 const ACCION: Record<'INSERT' | 'UPDATE' | 'DELETE', { tono: TonoEstado; texto: string }> = {
   INSERT: { tono: 'exito', texto: textos.estados.accionAlta },
-  UPDATE: { tono: 'info', texto: textos.estados.accionCambio },
+  UPDATE: { tono: 'neutro', texto: textos.estados.accionCambio },
   DELETE: { tono: 'peligro', texto: textos.estados.accionBaja },
 };
 

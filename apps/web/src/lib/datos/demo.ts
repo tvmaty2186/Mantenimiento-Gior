@@ -1,4 +1,5 @@
 import 'server-only';
+import { unirRepetidos } from '../avisos-lista';
 import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { cookies } from 'next/headers';
@@ -2365,28 +2366,54 @@ function crearSeguimiento() {
     ...crearVehiculos(ahora),
     pedidosUbicacion: [],
     entregas,
+    // Avisos de muestra en todos los colores y días (ADR 182, doc 13 §4): urgente, para hacer, para enterarte, leídos.
     notificaciones: [
       {
         id: 'not-1', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', tipo: 'entrega.asignada', titulo: 'Tu pedido está listo para retirar',
         cuerpo: 'En Taller y pañol Barracas: 2 caja Guantes de nitrilo, 1 u Pinza amperométrica. Cuando lo tengas, firmalo.',
-        enlace: '/admin/entregas/ent-1', leida: false, creadoEn,
+        enlace: '/admin/entregas/ent-1', entidadId: 'ent-1', leida: false, creadoEn,
       },
       {
         id: 'not-2', empresaId: 'emp-demo-1', usuarioId: 'usr-tec2', tipo: 'herramienta.vencida', titulo: 'Préstamo vencido: Pinza amperométrica',
-        cuerpo: 'Venció ayer. Devolvela al pañol.', enlace: '/admin/herramientas/her-pinza', leida: false, creadoEn,
+        cuerpo: 'Venció ayer. Devolvela al pañol.', enlace: '/admin/herramientas/her-pinza', entidadId: 'her-pinza', leida: false, creadoEn,
       },
       {
         id: 'not-3', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'herramienta.vencida_panol', titulo: 'Préstamo vencido: Pinza amperométrica',
-        cuerpo: 'Tamara Técnica la tenía que devolver ayer.', enlace: '/admin/herramientas/her-pinza', leida: false, creadoEn,
-      },
-      // Encargada (ADR 125): abren el pedido dentro del portal.
-      {
-        id: 'not-4', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.tecnico', titulo: 'Asignaron a Tomás Técnico en Palermo',
-        cuerpo: 'Freidora no calienta', enlace: '/admin/ordenes/ot-1', leida: false, creadoEn,
+        cuerpo: 'Tamara Técnica la tenía que devolver ayer.', enlace: '/admin/herramientas/her-pinza', entidadId: 'her-pinza', leida: false, creadoEn,
       },
       {
-        id: 'not-5', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'ticket.estado', titulo: 'TK-000005: se creó la OT',
-        cuerpo: 'La puerta de la cámara no cierra', enlace: '/admin/tickets/tk-5', leida: true, creadoEn,
+        id: 'not-6', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'ticket.nuevo', titulo: 'Ticket nuevo: Pierde agua la bacha de la cocina',
+        cuerpo: 'Palermo Soho · TK-000001', enlace: '/admin/tickets/tk-1', entidadId: 'tk-1', leida: false, creadoEn: new Date(ahora - 25 * 60_000).toISOString(),
+      },
+      {
+        id: 'not-7', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'ot.finalizada', titulo: 'Para validar: Cámara con temperatura alta',
+        cuerpo: 'Palermo Soho · OT-000003', enlace: '/admin/ordenes/ot-3', entidadId: 'ot-3', leida: false, creadoEn: new Date(ahora - 27 * 3600_000).toISOString(),
+      },
+      {
+        id: 'not-8', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'stock.bajo_minimo', titulo: 'Quedó bajo el mínimo: Guantes de nitrilo',
+        cuerpo: 'Quedan 2 caja en el Depósito central.', enlace: '/admin/stock', entidadId: null, leida: true, creadoEn: new Date(ahora - 4 * 86_400_000).toISOString(),
+      },
+      {
+        id: 'not-9', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'tecnico.llego', titulo: 'Tomás Técnico llegó a Belgrano',
+        cuerpo: 'Termotanque sin agua caliente · OT-000002', enlace: '/admin/seguimiento', entidadId: null, leida: false, creadoEn: new Date(ahora - 50 * 60_000).toISOString(),
+      },
+      // Encargada (ADR 125): abren el pedido dentro del portal. "Trabajo nuevo" y "Asignamos a Tomás" del mismo
+      // trabajo se ven como un solo aviso (ADR 182).
+      {
+        id: 'not-10', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.ot_nueva', titulo: 'Trabajo nuevo: La freidora derecha no llega a temperatura',
+        cuerpo: 'Palermo Soho · OT-000001', enlace: '/admin/ordenes/ot-1', entidadId: 'ot-1', leida: false, creadoEn: new Date(ahora - 3 * 3600_000 - 60_000).toISOString(),
+      },
+      {
+        id: 'not-4', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.tecnico', titulo: 'Asignamos a Tomás Técnico: Freidora no calienta',
+        cuerpo: 'Palermo Soho · OT-000001', enlace: '/admin/ordenes/ot-1', entidadId: 'ot-1', leida: false, creadoEn,
+      },
+      {
+        id: 'not-11', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.ot_estado', titulo: 'Terminaron: Cámara con temperatura alta',
+        cuerpo: 'Palermo Soho · OT-000003', enlace: '/admin/ordenes/ot-3', entidadId: 'ot-3', leida: false, creadoEn: new Date(ahora - 26 * 3600_000).toISOString(),
+      },
+      {
+        id: 'not-5', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'ticket.estado', titulo: 'Armamos el trabajo: La puerta de la cámara no cierra',
+        cuerpo: 'Palermo Soho · TK-000005', enlace: '/admin/tickets/tk-5', entidadId: 'tk-5', leida: true, creadoEn: new Date(ahora - 3 * 86_400_000).toISOString(),
       },
     ] as EstadoDemo['notificaciones'],
   };
@@ -2751,9 +2778,11 @@ function notificarDemo(empresaId: string, usuarioId: string | null, tipo: string
   if (!usuarioId || (!avisoObligatorio(tipo) && estado().avisos.get(`${empresaId}|${usuarioId}|${tipo}`) === false)) return;
   estado().notificaciones.push({
     id: `not-${crypto.randomUUID()}`, empresaId, usuarioId, tipo, titulo: titulo.slice(0, 80), cuerpo: cuerpo.slice(0, 300),
-    enlace, leida: false, creadoEn: new Date().toISOString(),
+    enlace, entidadId: entidadDeEnlace(enlace), leida: false, creadoEn: new Date().toISOString(),
   });
 }
+/** Como la columna entidad_id: de qué es el aviso, sacado del enlace (/admin/ordenes/ot-1 → ot-1). */
+const entidadDeEnlace = (enlace: string) => /^\/admin\/[a-z-]+\/([^/?#]+)$/.exec(enlace)?.[1] ?? null;
 
 /** Lo que salió del depósito con una entrega en mano vuelve (al cancelarla o si el técnico no la recibió). */
 function devolverStockEntregaDemo(x: EntregaDemo, motivo: string) {
@@ -2823,19 +2852,19 @@ function avisosOtCreadaDemo(o: OrdenDemo, actor: string | null) {
   if (!urgente || (estado().despacho.get(o.empresaId)?.modo ?? 'manual') !== 'manual') {
     for (const id of asignan) {
       if (id === actor) continue;
-      notificarDemo(o.empresaId, id, 'ot.para_asignar', `${urgente ? 'Urgente' : 'OT nueva'} en ${local}: ${o.titulo}`,
-        `Si todavía no tiene técnico, asignalo vos. · ${codigoOt(o.numero)}`, `/admin/ordenes/${o.id}`);
+      notificarDemo(o.empresaId, id, 'ot.para_asignar', `${urgente ? 'Urgente para asignar' : 'Para asignar'}: ${o.titulo}`,
+        `${local}. Si todavía no tiene técnico, asignalo vos. · ${codigoOt(o.numero)}`, `/admin/ordenes/${o.id}`);
     }
   }
   avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, {
     tipo: urgente ? 'local.urgencia' : 'local.ot_nueva',
-    titulo: `${urgente ? 'Urgencia' : 'OT nueva'} en ${local}: ${codigoOt(o.numero)}`, cuerpo: o.titulo, enlace: `/admin/ordenes/${o.id}`,
+    titulo: `${urgente ? 'Urgencia' : 'Trabajo nuevo'}: ${o.titulo}`, cuerpo: `${local}${cuandoAviso(o)} · ${codigoOt(o.numero)}`, enlace: `/admin/ordenes/${o.id}`,
   }, actor, asignan);
 }
 function avisosOtTecnicoDemo(o: OrdenDemo, tecnicoId: string, actor: string | null) {
   const local = estado().locales.get(o.localId)?.nombre ?? 'tu local';
   avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, {
-    tipo: 'local.tecnico', titulo: `${nombreDe(tecnicoId) || 'Un técnico'} va a ${local} (${codigoOt(o.numero)})`, cuerpo: o.titulo,
+    tipo: 'local.tecnico', titulo: `Asignamos a ${nombreDe(tecnicoId) || 'un técnico'}: ${o.titulo}`, cuerpo: `${local}${cuandoAviso(o)} · ${codigoOt(o.numero)}`,
     enlace: `/admin/ordenes/${o.id}`,
   }, actor);
 }
@@ -2847,11 +2876,11 @@ function avisosOtEstadoDemo(o: OrdenDemo, nuevo: EstadoOrden, actor: string | nu
   // Una sola vez "empezó" y "terminada" por OT (como privado.avisos_ot_estado, ADR 158). El historial ya tiene este paso.
   const veces = o.historial.filter((h) => h.a === nuevo).length;
   if (nuevo === 'pausada' || ((nuevo === 'en_curso' || nuevo === 'finalizada') && veces <= 1)) {
-    const que = nuevo === 'en_curso' ? 'empezó' : nuevo === 'pausada' ? 'en pausa' : 'terminada';
-    avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, { tipo: 'local.ot_estado', titulo: `${cod} en ${local || 'tu local'}: ${que}`, cuerpo: o.titulo, enlace }, actor);
+    const que = nuevo === 'en_curso' ? 'Empezaron' : nuevo === 'pausada' ? 'En pausa' : 'Terminaron';
+    avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, { tipo: 'local.ot_estado', titulo: `${que}: ${o.titulo}`, cuerpo: `${local || 'Tu local'} · ${cod}`, enlace }, actor);
   }
   if (nuevo === 'finalizada') {
-    avisarConPermisoDemo('ordenes.validar', o.empresaId, o.localId, { tipo: 'ot.finalizada', titulo: `Para validar: ${cod}`, cuerpo: `${o.titulo} · ${local}`, enlace }, actor);
+    avisarConPermisoDemo('ordenes.validar', o.empresaId, o.localId, { tipo: 'ot.finalizada', titulo: `Para validar: ${o.titulo}`, cuerpo: `${local} · ${cod}`, enlace }, actor);
   }
   if (nuevo === 'devuelta' || nuevo === 'cancelada') {
     for (const t of o.asignados) {
@@ -2861,8 +2890,8 @@ function avisosOtEstadoDemo(o: OrdenDemo, nuevo: EstadoOrden, actor: string | nu
   }
 }
 const ESTADO_TICKET_AVISO: Record<EstadoTicket, string> = {
-  abierto: 'abierto', en_revision: 'en revisión', convertido_en_ot: 'con OT', resuelto: 'resuelto', cerrado: 'cerrado',
-  rechazado: 'rechazado', unido: 'unido a otro',
+  abierto: 'Reabierto', en_revision: 'En revisión', convertido_en_ot: 'Armamos el trabajo', resuelto: 'Resuelto', cerrado: 'Cerrado',
+  rechazado: 'Rechazado', unido: 'Unido a otro pedido',
 };
 function avisoTicketEstadoDemo(t: TicketDemo, actor: string | null) {
   if (!t.creadoPor || t.creadoPor === actor) return;
@@ -2871,7 +2900,8 @@ function avisoTicketEstadoDemo(t: TicketDemo, actor: string | null) {
     t.estado === 'convertido_en_ot' && t.otId &&
     estado().notificaciones.some((n) => n.usuarioId === t.creadoPor && n.enlace === `/admin/ordenes/${t.otId}` && (n.tipo === 'local.ot_nueva' || n.tipo === 'local.urgencia'))
   ) return;
-  notificarDemo(t.empresaId, t.creadoPor, 'ticket.estado', `Tu ${codigoTicket(t.numero)}: ${ESTADO_TICKET_AVISO[t.estado]}`, t.titulo, `/admin/tickets/${t.id}`);
+  notificarDemo(t.empresaId, t.creadoPor, 'ticket.estado', `${ESTADO_TICKET_AVISO[t.estado]}: ${t.titulo}`,
+    `${estado().locales.get(t.localId)?.nombre ?? ''} · ${codigoTicket(t.numero)}`, `/admin/tickets/${t.id}`);
 }
 
 function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: string) {
@@ -2880,14 +2910,19 @@ function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: 
   }
 }
 
+/** " · 31/12 a las 10:00" (o " · 31/12" sin hora) si está programada: la lista lo cambia por "hoy" o "mañana". */
+function cuandoAviso(o: OrdenDemo) {
+  return o.atencion !== 'inmediata' && o.programadaPara
+    ? ` · ${esSinHora(o.programadaPara) ? diaMesHoraLatina(o.programadaPara).slice(0, 5) : diaMesHoraLatina(o.programadaPara).replace(' ', ' a las ')}`
+    : '';
+}
+
 /** Aviso al técnico: recién cuando queda asignado (ADR 029). */
 function avisarTecnicoDemo(o: OrdenDemo, usuarioId: string) {
   const l = estado().locales.get(o.localId);
   const local = [l?.nombre, l?.direccion].filter(Boolean).join(', ');
   const urgente = o.atencion === 'inmediata';
-  const cuando = !urgente && o.programadaPara
-    ? ` · ${esSinHora(o.programadaPara) ? diaMesHoraLatina(o.programadaPara).slice(0, 5) : diaMesHoraLatina(o.programadaPara).replace(' ', ' a las ')}`
-    : '';
+  const cuando = cuandoAviso(o);
   notificarDemo(o.empresaId, usuarioId, urgente ? 'ot.asignada_urgente' : 'ot.asignada',
     urgente ? `Urgente: ${o.titulo}` : `Trabajo nuevo: ${o.titulo}`,
     `${local}${cuando} · ${codigoOt(o.numero)}`, `/admin/ordenes/${o.id}`);
@@ -2968,8 +3003,8 @@ function procesarRelevamientoDemo(o: OrdenDemo, respuestaId: string, def: Defini
     e.tickets.set(id, tk);
     avisarConPermisoDemo('tickets.gestionar', o.empresaId, tk.localId, {
       tipo: 'ticket.nuevo',
-      titulo: `Ticket nuevo: ${codigoTicket(numero)} en ${e.locales.get(tk.localId)?.nombre ?? ''}`,
-      cuerpo: tk.titulo, enlace: `/admin/tickets/${id}`,
+      titulo: `Ticket nuevo: ${tk.titulo}`,
+      cuerpo: `${e.locales.get(tk.localId)?.nombre ?? ''} · ${codigoTicket(numero)}`, enlace: `/admin/tickets/${id}`,
     }, actor);
     ticketAlDespachoDemo(tk);
   };
@@ -5571,7 +5606,8 @@ export const repositorioDemo: Repositorio = {
   },
 
   async avisosSinLeer(empresaId) {
-    return (await this.notificaciones(empresaId)).filter((n) => !n.leida).length;
+    // Un aviso por hecho, como en la lista (ADR 182).
+    return unirRepetidos((await this.notificaciones(empresaId)).filter((n) => !n.leida)).length;
   },
 
   async notificaciones(empresaId, grupo) {
@@ -7081,8 +7117,8 @@ export const repositorioDemo: Repositorio = {
     const tk = e.tickets.get(id)!;
     avisarConPermisoDemo('tickets.gestionar', empresaId, tk.localId, {
       tipo: 'ticket.nuevo',
-      titulo: `${tk.atencion === 'inmediata' ? 'Ticket urgente' : 'Ticket nuevo'}: ${codigoTicket(numero)} en ${e.locales.get(tk.localId)?.nombre ?? ''}`,
-      cuerpo: tk.titulo, enlace: `/admin/tickets/${id}`,
+      titulo: `${tk.atencion === 'inmediata' ? 'Ticket urgente' : 'Ticket nuevo'}: ${tk.titulo}`,
+      cuerpo: `${e.locales.get(tk.localId)?.nombre ?? ''} · ${codigoTicket(numero)}`, enlace: `/admin/tickets/${id}`,
     }, tk.creadoPor);
     ticketAlDespachoDemo(tk);
     return { ok: true, datos: { id } };
@@ -7289,10 +7325,10 @@ export const repositorioDemo: Repositorio = {
     // Como privado.avisos_ticket_mensaje().
     const cod = codigoTicket(t.numero);
     if ((u?.usuarioId ?? null) !== t.creadoPor) {
-      notificarDemo(empresaId, t.creadoPor, 'ticket.mensaje', `Te respondieron en ${cod}`, texto.slice(0, 300), `/admin/tickets/${t.id}`);
+      notificarDemo(empresaId, t.creadoPor, 'ticket.mensaje', `Te respondieron: ${t.titulo}`, `${texto.slice(0, 280)} · ${cod}`, `/admin/tickets/${t.id}`);
     } else {
       avisarConPermisoDemo('tickets.gestionar', empresaId, t.localId,
-        { tipo: 'ticket.mensaje', titulo: `Mensaje nuevo en ${cod}`, cuerpo: texto.slice(0, 300), enlace: `/admin/tickets/${t.id}` }, t.creadoPor);
+        { tipo: 'ticket.mensaje', titulo: `Mensaje nuevo: ${t.titulo}`, cuerpo: `${texto.slice(0, 280)} · ${cod}`, enlace: `/admin/tickets/${t.id}` }, t.creadoPor);
     }
     return { ok: true };
   },

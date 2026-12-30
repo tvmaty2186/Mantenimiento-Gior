@@ -101,7 +101,7 @@ se puede tocar para llamar). Los pedidos anteriores al 24/12/2026 muestran tambi
 **¿Funciona?**, **¿Afecta la venta?**, **¿Desde cuándo?** y **Horario para ir**. No se puede cambiar: si
 falta algo, escribilo en la conversación del pedido. El técnico asignado también escribe ahí desde su app (por ejemplo
 "Voy para allá" o "Quedó funcionando") y te puede mandar fotos, que aparecen en **Fotos y archivos** del pedido (ADR 138).
-Cada mensaje del técnico te llega como aviso "Te respondieron en TK-…"; lo que escribís vos le llega al técnico.
+Cada mensaje del técnico te llega como aviso "Te respondieron: (tu pedido)"; lo que escribís vos le llega al técnico.
 
 ### Técnico y día
 Cuando tu pedido ya tiene una orden de trabajo, en el pedido aparece **Técnico y día**:
@@ -167,21 +167,37 @@ Si no hay nada, dice "No hay visitas programadas para el próximo mes.".
 **Captura:** `encargados/portal/visitas`
 
 ## Avisos
-La campanita de arriba (o el botón **Avisos**) muestra tus avisos (el número son los que no leíste). Tocá un aviso
-para abrir su pedido.
+La campanita de arriba (o el botón **Avisos**) muestra tus avisos (el número son los que no leíste). Cada aviso es una
+tarjeta (ADR 182):
+- A la izquierda, un **círculo de color con un dibujo**: rojo urgente, azul trabajo nuevo o técnico asignado, verde
+  terminado, amarillo en pausa o esperando algo, gris para enterarte.
+- Arriba, en negrita, **qué pasó**: "Asignamos a Tomás: La freidora no calienta", "Terminaron: Pierde agua la bacha",
+  "Te respondieron: …", "En revisión: …". Abajo, **dónde y cuándo** ("Palermo Soho · Mañana a las 10:00"), y al final,
+  chico, el código (OT-000012 o TK-000005). La hora va chica a la derecha ("Hace 5 min", "Ayer 18:05").
+- Los que no leíste son blancos, con sombra y un punto de color; los leídos se ven grises. Lo urgente sin leer va arriba,
+  en una tarjeta roja.
+- Van agrupados por día: **Hoy**, **Ayer**, **Esta semana** y **Antes**.
+- Si al mismo trabajo le asignaron técnico, ves un solo aviso (el de "Asignamos a…"), no dos.
+- **Ver pedido** (en la tarjeta) o el título abren el pedido.
 - **Marcar todo leído**: aparece si hay avisos sin leer.
-- **Mis avisos**: elegí qué avisos querés recibir y tocá **Guardar**.
+- **Mis avisos**: elegí qué avisos querés recibir. Cada casilla se guarda sola al tocarla: arriba dice "Guardando…" y
+  después "Guardado". No hay botón **Guardar**. Los grupos son **Mis pedidos** (Cambia el estado de mi pedido, Me escriben
+  en un pedido) y **Mi local** (Hay una urgencia en mi local, Arman un trabajo para mi local, Asignan un técnico a mi
+  pedido, El técnico empieza o termina (para firmar)). **Todos los de este grupo** prende o apaga el grupo entero.
+- Sin avisos dice "Estás al día" y "No hay avisos. Te contamos acá cómo van tus pedidos.".
+**Captura:** `encargados/portal/avisos`, `encargados/portal/mis-avisos`
 
 ### Avisos en este celular
 Para que te lleguen los avisos al celular aunque no tengas Mi local abierto:
 1. Tocá la campanita.
-2. En **Avisos en este celular**, tocá **Activar avisos**.
+2. Abajo de todo, en **Avisos en este celular**, tocá **Activar avisos**.
 3. El celular pregunta si permitís las notificaciones: tocá **Permitir**.
 Queda escrito "Los avisos llegan a este celular.". Para dejar de recibirlos, tocá **Desactivar avisos**.
 Al tocar el aviso en el celular se abre el pedido.
 - En **iPhone**: primero agregá Mi local a la pantalla de inicio y abrilo desde ahí (si no, dice
   "En iPhone, primero agregá Mi local a la pantalla de inicio y abrilo desde ahí.").
 - Si dice "El navegador bloqueó los avisos…", entrá a la configuración del sitio en el navegador y permití las notificaciones.
+- Si dice "Este navegador no recibe avisos.", tocá **Cómo recibir avisos en el celular** (abre la Ayuda).
 
 ## Mi legajo
 Tocá **Mi legajo** (o el ícono de la persona, arriba). Podés completar tus datos y tocar **Guardar**, y cambiar tu

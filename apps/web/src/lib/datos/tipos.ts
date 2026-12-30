@@ -1245,6 +1245,8 @@ export interface Notificacion {
   titulo: string;
   cuerpo: string | null;
   enlace: string | null;
+  /** De qué es (la OT, el ticket…): para mostrar un solo aviso por hecho (ADR 182). */
+  entidadId: string | null;
   leida: boolean;
   creadoEn: string;
 }

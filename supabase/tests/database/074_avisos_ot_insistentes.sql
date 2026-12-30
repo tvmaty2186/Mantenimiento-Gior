@@ -80,7 +80,7 @@ update public.notificaciones set creado_en = now() - interval '5 minutes', ultim
 set local session_replication_role = origin;
 select privado.procesar_push();
 select is((select titulo from public.notificaciones where tipo = 'ot.sin_confirmar' and usuario_id = :'admin_a'),
-  'Juan Pérez no confirmó la OT-000077', 'Al administrador le llega que el técnico no confirmó');
+  'Juan Pérez no confirmó: Cámara sin frío', 'Al administrador le llega que el técnico no confirmó');
 select privado.procesar_push();
 select is((select count(*)::int from public.notificaciones where tipo = 'ot.sin_confirmar' and usuario_id = :'admin_a'), 1,
   'Ese aviso llega una sola vez');

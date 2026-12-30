@@ -182,13 +182,17 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('heading', { name: 'Avisos', level: 1 })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Avisos en este celular' })).toBeVisible();
     // El aviso de una OT abre el pedido de esa OT, dentro del portal.
-    await page.getByRole('link', { name: 'Asignaron a Tomás Técnico en Palermo' }).click();
+    // Tarjetas (ADR 182): "Trabajo nuevo" y "Asignamos a Tomás" del mismo trabajo son un solo aviso.
+    await expect(page.getByRole('listitem').filter({ hasText: 'OT-000001' })).toHaveCount(1);
+    await page.getByRole('link', { name: 'Asignamos a Tomás Técnico: Freidora no calienta', exact: true }).click();
     await expect(page).toHaveURL(/\/local\/tickets\/tk-6$/);
     await page.goto('/local/avisos');
     await page.getByRole('link', { name: 'Mis avisos' }).click();
     await expect(page).toHaveURL(/\/local\/avisos\/configurar$/);
-    await page.getByRole('button', { name: 'Guardar' }).click();
-    await expect(page).toHaveURL(/\/local\/avisos\/configurar\?guardado=1$/);
+    await page.getByLabel('Me escriben en un pedido').uncheck();
+    await expect(page.getByRole('status').getByText('Guardado')).toBeVisible();
+    await page.getByLabel('Me escriben en un pedido').check();
+    await expect(page.getByRole('status').getByText('Guardado')).toBeVisible();
     await page.getByRole('link', { name: 'Mi legajo' }).first().click();
     await expect(page).toHaveURL(/\/local\/mi-legajo$/);
     await expect(page.getByRole('heading', { name: 'Mi legajo', level: 1 })).toBeVisible();

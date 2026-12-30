@@ -51,9 +51,9 @@ export function TablaAuditorias({
           ) : abierta(a) && new Date(a.venceEn).getTime() <= ahora ? (
             <Insignia tono="peligro">{textos.estados.audVencida}</Insignia>
           ) : a.enviadas > a.revisadas ? (
-            <Insignia tono="alerta">{textos.estados.audEnviada}</Insignia>
+            <Insignia tono="info">{textos.estados.audEnviada}</Insignia>
           ) : (
-            <Insignia tono="info">{textos.estados.audPendiente}</Insignia>
+            <Insignia tono="alerta">{textos.estados.audPendiente}</Insignia>
           ),
         anchoContenido: 150,
       },

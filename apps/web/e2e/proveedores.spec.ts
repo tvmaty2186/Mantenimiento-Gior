@@ -50,7 +50,7 @@ test.describe('Proveedores', () => {
 
     await ingresar(page, 'supervisor@demo.gior');
     await page.goto('/admin/avisos');
-    await expect(page.getByText('OT nueva en Palermo Soho: Pileta tapada')).toBeVisible();
+    await expect(page.getByText('Para asignar: Pileta tapada')).toBeVisible();
     await page.goto('/admin/ordenes');
     await page.getByRole('link', { name: 'Ver para asignar' }).click();
     await expect(page.getByRole('row', { name: /Pileta tapada/ })).toContainText('Sin asignar');
