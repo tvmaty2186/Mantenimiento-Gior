@@ -409,7 +409,7 @@ export function PantallaEnVivo({
                 <p className="mx-5 mb-4 rounded-lg bg-fondo px-3 py-2 text-texto shadow">
                   {textos.mensajes.otrosConPedidos.replace('{n}', String(escena.otrosConPedidos))}{' '}
                   {veTickets ? (
-                    <Link href="/admin/tickets" className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0">
+                    <Link href="/admin/tickets?estado=pendientes" className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0">
                       {textos.titulos.tickets}
                     </Link>
                   ) : null}
