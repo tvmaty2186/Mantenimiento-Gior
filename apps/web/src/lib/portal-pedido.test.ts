@@ -36,6 +36,10 @@ describe('estadoDelPedido', () => {
     const e = estadoDelPedido({ ...base, estado: 'convertido_en_ot', visita: visita({ programadaPara: '2026-12-29T13:00:00Z' }) }, AHORA);
     expect(e).toEqual({ estado: 'asignado', proximo: 'Tomás va mañana a las 10:00' });
   });
+  it('si el día ya pasó, no dice que va', () => {
+    const e = estadoDelPedido({ ...base, estado: 'convertido_en_ot', visita: visita({ programadaPara: '2026-12-26T13:00:00Z' }) }, AHORA);
+    expect(e.proximo).toMatch(/^Tomás tenía que ir el \S+ 26\/12 a las 10:00\. Te avisamos el día nuevo\.$/);
+  });
   it('trabajando, para firmar, firmado y con problema', () => {
     expect(estadoDelPedido({ ...base, estado: 'convertido_en_ot', visita: visita({ estado: 'en_curso', iniciadaEn: '2026-12-28T13:30:00Z' }) }, AHORA).proximo)
       .toBe('Tomás está trabajando desde las 10:30');

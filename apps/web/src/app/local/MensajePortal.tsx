@@ -28,7 +28,7 @@ export function MensajePortal({ id }: { id: string }) {
           rows={1}
           maxLength={2000}
           placeholder={textos.portal.escribirMensaje}
-          className="min-h-14 flex-1 py-3"
+          className="!min-h-14 flex-1 py-3"
           aria-invalid={estado.errores?.texto ? true : undefined}
         />
         <Boton type="submit" tamano="grande" icono={<Send className="size-5" />} cargando={enviando} className="min-w-0 px-4">

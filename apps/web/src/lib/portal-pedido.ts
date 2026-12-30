@@ -111,6 +111,10 @@ export function estadoDelPedido(d: DatosEstadoPedido, ahora: Date = new Date()):
   }
   if (v.estado === 'pausada') return { estado: 'pausa', proximo: P.enPausa };
   if (v.tecnicos.length === 0) return { estado: 'recibido', proximo: P.buscandoTecnico };
+  // Si el día ya pasó y no fue, no se dice "va el 29/12" como si fuera a venir (ADR 181).
+  if (v.programadaPara && diaDe(v.programadaPara) < diaDe(ahora)) {
+    return { estado: 'asignado', proximo: P.vaAtrasado.replace('{tecnico}', quien).replace('{cuando}', cuandoVa(v.programadaPara, ahora)) };
+  }
   return {
     estado: 'asignado',
     proximo: v.programadaPara ? P.vaCuando.replace('{tecnico}', quien).replace('{cuando}', cuandoVa(v.programadaPara, ahora)) : P.vaSinDia.replace('{tecnico}', quien),

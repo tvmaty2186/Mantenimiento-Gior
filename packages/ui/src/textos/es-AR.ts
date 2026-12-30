@@ -2418,6 +2418,7 @@ export const textos = {
     enRevision: 'Tu coordinador lo está revisando',
     vaCuando: '{tecnico} va {cuando}',
     vaSinDia: '{tecnico} va a ir. Te avisamos el día.',
+    vaAtrasado: '{tecnico} tenía que ir {cuando}. Te avisamos el día nuevo.',
     cuandoHoy: 'hoy a las {hora}',
     cuandoHoySinHora: 'hoy',
     cuandoManana: 'mañana a las {hora}',

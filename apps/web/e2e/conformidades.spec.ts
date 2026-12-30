@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { ingresar, elegirOpcion } from './ayudas';
+import { ingresar } from './ayudas';
 
 /** Dibuja una firma en zigzag dentro del recuadro. */
 async function firmar(page: Page, recuadro: Locator) {
@@ -17,31 +17,43 @@ test.describe('Conformidad del encargado', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
-  test('el encargado firma desde su ticket', async ({ page }) => {
+  test('el encargado firma desde su pedido: arriba, con la firma obligatoria y la confirmación visible (ADR 181)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await ingresar(page, 'encargado@demo.gior');
+    // El panel lo manda a su portal (ADR 134); el trabajo terminado espera su firma en una tarjeta destacada.
     await page.goto('/admin/tickets/tk-5');
-    const seccion = page.getByRole('region', { name: 'Conformidad del trabajo' });
-    await expect(seccion.getByText('Todavía no hay una conformidad firmada.')).toBeVisible();
+    await expect(page).toHaveURL(/\/local\/tickets\/tk-5$/);
+    const seccion = page.getByRole('region', { name: 'Firmá si quedó bien' });
     await expect(seccion.getByLabel('Nombre de quien firma')).toHaveValue('Elena Encargada');
 
-    await elegirOpcion(seccion.getByLabel('¿Quedó bien el trabajo?'), { label: 'No, algo quedó mal' });
-    await seccion.getByRole('button', { name: 'Firmar conformidad' }).click();
-    await expect(seccion.getByText('Contá qué quedó mal.')).toBeVisible();
-    await expect(seccion.getByText('Dibujá la firma en el recuadro.')).toBeVisible();
+    // Sin firma no se envía: lo dice y lleva al recuadro.
+    await seccion.getByRole('button', { name: 'Firmar', exact: true }).click();
+    await expect(seccion.getByText('Falta tu firma: dibujala en el recuadro.')).toBeInViewport();
+    const recuadro = seccion.getByRole('img', { name: 'Tu firma' });
+    expect((await recuadro.boundingBox())!.height).toBeGreaterThanOrEqual(190);
 
-    await elegirOpcion(seccion.getByLabel('¿Quedó bien el trabajo?'), { label: 'Sí, quedó bien' });
-    await elegirOpcion(seccion.getByLabel(/^Calificación/), { label: '5 · Excelente' });
-    await seccion.getByLabel(/^Cargo/).fill('Encargada');
-    await firmar(page, seccion.getByRole('img', { name: 'Firma' }));
-    await seccion.getByRole('button', { name: 'Firmar conformidad' }).click();
+    // "Hay un problema" pide contar qué quedó mal.
+    await seccion.getByRole('button', { name: 'Hay un problema' }).click();
+    await firmar(page, recuadro);
+    await seccion.getByRole('button', { name: 'Firmar', exact: true }).click();
+    await expect(seccion.getByText('Contá qué quedó mal.').first()).toBeVisible();
 
-    await expect(seccion.getByText('Se registró la conformidad.')).toBeVisible();
-    await expect(seccion.getByText('Conforme', { exact: true })).toBeVisible();
-    await expect(seccion.getByText('5 de 5')).toBeVisible();
-    await expect(seccion.getByRole('img', { name: 'Firma: Elena Encargada' })).toBeVisible();
-    await expect(seccion.getByText(/Registrada por: Elena Encargada/)).toBeVisible();
+    await seccion.getByRole('button', { name: 'Quedó bien' }).click();
+    await seccion.getByText('Agregar un comentario o puntaje').click();
+    await seccion.getByRole('button', { name: '5 de 5' }).click();
+    await seccion.getByRole('button', { name: 'Firmar', exact: true }).click();
+
+    await expect(page).toHaveURL(/\/local\/tickets\/tk-5\?conformidad=1$/);
+    await expect(page.getByText('Listo, firmaste que quedó bien. Gracias.')).toBeInViewport();
+    await expect(page.getByRole('region', { name: 'Qué está pasando' })).toContainText('Terminado');
+    const firmada = page.getByRole('region', { name: 'Conformidad del trabajo' });
+    await expect(firmada.getByText('Conforme', { exact: true })).toBeVisible();
+    await expect(firmada.getByText('5 de 5')).toBeVisible();
+    await expect(firmada.getByRole('img', { name: 'Firma: Elena Encargada' })).toBeVisible();
+    // Sin datos técnicos para el encargado.
+    await expect(page.getByRole('main')).not.toContainText('Huella');
     // Ya firmada: corregir es firmar de nuevo (la anterior queda).
-    await expect(seccion.getByText('Corregir: firmar de nuevo')).toBeVisible();
+    await expect(firmada.getByText('Corregir: firmar de nuevo')).toBeVisible();
   });
 
   test('en el celular del técnico firma el encargado escribiendo su nombre', async ({ page }) => {

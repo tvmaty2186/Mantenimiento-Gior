@@ -75,7 +75,7 @@ export function FirmarConformidadPortal({ ordenId, volverA, nombreInicial }: { o
           <AreaTexto name="comentario" maxLength={1000} />
         </Campo>
       ) : (
-        <details className="group rounded-lg border border-borde" open={!!e.comentario || !!e.calificacion}>
+        <details className="group rounded-lg border border-borde" open={!!e.calificacion}>
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold text-marca">
             {P.agregarComentario}
             <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
