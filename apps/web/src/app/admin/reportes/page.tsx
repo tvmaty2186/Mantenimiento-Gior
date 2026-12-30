@@ -106,10 +106,10 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
         }
       />
       <form method="get" className="hoja flex flex-wrap items-end gap-4 p-5 print:hidden">
-        <Campo etiqueta={textos.etiquetas.desde} className="w-44">
+        <Campo etiqueta={textos.etiquetas.desde} className="w-[calc(50%-0.5rem)] sm:w-44">
           <Entrada type="date" name="desde" defaultValue={periodo.desde} />
         </Campo>
-        <Campo etiqueta={textos.etiquetas.hasta} className="w-44">
+        <Campo etiqueta={textos.etiquetas.hasta} className="w-[calc(50%-0.5rem)] sm:w-44">
           <Entrada type="date" name="hasta" defaultValue={periodo.hasta} />
         </Campo>
         <Boton type="submit" variante="secundario" icono={<Filter className="size-5" />}>

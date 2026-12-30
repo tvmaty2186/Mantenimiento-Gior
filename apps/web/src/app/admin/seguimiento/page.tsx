@@ -326,7 +326,7 @@ export default async function PaginaSeguimiento({
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-semibold [overflow-wrap:anywhere]">{t.lugar ?? textos.estados.enViaje}</span>
                       <span className="numeros text-sm">
-                        {`${horaDe(t.desde)} – ${horaDe(t.hasta)} · ${t.puntos} ${textos.etiquetas.puntos.toLowerCase()}`}
+                        {`${horaDe(t.desde)} – ${horaDe(t.hasta)} · ${t.puntos === 1 ? textos.oficina.unaPosicion : textos.oficina.nPosiciones.replace('{n}', String(t.puntos))}`}
                       </span>
                     </span>
                   </li>

@@ -30,8 +30,8 @@ export function TablaReporteLocales({ filas, preferencias, clave }: { filas: Fil
       numero('fuera', textos.etiquetas.otsFueraDePlazo, (f) => f.fueraDePlazo),
       numero('respuesta', textos.etiquetas.respuestaHoras, (f) => f.respuestaHoras),
       numero('solucion', textos.etiquetas.solucionHoras, (f) => f.solucionHoras, '', true),
-      numero('alDia', textos.etiquetas.preventivasAlDiaPct, (f) => f.preventivasAlDia, ' %'),
-      numero('tickets', textos.etiquetas.ticketsCreados, (f) => f.tickets),
+      numero('alDia', textos.etiquetas.preventivasAlDiaPct, (f) => f.preventivasAlDia, ' %', true),
+      numero('tickets', textos.etiquetas.ticketsCreados, (f) => f.tickets, '', true),
     ],
     [],
   );
@@ -50,7 +50,7 @@ export function TablaReporteTecnicos({ filas, preferencias, clave }: { filas: Fi
       numero('abiertas', textos.etiquetas.otsAbiertas, (f) => f.abiertas),
       numero('fuera', textos.etiquetas.otsFueraDePlazo, (f) => f.fueraDePlazo),
       numero('trabajo', textos.etiquetas.trabajoHoras, (f) => f.trabajoHoras),
-      numero('locales', textos.etiquetas.localesAtendidos, (f) => f.locales),
+      numero('locales', textos.etiquetas.localesAtendidos, (f) => f.locales, '', true),
     ],
     [],
   );
