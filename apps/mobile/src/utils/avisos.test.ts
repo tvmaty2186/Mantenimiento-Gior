@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AVISOS_PARA_SABER, CODIGOS_AVISO } from '@gior/shared';
-import { accionDeAviso, agruparAvisos, dibujoAviso, faltaFirmar, hace, pantallaDePush, partirCuerpo, rutaDeAviso, type AvisoParaMostrar } from './avisos';
+import { accionDeAviso, agruparAvisos, dibujoAviso, faltaFirmar, hace, tituloCorto, pantallaDePush, partirCuerpo, rutaDeAviso, type AvisoParaMostrar } from './avisos';
 
 const ID = '3f1c2a9e-1b2c-4d5e-8f90-123456789abc';
 
@@ -81,5 +81,17 @@ describe('lista de avisos (ADR 161)', () => {
     for (const c of CODIGOS_AVISO) expect(dibujoAviso(c).icono, c).toBeTruthy();
     expect(dibujoAviso('ot.asignada_urgente').color).toBe('rojo');
     expect((AVISOS_PARA_SABER as readonly string[]).includes('solicitud.retirar')).toBe(false);
+  });
+});
+
+describe('tituloCorto', () => {
+  it('lo importante primero', () => {
+    expect(tituloCorto('Te asignaron una OT: Preventivo mensual cámara de frío')).toBe('OT nueva: Preventivo mensual cámara de frío');
+    expect(tituloCorto('Te asignaron la OT-000077: Cambiar tubos')).toBe('OT nueva: Cambiar tubos');
+    expect(tituloCorto('Te prestaron: Amoladora')).toBe('Préstamo: Amoladora');
+  });
+  it('lo demás queda igual', () => {
+    expect(tituloCorto('Te asignaron la limpieza del depósito')).toBe('Te asignaron la limpieza del depósito');
+    expect(tituloCorto('Tu pedido está listo para retirar')).toBe('Tu pedido está listo para retirar');
   });
 });

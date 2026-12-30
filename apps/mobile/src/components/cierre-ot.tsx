@@ -5,7 +5,8 @@ import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { FirmaTrazos } from '@/components/firma-trazos';
 import { Grupo, Opcion } from '@/components/formulario/grupo';
-import { colores, espacio, letra } from '@/theme';
+import { useDeshacer } from '@/components/deshacer';
+import { SEPARACION_BOTONES, colores, espacio, letra } from '@/theme';
 import type { BorradorCierre, MaterialEntregado } from '@/utils/cierre';
 
 type Cambiar = (cambio: Partial<BorradorCierre>) => void;
@@ -46,6 +47,7 @@ export function Comentarios({ b, cambiar }: { b: BorradorCierre; cambiar: Cambia
 
 export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre; cambiar: Cambiar; entregados: MaterialEntregado[] }) {
   const manuales = b.manuales;
+  const [franja, ofrecer] = useDeshacer();
   const ponerManual = (i: number, c: Partial<BorradorCierre['manuales'][number]>) =>
     cambiar({ manuales: manuales.map((m, j) => (j === i ? { ...m, ...c } : m)) });
   return (
@@ -84,11 +86,18 @@ export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre
               <Campo etiqueta={textos.etiquetas.unidad} value={m.unidad} onChangeText={(t) => ponerManual(i, { unidad: t })} maxLength={12} />
             </View>
           </View>
-          <Boton variante="secundario" onPress={() => cambiar({ manuales: manuales.filter((_, j) => j !== i) })}>
+          <Boton
+            variante="secundario"
+            onPress={() => {
+              cambiar({ manuales: manuales.filter((_, j) => j !== i) });
+              ofrecer(textos.tecnicos.materialQuitado, () => cambiar({ manuales }));
+            }}
+          >
             {textos.botones.quitar}
           </Boton>
         </View>
       ))}
+      {franja}
       {manuales.length < 50 ? (
         <Boton variante="secundario" onPress={() => cambiar({ manuales: [...manuales, { descripcion: '', cantidad: '', unidad: 'u' }] })}>
           {textos.botones.agregarMaterial}
@@ -141,9 +150,11 @@ export function FirmaLocal({ b, cambiar, error }: { b: BorradorCierre; cambiar: 
             <Campo etiqueta={textos.etiquetas.queQuedoMal} value={b.queQuedoMal} onChangeText={(t) => cambiar({ queQuedoMal: t })} maxLength={1000} multiline />
           )}
           <FirmaTrazos inicial={b.firmaLocal} alCambiar={(t) => cambiar({ firmaLocal: t })} />
-          <Boton variante="secundario" onPress={() => cambiar({ sinFirmaLocal: true })}>
-            {textos.botones.noHayQuienFirme}
-          </Boton>
+          <View style={estilos.aparte}>
+            <Boton variante="secundario" onPress={() => cambiar({ sinFirmaLocal: true })}>
+              {textos.botones.noHayQuienFirme}
+            </Boton>
+          </View>
         </>
       )}
       {error ? (
@@ -171,8 +182,8 @@ export function FirmaTecnico({ b, cambiar, nombre, error }: { b: BorradorCierre;
 
 const estilos = StyleSheet.create({
   bloque: {
-    gap: espacio.m,
-    backgroundColor: '#ffffff',
+    gap: SEPARACION_BOTONES,
+    backgroundColor: colores.fondo,
     borderWidth: 1,
     borderColor: colores.borde,
     borderLeftWidth: 4,
@@ -182,9 +193,11 @@ const estilos = StyleSheet.create({
   },
   cabeza: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: espacio.s },
   titulo: { fontSize: letra.titulo - 2, fontWeight: '700', color: colores.texto, flexShrink: 1 },
-  ayuda: { fontSize: letra.chica, color: colores.texto2 },
+  ayuda: { fontSize: letra.chica, color: colores.texto },
   texto: { fontSize: letra.base, color: colores.texto, fontWeight: '600' },
   renglon: { gap: espacio.s, borderTopWidth: 1, borderTopColor: colores.borde, paddingTop: espacio.m },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
-  error: { fontSize: letra.chica, color: colores.peligro, fontWeight: '600' },
+  error: { fontSize: letra.base, color: colores.peligro, fontWeight: '700' },
+  // Separado de "Borrar firma": no se tocan uno por otro (ADR 180).
+  aparte: { marginTop: SEPARACION_BOTONES, paddingTop: SEPARACION_BOTONES, borderTopWidth: 1, borderTopColor: colores.borde },
 });

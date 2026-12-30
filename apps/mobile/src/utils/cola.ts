@@ -54,12 +54,26 @@ export interface VisitaGuardada extends Base {
   posicion: PosicionGuardada;
 }
 
-export type ItemCola = AccionGuardada | RespuestaGuardada | VisitaGuardada;
+/** Pedido de materiales hecho sin señal (ADR 180): se crea en la base cuando vuelve, con sus fotos. */
+export interface PedidoGuardado extends Base {
+  tipo: 'pedido';
+  categoria: string;
+  otId: string | null;
+  tareaId: string | null;
+  urgente: boolean;
+  motivo: string | null;
+  items: unknown[];
+  /** Copias de las fotos en el celular; se suben al crear el pedido. */
+  fotos: { uri_local: string; nombre: string }[];
+}
+
+export type ItemCola = AccionGuardada | RespuestaGuardada | VisitaGuardada | PedidoGuardado;
 /** Lo que se agrega (el id y la hora los pone la cola). */
 export type NuevoItemCola =
   | Omit<AccionGuardada, 'id' | 'hora'>
   | Omit<RespuestaGuardada, 'id' | 'hora'>
-  | Omit<VisitaGuardada, 'id' | 'hora'>;
+  | Omit<VisitaGuardada, 'id' | 'hora'>
+  | Omit<PedidoGuardado, 'id' | 'hora'>;
 
 /** Foto, archivo o firma tomada sin señal: queda en el celular hasta que se pueda subir. */
 export type AdjuntoLocal = Adjunto & { uri_local: string };
@@ -105,7 +119,10 @@ export function respuestaConCola<R extends { estado: 'borrador' | 'enviada'; val
 }
 
 export const pendientesDeOrden = (otId: string, cola: ItemCola[]) =>
-  pendientes(cola).filter((i) => i.tipo !== 'visita' && i.otId === otId).length;
+  pendientes(cola).filter((i) => i.tipo !== 'visita' && i.tipo !== 'pedido' && i.otId === otId).length;
+
+/** Pedidos de materiales que esperan señal para mandarse (se muestran en Mis pedidos). */
+export const pedidosEnCola = (cola: ItemCola[]) => pendientes(cola).filter((i): i is PedidoGuardado => i.tipo === 'pedido');
 
 /** Dónde está el técnico según la base (ADR 094): el local de la última llegada sin salida. */
 export interface VisitaAbierta {

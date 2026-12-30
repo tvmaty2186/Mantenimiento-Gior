@@ -17,12 +17,14 @@ import { usePermisoUbicacionSiempre } from '@/lib/seguimiento';
 import { usePermisoAvisos } from '@/lib/avisos';
 import { useSesion } from '@/lib/sesion';
 import { miVisitaAbierta } from '@/lib/visitas';
-import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
+import { ALTO_PRINCIPAL, ALTO_TACTIL, SEPARACION_BOTONES, colores, espacio, letra } from '@/theme';
 import { estadoConCola, visitaConCola, type VisitaAbierta } from '@/utils/cola';
 import { mensajeError } from '@/utils/errores';
 import { RESUMEN_VACIO, botonesInicio, cuando, fechaLarga, horarioTurno, ordenDeAhora, type ResumenApp } from '@/utils/inicio';
 import { hoyArgentina } from '@/utils/materiales';
-import { ESTADOS_ABIERTOS, ESTADO_ORDEN, ordenarOrdenes, type OrdenApp } from '@/utils/ordenes';
+import { ESTADOS_ABIERTOS, ESTADO_ORDEN, atrasoOrden, grupoDeOrden, ordenarOrdenes, textoAtraso, type OrdenApp } from '@/utils/ordenes';
+import { EtiquetaAtraso } from '@/components/tarjeta-orden';
+import type { BotonInicio } from '@/utils/inicio';
 
 /**
  * Inicio (ADR 121): saludo y turno de hoy, en qué local está (ADR 145), lo que sigue y un botón por cada función que la persona
@@ -100,10 +102,23 @@ export default function Inicio() {
   );
   const hoy = hoyArgentina();
   const ahora = ordenDeAhora(abiertas);
-  const botones = permisos ? botonesInicio(permisos, resumen, abiertas.length) : [];
+  const atrasoAhora = ahora ? atrasoOrden(ahora) : null;
+  // Si hay más para hoy (atrasadas, urgentes, programadas para hoy), también se ven, cortas, debajo (ADR 180).
+  const tambienHoy = abiertas.filter((o) => o !== ahora && grupoDeOrden(o) <= 4).slice(0, 3);
+  const masHoy = abiertas.filter((o) => o !== ahora && grupoDeOrden(o) <= 4).length - tambienHoy.length;
+  const atrasadas = abiertas.filter((o) => atrasoOrden(o)).length;
+  const botones = permisos ? botonesInicio(permisos, resumen, abiertas.length, atrasadas) : [];
   const turno = resumen.turno_hoy;
-  const filas: (typeof botones)[] = [];
-  for (let i = 0; i < botones.length; i += 2) filas.push(botones.slice(i, i + 2));
+  const enFilas = (lista: BotonInicio[]) => {
+    const filas: BotonInicio[][] = [];
+    for (let i = 0; i < lista.length; i += 2) filas.push(lista.slice(i, i + 2));
+    return filas;
+  };
+  const grupos = [
+    { titulo: textos.tecnicos.miTrabajo, filas: enFilas(botones.filter((b) => b.grupo === 'trabajo')) },
+    { titulo: textos.tecnicos.misCosas, filas: enFilas(botones.filter((b) => b.grupo === 'cosas')) },
+  ].filter((g) => g.filas.length > 0);
+  const abrirOt = (o: OrdenApp) => router.push({ pathname: '/ot/[id]', params: { id: o.id } });
 
   return (
     <ScrollView
@@ -153,30 +168,28 @@ export default function Inicio() {
       {visita ? (
         <View style={estilos.enLocal} accessibilityRole="summary">
           <MaterialIcons name="place" size={28} color={colores.exito} />
-          <View style={{ flex: 1 }}>
-            <Text style={estilos.enLocalTitulo} numberOfLines={2}>
-              {visita.localNombre}
-            </Text>
-            <Text style={estilos.enLocalDesde}>{`${textos.mensajes.estasEnLocal} (${horaLatina(visita.desde)})`}</Text>
-          </View>
+          <Text style={estilos.enLocalTitulo} numberOfLines={2}>
+            {textos.tecnicos.estasEnDesde.replace('{local}', visita.localNombre).replace('{hora}', horaLatina(visita.desde))}
+          </Text>
         </View>
       ) : null}
 
       {/* Con quién trabaja hoy (ADR 154) */}
       <TarjetaCuadrilla />
 
-      {/* Lo que sigue: la OT en curso o la próxima */}
+      {/* Lo que sigue: la OT en curso; si no, la vencida o atrasada; si no, la urgente de hoy (ADR 180) */}
       {ahora ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${textos.inicio.ahora}: ${ahora.titulo}, ${ahora.local}`}
-          onPress={() => router.push({ pathname: '/ot/[id]', params: { id: ahora.id } })}
-          style={({ pressed }) => [estilos.ahora, pressed && { backgroundColor: colores.marcaSuave }]}
+          accessibilityLabel={[textos.inicio.ahora, ahora.titulo, ahora.local, atrasoAhora ? textoAtraso(atrasoAhora) : ''].filter(Boolean).join(', ')}
+          onPress={() => abrirOt(ahora)}
+          style={({ pressed }) => [estilos.ahora, atrasoAhora && estilos.ahoraAtrasada, pressed && { backgroundColor: colores.marcaSuave }]}
         >
           <View style={estilos.ahoraArriba}>
-            <Text style={estilos.ahoraEtiqueta}>{textos.inicio.ahora}</Text>
+            <Text style={[estilos.ahoraEtiqueta, atrasoAhora && { color: colores.peligro }]}>{textos.inicio.ahora}</Text>
             <Text style={estilos.ahoraCuando}>{cuando(ahora.programadaPara ?? ahora.venceEn, hoy) || ESTADO_ORDEN[ahora.estado].texto}</Text>
           </View>
+          {atrasoAhora ? <EtiquetaAtraso texto={textoAtraso(atrasoAhora)} /> : null}
           <Text style={estilos.ahoraTitulo} numberOfLines={2}>
             {ahora.titulo}
           </Text>
@@ -185,22 +198,62 @@ export default function Inicio() {
           </Text>
           <View style={estilos.ahoraBoton}>
             <Text style={estilos.ahoraTextoBoton}>{ahora.estado === 'en_curso' ? textos.inicio.seguirOt : textos.inicio.verOt}</Text>
-            <MaterialIcons name="arrow-forward" size={20} color={colores.marca} />
+            <MaterialIcons name="arrow-forward" size={22} color={colores.sobreMarca} />
           </View>
         </Pressable>
       ) : null}
+      {tambienHoy.length ? (
+        <View style={estilos.hoy}>
+          <Text style={estilos.tituloGrupo} accessibilityRole="header">
+            {textos.tecnicos.tambienHoy}
+          </Text>
+          {tambienHoy.map((o) => {
+            const a = atrasoOrden(o);
+            return (
+              <Pressable
+                key={o.id}
+                accessibilityRole="button"
+                accessibilityLabel={[o.titulo, o.local, a ? textoAtraso(a) : cuando(o.programadaPara ?? o.venceEn, hoy)].filter(Boolean).join(', ')}
+                onPress={() => abrirOt(o)}
+                style={({ pressed }) => [estilos.filaHoy, a && estilos.filaAtrasada, pressed && { backgroundColor: colores.marcaSuave }]}
+              >
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={estilos.filaTitulo} numberOfLines={1}>
+                    {o.titulo}
+                  </Text>
+                  <Text style={estilos.filaLocal} numberOfLines={1}>
+                    {[o.local, cuando(o.programadaPara ?? o.venceEn, hoy)].filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+                {a ? <EtiquetaAtraso texto={textoAtraso(a)} /> : null}
+                <MaterialIcons name="chevron-right" size={26} color={colores.texto} />
+              </Pressable>
+            );
+          })}
+          {masHoy > 0 ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/almanaque')} style={estilos.verTodas}>
+              <Text style={estilos.ahoraTextoEnlace}>{textos.tecnicos.verTodasMisOt.replace('{n}', String(masHoy))}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
-      {/* Un botón por función, con la burbuja roja de lo pendiente */}
-      <View style={estilos.grilla}>
-        {filas.map((fila) => (
-          <View key={fila[0]!.ruta} style={estilos.fila}>
-            {fila.map((b) => (
-              <BotonDeInicio key={b.ruta} boton={b} onPress={() => router.push(b.ruta)} />
-            ))}
-            {fila.length === 1 ? <View style={{ flex: 1 }} /> : null}
-          </View>
-        ))}
-      </View>
+      {/* Un botón por función, en dos grupos: Mi trabajo y Mis cosas (ADR 180) */}
+      {grupos.map((g) => (
+        <View key={g.titulo} style={estilos.grilla}>
+          <Text style={estilos.tituloGrupo} accessibilityRole="header">
+            {g.titulo}
+          </Text>
+          {g.filas.map((fila) => (
+            <View key={fila[0]!.ruta} style={estilos.fila}>
+              {fila.map((b) => (
+                <BotonDeInicio key={b.ruta} boton={b} onPress={() => router.push(b.ruta)} />
+              ))}
+              {fila.length === 1 ? <View style={{ flex: 1 }} /> : null}
+            </View>
+          ))}
+        </View>
+      ))}
     </ScrollView>
   );
 }
@@ -208,8 +261,8 @@ export default function Inicio() {
 const estilos = StyleSheet.create({
   contenido: { padding: espacio.l, gap: espacio.l, paddingBottom: espacio.xl * 2 },
   saludo: { gap: espacio.s },
-  hola: { fontSize: letra.titulo, fontWeight: '800', color: colores.texto },
-  fecha: { fontSize: letra.base, color: colores.texto2 },
+  hola: { fontSize: letra.grande + 2, fontWeight: '800', color: colores.texto },
+  fecha: { fontSize: letra.base, color: colores.texto },
   turno: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -235,11 +288,11 @@ const estilos = StyleSheet.create({
     borderColor: colores.exito,
     borderWidth: 1,
     borderRadius: 12,
-    padding: espacio.l,
+    paddingHorizontal: espacio.l,
+    paddingVertical: espacio.m,
     minHeight: ALTO_TACTIL,
   },
-  enLocalTitulo: { fontSize: letra.base + 1, fontWeight: '700', color: colores.texto },
-  enLocalDesde: { fontSize: letra.chica, color: colores.exito },
+  enLocalTitulo: { flex: 1, fontSize: letra.base, fontWeight: '700', color: colores.texto },
   ahora: {
     backgroundColor: colores.fondo,
     borderRadius: 16,
@@ -252,9 +305,24 @@ const estilos = StyleSheet.create({
   ahoraEtiqueta: { fontSize: letra.chica, fontWeight: '700', color: colores.marca },
   ahoraCuando: { fontSize: letra.chica, fontWeight: '600', color: colores.texto },
   ahoraTitulo: { fontSize: letra.grande, fontWeight: '800', color: colores.texto },
-  ahoraLocal: { fontSize: letra.base, color: colores.texto2 },
-  ahoraBoton: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, marginTop: espacio.s, minHeight: 32 },
-  ahoraTextoBoton: { fontSize: letra.base, fontWeight: '700', color: colores.marca },
-  grilla: { gap: espacio.m + 4 },
-  fila: { flexDirection: 'row', gap: espacio.m + 4 },
+  ahoraLocal: { fontSize: letra.base, color: colores.texto },
+  ahoraAtrasada: { borderColor: colores.peligro, borderWidth: 3 },
+  ahoraBoton: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espacio.s, marginTop: espacio.m,
+    minHeight: ALTO_PRINCIPAL, borderRadius: 8, backgroundColor: colores.marca,
+  },
+  ahoraTextoBoton: { fontSize: letra.base + 2, fontWeight: '700', color: colores.sobreMarca },
+  ahoraTextoEnlace: { fontSize: letra.base, fontWeight: '700', color: colores.marca },
+  hoy: { gap: espacio.m },
+  filaHoy: {
+    flexDirection: 'row', alignItems: 'center', gap: espacio.m, minHeight: ALTO_PRINCIPAL, paddingHorizontal: espacio.l, paddingVertical: espacio.m,
+    backgroundColor: colores.fondo, borderRadius: 12, borderWidth: 1, borderColor: colores.borde,
+  },
+  filaAtrasada: { borderColor: colores.peligro, borderWidth: 2 },
+  filaTitulo: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
+  filaLocal: { fontSize: letra.chica, color: colores.texto },
+  verTodas: { minHeight: ALTO_TACTIL, justifyContent: 'center', alignSelf: 'flex-start' },
+  tituloGrupo: { fontSize: letra.base, fontWeight: '800', color: colores.texto, marginTop: espacio.s },
+  grilla: { gap: SEPARACION_BOTONES },
+  fila: { flexDirection: 'row', gap: SEPARACION_BOTONES },
 });

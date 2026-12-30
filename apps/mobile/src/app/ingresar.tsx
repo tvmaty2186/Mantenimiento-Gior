@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
@@ -8,7 +8,7 @@ import { Pantalla } from '@/components/pantalla';
 import { configurada } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
 import { mensajeError } from '@/utils/errores';
-import { colores, letra } from '@/theme';
+import { colores, espacio, letra } from '@/theme';
 
 export default function Ingresar() {
   const [email, setEmail] = useState('');
@@ -18,7 +18,8 @@ export default function Ingresar() {
 
   async function ingresar() {
     if (!email.trim() || !contrasena) {
-      setError(textos.mensajes.credencialesInvalidas);
+      // Faltan datos: no es que estén mal (ADR 180).
+      setError(textos.tecnicos.faltanDatosIngreso);
       return;
     }
     setEnviando(true);
@@ -42,6 +43,10 @@ export default function Ingresar() {
 
   return (
     <Pantalla>
+      <View style={estilos.marca}>
+        <Image source={require('../../assets/images/icon.png')} style={estilos.logo} accessibilityIgnoresInvertColors accessible={false} />
+        <Text style={estilos.app}>{textos.titulos.appTecnicos}</Text>
+      </View>
       <Text accessibilityRole="header" style={estilos.titulo}>{textos.titulos.ingresar}</Text>
       {!configurada ? <Aviso tono="peligro">{textos.mensajes.appSinConfigurar}</Aviso> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
@@ -64,13 +69,18 @@ export default function Ingresar() {
         textContentType="password"
         onSubmitEditing={ingresar}
       />
-      <Boton onPress={ingresar} cargando={enviando} deshabilitado={!configurada}>
+      <Boton grande onPress={ingresar} cargando={enviando} deshabilitado={!configurada}>
         {textos.botones.ingresar}
       </Boton>
+      <Text style={estilos.ayuda}>{textos.tecnicos.noPodesEntrar}</Text>
     </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
   titulo: { fontSize: letra.titulo, fontWeight: '700', color: colores.texto },
+  marca: { alignItems: 'center', gap: espacio.m, paddingTop: espacio.xl, paddingBottom: espacio.m },
+  logo: { width: 96, height: 96, borderRadius: 20 },
+  app: { fontSize: letra.grande, fontWeight: '800', color: colores.marca },
+  ayuda: { fontSize: letra.base, color: colores.texto, textAlign: 'center', lineHeight: 24 },
 });

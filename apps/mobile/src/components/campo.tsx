@@ -28,7 +28,7 @@ export function Campo({ etiqueta, ayuda, error, contrasena = false, opcional = f
           accessibilityLabel={etiqueta}
           secureTextEntry={contrasena && !visible}
           placeholderTextColor={colores.texto2}
-          style={estilos.entrada}
+          style={[estilos.entrada, resto.multiline && estilos.varias]}
         />
         {contrasena ? (
           <Pressable
@@ -63,7 +63,9 @@ const estilos = StyleSheet.create({
   },
   cajaError: { borderColor: colores.peligro, borderWidth: 2 },
   entrada: { flex: 1, minHeight: ALTO_TACTIL, paddingHorizontal: espacio.l, fontSize: letra.base, color: colores.texto },
+  // Texto largo: arranca con 3 renglones y el texto no queda pegado al borde de arriba (ADR 180).
+  varias: { minHeight: 96, paddingVertical: 12, textAlignVertical: 'top' },
   ojo: { width: ALTO_TACTIL, height: ALTO_TACTIL, alignItems: 'center', justifyContent: 'center' },
-  ayuda: { fontSize: letra.chica, color: colores.texto2 },
-  error: { fontSize: letra.chica, color: colores.peligro, fontWeight: '600' },
+  ayuda: { fontSize: letra.chica, color: colores.texto },
+  error: { fontSize: letra.base, color: colores.peligro, fontWeight: '700' },
 });

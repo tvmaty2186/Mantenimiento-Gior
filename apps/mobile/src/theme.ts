@@ -1,5 +1,25 @@
-/** Colores y medidas: los mismos valores que el panel (packages/ui/src/estilos.css, doc 11). */
-export const colores = {
+import 'expo-sqlite/localStorage/install';
+
+/**
+ * Colores y medidas: los mismos valores que el panel (packages/ui/src/estilos.css, doc 11).
+ *
+ * Modo sol (ADR 180): fondo blanco puro, texto negro, bordes negros y letra más grande, para leer al sol.
+ * Se elige en el menú ⋮ y queda guardado en el celular; se lee acá, antes de armar cualquier estilo, y al
+ * cambiarlo la app se vuelve a abrir sola (los estilos se arman una sola vez al abrir).
+ */
+export const CLAVE_MODO_SOL = 'gior.modoSol';
+
+function leerModoSol(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(CLAVE_MODO_SOL) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export const modoSol = leerModoSol();
+
+const NORMAL = {
   fondo: '#ffffff',
   superficie: '#f3f4f6',
   texto: '#1f2328',
@@ -23,7 +43,33 @@ export const colores = {
   /** Trabajo nuevo, en los avisos (ADR 161). */
   azul: '#1d4ed8',
   apagado: '#e9ebee',
-} as const;
+};
+
+/** Alto contraste (7:1 o más en todo): sin grises claros, bordes negros y colores de estado más oscuros. */
+const SOL: typeof NORMAL = {
+  ...NORMAL,
+  superficie: '#ffffff',
+  texto: '#000000',
+  texto2: '#000000',
+  borde: '#000000',
+  bordeCampo: '#000000',
+  marca: '#4f2f47',
+  marcaSuave: '#ffffff',
+  exito: '#0b5a26',
+  exitoSuave: '#ffffff',
+  alerta: '#6b3f00',
+  alertaSuave: '#fff7d6',
+  peligro: '#8a1010',
+  peligroSuave: '#ffffff',
+  info: '#00474b',
+  infoSuave: '#ffffff',
+  neutro: '#000000',
+  neutroSuave: '#ffffff',
+  azul: '#1238a8',
+  apagado: '#ffffff',
+};
+
+export const colores = modoSol ? SOL : NORMAL;
 
 export type Tono = 'neutro' | 'info' | 'exito' | 'alerta' | 'peligro';
 
@@ -38,4 +84,11 @@ export const TONOS: Record<Tono, { texto: string; fondo: string }> = {
 /** Espacios (múltiplos de 4) y alto mínimo táctil (48, doc 11 §4.2). */
 export const espacio = { s: 4, m: 8, l: 16, xl: 24 } as const;
 export const ALTO_TACTIL = 48;
-export const letra = { chica: 14, base: 16, grande: 20, titulo: 24 } as const;
+/** Acción principal de la pantalla en la app: 56, por el uso con guantes (doc 11 §4.1). */
+export const ALTO_PRINCIPAL = 56;
+/** Separación mínima entre botones en la app (doc 11 §4.1). */
+export const SEPARACION_BOTONES = 12;
+/** En modo sol no quedan textos de 14: lo secundario pasa a 16 y lo demás sube un poco. */
+export const letra = modoSol ? ({ chica: 16, base: 18, grande: 22, titulo: 26 } as const) : ({ chica: 14, base: 16, grande: 20, titulo: 24 } as const);
+/** Grosor de los bordes de tarjetas y cajas: 2 en modo sol. */
+export const borde = modoSol ? 2 : 1;

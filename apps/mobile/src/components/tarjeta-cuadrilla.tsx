@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { colorCuadrilla, type EstadoMiCuadrilla, type MiCuadrilla, type VehiculoEnUso } from '@gior/shared';
@@ -73,7 +73,20 @@ export function TarjetaCuadrilla({ alCambiar, alSaberCompaneros }: { alCambiar?:
       {datos.cuadrillas.map((c) => (
         <Una key={c.integranteId} c={c} usuarioId={usuarioId} hoy={hoy} ocupado={ocupado} hacer={hacer} conVehiculos={datos.vehiculos.length > 0} />
       ))}
-      {!deHoy ? (
+      {!deHoy && datos.vehiculos.length === 0 ? (
+        // Sin vehículos, una sola línea (ADR 180): lo importante del inicio queda más arriba.
+        <View style={[estilos.linea, { backgroundColor: colores.fondo, borderColor: colores.borde }]} accessibilityLabel={textos.mensajes.hoyTrabajasSolo}>
+          <MaterialIcons name="person" size={24} color={colores.texto} />
+          <Text style={[estilos.detalle, { flex: 1 }]} numberOfLines={1}>
+            {textos.mensajes.hoyTrabajasSolo}
+          </Text>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/cuadrilla')} style={estilos.enlace}>
+            <Text style={estilos.textoEnlace} numberOfLines={1}>
+              {textos.botones.armarCuadrilla}
+            </Text>
+          </Pressable>
+        </View>
+      ) : !deHoy ? (
         <View style={[estilos.caja, { backgroundColor: colores.fondo, borderColor: colores.borde }]} accessibilityLabel={textos.mensajes.hoyTrabajasSolo}>
           <View style={estilos.arriba}>
             <MaterialIcons name="person" size={28} color={colores.texto2} />
@@ -196,4 +209,7 @@ const estilos = StyleSheet.create({
   // Uno al lado del otro si entran; con letra grande, uno abajo del otro.
   botones: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
   boton: { flexGrow: 1 },
+  linea: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, borderWidth: 1, borderRadius: 12, paddingLeft: espacio.l, paddingRight: espacio.s, minHeight: 56 },
+  enlace: { minHeight: 48, justifyContent: 'center', paddingHorizontal: espacio.m },
+  textoEnlace: { fontSize: letra.base, fontWeight: '700', color: colores.marca, textDecorationLine: 'underline' },
 });

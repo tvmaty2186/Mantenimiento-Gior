@@ -25,6 +25,12 @@ import { Campo } from '@/components/campo';
 import { EstadoCola } from '@/components/estado-cola';
 import { Insignia } from '@/components/insignia';
 import { TarjetaCuadrilla } from '@/components/tarjeta-cuadrilla';
+import { HojaInferior } from '@/components/hoja-inferior';
+import { useConfirmar } from '@/components/confirmar';
+import { Esqueleto } from '@/components/esqueleto';
+import { esSinConexion } from '@/utils/errores';
+import { codigoOrden } from '@/utils/ordenes';
+import { codigoSolicitud } from '@/utils/materiales';
 import { Seccion, estilosSeccion } from '@/components/seccion';
 import { agregarTarea, borrarTarea, editarTarea, miInforme, salirDeTarea } from '@/lib/informe';
 import { useSesion } from '@/lib/sesion';
@@ -77,6 +83,9 @@ export default function Informe() {
   const [locales, setLocales] = useState<LocalParaVisita[]>([]);
   const [actualizando, setActualizando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Sin señal y sin nada guardado de este día: no se muestran los "no hay" (serían falsos, ADR 180). */
+  const [sinDatos, setSinDatos] = useState(false);
+  const [dialogo, confirmar] = useConfirmar();
   const [aviso, setAviso] = useState<string | null>(null);
   const [edicion, setEdicion] = useState<Edicion | null>(null);
   const [errores, setErrores] = useState<{ descripcion?: string; donde?: string; materiales?: string }>({});
@@ -95,8 +104,11 @@ export default function Informe() {
       setInforme(r.datos);
       setGuardadoEn(r.guardadoEn);
       setError(null);
+      setSinDatos(false);
     } catch (e) {
-      setError(mensajeError(e));
+      setInforme(null);
+      setSinDatos(esSinConexion(e));
+      setError(esSinConexion(e) ? null : mensajeError(e));
     } finally {
       setActualizando(false);
     }
@@ -163,6 +175,14 @@ export default function Informe() {
 
   const borrar = async () => {
     if (!edicion?.id) return;
+    const corto = edicion.descripcion.length > 40 ? `${edicion.descripcion.slice(0, 40)}…` : edicion.descripcion;
+    const ok = await confirmar({
+      titulo: textos.tecnicos.borrarTareaTitulo,
+      texto: textos.tecnicos.borrarTareaTexto.replace('{tarea}', corto),
+      si: textos.botones.borrarTarea,
+      peligro: true,
+    });
+    if (!ok) return;
     setGuardando(true);
     try {
       await borrarTarea(edicion.id);
@@ -237,12 +257,22 @@ export default function Informe() {
       </View>
       <Text style={estilosSeccion.ayuda}>{editable ? textos.ayudas.informeDiario : textos.mensajes.soloHoyYAyer}</Text>
 
+      {dialogo}
       {sesion ? <EstadoCola usuarioId={sesion.user.id} guardadoEn={guardadoEn} /> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       {aviso ? <Aviso tono="exito">{aviso}</Aviso> : null}
+      {sinDatos ? <Aviso tono="alerta">{textos.tecnicos.sinSenalSinDatosDia}</Aviso> : null}
+      {sinDatos || error ? (
+        <Boton variante="secundario" cargando={actualizando} onPress={() => void cargar()}>
+          {textos.botones.reintentar}
+        </Boton>
+      ) : null}
+      {!informe && !sinDatos && !error ? <Esqueleto tarjetas={3} alto={88} /> : null}
 
       {/* Con quién trabajó: hoy se puede cambiar; los otros días, solo se mira (ADR 154) */}
       {fecha === hoy ? <TarjetaCuadrilla alCambiar={cargar} alSaberCompaneros={setConAhora} /> : null}
+      {informe ? (
+        <>
       {informe?.cuadrillas.length ? (
         <Seccion titulo={textos.titulos.cuadrillas}>
           {informe.cuadrillas.map((c) => (
@@ -270,11 +300,11 @@ export default function Informe() {
               <Pressable
                 key={o.id}
                 accessibilityRole="button"
-                accessibilityLabel={`OT ${o.numero}: ${o.titulo}`}
+                accessibilityLabel={`${codigoOrden(o.numero)}: ${o.titulo}`}
                 onPress={() => router.push({ pathname: '/ot/[id]', params: { id: o.id } })}
                 style={({ pressed }) => [estilosSeccion.renglon, estilos.tocable, pressed && { backgroundColor: colores.marcaSuave }]}
               >
-                <Text style={estilos.titulo}>{`OT ${o.numero} · ${o.titulo}`}</Text>
+                <Text style={estilos.titulo}>{`${codigoOrden(o.numero)} · ${o.titulo}`}</Text>
                 <Text style={estilosSeccion.meta}>{[o.local, o.deTicket ? textos.etiquetas.otDeTicket : null].filter(Boolean).join(' · ')}</Text>
                 <View style={estilosSeccion.fila}>
                   <Insignia tono={e.tono} texto={e.texto} />
@@ -310,19 +340,110 @@ export default function Informe() {
               ) : null}
               {informe.solicitudes.some((s) => s.tareaId === t.id) ? (
                 <Text style={estilosSeccion.meta}>
-                  {`${textos.etiquetas.pedidos}: ${informe.solicitudes.filter((s) => s.tareaId === t.id).map((s) => `SOL ${s.numero} (${s.detalle})`).join(', ')}`}
+                  {`${textos.etiquetas.pedidos}: ${informe.solicitudes.filter((s) => s.tareaId === t.id).map((s) => `${codigoSolicitud(s.numero)} (${s.detalle})`).join(', ')}`}
                 </Text>
               ) : null}
             </Pressable>
           ))
         )}
-        {editable && !edicion ? (
-          <Boton onPress={() => void nueva()}>{textos.botones.agregarTarea}</Boton>
+        {editable ? (
+          <Boton grande onPress={() => void nueva()}>{textos.botones.agregarTarea}</Boton>
         ) : null}
       </Seccion>
 
+      {/* Recorrido (ADR 145): lo marca el sistema con el GPS */}
+      <Seccion titulo={textos.titulos.recorrido}>
+        <Text style={estilosSeccion.meta}>{textos.ayudas.recorrido}</Text>
+        {recorrido.length === 0 ? (
+          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinMiRecorrido}</Text>
+        ) : (
+          recorrido.map((t, n) => (
+            <View key={`${t.llegada ?? t.salida}-${n}`} style={estilosSeccion.renglon}>
+              <Text style={estilos.titulo}>{t.local ?? ''}</Text>
+              <Text style={estilosSeccion.meta}>
+                {[
+                  t.llegada ? `${textos.etiquetas.llego} ${horaLatina(t.llegada)}` : textos.etiquetas.llegoAntes,
+                  t.salida === null
+                    ? fecha === hoy ? textos.etiquetas.sigueAhi : null
+                    : t.sinUbicacion
+                      ? textos.etiquetas.sinUbicacionDesde.replace('{hora}', horaLatina(t.salida))
+                      : `${textos.etiquetas.seFue} ${horaLatina(t.salida)}`,
+                  t.minutos === null ? null : duracionCorta(t.minutos),
+                ].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+          ))
+        )}
+      </Seccion>
+
+      {/* Lo que se usó y lo que se pidió en el día (ADR 150) */}
+      <Seccion titulo={textos.titulos.materialesUsados}>
+        {!informe || informe.materiales.length === 0 ? (
+          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinMaterialesDelDia}</Text>
+        ) : (
+          informe.materiales.map((m, n) => (
+            <View key={`${m.hora}-${n}`} style={estilosSeccion.renglon}>
+              <Text style={estilos.titulo}>{`${cantidadMaterial(m)} · ${m.descripcion}`}</Text>
+              <Text style={estilosSeccion.meta}>
+                {[horaLatina(m.hora), m.otNumero ? codigoOrden(m.otNumero) : m.tarea, m.local].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+          ))
+        )}
+      </Seccion>
+
+      <Seccion titulo={textos.titulos.solicitudesDelDia}>
+        {!informe || informe.solicitudes.length === 0 ? (
+          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinSolicitudesDelDia}</Text>
+        ) : (
+          informe.solicitudes.map((s) => {
+            const e = ESTADO_SOLICITUD[s.estado as EstadoSolicitud] ?? { tono: 'neutro' as const, texto: s.estado };
+            return (
+              <View key={s.id} style={estilosSeccion.renglon}>
+                <Text style={estilos.titulo}>{`${codigoSolicitud(s.numero)}${s.otNumero ? ` · ${codigoOrden(s.otNumero)}` : ''}`}</Text>
+                {s.tarea ? <Text style={estilosSeccion.meta}>{`${textos.etiquetas.deLaTarea}: ${s.tarea}`}</Text> : null}
+                <Text style={estilosSeccion.texto}>{s.detalle}</Text>
+                {s.motivo ? <Text style={estilosSeccion.meta}>{s.motivo}</Text> : null}
+                <View style={estilosSeccion.fila}>
+                  <Insignia tono={e.tono} texto={e.texto} />
+                  {s.urgente ? <Insignia tono="peligro" texto={textos.estados.urgente} /> : null}
+                  <Text style={estilosSeccion.meta}>{horaLatina(s.creadoEn)}</Text>
+                </View>
+              </View>
+            );
+          })
+        )}
+      </Seccion>
+        </>
+      ) : null}
+      {/* La tarea se edita en una hoja que sube desde abajo (ADR 180): no se pierde el lugar en el informe */}
       {edicion ? (
-        <Seccion titulo={edicion.id ? textos.titulos.editarTarea : textos.titulos.nuevaTarea}>
+        <HojaInferior
+          visible
+          titulo={edicion.id ? textos.titulos.editarTarea : textos.titulos.nuevaTarea}
+          alCerrar={() => setEdicion(null)}
+          abajo={
+            <>
+              <Boton grande cargando={guardando} onPress={() => void guardar()}>
+                {textos.botones.guardarTarea}
+              </Boton>
+              <View style={estilos.filaBotones}>
+                <View style={{ flex: 1 }}>
+                  <Boton variante="secundario" deshabilitado={guardando} onPress={() => setEdicion(null)}>
+                    {textos.botones.cancelar}
+                  </Boton>
+                </View>
+                {edicion.id ? (
+                  <View style={{ flex: 1 }}>
+                    <Boton variante="peligro" deshabilitado={guardando} onPress={() => void (edicion.cargadaPor ? noEstuve() : borrar())}>
+                      {edicion.cargadaPor ? textos.botones.noEstuveEnTarea : textos.botones.borrarTarea}
+                    </Boton>
+                  </View>
+                ) : null}
+              </View>
+            </>
+          }
+        >
           {edicion.con.length ? (
             <Aviso tono="info">
               {edicion.id ? textos.ayudas.tareaDeCuadrilla : textos.ayudas.tareaParaCuadrilla.replace('{quienes}', nombresJuntos(edicion.con))}
@@ -346,7 +467,7 @@ export default function Informe() {
             <>
               <Campo etiqueta={textos.etiquetas.lugar} value={edicion.lugar} maxLength={200} placeholder="Taller, depósito, oficina…" onChangeText={(lugar) => setEdicion({ ...edicion, lugar })} />
               <Pressable accessibilityRole="button" onPress={() => setEdicion({ ...edicion, otro: false })} hitSlop={8}>
-                <Text style={estilos.enlace}>{textos.etiquetas.local}</Text>
+                <Text style={estilos.enlace}>{textos.tecnicos.elegirUnLocal}</Text>
               </Pressable>
             </>
           ) : (
@@ -420,84 +541,9 @@ export default function Informe() {
           <Boton variante="secundario" deshabilitado={guardando} onPress={() => void guardar(true)}>
             {textos.botones.pedirMateriales}
           </Boton>
-          <View style={estilos.separador} />
-          <Boton cargando={guardando} onPress={() => void guardar()}>
-            {textos.botones.guardarTarea}
-          </Boton>
-          {edicion.id ? (
-            <Boton variante="secundario" deshabilitado={guardando} onPress={() => void (edicion.cargadaPor ? noEstuve() : borrar())}>
-              {edicion.cargadaPor ? textos.botones.noEstuveEnTarea : textos.botones.borrarTarea}
-            </Boton>
-          ) : null}
-          <Boton variante="secundario" deshabilitado={guardando} onPress={() => setEdicion(null)}>
-            {textos.botones.cancelar}
-          </Boton>
-        </Seccion>
+        </HojaInferior>
       ) : null}
 
-      {/* Recorrido (ADR 145): lo marca el sistema con el GPS */}
-      <Seccion titulo={textos.titulos.recorrido}>
-        <Text style={estilosSeccion.meta}>{textos.ayudas.recorrido}</Text>
-        {recorrido.length === 0 ? (
-          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinMiRecorrido}</Text>
-        ) : (
-          recorrido.map((t, n) => (
-            <View key={`${t.llegada ?? t.salida}-${n}`} style={estilosSeccion.renglon}>
-              <Text style={estilos.titulo}>{t.local ?? ''}</Text>
-              <Text style={estilosSeccion.meta}>
-                {[
-                  t.llegada ? `${textos.etiquetas.llego} ${horaLatina(t.llegada)}` : textos.etiquetas.llegoAntes,
-                  t.salida === null
-                    ? fecha === hoy ? textos.etiquetas.sigueAhi : null
-                    : t.sinUbicacion
-                      ? textos.etiquetas.sinUbicacionDesde.replace('{hora}', horaLatina(t.salida))
-                      : `${textos.etiquetas.seFue} ${horaLatina(t.salida)}`,
-                  t.minutos === null ? null : duracionCorta(t.minutos),
-                ].filter(Boolean).join(' · ')}
-              </Text>
-            </View>
-          ))
-        )}
-      </Seccion>
-
-      {/* Lo que se usó y lo que se pidió en el día (ADR 150) */}
-      <Seccion titulo={textos.titulos.materialesUsados}>
-        {!informe || informe.materiales.length === 0 ? (
-          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinMaterialesDelDia}</Text>
-        ) : (
-          informe.materiales.map((m, n) => (
-            <View key={`${m.hora}-${n}`} style={estilosSeccion.renglon}>
-              <Text style={estilos.titulo}>{`${cantidadMaterial(m)} · ${m.descripcion}`}</Text>
-              <Text style={estilosSeccion.meta}>
-                {[horaLatina(m.hora), m.otNumero ? `OT ${m.otNumero}` : m.tarea, m.local].filter(Boolean).join(' · ')}
-              </Text>
-            </View>
-          ))
-        )}
-      </Seccion>
-
-      <Seccion titulo={textos.titulos.solicitudesDelDia}>
-        {!informe || informe.solicitudes.length === 0 ? (
-          <Text style={estilosSeccion.vacio}>{textos.mensajes.sinSolicitudesDelDia}</Text>
-        ) : (
-          informe.solicitudes.map((s) => {
-            const e = ESTADO_SOLICITUD[s.estado as EstadoSolicitud] ?? { tono: 'neutro' as const, texto: s.estado };
-            return (
-              <View key={s.id} style={estilosSeccion.renglon}>
-                <Text style={estilos.titulo}>{`SOL ${s.numero}${s.otNumero ? ` · OT ${s.otNumero}` : ''}`}</Text>
-                {s.tarea ? <Text style={estilosSeccion.meta}>{`${textos.etiquetas.deLaTarea}: ${s.tarea}`}</Text> : null}
-                <Text style={estilosSeccion.texto}>{s.detalle}</Text>
-                {s.motivo ? <Text style={estilosSeccion.meta}>{s.motivo}</Text> : null}
-                <View style={estilosSeccion.fila}>
-                  <Insignia tono={e.tono} texto={e.texto} />
-                  {s.urgente ? <Insignia tono="peligro" texto={textos.estados.urgente} /> : null}
-                  <Text style={estilosSeccion.meta}>{horaLatina(s.creadoEn)}</Text>
-                </View>
-              </View>
-            );
-          })
-        )}
-      </Seccion>
     </ScrollView>
   );
 }
@@ -510,7 +556,7 @@ const estilos = StyleSheet.create({
   titulo: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
   tocable: { paddingVertical: espacio.s, minHeight: ALTO_TACTIL, justifyContent: 'center' },
   etiqueta: { fontSize: letra.base, fontWeight: '600', color: colores.texto },
-  error: { fontSize: letra.chica, color: colores.peligro },
+  error: { fontSize: letra.base, color: colores.peligro, fontWeight: '700' },
   opcion: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -525,6 +571,7 @@ const estilos = StyleSheet.create({
   separador: { height: 1, backgroundColor: colores.borde, marginVertical: espacio.s },
   material: { gap: espacio.s, paddingBottom: espacio.m, borderBottomWidth: 1, borderBottomColor: colores.borde },
   fila: { flexDirection: 'row', gap: espacio.m },
+  filaBotones: { flexDirection: 'row', gap: 12 },
   textoOpcion: { fontSize: letra.base, color: colores.texto },
   enlace: { fontSize: letra.base, color: colores.marca, fontWeight: '600', textDecorationLine: 'underline', paddingVertical: espacio.s },
 });

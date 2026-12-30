@@ -44,7 +44,10 @@ export type RutaInicio = '/almanaque' | '/informe' | '/avisos' | '/auditorias' |
 
 export type IconoInicio =
   | 'assignment' | 'notifications' | 'fact-check' | 'handyman' | 'inventory-2' | 'add-shopping-cart'
-  | 'calendar-month' | 'storefront' | 'badge' | 'today' | 'event' | 'local-shipping';
+  | 'calendar-month' | 'storefront' | 'badge' | 'today' | 'event' | 'local-shipping' | 'build';
+
+/** Los botones del inicio van en dos grupos con título (ADR 180). */
+export type GrupoInicio = 'trabajo' | 'cosas';
 
 /** Un botón del inicio: ícono, nombre, una línea de detalle y la burbuja roja (0 = sin burbuja). */
 export interface BotonInicio {
@@ -53,6 +56,9 @@ export interface BotonInicio {
   detalle: string;
   icono: IconoInicio;
   cantidad: number;
+  grupo: GrupoInicio;
+  /** El detalle va en rojo solo si es urgente o está vencido (ADR 180); si no, en el color de la marca. */
+  alerta: boolean;
 }
 
 const t = textos.inicio;
@@ -68,11 +74,15 @@ export function horarioTurno(turno: TurnoApp): string {
  * Los botones que ve cada persona según sus permisos (public.mis_permisos), en un orden fijo:
  * primero el trabajo, después lo que tiene encima, después lo de la cuenta.
  */
-export function botonesInicio(permisos: ReadonlySet<string>, r: ResumenApp, otAbiertas: number): BotonInicio[] {
-  const b: BotonInicio[] = [];
+export function botonesInicio(permisos: ReadonlySet<string>, r: ResumenApp, otAbiertas: number, otAtrasadas = 0): BotonInicio[] {
+  const lista: Array<Omit<BotonInicio, 'grupo' | 'alerta'> & { alerta?: boolean }> = [];
+  const b = lista;
   if (permisos.has('ordenes.ejecutar') || permisos.has('ordenes.ver')) {
-    // Almanaque (ADR 146): reemplaza a Mis OT; el mes con las OT de cada día, hechas y por hacer.
-    b.push({ ruta: '/almanaque', titulo: t.almanaque, icono: 'event', cantidad: otAbiertas, detalle: contar(otAbiertas, t.otUna, t.otVarias, t.otNinguna) });
+    // Mis OT (el almanaque, ADR 146). Tener OT abiertas es lo normal: la burbuja roja es solo para las atrasadas (ADR 180).
+    b.push({
+      ruta: '/almanaque', titulo: t.misOt, icono: 'build', cantidad: otAtrasadas, alerta: otAtrasadas > 0,
+      detalle: otAtrasadas > 0 ? contar(otAtrasadas, textos.tecnicos.atrasadaUna, textos.tecnicos.atrasadasVarias, '') : contar(otAbiertas, t.otUna, t.otVarias, t.otNinguna),
+    });
   }
   // Informe diario (ADR 144): las OT del día y las otras tareas que carga el técnico.
   if (permisos.has('informe_diario.cargar')) {
@@ -105,8 +115,15 @@ export function botonesInicio(permisos: ReadonlySet<string>, r: ResumenApp, otAb
     b.push({ ruta: '/locales', titulo: t.locales, icono: 'storefront', cantidad: 0, detalle: contar(r.locales, t.localUno, t.localesVarios, '') });
   }
   b.push({ ruta: '/perfil', titulo: t.credencial, icono: 'badge', cantidad: 0, detalle: t.credencialDetalle });
-  return b;
+  return lista.map((x) => ({ ...x, grupo: GRUPO[x.ruta], alerta: x.alerta ?? (x.cantidad > 0 && ALERTA_SI_HAY.includes(x.ruta)) }));
 }
+
+const GRUPO: Record<RutaInicio, GrupoInicio> = {
+  '/almanaque': 'trabajo', '/informe': 'trabajo', '/avisos': 'trabajo', '/pedir': 'trabajo', '/materiales': 'trabajo',
+  '/vehiculo': 'cosas', '/a-cargo': 'cosas', '/auditorias': 'cosas', '/turnos': 'cosas', '/locales': 'cosas', '/perfil': 'cosas',
+};
+/** Donde lo pendiente es algo que ya hay que hacer (firmar, devolver, responder): el detalle va en rojo. */
+const ALERTA_SI_HAY: RutaInicio[] = ['/a-cargo', '/auditorias', '/vehiculo'];
 
 /** La OT para "Ahora": la que está en curso; si no, la devuelta; si no, la próxima por fecha y prioridad. */
 export function ordenDeAhora(ordenadas: OrdenApp[]): OrdenApp | null {
