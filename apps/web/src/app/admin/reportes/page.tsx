@@ -116,12 +116,13 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
           {textos.botones.filtrarReporte}
         </Boton>
         <nav aria-label={textos.etiquetas.atajosPeriodo} className="flex flex-wrap gap-2">
-          {atajosPeriodo().map((a) => (
-            // Los rangos rápidos, todos iguales y el elegido marcado (auditoría de diseño, hallazgo 19).
+          {atajosPeriodo().map((a, i, todos) => (
+            // Los rangos rápidos, todos iguales y el elegido marcado (auditoría de diseño, hallazgo 19). Si dos dan el
+            // mismo rango (el día 30 de un mes de 30, "Este mes" y "Últimos 30 días"), se marca solo el primero.
             <Link
               key={a.clave}
               href={`/admin/reportes?desde=${a.desde}&hasta=${a.hasta}`}
-              aria-current={a.desde === periodo.desde && a.hasta === periodo.hasta ? 'true' : undefined}
+              aria-current={todos.findIndex((x) => x.desde === periodo.desde && x.hasta === periodo.hasta) === i ? 'true' : undefined}
               className="inline-flex min-h-11 items-center rounded-full border border-borde px-4 font-semibold hover:bg-superficie aria-[current]:border-marca aria-[current]:bg-marca aria-[current]:text-sobre-marca sm:min-h-9"
             >
               {textos.botones[a.clave]}

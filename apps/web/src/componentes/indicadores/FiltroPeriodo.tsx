@@ -25,11 +25,12 @@ export function FiltroPeriodo({ ruta, periodo, fijos = {}, ayuda, boton = textos
           {boton}
         </Boton>
         <nav aria-label={textos.etiquetas.atajosPeriodo} className="-mx-3 flex flex-wrap sm:mx-0 sm:gap-2">
-          {atajosPeriodo().map((a) => (
+          {atajosPeriodo().map((a, i, todos) => (
             <BotonEnlace
               key={a.clave}
               href={`${ruta}?${new URLSearchParams({ ...fijos, desde: a.desde, hasta: a.hasta })}`}
-              variante={a.desde === periodo.desde && a.hasta === periodo.hasta ? 'secundario' : 'terciario'}
+              // Si dos atajos dan el mismo rango, se marca solo el primero.
+              variante={todos.findIndex((x) => x.desde === periodo.desde && x.hasta === periodo.hasta) === i ? 'secundario' : 'terciario'}
             >
               {textos.botones[a.clave]}
             </BotonEnlace>
