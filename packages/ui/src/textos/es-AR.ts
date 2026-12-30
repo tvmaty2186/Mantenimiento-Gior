@@ -2893,6 +2893,16 @@ export const textos = {
     registrarOtro: 'Registrar otro',
     verStock: 'Ver stock',
     enlaceInvitacion: 'Enlace',
+    // Pestañas de las fichas
+    pestEquipos: 'Equipos',
+    pestDatos: 'Datos y ubicación',
+    pestPersonal: 'Personal',
+    pestImagen: 'Imagen',
+    pestDatosEquipo: 'Datos',
+    pestTrasladar: 'Trasladar',
+    pestEtiqueta: 'Etiqueta QR',
+    partesLocal: 'Partes del local',
+    partesEquipo: 'Partes del equipo',
     // Importar
     nadaParaImportar: 'No hay filas para importar: corregí las marcadas o subí otro archivo.',
     columnaProblema: 'Problema',

@@ -18,6 +18,8 @@ test.describe('Locales y equipos', () => {
 
     await expect(page).toHaveURL(/\/admin\/locales\/loc-.+\?creado=1/);
     await expect(page.getByRole('heading', { level: 1, name: 'Local de prueba Núñez' })).toBeVisible();
+    // La ficha abre en Equipos (ADR 184); la ubicación está en "Datos y ubicación".
+    await page.getByRole('link', { name: 'Datos y ubicación' }).click();
     await expect(page.getByText('Validada').first()).toBeVisible();
     await page.goto('/admin/locales');
     await expect(page.getByRole('link', { name: 'Local de prueba Núñez', exact: true })).toBeVisible();
@@ -53,7 +55,7 @@ test.describe('Locales y equipos', () => {
 
   test('validar una ubicación provisoria', async ({ page }) => {
     await ingresar(page);
-    await page.goto('/admin/locales/loc-belgrano');
+    await page.goto('/admin/locales/loc-belgrano?ver=datos');
     await page.getByRole('button', { name: 'Validar ubicación' }).click();
     await expect(page.getByText('La ubicación quedó validada.')).toBeVisible();
   });
@@ -73,7 +75,7 @@ test.describe('Locales y equipos', () => {
 
   test('trasladar un equipo deja el historial', async ({ page }) => {
     await ingresar(page);
-    await page.goto('/admin/equipos/eq-emp-demo-1-4');
+    await page.goto('/admin/equipos/eq-emp-demo-1-4?ver=trasladar');
     await elegirEnDesplegable(page, 'Local de destino', 'Recoleta Shopping Gastronómico Patio Norte');
     await page.getByLabel('Motivo').fill('Se necesita en el patio de comidas');
     await page.getByRole('button', { name: 'Trasladar' }).click();

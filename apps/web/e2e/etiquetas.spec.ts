@@ -8,7 +8,7 @@ test.describe('Etiquetas QR compradas (ya impresas)', () => {
 
   test('asignar una etiqueta escaneada y abrir el equipo con ella', async ({ page }) => {
     await ingresar(page);
-    await page.goto('/admin/equipos/eq-emp-demo-1-9');
+    await page.goto('/admin/equipos/eq-emp-demo-1-9?ver=etiqueta');
     // Un lector de QR escribe el contenido y termina con Enter.
     await page.getByLabel('Código de la etiqueta').fill('https://otra-imprenta.com/e/000777');
     await page.getByLabel('Código de la etiqueta').press('Enter');
@@ -21,7 +21,7 @@ test.describe('Etiquetas QR compradas (ya impresas)', () => {
 
   test('una etiqueta en uso o inválida no se asigna', async ({ page }) => {
     await ingresar(page);
-    await page.goto('/admin/equipos/eq-emp-demo-1-10');
+    await page.goto('/admin/equipos/eq-emp-demo-1-10?ver=etiqueta');
     await page.getByLabel('Código de la etiqueta').fill('000777');
     await page.getByRole('button', { name: 'Asignar etiqueta' }).click();
     await expect(page.getByText('Esa etiqueta ya está en uso en otro equipo. Usá otra.')).toBeVisible();
@@ -51,7 +51,7 @@ test.describe('Etiquetas QR compradas (ya impresas)', () => {
   test('sección de etiqueta: diseño en celular', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await ingresar(page);
-    await page.goto('/admin/equipos/eq-emp-demo-1-5');
+    await page.goto('/admin/equipos/eq-emp-demo-1-5?ver=etiqueta');
     await page.getByRole('button', { name: 'Escanear QR' }).click();
     await expect(page.getByText(/no lee QR con la cámara|No se pudo abrir la cámara|Apuntá la cámara/)).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));

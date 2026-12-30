@@ -67,7 +67,7 @@ test.describe('Marca del sistema', () => {
     await expect(logo.getByText('Elegí una imagen o tildá Quitar la imagen.')).toBeVisible();
 
     // Imagen del local: Caballito no tiene; se sube una y después se quita.
-    await page.goto('/admin/locales/loc-caballito');
+    await page.goto('/admin/locales/loc-caballito?ver=imagen');
     const imagen = page.getByRole('region', { name: 'Imagen del local' });
     await expect(imagen.getByText('Sin imagen')).toBeVisible();
     await imagen.getByLabel(/^Imagen nueva/).setInputFiles({ name: 'frente.png', mimeType: 'image/png', buffer: PNG });
