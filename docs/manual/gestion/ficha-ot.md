@@ -10,6 +10,12 @@ Los datos de la OT (arriba) usan los mismos campos que `nueva-ot.md`: **Fecha (o
 separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. La **Hora** se escribe (hh:mm) o se elige con los atajos
 **09:00**, **14:00** y **18:00** (grupo "Horas comunes").
 
+## Lista de órdenes de trabajo (ADR 183)
+La lista abre en **Pendientes** (todo menos validadas y canceladas). Arriba, pestañas con el número de cada una:
+**Pendientes**, **Sin asignar**, **De hoy**, **Vencidas**, **Para validar**, **Cerradas** y **Todas**. Las tarjetas de
+Inicio y del Tablero abren la pestaña que corresponde. En **Pendientes**, si hay OT sin técnico, el aviso amarillo
+suma **Cómo se asignan**, que abre Despacho (si podés configurarlo).
+
 ## Orden de la ficha (ADR 183)
 Siempre en el mismo orden, sea cual sea el estado:
 1. **← Órdenes de trabajo**, el título y **OT en PDF** (arriba a la derecha).

@@ -79,7 +79,7 @@ test.describe('Pedidos', () => {
     const url = page.url();
     await ingresar(page);
     await page.goto(url);
-    await page.getByRole('button', { name: 'Parte o para retirar' }).click();
+    await page.getByRole('button', { name: 'Parte o retiro' }).click();
     await page.getByLabel('Le aviso para que pase a retirarlo').check();
     await page.getByRole('button', { name: 'Avisar que está listo' }).click();
     await expect(page.getByText('Listo. Le avisamos a Tomás Técnico que pase a retirarlo.')).toBeVisible();

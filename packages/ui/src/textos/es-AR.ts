@@ -2521,7 +2521,7 @@ export const textos = {
     enCompras: 'En compras',
     faltaFirmar: 'Falta firmar',
     cerrados: 'Cerrados',
-    otraForma: 'Parte o para retirar',
+    otraForma: 'Parte o retiro',
     aCompras: 'A compras',
     llego: 'Llegó',
     elegirHerramienta: 'Elegir herramienta',

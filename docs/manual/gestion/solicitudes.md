@@ -31,7 +31,7 @@ Van agrupadas en **Urgentes** (tarjeta roja, siempre arriba), **Hoy**, **Ayer**,
 | Ya entregado: N | Texto | Lo que ya se le dio de ese renglón | Si se entregó una parte |
 | Entregar (con la cantidad si es un solo artículo, ej. "Entregar 2 caja") | Botón | Entrega todo lo que falta, en mano, en un toque. El depósito se elige solo. Con un solo artículo dice cuánto entrega (ADR 183) | Permiso `entregas.registrar` |
 | Elegir herramienta | Botón | Abre el pedido en **Prestar o asignar** | Pedidos de herramienta, con permiso para administrarlas |
-| Parte o para retirar | Botón | Abre la ventana para dar una parte, avisar que lo retire o elegir el depósito. Antes se llamaba **Otra forma** | Permiso `entregas.registrar` |
+| Parte o retiro | Botón | Abre la ventana para dar una parte, avisar que lo retire o elegir el depósito. Antes se llamaba **Otra forma** | Permiso `entregas.registrar` |
 | A compras | Botón | Lo pasa a **En compras** | En Por resolver |
 | Llegó | Botón | Lo vuelve a **Por resolver** | En compras, permiso `solicitudes.gestionar_area` |
 | Rechazar / Cancelar pedido | Botón | Lo cierra sin entregar (abre una ventana) | Quien lo resuelve / quien lo pidió, antes de que esté listo |
@@ -40,7 +40,7 @@ Van agrupadas en **Urgentes** (tarjeta roja, siempre arriba), **Hoy**, **Ayer**,
 | Confirmar y firmar | Botón | Lleva a firmar | Si es para vos |
 | Ver detalle · SOL-000008 | Enlace | Abre el pedido | Siempre |
 
-### Ventana Entregar a … (Parte o para retirar)
+### Ventana Entregar a … (Parte o retiro)
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
 | Se lo doy ahora y firma en su app / Le aviso para que pase a retirarlo | Opciones | Cómo se entrega. Viene la primera |
@@ -116,7 +116,7 @@ Si te equivocaste, tocá **Deshacer** en el mismo cartel.
 **Captura:** `gestion/pedidos/entregar`
 
 ### Dar una parte, o avisar que lo pase a buscar (pañol)
-1. En la tarjeta, tocá **Parte o para retirar**.
+1. En la tarjeta, tocá **Parte o retiro**.
 2. Para una parte, bajá **Cuánto sale ahora** (ejemplo: de `6` a `2`). Si lo demás hay que comprarlo, tildá **Lo que no sale ahora, pasarlo a compras**.
 3. Para que lo retire, elegí **Le aviso para que pase a retirarlo**.
 4. Tocá **Entregar** o **Avisar que está listo**.
@@ -182,7 +182,7 @@ Si no tildaste nada: "Elegí al menos un artículo para el mail.". Con cantidad 
 | De Cinta aisladora falta entregar 6. | Pusiste más de lo que falta | Bajala |
 | Poné cuánto sale de al menos un renglón. | Todas las cantidades en 0 | Poné cuánto sale |
 | Este pedido ya no se puede entregar. | Otra persona ya lo cerró | Recargá la página |
-| Elegí la herramienta. / No hay herramientas disponibles para entregar. | Falta elegirla, o están todas ocupadas | Elegila, o usá **Parte o para retirar** |
+| Elegí la herramienta. / No hay herramientas disponibles para entregar. | Falta elegirla, o están todas ocupadas | Elegila, o usá **Parte o retiro** |
 | El registro fue modificado por otra persona. Volvé a cargarlo. | Otra persona lo tocó al mismo tiempo | Recargá la página |
 
 ## Datos demo

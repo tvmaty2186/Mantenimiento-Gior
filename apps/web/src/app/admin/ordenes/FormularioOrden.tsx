@@ -422,7 +422,7 @@ export function FormularioOrden({
                       type="button"
                       aria-pressed={hora === h}
                       onClick={() => setHora(h)}
-                      className="numeros inline-flex min-h-9 items-center rounded-full border border-borde px-3 text-sm hover:bg-superficie-2 aria-pressed:border-marca aria-pressed:bg-marca-suave aria-pressed:font-semibold"
+                      className="numeros inline-flex min-h-11 items-center rounded-full border border-borde px-3 text-sm hover:bg-superficie-2 sm:min-h-9 aria-pressed:border-marca aria-pressed:bg-marca-suave aria-pressed:font-semibold"
                     >
                       {h}
                     </button>
