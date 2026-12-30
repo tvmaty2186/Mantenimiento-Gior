@@ -257,7 +257,6 @@ export default function Informe() {
       </View>
       <Text style={estilosSeccion.ayuda}>{editable ? textos.ayudas.informeDiario : textos.mensajes.soloHoyYAyer}</Text>
 
-      {dialogo}
       {sesion ? <EstadoCola usuarioId={sesion.user.id} guardadoEn={guardadoEn} /> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       {aviso ? <Aviso tono="exito">{aviso}</Aviso> : null}
@@ -541,6 +540,8 @@ export default function Informe() {
           <Boton variante="secundario" deshabilitado={guardando} onPress={() => void guardar(true)}>
             {textos.botones.pedirMateriales}
           </Boton>
+          {/* Dentro de la hoja: si no, la pregunta queda tapada por ella. */}
+          {dialogo}
         </HojaInferior>
       ) : null}
 

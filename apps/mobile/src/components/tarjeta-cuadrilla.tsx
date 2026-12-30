@@ -77,7 +77,7 @@ export function TarjetaCuadrilla({ alCambiar, alSaberCompaneros }: { alCambiar?:
         // Sin vehículos, una sola línea (ADR 180): lo importante del inicio queda más arriba.
         <View style={[estilos.linea, { backgroundColor: colores.fondo, borderColor: colores.borde }]} accessibilityLabel={textos.mensajes.hoyTrabajasSolo}>
           <MaterialIcons name="person" size={24} color={colores.texto} />
-          <Text style={[estilos.detalle, { flex: 1 }]} numberOfLines={1}>
+          <Text style={[estilos.detalle, { flex: 1 }]}>
             {textos.mensajes.hoyTrabajasSolo}
           </Text>
           <Pressable accessibilityRole="button" onPress={() => router.push('/cuadrilla')} style={estilos.enlace}>
