@@ -29,9 +29,9 @@ Van agrupadas en **Urgentes** (tarjeta roja, siempre arriba), **Hoy**, **Ayer**,
 | `2 caja Guantes de nitrilo` | Renglones | Lo que falta darle, con talle, observaciones y foto si tiene | Siempre |
 | Hay N / Figuran N / No figura stock | Insignia | Lo que dice el sistema en los depósitos: alcanza (verde), no alcanza o no figura (amarillo). Es solo un dato: **se puede entregar igual** | Con control de stock y artículo del catálogo |
 | Ya entregado: N | Texto | Lo que ya se le dio de ese renglón | Si se entregó una parte |
-| Entregar | Botón | Entrega todo lo que falta, en mano, en un toque. El depósito se elige solo | Permiso `entregas.registrar` |
+| Entregar (con la cantidad si es un solo artículo, ej. "Entregar 2 caja") | Botón | Entrega todo lo que falta, en mano, en un toque. El depósito se elige solo. Con un solo artículo dice cuánto entrega (ADR 183) | Permiso `entregas.registrar` |
 | Elegir herramienta | Botón | Abre el pedido en **Prestar o asignar** | Pedidos de herramienta, con permiso para administrarlas |
-| Otra forma | Botón | Abre la ventana para dar una parte, avisar que lo retire o elegir el depósito | Permiso `entregas.registrar` |
+| Parte o para retirar | Botón | Abre la ventana para dar una parte, avisar que lo retire o elegir el depósito. Antes se llamaba **Otra forma** | Permiso `entregas.registrar` |
 | A compras | Botón | Lo pasa a **En compras** | En Por resolver |
 | Llegó | Botón | Lo vuelve a **Por resolver** | En compras, permiso `solicitudes.gestionar_area` |
 | Rechazar / Cancelar pedido | Botón | Lo cierra sin entregar (abre una ventana) | Quien lo resuelve / quien lo pidió, antes de que esté listo |
@@ -40,7 +40,7 @@ Van agrupadas en **Urgentes** (tarjeta roja, siempre arriba), **Hoy**, **Ayer**,
 | Confirmar y firmar | Botón | Lleva a firmar | Si es para vos |
 | Ver detalle · SOL-000008 | Enlace | Abre el pedido | Siempre |
 
-### Ventana Entregar a … (Otra forma)
+### Ventana Entregar a … (Parte o para retirar)
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
 | Se lo doy ahora y firma en su app / Le aviso para que pase a retirarlo | Opciones | Cómo se entrega. Viene la primera |
@@ -74,8 +74,9 @@ Arriba están los mismos botones de la tarjeta. Debajo:
 | De la tarea | Dato (enlace) | La tarea del informe diario desde la que se pidió (ADR 151). Demo: SOL-000009 | Si se pidió desde una tarea |
 | Lo pedido (1 ítem / N ítems) | Tabla | **Ítem**, foto, **Descripción** (con observaciones), **Talle**, **Cantidad** y **Unidad** | Siempre |
 | Entregado / En camino / Falta | Columnas | Lo firmado, lo que espera la firma y lo que falta | Si ya salió algo |
-| Reservado / En pañol | Columnas | Lo apartado para este pedido y lo que hay en los depósitos | Con control de stock |
+| Reservado / Stock | Columnas | Lo apartado para este pedido y lo que hay en los depósitos | Con control de stock |
 | Prestar o asignar | Sección | Elegir la herramienta con código y entregarla | Pedidos de herramienta |
+| Pedir por mail lo que falta (hay stock) | Sección plegada | Cuando hay stock en pañol para todo lo que falta, **Pedir por mail** viene cerrada, en gris: lo normal es entregar. Tocala para abrirla | Si falta stock de algo, aparece abierta |
 | Pedir por mail · Qué va en el mail | Casillas y Cantidad (unidad) | Una casilla por artículo que falta entregar, tildada, con lo que falta. Destildá lo que no pedís y cambiá la cantidad si pedís otra | Pedido abierto con algo por entregar, para compras o pañol |
 | Para (mail) | Texto (opcional) | A quién va (varios, separados con coma o punto y coma). Trae lo de la última vez. Al escribir, abajo aparece la lista **Mails usados antes** con las direcciones ya usadas en esa PC que coinciden: tocá una y queda puesta con una coma para sumar otra | Sin direcciones usadas que coincidan, no aparece la lista |
 | Texto para el mail | Texto (opcional) | Una línea que se agrega al mail y al PDF | — |
@@ -115,7 +116,7 @@ Si te equivocaste, tocá **Deshacer** en el mismo cartel.
 **Captura:** `gestion/pedidos/entregar`
 
 ### Dar una parte, o avisar que lo pase a buscar (pañol)
-1. En la tarjeta, tocá **Otra forma**.
+1. En la tarjeta, tocá **Parte o para retirar**.
 2. Para una parte, bajá **Cuánto sale ahora** (ejemplo: de `6` a `2`). Si lo demás hay que comprarlo, tildá **Lo que no sale ahora, pasarlo a compras**.
 3. Para que lo retire, elegí **Le aviso para que pase a retirarlo**.
 4. Tocá **Entregar** o **Avisar que está listo**.
@@ -138,12 +139,12 @@ pedido se cierra; si falta alguna, el historial dice "Falta 1.".
 ### Rechazar o cancelar
 1. En la tarjeta, tocá **Rechazar**.
 2. Elegí **Rechazar: no se va a dar** (el **Motivo** es obligatorio) o **Cancelar: ya no hace falta**.
-3. Tocá **Confirmar**.
+3. Tocá **Rechazar pedido** (o **Cancelar pedido**, si elegiste cancelar). **No, dejar como está** cierra la ventana.
 **Resultado:** le llega el aviso a quien lo pidió. Quien lo pidió puede tocar **Cancelar pedido** mientras no esté listo para retirar.
 **Captura:** `gestion/pedidos/rechazar`
 
 ### Pedir por mail lo de un pedido (todo o una parte)
-1. Abrí el pedido y bajá a **Pedir por mail**.
+1. Abrí el pedido y bajá a **Pedir por mail** (si dice **Pedir por mail lo que falta (hay stock)**, tocalo para abrirlo).
 2. En **Qué va en el mail**, destildá lo que no pedís (ejemplo: dejá solo `Cinta aisladora`) y corregí la **Cantidad** si hace falta.
 3. Escribí **Para (mail)** (ejemplo: `compras@empresa.com`): si ya lo usaste, escribí unas letras (ejemplo: `comp`) y tocalo en **Mails usados antes**. Si querés, un **Texto para el mail**.
 4. Tocá **Armar mail con PDF**. El navegador baja `SOL-000008.eml`: abrilo (en la barra de descargas) y Outlook muestra
@@ -181,7 +182,7 @@ Si no tildaste nada: "Elegí al menos un artículo para el mail.". Con cantidad 
 | De Cinta aisladora falta entregar 6. | Pusiste más de lo que falta | Bajala |
 | Poné cuánto sale de al menos un renglón. | Todas las cantidades en 0 | Poné cuánto sale |
 | Este pedido ya no se puede entregar. | Otra persona ya lo cerró | Recargá la página |
-| Elegí la herramienta. / No hay herramientas disponibles para entregar. | Falta elegirla, o están todas ocupadas | Elegila, o usá **Otra forma** |
+| Elegí la herramienta. / No hay herramientas disponibles para entregar. | Falta elegirla, o están todas ocupadas | Elegila, o usá **Parte o para retirar** |
 | El registro fue modificado por otra persona. Volvé a cargarlo. | Otra persona lo tocó al mismo tiempo | Recargá la página |
 
 ## Datos demo

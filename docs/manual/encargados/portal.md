@@ -25,7 +25,8 @@ Está pensado para el celular. Para tenerlo como una app: en el navegador, menú
 | Avisos | Botón | Abre **Avisos**. Dice "N sin leer" o "Al día" | – |
 | Mi legajo | Botón | Abre **Mi legajo** ("Tus datos y contraseña") | – |
 | Burbuja roja con un número | Marca | Lo pendiente: pedidos para firmar, equipos con problemas o avisos sin leer | Si no hay nada pendiente |
-| Campanita, persona y **Salir** (arriba) | Botones | Avisos, Mi legajo y salir del sistema | – |
+| Campanita y tu cuenta (círculo con tus iniciales, arriba) | Botones | La campanita abre Avisos. Tu cuenta abre un menú con **Mi legajo**, **Mis avisos**, **Ayuda** (en el celular) y, al final, **Salir** (ADR 183) | – |
+| ← Mi local | Enlace con flecha | En la ficha de un pedido, vuelve al inicio del portal. En esa pantalla no aparece además **Volver** | Fuera de la ficha del pedido |
 
 **Captura:** `encargados/portal/inicio`
 

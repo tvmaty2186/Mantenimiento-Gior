@@ -23,3 +23,5 @@
 - Si nadie sirve, avisa "Sin técnico disponible" a quien gestiona.
 - En manual, una OT **inmediata** avisa "Urgente para asignar".
 - Al técnico le llega el aviso recién cuando queda asignado.
+
+**Minutos para responder** ocupa un campo angosto (ADR 183). Con el modo **Manual**, **Pasar tickets solos a OT** se ve apagado.

@@ -16,11 +16,11 @@ hay pedidos por resolver, arriba aparece "Hay 4 pedidos por resolver. Si es para
 | Sale del depósito | Lista desplegable | De qué depósito se descuenta. Es opcional: "Si no elegís, sale del que tenga." | Solo en mano, con control de stock, más de un depósito y al menos un artículo |
 | Dónde retira | Lista desplegable con Buscar | Solo con **Lo retira en un pañol**. Pañol, depósito o taller donde lo retira. Si hay uno solo, ya viene elegido. Si no está, **+ Nuevo sitio** (abajo de la lista) abre la ventana "Nuevo sitio" con lo que escribiste como nombre; completá latitud, longitud y tipo y tocá **Crear**: queda elegido sin salir de la entrega | **+ Nuevo sitio** solo con permiso `configuracion.administrar` |
 | Qué se entrega | Sección | Un renglón por cosa | — |
-| Artículo N | Lista desplegable con Buscar (opcional) | Artículo del stock ("código · nombre"; se puede buscar por código). Tocar el elegido lo quita | — |
+| Artículo N del stock | Lista desplegable con Buscar | Artículo del stock ("código · nombre"; se puede buscar por código). Tocar el elegido lo quita. Ayuda del primero: "Elegí un artículo del stock o escribí la descripción: uno de los dos." | — |
 | Descripción u observaciones | Texto (opcional con artículo elegido) | Sin artículo, qué es. Con artículo, una aclaración (ejemplo: `Los de puño largo`): el técnico la ve antes de firmar y queda en la constancia | — |
 | Categoría | Lista | Tipo de cosa | Con artículo elegido toma la del artículo y queda deshabilitada |
 | Cantidad | Número | Cuánto. Con artículo elegido muestra su unidad (ejemplo: "Cantidad (caja)") | — |
-| Quitar N | Botón (tacho) | Saca el renglón | Deshabilitado si hay un solo renglón |
+| Quitar N | Botón (tacho) | Saca el renglón | No aparece si hay un solo renglón (ADR 183) |
 | Agregar renglón | Botón | Suma otro renglón (hasta 50) | — |
 | Nota | Texto (opcional) | Aclaraciones | — |
 | Entregar ahora | Botón | Registra la entrega en mano y le avisa al técnico para que confirme y firme | Solo en mano |
@@ -30,7 +30,7 @@ hay pedidos por resolver, arriba aparece "Hay 4 pedidos por resolver. Si es para
 ### Entregar algo en mano
 1. Tocá **Entregar algo**. **Cómo se entrega** ya viene en **En mano: firma en su app**.
 2. Elegí el **Técnico** (ejemplo: `Tomás Técnico`).
-3. En **Artículo 1** elegí el artículo (ejemplo: `Guantes de nitrilo`) o escribí qué es en **Descripción u observaciones** (ejemplo: `Zapatos de seguridad`). Completá la **Cantidad**.
+3. En **Artículo 1 del stock** elegí el artículo (ejemplo: `Guantes de nitrilo`) o escribí qué es en **Descripción u observaciones** (ejemplo: `Zapatos de seguridad`). Completá la **Cantidad**.
 4. Tocá **Entregar ahora**. Se puede entregar aunque no figure stock.
 **Resultado:** aparece "Listo. Le avisamos al técnico para que confirme y firme en su app." y la entrega queda **Por confirmar**.
 Con control de stock, ya se descontó del depósito. Cuando el técnico firma, pasa a **Entregada** y te llega el aviso.
@@ -42,6 +42,13 @@ Con control de stock, ya se descontó del depósito. Cuando el técnico firma, p
 la firma. Si el técnico avisó que no le llegó, queda **Cancelada** con lo que contó y el stock vuelve.
 **Captura:** `gestion/entregas/por-confirmar`
 
+### Editar o cancelar una entrega pendiente (ADR 183)
+1. Abrí la entrega. Con pantalla grande, **Qué se entrega** queda a la izquierda y **Editar** a la derecha.
+2. Para cambiarla, tocá **Editar** (botón), corregí y guardá.
+3. Para anularla, tocá **Cancelar entrega** (en rojo, al pie), escribí el motivo y confirmá.
+**Resultado:** la entrega queda como la dejaste o **Cancelada** (con control de stock, vuelve al depósito).
+**Captura:** `gestion/entregas/editar-cancelar`
+
 ### Confirmar desde el panel (técnico)
 1. Si sos el técnico y entrás al panel, abrí el aviso o la entrega: aparece **Confirmá que lo recibiste**.
 2. Firmá en el recuadro y tocá **Confirmar y firmar**. Aparece "Listo. Quedó firmado que lo recibiste.".
@@ -52,7 +59,7 @@ la firma. Si el técnico avisó que no le llegó, queda **Cancelada** con lo que
 1. Tocá **Entregar algo** y elegí **Lo retira en un pañol**.
 2. Tocá **Técnico**, escribí parte del nombre y elegilo (ejemplo: `Tamara Técnica`).
 3. Elegí **Dónde retira** (ejemplo: `Taller y pañol Barracas`).
-4. En **Artículo 1** escribí el código o el nombre (ejemplo: `gua`) y elegí `GUA-NIT · Guantes de nitrilo`. Completá la **Cantidad**.
+4. En **Artículo 1 del stock** escribí el código o el nombre (ejemplo: `gua`) y elegí `GUA-NIT · Guantes de nitrilo`. Completá la **Cantidad**.
 5. Para algo que no está en el stock, tocá **Agregar renglón** y escribí qué es en **Descripción u observaciones** (ejemplo: `Taladro percutor`) y la **Categoría**.
 6. Tocá **Crear entrega**. Aparece "Listo. Le avisamos al técnico.".
 

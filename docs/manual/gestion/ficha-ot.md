@@ -7,7 +7,28 @@ dónde estaba.
 Las otras partes de la ficha tienen su propia ficha: técnicos (`asignar-tecnicos.md`), fotos y archivos
 (`fotos-y-archivos.md`), informe (`informe-de-trabajo.md`) y **Tickets de esta OT** (`tickets-en-una-ot.md`).
 Los datos de la OT (arriba) usan los mismos campos que `nueva-ot.md`: **Fecha (opcional)** y **Hora (opcional)** van
-separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. **Guardar OT** guarda los cambios.
+separadas (ADR 133); sin hora, la OT queda para ese día, sin hora. La **Hora** se escribe (hh:mm) o se elige con los atajos
+**09:00**, **14:00** y **18:00** (grupo "Horas comunes").
+
+## Orden de la ficha (ADR 183)
+Siempre en el mismo orden, sea cual sea el estado:
+1. **← Órdenes de trabajo**, el título y **OT en PDF** (arriba a la derecha).
+2. La barra de pasos (Nueva → Asignada → En curso → Para validar → Validada) y los botones de lo que sigue (por ejemplo
+   **Validar** o **Devolver**). La insignia de estado solo aparece aparte si la OT está pausada, devuelta o cancelada.
+3. **Técnicos asignados** y **Proveedor** a la izquierda; **Datos de la OT** a la derecha (en pantallas grandes).
+4. Lo que contó el local, equipos, formularios, repuestos, cierre, conformidad, fotos y archivos, comentarios e historial.
+5. Al pie, separado y en rojo discreto: **Cancelar OT**. Al tocarlo se abre el motivo y la confirmación; **Cancelar** lo cierra sin hacer nada.
+
+**Un solo modo de guardar:** los técnicos se guardan solos al elegirlos y los **Datos de la OT** también: al cambiar un
+campo, debajo dice "Guardando…" y después "Guardado". Ya no hay botón **Guardar OT**. Mientras no cambiaste nada dice
+"Los cambios se guardan solos."
+
+### Cambiar la hora de una OT
+1. Abrí la OT.
+2. En **Datos de la OT**, tocá **14:00** (o escribí la hora en **Hora (opcional)**).
+3. Esperá a que diga **Guardado**.
+**Resultado:** la OT queda programada a esa hora; se ve en la Agenda y en la app del técnico.
+**Captura:** `gestion/ordenes/guardado-solo`
 
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |

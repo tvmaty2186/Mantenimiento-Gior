@@ -17,7 +17,8 @@ como **Mis turnos**, y solo lo **publicado** – ADR 147) · **Cómo se llega:**
 | "Los técnicos ven todos los turnos. Publicado el 21/12/2026 13:52 por (persona)." | Texto | No hay nada por publicar; cuándo y quién publicó la última vez | Con cambios sin publicar |
 | (Mes y año), ej. "Diciembre 2026" | Título | Mes que se está mirando | — |
 | Mes anterior / Este mes / Mes siguiente | Botones | Cambian de mes | — |
-| Paleta de fichas (sigla de color, nombre y horario), ej. "M Mañana 08:00 a 17:00" | Botones | La ficha elegida queda marcada con un borde; es la que se carga al tocar un día | Sin `turnos.editar` |
+| Paleta de fichas (sigla de color, nombre y horario), ej. "M Mañana 08:00 a 17:00" | Botones | La ficha elegida queda con fondo de color, borde y un tilde; es la que se carga al tocar un día. En el celular van de a dos por renglón | Sin `turnos.editar` |
+| "Pintando con: (ficha)" + **Soltar ficha** | Texto y botón | Debajo de la paleta: qué ficha estás cargando. **Soltar ficha** deja de cargar (tocar un día ya no cambia nada) | Sin ficha elegida (ADR 183) |
 | Borrar | Botón de la paleta | Con este elegido, tocar un día lo deja vacío | Sin `turnos.editar` |
 | Tabla: Técnico + un número por día (con la inicial del día: L, M, M, J, V, S, D) | Tabla | Una fila por técnico; sábado y domingo sombreados; el día de hoy subrayado. La columna del nombre queda fija al moverse a los costados y la fila de los días queda fija al bajar | — |
 | Técnico (título de la columna) | Botón | Ordena los nombres: A → Z, Z → A y otra vez como venían | — |
@@ -25,7 +26,8 @@ como **Mis turnos**, y solo lo **publicado** – ADR 147) · **Cómo se llega:**
 | Parte de arriba inmovilizada | Zona | El mes con **Mes anterior** / **Este mes** / **Mes siguiente**, las fichas y el aviso del último cambio quedan fijos debajo de la barra de arriba al bajar la página (pedido del 21/12) | — |
 | Celda | Botón | Muestra la sigla con el color de la ficha. Al tocarla carga la ficha elegida; si ya tenía esa misma, queda vacía. Se guarda sola | Sin `turnos.editar` (solo se ve) |
 | Día feriado (fondo amarillo, letra **F** y el nombre al pasar el mouse, ej. "Navidad") | Marca | Feriado nacional. No incluye los días puente que decide el gobierno | — |
-| Punto gris en una celda | Marca | Ese día hay un turno cargado con **Cargar turno** (al pasar el mouse se ve cuál) | — |
+| Sigla con borde punteado en una celda (**T**, **GA**, **GP**, **V**, **L** o **F**) | Marca | Ese día hay un turno cargado con **Cargar turno**: trabajo, guardia activa, guardia pasiva, vacaciones, licencia o franco. Al pasar el mouse se ve el horario. Antes era un punto gris (ADR 183) | — |
+| "Fichas de color: cargadas en esta planilla. Con borde punteado: turnos cargados con Cargar turno (ver la semana)." | Leyenda | Debajo de la planilla. En el celular empieza con "Deslizá la planilla para ver el resto de los días." | — |
 
 ## Acciones
 ### Cargar el mes de un técnico
@@ -52,7 +54,7 @@ vez) o "Cambiaron tus turnos", con los días: "Mar 23/12: Tarde 14:00 a 22:00; M
 ## Fichas de turno (`/admin/turnos/fichas`)
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
-| Turnos y guardias | Enlace | Vuelve a la planilla | — |
+| ← Turnos y guardias | Enlace | Vuelve a la planilla | — |
 | Nueva ficha | Botón | Abre el formulario de ficha nueva | — |
 | Tabla: Sigla, Nombre, Horario, Tipo de turno, Estado, Editar | Tabla | Todas las fichas; **Editar** abre el formulario de esa ficha | — |
 | Nombre | Texto | Ej.: `Tarde` (hasta 40 letras, no se repite) | — |

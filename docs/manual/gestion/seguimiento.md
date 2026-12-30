@@ -16,12 +16,12 @@ Para ver a las **cuadrillas** y mover técnicos, usá **Cuadrillas en vivo** (`c
 | Localidad | Lista | "Todas las localidades" o una localidad | Ningún local tiene localidad |
 | Especialidad | Lista | Cuenta solo los pedidos y tareas de esa especialidad y muestra solo los locales que tienen alguno | — |
 | Técnico | Lista | "Todos los técnicos" o uno: muestra su recorrido de hoy | — |
-| Filtrar el mapa | Botón | Aplica los filtros al mapa y a la tabla "Locales que piden atención" | — |
+| Filtrar el mapa | Botón | Los filtros se aplican solos al elegir cada opción (ADR 183); el botón queda para usar con teclado | — |
 | Quitar filtros | Botón | Vuelve a mostrar todo | Sin filtros elegidos |
 | Control de visitas | Botón | Abre "Control de visitas" (ver `control-visitas.md`) | — |
 | Configurar | Botón | Abre "Configurar seguimiento" (ver `seguimiento-configuracion.md`) | Sin permiso `configuracion.administrar` |
 | Mapa / Recorrido de hoy: (técnico) | Título del mapa | Dice si se ven todos o el recorrido de uno. Mientras baja el mapa dice "Cargando mapa…" | — |
-| Mostrar en el mapa | Leyenda, **arriba del mapa** | Cada tipo con su color y su letra: L Locales, O Oficinas, T Talleres, D Depósitos, P Pañoles, S Otros sitios, y Técnicos (círculo). Cada casilla prende o apaga ese tipo. Un lugar con dos tipos lleva las dos letras (ej.: TP = taller y pañol) | Sin lugares ni técnicos |
+| Mostrar en el mapa | Botón que se abre, **arriba del mapa** | Cerrado de entrada (en el celular ocupaba más que el mapa). Abierto muestra cada tipo con su color y su letra: L Locales, O Oficinas, T Talleres, D Depósitos, P Pañoles, S Otros sitios, y Técnicos (círculo). Cada casilla prende o apaga ese tipo. Un lugar con dos tipos lleva las dos letras (ej.: TP = taller y pañol) | Sin lugares ni técnicos |
 | Ver nombres | Casilla | Muestra los nombres de los lugares sobre el mapa | Igual que la leyenda |
 | ! Pide asistencia / 1 Tareas programadas | Referencias, debajo de la leyenda | Explican las marquitas de los locales: círculo rojo "!n" arriba = pedidos de asistencia abiertos; cuadrado azul "n" abajo = tareas programadas sin terminar | Ningún local tiene pedidos ni tareas |
 | Lugares del mapa | Marcas con letras | Al pasar el mouse dicen el nombre, qué son y sus avisos (ej.: "Belgrano (Local) – Pide asistencia: 1 · Tareas programadas: 1"). Los técnicos se dibujan **encima** de los locales | — |
@@ -55,7 +55,7 @@ queda **Esperando**. La página se actualiza sola cada 10 segundos: cuando el ce
 
 ### Ver solo los locales que piden asistencia
 1. En **Qué locales**, elegí **Solo los que piden asistencia** (podés sumar Marca, Localidad o Especialidad).
-2. Tocá **Filtrar el mapa**.
+2. El mapa se actualiza solo al elegir (con teclado, tocá **Filtrar el mapa**).
 **Resultado:** el mapa muestra solo esos locales con su círculo rojo y los técnicos encima; abajo, la tabla
 "Locales que piden atención". Tocá **Quitar filtros** para volver a todo.
 **Captura:** `gestion/seguimiento/filtros`
@@ -81,3 +81,8 @@ queda **Esperando**. La página se actualiza sola cada 10 segundos: cuando el ce
 ## Datos demo
 En **Ubicación en vivo**, elegí Tomás Técnico y tocá **Pedir ubicación**: responde al instante. Tomás Técnico tiene posiciones de hoy; tocá **Ver recorrido** en Tomás para ver la tabla. Con **Simular llegada** se ve el aviso de llegada.
 Belgrano y Palermo Soho piden asistencia y tienen tareas; Caballito (sin ubicación) y Recoleta tienen tareas programadas.
+
+## Mapa y recorrido (ADR 183)
+- El mapa ocupa casi toda la altura de la pantalla en computadoras; la lista **Última posición** va al costado, angosta.
+- Al tocar **Ver recorrido** de un técnico, el recorrido de hoy se dibuja con una línea gruesa con borde blanco,
+  un punto chico en cada posición y un círculo donde empezó.

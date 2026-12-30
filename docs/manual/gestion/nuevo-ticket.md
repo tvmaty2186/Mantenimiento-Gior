@@ -29,8 +29,11 @@ En la ficha del ticket, al clasificarlo, **Especialidad** es la misma lista desp
 ### Crear la OT desde el ticket
 Quién: gestión con permiso `ordenes.crear`, con el ticket abierto o en revisión.
 1. En la ficha del ticket, en **Gestión del ticket**, tocá **Crear OT**.
-2. Se abre un formulario corto: **Formularios a completar** (obligatorio; sin elegir dice "Elegí al menos un formulario."), **Técnicos (opcional)** (los sugeridos primero; el primero queda como principal) y **Programada para (opcional)**. Si todavía no sabés, dejalos vacíos.
-3. Tocá **Crear OT** (o **Volver** para no crearla).
+2. Se abre un formulario corto, en este orden: **Formularios a completar** (obligatorio; si el ticket es de un equipo, el
+   sugerido para ese tipo de equipo ya viene elegido; sin elegir dice "Elegí al menos un formulario."), **Técnicos (opcional)**
+   (los sugeridos primero; el primero queda como principal; sin "Seleccionar todos") y **Programada para (opcional)**.
+   Técnicos y fecha se pueden dejar vacíos.
+3. Tocá **Crear OT** (o **Cancelar** para no crearla).
 **Resultado:** se abre la OT con el técnico y la fecha elegidos y "La OT se creó.". Si no se pudo asignar, avisa y lo elegís en la OT.
 
 En el mismo formulario se pueden **sumar otros tickets del local** o mandar el ticket a una OT que ya existe: ver `tickets-en-una-ot.md`.
@@ -45,13 +48,38 @@ Los pedidos que llegan desde **Mi local** traen, en la ficha del ticket:
   (tocá el teléfono para llamar). No se edita: es lo que contó el local.
 - **Historial del equipo** (si el pedido es de un equipo; está cerrado, tocá el título para abrirlo): los últimos pedidos y OT de ese equipo, con fecha, código,
   título y estado; tocá el código para abrirlo. Sirve para ver si el problema se repite. Si no hay, dice
-  "Este equipo no tiene otros pedidos ni OT.".
+  "Este equipo no tiene otros tickets ni OT.".
 
 Con eso el pedido ya llega con **especialidad** (del equipo o del tipo que eligió el local), **urgencia** (calculada:
 con peligro o un sector parado, Urgente e inmediata) y un título armado ("Heladera exhibidora de postres – No enfría,
 Pierde agua"). Para mandar a alguien, tocá **Crear OT**: los técnicos sugeridos son los de esa especialidad y ese local.
 Si la urgencia no corresponde, cambiala en el formulario del ticket.
 **Captura:** `gestion/tickets/lo-que-conto-el-local`
+
+## Lista de tickets (ADR 183)
+La lista abre en **Pendientes**: los tickets abiertos o en revisión, primero los más urgentes y, entre ellos, los más viejos.
+Arriba hay pestañas con el número de cada una:
+
+| Pestaña (texto exacto) | Qué muestra |
+|---|---|
+| Pendientes (N) | Abiertos y en revisión: lo que espera una OT o una respuesta |
+| Con OT (N) | Los que ya tienen OT |
+| Resueltos y cerrados (N) | Los terminados |
+| Rechazados y unidos (N) | Los rechazados y los que se unieron a otro |
+| Todos | Todos, como antes |
+
+**Tickets abiertos** del Tablero y **Tickets sin OT** de Inicio abren la pestaña **Pendientes**.
+
+## Ficha del ticket (ADR 183)
+Siempre en este orden:
+1. **← Tickets**, el título y **Ticket en PDF**.
+2. La barra de pasos y, en **Gestión del ticket**, los botones de lo que sigue (**Pasar a revisión**, **Crear OT**, etc.).
+3. A la izquierda: **Descripción**, Lo que contó el local, Conformidad, Fotos y archivos, Conversación e Historial del equipo.
+4. A la derecha: **Datos del ticket** (local, equipo, estado, quién lo envió). Mientras se puede clasificar, ahí mismo están
+   **Prioridad**, **Mandar a la guardia** y **Especialidad** con **Guardar cambios**; el título y la descripción se corrigen en
+   **Corregir qué pasa y el detalle** (cerrado de entrada). Debajo, **Técnicos cerca** y la sugerencia de la IA.
+
+En los cuadros de confirmación (rechazar, unir), el botón que no hace nada dice **No, dejar como está**.
 
 ## Datos demo
 `encargado@demo.gior` (solo Palermo Soho): el local ya viene elegido; no ve "+ Nuevo equipo".
