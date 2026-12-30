@@ -61,7 +61,7 @@ export default async function PaginaFormularioOrden({
   return (
     <div className="flex w-full flex-col gap-6">
       <Miga href={`/admin/ordenes/${orden.id}`}>
-        {codigoOrden(orden.numero)} · {orden.titulo}
+        {`${codigoOrden(orden.numero)} · ${orden.titulo}`}
       </Miga>
       <Encabezado
         titulo={formulario.nombre}

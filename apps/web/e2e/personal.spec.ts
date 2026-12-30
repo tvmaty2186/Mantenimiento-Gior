@@ -69,7 +69,8 @@ test.describe('Personal', () => {
     // El supervisor ve la OT de su técnica en un local que no es suyo, y su Agenda.
     await page.context().clearCookies();
     await ingresar(page, 'supervisor@demo.gior');
-    await page.goto('/admin/ordenes');
+    // Está validada: se ve en la pestaña Todas (ADR 183).
+    await page.goto('/admin/ordenes?todas=1');
     await expect(page.getByText('Plancha con encendido intermitente')).toBeVisible();
     await page.goto('/admin/agenda');
     await expect(page.getByRole('heading', { name: 'Agenda', level: 1 })).toBeVisible();
