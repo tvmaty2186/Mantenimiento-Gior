@@ -1,5 +1,5 @@
 import Link from '@/componentes/Enlace';
-import { Bell, LayoutGrid } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import { Alerta, textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
 import { headers } from 'next/headers';
@@ -20,6 +20,7 @@ import { PermisosCliente } from '@/componentes/crear/PermisosCliente';
 import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
 import { BotonAyuda } from '@/componentes/ayuda/BotonAyuda';
 import { MenuUsuario } from '@/componentes/MenuUsuario';
+import { MenuAvisos } from '@/componentes/avisos/MenuAvisos';
 
 /** Iniciales para el avatar de la barra (como en Odoo). */
 function iniciales(nombre: string) {
@@ -81,22 +82,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
               </span>
             ) : null}
             {empresa ? (
-              <Link
-                href="/admin/avisos"
-                aria-label={sinLeer > 0 ? `${textos.titulos.avisos}: ${sinLeer} ${textos.estados.sinLeer.toLowerCase()}` : textos.titulos.avisos}
-                title={textos.titulos.avisos}
-                className="relative inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover sm:size-10"
-              >
-                <Bell aria-hidden="true" className="size-5" />
-                {sinLeer > 0 ? (
-                  <span
-                    aria-hidden="true"
-                    className="numeros absolute right-0.5 top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-peligro px-1 text-xs font-bold leading-5 text-white"
-                  >
-                    {sinLeer > 9 ? '9+' : sinLeer}
-                  </span>
-                ) : null}
-              </Link>
+              <MenuAvisos base="/admin" sinLeer={sinLeer} claseNumero="numeros absolute right-0.5 top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-peligro px-1 text-xs font-bold leading-5 text-white" />
             ) : null}
             {/* Mi legajo, Mis avisos, la empresa y Salir van en el menú de la persona (ADR 183). */}
             <MenuUsuario

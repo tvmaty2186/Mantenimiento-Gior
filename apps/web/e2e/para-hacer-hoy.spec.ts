@@ -48,4 +48,33 @@ test.describe('Para hacer hoy y navegación', () => {
     await expect(revision).toContainText('Revisado por');
     await expect(revision).toContainText('Todo en orden');
   });
+
+  test('la campanita abre los últimos avisos y cada uno lleva a su destino', async ({ page }) => {
+    await ingresar(page);
+    const campana = page.getByRole('banner').getByRole('button', { name: /^Avisos/ });
+    await campana.click();
+    const menu = page.getByRole('region', { name: 'Últimos avisos' });
+    await expect(menu.getByRole('link').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(campana).toBeFocused();
+    await campana.click();
+    await page.mouse.click(5, 400);
+    await expect(menu).toHaveCount(0);
+    await campana.click();
+    await menu.locator('[data-prueba^="campana-"]').first().click();
+    await expect(page).not.toHaveURL(/\/admin$/);
+  });
+
+  test('en el portal la campanita ocupa el ancho del celular y lleva a Ver todos', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await ingresar(page, 'encargado@demo.gior');
+    await page.getByRole('banner').getByRole('button', { name: /^Avisos/ }).click();
+    const menu = page.getByRole('region', { name: 'Últimos avisos' });
+    const caja = (await menu.boundingBox())!;
+    expect(caja.width).toBeGreaterThan(360);
+    await menu.getByRole('link', { name: 'Ver todos' }).click();
+    await expect(page).toHaveURL(/\/local\/avisos$/);
+  });
 });
+

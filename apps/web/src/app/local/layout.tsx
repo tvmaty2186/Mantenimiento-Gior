@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/componentes/Enlace';
-import { Bell, LayoutGrid } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import { textos } from '@gior/ui';
 import { contexto } from '@/lib/contexto';
 import { soloDesdeLaApp } from '@/lib/solo-app';
@@ -13,6 +13,7 @@ import { Actualizaciones } from '@/componentes/Actualizaciones';
 import { IndicadorNavegacion } from '@/componentes/IndicadorNavegacion';
 import { BotonAyuda } from '@/componentes/ayuda/BotonAyuda';
 import { MenuUsuario } from '@/componentes/MenuUsuario';
+import { MenuAvisos } from '@/componentes/avisos/MenuAvisos';
 
 const iniciales = (nombre: string) =>
   nombre
@@ -56,19 +57,7 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
               </span>
             ) : null}
             {empresa ? (
-              <Link
-                href="/local/avisos"
-                aria-label={sinLeer > 0 ? `${textos.titulos.avisos}: ${sinLeer} ${textos.estados.sinLeer.toLowerCase()}` : textos.titulos.avisos}
-                title={textos.titulos.avisos}
-                className="relative inline-flex size-11 items-center justify-center rounded hover:bg-marca-hover"
-              >
-                <Bell aria-hidden="true" className="size-5" />
-                {sinLeer > 0 ? (
-                  <span aria-hidden="true" className="numeros absolute right-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-acento px-1 text-xs font-bold">
-                    {sinLeer}
-                  </span>
-                ) : null}
-              </Link>
+              <MenuAvisos base="/local" sinLeer={sinLeer} claseNumero="numeros absolute right-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-acento px-1 text-xs font-bold" />
             ) : null}
             {/* Mi legajo, Mis avisos, Ayuda (en el celular) y Salir, en el menú de la persona (ADR 183). */}
             <MenuUsuario nombre={sesion.nombre} iniciales={iniciales(sesion.nombre)} empresa={empresa?.nombre.replace(/\.$/, '')} base="/local" salir={salir} />

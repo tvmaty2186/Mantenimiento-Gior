@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion } from './ayudas';
+import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion, irAAvisos } from './ayudas';
 
 test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
   test.beforeEach(async ({ page }) => {
@@ -33,12 +33,12 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await elegirOpcion(page.getByLabel('Lugar'), { label: 'Taller y pañol Barracas' });
     await page.getByRole('button', { name: 'Simular llegada' }).click();
     await expect(page.getByText(/Se avisó de \d+ entregas?\./)).toBeVisible();
-    await page.getByRole('link', { name: /^Avisos/ }).click();
+    await irAAvisos(page);
     await expect(page.getByRole('link', { name: 'Tamara Técnica está en Taller y pañol Barracas' }).first()).toBeVisible();
 
     // La técnica ve su aviso.
     await ingresar(page, 'tecnico2@demo.gior');
-    await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    await irAAvisos(page, /^Avisos: \d+ sin leer/);
     await expect(page.getByRole('link', { name: 'Tu pedido está listo para retirar' }).first()).toBeVisible();
     await page.getByRole('link', { name: 'Estás en Taller y pañol Barracas: retirá tu entrega' }).first().click();
     await expect(page.getByText('Taladro percutor')).toBeVisible();

@@ -1335,6 +1335,7 @@ export const textos = {
     unido: 'Unido a otro',
   },
   titulos: {
+    ultimosAvisos: 'Últimos avisos',
     aplicaciones: 'Todas las pantallas',
     revision: 'Revisión',
     menuUsuario: 'Tu cuenta',
