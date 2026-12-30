@@ -15,6 +15,7 @@ export * from './errores';
 export * from './fechas';
 export * from './feriados';
 export * from './cuit';
+export * from './contrasena';
 export * from './unidades';
 export * from './reporte';
 export * from './videos';

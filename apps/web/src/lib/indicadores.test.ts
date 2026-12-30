@@ -31,12 +31,14 @@ describe('indicadoresLocales', () => {
     [tk('pal', 'abierto'), tk('pal', 'resuelto'), tk('bel', 'en_revision', '2026-01-01T00:00:00Z')],
     [eq('pal', 'fuera_de_servicio'), eq('pal', 'con_falla'), eq('pal', 'fuera_de_servicio', false), eq('bel', 'operativo')],
     DESDE, HASTA, AHORA,
+    { pal: '2026-08-04T10:00:00Z' },
   );
   const pal = r.find((l) => l.id === 'pal')!;
 
   it('cuenta cómo está ahora (sin cortar por período ni contar canceladas)', () => {
     expect(pal.ahora).toMatchObject({ abiertas: 3, vencidas: 1, porValidar: 0, ticketsAbiertos: 1, equiposFuera: 1, equiposConFalla: 1 });
-    expect(pal.ahora.ultimaRecorrida).toBe('2026-12-04T10:00:00Z');
+    // La última recorrida puede ser anterior al período: viene aparte (ADR 185).
+    expect(pal.ahora.ultimaRecorrida).toBe('2026-08-04T10:00:00Z');
   });
 
   it('el período usa solo lo creado entre las fechas', () => {
@@ -50,13 +52,13 @@ describe('indicadoresLocales', () => {
 });
 
 describe('indicadoresTecnicos', () => {
-  const r = indicadoresTecnicos([{ id: 't1', nombre: 'Tomás' }, { id: 't2', nombre: 'Tamara' }, { id: 't3', nombre: 'Teo' }], ordenes, DESDE, HASTA, AHORA, { medida: 90 });
+  const r = indicadoresTecnicos([{ id: 't1', nombre: 'Tomás' }, { id: 't2', nombre: 'Tamara' }, { id: 't3', nombre: 'Teo' }], ordenes, DESDE, HASTA, AHORA, { medida: 90 }, { t1: '2026-07-01T14:00:00Z' });
 
   it('cuenta lo que tiene ahora y lo del período', () => {
     expect(r[0]).toMatchObject({
       ahora: { abiertas: 2, enCurso: 1, vencidas: 1, porValidar: 0 },
       periodo: { asignadas: 2, terminadas: 1, aTiempo: 100, trabajoHoras: 1.5, respuestaHoras: 1.5, locales: 1 },
-      ultimaTerminada: '2026-12-01T14:00:00Z',
+      ultimaTerminada: '2026-07-01T14:00:00Z',
     });
   });
 

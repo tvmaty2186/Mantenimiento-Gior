@@ -3,7 +3,7 @@ import { Insignia, cx, textos } from '@gior/ui';
 import type { Turno } from '@/lib/datos/tipos';
 import { TIPO_TURNO } from '@/componentes/estados';
 import { diaCorto, diaDe, diaLargo, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
-import { horarioTurno, tocaDia } from '@/lib/turnos';
+import { tocaDia } from '@/lib/turnos';
 import { feriado } from '@gior/shared';
 
 type Persona = { id: string; nombre: string };

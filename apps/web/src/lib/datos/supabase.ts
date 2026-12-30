@@ -42,7 +42,6 @@ import {
   type ContextoRegistro,
 } from '../historial';
 import type {
-  AccionConUbicacion,
   AuditoriaResumen,
   CambioResumen,
   RespuestaAuditoriaResumen,
@@ -1295,6 +1294,10 @@ export const repositorioSupabase: Repositorio = {
     }
     const filas = await todas((a, b) => {
       let consulta = sb.from('ordenes_trabajo').select(COLUMNAS_ORDEN).eq('empresa_id', empresaId);
+      if (filtro.estados) consulta = consulta.in('estado', [...filtro.estados]);
+      if (filtro.tipo) consulta = consulta.eq('tipo', filtro.tipo);
+      if (filtro.programadasDesde) consulta = consulta.gte('programada_para', filtro.programadasDesde);
+      if (filtro.programadasHasta) consulta = consulta.lt('programada_para', filtro.programadasHasta);
       if (filtro.localId) consulta = consulta.eq('local_id', filtro.localId);
       if (filtro.planId) consulta = consulta.eq('plan_id', filtro.planId);
       if (filtro.creadasDesde) consulta = consulta.gte('creado_en', filtro.creadasDesde);
@@ -1310,6 +1313,20 @@ export const repositorioSupabase: Repositorio = {
       const { equipos: _e, formularios: _f, asignados: _a, validadaEn: _v, ...r } = aOrden(f, mapa);
       return r;
     });
+  },
+
+  async ultimasRecorridas(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('ultimas_recorridas', { p_empresa: empresaId });
+    if (error) throw error;
+    return (data ?? {}) as Record<string, string>;
+  },
+
+  async ultimasTerminadas(empresaId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('ultimas_terminadas', { p_empresa: empresaId });
+    if (error) throw error;
+    return (data ?? {}) as Record<string, string>;
   },
 
   async ordenesAgenda(empresaId, desde, hasta) {
@@ -3775,6 +3792,10 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const data = await todas((a, b) => {
       let q = sb.from('tickets').select(COLUMNAS_TICKET).eq('empresa_id', empresaId);
+      if (filtro.estados) q = q.in('estado', [...filtro.estados]);
+      if (filtro.localId) q = q.eq('local_id', filtro.localId);
+      if (filtro.equipoId) q = q.eq('equipo_id', filtro.equipoId);
+      if (filtro.otId) q = q.eq('ot_id', filtro.otId);
       if (filtro.creadosDesde) q = q.gte('creado_en', filtro.creadosDesde);
       if (filtro.creadosHasta) q = q.lt('creado_en', filtro.creadosHasta);
       return q.order('numero', { ascending: false }).range(a, b);

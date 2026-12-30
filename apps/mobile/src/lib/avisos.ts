@@ -83,6 +83,7 @@ export async function olvidarDispositivoPush() {
  */
 export function useAvisosPush(empresaId: string | null) {
   // En web no hay avisos push (Platform.OS no cambia mientras corre la app: el hook se llama siempre igual).
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const respuesta = Platform.OS === 'web' ? null : Notifications.useLastNotificationResponse();
 
   useEffect(() => {

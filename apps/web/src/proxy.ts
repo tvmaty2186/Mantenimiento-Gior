@@ -1,12 +1,32 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { CABECERA_RUTA } from '@/lib/portal';
+import { politicaDeContenido } from '@/lib/politica-contenido';
+
+/**
+ * Política de contenido (RNF-SEG-12, ADR 185) con una marca distinta por pedido: Next se la pone a sus propios
+ * scripts, y cualquier otro que alguien logre meter en la página no corre.
+ */
+export async function proxy(request: NextRequest) {
+  const marca = btoa(crypto.randomUUID());
+  const politica = politicaDeContenido({
+    marca,
+    supabase: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    teselas: process.env.NEXT_PUBLIC_MAPA_TESELAS,
+    desarrollo: process.env.NODE_ENV === 'development',
+  });
+  request.headers.set('x-nonce', marca);
+  request.headers.set('content-security-policy', politica);
+  const respuesta = await conSesion(request);
+  respuesta.headers.set('Content-Security-Policy', politica);
+  return respuesta;
+}
 
 /**
  * Renueva la sesión de Supabase en cada pedido (escribe las cookies actualizadas).
  * En modo demostración no hace nada.
  */
-export async function proxy(request: NextRequest) {
+async function conSesion(request: NextRequest) {
   // La ruta pedida, para que el panel mande al encargado a la misma pantalla del portal (ADR 134).
   request.headers.set(CABECERA_RUTA, request.nextUrl.pathname);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

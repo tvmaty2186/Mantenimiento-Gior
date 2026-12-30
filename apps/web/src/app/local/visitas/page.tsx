@@ -5,6 +5,7 @@ import Link from '@/componentes/Enlace';
 import { cuandoCorto, diaDe, diaLargo, horaOt } from '@/lib/fechas';
 import type { EstadoOrden, TicketResumen, VisitaProgramada } from '@/lib/datos';
 import { datosPortal } from '../portal';
+import { TICKETS_VIVOS } from '@/lib/pedir';
 
 /** Estado de la visita en palabras del encargado (ADR 181). */
 function estadoVisita(e: EstadoOrden): { texto: string; tono: TonoEstado } {
@@ -22,7 +23,7 @@ export const metadata: Metadata = { title: 'Próximas visitas' };
 export default async function PaginaVisitas() {
   const { empresa, repo, local, variosLocales } = await datosPortal();
   const [visitas, tickets] = local
-    ? await Promise.all([repo.proximasVisitasLocal(empresa.id, local.id), repo.tickets(empresa.id)])
+    ? await Promise.all([repo.proximasVisitasLocal(empresa.id, local.id), repo.tickets(empresa.id, { localId: local.id, estados: TICKETS_VIVOS })])
     : [[], []];
   // La visita que viene de un pedido se llama como el pedido y lleva a él (ADR 181).
   const pedidoDe = new Map(tickets.filter((t) => t.otId).map((t) => [t.otId!, t]));

@@ -12,6 +12,7 @@ import { GrillaIndicadores, Indicador } from '@/componentes/indicadores/Indicado
 import { SubmenuTablero } from '@/componentes/indicadores/Submenu';
 import { esAbierta, esVencida, indicadoresLocales, tecnicosDelLocal } from '@/lib/indicadores';
 import { leerPeriodo } from '@/lib/periodo';
+import { ordenesDeHoyYPeriodo, ticketsDeHoyYPeriodo } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Tablero del local' };
 
@@ -36,13 +37,14 @@ export default async function PaginaTableroLocal({
   const local = await repo.local(empresa.id, id);
   if (!local) notFound();
   const periodo = leerPeriodo(await searchParams);
-  const [ordenes, tickets, equipos] = await Promise.all([
-    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { localId: id }) : Promise.resolve([]),
-    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id).then((t) => t.filter((x) => x.localId === id)) : Promise.resolve([]),
+  const [ordenes, tickets, equipos, recorridas] = await Promise.all([
+    puede(permisos, 'ordenes.ver') ? ordenesDeHoyYPeriodo(repo, empresa.id, periodo, { localId: id }) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? ticketsDeHoyYPeriodo(repo, empresa.id, periodo, { localId: id }) : Promise.resolve([]),
     puede(permisos, 'equipos.ver') ? repo.equipos(empresa.id, id) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') ? repo.ultimasRecorridas(empresa.id) : Promise.resolve({}),
   ]);
   const ahora = Date.now();
-  const [k] = indicadoresLocales([{ id, nombre: local.nombre }], ordenes, tickets, equipos, periodo.desdeIso, periodo.hastaIso, ahora);
+  const [k] = indicadoresLocales([{ id, nombre: local.nombre }], ordenes, tickets, equipos, periodo.desdeIso, periodo.hastaIso, ahora, recorridas);
   if (!k) notFound();
   const vigentes = ordenes.filter((o) => o.estado !== 'cancelada');
   const abiertas = vigentes.filter(esAbierta).sort((a, b) => Number(esVencida(b, ahora)) - Number(esVencida(a, ahora)) || b.numero - a.numero);

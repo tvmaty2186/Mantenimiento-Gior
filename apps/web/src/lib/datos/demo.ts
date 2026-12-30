@@ -70,7 +70,6 @@ import type {
   PedidoUbicacion,
   Area,
   TipoEquipo,
-  DatosEquipo,
   DatosTurno,
   FichaTurno,
   DatosLegajo,
@@ -95,10 +94,8 @@ import type {
   CierreOrden,
   Conformidad,
   OtParaConformidad,
-  Articulo,
   DatosArticulo,
   DatosDeposito,
-  Deposito,
   MovimientoStock,
   DatosSitio,
   EntregaResumen,
@@ -140,7 +137,6 @@ import type {
   EstadoHerramienta,
   Herramienta,
   HerramientaResumen,
-  ModalidadHerramienta,
   MovimientoHerramienta,
   TipoEntregaHerramienta,
   AuditoriaResumen,
@@ -2258,7 +2254,11 @@ function crearSeguimiento() {
   recorrido('usr-tec2', [-34.6455, -58.377], [-34.5875, -58.3935]);
 
   // Llegadas y salidas de ayer y de hoy (ADR 094): Tomás marcó la llegada a Palermo desde lejos; Tamara sigue en Recoleta.
-  const ayer = ahora - 86400_000;
+  // A la madrugada "hace 50 minutos" sería ayer: lo de hoy se aprieta para que siga siendo de hoy y lo de ayer arranca,
+  // como mínimo, a las 6 (las pruebas fallaban de 00:00 a 01:00).
+  const inicioHoy = new Date(inicioDia(diaDe(new Date(ahora)))).getTime();
+  const haceHoy = (minutos: number) => ahora - minutos * 60_000 * Math.min(1, Math.max(0, ahora - inicioHoy - 1_000) / 3600_000);
+  const ayer = Math.max(ahora - 86400_000, inicioHoy - 18 * 3600_000);
   const marca = (id: string, usuarioId: string, localId: string, tipo: 'llegada' | 'salida', momento: number, distanciaLocalM: number | null) => ({
     id, empresaId: 'emp-demo-1', usuarioId, localId, tipo, fecha: new Date(momento).toISOString(), distanciaLocalM, sinConexion: false,
   });
@@ -2267,9 +2267,9 @@ function crearSeguimiento() {
     marca('vis-2', 'usr-tec', 'loc-palermo', 'salida', ayer - 3 * 3600_000, 18),
     marca('vis-3', 'usr-tec', 'loc-belgrano', 'llegada', ayer - 2 * 3600_000, 35),
     marca('vis-4', 'usr-tec', 'loc-belgrano', 'salida', ayer - 30 * 60_000, 40),
-    marca('vis-5', 'usr-tec2', 'loc-recoleta', 'llegada', ahora - 50 * 60_000, 25),
+    marca('vis-5', 'usr-tec2', 'loc-recoleta', 'llegada', haceHoy(50), 25),
     // Tomás llegó hoy a Palermo: el portal del local lo muestra "En tu local" (ADR 128).
-    marca('vis-6', 'usr-tec', 'loc-palermo', 'llegada', ahora - 40 * 60_000, 12),
+    marca('vis-6', 'usr-tec', 'loc-palermo', 'llegada', haceHoy(40), 12),
   ];
 
   // Informe diario (ADR 144): Tomás cargó tareas fuera de las OT, ayer y hoy.
@@ -2279,7 +2279,7 @@ function crearSeguimiento() {
     { id: 'tar-2', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ayer)), localId: null, lugar: 'Taller central',
       descripcion: 'Ordené y limpié las herramientas de la camioneta.', creadoEn: new Date(ayer - 60 * 60_000).toISOString(), version: 1 },
     { id: 'tar-3', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', fecha: diaDe(new Date(ahora)), localId: 'loc-palermo', lugar: null,
-      descripcion: 'Ajusté la puerta de la cámara de frío que no cerraba.', creadoEn: new Date(ahora - 20 * 60_000).toISOString(), version: 1,
+      descripcion: 'Ajusté la puerta de la cámara de frío que no cerraba.', creadoEn: new Date(haceHoy(20)).toISOString(), version: 1,
       // ADR 150: materiales que usó en una tarea propia.
       materiales: [{ descripcion: 'Burlete de goma', unidad: 'm', cantidad: 2.5 }, { descripcion: 'Tornillos autoperforantes', unidad: 'u', cantidad: 8 }] },
   ];
@@ -2289,9 +2289,9 @@ function crearSeguimiento() {
     { id: 'cua-1', empresaId: 'emp-demo-1', fecha: diaDe(new Date(ayer)), numero: 1, creadoEn: new Date(ayer - 5 * 3600_000).toISOString(), creadoPor: 'usr-tec', desdePanel: false,
       terminadaEn: new Date(ayer - 2 * 3600_000).toISOString(),
       integrantes: ['usr-tec', 'usr-tec2'].map((u) => ({ id: `cin-1-${u}`, usuarioId: u, estado: 'confirmado' as const, desde: new Date(ayer - 5 * 3600_000).toISOString(), hasta: new Date(ayer - 2 * 3600_000).toISOString() })) },
-    { id: 'cua-2', empresaId: 'emp-demo-1', fecha: diaDe(new Date(ahora)), numero: 1, creadoEn: new Date(ahora - 45 * 60_000).toISOString(), creadoPor: 'usr-coord', desdePanel: true, terminadaEn: null,
+    { id: 'cua-2', empresaId: 'emp-demo-1', fecha: diaDe(new Date(ahora)), numero: 1, creadoEn: new Date(haceHoy(45)).toISOString(), creadoPor: 'usr-coord', desdePanel: true, terminadaEn: null,
       integrantes: [
-        { id: 'cin-2-usr-tec', usuarioId: 'usr-tec', estado: 'confirmado', desde: new Date(ahora - 45 * 60_000).toISOString(), hasta: null },
+        { id: 'cin-2-usr-tec', usuarioId: 'usr-tec', estado: 'confirmado', desde: new Date(haceHoy(45)).toISOString(), hasta: null },
         { id: 'cin-2-usr-tec2', usuarioId: 'usr-tec2', estado: 'invitado', desde: null, hasta: null },
       ] },
   ];
@@ -3892,6 +3892,10 @@ export const repositorioDemo: Repositorio = {
       if (filtro.localId && o.localId !== filtro.localId) continue;
       if (filtro.equipoId && !o.equipos.includes(filtro.equipoId)) continue;
       if (filtro.planId && o.planId !== filtro.planId) continue;
+      if (filtro.estados && !filtro.estados.includes(o.estado)) continue;
+      if (filtro.tipo && o.tipo !== filtro.tipo) continue;
+      if (filtro.programadasDesde && !(o.programadaPara && Date.parse(o.programadaPara) >= Date.parse(filtro.programadasDesde))) continue;
+      if (filtro.programadasHasta && !(o.programadaPara && Date.parse(o.programadaPara) < Date.parse(filtro.programadasHasta))) continue;
       if (!(await puedeEnOrden(o, 'ordenes.ver'))) continue;
       const { equipos: _e, formularios: _f, asignados: _a, validadaEn: _v, ...r } = aOrden(o);
       if (filtro.creadasDesde && r.creadoEn < filtro.creadasDesde) continue;
@@ -3899,6 +3903,24 @@ export const repositorioDemo: Repositorio = {
       visibles.push(r);
     }
     return visibles.sort((a, b) => b.numero - a.numero);
+  },
+
+  async ultimasRecorridas(empresaId) {
+    const salida: Record<string, string> = {};
+    for (const o of await this.ordenes(empresaId)) {
+      if (o.origen !== 'recorrida' || o.estado === 'cancelada') continue;
+      if (!salida[o.localId] || o.creadoEn > salida[o.localId]!) salida[o.localId] = o.creadoEn;
+    }
+    return salida;
+  },
+
+  async ultimasTerminadas(empresaId) {
+    const salida: Record<string, string> = {};
+    for (const o of await this.ordenes(empresaId)) {
+      if (!o.finalizadaEn || o.estado === 'cancelada') continue;
+      for (const t of o.tecnicoIds) if (!salida[t] || o.finalizadaEn > salida[t]!) salida[t] = o.finalizadaEn;
+    }
+    return salida;
   },
 
   async ordenesAgenda(empresaId, desde, hasta): Promise<OrdenAgenda[]> {
@@ -7207,6 +7229,10 @@ export const repositorioDemo: Repositorio = {
     for (const t of lista) {
       if (!(await puedeVerTicket(t))) continue;
       const r = aTicket(t);
+      if (filtro.estados && !filtro.estados.includes(r.estado)) continue;
+      if (filtro.localId && r.localId !== filtro.localId) continue;
+      if (filtro.equipoId && r.equipoId !== filtro.equipoId) continue;
+      if (filtro.otId && r.otId !== filtro.otId) continue;
       if (filtro.creadosDesde && r.creadoEn < filtro.creadosDesde) continue;
       if (filtro.creadosHasta && r.creadoEn >= filtro.creadosHasta) continue;
       visibles.push(r);

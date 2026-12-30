@@ -19,8 +19,6 @@ const promedio = (v: number[]) => (v.length ? Math.round((v.reduce((a, b) => a +
 const horas = (desde: string | null, hasta: string | null) =>
   desde && hasta ? Math.max(0, (Date.parse(hasta) - Date.parse(desde)) / HORA_MS) : null;
 const conValor = (v: Array<number | null>) => v.filter((x): x is number => x !== null);
-const ultima = (fechas: Array<string | null | undefined>) =>
-  fechas.filter((f): f is string => !!f).sort().at(-1) ?? null;
 
 export interface AhoraLocal {
   abiertas: number;
@@ -73,7 +71,7 @@ export interface IndicadoresTecnico {
 
 const enPeriodo = (desde: string, hasta: string) => (iso: string) => iso >= desde && iso < hasta;
 
-function ahoraLocal(ordenes: OrdenResumen[], tickets: TicketResumen[], equipos: Equipo[], ahora: number): AhoraLocal {
+function ahoraLocal(ordenes: OrdenResumen[], tickets: TicketResumen[], equipos: Equipo[], ahora: number): Omit<AhoraLocal, 'ultimaRecorrida'> {
   const vivos = equipos.filter((e) => e.activo);
   return {
     abiertas: ordenes.filter(esAbierta).length,
@@ -82,13 +80,13 @@ function ahoraLocal(ordenes: OrdenResumen[], tickets: TicketResumen[], equipos: 
     ticketsAbiertos: tickets.filter((t) => TICKET_ABIERTO.includes(t.estado)).length,
     equiposFuera: vivos.filter((e) => e.estado === 'fuera_de_servicio').length,
     equiposConFalla: vivos.filter((e) => e.estado === 'con_falla').length,
-    ultimaRecorrida: ultima(ordenes.filter(esRecorrida).map((o) => o.creadoEn)),
   };
 }
 
 /**
  * Indicadores de cada local. `locales` define la lista (aparecen aunque no tengan OT); las OT, tickets y equipos
- * son todos los que el usuario puede ver (sin cortar por período: el corte se hace acá).
+ * son los de hoy más los del período (ADR 185: `ordenesDeHoyYPeriodo`); el corte se hace acá. La última recorrida puede
+ * ser más vieja que el período: viene aparte (`repo.ultimasRecorridas`).
  */
 export function indicadoresLocales(
   locales: Array<{ id: string; nombre: string }>,
@@ -98,6 +96,7 @@ export function indicadoresLocales(
   desde: string,
   hasta: string,
   ahora: number,
+  recorridas: Readonly<Record<string, string>> = {},
 ): IndicadoresLocal[] {
   const dentro = enPeriodo(desde, hasta);
   const vigentes = ordenes.filter((o) => o.estado !== 'cancelada');
@@ -108,7 +107,7 @@ export function indicadoresLocales(
     return {
       id: l.id,
       local: l.nombre,
-      ahora: ahoraLocal(ots, tks, equipos.filter((e) => e.localId === l.id), ahora),
+      ahora: { ...ahoraLocal(ots, tks, equipos.filter((e) => e.localId === l.id), ahora), ultimaRecorrida: recorridas[l.id] ?? null },
       periodo: {
         ...resumir(otsPeriodo, tks.filter((t) => dentro(t.creadoEn)).length, ahora),
         recorridas: otsPeriodo.filter(esRecorrida).length,
@@ -126,6 +125,8 @@ export function indicadoresTecnicos(
   ahora: number,
   /** Minutos trabajados por OT (`repo.trabajoDeOrdenes`). */
   trabajo: Readonly<Record<string, number>> = {},
+  /** Última OT terminada de cada técnico, que puede ser anterior al período (`repo.ultimasTerminadas`). */
+  ultimas: Readonly<Record<string, string>> = {},
 ): IndicadoresTecnico[] {
   const dentro = enPeriodo(desde, hasta);
   const vigentes = ordenes.filter((o) => o.estado !== 'cancelada');
@@ -156,7 +157,7 @@ export function indicadoresTecnicos(
         trabajoHoras: promedio(horasTrabajadas(periodo, trabajo)),
         locales: new Set(periodo.map((o) => o.localId)).size,
       },
-      ultimaTerminada: ultima(suyas.map((o) => o.finalizadaEn)),
+      ultimaTerminada: ultimas[t.id] ?? null,
     };
   });
 }

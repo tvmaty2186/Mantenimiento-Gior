@@ -326,7 +326,6 @@ function Pregunta({
       return (
         <Grupo {...comun}>
           <TareasCampo
-            nombre={nombre}
             valor={valor}
             max={c.config.max}
             especialidades={relevamiento?.especialidades ?? []}

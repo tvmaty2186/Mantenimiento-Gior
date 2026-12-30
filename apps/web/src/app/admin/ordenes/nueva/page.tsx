@@ -8,6 +8,7 @@ import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
 import { borradorCorrectiva } from '@/lib/correctiva';
 import { FormularioOrden } from '../FormularioOrden';
+import { OT_ABIERTAS } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Nueva orden de trabajo' };
 
@@ -42,7 +43,7 @@ export default async function PaginaNuevaOrden({
         puede(permisos, 'turnos.ver', 'empresa')
           ? repo.turnos(empresa.id, new Date(ahora - 86_400_000).toISOString(), new Date(ahora + 31 * 86_400_000).toISOString())
           : Promise.resolve(null),
-        repo.ordenes(empresa.id),
+        repo.ordenes(empresa.id, { estados: OT_ABIERTAS }),
         repo.configDespacho(empresa.id),
         puede(permisos, 'cuadrillas.gestionar', 'locales_asignados') ? repo.cuadrillasDelDia(empresa.id, diaDe(new Date(ahora))) : null,
       ])

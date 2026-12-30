@@ -190,7 +190,12 @@ export async function controlarDiseno(page: Page): Promise<Problema[]> {
 }
 
 export async function esperarSinProblemas(page: Page, contexto: string) {
-  const problemas = await controlarDiseno(page);
+  let problemas = await controlarDiseno(page);
+  // Las tablas ajustan sus columnas al abrir: con la máquina cargada se llegaba a medir antes. Lo que queda mal, falla igual.
+  for (let i = 0; problemas.length > 0 && i < 4; i += 1) {
+    await page.waitForTimeout(500);
+    problemas = await controlarDiseno(page);
+  }
   expect(problemas, `${contexto}\n${problemas.map((p) => `· ${p.regla}: ${p.detalle}`).join('\n')}`).toEqual([]);
 }
 

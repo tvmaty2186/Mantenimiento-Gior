@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { errorContrasena } from '@gior/shared';
 import { z } from 'zod';
 import { repositorio } from '@/lib/datos';
 import type { DatosLegajo } from '@/lib/datos/tipos';
@@ -104,7 +105,8 @@ const esquemaInvitar = z.object({
 function erroresContrasena(formulario: FormData): Record<string, string> {
   const contrasena = String(formulario.get('contrasena') ?? '');
   const repetir = String(formulario.get('repetir') ?? '');
-  if (contrasena.length < 8 || contrasena.length > 72) return { contrasena: 'Usá entre 8 y 72 caracteres.' };
+  const falta = errorContrasena(contrasena, ['nombreUsuario', 'nombre', 'apellido', 'email'].map((c) => String(formulario.get(c) ?? '')));
+  if (falta) return { contrasena: falta };
   if (contrasena !== repetir) return { repetir: 'Las contraseñas no coinciden.' };
   return {};
 }

@@ -263,10 +263,13 @@ test.describe('Pedidos', () => {
     await bajada;
     await page.reload();
     const para = region.getByLabel('Para (mail)');
-    await para.fill('');
-    await para.pressSequentially('prov');
     const lista = region.getByRole('list', { name: 'Mails usados antes' });
-    await expect(lista.getByRole('button')).toHaveText(['proveedor@otra.com']);
+    // Recién recargada, la página tarda un instante en atender lo que se escribe: se reintenta, como haría una persona.
+    await expect(async () => {
+      await para.fill('');
+      await para.pressSequentially('prov');
+      await expect(lista.getByRole('button')).toHaveText(['proveedor@otra.com'], { timeout: 500 });
+    }).toPass({ timeout: 5_000 });
     await lista.getByRole('button', { name: 'proveedor@otra.com' }).click();
     await expect(para).toHaveValue('proveedor@otra.com, ');
     await para.pressSequentially('comp');

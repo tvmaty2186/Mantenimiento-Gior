@@ -22,7 +22,7 @@ export default async function PaginaEquipoPortal({ params }: { params: Promise<{
   if (!puede(permisos, 'equipos.ver')) notFound();
   const equipo = await repo.equipo(empresa.id, id);
   if (!equipo || !locales.some((l) => l.id === equipo.localId)) notFound();
-  const tickets = (await repo.tickets(empresa.id)).filter((t) => t.equipoId === equipo.id).sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
+  const tickets = (await repo.tickets(empresa.id, { equipoId: equipo.id })).sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
   const pedidos = await conEstado(repo, empresa.id, tickets);
   const abiertos = pedidos.filter((p) => !TERMINADOS.includes(p.ticket.estado));
   const ultimoArreglo = pedidos.find((p) => p.ticket.estado === 'cerrado' || p.estado.estado === 'terminado');

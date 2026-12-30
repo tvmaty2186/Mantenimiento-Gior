@@ -36,7 +36,7 @@ Para dar de alta a alguien de punta a punta, sin mandarle nada: vos elegís el u
 3. En **Acceso al sistema**, revisá el **Nombre de usuario** (`mgomez`) y escribí la **Contraseña** dos veces (**Contraseña** y **Repetir contraseña**; ayuda: "Entre 8 y 72 caracteres. Pasásela a la persona; la puede cambiar en Mi legajo."). El ojo muestra lo que escribiste.
 4. Tocá **Crear usuario**.
 **Resultado:** aparece **Usuario creado** con "Listo. Ya puede entrar con su usuario y la contraseña que le pusiste.", el **Nombre de usuario** y **Dónde entra** (la dirección del panel), y los botones **Avisar por WhatsApp** (mensaje con la dirección y el usuario; **la contraseña no va en el mensaje**, pasásela vos), **Copiar datos** (cambia a "Enlace copiado") e **Ir a Personal**. En la tabla aparece como "No entró" hasta que entre por primera vez.
-**Errores:** "Usá entre 8 y 72 caracteres.", "Las contraseñas no coinciden.", "Ya hay una cuenta con ese mail o usuario.".
+**Errores:** "Usá entre 8 y 72 caracteres.", "Es muy fácil de adivinar. Probá con tres palabras y un número.", "Las contraseñas no coinciden.", "Ya hay una cuenta con ese mail o usuario.".
 **Captura:** `gestion/usuarios/crear-con-contrasena`, `gestion/usuarios/usuario-creado`
 
 ### Cambiar rol, locales o desactivar
@@ -58,6 +58,7 @@ Sirve para quien se olvidó la contraseña o para darle una a quien se cargó si
 2. Tocá **Poner contraseña**.
 3. En **Poner contraseña**, escribí **Nueva contraseña** y **Repetir contraseña**.
 4. Tocá **Guardar contraseña** (o **Cancelar**).
+Si es de las que prueba cualquiera (12345678, el nombre de la persona), dice "Es muy fácil de adivinar. Probá con tres palabras y un número.".
 **Resultado:** "Listo. (usuario) ya entra con la contraseña nueva." La anterior deja de servir.
 **Reglas:** lo puede hacer quien invita personas, y solo para personas con igual o menos permisos (nunca a un superadministrador ni a alguien que también está en otra empresa). Si no se puede: "No podés pedir un enlace para esta persona: tiene permisos que vos no tenés."
 **Captura:** `gestion/usuarios/poner-contrasena`

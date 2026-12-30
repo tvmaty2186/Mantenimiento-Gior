@@ -26,13 +26,11 @@ const reemplazar = (t: string, datos: Record<string, string | number>) =>
   Object.entries(datos).reduce((x, [k, v]) => x.replaceAll(`{${k}}`, String(v)), t);
 
 export function TareasCampo({
-  nombre,
   valor,
   max,
   especialidades,
   alCambiar,
 }: {
-  nombre: string;
   valor: unknown;
   max: number;
   especialidades: Array<{ id: string; nombre: string }>;

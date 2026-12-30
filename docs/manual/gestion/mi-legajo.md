@@ -38,7 +38,7 @@ círculo con tus iniciales), o solo al aceptar la invitación (después de elegi
 
 ### Cambiar la contraseña
 1. En **Cambiar contraseña** escribí la **Contraseña actual**.
-2. Escribí la **Nueva contraseña** (mínimo 8 caracteres) y repetila en **Repetir contraseña**.
+2. Escribí la **Nueva contraseña** (mínimo 8 caracteres; no sirve una fácil como 12345678 o tu nombre) y repetila en **Repetir contraseña**.
 3. Tocá **Cambiar contraseña**.
 **Resultado:** "Listo. Tu contraseña cambió." La próxima vez entrás con la nueva.
 
@@ -52,6 +52,7 @@ Si algo no coincide: "Usuario o contraseña incorrectos. Revisalos y probá de n
 |---|---|---|
 | Listo. Se guardó el legajo. | Se guardó | — |
 | Listo. Tu contraseña cambió. | Se cambió la contraseña | — |
+| Es muy fácil de adivinar. Probá con tres palabras y un número. | Es de las que prueba cualquiera, o tu nombre o usuario | Elegí otra |
 | La contraseña actual no es correcta. | La contraseña actual está mal escrita | Escribila de nuevo |
 | Escribí solo números. | Teléfono con letras | Corregilo; lo demás no se borra |
 | De 3 a 30 letras o números, sin espacios. | Usuario con espacios o muy corto | Corregilo |

@@ -8,6 +8,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { AvisoSinDepositos } from '@/componentes/AvisoSinDepositos';
 import { codigoOrden } from '@/componentes/estados';
 import { FormularioMovimiento } from '../FormularioMovimiento';
+import { OT_ABIERTAS } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Registrar movimiento' };
 
@@ -18,15 +19,15 @@ export default async function PaginaMovimiento({ searchParams }: { searchParams:
   if (!empresa || !(mueve || ajusta)) notFound();
   const { articulo, ot } = await searchParams;
   const repo = await repositorio();
-  const [articulos, depositos, saldos, todas] = await Promise.all([
+  const [articulos, depositos, saldos, abiertas, pedida] = await Promise.all([
     repo.articulos(empresa.id),
     repo.depositos(empresa.id),
     repo.saldosStock(empresa.id),
-    mueve ? repo.ordenes(empresa.id) : Promise.resolve([]),
+    mueve ? repo.ordenes(empresa.id, { estados: OT_ABIERTAS }) : Promise.resolve([]),
+    mueve && ot ? repo.orden(empresa.id, ot).catch(() => null) : Promise.resolve(null),
   ]);
   // Egresos a una OT (ADR 076): las que siguen abiertas, más la pedida aunque ya esté finalizada.
-  const ordenes = todas
-    .filter((o) => o.id === ot || !['validada', 'cancelada', 'finalizada'].includes(o.estado))
+  const ordenes = [...(pedida && !abiertas.some((o) => o.id === pedida.id) ? [pedida] : []), ...abiertas]
     .map((o) => ({ id: o.id, nombre: `${codigoOrden(o.numero)} · ${o.titulo}` }));
   const otInicial = ordenes.some((o) => o.id === ot) ? ot : undefined;
   const activos = articulos.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: `${a.nombre} (${a.codigo})`, unidad: a.unidad }));

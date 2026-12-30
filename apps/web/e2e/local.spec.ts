@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { abrirHistorial, ingresar, elegirOpcion } from './ayudas';
 
 /** PNG de 1×1 para simular la foto del celular. */

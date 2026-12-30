@@ -84,8 +84,11 @@ export function MatrizPermisos({
     [cambios],
   );
 
-  const modificado = (rol: RolConPermisos, codigo: CodigoPermiso) =>
-    !!cambios[rol.id] && codigo in cambios[rol.id]! && (cambios[rol.id]![codigo] ?? null) !== (rol.permisos[codigo] ?? null);
+  const modificado = useCallback(
+    (rol: RolConPermisos, codigo: CodigoPermiso) =>
+      !!cambios[rol.id] && codigo in cambios[rol.id]! && (cambios[rol.id]![codigo] ?? null) !== (rol.permisos[codigo] ?? null),
+    [cambios],
+  );
 
   const cambiar = (rol: RolConPermisos, codigo: CodigoPermiso, alcance: Alcance | null) => {
     setGuardado(false);
@@ -177,7 +180,7 @@ export function MatrizPermisos({
         }),
       ),
     ],
-    [rolesVisibles, valor, editable, guardando, cambios],
+    [rolesVisibles, valor, modificado, editable, guardando],
   );
 
   const guardarPreferencias = useCallback(

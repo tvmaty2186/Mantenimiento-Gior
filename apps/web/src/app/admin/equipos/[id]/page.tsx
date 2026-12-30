@@ -40,7 +40,7 @@ export default async function PaginaEquipo({
     repo.traslados(empresa.id, id),
     // Lo que se le hizo y lo que se pidió: para decidir si se repara o se cambia (ADR 158).
     puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { equipoId: id }) : Promise.resolve([]),
-    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { equipoId: id }) : Promise.resolve([]),
   ]);
   const estado = ESTADO_EQUIPO[equipo.estado];
   const o = textos.oficina;
@@ -89,7 +89,7 @@ export default async function PaginaEquipo({
       {etiqueta === 'generada' ? <Alerta tono="exito">{textos.mensajes.etiquetaGenerada}</Alerta> : null}
       {etiqueta === 'error' ? <Alerta tono="alerta">{textos.mensajes.etiquetaNoAsignada}</Alerta> : null}
       {puede(permisos, 'ordenes.ver') || puede(permisos, 'tickets.ver') ? (
-        <HistorialEquipo pedidos={tickets.filter((t) => t.equipoId === id)} ordenes={ordenes} limite={null} />
+        <HistorialEquipo pedidos={tickets} ordenes={ordenes} limite={null} />
       ) : null}
       {/* Pestañas (ADR 184): datos, traslado y etiqueta, cada una con su único botón. */}
       <PestanasFicha etiqueta={o.partesEquipo} ruta={`/admin/equipos/${encodeURIComponent(equipo.id)}`} pestanas={pestanas} actual={pestana}>

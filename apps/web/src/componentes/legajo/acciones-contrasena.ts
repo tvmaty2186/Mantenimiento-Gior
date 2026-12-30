@@ -1,6 +1,8 @@
 'use server';
 
+import { errorContrasena } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { contexto } from '@/lib/contexto';
 import { repositorio } from '@/lib/datos';
 
 export interface EstadoContrasena {
@@ -15,7 +17,9 @@ export async function cambiarContrasena(_previo: EstadoContrasena, datos: FormDa
   const contrasena = String(datos.get('contrasena') ?? '');
   const repetir = String(datos.get('repetir') ?? '');
   if (!actual) return { errores: { actual: 'Escribí tu contraseña actual.' } };
-  if (contrasena.length < 8 || contrasena.length > 72) return { errores: { contrasena: 'Usá entre 8 y 72 caracteres.' } };
+  const { sesion } = await contexto();
+  const falta = errorContrasena(contrasena, [sesion.nombre, sesion.email]);
+  if (falta) return { errores: { contrasena: falta } };
   if (contrasena !== repetir) return { errores: { repetir: textos.mensajes.contrasenasDistintas } };
   const res = await (await repositorio()).cambiarContrasena(actual, contrasena);
   if (!res.ok) return res.mensaje === textos.mensajes.contrasenaActualMal ? { errores: { actual: res.mensaje } } : { mensaje: res.mensaje };

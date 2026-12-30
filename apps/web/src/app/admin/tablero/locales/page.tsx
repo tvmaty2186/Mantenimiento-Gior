@@ -12,6 +12,7 @@ import { SubmenuTablero } from '@/componentes/indicadores/Submenu';
 import { TablaIndicadoresLocales } from '@/componentes/indicadores/TablasIndicadores';
 import { indicadoresLocales } from '@/lib/indicadores';
 import { leerPeriodo } from '@/lib/periodo';
+import { ordenesDeHoyYPeriodo, ticketsDeHoyYPeriodo } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Tablero por local' };
 
@@ -23,12 +24,13 @@ export default async function PaginaTableroLocales({ searchParams }: { searchPar
   if (!empresa || !puede(permisos, 'reportes.ver')) notFound();
   const periodo = leerPeriodo(await searchParams);
   const repo = await repositorio();
-  const [locales, ordenes, tickets, equipos, preferencias] = await Promise.all([
+  const [locales, ordenes, tickets, equipos, preferencias, recorridas] = await Promise.all([
     repo.locales(empresa.id),
-    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
-    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') ? ordenesDeHoyYPeriodo(repo, empresa.id, periodo) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? ticketsDeHoyYPeriodo(repo, empresa.id, periodo) : Promise.resolve([]),
     puede(permisos, 'equipos.ver') ? repo.equipos(empresa.id) : Promise.resolve([]),
     repo.preferencia(CLAVE, empresa.id),
+    puede(permisos, 'ordenes.ver') ? repo.ultimasRecorridas(empresa.id) : Promise.resolve({}),
   ]);
   const filas = indicadoresLocales(
     locales.filter((l) => l.activo).map((l) => ({ id: l.id, nombre: l.nombre })),
@@ -38,6 +40,7 @@ export default async function PaginaTableroLocales({ searchParams }: { searchPar
     periodo.desdeIso,
     periodo.hastaIso,
     Date.now(),
+    recorridas,
   ).sort((a, b) => {
     // Primero los que tienen problemas hoy (ADR 158): vencidas, equipos sin andar y después lo abierto.
     const problemas = b.ahora.vencidas + b.ahora.equiposFuera - (a.ahora.vencidas + a.ahora.equiposFuera);

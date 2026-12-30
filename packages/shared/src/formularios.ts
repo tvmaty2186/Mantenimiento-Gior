@@ -7,6 +7,9 @@
 import { z } from 'zod';
 import { fechaHoraLatina, valorALatino } from './fechas';
 
+// Sin código armado al vuelo: la política de contenido del panel no lo deja correr (ADR 185).
+z.config({ jitless: true });
+
 // ---------------------------------------------------------------------------------------------
 // Catálogo de tipos de campo
 // ---------------------------------------------------------------------------------------------

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
 import { ChevronDown, Home, PenLine, Ticket } from 'lucide-react';
 import { puede, type ReporteLocal } from '@gior/shared';

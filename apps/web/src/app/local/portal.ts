@@ -54,7 +54,7 @@ export async function conEstado(repo: Repositorio, empresaId: string, tickets: T
 
 /** Pedidos del local: los que esperan la firma, los abiertos y los terminados (del más nuevo al más viejo). */
 export async function pedidosDelLocal(repo: Repositorio, empresaId: string, localId: string | null) {
-  const tickets = (await repo.tickets(empresaId)).filter((t) => !localId || t.localId === localId);
+  const tickets = await repo.tickets(empresaId, localId ? { localId } : {});
   const recientes = (a: TicketResumen, b: TicketResumen) => b.creadoEn.localeCompare(a.creadoEn);
   const abiertos = await conEstado(repo, empresaId, tickets.filter((t) => !TERMINADOS.includes(t.estado)).sort(recientes));
   // Para firmar: el técnico terminó y nadie del local firmó (ADR 181). Mientras trabaja, sigue en Abiertos.

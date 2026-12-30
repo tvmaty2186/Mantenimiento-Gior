@@ -1,7 +1,6 @@
 'use client';
 
 import { columnaAcciones } from '@/componentes/crear/AccionesFila';
-import { usePuede } from '@/componentes/crear/PermisosCliente';
 import Link from '@/componentes/Enlace';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';

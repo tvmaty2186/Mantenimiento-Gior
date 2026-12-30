@@ -206,8 +206,8 @@ export function TablaDatos<F>({
     return titulo === undefined ? base : Math.max(base, anchoMinimo(titulo, col.anchoMin, escala));
   };
 
-  const orden = prefs.orden ?? [];
-  const filtros = prefs.filtros ?? {};
+  const orden = useMemo(() => prefs.orden ?? [], [prefs.orden]);
+  const filtros = useMemo(() => prefs.filtros ?? {}, [prefs.filtros]);
   const verInactivos = prefs.verInactivos ?? false;
   const cantidadInactivas = useMemo(() => (inactiva ? filas.filter(inactiva).length : 0), [filas, inactiva]);
   const filasBase = useMemo(

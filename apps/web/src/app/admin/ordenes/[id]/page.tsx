@@ -28,6 +28,7 @@ import { TerminarRecorrida } from './TerminarRecorrida';
 import { SeccionConformidad } from '@/componentes/conformidad/SeccionConformidad';
 import { FichaReporte } from '@/componentes/tickets/FichaReporte';
 import { HistorialPlegable } from '@/componentes/HistorialPlegable';
+import { OT_ABIERTAS, TICKETS_PENDIENTES } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Orden de trabajo' };
 
@@ -97,14 +98,14 @@ export default async function PaginaOrden({
   const relevados = formularios.some((f) => f.respuesta?.estado === 'enviada') ? await repo.ticketsRelevados(empresa.id, id) : [];
   // ADR 118: tickets que se resuelven en esta OT y, si no empezó, tickets abiertos del local para sumar.
   const veTickets = puede(permisos, 'tickets.ver');
-  const todosTickets = veTickets ? await repo.tickets(empresa.id) : [];
-  const ticketsOt = todosTickets.filter((t) => t.otId === orden.id).sort((a, b) => a.numero - b.numero);
-  const ticketsParaSumar =
-    (orden.estado === 'nueva' || orden.estado === 'asignada') && coordina('ordenes.crear') && coordina('tickets.gestionar')
-      ? todosTickets
-          .filter((t) => t.localId === orden.localId && (t.estado === 'abierto' || t.estado === 'en_revision'))
-          .map((t) => ({ id: t.id, nombre: `${codigoTicket(t.numero)} · ${t.titulo}` }))
-      : [];
+  const sumaTickets =
+    veTickets && (orden.estado === 'nueva' || orden.estado === 'asignada') && coordina('ordenes.crear') && coordina('tickets.gestionar');
+  const [deLaOt, delLocal] = await Promise.all([
+    veTickets ? repo.tickets(empresa.id, { otId: orden.id }) : Promise.resolve([]),
+    sumaTickets ? repo.tickets(empresa.id, { localId: orden.localId, estados: TICKETS_PENDIENTES }) : Promise.resolve([]),
+  ]);
+  const ticketsOt = deLaOt.sort((a, b) => a.numero - b.numero);
+  const ticketsParaSumar = delLocal.map((t) => ({ id: t.id, nombre: `${codigoTicket(t.numero)} · ${t.titulo}` }));
   // ADR 138: lo que contó el local, igual que lo ve el técnico en la app.
   const idOrigen = orden.ticketId ?? ticketsOt[0]?.id ?? null;
   const ticketOrigen = veTickets && idOrigen ? await repo.ticket(empresa.id, idOrigen) : null;
@@ -118,7 +119,7 @@ export default async function PaginaOrden({
         puede(permisos, 'turnos.ver', 'empresa')
           ? repo.turnos(empresa.id, new Date(momento.getTime() - 86_400_000).toISOString(), new Date(momento.getTime() + 86_400_000).toISOString())
           : Promise.resolve(null),
-        repo.ordenes(empresa.id),
+        repo.ordenes(empresa.id, { estados: OT_ABIERTAS }),
       ])
     : [null, []];
   const cuadrillas =

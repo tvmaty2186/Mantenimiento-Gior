@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { connection } from 'next/server';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './globals.css';
 import { marcaActual } from '@/lib/marca';
@@ -23,7 +24,9 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Cada página se arma con la marca de su pedido (política de contenido, ADR 185): armada de antemano no funcionaría.
+  await connection();
   return (
     <html lang="es-AR">
       <body className="min-h-dvh bg-superficie text-texto antialiased">

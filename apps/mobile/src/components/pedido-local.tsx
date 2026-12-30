@@ -27,7 +27,8 @@ export function PedidoLocal({ pedido, alFallar }: { pedido: PedidoDeOt; alFallar
     return () => {
       vivo = false;
     };
-    // Una vez por pedido.
+    // Una vez por pedido: `fotos` es una lista nueva en cada dibujo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedido.numero]);
 
   const abrir = async (id: string, esVideo: boolean) => {

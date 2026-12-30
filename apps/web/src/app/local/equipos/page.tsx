@@ -7,7 +7,8 @@ import { Boton, Campo, Entrada, textos } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { EstadoEquipoPortal } from './EstadoEquipoPortal';
 import { coincideBusqueda } from '@/lib/portal';
-import { datosPortal, TERMINADOS } from '../portal';
+import { datosPortal } from '../portal';
+import { TICKETS_VIVOS } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Mis equipos' };
 
@@ -26,7 +27,7 @@ export default async function PaginaEquipos({ searchParams }: { searchParams: Pr
   const equipos = local ? (await repo.equipos(empresa.id, local.id)).filter((e) => e.activo && e.estado !== 'de_baja') : [];
   // Un pedido abierto del equipo manda sobre el estado de su ficha (ADR 181): no puede decir "Operativo".
   const conPedido = new Set(
-    local ? (await repo.tickets(empresa.id)).filter((t) => t.localId === local.id && t.equipoId && !TERMINADOS.includes(t.estado)).map((t) => t.equipoId!) : [],
+    local ? (await repo.tickets(empresa.id, { localId: local.id, estados: TICKETS_VIVOS })).filter((t) => t.equipoId).map((t) => t.equipoId!) : [],
   );
   const tieneProblema = (e: (typeof equipos)[number]) => CON_PROBLEMAS.includes(e.estado) || conPedido.has(e.id);
   const problemas = equipos.filter(tieneProblema).length;

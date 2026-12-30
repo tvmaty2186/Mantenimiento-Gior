@@ -23,7 +23,6 @@ import {
   Undo2,
 } from 'lucide-react';
 import {
-  INFO_TIPO_CAMPO,
   LIMITES_FORMULARIO,
   abrirBorrador,
   cambiarTipoCampo,

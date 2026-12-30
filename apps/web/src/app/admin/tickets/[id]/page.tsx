@@ -22,6 +22,7 @@ import { SugerenciaIa } from '../PropuestaIa';
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { sugerirTecnicos } from '../../ordenes/sugerencias';
 import { FichaReporte, HistorialEquipo } from '@/componentes/tickets/FichaReporte';
+import { OT_ABIERTAS, TICKETS_VIVOS } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Ticket' };
 
@@ -52,10 +53,10 @@ export default async function PaginaTicket({
   const ticket = await repo.ticket(empresa.id, id);
   if (!ticket) notFound();
   const gestiona = puede(permisos, 'tickets.gestionar', 'locales_asignados');
-  const [mensajes, areas, todos, otConformidad, conformidades, archivos] = await Promise.all([
+  const [mensajes, areas, vivos, otConformidad, conformidades, archivos] = await Promise.all([
     repo.mensajesTicket(empresa.id, id),
     gestiona ? repo.areas(empresa.id) : Promise.resolve([]),
-    gestiona ? repo.tickets(empresa.id) : Promise.resolve([]),
+    gestiona ? repo.tickets(empresa.id, { estados: TICKETS_VIVOS }) : Promise.resolve([]),
     ticket.otId ? repo.otParaConformidad(empresa.id, ticket.otId) : Promise.resolve(null),
     ticket.otId ? repo.conformidades(empresa.id, ticket.otId) : Promise.resolve([]),
     repo.archivos(empresa.id, 'ticket', id),
@@ -64,9 +65,9 @@ export default async function PaginaTicket({
   // ADR 131: lo que le pasó antes al equipo (otros pedidos y OT), para ver si el problema se repite.
   const [pedidosEquipo, ordenesEquipo] = ticket.equipoId
     ? await Promise.all([
-        gestiona ? Promise.resolve(todos) : repo.tickets(empresa.id),
+        repo.tickets(empresa.id, { equipoId: ticket.equipoId }),
         puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { equipoId: ticket.equipoId }) : Promise.resolve([]),
-      ]).then(([ts, os]) => [ts.filter((t) => t.equipoId === ticket.equipoId && t.id !== ticket.id), os] as const)
+      ]).then(([ts, os]) => [ts.filter((t) => t.id !== ticket.id), os] as const)
     : [[], []];
   const [cercanos, propuestas] = gestiona && abierto
     ? await Promise.all([tecnicosCercanos(repo, empresa.id, permisos, ticket), repo.propuestasIa(empresa.id, id)])
@@ -82,7 +83,7 @@ export default async function PaginaTicket({
         puede(permisos, 'turnos.ver', 'empresa')
           ? repo.turnos(empresa.id, new Date(ahora - 86_400_000).toISOString(), new Date(ahora + 31 * 86_400_000).toISOString())
           : Promise.resolve(null),
-        repo.ordenes(empresa.id),
+        repo.ordenes(empresa.id, { estados: OT_ABIERTAS }),
       ])
     : [[], null, []];
   const opcionesTecnicos = asigna
@@ -96,12 +97,12 @@ export default async function PaginaTicket({
   // ADR 118: tickets abiertos del mismo local y OTs del local que no empezaron, para juntar en una OT.
   const juntar = gestiona && abierto && puedeCrearOt;
   const delLocal = juntar
-    ? todos
+    ? vivos
         .filter((t) => t.id !== ticket.id && t.localId === ticket.localId && (t.estado === 'abierto' || t.estado === 'en_revision'))
         .map((t) => ({ id: t.id, nombre: `${codigoTicket(t.numero)} · ${t.titulo}` }))
     : [];
   const otsDelLocal = juntar
-    ? (ordenes.length ? ordenes : await repo.ordenes(empresa.id))
+    ? (ordenes.length ? ordenes : await repo.ordenes(empresa.id, { localId: ticket.localId, estados: ['nueva', 'asignada'] }))
         .filter((o) => o.localId === ticket.localId && (o.estado === 'nueva' || o.estado === 'asignada'))
         .map((o) => ({ id: o.id, nombre: `${codigoOrden(o.numero)} · ${o.titulo}` }))
     : [];
@@ -116,8 +117,8 @@ export default async function PaginaTicket({
   const formularios = separados.sugeridos.length
     ? [...separados.sugeridos.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: true })), ...separados.otros.map((f) => ({ id: f.id, nombre: f.nombre, sugerida: false }))]
     : publicados.map((f) => ({ id: f.id, nombre: f.nombre }));
-  const otros = todos
-    .filter((t) => t.id !== ticket.id && !['rechazado', 'unido', 'cerrado'].includes(t.estado))
+  const otros = vivos
+    .filter((t) => t.id !== ticket.id)
     .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
   const puedeCerrar = gestiona || puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId;
 

@@ -1645,6 +1645,29 @@ export interface CasoError {
 }
 
 /** Acceso a datos del panel. Implementaciones: Supabase (real) y demostración (desarrollo/pruebas). */
+/** Qué OT traer. Todo lo que se indica se cumple a la vez. Fechas ISO, [desde, hasta). */
+export interface FiltroOrdenes {
+  estados?: readonly EstadoOrden[];
+  tipo?: OrdenResumen['tipo'];
+  localId?: string;
+  equipoId?: string;
+  planId?: string;
+  creadasDesde?: string;
+  creadasHasta?: string;
+  programadasDesde?: string;
+  programadasHasta?: string;
+}
+
+/** Qué tickets traer. Todo lo que se indica se cumple a la vez. Fechas ISO, [desde, hasta). */
+export interface FiltroTickets {
+  estados?: readonly EstadoTicket[];
+  localId?: string;
+  equipoId?: string;
+  otId?: string;
+  creadosDesde?: string;
+  creadosHasta?: string;
+}
+
 export interface Repositorio {
   readonly modo: 'supabase' | 'demo';
   ingresar(email: string, contrasena: string): Promise<Resultado>;
@@ -1703,10 +1726,12 @@ export interface Repositorio {
   publicarFormulario(empresaId: string, id: string, version: number): Promise<Resultado<{ numero: number }>>;
   archivarFormulario(empresaId: string, id: string, version: number, archivar: boolean): Promise<Resultado>;
   versionesFormulario(empresaId: string, id: string): Promise<VersionFormulario[]>;
-  ordenes(
-    empresaId: string,
-    filtro?: { localId?: string; equipoId?: string; planId?: string; creadasDesde?: string; creadasHasta?: string },
-  ): Promise<OrdenResumen[]>;
+  /** Pedir solo lo que se muestra (ADR 185): sin filtro trae toda la historia y es solo para exportar. */
+  ordenes(empresaId: string, filtro?: FiltroOrdenes): Promise<OrdenResumen[]>;
+  /** Cuándo se hizo la última recorrida de cada local (id del local → fecha), sin traer su historia (ADR 185). */
+  ultimasRecorridas(empresaId: string): Promise<Record<string, string>>;
+  /** Cuándo terminó su última OT cada técnico (id → fecha), sin traer su historia (ADR 185). */
+  ultimasTerminadas(empresaId: string): Promise<Record<string, string>>;
   /**
    * Almanaque (ADR 127): OT programadas entre `desde` y `hasta` (ISO, cualquier estado), más las abiertas atrasadas
    * (programadas antes de `desde`) y las abiertas sin fecha. Con sus equipos. No trae toda la historia de la empresa.
@@ -2054,8 +2079,8 @@ export interface Repositorio {
   turnosPorPublicar(empresaId: string): Promise<EstadoPublicacionTurnos>;
   /** Publica el borrador: los técnicos ven sus turnos y, a quien le cambió algo, le llega un aviso. */
   publicarTurnos(empresaId: string): Promise<Resultado<{ cambios: number; personas: number }>>;
-  /** Con fechas (ISO), solo los creados en [desde, hasta). */
-  tickets(empresaId: string, filtro?: { creadosDesde?: string; creadosHasta?: string }): Promise<TicketResumen[]>;
+  /** Pedir solo lo que se muestra (ADR 185): sin filtro trae toda la historia y es solo para exportar. */
+  tickets(empresaId: string, filtro?: FiltroTickets): Promise<TicketResumen[]>;
   ticket(empresaId: string, id: string): Promise<Ticket | null>;
   crearTicket(empresaId: string, datos: DatosTicket): Promise<Resultado<{ id: string }>>;
   /** Administración clasifica: especialidad, urgencia, título y descripción. */

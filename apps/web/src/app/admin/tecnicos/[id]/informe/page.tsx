@@ -16,7 +16,6 @@ import type { EstadoOrden, EstadoSolicitud } from '@/lib/datos/tipos';
 export const metadata: Metadata = { title: 'Informe diario' };
 
 const SECCION = 'hoja flex flex-col gap-3 p-5';
-const FILA = 'flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 py-2';
 const HORA = 'numeros w-14 shrink-0 font-semibold';
 /** Días hacia atrás en la lista de días con actividad. */
 const DIAS_LISTA = 60;

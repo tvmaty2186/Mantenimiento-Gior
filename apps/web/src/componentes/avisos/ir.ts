@@ -20,7 +20,8 @@ export async function irAlAviso(id: string): Promise<Response> {
     if (aviso) {
       // Con él, los que decían lo mismo y no se mostraron (ADR 182).
       await repo.leerNotificaciones(empresa.id, [aviso.id, ...aviso.juntos]);
-      const tickets = portal && aviso.enlace?.startsWith('/admin/ordenes/') ? await repo.tickets(empresa.id) : [];
+      const otDelAviso = portal ? /^\/admin\/ordenes\/([^/?#]+)/.exec(aviso.enlace ?? '')?.[1] : undefined;
+      const tickets = otDelAviso ? await repo.tickets(empresa.id, { otId: otDelAviso }).catch(() => []) : [];
       destino = destinoAviso(aviso.enlace, portal, (otId) => tickets.find((t) => t.otId === otId)?.id ?? null);
     }
   }

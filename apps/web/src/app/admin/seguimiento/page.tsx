@@ -15,6 +15,7 @@ import { Mapa } from '@/componentes/Mapa';
 import { cuandoCorto, diaDe, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
 import { FormularioSimular } from './FormularioSimular';
 import { PedirUbicacion } from './PedirUbicacion';
+import { OT_ABIERTAS, TICKETS_PENDIENTES } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Seguimiento GPS' };
 
@@ -69,8 +70,8 @@ export default async function PaginaSeguimiento({
     repo.sitios(empresa.id),
     repo.locales(empresa.id),
     repo.posiciones(empresa.id, inicioDia(hoy), inicioDia(sumarDias(hoy, 1))),
-    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
-    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { estados: TICKETS_PENDIENTES }) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { estados: OT_ABIERTAS }) : Promise.resolve([]),
     repo.areas(empresa.id),
     repo.tecnicos(empresa.id),
     repo.pedidosUbicacion(empresa.id, inicioDia(hoy)),

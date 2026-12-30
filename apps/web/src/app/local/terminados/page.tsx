@@ -6,21 +6,19 @@ import { codigoTicket } from '@/componentes/estados';
 import { conEstado, datosPortal } from '../portal';
 import { TERMINADOS_POR_PAGINA, coincideBusqueda } from '@/lib/portal';
 import { TarjetaPedido } from '../TarjetaPedido';
+import { TICKETS_TERMINADOS } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Terminados' };
-
-const TERMINADOS = ['cerrado', 'rechazado', 'unido'];
 
 /** Todos los pedidos terminados del encargado, con buscador y de a 20 (ADR 125). */
 export default async function PaginaTerminados({ searchParams }: { searchParams: Promise<{ q?: string; pagina?: string }> }) {
   const { empresa, repo, local } = await datosPortal();
   const q = await searchParams;
   const busqueda = (q.q ?? '').slice(0, 80);
-  const tickets = await repo.tickets(empresa.id);
+  const tickets = await repo.tickets(empresa.id, { estados: TICKETS_TERMINADOS, ...(local ? { localId: local.id } : {}) });
   // Del local elegido en el portal (ADR 128).
   const variosLocales = false;
   const terminados = tickets
-    .filter((t) => TERMINADOS.includes(t.estado) && (!local || t.localId === local.id))
     .filter((t) => coincideBusqueda([t.titulo, codigoTicket(t.numero), t.localNombre, t.equipoNombre, t.descripcion], busqueda))
     .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
   const paginas = Math.max(1, Math.ceil(terminados.length / TERMINADOS_POR_PAGINA));

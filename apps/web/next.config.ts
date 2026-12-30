@@ -5,7 +5,7 @@ import { actualizarManual } from './src/lib/manual/generar';
 // Ayuda siempre sale con el manual del mismo commit (ADR 173).
 actualizarManual(join(process.cwd(), '../../docs/manual'), join(process.cwd(), 'src/lib/manual/manual.json'));
 
-// Cabeceras de seguridad (RNF-SEG-12). La política CSP con nonce se agrega al conectar Supabase.
+// Cabeceras de seguridad (RNF-SEG-12). La política de contenido (CSP) va en src/proxy.ts: lleva una marca por pedido.
 const cabecerasSeguridad = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },

@@ -187,3 +187,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [181](181-portal-del-encargado-en-palabras-simples.md) | Portal del encargado en palabras simples: quién viene, qué día y firmar arriba | Aceptada |
 | [182](182-avisos-en-tarjetas-y-colores-de-estado.md) | Avisos en tarjetas en el panel y el portal, y un solo criterio de color para los estados | Aceptada |
 | [184](184-panol-mostrador-y-oficina.md) | Mostrador del pañol y pantallas de oficina más directas | Aceptada |
+| [185](185-pantallas-livianas-y-politica-de-contenido.md) | Pantallas que piden solo lo que muestran, política de contenido y revisor de código | Aceptada |

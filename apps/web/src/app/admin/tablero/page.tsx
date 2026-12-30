@@ -3,7 +3,7 @@ import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
 import { estadoDocumento, puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
-import { repositorio, type EstadoOrden, type OrdenResumen } from '@/lib/datos';
+import { repositorio, type EstadoOrden, type OrdenResumen, type Repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BarChart3 } from 'lucide-react';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -12,6 +12,7 @@ import { ESTADO_DOCUMENTO, PRIORIDAD_ORDEN, codigoOrden, fechaCorta } from '@/co
 import { diaDe, fechaHora } from '@/lib/fechas';
 import { Indicador } from '@/componentes/indicadores/Indicador';
 import { SubmenuTablero } from '@/componentes/indicadores/Submenu';
+import { OT_VIVAS, TICKETS_PENDIENTES, juntar } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Tablero' };
 
@@ -43,6 +44,20 @@ function calcular(ordenes: OrdenResumen[], ahora: number) {
   };
 }
 
+/** Lo que mira el Tablero: las OT vivas y las preventivas de los últimos 90 días (ADR 185). */
+async function ordenesDelTablero(repo: Repositorio, empresaId: string, ahora: number) {
+  return juntar(
+    ...(await Promise.all([
+      repo.ordenes(empresaId, { estados: OT_VIVAS }),
+      repo.ordenes(empresaId, {
+        tipo: 'preventiva',
+        programadasDesde: new Date(ahora - 90 * DIA_MS).toISOString(),
+        programadasHasta: new Date(ahora + 60_000).toISOString(),
+      }),
+    ])),
+  );
+}
+
 /** Un bloque sin nada pendiente ocupa una línea (informe de prueba del 15/12). */
 const LLENO = 'hoja flex flex-col gap-4 p-5';
 const VACIO = 'hoja flex flex-col gap-1 px-5 py-3';
@@ -53,8 +68,8 @@ export default async function PaginaTablero() {
   const repo = await repositorio();
   const veDocumentos = puede(permisos, 'documentos.ver') || puede(permisos, 'documentos.administrar');
   const [ordenes, tickets, documentos] = await Promise.all([
-    puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id) : Promise.resolve([]),
-    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
+    puede(permisos, 'ordenes.ver') ? ordenesDelTablero(repo, empresa.id, Date.now()) : Promise.resolve([]),
+    puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { estados: TICKETS_PENDIENTES }) : Promise.resolve([]),
     veDocumentos ? repo.documentos(empresa.id) : Promise.resolve([]),
   ]);
   const hoy = diaDe(new Date());
