@@ -36,3 +36,11 @@ export function ordenarACargo(lista: ACargoTecnico[]): ACargoTecnico[] {
   }
   return lista.sort((a, b) => a.tecnicoNombre.localeCompare(b.tecnicoNombre, 'es'));
 }
+
+/**
+ * Orden de los pasos de una misma asignación, para desempatar movimientos con la misma hora del servidor
+ * (la entrega y la firma en el mostrador quedan en la misma transacción – ADR 184).
+ */
+export function ordenMovimiento(tipo: string): number {
+  return ['entrega', 'recepcion', 'rechazo', 'extension', 'devolucion', 'firma_devolucion', 'objecion_devolucion', 'devolucion_anulada', 'estado', 'traslado'].indexOf(tipo);
+}

@@ -2,27 +2,35 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { ChevronDown, History } from 'lucide-react';
-import { cx } from '@gior/ui';
+import { cx, textos } from '@gior/ui';
 
 /**
  * Historial de una ficha (ADR 162): arranca cerrado y se abre tocando el renglón del título.
  * `resumen` es lo que no puede quedar escondido (por qué se devolvió, si falta una firma): se ve solo mientras está cerrado.
+ * `abiertoAlInicio` (ADR 184): donde el historial es lo que se viene a buscar (herramienta, artículo, quién usó el vehículo)
+ * arranca abierto y muestra los últimos 5 renglones de la lista (`ol`/`ul`), con "Ver todo (N)".
  */
+const LIMITE = 5;
+
 export function HistorialPlegable({
   titulo,
   cantidad,
   resumen,
   prueba,
+  abiertoAlInicio = false,
   children,
 }: {
   titulo: string;
   cantidad: number;
   resumen?: ReactNode;
   prueba?: string;
+  abiertoAlInicio?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(abiertoAlInicio);
+  const [todo, setTodo] = useState(false);
+  const corta = abiertoAlInicio && !todo && cantidad > LIMITE;
   return (
     <section aria-labelledby={`${id}-titulo`} className="hoja flex flex-col" data-prueba={prueba}>
       {/* El toque vale en todo el renglón (after), pero el título es texto común: con letra grande puede ir en dos líneas. */}
@@ -42,8 +50,21 @@ export function HistorialPlegable({
         </button>
       </div>
       {!abierto && resumen ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-4 sm:px-5">{resumen}</div> : null}
-      <div id={`${id}-lista`} hidden={!abierto} className="border-t border-borde p-4 sm:p-5">
+      <div
+        id={`${id}-lista`}
+        hidden={!abierto}
+        className={cx('border-t border-borde p-4 sm:p-5', corta && '[&_ol>li:nth-child(n+6)]:hidden [&_ul>li:nth-child(n+6)]:hidden')}
+      >
         {abierto ? children : null}
+        {abierto && abiertoAlInicio && cantidad > LIMITE ? (
+          <button
+            type="button"
+            onClick={() => setTodo((v) => !v)}
+            className="mt-3 inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4"
+          >
+            {todo ? textos.oficina.verMenos : textos.oficina.verTodo.replace('{n}', String(cantidad))}
+          </button>
+        ) : null}
       </div>
     </section>
   );

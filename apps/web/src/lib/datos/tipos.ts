@@ -303,7 +303,7 @@ export interface HerramientaResumen {
 }
 
 export interface MovimientoHerramienta {
-  tipo: 'entrega' | 'recepcion' | 'rechazo' | 'devolucion' | 'firma_devolucion' | 'objecion_devolucion' | 'extension' | 'estado' | 'traslado';
+  tipo: 'entrega' | 'recepcion' | 'rechazo' | 'devolucion' | 'firma_devolucion' | 'objecion_devolucion' | 'devolucion_anulada' | 'extension' | 'estado' | 'traslado';
   estado: EstadoHerramienta;
   depositoNombre: string | null;
   tecnicoNombre: string | null;
@@ -325,6 +325,10 @@ export interface Herramienta extends HerramientaResumen {
   notas: string | null;
   version: number;
   historial: MovimientoHerramienta[];
+  /** La última devolución, si todavía se puede deshacer (ADR 184): 24 h, sin firma del técnico y sin otro movimiento. */
+  devolucionDeshacible: { asignacionId: string; tecnicoNombre: string; como: EstadoDevolucion } | null;
+  /** Lo que dijo de ella la última auditoría respondida (para avisar al recibirla – ADR 184). */
+  ultimaAuditoria: { estado: EstadoHerrAuditada | null; situacion: SituacionAuditada | null; fecha: string } | null;
 }
 
 /** Datos propios de la herramienta. El lugar se elige al crearla; después se cambia con moverHerramienta. */
@@ -348,6 +352,20 @@ export interface DatosEntregaHerramienta {
 export interface DatosDevolucion {
   estado: EstadoDevolucion;
   nota: string | null;
+  /** Firma del técnico en el mostrador (ADR 184). Sin firma: la firma en su app (ADR 160). */
+  firma?: Trazos | null;
+}
+
+/** Varias herramientas a un técnico, de una vez, en el mostrador (ADR 184). */
+export interface DatosEntregaMostrador {
+  tecnicoId: string;
+  herramientaIds: string[];
+  modalidad: TipoEntregaHerramienta;
+  /** ISO; null = el plazo de cada herramienta (solo préstamos). */
+  vence: string | null;
+  motivo: string | null;
+  /** Firma del técnico en el mostrador. null: firma en su app (ADR 159). */
+  firma: Trazos | null;
 }
 
 /** Lo que tiene a cargo cada técnico: herramientas y la ropa o EPP que recibió. */
@@ -1261,6 +1279,11 @@ export interface DatosMovimiento {
   otId?: string | null;
 }
 
+/** Un remito o recuento con varios artículos (ADR 184): mismo tipo, depósito y motivo para todos. */
+export interface DatosMovimientoVarios extends Omit<DatosMovimiento, 'articuloId' | 'cantidad'> {
+  renglones: Array<{ articuloId: string; cantidad: number }>;
+}
+
 export type EstadoRespuesta = 'borrador' | 'enviada';
 
 /** Respuesta de un formulario de la OT (ADR 019). */
@@ -1788,6 +1811,8 @@ export interface Repositorio {
   /** Egresos con OT entre dos fechas ISO, por local y artículo (ADR 076). */
   repuestosUsados(empresaId: string, desdeIso: string, hastaIso: string): Promise<RepuestoUsado[]>;
   moverStock(empresaId: string, datos: DatosMovimiento): Promise<Resultado<{ grupoId: string | null }>>;
+  /** Varios renglones de una vez, todo o nada (ADR 184). `hechos`: los que cambiaron algo. */
+  moverStockVarios(empresaId: string, datos: DatosMovimientoVarios): Promise<Resultado<{ hechos: number }>>;
   /** Sitios de la gestión (ADR 027). */
   sitios(empresaId: string): Promise<Sitio[]>;
   guardarSitio(empresaId: string, id: string | null, datos: DatosSitio, version: number | null): Promise<Resultado<{ id: string }>>;
@@ -1904,6 +1929,10 @@ export interface Repositorio {
   entregarHerramienta(empresaId: string, id: string, datos: DatosEntregaHerramienta): Promise<Resultado>;
   /** Registra cómo volvió. Si corresponde, al técnico le llega para firmarla en su app (ADR 160). */
   devolverHerramienta(empresaId: string, asignacionId: string, datos: DatosDevolucion): Promise<Resultado<{ estado: EstadoHerramienta }>>;
+  /** Mostrador (ADR 184): varias herramientas a un técnico, todas o ninguna, con firma ahí o en su app. */
+  entregarHerramientas(empresaId: string, datos: DatosEntregaMostrador): Promise<Resultado<{ cantidad: number }>>;
+  /** Deshace una devolución mal registrada (ADR 184). Queda en el historial. */
+  deshacerDevolucion(empresaId: string, asignacionId: string): Promise<Resultado>;
   extenderPrestamo(empresaId: string, asignacionId: string, vence: string, motivo: string | null): Promise<Resultado>;
   cambiarEstadoHerramienta(empresaId: string, id: string, estado: EstadoHerramienta, comentario: string | null, version: number): Promise<Resultado>;
   /** Cambia dónde se guarda (solo si nadie la tiene). */

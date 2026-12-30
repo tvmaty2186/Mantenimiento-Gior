@@ -99,7 +99,7 @@ export default async function PaginaArticulo({
 
       {administra ? <FormularioArticulo key={articulo.version} articulo={articulo} /> : null}
 
-      <HistorialPlegable titulo={textos.titulos.ultimosMovimientos} cantidad={movimientos.length}>
+      <HistorialPlegable titulo={textos.titulos.ultimosMovimientos} cantidad={movimientos.length} abiertoAlInicio>
         {movimientos.length === 0 ? (
           <p className="text-texto-2">{textos.mensajes.sinMovimientos}</p>
         ) : (

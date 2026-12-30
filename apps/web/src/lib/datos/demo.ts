@@ -58,7 +58,7 @@ import {
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
 import { camposCambiados, codigoNumero, POR_PAGINA_HISTORIAL, resumenCambios, tituloRegistro } from '../historial';
-import { ordenarACargo, reponerEl } from './herramientas';
+import { ordenMovimiento, ordenarACargo, reponerEl } from './herramientas';
 import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
 import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { sumarRepuestos } from './repuestos';
@@ -320,7 +320,7 @@ interface EstadoDemo {
   propuestasIa: Array<Omit<PropuestaIa, 'areaNombre' | 'tecnicoNombre' | 'creadoPorNombre'> & { empresaId: string; creadoPorId: string | null; resueltoPorId: string | null }>;
 }
 
-interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre' | 'fotoOrigen'> {
+interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre' | 'fotoOrigen' | 'devolucionDeshacible' | 'ultimaAuditoria'> {
   empresaId: string;
 }
 interface AsignacionHerrDemo {
@@ -342,9 +342,12 @@ interface AsignacionHerrDemo {
   confirmadaEn: string | null;
   /** Avisó que no la recibió. */
   rechazadaEn?: string;
+  /** Firmó la devolución (en el mostrador, en el demo – ADR 184). */
+  devolucionFirmadaEn?: string;
 }
 type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuarioNombre' | 'depositoNombre'> & {
   depositoId: string | null;
+  asignacionId?: string | null;
   empresaId: string;
   herramientaId: string;
   tecnicoId: string | null;
@@ -2524,7 +2527,7 @@ function crearHerramientas(ahora: number) {
     id: 'asg-soldadora', empresaId: 'emp-demo-1', herramientaId: 'her-soldadora', tecnicoId: 'usr-tec2', modalidad: 'asignacion', motivo: null,
     desde: hace(400), vence: null, devueltaEn: hace(73), estadoDevolucion: 'danada', nota: 'No enciende', confirmadaEn: hace(400), version: 2,
   });
-  mov('her-soldadora', 'devolucion', 'en_reparacion', 73, { tecnicoId: 'usr-tec2', comentario: 'No enciende', esperaFirma: true });
+  mov('her-soldadora', 'devolucion', 'en_reparacion', 73, { tecnicoId: 'usr-tec2', comentario: 'No enciende', esperaFirma: true, asignacionId: 'asg-soldadora' });
   mov('her-soldadora', 'estado', 'en_reparacion', 72, { comentario: 'No enciende: al service' });
   her('her-escalera', 'ESC-01', 'Escalera telescópica', null, null, 'dep-taller', 'extraviada');
   mov('her-escalera', 'estado', 'extraviada', 400, { comentario: 'No apareció en el recuento' });
@@ -3190,15 +3193,72 @@ function responderHerramientaDemo(a: AsignacionHerrDemo, usuarioId: string | nul
   return { ok: true, datos: undefined };
 }
 
+const TEXTO_DEVOLUCION_DEMO: Record<EstadoDevolucion, string> = { ok: 'Volvió bien', danada: 'Dañada', incompleta: 'Incompleta', no_devuelta: 'No la devolvió' };
+
+/** Validaciones de privado.entregar_herramienta_base(). */
+function revisarEntregaDemo(empresaId: string, id: string, d: { tecnicoId: string; modalidad: TipoEntregaHerramienta; vence: string | null }) {
+  const e = estado();
+  const h = e.herramientas.get(id);
+  if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
+  const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+  if (h.estado !== 'disponible') return error(`La herramienta ${h.codigo} no está disponible.`);
+  if (h.modalidad !== 'ambas' && h.modalidad !== d.modalidad) return error(`La herramienta ${h.codigo} no se entrega de esa forma.`);
+  if (!e.usuarios.some((x) => x.usuarioId === d.tecnicoId && x.membresias[empresaId] && !x.inactivo?.[empresaId])) {
+    return error('Elegí una persona activa de la empresa.');
+  }
+  if (d.modalidad === 'prestamo') {
+    const ahora = Date.now();
+    const t = d.vence ? new Date(d.vence).getTime() : ahora + h.plazoDias * 86_400_000;
+    if (!(t > ahora) || t > ahora + 366 * 86_400_000) return error('La devolución tiene que ser en el próximo año.');
+  }
+  return null;
+}
+
+/** Cuerpo de privado.entregar_herramienta_base(): ya validado con revisarEntregaDemo(). */
+function entregarUnaDemo(empresaId: string, id: string, d: { tecnicoId: string; modalidad: TipoEntregaHerramienta; vence: string | null; motivo: string | null },
+  usuarioId: string, avisar: boolean): AsignacionHerrDemo {
+  const e = estado();
+  const h = e.herramientas.get(id)!;
+  const ahora = Date.now();
+  const vence = d.modalidad === 'prestamo' ? new Date(d.vence ? new Date(d.vence).getTime() : ahora + h.plazoDias * 86_400_000).toISOString() : null;
+  const motivo = d.motivo?.trim().slice(0, 300) || null;
+  const a: AsignacionHerrDemo = {
+    id: `asg-${crypto.randomUUID()}`, empresaId, herramientaId: id, tecnicoId: d.tecnicoId, modalidad: d.modalidad, motivo,
+    desde: new Date(ahora).toISOString(), vence, devueltaEn: null, estadoDevolucion: null, nota: null, confirmadaEn: null, version: 1,
+  };
+  e.asignacionesHerr.push(a);
+  Object.assign(h, { estado: d.modalidad === 'prestamo' ? 'prestada' : 'asignada', version: h.version + 1 });
+  movimientoHerrDemo(h, 'entrega', d.tecnicoId, null, motivo, vence, usuarioId, false, a.id);
+  if (avisar) {
+    notificarDemo(empresaId, d.tecnicoId, 'herramienta.entregada',
+      `${d.modalidad === 'prestamo' ? 'Te prestaron' : 'Tenés a cargo'}: ${h.nombre}`,
+      `Confirmá que la recibiste y firmá. ${vence ? `Devolvela antes del ${fechaHoraAr(vence)}.` : 'Queda a tu cargo hasta que la devuelvas.'}`, `/admin/herramientas/${id}`);
+  }
+  return a;
+}
+
+/** Como las reglas de public.deshacer_devolucion(): la última devolución, en 24 h, sin firma y sin nada después. */
+function devolucionDeshacibleDemo(h: HerramientaDemo): Herramienta['devolucionDeshacible'] {
+  const e = estado();
+  const movs = e.movimientosHerr.filter((m) => m.herramientaId === h.id);
+  const ult = [...movs].reverse().find((m) => m.tipo === 'devolucion');
+  const a = ult?.asignacionId ? e.asignacionesHerr.find((x) => x.id === ult.asignacionId) : undefined;
+  if (!ult || !a?.devueltaEn || !a.estadoDevolucion || a.rechazadaEn || a.devolucionFirmadaEn) return null;
+  if (Date.now() - new Date(a.devueltaEn).getTime() > 24 * 3_600_000) return null;
+  if (movs.some((m) => m.horaServidor >= a.devueltaEn! && m.asignacionId !== a.id)) return null;
+  if (e.asignacionesHerr.some((x) => x.herramientaId === h.id && !x.devueltaEn)) return null;
+  return { asignacionId: a.id, tecnicoNombre: nombreDe(a.tecnicoId), como: a.estadoDevolucion };
+}
+
 function movimientoHerrDemo(h: HerramientaDemo, tipo: MovimientoHerrDemo['tipo'], tecnicoId: string | null, firma: { nombre: string; firma: Trazos } | null,
-  comentario: string | null, venceEn: string | null, usuarioId: string, esperaFirma = false) {
+  comentario: string | null, venceEn: string | null, usuarioId: string, esperaFirma = false, asignacionId: string | null = null) {
   const horaServidor = new Date().toISOString();
   const datos = {
     tipo, estado: h.estado, depositoId: h.depositoId, tecnicoId, nombreFirma: firma?.nombre.trim() ?? null, firma: firma?.firma ?? null,
     firmaEscrita: false, comentario, venceEn,
   };
   estado().movimientosHerr.push({
-    empresaId: h.empresaId, herramientaId: h.id, ...datos, usuarioId, horaServidor, esperaFirma,
+    empresaId: h.empresaId, herramientaId: h.id, ...datos, usuarioId, horaServidor, esperaFirma, asignacionId,
     hash: createHash('sha256').update(JSON.stringify([h.id, datos, usuarioId, horaServidor])).digest('hex'),
   });
 }
@@ -4922,6 +4982,29 @@ export const repositorioDemo: Repositorio = {
     return { ok: true, datos: { grupoId } };
   },
 
+  async moverStockVarios(empresaId, d) {
+    // Como public.mover_stock_varios(): todo o nada; el error dice qué artículo falló.
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    if (d.renglones.length === 0) return error('Agregá al menos un artículo.');
+    if (d.renglones.length > 100) return error('Cargá hasta 100 renglones por vez.');
+    if (new Set(d.renglones.map((r) => r.articuloId)).size !== d.renglones.length) return error('Hay un artículo repetido: sumá las cantidades en un solo renglón.');
+    const e = estado();
+    const movs = e.movimientos.length;
+    const avisos = e.notificaciones.length;
+    let hechos = 0;
+    for (const r of d.renglones) {
+      const res = await this.moverStock(empresaId, { ...d, articuloId: r.articuloId, cantidad: r.cantidad });
+      if (!res.ok) {
+        e.movimientos.length = movs;
+        e.notificaciones.length = avisos;
+        if (res.codigo === 'sin_permiso') return res;
+        return error(`${e.articulos.get(r.articuloId)?.nombre ?? 'Artículo'}: ${res.mensaje}`);
+      }
+      if (res.datos.grupoId) hechos += 1;
+    }
+    return { ok: true, datos: { hechos } };
+  },
+
   async sitios(empresaId) {
     const p = await permisosDe(empresaId);
     if (!p['configuracion.administrar'] && !p['tecnicos.consultar_ubicacion'] && !p['stock.ver'] && !p['entregas.ver']) return [];
@@ -5973,10 +6056,16 @@ export const repositorioDemo: Repositorio = {
       })(),
       historial: estado()
         .movimientosHerr.filter((m) => m.herramientaId === id && (todas || m.tecnicoId === u.usuarioId))
-        .sort((a, b) => b.horaServidor.localeCompare(a.horaServidor))
-        .map(({ empresaId: _x, herramientaId: _h, tecnicoId, usuarioId, depositoId, ...m }) => ({
+        .sort((a, b) => b.horaServidor.localeCompare(a.horaServidor) || ordenMovimiento(b.tipo) - ordenMovimiento(a.tipo))
+        .map(({ empresaId: _x, herramientaId: _h, tecnicoId, usuarioId, depositoId, asignacionId: _a, ...m }) => ({
           ...m, depositoNombre: depositoId ? estado().depositos.get(depositoId)?.nombre ?? null : null, tecnicoNombre: tecnicoId ? nombreDe(tecnicoId) : null, usuarioNombre: nombreDe(usuarioId),
         })),
+      devolucionDeshacible: todas ? devolucionDeshacibleDemo(h) : null,
+      ultimaAuditoria: (() => {
+        const i = [...estado().itemsAud.values()].filter((x) => x.herramientaId === id && x.respondidoEn)
+          .sort((a, b) => b.respondidoEn!.localeCompare(a.respondidoEn!))[0];
+        return i ? { estado: i.estado, situacion: i.situacion, fecha: i.respondidoEn! } : null;
+      })(),
     };
   },
 
@@ -6007,34 +6096,62 @@ export const repositorioDemo: Repositorio = {
   async entregarHerramienta(empresaId, id, d) {
     // Como public.entregar_herramienta().
     if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para entregar herramientas.' };
-    const e = estado();
-    const h = e.herramientas.get(id);
-    if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
+    const problema = revisarEntregaDemo(empresaId, id, d);
+    if (problema) return problema;
+    const u = await usuarioActual();
+    entregarUnaDemo(empresaId, id, d, u?.usuarioId ?? '', true);
+    return { ok: true, datos: undefined };
+  },
+
+  async entregarHerramientas(empresaId, d) {
+    // Como public.entregar_herramientas() (ADR 184): todas o ninguna.
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para entregar herramientas.' };
     const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
-    if (h.estado !== 'disponible') return error('La herramienta no está disponible.');
-    if (h.modalidad !== 'ambas' && h.modalidad !== d.modalidad) return error('Esta herramienta no se entrega de esa forma.');
-    if (!e.usuarios.some((x) => x.usuarioId === d.tecnicoId && x.membresias[empresaId] && !x.inactivo?.[empresaId])) {
-      return error('Elegí una persona activa de la empresa.');
-    }
-    const ahora = Date.now();
-    let vence: string | null = null;
-    if (d.modalidad === 'prestamo') {
-      const t = d.vence ? new Date(d.vence).getTime() : ahora + h.plazoDias * 86_400_000;
-      if (!(t > ahora) || t > ahora + 366 * 86_400_000) return error('La devolución tiene que ser en el próximo año.');
-      vence = new Date(t).toISOString();
+    if (d.herramientaIds.length === 0) return error('Agregá al menos una herramienta.');
+    if (d.herramientaIds.length > 50) return error('Entregá hasta 50 herramientas por vez.');
+    if (new Set(d.herramientaIds).size !== d.herramientaIds.length) return error('Hay una herramienta repetida en la lista.');
+    if (d.firma && !firmaValida(d.firma)) return error('Falta la firma del técnico.');
+    for (const id of d.herramientaIds) {
+      const problema = revisarEntregaDemo(empresaId, id, d);
+      if (problema) return problema;
     }
     const u = await usuarioActual();
-    const asignacionId = `asg-${crypto.randomUUID()}`;
-    const motivo = d.motivo?.trim().slice(0, 300) || null;
-    e.asignacionesHerr.push({
-      id: asignacionId, empresaId, herramientaId: id, tecnicoId: d.tecnicoId, modalidad: d.modalidad, motivo,
-      desde: new Date(ahora).toISOString(), vence, devueltaEn: null, estadoDevolucion: null, nota: null, confirmadaEn: null, version: 1,
-    });
-    Object.assign(h, { estado: d.modalidad === 'prestamo' ? 'prestada' : 'asignada', version: h.version + 1 });
-    movimientoHerrDemo(h, 'entrega', d.tecnicoId, null, motivo, vence, u?.usuarioId ?? '');
-    notificarDemo(empresaId, d.tecnicoId, 'herramienta.entregada',
-      `${d.modalidad === 'prestamo' ? 'Te prestaron' : 'Tenés a cargo'}: ${h.nombre}`,
-      `Confirmá que la recibiste y firmá. ${vence ? `Devolvela antes del ${fechaHoraAr(vence)}.` : 'Queda a tu cargo hasta que la devuelvas.'}`, `/admin/herramientas/${id}`);
+    const quien = u?.usuarioId ?? '';
+    const nombre = nombreDe(d.tecnicoId) || 'Técnico';
+    for (const id of d.herramientaIds) {
+      const a = entregarUnaDemo(empresaId, id, d, quien, !d.firma);
+      if (d.firma) {
+        a.confirmadaEn = new Date().toISOString();
+        a.version += 1;
+        movimientoHerrDemo(estado().herramientas.get(id)!, 'recepcion', d.tecnicoId, { nombre, firma: d.firma },
+          `Firmó en el mostrador.${a.motivo ? ` ${a.motivo}` : ''}`.slice(0, 300), a.vence, quien, false, a.id);
+      }
+    }
+    if (d.firma) {
+      const n = d.herramientaIds.length;
+      notificarDemo(empresaId, d.tecnicoId, 'entrega.recibida', `Firmaste en el pañol: ${n} ${n === 1 ? 'herramienta' : 'herramientas'}`,
+        d.herramientaIds.map((id) => estado().herramientas.get(id)!.nombre).join(', '), '/admin/herramientas/a-cargo');
+    }
+    return { ok: true, datos: { cantidad: d.herramientaIds.length } };
+  },
+
+  async deshacerDevolucion(empresaId, asignacionId) {
+    // Como public.deshacer_devolucion() (ADR 184).
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para recibir herramientas.' };
+    const e = estado();
+    const a = e.asignacionesHerr.find((x) => x.id === asignacionId && x.empresaId === empresaId);
+    if (!a) return SIN_PERMISO;
+    const h = e.herramientas.get(a.herramientaId)!;
+    const d = devolucionDeshacibleDemo(h);
+    if (!d || d.asignacionId !== a.id) return { ok: false, codigo: 'validacion', mensaje: 'Esta devolución ya no se puede deshacer.' };
+    const como = a.estadoDevolucion!;
+    const nota = a.nota;
+    Object.assign(a, { devueltaEn: null, estadoDevolucion: null, nota: null, version: a.version + 1 });
+    Object.assign(h, { estado: a.modalidad === 'prestamo' ? 'prestada' : 'asignada', version: h.version + 1 });
+    for (const m of e.movimientosHerr) if (m.asignacionId === a.id && m.tipo === 'devolucion') m.esperaFirma = false;
+    const u = await usuarioActual();
+    movimientoHerrDemo(h, 'devolucion_anulada', a.tecnicoId, null, `Se deshizo: ${TEXTO_DEVOLUCION_DEMO[como]}${nota ? `. ${nota}` : ''}`.slice(0, 300),
+      a.vence, u?.usuarioId ?? '', false, a.id);
     return { ok: true, datos: undefined };
   },
 
@@ -6047,13 +6164,24 @@ export const repositorioDemo: Repositorio = {
     if (a.devueltaEn) return error('Esa herramienta ya se devolvió.');
     const nota = d.nota?.trim().slice(0, 300) || null;
     if (d.estado !== 'ok' && !nota) return error('Contá qué le pasó.');
+    if (d.firma) {
+      if (!firmaValida(d.firma)) return error('Falta la firma del técnico.');
+      if (!a.confirmadaEn) return error('Nunca firmó que la recibió: registrá la devolución sin firma.');
+      if (d.estado === 'no_devuelta') return error('Si no la devolvió, no hay nada para firmar.');
+    }
     const h = e.herramientas.get(a.herramientaId)!;
     const nuevo: EstadoHerramienta = d.estado === 'ok' ? 'disponible' : d.estado === 'no_devuelta' ? 'extraviada' : 'en_reparacion';
-    Object.assign(a, { devueltaEn: new Date().toISOString(), estadoDevolucion: d.estado, nota, version: a.version + 1 });
+    const ahora = new Date().toISOString();
+    Object.assign(a, { devueltaEn: ahora, estadoDevolucion: d.estado, nota, version: a.version + 1 });
     Object.assign(h, { estado: nuevo, version: h.version + 1 });
     const u = await usuarioActual();
-    const espera = d.estado !== 'no_devuelta' && !!a.confirmadaEn;
-    movimientoHerrDemo(h, 'devolucion', a.tecnicoId, null, nota, null, u?.usuarioId ?? '', espera);
+    const espera = d.estado !== 'no_devuelta' && !!a.confirmadaEn && !d.firma;
+    movimientoHerrDemo(h, 'devolucion', a.tecnicoId, null, nota, null, u?.usuarioId ?? '', espera, a.id);
+    if (d.firma) {
+      a.devolucionFirmadaEn = ahora;
+      movimientoHerrDemo(h, 'firma_devolucion', a.tecnicoId, { nombre: nombreDe(a.tecnicoId) || 'Técnico', firma: d.firma },
+        `Firmó en el mostrador. ${TEXTO_DEVOLUCION_DEMO[d.estado]}${nota ? `. ${nota}` : ''}`.slice(0, 300), null, u?.usuarioId ?? '', false, a.id);
+    }
     if (espera) {
       notificarDemo(empresaId, a.tecnicoId, 'herramienta.devuelta', `Devolviste: ${h.nombre}`, 'Revisá cómo quedó y firmá en tu app.', `/admin/herramientas/${h.id}`);
     }
