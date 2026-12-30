@@ -17,7 +17,7 @@ como **Mis turnos**, y solo lo **publicado** – ADR 147) · **Cómo se llega:**
 | "Los técnicos ven todos los turnos. Publicado el 21/12/2026 13:52 por (persona)." | Texto | No hay nada por publicar; cuándo y quién publicó la última vez | Con cambios sin publicar |
 | (Mes y año), ej. "Diciembre 2026" | Título | Mes que se está mirando | — |
 | Mes anterior / Este mes / Mes siguiente | Botones | Cambian de mes | — |
-| Paleta de fichas (sigla de color, nombre y horario), ej. "M Mañana 08:00 a 17:00" | Botones | La ficha elegida queda con fondo de color, borde y un tilde; es la que se carga al tocar un día. En el celular van de a dos por renglón | Sin `turnos.editar` |
+| Paleta de fichas (sigla de color, nombre y horario), ej. "M Mañana 08:00 a 17:00" | Botones | La ficha elegida queda con fondo de color, borde y un tilde; es la que se carga al tocar un día. En el celular van de a dos por renglón y muestran solo la sigla y el nombre (el horario aparece al dejar el dedo o el mouse encima) | Sin `turnos.editar` |
 | "Pintando con: (ficha)" + **Soltar ficha** | Texto y botón | Debajo de la paleta: qué ficha estás cargando. **Soltar ficha** deja de cargar (tocar un día ya no cambia nada) | Sin ficha elegida (ADR 183) |
 | Borrar | Botón de la paleta | Con este elegido, tocar un día lo deja vacío | Sin `turnos.editar` |
 | Tabla: Técnico + un número por día (con la inicial del día: L, M, M, J, V, S, D) | Tabla | Una fila por técnico; sábado y domingo sombreados; el día de hoy subrayado. La columna del nombre queda fija al moverse a los costados y la fila de los días queda fija al bajar | — |

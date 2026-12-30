@@ -204,15 +204,18 @@ export function PlanillaMes({
                   aria-pressed={elegida === f.id}
                   onClick={() => setElegida(f.id)}
                   className={cx(
-                    'flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-2 py-1 text-left text-sm',
+                    'flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-3 py-1 text-left text-sm',
                     elegida === f.id ? 'border-marca bg-marca-suave ring-2 ring-marca' : 'border-borde bg-fondo hover:bg-superficie',
                   )}
                 >
                   {elegida === f.id ? <Check aria-hidden className="size-4 shrink-0 text-marca" /> : null}
                   <Ficha f={f} />
-                  <span className="flex min-w-0 flex-col sm:flex-row sm:gap-2">
-                    <span className="truncate font-semibold">{f.nombre}</span>
-                    <span className="numeros truncate text-texto-2">{textoHorarioFicha(f)}</span>
+                  {/* En el celular, solo el nombre (en una línea); el horario, desde la tableta. */}
+                  <span className="flex min-w-0 gap-2">
+                    <span className="truncate font-semibold" title={`${f.nombre} · ${textoHorarioFicha(f)}`}>
+                      {f.nombre}
+                    </span>
+                    <span className="numeros hidden whitespace-nowrap text-texto-2 sm:inline">{textoHorarioFicha(f)}</span>
                   </span>
                 </button>
               ))}
