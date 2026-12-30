@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirHistorial, ingresar, elegirOpcion } from './ayudas';
+import { abrirMenuUsuario, abrirHistorial, ingresar, elegirOpcion } from './ayudas';
 
 /** PNG de 1×1 para simular la foto del celular. */
 const FOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
@@ -204,6 +204,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('status').getByText('Guardado')).toBeVisible();
     await page.getByLabel('Me escriben en un pedido').check();
     await expect(page.getByRole('status').getByText('Guardado')).toBeVisible();
+    await abrirMenuUsuario(page);
     await page.getByRole('link', { name: 'Mi legajo' }).first().click();
     await expect(page).toHaveURL(/\/local\/mi-legajo$/);
     await expect(page.getByRole('heading', { name: 'Mi legajo', level: 1 })).toBeVisible();

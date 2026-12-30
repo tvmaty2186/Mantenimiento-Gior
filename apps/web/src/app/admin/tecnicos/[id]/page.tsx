@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { BarChart3, CalendarClock, NotebookPen, Users } from 'lucide-react';
 import { companerosDe, cuadrillaDe, nombresJuntos, puede } from '@gior/shared';
@@ -44,11 +44,9 @@ export default async function PaginaTecnico({ params }: { params: Promise<{ id: 
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <p>
-        <Link href="/admin/tecnicos" className="text-marca underline underline-offset-4">
-          {textos.titulos.tecnicos}
-        </Link>
-      </p>
+      <Miga href="/admin/tecnicos">
+        {textos.titulos.tecnicos}
+      </Miga>
       <Encabezado
         titulo={tecnico.nombre}
         acciones={

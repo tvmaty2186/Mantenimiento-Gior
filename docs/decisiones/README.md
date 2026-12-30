@@ -186,5 +186,6 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [180](180-app-tecnicos-mas-facil.md) | App de técnicos más fácil: el paso que sigue abajo, sin señal en todas las pantallas y lo urgente primero | Aceptada |
 | [181](181-portal-del-encargado-en-palabras-simples.md) | Portal del encargado en palabras simples: quién viene, qué día y firmar arriba | Aceptada |
 | [182](182-avisos-en-tarjetas-y-colores-de-estado.md) | Avisos en tarjetas en el panel y el portal, y un solo criterio de color para los estados | Aceptada |
+| [183](183-oficina-para-hacer-hoy-y-navegacion.md) | Oficina: Para hacer hoy, fichas con orden fijo y una sola forma de volver | Aceptada |
 | [184](184-panol-mostrador-y-oficina.md) | Mostrador del pañol y pantallas de oficina más directas | Aceptada |
 | [185](185-urgentes-sin-codigo.md) | Avisos a quien asigna sin el código en el título | Aceptada |

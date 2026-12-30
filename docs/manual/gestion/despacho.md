@@ -23,3 +23,5 @@
 - Si nadie sirve, avisa "Sin técnico disponible: (qué es el trabajo)" a quien gestiona, con el local y el código abajo.
 - En manual, una OT **inmediata** avisa "Urgente para asignar: (qué es el trabajo)"; abajo, el local, "Todavía no tiene técnico." y el código.
 - Al técnico le llega el aviso recién cuando queda asignado.
+
+**Minutos para responder** ocupa un campo angosto (ADR 183). Con el modo **Manual**, **Pasar tickets solos a OT** se ve apagado.

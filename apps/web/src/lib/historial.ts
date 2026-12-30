@@ -77,6 +77,7 @@ export const NOMBRE_TABLA: Record<string, string> = {
   cuadrillas: 'Cuadrilla',
   cuadrilla_integrantes: 'Técnico de una cuadrilla',
   tareas_diarias: 'Tarea del informe diario',
+  revisiones_informe: 'Revisión del informe diario',
   tarea_participantes: 'Compañero de una tarea',
   vehiculos: 'Vehículo',
   vehiculo_usos: 'Vehículo de un día',

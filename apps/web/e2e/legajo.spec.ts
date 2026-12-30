@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elegirEnDesplegable, ingresar, elegirOpcion } from './ayudas';
+import { abrirMenuUsuario, elegirEnDesplegable, ingresar, elegirOpcion } from './ayudas';
 
 /** Legajo de cada persona, invitación por WhatsApp e ingreso con nombre de usuario (ADR 093). */
 test.describe('Legajo', () => {
@@ -112,6 +112,7 @@ test.describe('Legajo', () => {
   test('el teléfono mal escrito se marca y no se pierde lo cargado', async ({ page }) => {
     await ingresar(page, 'tecnico2@demo.gior');
     await page.locator('#contenido').getByRole('heading').first().waitFor();
+    await abrirMenuUsuario(page);
     await page.getByRole('link', { name: /^Mi legajo/ }).click();
     await page.getByLabel(/^Vehículo a cargo/).fill('AC456FG Fiat Fiorino');
     await page.getByLabel(/^Teléfono \(WhatsApp\)/).fill('abc');

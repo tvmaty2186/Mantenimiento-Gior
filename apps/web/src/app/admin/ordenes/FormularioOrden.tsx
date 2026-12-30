@@ -11,7 +11,7 @@ import { PRIORIDADES_ORDEN, type Orden, type PrioridadOrden, type UsoFormulario 
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { sugerirTecnicos, type ContextoSugerencia } from './sugerencias';
 import type { Tecnico } from '@/lib/datos/tipos';
-import { HORAS_PROGRAMADA, TIPOS_ATENCION, esSinHora } from '@gior/shared';
+import { TIPOS_ATENCION, esSinHora } from '@gior/shared';
 import { ATENCION, PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { guardarBorrador, tomarBorrador, valoresFormulario } from '@/componentes/borrador';
 import { NuevaEspecialidad } from '@/componentes/NuevaEspecialidad';
@@ -37,6 +37,7 @@ interface BorradorOrden {
 /** Qué se eligió primero en Nueva OT (ADR 133): manda cuál de las dos listas filtra a la otra. */
 type Primero = 'tecnico' | 'local' | null;
 const CLAVE_BORRADOR = 'ot-nueva';
+const ATAJOS_HORA = ['09:00', '14:00', '18:00'];
 const VOLVER = '/admin/ordenes/nueva?borrador=1';
 
 /**
@@ -110,6 +111,44 @@ export function FormularioOrden({
   const [nombreArea, setNombreArea] = useState('');
   const e = estado.errores ?? {};
 
+  // Edición: un solo modo de guardar en toda la ficha de la OT (ADR 183): se guarda solo al cambiar, como los técnicos.
+  const autoguarda = !nueva && editable;
+  const firmaGuardada = useRef<string | null>(null);
+  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [pendiente, setPendiente] = useState(0);
+  const programar = () => {
+    if (!autoguarda) return;
+    if (espera.current) clearTimeout(espera.current);
+    espera.current = setTimeout(() => setPendiente((n) => n + 1), 800);
+  };
+  // La firma deja afuera la versión: cambia sola después de cada guardado y volvía a guardar sin fin.
+  const firmaDe = (f: HTMLFormElement) => {
+    const { version: _v, ...resto } = valoresFormulario(f);
+    return JSON.stringify(resto);
+  };
+  const atendido = useRef(0);
+  useEffect(() => {
+    if (autoguarda && formulario.current && firmaGuardada.current === null) firmaGuardada.current = firmaDe(formulario.current);
+  }, [autoguarda]);
+  useEffect(() => {
+    if (!pendiente || pendiente === atendido.current || enviando || !formulario.current) return;
+    atendido.current = pendiente;
+    const firma = firmaDe(formulario.current);
+    if (firma === firmaGuardada.current) return;
+    firmaGuardada.current = firma;
+    formulario.current.requestSubmit();
+  }, [pendiente, enviando]);
+  // Los desplegables y la hora no disparan "change" en el formulario: se miran aparte.
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    if (primeraVez.current) {
+      primeraVez.current = false;
+      return;
+    }
+    programar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [areaId, hora]);
+
   // Al volver de crear un local o un equipo: lo cargado antes, más lo nuevo ya elegido.
   useEffect(() => {
     if (!restaurar) return;
@@ -173,7 +212,6 @@ export function FormularioOrden({
       }).map((t) => ({ id: t.id, nombre: t.nombre, sugerida: localId ? t.sugerida : undefined, motivos: t.motivos }))
     : [];
 
-  const opcionesHora = [...new Set([...HORAS_PROGRAMADA, ...(hora ? [hora] : [])])].sort().map((h) => ({ id: h, nombre: h }));
 
   // Técnico elegido primero (ADR 133): el local sale de sus locales (de todos los elegidos). Si no tiene
   // ninguno asignado, se ven todos. El local ya elegido nunca desaparece de la lista.
@@ -213,9 +251,9 @@ export function FormularioOrden({
 
   return (
     <>
-      <form ref={formulario} onSubmit={enviar} noValidate className="flex flex-col gap-5">
+      <form ref={formulario} onSubmit={enviar} onChange={programar} onBlur={programar} noValidate className="flex flex-col gap-5">
         {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
-        {estado.ok ? <Alerta tono="exito">{textos.mensajes.ordenGuardada}</Alerta> : null}
+        {estado.ok && !autoguarda ? <Alerta tono="exito">{textos.mensajes.ordenGuardada}</Alerta> : null}
         {orden ? (
           <>
             <input type="hidden" name="id" value={orden.id} />
@@ -371,22 +409,38 @@ export function FormularioOrden({
                 onChange={(ev) => setFecha(ev.target.value)}
               />
             </Campo>
-            <Campo etiqueta={textos.etiquetas.horaProgramada} error={e.programadaHora} opcional ayuda={textos.ayudas.horaProgramada}>
-              <Desplegable
-                name="programadaHora"
-                opcional
-                opciones={opcionesHora}
-                valor={hora ? [hora] : []}
-                alCambiar={(ids) => setHora(ids[0] ?? '')}
-              />
-            </Campo>
+            <div className="flex min-w-0 flex-col gap-2">
+              {/* Hora con máscara hh:mm y atajos (ADR 183): antes era una lista de 96 horas. */}
+              <Campo etiqueta={textos.etiquetas.horaProgramada} error={e.programadaHora} opcional ayuda={textos.ayudas.horaProgramada}>
+                <Entrada name="programadaHora" type="time" value={hora} onChange={(ev) => setHora(ev.target.value)} />
+              </Campo>
+              {editable ? (
+                <div role="group" aria-label={textos.etiquetas.atajosHora} className="flex flex-wrap gap-2">
+                  {ATAJOS_HORA.map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      aria-pressed={hora === h}
+                      onClick={() => setHora(h)}
+                      className="numeros inline-flex min-h-11 items-center rounded-full border border-borde px-3 text-sm hover:bg-superficie-2 sm:min-h-9 aria-pressed:border-marca aria-pressed:bg-marca-suave aria-pressed:font-semibold"
+                    >
+                      {h}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <Campo etiqueta={textos.etiquetas.venceEn} error={e.venceEn} opcional>
               <Entrada name="venceEn" type="datetime-local" defaultValue={valor('venceEn', aEntradaFechaHora(orden?.venceEn ?? null))} />
             </Campo>
           </div>
 
         </fieldset>
-        {editable ? (
+        {autoguarda ? (
+          <p role="status" className="min-h-6 text-sm text-texto-2">
+            {enviando ? textos.editor.guardando : estado.ok ? textos.editor.guardado : textos.ayudas.otSeGuardaSola}
+          </p>
+        ) : editable ? (
           <div>
             <Boton type="submit" icono={nueva ? <Plus className="size-5" /> : <Save className="size-5" />} cargando={enviando}>
               {nueva ? textos.botones.crearOrden : textos.botones.guardarOrden}

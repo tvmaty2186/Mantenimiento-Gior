@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { puede } from '@gior/shared';
 import { Insignia, textos } from '@gior/ui';
@@ -25,11 +25,9 @@ export default async function PaginaTurno({ params }: { params: Promise<{ id: st
   const [personal, areas] = editable ? await Promise.all([repo.personal(empresa.id), repo.areas(empresa.id)]) : [[], []];
   return (
     <div className="flex w-full flex-col gap-6">
-      <p>
-        <Link href={`/admin/turnos/semana?semana=${semana}`} className="text-marca underline underline-offset-4">
-          {textos.titulos.turnos}
-        </Link>
-      </p>
+      <Miga href={`/admin/turnos/semana?semana=${semana}`}>
+        {textos.titulos.turnos}
+      </Miga>
       <Encabezado titulo={editable ? textos.titulos.editarTurno : turno.usuarioNombre} />
       {editable ? (
         <>

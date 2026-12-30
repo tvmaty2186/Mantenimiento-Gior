@@ -1493,6 +1493,15 @@ export interface DatosTurno {
   nota: string | null;
 }
 
+/** "Marcar revisado" en el informe diario (ADR 183). */
+export interface RevisionInforme {
+  tecnicoId: string;
+  fecha: string;
+  comentario: string | null;
+  creadoEn: string;
+  porNombre: string;
+}
+
 export interface Turno extends DatosTurno {
   id: string;
   usuarioNombre: string;
@@ -1831,6 +1840,10 @@ export interface Repositorio {
   marcasVisita(empresaId: string, desde: string, hasta: string): Promise<MarcaVisita[]>;
   /** Informe diario de un técnico (ADR 144): sus OT, llegadas y tareas del día. null si no lo puede ver. */
   informeDiario(empresaId: string, usuarioId: string, fecha: string): Promise<InformeDiario | null>;
+  /** Revisiones de informes diarios de un día (ADR 183): las que puede ver quien está conectado. */
+  revisionesInforme(empresaId: string, fecha: string): Promise<RevisionInforme[]>;
+  /** Marca revisado el informe de un técnico (con comentario opcional). Una sola vez por técnico y día. */
+  revisarInforme(empresaId: string, tecnicoId: string, fecha: string, comentario: string | null): Promise<Resultado>;
   /** Días con actividad del técnico entre dos fechas (AAAA-MM-DD, hasta 92 días), del más nuevo al más viejo. */
   informeDiarioDias(empresaId: string, usuarioId: string, desde: string, hasta: string): Promise<DiaConActividad[]>;
   /** Cuadrillas de un día y técnicos sin cuadrilla (ADR 154). null si no gestiona cuadrillas. */

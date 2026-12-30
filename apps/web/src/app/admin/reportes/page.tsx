@@ -5,6 +5,7 @@ import { puede } from '@gior/shared';
 import { Alerta, Boton, Campo, Entrada, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
+import Link from '@/componentes/Enlace';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { BotonImprimir } from '@/componentes/BotonImprimir';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -17,11 +18,40 @@ export const metadata: Metadata = { title: 'Reportes' };
 const CLAVE_LOCALES = 'tabla:reporte_locales';
 const CLAVE_TECNICOS = 'tabla:reporte_tecnicos';
 
-function Numero({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+/**
+ * Un número del período, con la diferencia contra el período anterior del mismo largo (auditoría de diseño, hallazgo 19).
+ * `mejor` dice para qué lado es bueno: el color solo se usa cuando hay un "bien" claro (doc 11).
+ */
+function Numero({
+  etiqueta,
+  valor,
+  actual,
+  anterior,
+  mejor,
+}: {
+  etiqueta: string;
+  valor: string;
+  actual?: number | null;
+  anterior?: number | null;
+  mejor?: 'subir' | 'bajar';
+}) {
+  let variacion: React.ReactNode = null;
+  if (actual != null && anterior != null) {
+    const d = Math.round((actual - anterior) * 10) / 10;
+    const tono = d === 0 || !mejor ? 'text-texto-2' : (d > 0) === (mejor === 'subir') ? 'text-exito' : 'text-peligro';
+    variacion = (
+      <span className={`numeros text-sm font-semibold ${tono}`}>
+        {d === 0
+          ? textos.etiquetas.igualAnterior
+          : textos.etiquetas.vsAnterior.replace('{signo}', d > 0 ? '▲' : '▼').replace('{n}', Math.abs(d).toLocaleString('es-AR'))}
+      </span>
+    );
+  }
   return (
     <div className="hoja flex min-h-28 flex-col justify-between gap-2 p-4">
       <span className="break-words text-sm font-semibold text-texto-2">{etiqueta}</span>
       <span className={/^[\d—-]/.test(valor) ? 'numeros text-3xl font-semibold leading-none' : 'text-lg text-texto-2'}>{valor}</span>
+      {variacion}
     </div>
   );
 }
@@ -44,6 +74,16 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
     puede(permisos, 'ordenes.ver') && !periodo.invertidas ? repo.trabajoDeOrdenes(empresa.id, periodo.desdeIso, periodo.hastaIso) : Promise.resolve({}),
   ]);
   const r = calcularReporte(ordenes, tickets, periodo.desdeIso, periodo.hastaIso, Date.now(), trabajo);
+  // Período anterior del mismo largo, para comparar cada número.
+  const largo = Date.parse(periodo.hastaIso) - Date.parse(periodo.desdeIso);
+  const antes = { desde: new Date(Date.parse(periodo.desdeIso) - largo).toISOString(), hasta: periodo.desdeIso };
+  const [ordenesAntes, ticketsAntes] = periodo.invertidas || !(largo > 0)
+    ? [null, null]
+    : await Promise.all([
+        puede(permisos, 'ordenes.ver') ? repo.ordenes(empresa.id, { creadasDesde: antes.desde, creadasHasta: antes.hasta }) : Promise.resolve([]),
+        puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id, { creadosDesde: antes.desde, creadosHasta: antes.hasta }) : Promise.resolve([]),
+      ]);
+  const ta = ordenesAntes && ticketsAntes ? calcularReporte(ordenesAntes, ticketsAntes, antes.desde, antes.hasta, Date.now()).totales : null;
   const t = r.totales;
   const vacio = t.creadas === 0 && t.tickets === 0;
   const consulta = `desde=${periodo.desde}&hasta=${periodo.hasta}`;
@@ -76,13 +116,15 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
         </Boton>
         <nav aria-label={textos.etiquetas.atajosPeriodo} className="flex flex-wrap gap-2">
           {atajosPeriodo().map((a) => (
-            <BotonEnlace
+            // Los rangos rápidos, todos iguales y el elegido marcado (auditoría de diseño, hallazgo 19).
+            <Link
               key={a.clave}
               href={`/admin/reportes?desde=${a.desde}&hasta=${a.hasta}`}
-              variante={a.desde === periodo.desde && a.hasta === periodo.hasta ? 'secundario' : 'terciario'}
+              aria-current={a.desde === periodo.desde && a.hasta === periodo.hasta ? 'true' : undefined}
+              className="inline-flex min-h-11 items-center rounded-full border border-borde px-4 font-semibold hover:bg-superficie aria-[current]:border-marca aria-[current]:bg-marca aria-[current]:text-sobre-marca sm:min-h-9"
             >
               {textos.botones[a.clave]}
-            </BotonEnlace>
+            </Link>
           ))}
         </nav>
       </form>
@@ -93,13 +135,13 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
       {periodo.invertidas ? <Alerta tono="alerta">{textos.mensajes.fechasInvertidas}</Alerta> : null}
       {!periodo.invertidas && vacio ? <Alerta tono="info">{textos.mensajes.sinDatosReporte}</Alerta> : null}
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4">
-        <Numero etiqueta={textos.etiquetas.otsCreadas} valor={n(t.creadas)} />
-        <Numero etiqueta={textos.etiquetas.otsTerminadas} valor={n(t.terminadas)} />
-        <Numero etiqueta={textos.etiquetas.otsFueraDePlazo} valor={n(t.fueraDePlazo)} />
-        <Numero etiqueta={textos.etiquetas.respuestaHoras} valor={n(t.respuestaHoras)} />
-        <Numero etiqueta={textos.etiquetas.preventivasAlDiaPct} valor={t.preventivasAlDia === null ? textos.mensajes.sinPreventivasCargadas : n(t.preventivasAlDia, ' %')} />
-        <Numero etiqueta={textos.etiquetas.ticketsCreados} valor={n(t.tickets)} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] sm:gap-4">
+        <Numero etiqueta={textos.etiquetas.otsCreadas} valor={n(t.creadas)} actual={t.creadas} anterior={ta?.creadas} />
+        <Numero etiqueta={textos.etiquetas.otsTerminadas} valor={n(t.terminadas)} actual={t.terminadas} anterior={ta?.terminadas} mejor="subir" />
+        <Numero etiqueta={textos.etiquetas.otsFueraDePlazo} valor={n(t.fueraDePlazo)} actual={t.fueraDePlazo} anterior={ta?.fueraDePlazo} mejor="bajar" />
+        <Numero etiqueta={textos.etiquetas.respuestaHoras} valor={n(t.respuestaHoras)} actual={t.respuestaHoras} anterior={ta?.respuestaHoras} mejor="bajar" />
+        <Numero etiqueta={textos.etiquetas.preventivasAlDiaPct} valor={t.preventivasAlDia === null ? textos.mensajes.sinPreventivasCargadas : n(t.preventivasAlDia, ' %')} actual={t.preventivasAlDia} anterior={ta?.preventivasAlDia} mejor="subir" />
+        <Numero etiqueta={textos.etiquetas.ticketsCreados} valor={n(t.tickets)} actual={t.tickets} anterior={ta?.tickets} />
       </div>
 
       <section aria-labelledby="por-local" className="flex flex-col gap-3 break-inside-avoid-page">

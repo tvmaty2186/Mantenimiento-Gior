@@ -2,7 +2,7 @@
 
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { ChevronDown, Layers, Minus, Plus } from 'lucide-react';
 import type { Map as MapaLeaflet } from 'leaflet';
 import { Casilla, textos } from '@gior/ui';
 import type { TipoSitio } from '@gior/shared';
@@ -145,8 +145,13 @@ export function Mapa({
         puntos.push([zona.lat, zona.lng]);
       }
       if (d.recorrido.length > 1 && !d.ocultas.includes('tecnico')) {
-        L.polyline(d.recorrido, { pane: 'tecnicos', color: ESTILO.tecnico.color, weight: 3, opacity: 0.8, interactive: false }).addTo(mp);
-        L.circleMarker(d.recorrido[0]!, { pane: 'tecnicos', radius: 6, color: ESTILO.tecnico.color, weight: 2, fillColor: '#ffffff', fillOpacity: 1 }).addTo(mp);
+        // Línea gruesa con borde blanco, para que se vea sobre cualquier calle (auditoría de diseño, hallazgo 12).
+        L.polyline(d.recorrido, { pane: 'tecnicos', color: '#ffffff', weight: 9, opacity: 0.9, interactive: false }).addTo(mp);
+        L.polyline(d.recorrido, { pane: 'tecnicos', color: ESTILO.tecnico.color, weight: 5, opacity: 1, interactive: false }).addTo(mp);
+        for (const punto of d.recorrido.slice(1, -1)) {
+          L.circleMarker(punto, { pane: 'tecnicos', radius: 3, color: ESTILO.tecnico.color, weight: 1, fillColor: '#ffffff', fillOpacity: 1, interactive: false }).addTo(mp);
+        }
+        L.circleMarker(d.recorrido[0]!, { pane: 'tecnicos', radius: 7, color: ESTILO.tecnico.color, weight: 3, fillColor: '#ffffff', fillOpacity: 1 }).addTo(mp);
         puntos.push(...d.recorrido);
       }
       if (!d.ocultas.includes('tecnico')) {
@@ -180,8 +185,14 @@ export function Mapa({
     <div className="flex flex-col gap-3">
       {/* La leyenda va arriba: antes de mirar el mapa se sabe qué es cada letra. */}
       {presentes.length > 0 ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-base font-semibold">{textos.etiquetas.mostrarEnMapa}</legend>
+        // Las capas van plegadas: en el celular ocupaban más que el mapa (auditoría de diseño, hallazgo 12).
+        <details className="group">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded border border-borde px-3 font-semibold hover:bg-superficie sm:min-h-9 [&::-webkit-details-marker]:hidden">
+          <Layers aria-hidden className="size-5" />
+          {textos.etiquetas.mostrarEnMapa}
+          <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+        </summary>
+        <fieldset aria-label={textos.etiquetas.mostrarEnMapa} className="mt-2 flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {presentes.map((c) => (
               <span key={c} className="inline-flex items-center gap-2">
@@ -218,6 +229,7 @@ export function Mapa({
             </p>
           ) : null}
         </fieldset>
+        </details>
       ) : null}
       {/* isolate: las capas de Leaflet (z-index hasta 1000) no pasan por encima del menú ni de la barra de arriba. */}
       <div className="relative isolate">

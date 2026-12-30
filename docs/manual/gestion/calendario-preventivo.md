@@ -32,3 +32,7 @@
 - "4×" quiere decir 4 veces en ese mes (planes diarios o semanales).
 - Las fechas son las mismas con las que se crean las OT. En los planes que cuentan desde que se hizo, las
   fechas son una estimación desde la próxima: se mueven cuando se termina cada OT.
+
+## Año sin preventivos (ADR 183)
+Si el año que mirás no tiene fechas pero el siguiente sí (por ejemplo, a fin de año), en lugar de "No hay planes activos con
+fechas en este año." dice **"Los próximos preventivos son en 2027."** con el enlace **Ver 2027**.

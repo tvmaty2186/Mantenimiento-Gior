@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { ChevronDown, Home, PenLine, Ticket } from 'lucide-react';
 import { puede, type ReporteLocal } from '@gior/shared';
@@ -82,6 +82,9 @@ export default async function PaginaPedido({
 
   return (
     <div data-ancho="amplio" className="flex flex-col gap-6">
+      <Miga href="/local">
+        {textos.titulos.miLocal}
+      </Miga>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold [overflow-wrap:anywhere]">{ticket.titulo}</h1>
         <p className="flex flex-wrap gap-x-3 text-sm text-texto-2">

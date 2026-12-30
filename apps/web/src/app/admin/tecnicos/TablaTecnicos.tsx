@@ -57,6 +57,9 @@ export function TablaTecnicos({
                   onChange={(e) => setElegidos((x) => (e.target.checked ? [...x, t.id] : x.filter((y) => y !== t.id)))}
                 />
               </label>
+            ) : cuadrillas ? (
+              // Mismo lugar vacío en las filas sin casilla: la columna queda alineada (auditoría de diseño, hallazgo 13).
+              <span aria-hidden="true" className="-ml-2 inline-flex size-11 shrink-0 sm:size-9" />
             ) : null}
             <Link href={`/admin/tecnicos/${t.id}`} className="inline-flex min-h-11 min-w-0 items-center font-semibold text-marca underline underline-offset-4 sm:block sm:min-h-0 sm:truncate">
               {t.nombre}
@@ -135,7 +138,7 @@ export function TablaTecnicos({
         <Boton icono={<Users className="size-5" />} cargando={enviando} onClick={() => (elegidos.length > 1 ? armar(elegidos) : elegir({ modo: 'armar', elegidos }))}>
           {elegidos.length > 1 ? `${textos.botones.armarCuadrilla} (${elegidos.length})` : textos.botones.armarCuadrilla}
         </Boton>
-        <p className="hidden text-sm text-texto-2 lg:block">{textos.ayudas.cuadrillaClicDerecho}</p>
+        <p className="hidden text-sm text-texto-2 lg:block">{textos.ayudas.cuadrillaMenu}</p>
       </div>
       {tabla}
     </div>

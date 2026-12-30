@@ -1,7 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { avisoObligatorio, avisosDisponibles } from '@gior/shared';
+import { avisoObligatorio, avisosDisponibles, dibujoDeAviso, esAvisoUrgente, type ColorAviso, type DibujoAviso } from '@gior/shared';
+import { hace, partirCuerpo, unirRepetidos } from '@/lib/avisos-lista';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import type { SuscripcionWeb } from '@/lib/datos/tipos';
@@ -53,4 +54,53 @@ export async function activarAvisosWeb(suscripcion: SuscripcionWeb): Promise<{ o
 export async function desactivarAvisosWeb(endpoint: string): Promise<{ ok: boolean }> {
   const res = await (await repositorio()).quitarSuscripcionWeb(String(endpoint ?? ''));
   return { ok: res.ok };
+}
+
+/** Un aviso para el menú de la campanita (ADR 183): solo datos, ya armados en el servidor. */
+export interface AvisoCampana {
+  id: string;
+  titulo: string;
+  detalle: string;
+  cuando: string;
+  color: ColorAviso;
+  dibujo: DibujoAviso;
+  nuevo: boolean;
+  urgente: boolean;
+  href: string;
+}
+
+/** Los últimos avisos para la campanita: lo urgente sin leer arriba, después lo más nuevo. Se pide al abrirla. */
+export async function ultimosAvisos(base: '/admin' | '/local'): Promise<{ avisos: AvisoCampana[]; sinLeer: number }> {
+  const { empresa } = await contexto();
+  if (!empresa) return { avisos: [], sinLeer: 0 };
+  const ahora = Date.now();
+  const todos = unirRepetidos(await (await repositorio()).notificaciones(empresa.id));
+  const urgente = (a: (typeof todos)[number]) => !a.leida && esAvisoUrgente(a.tipo);
+  const orden = [...todos].sort((a, b) => Number(urgente(b)) - Number(urgente(a)) || b.creadoEn.localeCompare(a.creadoEn));
+  return {
+    sinLeer: todos.filter((a) => !a.leida).length,
+    avisos: orden.slice(0, 8).map((a) => {
+      const d = dibujoDeAviso(a.tipo, a.titulo);
+      return {
+        id: a.id,
+        titulo: a.titulo,
+        detalle: partirCuerpo(a.cuerpo, ahora).detalle,
+        cuando: hace(a.creadoEn, ahora),
+        color: d.color,
+        dibujo: d.dibujo,
+        nuevo: !a.leida,
+        urgente: urgente(a),
+        href: `${base}/avisos/ir/${encodeURIComponent(a.id)}`,
+      };
+    }),
+  };
+}
+
+/** "Marcar todo leído" desde la campanita: todos los avisos, de los dos grupos. */
+export async function leerTodosCampana(): Promise<void> {
+  const { empresa } = await contexto();
+  if (!empresa) return;
+  await (await repositorio()).leerNotificaciones(empresa.id, null);
+  revalidatePath('/admin', 'layout');
+  revalidatePath('/local', 'layout');
 }

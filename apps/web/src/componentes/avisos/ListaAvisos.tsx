@@ -1,9 +1,5 @@
-import {
-  AlertCircle, Bell, BellRing, CalendarDays, CheckCheck, CheckCircle2, ClipboardCheck, FileClock, Hammer, Inbox, MapPin, MapPinOff,
-  MessageSquare, Package, PartyPopper, PenLine, ShoppingCart, Siren, Truck, Undo2, UserCheck, Users, Wrench, Ban, LogOut, Clock3,
-  PackageSearch, type LucideIcon,
-} from 'lucide-react';
-import { dibujoDeAviso, esAvisoUrgente, type ColorAviso, type DibujoAviso, type GrupoLista } from '@gior/shared';
+import { AlertCircle, BellRing, CheckCheck, PartyPopper } from 'lucide-react';
+import { dibujoDeAviso, esAvisoUrgente, type GrupoLista } from '@gior/shared';
 import { Boton, clasesBoton, cx, textos } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -12,18 +8,11 @@ import { contexto } from '@/lib/contexto';
 import { agruparAvisos, hace, partirCuerpo, textoAccion, unirRepetidos, type AvisoEnLista } from '@/lib/avisos-lista';
 import { Submenu } from '@/componentes/indicadores/Submenu';
 import { leerTodos } from './acciones';
+import { CIRCULO_AVISO, ICONO_AVISO, PUNTO_AVISO } from './iconos';
 
-/** Lucide para cada dibujo del catálogo compartido (@gior/shared, ADR 182). */
-const ICONO: Record<DibujoAviso, LucideIcon> = {
-  urgente: Siren, trabajo: Wrench, firma: PenLine, paquete: Package, calendario: CalendarDays, grupo: Users, listo: CheckCircle2,
-  cancelado: Ban, devuelto: Undo2, reloj: Clock3, vehiculo: Truck, revisar: ClipboardCheck, mensaje: MessageSquare, herramienta: Hammer,
-  aviso: Bell, llegada: MapPin, salida: LogOut, sin_senal: MapPinOff, pedido: Inbox, compras: ShoppingCart, documento: FileClock,
-  stock: PackageSearch, tecnico: UserCheck,
-};
-const CIRCULO: Record<ColorAviso, string> = {
-  rojo: 'bg-peligro text-fondo', azul: 'bg-info text-fondo', verde: 'bg-exito text-fondo', ambar: 'bg-alerta text-fondo', gris: 'bg-neutro text-fondo',
-};
-const PUNTO: Record<ColorAviso, string> = { rojo: 'bg-peligro', azul: 'bg-info', verde: 'bg-exito', ambar: 'bg-alerta', gris: 'bg-neutro' };
+const ICONO = ICONO_AVISO;
+const CIRCULO = CIRCULO_AVISO;
+const PUNTO = PUNTO_AVISO;
 
 /**
  * Lista de avisos de la persona, en el panel (`/admin`) o en el portal del encargado (`/local`, ADR 125), en tarjetas

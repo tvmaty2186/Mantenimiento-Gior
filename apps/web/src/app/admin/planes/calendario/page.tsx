@@ -37,6 +37,12 @@ export default async function PaginaCalendarioPreventivo({ searchParams }: { sea
     .map((p) => ({ plan: p, meses: fechasDelAnio(p.desdeRealizada ? { ...p, fechaInicio: p.proximaFecha } : p, anio) }))
     .filter((f) => f.meses.some((m) => m.length > 0))
     .sort((a, b) => a.plan.localNombre.localeCompare(b.plan.localNombre, 'es') || a.plan.titulo.localeCompare(b.plan.titulo, 'es'));
+  // Sin fechas este año: se busca el próximo año con preventivos (auditoría de diseño, hallazgo 18).
+  const activos = planes.filter((p) => p.activo);
+  const proximoAnio =
+    filas.length === 0
+      ? [1, 2].map((n) => anio + n).find((a) => activos.some((p) => fechasDelAnio(p.desdeRealizada ? { ...p, fechaInicio: p.proximaFecha } : p, a).some((m) => m.length > 0))) ?? null
+      : null;
   const totales = MESES.map((_, i) => filas.reduce((n, f) => n + f.meses[i]!.length, 0));
   const mesActual = anio === esteAnio ? Number(hoy.slice(5, 7)) - 1 : -1;
 
@@ -56,7 +62,16 @@ export default async function PaginaCalendarioPreventivo({ searchParams }: { sea
           </nav>
         </div>
         {filas.length === 0 ? (
-          <Alerta tono="info">{textos.mensajes.sinPlanesAnio}</Alerta>
+          proximoAnio ? (
+            <Alerta tono="info">
+              {textos.mensajes.proximosPreventivos.replace('{anio}', String(proximoAnio))}{' '}
+              <Link href={`/admin/planes/calendario?anio=${proximoAnio}`} className="font-semibold text-marca underline underline-offset-4">
+                {textos.botones.verAnio.replace('{anio}', String(proximoAnio))}
+              </Link>
+            </Alerta>
+          ) : (
+            <Alerta tono="info">{textos.mensajes.sinPlanesAnio}</Alerta>
+          )
         ) : (
           <div className="hoja overflow-x-auto p-5">
             <table className="w-full min-w-[60rem] border-collapse text-left">

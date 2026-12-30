@@ -38,7 +38,7 @@ export function BotonEliminarSinUso({ tipo, id }: { tipo: TipoEliminable; id: st
           </Boton>
         )}
         <Boton type="button" variante="secundario" onClick={() => { setAbierto(false); setError(null); }}>
-          {textos.botones.volver}
+          {textos.botones.dejarComoEsta}
         </Boton>
       </GrupoBotones>
     </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { Pencil, Plus } from 'lucide-react';
 import { puede } from '@gior/shared';
@@ -28,11 +28,9 @@ export default async function PaginaFichas({
   const mostrarFormulario = Boolean(q.nueva) || Boolean(editando);
   return (
     <div className="flex w-full flex-col gap-6">
-      <p>
-        <Link href="/admin/turnos" className="text-marca underline underline-offset-4">
-          {textos.titulos.turnos}
-        </Link>
-      </p>
+      <Miga href="/admin/turnos">
+        {textos.titulos.turnos}
+      </Miga>
       <Encabezado
         titulo={textos.titulos.fichasTurno}
         ayuda={textos.ayudas.fichasTurno}

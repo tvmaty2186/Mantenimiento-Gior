@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { puede } from '@gior/shared';
 import { textos } from '@gior/ui';
@@ -28,12 +28,10 @@ export default async function PaginaNuevoTurno({
   const volver = semana ? `/admin/turnos/semana?semana=${semana}` : '/admin/turnos';
   return (
     <div className="flex w-full flex-col gap-6">
-      <p>
-        <Link href={volver} className="text-marca underline underline-offset-4">
-          {textos.titulos.turnos}
-        </Link>
-      </p>
-      <Encabezado titulo={textos.titulos.nuevoTurno} ayuda={textos.ayudas.turnos} />
+      <Miga href={volver}>
+        {textos.titulos.turnos}
+      </Miga>
+      <Encabezado titulo={textos.titulos.nuevoTurno} ayuda={textos.ayudas.cargarTurno} />
       <section className="hoja p-5">
         <FormularioTurno
           personas={personal}

@@ -3,7 +3,7 @@ import { Insignia, cx, textos } from '@gior/ui';
 import type { Turno } from '@/lib/datos/tipos';
 import { TIPO_TURNO } from '@/componentes/estados';
 import { diaCorto, diaDe, diaLargo, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
-import { horarioTurno, tocaDia } from '@/lib/turnos';
+import { letraSobre, tocaDia } from '@/lib/turnos';
 import { feriado } from '@gior/shared';
 
 type Persona = { id: string; nombre: string };
@@ -18,10 +18,20 @@ function horasDelDia(t: Turno, dia: string): string {
   return `${horaDe(new Date(ini).toISOString())}–${hf}`;
 }
 
-function Bloque({ t, dia, enlace }: { t: Turno; dia: string; enlace: string | null }) {
+type FichaCorta = { nombre: string; sigla: string; color: string };
+
+function Bloque({ t, dia, enlace, ficha }: { t: Turno; dia: string; enlace: string | null; ficha?: FichaCorta | undefined }) {
+  // Con ficha de la planilla del mes, se ve igual que en el mes: su sigla y su nombre (ADR 183).
   const contenido = (
     <>
-      <span className="block font-semibold">{TIPO_TURNO[t.tipo].texto}</span>
+      <span className="flex items-center gap-1.5 font-semibold">
+        {ficha ? (
+          <span className="inline-flex min-w-6 justify-center rounded px-0.5 text-xs" style={{ backgroundColor: ficha.color, color: letraSobre(ficha.color) }}>
+            {ficha.sigla}
+          </span>
+        ) : null}
+        <span className="min-w-0 [overflow-wrap:anywhere]">{ficha ? ficha.nombre : TIPO_TURNO[t.tipo].texto}</span>
+      </span>
       <span className="numeros block">{horasDelDia(t, dia)}</span>
     </>
   );
@@ -45,7 +55,10 @@ export function Semana({
   turnos,
   enlace,
   mostrarPersona = true,
+  fichas = {},
 }: {
+  /** Fichas de la planilla del mes por id, para mostrar su sigla y nombre. */
+  fichas?: Record<string, FichaCorta>;
   lunes: string;
   personas: Persona[];
   turnos: Turno[];
@@ -87,7 +100,7 @@ export function Semana({
                         {turnos
                           .filter((t) => t.usuarioId === p.id && tocaDia(t, d))
                           .map((t) => (
-                            <Bloque key={t.id} t={t} dia={d} enlace={enlace(t)} />
+                            <Bloque key={t.id} t={t} dia={d} enlace={enlace(t)} ficha={t.fichaId ? fichas[t.fichaId] : undefined} />
                           ))}
                       </div>
                     </td>
@@ -114,7 +127,7 @@ export function Semana({
                     return (
                       <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {mostrarPersona ? <span className="font-semibold [overflow-wrap:anywhere]">{t.usuarioNombre}</span> : null}
-                        <Insignia tono={TIPO_TURNO[t.tipo].tono}>{TIPO_TURNO[t.tipo].texto}</Insignia>
+                        <Insignia tono={TIPO_TURNO[t.tipo].tono}>{t.fichaId && fichas[t.fichaId] ? fichas[t.fichaId]!.nombre : TIPO_TURNO[t.tipo].texto}</Insignia>
                         {destino ? (
                           <Link href={destino} className="numeros inline-flex min-h-11 items-center text-marca underline underline-offset-4">
                             {horasDelDia(t, d)}

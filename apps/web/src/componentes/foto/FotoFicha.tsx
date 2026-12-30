@@ -94,7 +94,7 @@ export function FotoFicha({
                     {textos.botones.quitar}
                   </Boton>
                   <Boton type="button" variante="secundario" onClick={() => setQuitando(false)}>
-                    {textos.botones.volver}
+                    {textos.botones.dejarComoEsta}
                   </Boton>
                 </GrupoBotones>
               </>

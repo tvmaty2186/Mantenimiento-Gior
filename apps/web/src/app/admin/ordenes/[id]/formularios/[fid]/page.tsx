@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { notFound } from 'next/navigation';
 import { Wrench } from 'lucide-react';
 import { puede, todosLosCampos } from '@gior/shared';
@@ -60,11 +60,9 @@ export default async function PaginaFormularioOrden({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <p>
-        <Link href={`/admin/ordenes/${orden.id}`} className="text-marca underline underline-offset-4 [overflow-wrap:anywhere]">
-          {codigoOrden(orden.numero)} · {orden.titulo}
-        </Link>
-      </p>
+      <Miga href={`/admin/ordenes/${orden.id}`}>
+        {`${codigoOrden(orden.numero)} · ${orden.titulo}`}
+      </Miga>
       <Encabezado
         titulo={formulario.nombre}
         ayuda={

@@ -13,7 +13,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, TIPO_TURNO, codigoOrden, codigoTicket } from '@/componentes/estados';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { diaDe, fechaHora } from '@/lib/fechas';
-import { AccionesOrden } from '../AccionesOrden';
+import { AccionesOrden, CancelarOrden } from '../AccionesOrden';
 import { Asignacion } from '../Asignacion';
 import { SeccionProveedor } from '../SeccionProveedor';
 import { sugerirTecnicos } from '../sugerencias';
@@ -131,14 +131,12 @@ export default async function PaginaOrden({
   const acciones: Array<'validada' | 'devuelta' | 'cancelada'> = [];
   if (orden.estado === 'finalizada' && coordina('ordenes.validar')) acciones.push('validada', 'devuelta');
   if ((orden.estado === 'nueva' || orden.estado === 'asignada') && coordina('ordenes.crear')) acciones.push('cancelada');
+  const principales = acciones.filter((a) => a !== 'cancelada');
   const estado = ESTADO_ORDEN[orden.estado];
   const prioridad = PRIORIDAD_ORDEN[orden.prioridad];
   const automatica =
     orden.asignacionAutomatica && orden.asignados.some((a) => a.id === orden.asignacionAutomatica!.usuarioId) ? orden.asignacionAutomatica : null;
 
-  // Sin técnico, asignar es lo primero que hay que hacer: va arriba de Cancelar OT (informe de prueba 15/12).
-  // La clave fija evita que el formulario se arme de nuevo al cambiar de lugar y pierda el aviso de guardado.
-  const asignarPrimero = (puedeAsignar || asignaProveedor) && CON_ASIGNACION.includes(orden.estado) && orden.asignados.length === 0;
   // El supervisor regional no saca a los que puso coordinación (ADR 165).
   const deOtros = puedeAsignar && !puede(permisos, 'ordenes.asignar', 'empresa') ? orden.asignados.filter((a) => !tecnicos.some((t) => t.id === a.id)) : [];
   const seccionAsignacion = (
@@ -187,16 +185,17 @@ export default async function PaginaOrden({
   ) : null;
   return (
     <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <BotonEnlace href={`/admin/ordenes/${orden.id}/informe`} variante="secundario" icono={<FileText className="size-5" />}>
-          {textos.botones.informePdf}
-        </BotonEnlace>
-      </div>
       <Encabezado
         titulo={`${codigoOrden(orden.numero)} · ${orden.titulo}`}
+        acciones={
+          <BotonEnlace href={`/admin/ordenes/${orden.id}/informe`} variante="secundario" icono={<FileText className="size-5" />}>
+            {textos.botones.informePdf}
+          </BotonEnlace>
+        }
         ayuda={
           <span className="inline-flex flex-wrap items-center gap-3">
-            <Insignia tono={estado.tono}>{estado.texto}</Insignia>
+            {/* El estado del flujo normal ya se ve en la barra de estados: no se repite (ADR 183). */}
+            {FLUJO_OT.includes(orden.estado) ? null : <Insignia tono={estado.tono}>{estado.texto}</Insignia>}
             <Insignia tono={prioridad.tono}>{prioridad.texto}</Insignia>
             {orden.atencion === 'inmediata' ? <Insignia tono={ATENCION.inmediata.tono}>{textos.estados.inmediata}</Insignia> : null}
             <span>{orden.localNombre}</span>
@@ -252,39 +251,41 @@ export default async function PaginaOrden({
 
       {puedeTerminarRecorrida(orden, sesion.usuarioId, formularios.map((f) => f.respuesta)) ? <TerminarRecorrida ordenId={orden.id} version={orden.version} /> : null}
 
-      {asignarPrimero ? seccionAsignacion : null}
-      {asignarPrimero ? seccionProveedor : null}
-
-      {acciones.length > 0 ? (
+      {/* ADR 183: orden fijo, igual en todas las OT: lo que hay que hacer, técnicos y datos, lo que contó el local,
+          equipos y formularios, repuestos, cierre, fotos, comentarios e historial. Cancelar va al pie, discreto. */}
+      {principales.length > 0 ? (
         <Seccion id="acciones" titulo={textos.titulos.acciones}>
-          <AccionesOrden id={orden.id} version={orden.version} disponibles={acciones} />
+          <AccionesOrden id={orden.id} version={orden.version} disponibles={principales} />
         </Seccion>
       ) : null}
 
-      <Seccion id="datos" titulo={textos.titulos.datosOrden}>
-        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-          {[
-            [textos.etiquetas.creada, fechaHora(orden.creadoEn)],
-            [textos.etiquetas.iniciada, fechaHora(orden.iniciadaEn)],
-            [textos.etiquetas.finalizada, fechaHora(orden.finalizadaEn)],
-          ].map(([t, v]) => (
-            <div key={t} className="flex flex-col">
-              <dt className="text-texto-2">{t}</dt>
-              <dd className="font-semibold">{v || '—'}</dd>
-            </div>
-          ))}
-        </dl>
-        <FormularioOrden
-          orden={orden}
-          areas={areas.filter((a) => a.activo || a.id === orden.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
-          editable={!cerrada && coordina('ordenes.crear')}
-        />
-      </Seccion>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-6">
+          {seccionAsignacion}
+          {seccionProveedor}
+        </div>
+        <Seccion id="datos" titulo={textos.titulos.datosOrden}>
+          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+            {[
+              [textos.etiquetas.creada, fechaHora(orden.creadoEn)],
+              [textos.etiquetas.iniciada, fechaHora(orden.iniciadaEn)],
+              [textos.etiquetas.finalizada, fechaHora(orden.finalizadaEn)],
+            ].map(([t, v]) => (
+              <div key={t} className="flex flex-col">
+                <dt className="text-texto-2">{t}</dt>
+                <dd className="font-semibold">{v || '—'}</dd>
+              </div>
+            ))}
+          </dl>
+          <FormularioOrden
+            orden={orden}
+            areas={areas.filter((a) => a.activo || a.id === orden.areaId).map((a) => ({ id: a.id, nombre: a.nombre }))}
+            editable={!cerrada && coordina('ordenes.crear')}
+          />
+        </Seccion>
+      </div>
 
       {ticketOrigen?.reporte ? <FichaReporte reporte={ticketOrigen.reporte} /> : null}
-
-      {asignarPrimero ? null : seccionAsignacion}
-      {asignarPrimero ? null : seccionProveedor}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Seccion id="equipos" titulo={textos.titulos.equiposOrden}>
@@ -487,6 +488,8 @@ export default async function PaginaOrden({
           ))}
         </ol>
       </HistorialPlegable>
+
+      {acciones.includes('cancelada') ? <CancelarOrden id={orden.id} version={orden.version} /> : null}
 
       {puedeEliminarRecorrida(orden, sesion.usuarioId, formularios.some((f) => f.respuesta?.estado === 'enviada')) ? (
         <EliminarRecorrida ordenId={orden.id} version={orden.version} />

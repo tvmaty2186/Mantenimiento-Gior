@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { armarRecorrido, nombresJuntos, puede, type InformeDiario } from '@gior/shared';
-import { Boton, Campo, EntradaFecha, textos } from '@gior/ui';
+import { Boton, Campo, EntradaFecha, Insignia, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -23,6 +23,7 @@ interface Fila {
   tareas: number;
   recorrido: string;
   cuadrilla: string;
+  revisado: boolean;
 }
 
 /** "Billinghurst 13:37 a 14:05 · Abasto desde 14:10": un renglón con los locales del día. */
@@ -49,7 +50,11 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
   const dia = esDia(pedido) && pedido <= hoy ? pedido : hoy;
   const repo = await repositorio();
   const tecnicos = await repo.tecnicosDetalle(empresa.id);
-  const informes = await Promise.all(tecnicos.map((t) => repo.informeDiario(empresa.id, t.id, dia).catch(() => null)));
+  const [informes, revisiones] = await Promise.all([
+    Promise.all(tecnicos.map((t) => repo.informeDiario(empresa.id, t.id, dia).catch(() => null))),
+    repo.revisionesInforme(empresa.id, dia),
+  ]);
+  const revisados = new Set(revisiones.map((r) => r.tecnicoId));
   const filas: Fila[] = tecnicos
     .map((t, i) => ({ t, inf: informes[i] }))
     .filter((x): x is { t: (typeof tecnicos)[number]; inf: InformeDiario } => x.inf !== null)
@@ -60,7 +65,9 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
       hechas: inf.ordenes.filter((o) => ESTADOS_HECHOS.has(o.estado)).length,
       tareas: inf.tareas.length,
       recorrido: textoRecorrido(inf, dia === hoy),
-      cuadrilla: nombresJuntos([...new Set(inf.cuadrillas.flatMap((c) => c.con))]),
+      // En cuadrilla sin compañeros decía "En cuadrilla con —" (auditoría de diseño, hallazgo 14).
+      cuadrilla: inf.cuadrillas.length ? nombresJuntos([...new Set(inf.cuadrillas.flatMap((c) => c.con))]) || textos.etiquetas.sinCompaneros : '',
+      revisado: revisados.has(t.id),
     }))
     .sort((a, b) => {
       const conA = a.ordenes + a.tareas + (a.recorrido ? 1 : 0) > 0 ? 0 : 1;
@@ -118,6 +125,7 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
                   <th scope="col" className="py-2 pr-3 font-semibold">{textos.titulos.otDelDia}</th>
                   <th scope="col" className="py-2 pr-3 font-semibold">{textos.titulos.otrasTareas}</th>
                   <th scope="col" className="py-2 pr-3 font-semibold">{textos.titulos.recorrido}</th>
+                  <th scope="col" className="py-2 pr-3 font-semibold">{textos.etiquetas.revisado}</th>
                   <th scope="col" className="py-2 font-semibold">
                     <span className="sr-only">{textos.botones.verInforme}</span>
                   </th>
@@ -137,6 +145,9 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
                     <td className="numeros py-2 pr-3 [overflow-wrap:anywhere]">
                       {f.recorrido || <span className="text-texto-2">{textos.mensajes.sinActividadDia}</span>}
                     </td>
+                    <td className="py-2 pr-3 whitespace-nowrap">
+                      {f.revisado ? <Insignia tono="exito">{textos.etiquetas.revisado}</Insignia> : <span className="text-texto-2">—</span>}
+                    </td>
                     <td className="py-2 text-right">
                       <BotonEnlace href={enlaceInforme(f.id)} variante="secundario">
                         {textos.botones.verInforme}
@@ -152,6 +163,11 @@ export default async function PaginaInformesDiarios({ searchParams }: { searchPa
                   <Link href={enlaceInforme(f.id)} className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4">
                     {f.nombre}
                   </Link>
+                  {f.revisado ? (
+                    <span>
+                      <Insignia tono="exito">{textos.etiquetas.revisado}</Insignia>
+                    </span>
+                  ) : null}
                   {f.cuadrilla ? <span className="text-sm [overflow-wrap:anywhere]">{textos.etiquetas.enCuadrillaCon}: {f.cuadrilla}</span> : null}
                   <span className="numeros text-sm">
                     {textos.titulos.otDelDia}: {otTexto(f)} · {textos.titulos.otrasTareas}: {f.tareas}

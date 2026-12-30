@@ -4,13 +4,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { armarRecorrido, cantidadMaterial, dondeTarea, duracionCorta, puede, nombresJuntos } from '@gior/shared';
 import { Boton, Campo, EntradaFecha, Insignia, cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
+import { Miga } from '@/componentes/Miga';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ChapaCuadrilla } from '@/componentes/cuadrillas/ChapaCuadrilla';
 import { ESTADO_ORDEN, ESTADO_SOLICITUD, codigoOrden, codigoSolicitud } from '@/componentes/estados';
-import { diaConAnio, diaCorto, diaDe, diaLargo, esDia, horaDe, sumarDias } from '@/lib/fechas';
+import { diaConAnio, diaCorto, diaDe, diaLargo, esDia, fechaHora, horaDe, sumarDias } from '@/lib/fechas';
+import { MarcarRevisado } from './MarcarRevisado';
 import type { EstadoOrden, EstadoSolicitud } from '@/lib/datos/tipos';
 
 export const metadata: Metadata = { title: 'Informe diario' };
@@ -20,6 +22,8 @@ const FILA = 'flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 py-2';
 const HORA = 'numeros w-14 shrink-0 font-semibold';
 /** Días hacia atrás en la lista de días con actividad. */
 const DIAS_LISTA = 60;
+
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Hora en que el técnico la empezó o terminó ese día; si no, la programada. */
 function horaOt(o: { iniciadaEn: string | null; finalizadaEn: string | null; programadaPara: string | null }, dia: string) {
@@ -36,16 +40,19 @@ export default async function PaginaInformeDiario({
   searchParams: Promise<{ dia?: string }>;
 }) {
   const { id } = await params;
-  const { empresa, permisos } = await contexto();
+  const { empresa, permisos, sesion } = await contexto();
   if (!empresa || !puede(permisos, 'informe_diario.ver')) notFound();
   const hoy = diaDe(new Date());
   const pedido = (await searchParams).dia ?? '';
   const dia = esDia(pedido) && pedido <= hoy ? pedido : hoy;
   const repo = await repositorio();
-  const [informe, dias] = await Promise.all([
+  const [informe, dias, revisiones] = await Promise.all([
     repo.informeDiario(empresa.id, id, dia),
     repo.informeDiarioDias(empresa.id, id, sumarDias(hoy, -DIAS_LISTA), hoy),
+    repo.revisionesInforme(empresa.id, dia),
   ]);
+  const revision = revisiones.find((r) => r.tecnicoId === id) ?? null;
+  const puedeRevisar = id !== sesion.usuarioId;
   if (!informe) notFound();
   const ruta = `/admin/tecnicos/${id}/informe`;
   const enlaceDia = (d: string) => (d === hoy ? ruta : `${ruta}?dia=${d}`);
@@ -63,11 +70,9 @@ export default async function PaginaInformeDiario({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <p>
-        <Link href={`/admin/tecnicos/${id}`} className="text-marca underline underline-offset-4">
-          {informe.tecnico}
-        </Link>
-      </p>
+      <Miga href={`/admin/tecnicos/${id}`}>
+        {informe.tecnico}
+      </Miga>
       <Encabezado titulo={`${textos.titulos.informeDiario}: ${informe.tecnico}`} ayuda={textos.ayudas.informeDiarioPanel} />
 
       <div className="hoja flex flex-col gap-4 p-4 lg:flex-row lg:items-end lg:justify-between">
@@ -99,16 +104,39 @@ export default async function PaginaInformeDiario({
         </form>
       </div>
 
+      <section aria-labelledby="revision" className="hoja flex flex-col gap-3 p-5">
+        <h2 id="revision" className="text-xl font-semibold">{textos.titulos.revision}</h2>
+        {revision ? (
+          <div className="flex flex-col gap-1">
+            <p className="flex flex-wrap items-center gap-2">
+              <Insignia tono="exito">{textos.etiquetas.revisado}</Insignia>
+              <span className="numeros text-texto-2">
+                {textos.etiquetas.revisadoPor.replace('{quien}', revision.porNombre || '—').replace('{cuando}', fechaHora(revision.creadoEn))}
+              </span>
+            </p>
+            {revision.comentario ? <p className="whitespace-pre-line [overflow-wrap:anywhere]">{revision.comentario}</p> : null}
+          </div>
+        ) : puedeRevisar ? (
+          <MarcarRevisado tecnico={id} fecha={dia} />
+        ) : (
+          <p className="text-texto-2">{textos.mensajes.sinRevisar}</p>
+        )}
+      </section>
+
       {informe.cuadrillas.length ? (
         <section aria-label={textos.titulos.cuadrillas} className="hoja flex flex-col gap-2 p-5">
           {informe.cuadrillas.map((c) => (
             <p key={`${c.numero}-${c.desde}`} className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <ChapaCuadrilla numero={c.numero} />
               <span className="numeros min-w-0 [overflow-wrap:anywhere]">
-                {textos.etiquetas.conQuien.replace('{quienes}', nombresJuntos(c.con))},{' '}
-                {c.hasta
-                  ? textos.etiquetas.desdeHasta.replace('{desde}', horaDe(c.desde)).replace('{hasta}', horaDe(c.hasta))
-                  : textos.etiquetas.desdeHora.replace('{hora}', horaDe(c.desde))}
+                {/* Sin compañeros quedaba "Con , desde las 22:27" (auditoría de diseño, hallazgo 14). */}
+                {mayuscula(
+                  `${c.con.length ? `${textos.etiquetas.conQuien.replace('{quienes}', nombresJuntos(c.con))}, ` : ''}${
+                    c.hasta
+                      ? textos.etiquetas.desdeHasta.replace('{desde}', horaDe(c.desde)).replace('{hasta}', horaDe(c.hasta))
+                      : textos.etiquetas.desdeHora.replace('{hora}', horaDe(c.desde))
+                  }`,
+                )}
               </span>
             </p>
           ))}

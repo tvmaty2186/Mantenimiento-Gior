@@ -2123,6 +2123,31 @@ export const repositorioSupabase: Repositorio = {
     return leerInforme(data);
   },
 
+  async revisionesInforme(empresaId, fecha) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('revisiones_informe')
+      .select('tecnico_id, fecha, comentario, creado_en, por:usuarios!revisiones_informe_creado_por_fkey (nombre, apellido)')
+      .eq('empresa_id', empresaId)
+      .eq('fecha', fecha);
+    if (error) throw error;
+    type Fila = { tecnico_id: string; fecha: string; comentario: string | null; creado_en: string; por: { nombre: string; apellido: string | null } | null };
+    return ((data ?? []) as unknown as Fila[]).map((r) => ({
+      tecnicoId: r.tecnico_id,
+      fecha: r.fecha,
+      comentario: r.comentario,
+      creadoEn: r.creado_en,
+      porNombre: r.por ? `${r.por.nombre} ${r.por.apellido ?? ''}`.trim() : '',
+    }));
+  },
+
+  async revisarInforme(empresaId, tecnicoId, fecha, comentario) {
+    const sb = await clienteServidor();
+    const { error } = await sb.from('revisiones_informe').insert({ empresa_id: empresaId, tecnico_id: tecnicoId, fecha, comentario: comentario?.trim() || null });
+    if (error?.code === '23505') return { ok: false, codigo: 'conflicto', mensaje: 'Ese informe ya estaba revisado.' };
+    return error ? traducir(error) : { ok: true };
+  },
+
   async cuadrillasDelDia(empresaId, fecha) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('cuadrillas_del_dia', { p_empresa: empresaId, p_fecha: fecha });

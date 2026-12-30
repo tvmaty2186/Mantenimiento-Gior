@@ -10,7 +10,8 @@ asignación de técnicos de la OT para saber quién está de turno (ADR 058).
 ## Qué hay en la pantalla
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece / está deshabilitado |
 |---|---|---|---|
-| Turnos y guardias | Enlace | Vuelve a la planilla del mes (o a la semana, si se entró desde la vista Semanal) | — |
+| ← Turnos y guardias | Enlace | Vuelve a la planilla del mes (o a la semana, si se entró desde la vista Semanal) | — |
+| "Elegí la persona, el tipo y el horario. Se ve en la semana y en el mes, y llega a la app al publicar." | Ayuda debajo del título | Explica qué se carga | — |
 | Persona | Lista desplegable con Buscar | Quién tiene el turno. Al tocarla se abre la lista con **Buscar** arriba (no hace falta poner tildes). Los técnicos aparecen primero, en **Sugeridos**; el resto del personal, en **Otros** | — |
 | Tipo de turno | Lista | Trabajo, Guardia activa, Guardia pasiva, Vacaciones, Licencia o Franco | — |
 | Guardia pasiva: atiende llamados fuera de horario. Puede caer en un franco. | Ayuda | Explica la guardia pasiva | Solo con "Guardia pasiva" |
@@ -43,6 +44,12 @@ asignación de técnicos de la OT para saber quién está de turno (ADR 058).
 | Se cargaron los turnos. | Se guardó | — |
 | Ese horario se pisa con (tipo) ((horario)). — ej.: "Ese horario se pisa con trabajo (08:00–16:00)." | Ya tiene un turno en ese horario; dice cuál | Cambiá el horario o editá el otro turno |
 | El turno se borró. | Se borró | — |
+
+## En la semana y en el mes (ADR 183)
+Un turno cargado acá se ve en la **semana** con su tipo y horario, y en la **planilla del mes** con su sigla en un recuadro
+de borde punteado: **T** trabajo, **GA** guardia activa, **GP** guardia pasiva, **V** vacaciones, **L** licencia, **F** franco.
+Al pasar el mouse por la celda se lee el detalle. Los días pintados con fichas en el mes se ven en la semana con la
+sigla y el nombre de la ficha.
 
 ## Datos demo
 - Semana actual: turnos de trabajo de Tomás Técnico y Tamara Técnica; la semana siguiente, vacaciones de Tomás.

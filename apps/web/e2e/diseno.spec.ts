@@ -213,7 +213,8 @@ for (const pantalla of PANTALLAS) {
         const medidas = await page.locator('main#contenido').evaluate((main) => {
           const estilo = getComputedStyle(main);
           const util = main.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
-          const hijo = main.firstElementChild as HTMLElement;
+          // El primero que se ve: con una miga, el Volver genérico queda oculto (ADR 183).
+          const hijo = [...main.children].find((h) => getComputedStyle(h).display !== 'none') as HTMLElement;
           return { util, contenido: hijo.getBoundingClientRect().width };
         });
         expect(medidas.contenido, `${pantalla.nombre}: ${medidas.contenido} de ${medidas.util} px`).toBeGreaterThanOrEqual(medidas.util - 2);

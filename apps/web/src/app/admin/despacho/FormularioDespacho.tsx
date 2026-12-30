@@ -30,7 +30,7 @@ export function FormularioDespacho({ config }: { config: ConfigDespachoGuardada 
           </Selector>
         </Campo>
         <Campo etiqueta={textos.etiquetas.minutosRespuesta} ayuda={textos.ayudas.minutosRespuesta} error={e.minutosRespuesta}>
-          <Entrada name="minutosRespuesta" type="number" inputMode="numeric" min={5} max={480} defaultValue={config.minutosRespuesta} />
+          <Entrada name="minutosRespuesta" type="number" inputMode="numeric" min={5} max={480} defaultValue={config.minutosRespuesta} className="w-32!" />
         </Campo>
       </div>
       <div className="flex flex-col gap-1">

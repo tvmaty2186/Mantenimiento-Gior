@@ -13,8 +13,9 @@ menú › Reportes (`/admin/reportes`)
 | Imprimir | Botón | Abre la impresión; elegí "Guardar como PDF" para tener el PDF | — |
 | Desde / Hasta | Fechas | Período del reporte (por defecto, últimos 30 días) | — |
 | Ver reporte | Botón | Recalcula con las fechas elegidas | — |
-| Este mes / Mes pasado / Últimos 30 días | Botones (Períodos rápidos) | Ponen las fechas y muestran el reporte de una vez; el que está en uso se ve resaltado | — |
-| OT creadas, Terminadas, Fuera de plazo, Respuesta (horas), Solución (horas), Tickets | Números | Totales del período | — |
+| Este mes / Mes pasado / Últimos 30 días | Botones redondeados (Períodos rápidos) | Ponen las fechas y muestran el reporte de una vez. Los tres se ven iguales; el que está en uso queda pintado del color de la marca (ADR 183) | — |
+| OT creadas, Terminadas, Fuera de plazo, Respuesta (horas), Preventivas al día (%), Tickets | Números | Totales del período. En el celular van de a dos por renglón | — |
+| "▲ 3 vs. período anterior" / "▼ 2 vs. período anterior" / "Igual que el período anterior" | Texto debajo de cada número | Diferencia con el período anterior del mismo largo (ej.: con los últimos 30 días, los 30 de antes). En verde si mejoró (más terminadas o preventivas al día; menos fuera de plazo o menos horas de respuesta), en rojo si empeoró; OT creadas y Tickets, en gris | Con fechas inválidas |
 | Por local | Tabla | Una fila por local: OT creadas, correctivas, preventivas, terminadas, siguen abiertas, fuera de plazo, respuesta, solución, preventivas al día (%) y tickets | Sin datos |
 | Por técnico | Tabla | Una fila por técnico: OT asignadas, terminadas, siguen abiertas, fuera de plazo, horas de trabajo y locales atendidos | Sin datos |
 | Repuestos usados por local | Tabla | Por local y artículo: cantidad egresada para OT del período y en cuántas OT. Si no hay: "No hubo repuestos cargados a OT en el período." | Sin permiso `stock.ver` |
