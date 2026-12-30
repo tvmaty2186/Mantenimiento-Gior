@@ -259,7 +259,7 @@ export function Almanaque(p: PropsAlmanaque) {
             <section aria-labelledby="sin-fecha" className="hoja flex flex-col gap-3 p-4">
               <div>
                 <h2 id="sin-fecha" className="text-xl font-semibold">{textos.titulos.sinFecha} ({sinDia.length})</h2>
-                {p.mueve ? <p className="text-sm text-texto-2">{textos.ayudas.agendaSinFecha}</p> : null}
+                {p.mueve ? <p className="text-sm text-texto-2">{textos.ayudas.agendaSinFechaLista}</p> : null}
               </div>
               <ListaCorta ordenes={sinDia} render={(o) => <TarjetaOt key={o.id} o={o} ahora={p.ahora} detalle />} />
             </section>

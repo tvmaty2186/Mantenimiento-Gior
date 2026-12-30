@@ -26,6 +26,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    verAnio: 'Ver {anio}',
     dejarDePintar: 'Soltar ficha',
     marcarRevisado: 'Marcar revisado',
     dejarComoEsta: 'No, dejar como está',
@@ -628,7 +629,7 @@ export const textos = {
     soloDemoradas: 'Solo vencidas o atrasadas',
     ocultarCerradas: 'Ocultar validadas y canceladas',
     nuevoDia: 'Nuevo día',
-    referencias: 'Referencias',
+    referencias: 'Qué significa cada color',
     turnosDelDia: 'Turnos del día',
     vistaAgenda: 'Vista',
     feriado: 'Feriado',
@@ -1588,6 +1589,7 @@ export const textos = {
     pedirMateriales: 'Pedir materiales',
   },
   mensajes: {
+    proximosPreventivos: 'Los próximos preventivos son en {anio}.',
     paraValidarQuien: 'Las terminó el técnico: te toca revisarlas y validarlas.',
     todoAlDia: 'Estás al día: no hay nada pendiente para hoy.',
     sinRevisar: 'Todavía no lo revisó nadie.',
@@ -2068,6 +2070,8 @@ export const textos = {
     sinTerminadosBusqueda: 'No hay pedidos terminados con esa búsqueda.',
   },
   ayudas: {
+    cuadrillaMenu: 'Con los tres puntos de cada técnico armás, movés o sacás de una cuadrilla.',
+    agendaSinFechaLista: 'Arrastralas a un día para programarlas.',
     cargarTurno: 'Elegí la persona, el tipo y el horario. Se ve en la semana y en el mes, y llega a la app al publicar.',
     deslizaDias: 'Deslizá la planilla para ver el resto de los días.',
     leyendaPlanilla: 'Fichas de color: cargadas en esta planilla. Con borde punteado: turnos cargados con Cargar turno (ver la semana).',
