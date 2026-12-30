@@ -34,7 +34,7 @@ export function BotonQuitarArchivo({ entidad, entidadId, archivoId, nombre, port
           </Boton>
         )}
         <Boton type="button" variante="secundario" onClick={() => { setAbierto(false); setError(null); }}>
-          {textos.botones.volver}
+          {textos.botones.dejarComoEsta}
         </Boton>
       </GrupoBotones>
     </div>

@@ -1493,6 +1493,15 @@ export interface DatosTurno {
   nota: string | null;
 }
 
+/** "Marcar revisado" en el informe diario (ADR 183). */
+export interface RevisionInforme {
+  tecnicoId: string;
+  fecha: string;
+  comentario: string | null;
+  creadoEn: string;
+  porNombre: string;
+}
+
 export interface Turno extends DatosTurno {
   id: string;
   usuarioNombre: string;
@@ -1726,11 +1735,11 @@ export interface Repositorio {
   publicarFormulario(empresaId: string, id: string, version: number): Promise<Resultado<{ numero: number }>>;
   archivarFormulario(empresaId: string, id: string, version: number, archivar: boolean): Promise<Resultado>;
   versionesFormulario(empresaId: string, id: string): Promise<VersionFormulario[]>;
-  /** Pedir solo lo que se muestra (ADR 185): sin filtro trae toda la historia y es solo para exportar. */
+  /** Pedir solo lo que se muestra (ADR 186): sin filtro trae toda la historia y es solo para exportar. */
   ordenes(empresaId: string, filtro?: FiltroOrdenes): Promise<OrdenResumen[]>;
-  /** Cuándo se hizo la última recorrida de cada local (id del local → fecha), sin traer su historia (ADR 185). */
+  /** Cuándo se hizo la última recorrida de cada local (id del local → fecha), sin traer su historia (ADR 186). */
   ultimasRecorridas(empresaId: string): Promise<Record<string, string>>;
-  /** Cuándo terminó su última OT cada técnico (id → fecha), sin traer su historia (ADR 185). */
+  /** Cuándo terminó su última OT cada técnico (id → fecha), sin traer su historia (ADR 186). */
   ultimasTerminadas(empresaId: string): Promise<Record<string, string>>;
   /**
    * Almanaque (ADR 127): OT programadas entre `desde` y `hasta` (ISO, cualquier estado), más las abiertas atrasadas
@@ -1856,6 +1865,10 @@ export interface Repositorio {
   marcasVisita(empresaId: string, desde: string, hasta: string): Promise<MarcaVisita[]>;
   /** Informe diario de un técnico (ADR 144): sus OT, llegadas y tareas del día. null si no lo puede ver. */
   informeDiario(empresaId: string, usuarioId: string, fecha: string): Promise<InformeDiario | null>;
+  /** Revisiones de informes diarios de un día (ADR 183): las que puede ver quien está conectado. */
+  revisionesInforme(empresaId: string, fecha: string): Promise<RevisionInforme[]>;
+  /** Marca revisado el informe de un técnico (con comentario opcional). Una sola vez por técnico y día. */
+  revisarInforme(empresaId: string, tecnicoId: string, fecha: string, comentario: string | null): Promise<Resultado>;
   /** Días con actividad del técnico entre dos fechas (AAAA-MM-DD, hasta 92 días), del más nuevo al más viejo. */
   informeDiarioDias(empresaId: string, usuarioId: string, desde: string, hasta: string): Promise<DiaConActividad[]>;
   /** Cuadrillas de un día y técnicos sin cuadrilla (ADR 154). null si no gestiona cuadrillas. */
@@ -2079,7 +2092,7 @@ export interface Repositorio {
   turnosPorPublicar(empresaId: string): Promise<EstadoPublicacionTurnos>;
   /** Publica el borrador: los técnicos ven sus turnos y, a quien le cambió algo, le llega un aviso. */
   publicarTurnos(empresaId: string): Promise<Resultado<{ cambios: number; personas: number }>>;
-  /** Pedir solo lo que se muestra (ADR 185): sin filtro trae toda la historia y es solo para exportar. */
+  /** Pedir solo lo que se muestra (ADR 186): sin filtro trae toda la historia y es solo para exportar. */
   tickets(empresaId: string, filtro?: FiltroTickets): Promise<TicketResumen[]>;
   ticket(empresaId: string, id: string): Promise<Ticket | null>;
   crearTicket(empresaId: string, datos: DatosTicket): Promise<Resultado<{ id: string }>>;

@@ -32,7 +32,7 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByRole('button', { name: 'Guardar asignación' })).toHaveCount(0);
     await expect(page.getByText('La asignación se guardó.')).toBeVisible();
     await expect(page.getByText('Guardando la asignación…')).toHaveCount(0);
-    await expect(page.getByText('Asignada', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Asignada', { exact: true }).locator('visible=true').first()).toBeVisible();
 
     await page.goto('/admin/ordenes');
     await expect(page.getByRole('row', { name: /Horno no enciende/ })).toContainText('Tamara Técnica, Tomás Técnico');

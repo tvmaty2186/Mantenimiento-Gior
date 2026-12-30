@@ -1,5 +1,5 @@
 /**
- * Contraseñas que se adivinan al primer intento (ADR 185). No obliga a mezclar símbolos: alcanza con que no sea de las
+ * Contraseñas que se adivinan al primer intento (ADR 186). No obliga a mezclar símbolos: alcanza con que no sea de las
  * que prueba cualquiera, ni el nombre de la persona.
  */
 const COMUNES = [

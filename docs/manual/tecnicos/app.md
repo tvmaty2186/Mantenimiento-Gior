@@ -154,7 +154,7 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | ‹ "Hoy · (fecha)" › | Título y botones **Día anterior** / **Día siguiente** | Cambian el día. Ayer dice "Ayer · (fecha)". No pasa de hoy | Siempre (en hoy, › queda gris) |
 | "Lo que hiciste hoy: las OT salen solas; sumá las otras tareas con Agregar tarea." | Ayuda | — | Hoy y ayer |
 | "Las tareas se cargan y corrigen el mismo día o el siguiente." | Ayuda | Ese día ya no se puede cambiar | Días anteriores a ayer |
-| **OT del día** | Sección | Tus OT de ese día: "OT (número) · título", local y "De un pedido" si vino de un local. Al tocar una, se abre | Siempre. Sin OT: "No hay OT de este día." |
+| **OT del día** | Sección | Tus OT de ese día: "OT (número) · título", local y "De un ticket" si vino de un local. Al tocar una, se abre | Siempre. Sin OT: "No hay OT de este día." |
 | **Otras tareas** | Sección | Hora, dónde y qué hiciste; si anotaste materiales, abajo "Materiales: 2,5 m Burlete de goma, 8 u Tornillos"; si pediste algo desde la tarea, "Pedidos: SOL 9 (5 m Burlete de goma)" (ADR 151). Al tocar una (hoy o ayer) se abre para corregirla o borrarla | Siempre. Sin tareas: "No hay tareas cargadas este día." |
 | **Agregar tarea** | Botón grande | Abre **Nueva tarea** en una hoja que sube desde abajo, con **Guardar tarea** y **Cancelar** fijos abajo (ADR 180). Al corregir una tarea, además **Borrar tarea**, que pregunta "¿Borrar la tarea?" antes | Hoy y ayer |
 | "Sin señal: no hay datos guardados de este día." y **Probar de nuevo** | Aviso amarillo y botón | Sin señal y sin nada guardado de ese día: no se muestran listas vacías que no son ciertas | Sin señal |

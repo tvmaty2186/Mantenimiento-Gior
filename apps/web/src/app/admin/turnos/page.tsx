@@ -40,7 +40,7 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
 
   // Celdas con ficha ("persona|día" → ficha) y, en gris, los turnos cargados a mano (sin ficha).
   const celdas: Record<string, string> = {};
-  const otros: Record<string, string> = {};
+  const otros: Record<string, { texto: string; tipo: Turno['tipo'] }> = {};
   const describir = (t: Turno) => `${TIPO_TURNO[t.tipo].texto} ${horarioTurno(t)}`;
   for (const t of turnos) {
     if (t.fichaId && t.fecha) {
@@ -50,7 +50,7 @@ export default async function PaginaTurnosMes({ searchParams }: { searchParams: 
     for (const d of dias) {
       if (!tocaDia(t, d)) continue;
       const k = `${t.usuarioId}|${d}`;
-      otros[k] = otros[k] ? `${otros[k]}; ${describir(t)}` : describir(t);
+      otros[k] = otros[k] ? { ...otros[k], texto: `${otros[k].texto}; ${describir(t)}` } : { texto: describir(t), tipo: t.tipo };
     }
   }
   const conTurno = new Set(turnos.map((t) => t.usuarioId));

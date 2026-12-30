@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { politicaDeContenido } from './politica-contenido';
 
-describe('política de contenido (ADR 185)', () => {
+describe('política de contenido (ADR 186)', () => {
   const p = politicaDeContenido({ marca: 'abc', supabase: 'https://x.supabase.co/', teselas: 'https://mapas.ejemplo/{z}/{x}/{y}.png' });
   it('solo corren los scripts con la marca del pedido', () => {
     expect(p).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic';");

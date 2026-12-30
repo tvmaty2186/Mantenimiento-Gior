@@ -24,6 +24,7 @@ export function AccionesTicket({
   otros,
   tecnicos,
   formularios = [],
+  preelegir = false,
   delLocal = [],
   otsDelLocal = [],
   portal = false,
@@ -37,6 +38,8 @@ export function AccionesTicket({
   tecnicos?: OpcionTecnico[];
   /** Formularios publicados: la OT nueva lleva al menos uno (ADR 158). */
   formularios?: OpcionFormulario[];
+  /** Con equipo, el formulario sugerido para su tipo ya viene elegido (ADR 183). Sin equipo no se adivina. */
+  preelegir?: boolean;
   /** Otros tickets abiertos del mismo local, para juntarlos en la misma OT (ADR 118). */
   delLocal?: Array<{ id: string; nombre: string }>;
   /** OTs del local que todavía no empezaron, para sumarle el ticket. */
@@ -48,7 +51,8 @@ export function AccionesTicket({
   const ot = useEnvio<EstadoTicketForm>(convertirEnOt, {});
   const [paso, setPaso] = useState<Paso>(null);
   const [elegidos, setElegidos] = useState<string[]>([]);
-  const [conFormularios, setConFormularios] = useState<string[]>([]);
+  // El formulario sugerido ya viene elegido (ADR 183): antes el campo invitaba a dejarlo vacío y era obligatorio.
+  const [conFormularios, setConFormularios] = useState<string[]>(() => (preelegir ? formularios.filter((f) => f.sugerida).slice(0, 1).map((f) => f.id) : []));
   const [sumar, setSumar] = useState<string[]>([]);
   const [destino, setDestino] = useState<string[]>([]);
   const aExistente = destino.length > 0;
@@ -71,6 +75,16 @@ export function AccionesTicket({
       <form onSubmit={ot.enviar} noValidate className="flex flex-col gap-4">
         {ot.estado.mensaje ? <Alerta tono="peligro">{ot.estado.mensaje}</Alerta> : null}
         {ocultos}
+        {aExistente ? null : (
+          <Campo
+            etiqueta={textos.titulos.formulariosOrden}
+            error={eo.formularios}
+            ayuda={formularios.length === 0 ? textos.mensajes.sinFormulariosPublicados : undefined}
+            className="max-w-xl"
+          >
+            <Desplegable name="formularios" multiple disabled={formularios.length === 0} opciones={formularios} valor={conFormularios} alCambiar={setConFormularios} />
+          </Campo>
+        )}
         {delLocal.length > 0 ? (
           <Campo etiqueta={textos.etiquetas.sumarTickets} opcional ayuda={textos.ayudas.sumarTickets} className="max-w-xl">
             <Desplegable name="tickets" multiple opciones={delLocal} valor={sumar} alCambiar={setSumar} />
@@ -87,19 +101,9 @@ export function AccionesTicket({
           </Campo>
         ) : null}
         {aExistente ? null : <p className="text-texto-2">{textos.ayudas.otDesdeTicket}</p>}
-        {aExistente ? null : (
-          <Campo
-            etiqueta={textos.titulos.formulariosOrden}
-            error={eo.formularios}
-            ayuda={formularios.length === 0 ? textos.mensajes.sinFormulariosPublicados : undefined}
-            className="max-w-xl"
-          >
-            <Desplegable name="formularios" multiple disabled={formularios.length === 0} opciones={formularios} valor={conFormularios} alCambiar={setConFormularios} />
-          </Campo>
-        )}
         {aExistente ? null : tecnicos ? (
           <Campo etiqueta={textos.etiquetas.tecnicos} opcional ayuda={textos.ayudas.tecnicosAlCrear} className="max-w-xl">
-            <Desplegable name="tecnicos" multiple opciones={tecnicos} valor={elegidos} alCambiar={setElegidos} />
+            <Desplegable name="tecnicos" multiple sinTodos opciones={tecnicos} valor={elegidos} alCambiar={setElegidos} />
           </Campo>
         ) : null}
         {aExistente ? null : (
@@ -112,7 +116,7 @@ export function AccionesTicket({
             {aExistente ? textos.botones.sumarAOt : textos.botones.crearOt}
           </Boton>
           <Boton variante="terciario" onClick={() => setPaso(null)} disabled={ot.enviando}>
-            {textos.botones.volver}
+            {textos.botones.cancelar}
           </Boton>
         </GrupoBotones>
       </form>
@@ -154,7 +158,7 @@ export function AccionesTicket({
             {paso === 'rechazado' ? textos.botones.rechazarTicket : paso === 'unido' ? textos.botones.unirTickets : textos.botones.reabrir}
           </Boton>
           <Boton variante="terciario" onClick={() => setPaso(null)} disabled={estado.enviando}>
-            {textos.botones.volver}
+            {paso === 'rechazado' ? textos.botones.dejarComoEsta : textos.botones.cancelar}
           </Boton>
         </GrupoBotones>
       </form>

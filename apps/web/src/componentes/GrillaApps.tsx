@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import type { ItemMenu } from './menu';
 
-/** Ícono y color de fondo de cada "aplicación" de la grilla (estilo Odoo, ADR 018). Íconos blancos: contraste ≥ 4,5:1. */
+/** Ícono de cada "aplicación" de la grilla (estilo Odoo, ADR 018). El fondo es el color de la marca para todas (ADR 183). */
 const APPS: Record<ItemMenu['icono'], { Icono: typeof Home; fondo: string }> = {
   inicio: { Icono: Home, fondo: '#714b67' },
   tablero: { Icono: Gauge, fondo: '#334155' },
@@ -96,14 +96,14 @@ export function GrillaApps({
       }
     >
       {apps.map((i) => {
-        const { Icono, fondo } = APPS[i.icono];
+        const { Icono } = APPS[i.icono];
         return (
           <li key={i.href} className={fila ? 'w-[8.5rem]' : undefined}>
             <Link href={i.href} className="group flex flex-col items-center gap-2 rounded p-2 text-center hover:bg-fondo">
+              {/* Un solo color, el de la marca (ADR 183): 19 tonos distintos no significaban nada y hacían ruido. */}
               <span
                 aria-hidden="true"
-                style={{ backgroundColor: fondo }}
-                className="flex size-16 items-center justify-center rounded-lg text-white shadow-md transition-transform group-hover:-translate-y-0.5"
+                className="flex size-16 items-center justify-center rounded-lg bg-marca text-sobre-marca shadow-md transition-transform group-hover:-translate-y-0.5"
               >
                 <Icono className="size-8" />
               </span>

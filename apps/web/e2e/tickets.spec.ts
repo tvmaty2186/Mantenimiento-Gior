@@ -78,7 +78,7 @@ test.describe('Tickets de los locales', () => {
     await expect(page.getByRole('region', { name: 'Técnicos asignados' })).toContainText('Tamara Técnica');
     // En la ficha, fecha y hora van por separado (ADR 133).
     await expect(page.getByLabel('Fecha (opcional)', { exact: true })).toHaveValue('15/01/2027');
-    await expect(page.getByRole('button', { name: 'Hora (opcional)', exact: true })).toHaveText('10:00');
+    await expect(page.getByLabel('Hora (opcional)', { exact: true })).toHaveValue('10:00');
     await page.getByRole('link', { name: 'Ver ticket' }).click();
     const datos = page.getByRole('region', { name: 'Datos del ticket' });
     await expect(datos).toContainText('Con OT');
@@ -162,7 +162,7 @@ test.describe('Tickets de los locales', () => {
     await page.getByRole('button', { name: 'Rechazar' }).click();
     await page.getByRole('button', { name: 'Rechazar ticket' }).click();
     await expect(page.getByText('Contá el motivo del rechazo.')).toBeVisible();
-    await page.getByRole('button', { name: 'Volver', exact: true }).click();
+    await page.getByRole('button', { name: 'No, dejar como está' }).click();
 
     await page.getByRole('button', { name: 'Unir a otro' }).click();
     await elegirOpcion(page.getByLabel('Ticket al que se une'), { label: 'TK-000001 · Pierde agua la bacha de la cocina' });

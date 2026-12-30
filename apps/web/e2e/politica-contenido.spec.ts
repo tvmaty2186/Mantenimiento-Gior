@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ingresar } from './ayudas';
 
-// ADR 185: la política de contenido no puede frenar nada del panel (mapas, fotos, estilos, firmas).
+// ADR 186: la política de contenido no puede frenar nada del panel (mapas, fotos, estilos, firmas).
 test.describe('Política de contenido', () => {
   test('la página de ingreso lleva la política y sus scripts, la marca del pedido', async ({ page }) => {
     const r = await page.goto('/ingresar');

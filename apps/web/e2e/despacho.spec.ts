@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { completarNuevaOt, hoyEnArgentina, ingresar, irAlMenu, elegidasEn, elegirEnDesplegable, elegirOpcion } from './ayudas';
+import { completarNuevaOt, hoyEnArgentina, ingresar, irAlMenu, elegidasEn, elegirEnDesplegable, elegirOpcion, irAAvisos } from './ayudas';
 
 /** Despacho de OTs y tickets (ADR 029). */
 async function modo(page: Page, texto: 'Manual' | 'Automático') {
@@ -49,7 +49,7 @@ test.describe('Despacho de tareas', () => {
 
     // Al técnico le llega el aviso.
     await ingresar(page, 'tecnico@demo.gior');
-    await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    await irAAvisos(page, /^Avisos: \d+ sin leer/);
     await expect(page.getByRole('link', { name: 'Trabajo nuevo: Cámara no enfría (despacho)' }).first()).toBeVisible();
     await expect(page.getByText(codigo, { exact: true }).first()).toBeVisible();
 
@@ -87,7 +87,8 @@ test.describe('Despacho de tareas', () => {
     await expect(page.getByText('A la guardia').first()).toBeVisible();
     await expect(page.getByText('La asignó el sistema:')).toHaveCount(0);
     const codigo = (await page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ }).textContent())!.match(/OT-\d{6}/)![0];
-    await page.getByRole('link', { name: /^Avisos/ }).click();
-    await expect(page.getByRole('link', { name: `Urgente para asignar: ${codigo}`, exact: true })).toBeVisible();
+    await irAAvisos(page);
+    await expect(page.getByRole('link', { name: 'Urgente para asignar: Pierde gas la hornalla', exact: true }).first()).toBeVisible();
+    await expect(page.getByText(codigo, { exact: true }).first()).toBeVisible();
   });
 });

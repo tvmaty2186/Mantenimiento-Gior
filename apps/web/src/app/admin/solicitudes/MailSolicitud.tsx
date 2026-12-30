@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, FileText, Mail } from 'lucide-react';
 import { Alerta, Boton, Campo, Casilla, Entrada, textos } from '@gior/ui';
 import { armarEml, completarMail, enlaceMailto, recordarMails, sugerirMails, type DatosMailSolicitud } from '@/lib/mailSolicitud';
@@ -35,9 +35,11 @@ export function MailSolicitud({
   const [comentario, setComentario] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [armando, setArmando] = useState(false);
-  // Se recuerda el último destinatario en esta PC (preferencia guardada, doc 11).
+  const campoPara = useRef<HTMLInputElement>(null);
+  // Se recuerda el último destinatario en esta PC (preferencia guardada, doc 11). Si ya escribió algo antes de que la
+  // página terminara de cargar, vale lo escrito.
   useEffect(() => {
-    setPara(localStorage.getItem(CLAVE_PARA) ?? '');
+    setPara(campoPara.current?.value || (localStorage.getItem(CLAVE_PARA) ?? ''));
     setUsados(leerUsados());
   }, []);
   const sugeridos = escribiendo ? sugerirMails(usados, para) : [];
@@ -147,6 +149,7 @@ export function MailSolicitud({
               type="text"
               inputMode="email"
               autoComplete="off"
+              ref={campoPara}
               value={para}
               onChange={(e) => {
                 setPara(e.target.value);

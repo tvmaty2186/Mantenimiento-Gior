@@ -142,7 +142,7 @@ export function FormularioEntrega({
                 className="grid items-end gap-3 rounded border border-borde p-3 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
               >
                 <input type="hidden" name="renglon" value={r.clave} />
-                <Campo etiqueta={`${textos.etiquetas.articulo} ${n + 1}`} opcional error={errorDe('articuloId', r.clave)}>
+                <Campo etiqueta={textos.etiquetas.articuloDelStock.replace('{n}', String(n + 1))} ayuda={n === 0 ? textos.ayudas.articuloODescripcion : undefined} error={errorDe('articuloId', r.clave)}>
                   <DesplegableConAlta alta="articulo"
                     name={`articuloId-${r.clave}`}
                     opcional
@@ -193,7 +193,8 @@ export function FormularioEntrega({
                     }
                   />
                 </Campo>
-                <div className="flex md:pb-0.5">
+                {/* Con un solo renglón no hay nada que quitar: el tacho no se muestra (auditoría, hallazgo 17). */}
+                <div className={renglones.length === 1 ? 'hidden' : 'flex md:pb-0.5'}>
                   <BotonIcono
                     etiqueta={`${textos.botones.quitar} ${n + 1}`}
                     icono={<Trash2 className="size-5" />}

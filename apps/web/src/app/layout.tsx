@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Cada página se arma con la marca de su pedido (política de contenido, ADR 185): armada de antemano no funcionaría.
+  // Cada página se arma con la marca de su pedido (política de contenido, ADR 186): armada de antemano no funcionaría.
   await connection();
   return (
     <html lang="es-AR">

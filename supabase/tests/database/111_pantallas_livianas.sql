@@ -1,7 +1,7 @@
 begin;
 \ir ../helpers/comunes.psql
 
--- ADR 185: la última recorrida de cada local y la última OT terminada de cada técnico, con los permisos de quien pregunta.
+-- ADR 186: la última recorrida de cada local y la última OT terminada de cada técnico, con los permisos de quien pregunta.
 select plan(12);
 
 select pruebas.crear_usuario('super@gior.test', true) as super \gset

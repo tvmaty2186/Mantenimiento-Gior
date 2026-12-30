@@ -31,7 +31,8 @@ test.describe('Cuadrillas en vivo y vehículos', () => {
     const tamara = lista(page).getByRole('listitem').filter({ hasText: 'Tamara Técnica' });
     await tamara.dragTo(belgrano);
     await expect(page.getByText('Cuadrilla armada. Les llegó el aviso para confirmar.')).toBeVisible();
-    await expect(belgrano).toContainText(/Cuadrilla \d+ · Tomás/);
+    // Tamara sigue en otro local: la cuadrilla se marca separada (ADR 183).
+    await expect(belgrano).toContainText(/Cuadrilla \d+ (\(separados\) )?· Tomás/);
 
     // Vehículo de la cuadrilla: se lo dan a uno, que lo recibe en la app (ADR 156).
     await belgrano.getByRole('button', { name: /^Acciones de cuadrilla: Cuadrilla/ }).click();

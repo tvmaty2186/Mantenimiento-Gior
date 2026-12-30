@@ -37,7 +37,7 @@ describe('indicadoresLocales', () => {
 
   it('cuenta cómo está ahora (sin cortar por período ni contar canceladas)', () => {
     expect(pal.ahora).toMatchObject({ abiertas: 3, vencidas: 1, porValidar: 0, ticketsAbiertos: 1, equiposFuera: 1, equiposConFalla: 1 });
-    // La última recorrida puede ser anterior al período: viene aparte (ADR 185).
+    // La última recorrida puede ser anterior al período: viene aparte (ADR 186).
     expect(pal.ahora.ultimaRecorrida).toBe('2026-08-04T10:00:00Z');
   });
 

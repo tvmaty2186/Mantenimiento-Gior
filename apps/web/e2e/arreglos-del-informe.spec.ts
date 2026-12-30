@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { abrirHistorial, controlarDiseno, elegirEnDesplegable, ingresar } from './ayudas';
+import { abrirMenuUsuario, abrirHistorial, controlarDiseno, elegirEnDesplegable, ingresar } from './ayudas';
 
 /** Lo corregido después de la prueba completa del 24/12 (ADR 158). */
 test.describe('Arreglos del informe del 24/12', () => {
@@ -71,6 +71,8 @@ test.describe('Arreglos del informe del 24/12', () => {
     await ingresar(page, 'coordinador@demo.gior');
     const alto = await page.getByRole('banner').evaluate((e) => e.getBoundingClientRect().height);
     expect(alto).toBeLessThan(72);
+    // Mi legajo y Salir van dentro del menú de la cuenta (ADR 183).
+    await abrirMenuUsuario(page);
     await expect(page.getByRole('link', { name: 'Mi legajo' }).first()).toBeVisible();
   });
 

@@ -22,8 +22,8 @@
 | Barra de color | Texto | "Cuadrilla 3 · Juan y Lucía", la OT en que están y ⋮ | — |
 | ⋮ de la barra | Menú | **Elegir vehículo** / **Cambiar vehículo**, **Sumar a alguien** y **Terminar**. Si anda solo, el menú del técnico | Si no los tenés a cargo |
 | La calle | Franja del medio | Los que están en viaje o detenidos: cuadrilla, vehículo, "Van a Kentucky Once" y hace cuánto se supo. Sin nadie: "No hay nadie en viaje." | — |
-| "1 pedido sin asignar" | Aviso en el local | Tickets de ese local que todavía no tienen OT ni técnico | Sin pedidos |
-| "Y 3 más con pedidos sin asignar." **Tickets** | Texto y enlace | Otros locales con pedidos que no se dibujan | Sin más pedidos |
+| "1 ticket sin asignar" | Aviso en el local | Tickets de ese local que todavía no tienen OT ni técnico (antes decía "pedido", ADR 183) | Sin tickets |
+| "Y 3 más con tickets sin asignar." **Tickets** | Texto y enlace | Otros locales con tickets que no se dibujan. **Tickets** abre la pestaña Pendientes | Sin más tickets |
 | **Cuadrillas sin señal** | Barras | Las que no mandan ubicación hace más de 35 minutos. Se gestionan igual | Todas con señal |
 
 ### Estados de cada técnico
@@ -67,3 +67,7 @@ Se elige el vehículo y a quién se le da (ADR 156). Queda como "falta que lo re
 
 ## Datos demo
 Hoy: Tomás en Belgrano con la Kangoo 1 y Tamara en Recoleta, los dos en la Cuadrilla 1. Para grabar con mucha gente (15 técnicos, 6 cuadrillas, 5 vehículos y viajes), arrancar la demo con `GIOR_DEMO_GENTE=1`.
+
+## Cuadrilla separada (ADR 183)
+Si los integrantes de una cuadrilla están en lugares distintos, su barra dice **"Cuadrilla N (separados)"** con un
+triángulo de alerta, en cada lugar donde aparece.

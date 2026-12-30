@@ -61,6 +61,11 @@
   margin-bottom: -0.55rem;
 }
 
+/* ADR 183: una sola forma de volver. Si la página tiene su miga ("← OT-000004"), el Volver genérico no se muestra. */
+main:has([data-miga]) [data-volver] {
+  display: none;
+}
+
 /*
  * Portal del encargado (ADR 181): campos y listas de 48 px de alto en todos los anchos, para el dedo (doc 11 §4.2).
  * min-height manda sobre la altura fija de los componentes (h-11 / sm:h-10).

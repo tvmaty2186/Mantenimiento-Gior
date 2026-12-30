@@ -1,4 +1,4 @@
-/** Qué puede cargar y a dónde puede hablar el panel desde el navegador (RNF-SEG-12, ADR 185). */
+/** Qué puede cargar y a dónde puede hablar el panel desde el navegador (RNF-SEG-12, ADR 186). */
 export function politicaDeContenido(c: { marca: string; supabase?: string | undefined; teselas?: string | undefined; desarrollo?: boolean }): string {
   const origen = (url: string | undefined) => {
     try {

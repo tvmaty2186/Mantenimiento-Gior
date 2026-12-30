@@ -25,7 +25,7 @@ una línea en §11 (historial), en el mismo commit que se une a `main`.
 ## Comandos
 
 - `pnpm install` – dependencias.
-- `pnpm lint` – revisor de código (ADR 185). `pnpm typecheck` / `pnpm test` – tipos y pruebas unitarias.
+- `pnpm lint` – revisor de código (ADR 186). `pnpm typecheck` / `pnpm test` – tipos y pruebas unitarias.
 - `pnpm test:db` – crea una base vacía, aplica todas las migraciones y corre pgTAP
   (requiere PostgreSQL 16 + pgTAP local; variables PGHOST/PGUSER/PGPASSWORD).
 - `pnpm --filter @gior/shared gen:sql-permisos` – genera el SQL del catálogo de permisos.

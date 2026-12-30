@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrasenaFacil, errorContrasena } from './contrasena';
 
-describe('contraseñas fáciles (ADR 185)', () => {
+describe('contraseñas fáciles (ADR 186)', () => {
   it.each(['12345678', '123456789', '87654321', '11111111', '12121212', '12341234', 'qwertyuiop', 'password', 'Contraseña1', 'contrasena2026', 'Gerente123!', 'holahola', 'abcdefgh'])(
     'no acepta %s',
     (c) => expect(contrasenaFacil(c)).toBe(true),

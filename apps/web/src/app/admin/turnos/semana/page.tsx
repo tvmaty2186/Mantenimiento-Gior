@@ -27,11 +27,13 @@ export default async function PaginaTurnos({
   const hoy = diaDe(new Date());
   const lunes = lunesDe(q.semana && esDia(q.semana) ? q.semana : hoy);
   const repo = await repositorio();
-  const [turnos, personal, publicacion] = await Promise.all([
+  const [turnos, personal, publicacion, listaFichas] = await Promise.all([
     repo.turnos(empresa.id, inicioDia(lunes), inicioDia(sumarDias(lunes, 7))),
     deEmpresa ? repo.personal(empresa.id) : [],
     editable && deEmpresa ? repo.turnosPorPublicar(empresa.id) : null,
+    repo.fichasTurno(empresa.id).catch(() => []),
   ]);
+  const fichas = Object.fromEntries(listaFichas.map((f) => [f.id, { nombre: f.nombre, sigla: f.sigla, color: f.color }]));
   // Filas: técnicos y cualquier otra persona con turnos en la semana.
   const conTurno = new Set(turnos.map((t) => t.usuarioId));
   const personas = personal.filter((p) => p.esTecnico || conTurno.has(p.id));
@@ -73,9 +75,9 @@ export default async function PaginaTurnos({
         </div>
         {turnos.length === 0 ? <Alerta tono="info">{textos.mensajes.sinTurnosSemana}</Alerta> : null}
         {deEmpresa ? (
-          personas.length > 0 ? <Semana lunes={lunes} personas={personas} turnos={turnos} enlace={enlace} /> : null
+          personas.length > 0 ? <Semana lunes={lunes} personas={personas} turnos={turnos} enlace={enlace} fichas={fichas} /> : null
         ) : turnos.length > 0 ? (
-          <Semana lunes={lunes} personas={[{ id: sesion.usuarioId, nombre: sesion.nombre }]} turnos={turnos} enlace={() => null} mostrarPersona={false} />
+          <Semana lunes={lunes} personas={[{ id: sesion.usuarioId, nombre: sesion.nombre }]} turnos={turnos} enlace={() => null} mostrarPersona={false} fichas={fichas} />
         ) : null}
       </section>
     </div>

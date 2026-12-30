@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { elegirEnDesplegable, firmar, ingresar, elegirOpcion } from './ayudas';
+import { elegirEnDesplegable, firmar, ingresar, elegirOpcion, irAAvisos } from './ayudas';
 
 /** El pañol registra una entrega en mano a Tomás y devuelve su dirección. */
 async function entregarEnMano(page: Page, que: string) {
@@ -26,7 +26,7 @@ test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () =>
     const url = await entregarEnMano(page, 'Zapatos de seguridad');
 
     await ingresar(page, 'tecnico@demo.gior');
-    await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    await irAAvisos(page, /^Avisos: \d+ sin leer/);
     await page.getByRole('link', { name: /Ana Administradora te entregó: 1 u Zapatos de seguridad/ }).first().click();
     await expect(page).toHaveURL(url);
     const confirmar = page.getByRole('region', { name: 'Confirmá que lo recibiste' });
@@ -40,7 +40,7 @@ test.describe('Entregas en mano con confirmación del técnico (ADR 083)', () =>
 
     // A quien entregó le llega que el técnico confirmó.
     await ingresar(page);
-    await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
+    await irAAvisos(page, /^Avisos: \d+ sin leer/);
     // Que la recibió es para saber, no pide nada (ADR 158).
     await page.getByRole('link', { name: /^Para enterarte/ }).click();
     await expect(page.getByRole('link', { name: /Tomás Técnico recibió la entrega/ }).first()).toBeVisible();

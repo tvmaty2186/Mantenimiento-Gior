@@ -33,7 +33,7 @@ export function TablaTickets({
       },
       { id: 'titulo', titulo: textos.etiquetas.quePasa, valor: (t) => t.titulo },
       { id: 'local', titulo: textos.etiquetas.local, valor: (t) => t.localNombre },
-      { id: 'especialidad', titulo: textos.etiquetas.especialidad, valor: (t) => t.areaNombre },
+      { id: 'especialidad', secundaria: true, titulo: textos.etiquetas.especialidad, valor: (t) => t.areaNombre },
       {
         id: 'urgencia',
         titulo: textos.etiquetas.urgencia,

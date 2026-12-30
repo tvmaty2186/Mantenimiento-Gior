@@ -306,3 +306,16 @@ export async function abrirHistorial(page: Page, titulo = 'Historial'): Promise<
   }).toPass();
   return seccion;
 }
+
+/** Abre el menú de la cuenta (avatar arriba a la derecha): ahí están Mi legajo, Mis avisos y Salir (ADR 183). */
+export async function abrirMenuUsuario(page: Page) {
+  await page.getByRole('button', { name: /^Tu cuenta/ }).click();
+  await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible();
+}
+
+/** La campanita abre los últimos avisos (ADR 183); **Ver todos** lleva a la lista completa. */
+export async function irAAvisos(page: Page, nombre: RegExp = /^Avisos/) {
+  await page.getByRole('banner').getByRole('button', { name: nombre }).click();
+  await page.getByRole('region', { name: 'Últimos avisos' }).getByRole('link', { name: 'Ver todos' }).click();
+  await expect(page).toHaveURL(/\/avisos(\?|$)/);
+}

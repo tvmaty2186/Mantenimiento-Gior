@@ -44,7 +44,7 @@ function calcular(ordenes: OrdenResumen[], ahora: number) {
   };
 }
 
-/** Lo que mira el Tablero: las OT vivas y las preventivas de los últimos 90 días (ADR 185). */
+/** Lo que mira el Tablero: las OT vivas y las preventivas de los últimos 90 días (ADR 186). */
 async function ordenesDelTablero(repo: Repositorio, empresaId: string, ahora: number) {
   return juntar(
     ...(await Promise.all([
@@ -107,8 +107,10 @@ export default async function PaginaTablero() {
             </span>
           )}
         </Indicador>
-        <Indicador etiqueta={textos.etiquetas.porValidar} valor={String(d.porValidar)} href="/admin/ordenes?estado=finalizada" />
-        <Indicador etiqueta={textos.etiquetas.ticketsAbiertos} valor={String(ticketsAbiertos)} href="/admin/tickets" />
+        <Indicador etiqueta={textos.etiquetas.porValidar} valor={String(d.porValidar)} href="/admin/ordenes?estado=finalizada">
+          <span className="text-sm text-texto-2">{textos.mensajes.paraValidarQuien}</span>
+        </Indicador>
+        <Indicador etiqueta={textos.etiquetas.ticketsAbiertos} valor={String(ticketsAbiertos)} href="/admin/tickets?estado=pendientes" />
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">

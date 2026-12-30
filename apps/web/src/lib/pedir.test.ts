@@ -4,7 +4,7 @@ import { OT_ABIERTAS, OT_VIVAS, juntar, ordenesDeHoyYPeriodo, ticketsDeHoyYPerio
 
 const o = (id: string, numero: number) => ({ id, numero }) as OrdenResumen;
 
-describe('pedir solo lo que se muestra (ADR 185)', () => {
+describe('pedir solo lo que se muestra (ADR 186)', () => {
   it('junta las tandas sin repetir, de la más nueva a la más vieja', () => {
     expect(juntar([o('a', 1), o('c', 3)], [o('c', 3), o('b', 2)]).map((x) => x.id)).toEqual(['c', 'b', 'a']);
   });

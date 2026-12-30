@@ -9,9 +9,22 @@ import { cambiarEstado, type EstadoAccion } from './acciones';
 type Accion = 'validada' | 'devuelta' | 'cancelada';
 
 /** Validar, devolver o cancelar. Devolver y cancelar piden el motivo antes de confirmar. */
-export function AccionesOrden({ id, version, disponibles }: { id: string; version: number; disponibles: Accion[] }) {
+export function AccionesOrden({
+  id,
+  version,
+  disponibles,
+  inicial = null,
+  alVolver,
+}: {
+  id: string;
+  version: number;
+  disponibles: Accion[];
+  /** Abre directo el motivo (Cancelar OT al pie de la ficha). */
+  inicial?: Accion | null;
+  alVolver?: () => void;
+}) {
   const { estado, enviar, enviando } = useEnvio<EstadoAccion>(cambiarEstado, {});
-  const [eligiendo, setEligiendo] = useState<Accion | null>(null);
+  const [eligiendo, setEligiendo] = useState<Accion | null>(inicial);
   const conMotivo = eligiendo === 'devuelta' || eligiendo === 'cancelada';
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
@@ -32,8 +45,8 @@ export function AccionesOrden({ id, version, disponibles }: { id: string; versio
             <Boton variante={eligiendo === 'cancelada' ? 'peligro' : 'principal'} type="submit" cargando={enviando}>
               {eligiendo === 'cancelada' ? textos.botones.cancelarOrden : textos.botones.devolverOt}
             </Boton>
-            <Boton variante="terciario" onClick={() => setEligiendo(null)}>
-              {textos.botones.volver}
+            <Boton variante="terciario" onClick={() => (alVolver ? alVolver() : setEligiendo(null))}>
+              {eligiendo === 'cancelada' ? textos.botones.dejarComoEsta : textos.botones.cancelar}
             </Boton>
           </GrupoBotones>
         </>
@@ -50,12 +63,34 @@ export function AccionesOrden({ id, version, disponibles }: { id: string; versio
             </Boton>
           ) : null}
           {disponibles.includes('cancelada') ? (
-            <Boton variante="peligro" icono={<XCircle className="size-5" />} onClick={() => setEligiendo('cancelada')}>
+            <Boton variante="terciario" icono={<XCircle className="size-5" />} onClick={() => setEligiendo('cancelada')} className="text-peligro!">
               {textos.botones.cancelarOrden}
             </Boton>
           ) : null}
         </GrupoBotones>
       )}
     </form>
+  );
+}
+
+/**
+ * Cancelar la OT, al pie de la ficha y sin relleno rojo (ADR 183): antes era el botón más llamativo de la página.
+ * Al tocarlo pide el motivo, como siempre.
+ */
+export function CancelarOrden({ id, version }: { id: string; version: number }) {
+  const [abierto, setAbierto] = useState(false);
+  if (abierto) {
+    return (
+      <section aria-label={textos.botones.cancelarOrden} className="hoja border-peligro p-5">
+        <AccionesOrden id={id} version={version} disponibles={['cancelada']} inicial="cancelada" alVolver={() => setAbierto(false)} />
+      </section>
+    );
+  }
+  return (
+    <div className="border-t border-borde pt-4 print:hidden">
+      <Boton variante="terciario" icono={<XCircle className="size-5" />} onClick={() => setAbierto(true)} className="text-peligro!">
+        {textos.botones.cancelarOrden}
+      </Boton>
+    </div>
   );
 }

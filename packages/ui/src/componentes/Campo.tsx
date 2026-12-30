@@ -9,6 +9,7 @@ import {
   useState,
   type InputHTMLAttributes,
   type ReactElement,
+  type Ref,
   type TextareaHTMLAttributes,
 } from 'react';
 import { AlertCircle, Eye, EyeOff, Paperclip } from 'lucide-react';
@@ -77,7 +78,7 @@ const BASE_CONTROL =
  * (regla del doc 11 §6): no hay forma de hacer un campo de contraseña sin ese botón.
  * Si es `date`, `time` o `datetime-local`, se dibuja como `EntradaFecha` (dd/mm/aaaa y 24 h, ADR 082).
  */
-export function Entrada({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+export function Entrada({ className, ...props }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
   if (props.type === 'password') return <EntradaContrasena className={className} {...props} />;
   // Fechas y horas siempre en dd/mm/aaaa y 24 h, sin depender del idioma del navegador (ADR 082).
   if (props.type === 'date' || props.type === 'time' || props.type === 'datetime-local') {

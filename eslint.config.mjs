@@ -1,4 +1,4 @@
-// Revisor automático de código (ADR 185). Pocas reglas y que marquen errores de verdad: el estilo no se discute acá.
+// Revisor automático de código (ADR 186). Pocas reglas y que marquen errores de verdad: el estilo no se discute acá.
 import tseslint from 'typescript-eslint';
 import hooks from 'eslint-plugin-react-hooks';
 

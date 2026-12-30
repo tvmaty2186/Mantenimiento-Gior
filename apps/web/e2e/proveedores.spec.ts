@@ -65,7 +65,7 @@ test.describe('Proveedores', () => {
     await page.keyboard.press('Escape');
     await seccion.getByRole('button', { name: 'Asignar proveedor' }).click();
     await expect(seccion.getByText('11 5555-0303')).toBeVisible();
-    await expect(page.getByText('Asignada', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Asignada', { exact: true }).locator('visible=true').first()).toBeVisible();
 
     await seccion.getByRole('button', { name: 'Trabajo terminado' }).click();
     const ventana = page.getByRole('dialog', { name: 'Trabajo terminado' });
@@ -74,7 +74,7 @@ test.describe('Proveedores', () => {
     await ventana.getByLabel('Qué hizo').fill('Destapó la cañería principal');
     await ventana.getByRole('button', { name: 'Trabajo terminado' }).click();
     await expect(page).toHaveURL(/estado=finalizada/);
-    await expect(page.getByText('Finalizada', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Finalizada', { exact: true }).locator('visible=true').first()).toBeVisible();
   });
 
   test('el supervisor regional asigna solo a sus técnicos a cargo', async ({ page }) => {
@@ -89,7 +89,7 @@ test.describe('Proveedores', () => {
     await page.getByRole('option', { name: /Tamara Técnica/ }).click();
     await page.keyboard.press('Escape');
     await expect(page.getByText('La asignación se guardó.')).toBeVisible();
-    await expect(page.getByText('Asignada', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Asignada', { exact: true }).locator('visible=true').first()).toBeVisible();
   });
 
   test('coordinación cambia y quita el proveedor', async ({ page }) => {
@@ -110,6 +110,6 @@ test.describe('Proveedores', () => {
     await page.goto(ruta);
     await seccion.getByRole('button', { name: 'Quitar proveedor' }).click();
     await expect(seccion.getByText(/^Antes: Frío Norte Service/)).toBeVisible();
-    await expect(page.getByText('Nueva', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Nueva', { exact: true }).locator('visible=true').first()).toBeVisible();
   });
 });

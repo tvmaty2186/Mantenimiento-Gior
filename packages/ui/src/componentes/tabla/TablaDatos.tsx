@@ -329,14 +329,17 @@ export function TablaDatos<F>({
               {textos.botones.borrarFiltros}
             </Boton>
           ) : null}
-          <Boton
-            variante="terciario"
-            tamano="compacto"
-            onClick={() => actualizar((p) => ({ ...p, anchos: {} }))}
-            title="Ajusta cada columna a su contenido"
-          >
-            {textos.botones.ajustarColumnas}
-          </Boton>
+          {/* En tarjetas (celular) no hay columnas que ajustar (auditoría de diseño, hallazgo 9). */}
+          {angosto ? null : (
+            <Boton
+              variante="terciario"
+              tamano="compacto"
+              onClick={() => actualizar((p) => ({ ...p, anchos: {} }))}
+              title="Ajusta cada columna a su contenido"
+            >
+              {textos.botones.ajustarColumnas}
+            </Boton>
+          )}
           <Boton variante="terciario" tamano="compacto" onClick={() => setPrefs({ version: 1 })}>
             {textos.botones.restablecerVista}
           </Boton>

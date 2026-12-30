@@ -1,7 +1,7 @@
 import type { EstadoOrden, EstadoTicket, FiltroOrdenes, FiltroTickets, OrdenResumen, Repositorio, TicketResumen } from './datos/tipos';
 
 /**
- * Qué pedirle a la base (ADR 185): lo que sigue vivo es poco y no crece con los años; lo cerrado se pide por fechas.
+ * Qué pedirle a la base (ADR 186): lo que sigue vivo es poco y no crece con los años; lo cerrado se pide por fechas.
  * Ninguna pantalla trae toda la historia.
  */
 export const OT_ABIERTAS: readonly EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'];

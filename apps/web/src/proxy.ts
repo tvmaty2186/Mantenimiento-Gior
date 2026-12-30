@@ -4,7 +4,7 @@ import { CABECERA_RUTA } from '@/lib/portal';
 import { politicaDeContenido } from '@/lib/politica-contenido';
 
 /**
- * Política de contenido (RNF-SEG-12, ADR 185) con una marca distinta por pedido: Next se la pone a sus propios
+ * Política de contenido (RNF-SEG-12, ADR 186) con una marca distinta por pedido: Next se la pone a sus propios
  * scripts, y cualquier otro que alguien logre meter en la página no corre.
  */
 export async function proxy(request: NextRequest) {

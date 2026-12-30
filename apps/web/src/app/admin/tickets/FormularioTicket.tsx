@@ -102,7 +102,7 @@ export function FormularioTicket({
           <input type="hidden" name="version" value={ticket.version} />
         </>
       ) : null}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className={nuevo ? 'grid gap-5 md:grid-cols-2' : 'grid gap-5'}>
         {nuevo ? (
           <>
             <Campo etiqueta={textos.etiquetas.local} error={e.localId}>
@@ -132,12 +132,16 @@ export function FormularioTicket({
             </Campo>
           </>
         ) : null}
+        {nuevo ? (
+          <>
         <Campo etiqueta={textos.etiquetas.quePasa} error={e.titulo} className="md:col-span-2">
-          <Entrada name="titulo" maxLength={120} defaultValue={valor('titulo', ticket?.titulo ?? '')} placeholder="Por ejemplo: pierde agua la bacha" />
+          <Entrada name="titulo" maxLength={120} defaultValue={valor('titulo', '')} placeholder="Por ejemplo: pierde agua la bacha" />
         </Campo>
         <Campo etiqueta={textos.etiquetas.descripcion} opcional error={e.descripcion} className="md:col-span-2">
-          <AreaTexto name="descripcion" maxLength={4000} defaultValue={valor('descripcion', ticket?.descripcion ?? '')} />
+          <AreaTexto name="descripcion" maxLength={4000} defaultValue={valor('descripcion', '')} />
         </Campo>
+          </>
+        ) : null}
         <Campo
           etiqueta={nuevo ? textos.etiquetas.especialidadNecesaria : textos.etiquetas.especialidad}
           opcional
@@ -175,8 +179,24 @@ export function FormularioTicket({
           </Selector>
         </Campo>
       </div>
+      {nuevo ? null : (
+        // Al clasificar, el texto del local queda a la vista arriba; corregirlo es la excepción (ADR 183).
+        <details className="group rounded border border-borde" open={!!(e.titulo || e.descripcion)}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center px-3 font-semibold text-marca [&::-webkit-details-marker]:hidden">
+            {textos.etiquetas.corregirTexto}
+          </summary>
+          <div className="flex flex-col gap-5 border-t border-borde p-3">
+        <Campo etiqueta={textos.etiquetas.quePasa} error={e.titulo}>
+          <Entrada name="titulo" maxLength={120} defaultValue={valor('titulo', ticket?.titulo ?? '')} placeholder="Por ejemplo: pierde agua la bacha" />
+        </Campo>
+        <Campo etiqueta={textos.etiquetas.descripcion} opcional error={e.descripcion}>
+          <AreaTexto name="descripcion" maxLength={4000} defaultValue={valor('descripcion', ticket?.descripcion ?? '')} />
+        </Campo>
+          </div>
+        </details>
+      )}
       <div>
-        <Boton type="submit" icono={nuevo ? <Send className="size-5" /> : <Save className="size-5" />} cargando={enviando}>
+        <Boton type="submit" variante={nuevo ? 'principal' : 'secundario'} icono={nuevo ? <Send className="size-5" /> : <Save className="size-5" />} cargando={enviando}>
           {nuevo ? textos.botones.enviarTicket : textos.botones.guardarCambios}
         </Boton>
       </div>

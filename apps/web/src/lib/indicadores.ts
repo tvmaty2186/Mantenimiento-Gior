@@ -85,7 +85,7 @@ function ahoraLocal(ordenes: OrdenResumen[], tickets: TicketResumen[], equipos: 
 
 /**
  * Indicadores de cada local. `locales` define la lista (aparecen aunque no tengan OT); las OT, tickets y equipos
- * son los de hoy más los del período (ADR 185: `ordenesDeHoyYPeriodo`); el corte se hace acá. La última recorrida puede
+ * son los de hoy más los del período (ADR 186: `ordenesDeHoyYPeriodo`); el corte se hace acá. La última recorrida puede
  * ser más vieja que el período: viene aparte (`repo.ultimasRecorridas`).
  */
 export function indicadoresLocales(

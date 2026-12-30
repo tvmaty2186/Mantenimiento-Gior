@@ -21,7 +21,8 @@ Está pensado para el celular. Para tenerlo como una app: en el navegador, menú
 | Tus pedidos en curso | Lista | Hasta 3 pedidos abiertos, con quién va y qué día. **Ver mis pedidos** abre todos | Si no hay pedidos abiertos |
 | Más opciones: Pedidos, Técnicos, Mis equipos, Próximas visitas, Avisos | Renglones | Cada uno abre su pantalla y dice lo más importante ("2 para firmar", "1 en tu local ahora", "3 con problemas", "Próxima: Hoy 09:00", "1 sin leer") | Mis equipos, sin permiso `equipos.ver` |
 | Burbuja de color con un número | Marca | Lo pendiente. Roja cuando hay algo para hacer ya (firmar, avisos sin leer) | Si no hay nada pendiente |
-| Campanita, persona y **Salir** (arriba) | Botones | Avisos, Mi legajo y salir del sistema | – |
+| Campanita y tu cuenta (círculo con tus iniciales, arriba) | Botones | La campanita abre **Últimos avisos** (tarjetas chicas, lo urgente en rojo arriba; cada uno abre su pedido; al pie **Ver todos** y **Marcar todo leído**; en el celular ocupa el ancho). Tu cuenta abre un menú con **Mi legajo**, **Mis avisos**, **Ayuda** (en el celular) y, al final, **Salir** (ADR 183) | – |
+| ← Mi local | Enlace con flecha | En la ficha de un pedido, vuelve al inicio del portal. En esa pantalla no aparece además **Volver** | Fuera de la ficha del pedido |
 
 **Captura:** `encargados/portal/inicio`
 

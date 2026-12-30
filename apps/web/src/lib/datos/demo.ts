@@ -282,6 +282,7 @@ interface EstadoDemo {
   posiciones: Array<Omit<PosicionTecnico, 'usuarioNombre'> & { empresaId: string }>;
   /** Llegadas y salidas marcadas en la app (ADR 094). */
   marcasVisita: Array<Omit<MarcaVisita, 'localNombre' | 'tecnico'> & { empresaId: string }>;
+  revisionesInforme: Array<{ empresaId: string; tecnicoId: string; fecha: string; comentario: string | null; creadoEn: string; creadoPor: string }>;
   /** Tareas del informe diario que carga el técnico (ADR 144). */
   tareasDiarias: Array<{ id: string; empresaId: string; usuarioId: string; fecha: string; localId: string | null; lugar: string | null; descripcion: string; creadoEn: string; version: number; materiales?: MaterialTarea[]; /** Compañeros de cuadrilla que la comparten (ADR 154). */ participantes?: string[] }>;
   /** Cuadrillas de técnicos (ADR 154). */
@@ -2364,6 +2365,7 @@ function crearSeguimiento() {
     avisos: new Map(),
     posiciones,
     marcasVisita,
+    revisionesInforme: [],
     tareasDiarias,
     cuadrillas,
     ...crearVehiculos(ahora),
@@ -2907,6 +2909,11 @@ function avisoTicketEstadoDemo(t: TicketDemo, actor: string | null) {
     `${estado().locales.get(t.localId)?.nombre ?? ''} · ${codigoTicket(t.numero)}`, `/admin/tickets/${t.id}`);
 }
 
+/** Nombre del local de la OT para el renglón de abajo de los avisos. */
+function localDemo(o: OrdenDemo) {
+  return estado().locales.get(o.localId)?.nombre ?? 'Sin local';
+}
+
 function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: string) {
   for (const u of usuariosConPermiso('ordenes.asignar', o.empresaId, o.localId)) {
     notificarDemo(o.empresaId, u.usuarioId, tipo, titulo, cuerpo, `/admin/ordenes/${o.id}`);
@@ -2969,12 +2976,14 @@ function despacharDemo(o: OrdenDemo) {
   if (o.estado !== 'nueva' || o.asignados.length > 0) return;
   const cod = codigoOt(o.numero);
   if ((estado().despacho.get(o.empresaId)?.modo ?? 'manual') === 'manual') {
-    if (o.atencion === 'inmediata') avisarGestoresDemo(o, 'ot.inmediata', `Urgente para asignar: ${cod}`, o.titulo);
+    if (o.atencion === 'inmediata') {
+      avisarGestoresDemo(o, 'ot.inmediata', `Urgente para asignar: ${o.titulo}`, `${localDemo(o)}. Todavía no tiene técnico. · ${cod}`);
+    }
     return;
   }
   const c = candidatosDemo(o).find((x) => x.apto);
   if (!c) {
-    avisarGestoresDemo(o, 'ot.sin_tecnico', `Sin técnico disponible: ${cod}`, `${o.titulo}. Asignala a mano.`);
+    avisarGestoresDemo(o, 'ot.sin_tecnico', `Sin técnico disponible: ${o.titulo}`, `${localDemo(o)}. Asignala a mano. · ${cod}`);
     return;
   }
   const ahora = new Date().toISOString();
@@ -5163,6 +5172,31 @@ export const repositorioDemo: Repositorio = {
     // Como public.informe_diario() (ADR 144).
     if (!(await puedeVerInforme(empresaId, usuarioId))) return null;
     return armarInformeDemo(empresaId, usuarioId, fecha);
+  },
+
+  async revisionesInforme(empresaId, fecha) {
+    const e = estado();
+    const salida = [];
+    for (const r of e.revisionesInforme.filter((x) => x.empresaId === empresaId && x.fecha === fecha)) {
+      if (await puedeVerInforme(empresaId, r.tecnicoId)) {
+        salida.push({ tecnicoId: r.tecnicoId, fecha: r.fecha, comentario: r.comentario, creadoEn: r.creadoEn, porNombre: nombreDe(r.creadoPor) });
+      }
+    }
+    return salida;
+  },
+
+  async revisarInforme(empresaId, tecnicoId, fecha, comentario) {
+    // Como public.revisiones_informe (ADR 183).
+    const u = await usuarioActual();
+    if (!u || u.usuarioId === tecnicoId || !(await puedeVerInforme(empresaId, tecnicoId))) return SIN_PERMISO;
+    const e = estado();
+    if (e.revisionesInforme.some((x) => x.empresaId === empresaId && x.tecnicoId === tecnicoId && x.fecha === fecha)) {
+      return { ok: false, codigo: 'conflicto', mensaje: 'Ese informe ya estaba revisado.' };
+    }
+    const texto = comentario?.trim() || null;
+    if (texto && texto.length > 500) return { ok: false, codigo: 'validacion', mensaje: 'Usá hasta 500 caracteres.' };
+    e.revisionesInforme.push({ empresaId, tecnicoId, fecha, comentario: texto, creadoEn: new Date().toISOString(), creadoPor: u.usuarioId });
+    return { ok: true };
   },
 
   async cuadrillasDelDia(empresaId, fecha) {

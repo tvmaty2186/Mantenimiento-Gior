@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ingresar, elegirOpcion } from './ayudas';
+import { abrirMenuUsuario, ingresar, elegirOpcion } from './ayudas';
 
 test('contraseña incorrecta muestra un mensaje claro', async ({ page }) => {
   await page.goto('/ingresar');
@@ -16,6 +16,7 @@ test('entra con el nombre de usuario o con el mail (ADR 093)', async ({ page }) 
   await page.locator('input[name="contrasena"]').fill('demo1234');
   await page.locator('button[type="submit"]').click();
   await expect(page).toHaveURL(/\/local$/);
+  await abrirMenuUsuario(page);
   await page.getByRole('button', { name: 'Salir' }).click();
   await page.goto('/ingresar');
   await page.getByLabel('Usuario o mail').fill('encargado@demo.gior');

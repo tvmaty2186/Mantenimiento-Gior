@@ -1,4 +1,4 @@
-# ADR 185 – Pantallas que piden solo lo que muestran, política de contenido y revisor de código
+# ADR 186 – Pantallas que piden solo lo que muestran, política de contenido y revisor de código
 
 **Fecha:** 2026-12-30 · **Estado:** aceptada
 
@@ -23,5 +23,5 @@ Lo que quedaba de la auditoría técnica del 30/12:
 
 ## Consecuencias
 - Un script, una imagen o un servicio de otra dirección hay que sumarlo en `lib/politica-contenido.ts`. Lo vigila `e2e/politica-contenido.spec.ts`.
-- Las listas **Órdenes** y **Tickets** y el Inicio todavía traen todo: van en otro paso, después de unir la tanda 4 de diseño (ADR 183). La exportación trae todo a propósito.
+- Las listas **Órdenes** y **Tickets** traen lo vivo; lo cerrado, por fecha de creación (90 días de entrada). Una OT vieja cerrada ayer se encuentra corriendo la fecha **Desde**. La exportación trae todo a propósito.
 - Supabase no compara las contraseñas con las filtradas en internet: eso es del plan pago.

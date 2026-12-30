@@ -15,6 +15,8 @@ export interface DesplegableProps {
   alCambiar: (ids: string[]) => void;
   /** Opción múltiple: se eligen varias y quedan a la vista como etiquetas con ✕. */
   multiple?: boolean;
+  /** Sin "Seleccionar todos" (ADR 183): al asignar técnicos no tiene sentido elegirlos a todos. */
+  sinTodos?: boolean;
   /** Opción única que se puede dejar vacía: tocar la elegida la quita. */
   opcional?: boolean;
   /** Texto cuando no hay nada elegido. */
@@ -54,6 +56,7 @@ export function Desplegable({
   valor,
   alCambiar,
   multiple = false,
+  sinTodos = false,
   opcional = false,
   textoVacio,
   crear,
@@ -344,7 +347,7 @@ export function Desplegable({
               onKeyDown={teclas}
               className="block h-11 w-full min-w-0 rounded border border-borde-campo bg-fondo px-3 text-base text-texto placeholder:text-texto-2 sm:h-10"
             />
-            {multiple && visibles.length > 1 ? (
+            {multiple && !sinTodos && visibles.length > 1 ? (
               <button
                 type="button"
                 data-todos

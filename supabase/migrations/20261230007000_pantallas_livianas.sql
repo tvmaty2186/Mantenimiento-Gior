@@ -1,4 +1,4 @@
--- ADR 185: las pantallas piden solo lo que muestran. Estas dos funciones contestan "¿cuándo fue la última?" sin traer
+-- ADR 186: las pantallas piden solo lo que muestran. Estas dos funciones contestan "¿cuándo fue la última?" sin traer
 -- la historia. Corren con los permisos de quien pregunta (security invoker): RLS decide qué OT cuentan.
 create or replace function public.ultimas_recorridas(p_empresa uuid)
 returns jsonb
