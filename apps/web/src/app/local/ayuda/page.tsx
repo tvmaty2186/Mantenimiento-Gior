@@ -15,7 +15,7 @@ const P = textos.portal;
 /** El manual del portal agrupado en las tareas del encargado (ADR 181). Lo que no está acá va en "Mi local". */
 const TAREAS: Array<[string, string[]]> = [
   [P.temaPedir, ['reportar-un-problema']],
-  [P.temaSeguir, ['pedidos', 'estados-del-pedido', 'que-esta-pasando', 'escribir-por-whatsapp', 'lo-que-contaste', 'fotos-y-mensajes', 'terminados', 'proximas-visitas', 'avisos', 'avisos-en-este-celular']],
+  [P.temaSeguir, ['pedidos', 'estados-del-pedido', 'que-esta-pasando', 'escribir-por-whatsapp', 'lo-que-contaste', 'fotos-y-charla-con-el-tecnico', 'terminados', 'proximas-visitas', 'avisos', 'avisos-en-este-celular']],
   [P.temaFirmar, ['firmar-un-trabajo', 'quedo-bien-pedido-resuelto']],
   [P.temaLocal, []],
   [P.temaCuenta, ['mi-legajo', 'buscar-actualizaciones']],

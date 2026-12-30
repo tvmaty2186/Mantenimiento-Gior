@@ -2366,7 +2366,7 @@ export const textos = {
     nadieDisponible: 'Nadie disponible hoy',
     referente: 'Tu coordinador',
     tecnicosDelLocal: 'Técnicos del local',
-    sinReferente: 'Este local todavía no tiene referente técnico.',
+    sinReferente: 'Este local todavía no tiene coordinador.',
     sinTecnicos: 'Este local todavía no tiene técnicos asignados.',
     llegoA: 'En tu local desde las {hora}',
     turnoHoy: 'Turno hoy: {turno}',

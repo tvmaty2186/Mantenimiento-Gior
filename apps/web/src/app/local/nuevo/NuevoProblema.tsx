@@ -55,7 +55,8 @@ function Opciones<V extends string>({
       <legend className="mb-1.5 text-base font-semibold">
         {pregunta} {multiple ? null : <span className="font-normal text-texto-2">(opcional)</span>}
       </legend>
-      <div className={cx('grid gap-2', opciones.length === 2 ? 'grid-cols-2' : opciones.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+      {/* Botones en una línea cada uno; si no entran, pasan al renglón de abajo (doc 11 §4.1). */}
+      <div className="flex flex-wrap gap-2">
         {opciones.map(([v, texto]) => {
           const activo = valor.includes(v);
           return (
@@ -65,7 +66,7 @@ function Opciones<V extends string>({
               aria-pressed={activo}
               onClick={() => elegir(multiple ? (activo ? valor.filter((x) => x !== v) : [...valor, v]) : activo ? [] : [v])}
               className={cx(
-                'min-h-12 rounded-lg border-2 px-2 py-2 text-base font-semibold leading-tight',
+                'min-h-12 flex-1 basis-auto whitespace-nowrap rounded-lg border-2 px-4 text-base font-semibold',
                 activo ? 'border-marca bg-marca-suave text-marca' : 'border-borde bg-fondo text-texto hover:bg-superficie-2',
               )}
             >

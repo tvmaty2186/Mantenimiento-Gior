@@ -14,7 +14,7 @@ export function TarjetaPedido({ pedido, variosLocales = false, ancla = '' }: { p
   return (
     <li>
       <Link href={`/local/tickets/${ticket.id}${ancla}`} className="hoja flex items-start gap-3 p-4 hover:bg-superficie-2">
-        <CirculoEstado estado={estado.estado} />
+        <CirculoEstado estado={estado.estado} ocultarEnChico />
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className="font-semibold leading-snug [overflow-wrap:anywhere]">{ticket.titulo}</span>
           <span className="text-lg font-semibold leading-snug text-texto [overflow-wrap:anywhere]" data-prueba="proximo">

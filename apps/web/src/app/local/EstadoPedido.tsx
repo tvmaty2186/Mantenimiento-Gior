@@ -24,11 +24,17 @@ const COLOR: Record<TonoEstado, string> = {
 };
 
 /** Círculo de color con el ícono del estado del pedido (ADR 181): se reconoce de un vistazo. */
-export function CirculoEstado({ estado, grande = false }: { estado: EstadoPortal; grande?: boolean }) {
+export function CirculoEstado({ estado, grande = false, ocultarEnChico = false }: { estado: EstadoPortal; grande?: boolean; ocultarEnChico?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={cx('inline-flex shrink-0 items-center justify-center rounded-full', grande ? 'size-12' : 'size-10', COLOR[ESTADO_PORTAL[estado].tono])}
+      className={cx(
+        'shrink-0 items-center justify-center rounded-full',
+        grande ? 'size-12' : 'size-10',
+        // En pantallas muy chicas la etiqueta ya trae el ícono: el círculo deja lugar al texto.
+        ocultarEnChico ? 'hidden min-[400px]:inline-flex' : 'inline-flex',
+        COLOR[ESTADO_PORTAL[estado].tono],
+      )}
     >
       {ICONO[estado]}
     </span>
@@ -39,8 +45,8 @@ export function CirculoEstado({ estado, grande = false }: { estado: EstadoPortal
 export function EtiquetaEstado({ estado }: { estado: EstadoPortal }) {
   const e = ESTADO_PORTAL[estado];
   return (
-    <span className={cx('inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold', COLOR[e.tono])}>
-      <span aria-hidden="true" className="inline-flex [&>svg]:size-4">{ICONO[estado]}</span>
+    <span className={cx('inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full px-3 py-0.5 text-sm font-semibold', COLOR[e.tono])}>
+      <span aria-hidden="true" className="inline-flex shrink-0 [&>svg]:size-4">{ICONO[estado]}</span>
       {e.texto}
     </span>
   );

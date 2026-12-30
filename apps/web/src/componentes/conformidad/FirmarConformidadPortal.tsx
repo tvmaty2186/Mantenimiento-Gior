@@ -46,7 +46,7 @@ export function FirmarConformidadPortal({ ordenId, volverA, nombreInicial }: { o
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-lg font-semibold">{P.comoQuedo}</legend>
         <input type="hidden" name="conforme" value={conforme} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-wrap gap-3">
           {(
             [
               ['si', P.quedoBienSi, <ThumbsUp key="si" className="size-6" />, 'border-exito bg-exito-suave text-exito'],
@@ -59,7 +59,7 @@ export function FirmarConformidadPortal({ ordenId, volverA, nombreInicial }: { o
               aria-pressed={conforme === valor}
               onClick={() => setConforme(valor)}
               className={cx(
-                'flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border-2 px-2 py-2 text-base font-semibold',
+                'flex min-h-16 flex-1 basis-auto flex-col items-center justify-center gap-1 whitespace-nowrap rounded-lg border-2 px-4 py-2 text-base font-semibold',
                 conforme === valor ? activo : 'border-borde bg-fondo text-texto hover:bg-superficie-2',
               )}
             >
