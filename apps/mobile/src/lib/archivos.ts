@@ -4,6 +4,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { TAMANO_MAXIMO_ARCHIVO, TIPOS_ARCHIVO, detectarTipoArchivo, nombreArchivoSeguro, type Adjunto, type ExtensionArchivo } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { supabase } from './supabase';
+import { errorServidor } from '@/utils/errores';
 import { ANCHO_FOTO, CALIDAD_FOTO, aHex, tipoPermitido } from '@/utils/adjuntos';
 
 /**
@@ -58,13 +59,13 @@ export async function subirArchivo(
   const sha256 = aHex(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes));
   const ruta = `${empresaId}/${entidad}/${entidadId}/${Crypto.randomUUID()}.${TIPOS_ARCHIVO[tipo]}`;
   const subida = await supabase.storage.from('archivos').upload(ruta, bytes, { contentType: tipo, upsert: false });
-  if (subida.error) throw new Error(subida.error.message);
-  const { data, error } = await supabase
+  if (subida.error) throw errorServidor(subida.error);
+  const { data, error, status } = await supabase
     .from('archivos')
     .insert({ empresa_id: empresaId, entidad, entidad_id: entidadId, ruta, nombre: nombreLimpio, tipo_mime: tipo, tamano: bytes.byteLength, sha256 })
     .select('id')
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throw errorServidor(error, status);
   return { adjunto_id: data.id as string, nombre: nombreLimpio };
 }
 

@@ -498,7 +498,8 @@ En el panel, la OT muestra el **Cierre del técnico**. Sin señal: "Sin señal: 
 el Inicio y en el Almanaque aparece "Cambios sin enviar (se mandan solos con señal): N". Cuando vuelve la señal se manda todo solo, en
 el orden en que lo hiciste y con la hora en que lo hiciste.
 3. Si algo no se pudo aplicar (por ejemplo, cancelaron la OT mientras no tenías señal), aparece en rojo
-"No se pudo enviar: …" con el motivo. Leelo y tocá **Entendido**.
+"No se pudo enviar: …" con el motivo. Leelo y tocá **Volver a mandar**. Si ya no hace falta, tocá **Descartar** y después **Sí, descartar**: se borra.
+Si lo que falló fue el sistema y no lo que hiciste, no tenés que hacer nada: se vuelve a mandar solo.
 **Captura:** `tecnicos/app/sin-senal`, `tecnicos/app/sin-enviar`, `tecnicos/app/no-se-envio`
 
 ### Actualizar la app
@@ -595,7 +596,8 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 | Sin señal: ves lo último que bajó (hh:mm). | No hay conexión | Nada: trabajá igual |
 | Sin señal: lo guardamos y se manda solo cuando vuelva. | Hiciste algo sin conexión | Nada: se manda solo |
 | Cambios sin enviar (se mandan solos con señal): N | Quedan cosas por mandar | Buscá señal o esperá |
-| No se pudo enviar: … | La base no aceptó lo guardado (dice por qué) | Leelo, tocá **Entendido** y avisale al jefe de área si hace falta |
+| No se pudo enviar: … | El sistema no aceptó lo guardado (dice por qué) | Leelo y tocá **Volver a mandar**. Si vuelve a salir, avisale al jefe de área antes de tocar **Descartar** |
+| El sistema no respondió. Probá de nuevo en un rato. | Falló el sistema, no tu señal | Esperá un rato y probá de nuevo; lo guardado en el celular se manda solo |
 | La hora del celular no es válida. Revisá la fecha y la hora del teléfono. | El celular tiene mal la fecha | Corregí la fecha del teléfono |
 | Usuario o contraseña incorrectos. Revisalos y probá de nuevo. | Datos mal escritos o vacíos | Revisalos (usá el ojo) |
 | No pudimos conectarnos. Revisá la señal y probá de nuevo. | Sin internet | Buscá señal y tocá Probar de nuevo o tirá hacia abajo |

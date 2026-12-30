@@ -18,8 +18,10 @@ interface Base {
   id: string;
   /** Hora del celular cuando se hizo (ISO). */
   hora: string;
-  /** Motivo si la base no la aceptó; queda a la vista hasta que el técnico toca "Entendido". */
+  /** Motivo si la base no la aceptó; queda a la vista hasta que el técnico la reintenta o la descarta. */
   rechazo?: string;
+  /** Veces que el servidor falló al recibirla (ADR 177). Al llegar a MAXIMO_FALLAS queda a la vista. */
+  fallas?: number;
 }
 
 export interface AccionGuardada extends Base {
@@ -71,11 +73,38 @@ export const esAdjuntoLocal = (a: unknown): a is AdjuntoLocal =>
 export const pendientes = (cola: ItemCola[]) => cola.filter((i) => !i.rechazo);
 export const rechazadas = (cola: ItemCola[]) => cola.filter((i) => !!i.rechazo);
 
+/** Con un intento cada 30 s, unos 20 minutos con la app abierta: después se muestra, para no trabar lo que sigue. */
+export const MAXIMO_FALLAS = 40;
+
+/** Anota que el servidor falló al recibir una acción; si ya falló muchas veces, la deja a la vista con el motivo. */
+export const conFalla = (cola: ItemCola[], id: string, motivo: string): ItemCola[] =>
+  cola.map((i) => {
+    if (i.id !== id) return i;
+    const fallas = (i.fallas ?? 0) + 1;
+    return fallas >= MAXIMO_FALLAS ? { ...i, fallas, rechazo: motivo || '—' } : { ...i, fallas };
+  });
+
+/**
+ * Vuelve a poner para mandar algo que no se pudo enviar, en su lugar. Lleva un id nuevo: la base recuerda el rechazo
+ * de cada operación y con el mismo id contestaría siempre lo mismo.
+ */
+export const reintentada = (cola: ItemCola[], id: string, idNuevo: string): ItemCola[] =>
+  cola.map((i) => {
+    if (i.id !== id) return i;
+    const { rechazo: _r, fallas: _f, ...resto } = i;
+    return { ...resto, id: idNuevo } as ItemCola;
+  });
+
+/** Saca lo rechazado de un formulario que se volvió a guardar: reintentarlo pisaría lo nuevo con lo viejo. */
+export const sinRechazadasDe = (cola: ItemCola[], otFormularioId: string): ItemCola[] =>
+  cola.filter((i) => !(i.tipo === 'respuesta' && i.rechazo && i.otFormularioId === otFormularioId));
+
 /**
  * Agrega a la cola respetando el orden en que se hizo. De un mismo formulario vale lo último: un borrador nuevo
  * reemplaza al anterior en su lugar; al enviarlo, el borrador viejo se saca.
  */
-export function agregarACola(cola: ItemCola[], item: ItemCola): ItemCola[] {
+export function agregarACola(actual: ItemCola[], item: ItemCola): ItemCola[] {
+  const cola = item.tipo === 'respuesta' ? sinRechazadasDe(actual, item.otFormularioId) : actual;
   if (item.tipo === 'respuesta') {
     const i = cola.findIndex((x) => x.tipo === 'respuesta' && !x.rechazo && !x.enviar && x.otFormularioId === item.otFormularioId);
     // Otro borrador: toma su lugar. El envío: el borrador viejo sobra y el envío va al final (después de iniciar).

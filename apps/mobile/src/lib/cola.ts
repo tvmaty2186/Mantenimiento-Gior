@@ -3,19 +3,24 @@ import { AppState } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { subirAdjunto } from './archivos';
+import { supabase } from './supabase';
 import { finalizarConCierre, sincronizarEstado, guardarRespuestaCola } from './datos';
 import { enviarVisitaGuardada } from './visitas';
 import {
   agregarACola,
+  conFalla,
   pendientes,
   rechazadas,
   reemplazarAdjuntosLocales,
+  reintentada,
+  sinRechazadasDe,
   type AdjuntoLocal,
   type ItemCola,
   type NuevoItemCola,
   PREFIJO_LOCAL,
 } from '@/utils/cola';
-import { esSinConexion, mensajeError } from '@/utils/errores';
+import { textos } from '@gior/ui/textos';
+import { esPasajero, esSinConexion, mensajeError } from '@/utils/errores';
 
 /** Cola de lo hecho sin señal (ADR 062): se guarda por usuario y se manda en orden cuando vuelve la señal. */
 const clave = (usuarioId: string) => `gior.cola.${usuarioId}`;
@@ -38,6 +43,19 @@ function escribir(usuarioId: string, cola: ItemCola[]) {
 export function encolar(usuarioId: string, item: NuevoItemCola) {
   const completo = { ...item, id: Crypto.randomUUID(), hora: new Date().toISOString() } as ItemCola;
   escribir(usuarioId, agregarACola(leerCola(usuarioId), completo));
+}
+
+/** Vuelve a mandar algo que no se pudo enviar (ADR 177). */
+export function reintentar(empresaId: string | null, usuarioId: string, id: string) {
+  escribir(usuarioId, reintentada(leerCola(usuarioId), id, Crypto.randomUUID()));
+  if (empresaId) void enviarCola(empresaId, usuarioId);
+}
+
+/** El formulario se guardó de nuevo con señal: lo rechazado de antes ya no sirve. */
+export function olvidarRechazadas(usuarioId: string, otFormularioId: string) {
+  const cola = leerCola(usuarioId);
+  const queda = sinRechazadasDe(cola, otFormularioId);
+  if (queda.length !== cola.length) escribir(usuarioId, queda);
 }
 
 /** El técnico ya leyó por qué no se pudo enviar. */
@@ -105,6 +123,8 @@ export async function enviarCola(empresaId: string, usuarioId: string) {
   if (enviando) return;
   enviando = true;
   try {
+    // Con la sesión vencida y sin poder renovarla, la base rechazaría todo: se espera.
+    if (!(await supabase.auth.getSession()).data.session) return;
     for (;;) {
       const item = pendientes(leerCola(usuarioId))[0];
       if (!item) break;
@@ -113,6 +133,11 @@ export async function enviarCola(empresaId: string, usuarioId: string) {
         rechazo = await enviarItem(empresaId, usuarioId, item);
       } catch (e) {
         if (esSinConexion(e)) break;
+        if (esPasajero(e)) {
+          // El servidor falló, no la señal ni la base: se vuelve a probar en el próximo intento, sin perder el orden.
+          escribir(usuarioId, conFalla(leerCola(usuarioId), item.id, textos.mensajes.servidorNoResponde));
+          break;
+        }
         rechazo = mensajeError(e);
       }
       const cola = leerCola(usuarioId);

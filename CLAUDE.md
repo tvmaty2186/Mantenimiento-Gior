@@ -45,7 +45,8 @@ una línea en §11 (historial), en el mismo commit que se une a `main`.
 
 ## Reglas obligatorias
 
-1. **Toda tabla nueva**: `empresa_id`, RLS activado, políticas con `privado.tiene_permiso(...)`, trigger de
+1. **Toda tabla nueva**: `empresa_id`, RLS activado, políticas con `privado.tiene_permiso(...)`
+   (las de lectura, con `privado.empresas_con(...)` y las demás del ADR 176), trigger de
    auditoría, columnas `version`/`creado_*`/`actualizado_*` si es editable, y **prueba pgTAP de aislamiento** en el mismo cambio.
 2. **Permisos**: se agregan en `packages/shared/src/permisos.ts`; luego se genera una migración NUEVA
    `<fecha>_catalogo_permisos.sql` con el generador (una prueba verifica que coincidan).

@@ -7,7 +7,7 @@ import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { VistaFormulario } from '@/components/formulario';
 import { Pantalla } from '@/components/pantalla';
-import { encolar, enviarCola, leerCola } from '@/lib/cola';
+import { encolar, enviarCola, leerCola, olvidarRechazadas } from '@/lib/cola';
 import { datosRelevamiento, formulariosOrdenGuardados, guardarRespuesta, type FormularioDeOrden } from '@/lib/datos';
 import type { DatosRelevamiento } from '@/components/formulario/relevamiento';
 import { useSesion } from '@/lib/sesion';
@@ -104,6 +104,7 @@ export default function CompletarFormulario() {
       else {
         try {
           await guardarRespuesta(formulario.id, r, enviar, formulario.respuesta?.version ?? null);
+          olvidarRechazadas(usuarioId, formulario.id);
         } catch (e) {
           if (!esSinConexion(e)) throw e;
           guardarEnCola();

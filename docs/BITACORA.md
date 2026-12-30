@@ -364,7 +364,8 @@ herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramient
 límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
 desarrollador de Apple (solo para publicar en iPhone).
 
-## 10. Para seguir desde otro chat (al 2026-12-29)
+## 10. Para seguir desde otro chat (al 2026-12-30)
+**Permisos rápidos (30/12, ADR 176):** migración `20261230000100`, prueba 107. Reglas de lectura con `privado.empresas_con`, `locales_con`, `ots_con` y `mis_empresas`. **Volver a mandar en la app (ADR 177):** `esPasajero` en `utils/errores.ts`, `reintentada` y `conFalla` en `utils/cola.ts`. Salieron de la auditoría técnica del 30/12; de ella quedan pendientes: copias de seguridad (el dueño elige dónde), pantallas que traen todas las OT y los tickets, limpieza del registro de tareas programadas y revisión automática de código.
 **Editor de formularios nuevo (29/12, ADR 175):** `app/admin/formularios/[id]/Constructor.tsx` (pestañas, guardado solo, deshacer) y `componentes/formularios/` (`EditorCampo`, `MuestraPregunta`, `iconosTipo`, `useArrastre`); reglas nuevas en `@gior/shared` (`cambiarTipoCampo`, `completarBorrador`, `abrirBorrador`). Sin migraciones ni cambios en la app.
 **Papeles de los vehículos (29/12, ADR 174):** `documentos.vehiculo_id`; solapa Documentación en `app/admin/vehiculos/[id]`; app `documentos-vehiculo.tsx` y `lib/documentos.ts` (fotos guardadas en el celular); migraciones `20261229000900` y `001000` aplicadas en producción, prueba 106. **Ayuda (ADR 173):** `manual.json` se regenera con `node apps/web/scripts/manual.mjs` al tocar `docs/manual`.
 **Pedidos y entregas en una pantalla (29/12, ADR 169):** `app/admin/solicitudes/` (`ListaPedidos`, `BotonesPedido`, `acciones-pedido.ts`:
@@ -915,3 +916,4 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-29 | **Ayuda** en la barra del panel y del portal (ADR 173): el manual con buscador de preguntas. |
 | 2026-12-29 | **Papeles de los vehículos** en Documentos y en la app del técnico que lo tiene (ADR 174, migraciones `20261229000900` y `001000`). |
 | 2026-12-29 | **Editor de formularios nuevo** (ADR 175): tres pestañas, tarjetas, tipo de pregunta que se puede cambiar, se guarda solo y tiene Deshacer. |
+| 2026-12-30 | **Permisos más rápidos** (ADR 176, migración `20261230000100`): se calculan una vez por consulta; nadie ve nada distinto. **App: Volver a mandar** (ADR 177): una falla del servidor se reintenta sola y lo rechazado se puede volver a mandar; por EAS. |
