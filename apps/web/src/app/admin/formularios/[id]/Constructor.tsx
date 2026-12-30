@@ -545,7 +545,14 @@ export function Constructor({
               </>
             ) : null}
             {puedePublicar && !archivado ? (
-              <Boton onClick={publicar} disabled={!hayQuePublicar || pendiente} cargando={accion === 'publicar'} title={textos.ayudas.publicar} className="sm:mx-1">
+              <Boton
+                onClick={publicar}
+                disabled={!hayQuePublicar || pendiente}
+                cargando={accion === 'publicar'}
+                // Apagado, dice por qué (ADR 184).
+                title={!hayQuePublicar ? (campos.length === 0 ? textos.oficina.publicarSinPreguntas : textos.oficina.publicarSinCambios) : textos.ayudas.publicar}
+                className="sm:mx-1"
+              >
                 {textos.botones.publicar}
               </Boton>
             ) : null}
@@ -822,7 +829,8 @@ export function Constructor({
                               <div className="flex min-w-0 flex-col gap-1">
                                 <p className={cx('text-lg [overflow-wrap:anywhere]', !c.etiqueta && 'text-texto-2')}>
                                   {titulo}
-                                  {c.obligatorio ? <span className="font-semibold text-peligro"> *</span> : null}
+                                  {/* Nunca solo un asterisco (doc 11 §4.2, ADR 184). */}
+                                  {c.obligatorio ? <span className="ml-2 align-middle text-sm font-semibold text-texto-2">{textos.etiquetas.obligatoria}</span> : null}
                                 </p>
                                 {c.ayuda ? <p className="text-sm text-texto-2 [overflow-wrap:anywhere]">{c.ayuda}</p> : null}
                               </div>

@@ -2896,6 +2896,8 @@ export const textos = {
     registrarOtro: 'Registrar otro',
     verStock: 'Ver stock',
     enlaceInvitacion: 'Enlace',
+    publicarSinPreguntas: 'Agregá al menos una pregunta para publicar.',
+    publicarSinCambios: 'No hay cambios para publicar.',
     aceptarLasBien: 'Aceptar las {n} bien',
     aceptarLaBien: 'Aceptar la que está bien',
     aceptarLasBienAyuda: 'Las que el técnico tiene y están bien se aceptan juntas. Las demás, una por una.',
