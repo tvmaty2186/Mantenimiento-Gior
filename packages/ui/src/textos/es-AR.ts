@@ -2867,6 +2867,7 @@ export const textos = {
     elegiComoVolvio: 'Elegí cómo volvió',
     firmaDevolucionAqui: 'El técnico está acá: firma ahora',
     devueltaDeshacer: 'Se registró la devolución: {como}.',
+    devolucionFirmadaAqui: 'Listo. Se registró la devolución con la firma del técnico.',
     deshacerDevolucion: 'Deshacer devolución',
     deshacerAyuda: 'Si te equivocaste, deshacela y registrala de nuevo. Se puede en las 24 h, antes de que el técnico la firme.',
     devolucionDeshecha: 'Se deshizo la devolución. Vuelve a estar a cargo de {quien}.',

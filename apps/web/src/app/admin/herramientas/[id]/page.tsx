@@ -75,6 +75,8 @@ export default async function PaginaHerramienta({
     ? textos.mensajes.herramientaEntregada
     : q.deshecha && t
       ? textos.oficina.devolucionDeshecha.replace('{quien}', t.tecnicoNombre)
+    : q.devuelta === 'firmada'
+      ? textos.oficina.devolucionFirmadaAqui
     : q.devuelta === 'firma'
       ? textos.mensajes.devolucionParaFirmar
     : q.devuelta
@@ -176,7 +178,10 @@ export default async function PaginaHerramienta({
       {q.devuelta && deshacible ? (
         <Alerta tono="exito">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span>{textos.oficina.devueltaDeshacer.replace('{como}', como)}</span>
+            <span>
+              {textos.oficina.devueltaDeshacer.replace('{como}', como)}
+              {q.devuelta === 'firma' ? ` ${textos.mensajes.devolucionParaFirmar}` : ''}
+            </span>
             {administra ? <DeshacerDevolucion id={h.id} asignacionId={deshacible.asignacionId} /> : null}
           </div>
         </Alerta>

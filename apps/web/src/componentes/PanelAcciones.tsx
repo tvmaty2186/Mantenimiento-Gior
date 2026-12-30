@@ -43,7 +43,8 @@ export function PanelAcciones({ titulo, acciones, inicial }: { titulo: string; a
         ))}
       </div>
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${actual.id}`} className="p-5">
-        {actual.contenido}
+        {/* Región con el nombre de la acción: se encuentra igual que cuando cada formulario era su propia hoja. */}
+        <section aria-label={actual.titulo}>{actual.contenido}</section>
       </div>
     </section>
   );
