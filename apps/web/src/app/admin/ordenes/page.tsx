@@ -101,19 +101,24 @@ export default async function PaginaOrdenes({ searchParams }: { searchParams: Pr
         titulo={textos.titulos.ordenes}
         ayuda={textos.ayudas.ordenes}
         acciones={
-          <>
-            {puede(permisos, 'ordenes.crear', 'locales_asignados') ? (
-              <BotonEnlace href="/admin/ordenes/nueva" icono={<Plus className="size-5" />}>
-                {textos.botones.nuevaOrden}
-              </BotonEnlace>
-            ) : null}
-            {puede(permisos, 'recorridas.iniciar', 'locales_asignados') ? (
-              <BotonEnlace href="/admin/recorridas/nueva" variante="secundario" icono={<ClipboardList className="size-5" />}>
-                {textos.botones.nuevaRecorrida}
-              </BotonEnlace>
-            ) : null}
-            <BotonExportar que="ordenes" permisos={permisos} />
-          </>
+          puede(permisos, 'ordenes.crear', 'locales_asignados') ? (
+            <BotonEnlace href="/admin/ordenes/nueva" icono={<Plus className="size-5" />}>
+              {textos.botones.nuevaOrden}
+            </BotonEnlace>
+          ) : null
+        }
+        // En el celular, lo demás va en "Más ▾" (ADR 187).
+        mas={
+          puede(permisos, 'recorridas.iniciar', 'locales_asignados') || puede(permisos, 'reportes.exportar') ? (
+            <>
+              {puede(permisos, 'recorridas.iniciar', 'locales_asignados') ? (
+                <BotonEnlace href="/admin/recorridas/nueva" variante="secundario" icono={<ClipboardList className="size-5" />}>
+                  {textos.botones.nuevaRecorrida}
+                </BotonEnlace>
+              ) : null}
+              <BotonExportar que="ordenes" permisos={permisos} />
+            </>
+          ) : null
         }
       />
       {paraAsignar > 0 ? (

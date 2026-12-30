@@ -29,19 +29,24 @@ export default async function PaginaEquipos() {
       <Encabezado
         titulo={textos.titulos.equipos}
         acciones={
-          <>
-            {puede(permisos, 'equipos.crear') ? (
-              <BotonEnlace href="/admin/equipos/nuevo" icono={<Plus className="size-5" />}>
-                {textos.botones.nuevoEquipo}
-              </BotonEnlace>
-            ) : null}
-            {equipos.length > 0 ? (
-              <BotonEnlace href="/admin/equipos/etiquetas" variante="secundario" icono={<QrCode className="size-5" />}>
-                {textos.botones.imprimirEtiquetas}
-              </BotonEnlace>
-            ) : null}
-            <BotonExportar que="equipos" permisos={permisos} />
-          </>
+          puede(permisos, 'equipos.crear') ? (
+            <BotonEnlace href="/admin/equipos/nuevo" icono={<Plus className="size-5" />}>
+              {textos.botones.nuevoEquipo}
+            </BotonEnlace>
+          ) : null
+        }
+        // En el celular, lo demás va en "Más ▾" (ADR 187).
+        mas={
+          equipos.length > 0 || puede(permisos, 'reportes.exportar') ? (
+            <>
+              {equipos.length > 0 ? (
+                <BotonEnlace href="/admin/equipos/etiquetas" variante="secundario" icono={<QrCode className="size-5" />}>
+                  {textos.botones.imprimirEtiquetas}
+                </BotonEnlace>
+              ) : null}
+              <BotonExportar que="equipos" permisos={permisos} />
+            </>
+          ) : null
         }
       />
       <Suspense fallback={null}>

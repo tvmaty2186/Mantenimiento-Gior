@@ -13,7 +13,8 @@ test.describe('Entregar una parte de un pedido', () => {
     const tarjeta = page.locator('[data-prueba="pedido-sol-8"]');
     await expect(tarjeta).toContainText('6 u Cinta aisladora');
     await expect(tarjeta).toContainText('Ya entregado: 4 u');
-    await tarjeta.getByRole('button', { name: 'Parte o retiro' }).click();
+    await tarjeta.getByRole('button', { name: 'Más acciones', exact: true }).click();
+    await tarjeta.getByRole('menuitem', { name: 'Entregar una parte' }).click();
     const ventana = page.getByRole('dialog', { name: 'Entregar a Tomás Técnico' });
 
     // No se puede dar más de lo que falta.
@@ -54,7 +55,8 @@ test.describe('Entregar una parte de un pedido', () => {
     const url = page.url();
     await ingresar(page);
     await page.goto(url);
-    await page.getByRole('button', { name: 'Parte o retiro' }).click();
+    await page.getByRole('button', { name: 'Más acciones', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Entregar una parte' }).click();
     await page.getByLabel('Cantidad a entregar: Rodamiento 6204').fill('1');
     await page.getByLabel('Lo que no sale ahora, pasarlo a compras').check();
     await page.getByRole('dialog').getByRole('button', { name: 'Entregar', exact: true }).click();

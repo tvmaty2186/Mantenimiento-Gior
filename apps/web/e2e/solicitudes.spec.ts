@@ -79,8 +79,10 @@ test.describe('Pedidos', () => {
     const url = page.url();
     await ingresar(page);
     await page.goto(url);
-    await page.getByRole('button', { name: 'Parte o retiro' }).click();
-    await page.getByLabel('Le aviso para que pase a retirarlo').check();
+    // "Avisar para retirar" está en Más (ADR 187) y abre la ventana con esa opción ya elegida.
+    await page.getByRole('button', { name: 'Más acciones', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Avisar para retirar' }).click();
+    await expect(page.getByLabel('Le aviso para que pase a retirarlo')).toBeChecked();
     await page.getByRole('button', { name: 'Avisar que está listo' }).click();
     await expect(page.getByText('Listo. Le avisamos a Tomás Técnico que pase a retirarlo.')).toBeVisible();
     await ingresar(page, 'tecnico@demo.gior');
@@ -111,7 +113,8 @@ test.describe('Pedidos', () => {
     await ingresar(page);
     await page.goto('/admin/solicitudes?ver=resolver');
     const tarjeta = page.getByRole('region', { name: 'Urgentes' }).getByRole('listitem').filter({ hasText: 'Botines de seguridad' }).first();
-    await tarjeta.getByRole('button', { name: 'A compras' }).click();
+    await tarjeta.getByRole('button', { name: 'Más acciones', exact: true }).click();
+    await tarjeta.getByRole('menuitem', { name: 'Mandar a compras' }).click();
     await expect(page.getByText('Listo. El pedido de Tamara Técnica pasó a compras.')).toBeVisible();
     await page.goto(url);
     await page.getByRole('button', { name: 'Agregar comentario' }).click();
@@ -119,9 +122,15 @@ test.describe('Pedidos', () => {
     await page.getByRole('region', { name: 'Agregar comentario' }).getByLabel('Comentario').fill('Pedidos al proveedor');
     await page.getByRole('button', { name: 'Agregar comentario' }).click();
     await expect(page.getByText('Pedidos al proveedor')).toBeVisible();
-    await page.getByRole('button', { name: 'Llegó' }).click();
+    await page.getByRole('button', { name: 'Más acciones', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Llegó' }).click();
     await expect(page.getByRole('main').getByText('Por resolver', { exact: true }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'Rechazar' }).click();
+    await page.getByRole('button', { name: 'Más acciones', exact: true }).click();
+    // El menú se maneja con el teclado: flecha abajo recorre y Escape cierra (ADR 187).
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Más acciones', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Rechazar' }).click();
     const ventana = page.getByRole('dialog', { name: 'Rechazar o cancelar' });
     await ventana.getByRole('button', { name: 'Rechazar pedido' }).click();
     await expect(ventana.getByText('Contá por qué lo rechazás.')).toBeVisible();
@@ -196,7 +205,8 @@ test.describe('Pedidos', () => {
     // ADR 172: sin "Pasar a otro sector"; para comprar está A compras y para afuera, Pedir por mail.
     await expect(page.getByText('Pasar a otro sector')).toHaveCount(0);
     await expect(page.getByText(/^Pedir por mail/).first()).toBeVisible();
-    await page.getByRole('button', { name: 'A compras' }).click();
+    await page.getByRole('button', { name: 'Más acciones', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Mandar a compras' }).click();
     await expect(page.getByRole('main').getByText('En compras', { exact: true }).first()).toBeVisible();
     // Fotos y archivos en el pedido.
     await expect(page.getByRole('heading', { name: 'Fotos y archivos' })).toBeVisible();

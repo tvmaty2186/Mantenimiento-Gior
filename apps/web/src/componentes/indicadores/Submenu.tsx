@@ -8,13 +8,14 @@ import { textos } from '@gior/ui';
  */
 export function Submenu({ etiqueta, items }: { etiqueta: string; items: Array<{ href: string; texto: string; activo: boolean }> }) {
   return (
-    <nav aria-label={etiqueta} className="flex flex-wrap gap-2 print:hidden">
+    // En el celular, un solo renglón que se desliza de costado (ADR 187): antes eran 3 renglones de pestañas.
+    <nav aria-label={etiqueta} className="flex gap-2 overflow-x-auto pb-1 print:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
       {items.map((i) => (
         <Link
           key={i.href}
           href={i.href}
           aria-current={i.activo ? 'page' : undefined}
-          className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 font-semibold ${
+          className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 font-semibold ${
             i.activo ? 'border-marca bg-marca text-sobre-marca' : 'border-borde bg-superficie text-texto hover:bg-marca-suave'
           }`}
         >

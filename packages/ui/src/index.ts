@@ -15,3 +15,4 @@ export { Selector } from './componentes/desplegable/Selector';
 export { Desplegable, type DesplegableProps } from './componentes/desplegable/Desplegable';
 export { agrupar, buscar, type OpcionDesplegable } from './componentes/desplegable/logica';
 export { Ventana } from './componentes/Ventana';
+export { HojaInferior } from './componentes/HojaInferior';

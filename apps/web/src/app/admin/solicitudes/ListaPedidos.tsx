@@ -182,7 +182,8 @@ function Tarjeta({ p, permisos, sitios, depositos, alListo }: { p: Pedido; permi
 function Hay({ stock, falta }: { stock: number; falta: number }) {
   const n = stock.toLocaleString('es-AR', { maximumFractionDigits: 2 });
   if (stock >= falta) return <Insignia tono="exito">{textos.pedidos.hay.replace('{n}', n)}</Insignia>;
-  return <Insignia tono="alerta">{stock > 0 ? textos.pedidos.figuran.replace('{n}', n) : textos.pedidos.noFigura}</Insignia>;
+  // Sin nada, en rojo (auditoría hallazgo 15); con algo pero no alcanza, en amarillo.
+  return stock > 0 ? <Insignia tono="alerta">{textos.pedidos.figuran.replace('{n}', n)}</Insignia> : <Insignia tono="peligro">{textos.oficina.sinStock}</Insignia>;
 }
 
 function Pendiente({ e, mia, deshace }: { e: EntregaPendiente; mia: boolean; deshace: boolean }) {

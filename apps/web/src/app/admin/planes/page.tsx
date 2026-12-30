@@ -34,12 +34,17 @@ export default async function PaginaPlanes({ searchParams }: { searchParams: Pro
         titulo={textos.titulos.planes}
         ayuda={textos.ayudas.planes}
         acciones={
+          administra ? (
+            <BotonEnlace href="/admin/planes/nuevo" icono={<Plus className="size-5" />}>
+              {textos.botones.nuevoPlan}
+            </BotonEnlace>
+          ) : null
+        }
+        // En el celular, lo demás va en "Más ▾" (ADR 187).
+        mas={
           <>
             {administra ? (
               <>
-                <BotonEnlace href="/admin/planes/nuevo" icono={<Plus className="size-5" />}>
-                  {textos.botones.nuevoPlan}
-                </BotonEnlace>
                 <BotonEnlace href="/admin/planes/varios" variante="secundario" icono={<CopyPlus className="size-5" />}>
                   {textos.botones.nuevoPlanVarios}
                 </BotonEnlace>

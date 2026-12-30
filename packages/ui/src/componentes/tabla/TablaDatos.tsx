@@ -12,10 +12,13 @@ import {
   type PointerEvent as PointerEventReact,
   type ReactNode,
 } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Eye, EyeOff, Filter, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Eye, EyeOff, Filter, Search, SlidersHorizontal, X } from 'lucide-react';
 import { cx } from '../../cx';
 import { textos } from '../../textos/es-AR';
 import { Boton } from '../Boton';
+import { Casilla } from '../Campo';
+import { HojaInferior } from '../HojaInferior';
+import { Desplegable } from '../desplegable/Desplegable';
 import {
   adaptarPreferencias,
   alternarOrden,
@@ -149,6 +152,7 @@ export function TablaDatos<F>({
   const [anchosTitulo, setAnchosTitulo] = useState<Record<string, number>>({});
   const [escala, setEscala] = useState(1);
   const [filtroAbierto, setFiltroAbierto] = useState<string | null>(null);
+  const [hojaAbierta, setHojaAbierta] = useState(false);
   const tablaRef = useRef<HTMLTableElement>(null);
   const primerRender = useRef(true);
 
@@ -259,6 +263,8 @@ export function TablaDatos<F>({
   const anchoTotal = vistas.reduce((s, c) => s + anchoDe(c), 0);
   const altoFila = densidad === 'compacta' ? 'h-11 sm:h-10' : 'h-12';
   const ordenManual = orden.length > 0;
+  // Lo que cambió la persona en la vista (para el número del botón del celular).
+  const cambiosVista = filtrosActivos.length + (ordenManual ? 1 : 0);
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -280,6 +286,19 @@ export function TablaDatos<F>({
         <p className="numeros whitespace-nowrap text-sm text-texto-2" aria-live="polite">
           Mostrando {filasVisibles.length.toLocaleString('es-AR')} de {filasBase.length.toLocaleString('es-AR')}
         </p>
+        {angosto ? (
+          // En el celular, filtros, orden y datos de la tarjeta van en una hoja inferior (doc 11 §14.5, ADR 187).
+          <Boton
+            variante="secundario"
+            tamano="compacto"
+            className="ml-auto"
+            aria-haspopup="dialog"
+            icono={<SlidersHorizontal className="size-4" />}
+            onClick={() => setHojaAbierta(true)}
+          >
+            {cambiosVista > 0 ? textos.oficina.filtrarYOrdenarN.replace('{n}', String(cambiosVista)) : textos.oficina.filtrarYOrdenar}
+          </Boton>
+        ) : null}
         <ul className="flex min-w-0 flex-wrap gap-2" aria-label="Filtros activos">
           {filtrosActivos.map(([id, f]) => {
             const col = columnas.find((c) => c.id === id);
@@ -300,6 +319,7 @@ export function TablaDatos<F>({
             );
           })}
         </ul>
+        {angosto ? null : (
         <div className="ml-auto flex flex-wrap gap-2">
           {cantidadInactivas > 0 ? (
             <Boton
@@ -344,7 +364,23 @@ export function TablaDatos<F>({
             {textos.botones.restablecerVista}
           </Boton>
         </div>
+        )}
       </div>
+      {angosto ? (
+        <HojaFiltrarOrdenar
+          abierta={hojaAbierta}
+          alCerrar={() => setHojaAbierta(false)}
+          columnas={columnas}
+          filas={filasBase}
+          prefs={prefs}
+          resultados={filasVisibles.length}
+          guardadas={guardadas}
+          cantidadInactivas={cantidadInactivas}
+          actualizar={actualizar}
+          fijarFiltro={fijarFiltro}
+          alRestablecer={() => setPrefs({ version: 1 })}
+        />
+      ) : null}
 
       {angosto ? (
         <Tarjetas filas={filasDibujadas} columnas={vistas} idFila={idFila} inactiva={inactiva} etiqueta={etiqueta} textoVacio={textoVacio} />
@@ -535,6 +571,139 @@ function Tarjetas<F>({
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * "Filtrar y ordenar" del celular (doc 11 §14.5, ADR 187): las mismas opciones del autofiltro en una hoja inferior.
+ * Cada cambio se aplica al momento (la lista de atrás ya muestra el resultado); el botón de abajo dice cuántos quedan.
+ */
+function HojaFiltrarOrdenar<F>({
+  abierta,
+  alCerrar,
+  columnas,
+  filas,
+  prefs,
+  resultados,
+  guardadas,
+  cantidadInactivas,
+  actualizar,
+  fijarFiltro,
+  alRestablecer,
+}: {
+  abierta: boolean;
+  alCerrar: () => void;
+  columnas: readonly Columna<F>[];
+  filas: readonly F[];
+  prefs: PreferenciasTabla;
+  resultados: number;
+  guardadas: boolean;
+  cantidadInactivas: number;
+  actualizar: (cambio: (p: PreferenciasTabla) => PreferenciasTabla) => void;
+  fijarFiltro: (id: string, f: FiltroColumna | undefined) => void;
+  alRestablecer: () => void;
+}) {
+  const ordenables = columnas.filter((c) => c.ordenable !== false && c.id !== 'acciones');
+  const filtrables = columnas.filter((c) => c.filtrable !== false && c.id !== 'acciones');
+  const primero = prefs.orden?.[0];
+  const hayFiltros = Object.values(prefs.filtros ?? {}).some((f) => filtroActivo(f));
+  return (
+    <HojaInferior
+      abierta={abierta}
+      titulo={textos.oficina.filtrarYOrdenar}
+      alCerrar={alCerrar}
+      pie={
+        <>
+          {hayFiltros ? (
+            <Boton variante="terciario" tamano="compacto" onClick={() => actualizar((p) => ({ ...p, filtros: {} }))}>
+              {textos.botones.borrarFiltros}
+            </Boton>
+          ) : null}
+          <Boton variante="terciario" tamano="compacto" onClick={alRestablecer}>
+            {textos.botones.restablecerVista}
+          </Boton>
+          <Boton onClick={alCerrar}>
+            {resultados === 1 ? textos.oficina.verUnResultado : textos.oficina.verResultados.replace('{n}', resultados.toLocaleString('es-AR'))}
+          </Boton>
+        </>
+      }
+    >
+      {ordenables.length > 0 ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 font-semibold">{textos.oficina.ordenarPor}</legend>
+          <Desplegable
+            aria-label={textos.oficina.ordenarPor}
+            suelta
+            opcional
+            textoVacio={textos.oficina.comoViene}
+            opciones={ordenables.map((c) => ({ id: c.id, nombre: c.titulo }))}
+            valor={primero ? [primero.id] : []}
+            alCambiar={(ids) => actualizar((p) => ({ ...p, orden: ids[0] ? [{ id: ids[0], dir: primero?.dir ?? 'asc' }] : [] }))}
+          />
+          {primero ? (
+            <div className="flex flex-col">
+              {(['asc', 'desc'] as const).map((d) => (
+                <label key={d} className="flex min-h-11 cursor-pointer items-center gap-3">
+                  <input
+                    type="radio"
+                    name="direccion-orden"
+                    checked={primero.dir === d}
+                    onChange={() => actualizar((p) => ({ ...p, orden: [{ id: primero.id, dir: d }] }))}
+                    className="size-5 shrink-0 accent-marca"
+                  />
+                  <span>{d === 'asc' ? textos.oficina.deMenorAMayor : textos.oficina.deMayorAMenor}</span>
+                </label>
+              ))}
+            </div>
+          ) : null}
+        </fieldset>
+      ) : null}
+
+      {filtrables.length > 0 ? (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-1 font-semibold">{textos.oficina.filtrarPor}</legend>
+          {filtrables.map((c) => {
+            const valores = valoresDistintos(filas, c);
+            if (valores.length < 2 && !filtroActivo(prefs.filtros?.[c.id])) return null;
+            const actual = prefs.filtros?.[c.id];
+            return (
+              <div key={c.id} className="flex flex-col gap-1">
+                <span className="text-sm font-semibold">{c.titulo}</span>
+                <Desplegable
+                  aria-label={c.titulo}
+                  suelta
+                  multiple
+                  textoVacio={textos.oficina.todosLosValores}
+                  opciones={valores.map((v) => ({ id: v, nombre: v }))}
+                  valor={actual?.valores ?? []}
+                  alCambiar={(ids) => fijarFiltro(c.id, ids.length ? { valores: ids, ...(actual?.contiene ? { contiene: actual.contiene } : {}) } : actual?.contiene ? { contiene: actual.contiene } : undefined)}
+                />
+              </div>
+            );
+          })}
+        </fieldset>
+      ) : null}
+
+      {guardadas || cantidadInactivas > 0 ? (
+        <fieldset className="flex flex-col gap-1">
+          <legend className="mb-1 font-semibold">{textos.oficina.datosDeTarjeta}</legend>
+          {guardadas ? (
+            <Casilla
+              etiqueta={textos.oficina.verTodosLosDatos}
+              checked={prefs.verTodas ?? false}
+              onChange={(e) => actualizar((p) => ({ ...p, verTodas: e.target.checked }))}
+            />
+          ) : null}
+          {cantidadInactivas > 0 ? (
+            <Casilla
+              etiqueta={textos.oficina.verInactivosN.replace('{n}', String(cantidadInactivas))}
+              checked={prefs.verInactivos ?? false}
+              onChange={(e) => actualizar((p) => ({ ...p, verInactivos: e.target.checked }))}
+            />
+          ) : null}
+        </fieldset>
+      ) : null}
+    </HojaInferior>
   );
 }
 
