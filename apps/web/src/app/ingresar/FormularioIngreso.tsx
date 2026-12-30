@@ -19,6 +19,8 @@ export function FormularioIngreso() {
       <Boton type="submit" tamano="grande" anchoCompleto cargando={enviando}>
         {textos.botones.ingresar}
       </Boton>
+      {/* No hay "recuperar contraseña" por mail: la da quien creó el usuario (ADR 181). */}
+      <p className="text-sm text-texto-2">{textos.ayudas.olvideContrasena}</p>
     </form>
   );
 }

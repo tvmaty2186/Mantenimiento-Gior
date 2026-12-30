@@ -16,7 +16,7 @@ export function FormularioLegajo({
   editable = true,
 }: {
   legajo: Legajo;
-  modo: 'editar' | 'propio';
+  modo: 'editar' | 'propio' | 'local';
   volver: string;
   sectores: string[];
   editable?: boolean;

@@ -48,7 +48,8 @@ export function CamposLegajo({
   emailObligatorio = true,
   ponerContrasena = false,
 }: {
-  modo: 'invitar' | 'editar' | 'propio';
+  /** `local`: el legajo del encargado en su portal (ADR 181), sin trabajo, ropa ni contraseña. */
+  modo: 'invitar' | 'editar' | 'propio' | 'local';
   valores?: Partial<Legajo>;
   errores?: Record<string, string>;
   sectores?: string[];
@@ -66,6 +67,7 @@ export function CamposLegajo({
   const [errorFoto, setErrorFoto] = useState<string | null>(null);
   const usuarioMostrado = usuarioTocado ? usuario : generarNombreUsuario(nombre, apellido);
   const e = errores;
+  const local = modo === 'local';
 
   return (
     <div className="flex flex-col gap-6">
@@ -123,7 +125,7 @@ export function CamposLegajo({
           // ADR 139: el mail se cambia o se agrega acá, la persona en el suyo y quien gestiona en el de otros.
           <Campo
             etiqueta={textos.etiquetas.emailOpcional}
-            ayuda={modo === 'propio' ? textos.ayudas.mailPropio : textos.ayudas.mailVacio}
+            ayuda={modo === 'propio' || local ? textos.ayudas.mailPropio : textos.ayudas.mailVacio}
             error={e.email}
           >
             <Entrada name="email" type="email" inputMode="email" autoComplete="off" maxLength={254} defaultValue={v.email ?? ''} />
@@ -131,6 +133,15 @@ export function CamposLegajo({
         )}
       </Seccion>
 
+      {local ? (
+        // El encargado no ve datos de técnico (vehículo, talles, sector): se guardan como estaban (ADR 181).
+        <>
+          {(['sector', 'vehiculo', 'talleRemera', 'tallePantalon', 'talleCalzado', 'talleCampera'] as const).map((c) => (
+            <input key={c} type="hidden" name={c} value={v[c] ?? ''} />
+          ))}
+        </>
+      ) : (
+      <>
       <Seccion titulo={textos.titulos.trabajo}>
         {extraTrabajo}
         {modo === 'propio' ? (
@@ -170,6 +181,8 @@ export function CamposLegajo({
           <Talle name="talleCampera" valor={v.talleCampera ?? ''} />
         </Campo>
       </Seccion>
+      </>
+      )}
 
       <Seccion titulo={textos.titulos.acceso}>
         <Campo etiqueta={textos.etiquetas.nombreUsuario} ayuda={textos.ayudas.nombreUsuario} error={e.nombreUsuario}>
@@ -194,7 +207,7 @@ export function CamposLegajo({
               <Entrada name="repetir" type="password" autoComplete="new-password" minLength={8} maxLength={72} required />
             </Campo>
           </>
-        ) : (
+        ) : local ? null : (
           <Campo etiqueta={textos.etiquetas.contrasena} ayuda={modo === 'propio' ? textos.ayudas.miContrasena : textos.ayudas.contrasenaLegajo}>
             <Entrada value="••••••••" readOnly disabled aria-readonly="true" />
           </Campo>

@@ -13,7 +13,7 @@ const TERMINADOS_EN_PEDIDOS = 3;
 
 /**
  * Pedidos del local (ADR 128): pestañas Abiertos y Para firmar, el botón para reportar uno nuevo y los últimos
- * terminados con Ver todos.
+ * terminados con Ver todos. Cada tarjeta dice quién va y cuándo (ADR 181).
  */
 export default async function PaginaPedidos({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
   const { empresa, permisos, repo, local, variosLocales } = await datosPortal();
@@ -45,11 +45,11 @@ export default async function PaginaPedidos({ searchParams }: { searchParams: Pr
       </nav>
 
       <section aria-label={verFirmar ? textos.titulos.paraFirmar : textos.portal.abiertos} className="flex flex-col gap-3">
-        {verFirmar ? <Alerta tono="alerta">{textos.mensajes.firmarTrabajo}</Alerta> : null}
+        {verFirmar ? <Alerta tono="alerta">{textos.portal.firmarUnoAviso}</Alerta> : null}
         {lista.length === 0 ? <p className="text-texto-2">{textos.portal.sinAbiertos}</p> : null}
         <ul className="flex flex-col gap-3">
-          {lista.map((t) => (
-            <TarjetaPedido key={t.id} ticket={t} variosLocales={false} />
+          {lista.map((p) => (
+            <TarjetaPedido key={p.ticket.id} pedido={p} ancla={verFirmar ? '#conformidad' : ''} />
           ))}
         </ul>
       </section>
@@ -58,8 +58,8 @@ export default async function PaginaPedidos({ searchParams }: { searchParams: Pr
         <section aria-labelledby="terminados" className="flex flex-col gap-3">
           <h2 id="terminados" className="text-xl font-semibold">{`${textos.titulos.terminados} (${pedidos.terminados.length})`}</h2>
           <ul className="flex flex-col gap-3">
-            {pedidos.terminados.slice(0, TERMINADOS_EN_PEDIDOS).map((t) => (
-              <TarjetaPedido key={t.id} ticket={t} variosLocales={false} />
+            {pedidos.terminados.slice(0, TERMINADOS_EN_PEDIDOS).map((p) => (
+              <TarjetaPedido key={p.ticket.id} pedido={p} />
             ))}
           </ul>
           <div>

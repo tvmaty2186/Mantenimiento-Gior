@@ -43,11 +43,11 @@ export default async function PaginaSoloApp() {
             {textos.soloApp.bajarApp}
           </BotonEnlace>
           <form action={salir}>
+            {/* Salir como enlace de texto: que no compita con Bajar la app (ADR 181). */}
             <Boton
               type="submit"
-              variante="secundario"
-              tamano="grande"
-              className="w-full"
+              variante="terciario"
+              className="w-full underline underline-offset-4"
               icono={<LogOut className="size-5" />}
             >
               {textos.botones.salir}

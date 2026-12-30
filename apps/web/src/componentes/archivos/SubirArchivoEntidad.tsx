@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Camera, Loader2, Upload } from 'lucide-react';
 import { ACEPTA_ARCHIVOS, TAMANO_MAXIMO_ARCHIVO } from '@gior/shared';
 import { Alerta, Boton, Campo, Entrada, textos } from '@gior/ui';
 import { useEnvio } from '@/componentes/useEnvio';
@@ -14,6 +14,42 @@ export function SubirArchivoEntidad({ entidad, entidadId, portal = false }: { en
   const [aviso, setAviso] = useState<string | null>(null);
   const [preparando, setPreparando] = useState(false);
   const error = aviso ?? estado.mensaje;
+  if (portal) {
+    // En el portal, como al reportar: un toque en "Agregar foto" y se sube sola (ADR 181).
+    return (
+      <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+        {error ? <Alerta tono="peligro">{error}</Alerta> : null}
+        <input type="hidden" name="volver" value="local" />
+        <label aria-busy={enviando || preparando || undefined} className="inline-flex min-h-14 w-full aria-busy:pointer-events-none cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-borde px-4 text-lg font-semibold text-marca hover:bg-superficie-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-foco">
+          {enviando || preparando ? <Loader2 aria-hidden="true" className="size-5 animate-spin" /> : <Camera aria-hidden="true" className="size-5" />}
+          {textos.botones.agregarFoto}
+          <input
+            type="file"
+            name="archivo"
+            accept="image/*"
+            className="sr-only"
+            data-prueba="agregar-foto-pedido"
+            onChange={async (ev) => {
+              setAviso(null);
+              const campo = ev.target;
+              const original = campo.files?.[0];
+              if (!original) return;
+              setPreparando(true);
+              const chica = await achicarFoto(original);
+              setPreparando(false);
+              if (chica.size > TAMANO_MAXIMO_ARCHIVO) {
+                setAviso(textos.mensajes.archivoPesado);
+                campo.value = '';
+                return;
+              }
+              if (chica !== original) reemplazarArchivo(campo, chica);
+              campo.form?.requestSubmit();
+            }}
+          />
+        </label>
+      </form>
+    );
+  }
   return (
     <form
       onSubmit={(ev) => {

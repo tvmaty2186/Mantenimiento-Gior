@@ -3,11 +3,11 @@ import { notFound } from 'next/navigation';
 import Link from '@/componentes/Enlace';
 import { ChevronRight, Search } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { Boton, Campo, Entrada, Insignia, textos } from '@gior/ui';
+import { Boton, Campo, Entrada, textos } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
-import { ESTADO_EQUIPO } from '@/componentes/estados';
+import { EstadoEquipoPortal } from './EstadoEquipoPortal';
 import { coincideBusqueda } from '@/lib/portal';
-import { datosPortal } from '../portal';
+import { datosPortal, TERMINADOS } from '../portal';
 
 export const metadata: Metadata = { title: 'Mis equipos' };
 
@@ -24,11 +24,16 @@ export default async function PaginaEquipos({ searchParams }: { searchParams: Pr
   const busqueda = (q.q ?? '').slice(0, 80);
   const soloProblemas = q.ver === 'problemas';
   const equipos = local ? (await repo.equipos(empresa.id, local.id)).filter((e) => e.activo && e.estado !== 'de_baja') : [];
-  const problemas = equipos.filter((e) => CON_PROBLEMAS.includes(e.estado)).length;
+  // Un pedido abierto del equipo manda sobre el estado de su ficha (ADR 181): no puede decir "Operativo".
+  const conPedido = new Set(
+    local ? (await repo.tickets(empresa.id)).filter((t) => t.localId === local.id && t.equipoId && !TERMINADOS.includes(t.estado)).map((t) => t.equipoId!) : [],
+  );
+  const tieneProblema = (e: (typeof equipos)[number]) => CON_PROBLEMAS.includes(e.estado) || conPedido.has(e.id);
+  const problemas = equipos.filter(tieneProblema).length;
   const lista = equipos
-    .filter((e) => !soloProblemas || CON_PROBLEMAS.includes(e.estado))
+    .filter((e) => !soloProblemas || tieneProblema(e))
     .filter((e) => coincideBusqueda([e.nombre, e.codigo, e.tipo, e.marca, e.modelo, e.ubicacionInterna, e.areaNombre], busqueda))
-    .sort((a, b) => Number(CON_PROBLEMAS.includes(b.estado)) - Number(CON_PROBLEMAS.includes(a.estado)) || a.nombre.localeCompare(b.nombre, 'es'));
+    .sort((a, b) => Number(tieneProblema(b)) - Number(tieneProblema(a)) || a.nombre.localeCompare(b.nombre, 'es'));
   const enlace = (ver: string | null) => `/local/equipos?${new URLSearchParams({ ...(busqueda ? { q: busqueda } : {}), ...(ver ? { ver } : {}) })}`;
 
   return (
@@ -66,9 +71,9 @@ export default async function PaginaEquipos({ searchParams }: { searchParams: Pr
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="font-semibold [overflow-wrap:anywhere]">{e.nombre}</span>
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-texto-2">
-                      <Insignia tono={ESTADO_EQUIPO[e.estado].tono}>{ESTADO_EQUIPO[e.estado].texto}</Insignia>
-                      <span className="numeros">{e.codigo}</span>
+                      <EstadoEquipoPortal estado={e.estado} conPedido={conPedido.has(e.id)} />
                       {e.ubicacionInterna ? <span className="[overflow-wrap:anywhere]">{e.ubicacionInterna}</span> : null}
+                      <span className="numeros text-xs">{e.codigo}</span>
                     </span>
                   </span>
                   <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-texto-2" />

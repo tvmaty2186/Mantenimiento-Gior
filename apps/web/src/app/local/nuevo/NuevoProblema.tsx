@@ -5,18 +5,23 @@ import { useRouter } from 'next/navigation';
 import { Camera, Film, Send, X } from 'lucide-react';
 import {
   ACEPTA_VIDEOS,
+  AFECTA_VENTA,
   MAX_VIDEOS_REPORTE,
-  PRIORIDADES_REPORTE,
+  PELIGROS,
   TAMANO_MAXIMO_ARCHIVO,
+  prioridadDelReporte,
   tamanoLegible,
   telefonoValido,
-  type PrioridadReporte,
+  type AfectaVenta,
+  type Funciona,
+  type Peligro,
   type TipoVideo,
 } from '@gior/shared';
-import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { achicarFoto } from '@/lib/fotos';
+import { TEXTO_AFECTA, TEXTO_PELIGRO } from '@/lib/reporte';
 import { MAX_FOTOS_REPORTE } from '@/lib/portal';
 import { huellaVideo, revisarVideo, subirVideoDirecto } from '@/lib/videos-cliente';
 import { registrarVideoReporte, reportarProblema, type EstadoReporte } from '../acciones';
@@ -29,10 +34,53 @@ interface Opcion {
 /** Opción de la lista para escribir el equipo a mano. */
 const ESCRIBIR = '-';
 const T = textos.reporte;
+const P = textos.portal;
+
+/** Pregunta con botones grandes (ADR 181): un toque, sin abrir listas. Tocar el elegido lo destilda. */
+function Opciones<V extends string>({
+  pregunta,
+  opciones,
+  valor,
+  elegir,
+  multiple = false,
+}: {
+  pregunta: string;
+  opciones: ReadonlyArray<readonly [V, string]>;
+  valor: V[];
+  elegir: (v: V[]) => void;
+  multiple?: boolean;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-1.5 text-base font-semibold">
+        {pregunta} {multiple ? null : <span className="font-normal text-texto-2">(opcional)</span>}
+      </legend>
+      <div className={cx('grid gap-2', opciones.length === 2 ? 'grid-cols-2' : opciones.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+        {opciones.map(([v, texto]) => {
+          const activo = valor.includes(v);
+          return (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={activo}
+              onClick={() => elegir(multiple ? (activo ? valor.filter((x) => x !== v) : [...valor, v]) : activo ? [] : [v])}
+              className={cx(
+                'min-h-12 rounded-lg border-2 px-2 py-2 text-base font-semibold leading-tight',
+                activo ? 'border-marca bg-marca-suave text-marca' : 'border-borde bg-fondo text-texto hover:bg-superficie-2',
+              )}
+            >
+              {texto}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 /**
  * Reportar un problema desde el portal, todo en una sola pantalla (ADR 135 y 157): equipo (de la lista o escrito),
- * especialidad, qué pasa, prioridad, fotos y contacto. Solo hace falta escribir qué pasa. El local es el que está
+ * especialidad, qué pasa, tres preguntas con botones (la prioridad sale de ahí, ADR 181), fotos y contacto. Solo hace falta escribir qué pasa. El local es el que está
  * elegido en el portal (ADR 128). Las fotos (hasta 3) viajan con el formulario; los videos (hoy apagados, ADR 153) los
  * sube el navegador directo a Storage una vez creado el pedido.
  */
@@ -63,7 +111,11 @@ export function NuevoProblema({
   const [areaId, setAreaId] = useState('');
   const [escrito, setEscrito] = useState('');
   const [descripcion, setDescripcion] = useState('');
-  const [prioridad, setPrioridad] = useState<PrioridadReporte>('media');
+  const [funciona, setFunciona] = useState<Funciona[]>([]);
+  const [hayPeligro, setHayPeligro] = useState<Array<'si' | 'no'>>([]);
+  const [peligros, setPeligros] = useState<Peligro[]>([]);
+  const [venta, setVenta] = useState<AfectaVenta[]>([]);
+  const prioridad = prioridadDelReporte({ funciona: funciona[0] ?? null, afectaVenta: venta[0] ?? null, hayPeligro: hayPeligro[0] === 'si' });
   const [contactoNombre, setContactoNombre] = useState(contactoInicial.nombre);
   const [contactoTelefono, setContactoTelefono] = useState(contactoInicial.telefono);
   const [fotos, setFotos] = useState<File[]>([]);
@@ -133,7 +185,10 @@ export function NuevoProblema({
     datos.set('areaId', equipo?.areaId ?? areaId);
     datos.set('objeto', objeto.slice(0, 100));
     datos.set('descripcion', descripcion);
-    datos.set('prioridad', prioridad);
+    datos.set('funciona', funciona[0] ?? '');
+    datos.set('afectaVenta', venta[0] ?? '');
+    datos.set('hayPeligro', hayPeligro[0] ?? '');
+    if (hayPeligro[0] === 'si') for (const p of peligros) datos.append('peligros', p);
     datos.set('contactoNombre', contactoNombre);
     datos.set('contactoTelefono', contactoTelefono);
     for (const f of fotos) datos.append('fotos', f);
@@ -201,18 +256,25 @@ export function NuevoProblema({
       <Campo etiqueta={T.queProblema} error={errorCampo('descripcion')}>
         <AreaTexto name="descripcion" maxLength={4000} rows={4} value={descripcion} onChange={(ev) => { setDescripcion(ev.target.value); setAviso(null); }} />
       </Campo>
-      <Campo etiqueta={T.prioridad} ayuda={T.prioridadAyuda} error={errorCampo('prioridad')}>
-        <Selector value={prioridad} onChange={(ev) => setPrioridad(ev.target.value as PrioridadReporte)}>
-          {PRIORIDADES_REPORTE.map((p) => (
-            <option key={p} value={p}>{PRIORIDAD_ORDEN[p].texto}</option>
-          ))}
-        </Selector>
-      </Campo>
+      <Opciones
+        pregunta={P.funcionaPregunta}
+        opciones={[['si', P.funcionaSi], ['a_medias', P.funcionaAMedias], ['no', P.funcionaNo]] as const}
+        valor={funciona}
+        elegir={setFunciona}
+      />
+      <Opciones pregunta={P.peligroPregunta} opciones={[['no', P.peligroNo], ['si', P.peligroSi]] as const} valor={hayPeligro} elegir={setHayPeligro} />
+      {hayPeligro[0] === 'si' ? (
+        <Opciones pregunta={P.cualPeligro} opciones={PELIGROS.map((p) => [p, TEXTO_PELIGRO[p]] as const)} valor={peligros} elegir={setPeligros} multiple />
+      ) : null}
+      <Opciones pregunta={P.ventaPregunta} opciones={AFECTA_VENTA.map((a) => [a, TEXTO_AFECTA[a]] as const)} valor={venta} elegir={setVenta} />
+      <p className="text-sm text-texto-2" data-prueba="prioridad-calculada">
+        {P.prioridadCalculada.replace('{prioridad}', PRIORIDAD_ORDEN[prioridad].texto)}
+      </p>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-lg font-semibold">{MAX_VIDEOS_REPORTE > 0 ? T.fotosVideos : T.fotos}</legend>
         <p className="text-texto-2">
-          {equipo ? '' : `${T.fotoChapita} `}
+          {`${T.fotoChapita} `}
           {textos.mensajes.hastaTresFotos}{MAX_VIDEOS_REPORTE > 0 ? ` ${textos.mensajes.hastaDosVideos}` : ''}
         </p>
         {fotos.length > 0 ? (
@@ -261,22 +323,21 @@ export function NuevoProblema({
               <input
                 type="file"
                 accept="image/*"
-                capture="environment"
+                multiple
                 className="sr-only"
                 data-prueba="agregar-foto"
                 onChange={async (ev) => {
-                  const original = ev.target.files?.[0];
+                  // Sin "capture": deja elegir de la galería o sacar la foto, y varias a la vez (ADR 181).
+                  const elegidas = [...(ev.target.files ?? [])].slice(0, MAX_FOTOS_REPORTE - fotos.length);
                   ev.target.value = '';
-                  if (!original) return;
+                  if (elegidas.length === 0) return;
                   setPreparando(true);
-                  const chica = await achicarFoto(original);
+                  const chicas = await Promise.all(elegidas.map((f) => achicarFoto(f)));
                   setPreparando(false);
-                  if (chica.size > TAMANO_MAXIMO_ARCHIVO) {
-                    setAviso(textos.mensajes.archivoPesado);
-                    return;
-                  }
-                  setAviso(null);
-                  setFotos((previas) => [...previas, chica].slice(0, MAX_FOTOS_REPORTE));
+                  if (chicas.some((c) => c.size > TAMANO_MAXIMO_ARCHIVO)) setAviso(textos.mensajes.archivoPesado);
+                  else setAviso(null);
+                  const buenas = chicas.filter((c) => c.size <= TAMANO_MAXIMO_ARCHIVO);
+                  setFotos((previas) => [...previas, ...buenas].slice(0, MAX_FOTOS_REPORTE));
                 }}
               />
             </label>
