@@ -41,14 +41,41 @@ export interface ConCache<T> {
   guardadoEn: string | null;
 }
 
+/**
+ * Cuándo falló la red por última vez. Sin señal, cada pedido tarda unos segundos en fallar (el cliente
+ * reintenta); mientras la falla es reciente se muestra lo guardado enseguida (ADR 180).
+ */
+let ultimaFallaRed = 0;
+const RECIENTE_MS = 20_000;
+
+export function huboFallaRed() {
+  ultimaFallaRed = Date.now();
+}
+
 /** Pide a la base y guarda; sin señal devuelve lo guardado (si hay). */
 export async function conCache<T>(clave: string, pedir: () => Promise<T>): Promise<ConCache<T>> {
+  if (Date.now() - ultimaFallaRed < RECIENTE_MS) {
+    const g = leer<T>(clave);
+    if (g) {
+      // Se sigue probando de fondo: si vuelve la señal, lo nuevo queda guardado para la próxima.
+      pedir()
+        .then((datos) => {
+          guardar(clave, datos);
+          ultimaFallaRed = 0;
+        })
+        .catch(() => {});
+      return g;
+    }
+  }
   try {
     const datos = await pedir();
     guardar(clave, datos);
+    ultimaFallaRed = 0;
     return { datos, guardadoEn: null };
   } catch (e) {
-    const g = esSinConexion(e) ? leer<T>(clave) : null;
+    const sinRed = esSinConexion(e);
+    if (sinRed) huboFallaRed();
+    const g = sinRed ? leer<T>(clave) : null;
     if (!g) throw e;
     return g;
   }
