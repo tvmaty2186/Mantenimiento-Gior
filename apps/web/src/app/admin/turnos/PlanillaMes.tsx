@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Eraser, Filter, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Eraser, Filter, Undo2, X } from 'lucide-react';
 import { Alerta, Boton, MenuAutofiltro, cx, filtroActivo, textos, type FiltroColumna } from '@gior/ui';
-import type { FichaTurno } from '@/lib/datos/tipos';
+import type { FichaTurno, TipoTurno } from '@/lib/datos/tipos';
 import { diaConAnio } from '@/lib/fechas';
 import { inicialDia, letraSobre, textoHorarioFicha } from '@/lib/turnos';
 import { asignarFicha } from './acciones';
@@ -16,6 +16,15 @@ type Vista = { dir?: 'asc' | 'desc'; filtro?: FiltroColumna };
 const pasaFiltro = (nombre: string, f: FiltroColumna | undefined) =>
   !f || ((!f.valores || f.valores.includes(nombre)) && (!f.contiene || nombre.toLowerCase().includes(f.contiene.toLowerCase())));
 const clave = (usuarioId: string, dia: string) => `${usuarioId}|${dia}`;
+/** Sigla de un turno cargado a mano (ADR 183): antes era un "•" sin explicación. */
+const SIGLA: Record<TipoTurno, string> = {
+  trabajo: textos.estados.siglaTrabajo,
+  guardia_activa: textos.estados.siglaGuardiaActiva,
+  guardia_pasiva: textos.estados.siglaGuardiaPasiva,
+  vacaciones: textos.estados.siglaVacaciones,
+  licencia: textos.estados.siglaLicencia,
+  franco: textos.estados.siglaFranco,
+};
 const feriadoDe = (dia: string) => {
   const f = inicialDia(dia).feriado;
   return f ? ` (${textos.etiquetas.feriado.toLowerCase()}: ${f})` : '';
@@ -56,7 +65,7 @@ export function PlanillaMes({
   personas: Persona[];
   fichas: FichaTurno[];
   celdas: Record<string, string>;
-  otros: Record<string, string>;
+  otros: Record<string, { texto: string; tipo: TipoTurno }>;
   editable: boolean;
 }) {
   const activas = fichas.filter((f) => f.activo);
@@ -186,7 +195,7 @@ export function PlanillaMes({
             <div
               role="group"
               aria-label={textos.titulos.fichasTurno}
-              className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+              className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
             >
               {activas.map((f) => (
                 <button
@@ -195,13 +204,16 @@ export function PlanillaMes({
                   aria-pressed={elegida === f.id}
                   onClick={() => setElegida(f.id)}
                   className={cx(
-                    'flex min-h-11 items-center gap-2 rounded-md border bg-fondo px-2 py-1 text-left text-sm',
-                    elegida === f.id ? 'border-marca ring-2 ring-marca' : 'border-borde hover:bg-superficie',
+                    'flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-2 py-1 text-left text-sm',
+                    elegida === f.id ? 'border-marca bg-marca-suave ring-2 ring-marca' : 'border-borde bg-fondo hover:bg-superficie',
                   )}
                 >
+                  {elegida === f.id ? <Check aria-hidden className="size-4 shrink-0 text-marca" /> : null}
                   <Ficha f={f} />
-                  <span className="whitespace-nowrap font-semibold">{f.nombre}</span>
-                  <span className="numeros whitespace-nowrap text-texto-2">{textoHorarioFicha(f)}</span>
+                  <span className="flex min-w-0 flex-col sm:flex-row sm:gap-2">
+                    <span className="truncate font-semibold">{f.nombre}</span>
+                    <span className="numeros truncate text-texto-2">{textoHorarioFicha(f)}</span>
+                  </span>
                 </button>
               ))}
               <button
@@ -218,6 +230,19 @@ export function PlanillaMes({
               </button>
             </div>
           )
+        ) : null}
+        {editable && elegida ? (
+          <p role="status" className="flex flex-wrap items-center gap-2 font-semibold">
+            {elegida === BORRAR ? (
+              <Eraser className="size-5" aria-hidden />
+            ) : porId.get(elegida) ? (
+              <Ficha f={porId.get(elegida)!} />
+            ) : null}
+            {textos.etiquetas.pintandoCon.replace('{ficha}', elegida === BORRAR ? textos.botones.borrarCelda : (porId.get(elegida)?.nombre ?? ''))}
+            <Boton variante="terciario" tamano="compacto" icono={<X className="size-4" />} onClick={() => setElegida(null)}>
+              {textos.botones.dejarDePintar}
+            </Boton>
+          </p>
         ) : null}
         {error ? <Alerta tono="peligro">{error}</Alerta> : null}
         {aviso ? <Alerta tono="info">{aviso}</Alerta> : null}
@@ -240,7 +265,7 @@ export function PlanillaMes({
         className="relative w-full overflow-auto rounded-md border border-borde bg-fondo"
         style={{ maxHeight: `max(16rem, calc(100dvh - ${topeFijo + altoBloque + 16}px))` }}
       >
-        <table className="border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{textos.titulos.turnos}</caption>
           <thead>
             <tr>
@@ -340,13 +365,13 @@ export function PlanillaMes({
                   const k = clave(p.id, d);
                   const f = celdas[k] ? porId.get(celdas[k]) : undefined;
                   const otro = otros[k];
-                  const descripcion = f ? `${f.nombre} (${textoHorarioFicha(f)})` : (otro ?? 'vacío');
+                  const descripcion = f ? `${f.nombre} (${textoHorarioFicha(f)})` : (otro?.texto ?? 'vacío');
                   const etiqueta = `${p.nombre}, ${diaConAnio(d)}${feriadoDe(d)}: ${descripcion}`;
                   const contenido = f ? (
                     <Ficha f={f} />
                   ) : otro ? (
-                    <span className="inline-flex min-w-8 justify-center rounded bg-neutro-suave px-1 text-xs" aria-hidden>
-                      •
+                    <span className="inline-flex min-w-7 justify-center rounded border border-dashed border-texto-2 bg-fondo px-0.5 text-xs font-semibold" aria-hidden>
+                      {SIGLA[otro.tipo]}
                     </span>
                   ) : null;
                   const info = inicialDia(d);
@@ -378,6 +403,10 @@ export function PlanillaMes({
           </tbody>
         </table>
       </div>
+      <p className="text-sm text-texto-2">
+        <span className="sm:hidden">{textos.ayudas.deslizaDias} </span>
+        {textos.ayudas.leyendaPlanilla}
+      </p>
     </div>
   );
 }

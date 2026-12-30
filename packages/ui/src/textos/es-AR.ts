@@ -26,6 +26,7 @@ export const LIMITES = {
 
 export const textos = {
   botones: {
+    dejarDePintar: 'Soltar ficha',
     marcarRevisado: 'Marcar revisado',
     dejarComoEsta: 'No, dejar como está',
     irAlInicio: 'Ir al inicio',
@@ -432,6 +433,7 @@ export const textos = {
     desactivarAvisos: 'Desactivar avisos',
   },
   etiquetas: {
+    pintandoCon: 'Pintando con: {ficha}',
     comoSeAsignan: 'Cómo se asignan',
     filtroParaValidar: 'Para validar',
     filtroVencidas: 'Vencidas',
@@ -1126,6 +1128,12 @@ export const textos = {
     configuracion: 'Configuración',
   },
   estados: {
+    siglaFranco: 'F',
+    siglaLicencia: 'L',
+    siglaVacaciones: 'V',
+    siglaGuardiaPasiva: 'GP',
+    siglaGuardiaActiva: 'GA',
+    siglaTrabajo: 'T',
     enCamino: 'En camino',
     sinNadie: 'Sin nadie',
     entregado: 'Entregado',
@@ -2060,6 +2068,9 @@ export const textos = {
     sinTerminadosBusqueda: 'No hay pedidos terminados con esa búsqueda.',
   },
   ayudas: {
+    cargarTurno: 'Elegí la persona, el tipo y el horario. Se ve en la semana y en el mes, y llega a la app al publicar.',
+    deslizaDias: 'Deslizá la planilla para ver el resto de los días.',
+    leyendaPlanilla: 'Fichas de color: cargadas en esta planilla. Con borde punteado: turnos cargados con Cargar turno (ver la semana).',
     paraHacerHoy: 'Tocá una tarjeta para ver la lista.',
     revisarInforme: 'Dejá constancia de que leíste el informe. Si algo no cierra, contalo en el comentario.',
     otSeGuardaSola: 'Los cambios se guardan solos.',

@@ -31,7 +31,7 @@ export default async function PaginaNuevoTurno({
       <Miga href={volver}>
         {textos.titulos.turnos}
       </Miga>
-      <Encabezado titulo={textos.titulos.nuevoTurno} ayuda={textos.ayudas.turnos} />
+      <Encabezado titulo={textos.titulos.nuevoTurno} ayuda={textos.ayudas.cargarTurno} />
       <section className="hoja p-5">
         <FormularioTurno
           personas={personal}
