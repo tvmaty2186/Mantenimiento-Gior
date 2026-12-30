@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type DragEvent, type MouseEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { EllipsisVertical, GripVertical, Truck, Users } from 'lucide-react';
+import { EllipsisVertical, GripVertical, TriangleAlert, Truck, Users } from 'lucide-react';
 import { colorCuadrilla, cuadrillaDe, nombresJuntos, type CuadrillasDelDia, type EscenaEnVivo, type GrupoEnVivo, type PersonaEnVivo, type PuntoEscena } from '@gior/shared';
 import { Boton, cx, filtrar, ordenar, textos, valoresDistintos, type OrdenColumna } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -166,6 +166,12 @@ export function PantallaEnVivo({
     );
   };
 
+  // Una cuadrilla con integrantes en lugares distintos se marca "(separados)" (auditoría de diseño, hallazgo 13).
+  const vecesCuadrilla = new Map<number, number>();
+  for (const pto of escena.puntos) for (const g of [...pto.grupos, ...pto.enCamino]) if (g.numero !== null) vecesCuadrilla.set(g.numero, (vecesCuadrilla.get(g.numero) ?? 0) + 1);
+  const separada = (n: number | null) => n !== null && (vecesCuadrilla.get(n) ?? 0) > 1;
+  const tituloCuadrilla = (n: number) => (separada(n) ? textos.etiquetas.cuadrillaSeparada.replace('{cuadrilla}', nombreCuadrilla(n)) : nombreCuadrilla(n));
+
   /** Barra del color de la cuadrilla: quiénes, qué hacen y en qué andan. */
   const barra = (g: GrupoEnVivo) => (
     <div
@@ -179,7 +185,10 @@ export function PantallaEnVivo({
           <span className="font-semibold">{textoSoltar(g)}</span>
         ) : (
           <>
-            <span className="numeros block font-semibold">{`${g.numero !== null ? nombreCuadrilla(g.numero) : textos.titulos.sinCuadrilla} · ${nombresJuntos(g.personas.map((p) => corto(p.nombre)))}`}</span>
+            <span className="numeros flex items-center gap-1 font-semibold">
+              {separada(g.numero) ? <TriangleAlert aria-hidden className="size-4 shrink-0" /> : null}
+              {`${g.numero !== null ? tituloCuadrilla(g.numero) : textos.titulos.sinCuadrilla} · ${nombresJuntos(g.personas.map((p) => corto(p.nombre)))}`}
+            </span>
             <span className="numeros block">
               {[g.orden ? `${codigoOrden(g.orden.numero)} · ${g.orden.titulo}` : null, g.vehiculo ? null : g.vehiculoAparte ? t.vaConOtros : textos.botones.sinVehiculo].filter(Boolean).join(' · ') || g.vehiculo?.nombre}
             </span>
@@ -242,7 +251,7 @@ export function PantallaEnVivo({
           {p.grupos.map(barra)}
           {p.enCamino.map((g) => (
             <p key={g.clave} className="numeros rounded-lg border-l-8 bg-fondo px-3 py-2 text-sm text-texto shadow [overflow-wrap:anywhere]" style={{ borderLeftColor: colorDe(g.numero) }}>
-              <span className="font-semibold">{g.numero !== null ? nombreCuadrilla(g.numero) : g.personas[0]!.nombre}</span>
+              <span className="font-semibold">{g.numero !== null ? tituloCuadrilla(g.numero) : g.personas[0]!.nombre}</span>
               {g.orden ? ` · ${codigoOrden(g.orden.numero)} · ${g.orden.titulo}` : null}
             </p>
           ))}
