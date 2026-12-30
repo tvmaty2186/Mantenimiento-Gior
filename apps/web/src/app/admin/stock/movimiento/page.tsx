@@ -18,9 +18,10 @@ export default async function PaginaMovimiento({ searchParams }: { searchParams:
   if (!empresa || !(mueve || ajusta)) notFound();
   const { articulo, ot } = await searchParams;
   const repo = await repositorio();
-  const [articulos, depositos, todas] = await Promise.all([
+  const [articulos, depositos, saldos, todas] = await Promise.all([
     repo.articulos(empresa.id),
     repo.depositos(empresa.id),
+    repo.saldosStock(empresa.id),
     mueve ? repo.ordenes(empresa.id) : Promise.resolve([]),
   ]);
   // Egresos a una OT (ADR 076): las que siguen abiertas, más la pedida aunque ya esté finalizada.
@@ -44,6 +45,7 @@ export default async function PaginaMovimiento({ searchParams }: { searchParams:
         <FormularioMovimiento
           articulos={activos}
           depositos={deps}
+          saldos={Object.fromEntries(saldos.map((x) => [`${x.articuloId}|${x.depositoId}`, x.cantidad]))}
           articuloInicial={activos.some((a) => a.id === articulo) ? articulo : undefined}
           tipos={[...tipos]}
           ordenes={ordenes}

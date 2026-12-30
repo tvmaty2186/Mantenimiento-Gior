@@ -82,7 +82,25 @@ y app (React Native). Está prohibido usar valores sueltos ("números mágicos")
 | `alerta` | Atención, por vencer | "Vence mañana", préstamo por vencer |
 | `peligro` | Error, vencido, destructivo | "Vencida", "Fuera del local", "Eliminar" |
 | `info` | Información neutra | "Sin conexión: se guardará en el celular" |
-| `neutro` | Estados sin juicio | "Borrador", "Nueva" |
+| `neutro` | Estados sin juicio | "Borrador", "Cancelada" |
+
+**Un solo criterio de color para los estados (ADR 182).** Toda insignia, bloque de agenda, círculo de aviso y cartel de
+estado del panel y del portal sale de `estado(sentido, texto)` en `packages/ui/src/estados.ts`. Nadie elige el tono a mano:
+se elige el **sentido** y el tono, el ícono y el bloque salen de ahí.
+
+| Sentido | Color (token) | Ícono de la insignia | Qué significa | Ejemplos |
+|---------|---------------|----------------------|---------------|----------|
+| `urgente` | rojo (`peligro`) | círculo con ! | Urgente, vencido, error o rechazado | Prioridad Urgente, OT vencida, ticket Rechazado, Sin respuesta |
+| `espera` | amarillo (`alerta`) | reloj | Espera a alguien o falta algo | Pausada, Devuelta, Por confirmar, Falta firmar, Para retirar, De guardia, Prioridad Alta |
+| `curso` | azul (`info`) | punto en círculo | Nuevo o en curso | Nueva, Asignada, En curso, ticket Abierto, En el pañol, En compras, Prestada |
+| `listo` | verde (`exito`) | tilde | Terminado, bien | Finalizada, Validada, Resuelto, Disponible, Vigente |
+| `info` | gris (`neutro`) | guion en círculo | Informativo o cancelado | Cancelada, Archivado, Unido a otro, Franco, Prioridad Media/Baja |
+
+- `info` pasó de verde azulado a **azul** (`#1d4ed8`, fondo `#eef4ff`; oscuro `#93c5fd` sobre `#172554`) para no
+  confundirse con el verde de terminado.
+- Lo vencido en las listas se escribe: "Vencida dd/mm/aaaa hh:mm" en rojo, con ícono.
+- Los avisos usan los mismos cinco colores en su círculo (rojo urgente, azul trabajo nuevo, verde listo, amarillo espera
+  respuesta, gris para enterarte), con `dibujoDeAviso(tipo, titulo)` de `@gior/shared`, igual que la app (ADR 161).
 
 - **Paleta del panel (ADR 018, estilo Odoo):** `marca` ciruela `#714b67`, `acento` verde azulado `#017e84`,
   lienzo gris `#f3f4f6` y contenido en hojas blancas (`.hoja`).

@@ -162,8 +162,9 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     const personal = barra.getByRole('button', { name: 'Personal' });
     expect(await barra.evaluate(seVe)).toBe(true);
     await personal.click();
-    const opciones = barra.getByRole('link', { name: /^(Técnicos|Cuadrillas en vivo|Vehículos|KPI de técnicos)$/ });
-    await expect(opciones).toHaveCount(4);
+    // Vehículos pasó a Activos (ADR 184).
+    const opciones = barra.getByRole('link', { name: /^(Técnicos|Cuadrillas en vivo|KPI de técnicos)$/ });
+    await expect(opciones).toHaveCount(3);
     for (const o of await opciones.all()) expect(await o.evaluate(seVe)).toBe(true);
     const m = (await mapa.boundingBox())!;
     const ultima = (await opciones.last().boundingBox())!;

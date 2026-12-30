@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type ComponentProps } from 'react';
-import { CalendarPlus, Hammer, MapPin, PackageCheck, RefreshCw, Save, Undo2 } from 'lucide-react';
-import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, Selector, textos } from '@gior/ui';
+import { CalendarPlus, Hammer, MapPin, PackageCheck, RefreshCw, RotateCcw, Save, Undo2 } from 'lucide-react';
+import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, PanelFirma, Selector, cx, textos } from '@gior/ui';
 import { ESTADOS_DEVOLUCION, type EstadoDevolucion, type EstadoHerramienta, type Herramienta, type TipoEntregaHerramienta } from '@/lib/datos/tipos';
 import { ESTADO_DEVOLUCION, ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
 import { useEnvio } from '@/componentes/useEnvio';
@@ -11,6 +11,7 @@ import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import type { TipoCrear } from '@/componentes/crear/useCrear';
 import {
   cambiarEstadoHerramienta,
+  deshacerDevolucion,
   devolverHerramienta,
   entregarHerramienta,
   extenderPrestamo,
@@ -129,7 +130,7 @@ export function EntregarHerramienta({
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Campo etiqueta={textos.etiquetas.tecnico} error={e.tecnicoId}>
-          <DesplegableConAlta alta="persona" name="tecnicoId" opciones={tecnicos} valor={tecnico ? [tecnico] : []} alCambiar={(ids) => setTecnico(ids[0] ?? '')} />
+          <Desplegable name="tecnicoId" opciones={tecnicos} valor={tecnico ? [tecnico] : []} alCambiar={(ids) => setTecnico(ids[0] ?? '')} />
         </Campo>
         <Campo etiqueta={textos.etiquetas.tipoEntregaHerr} ayuda={textos.ayudas.modalidadHerramienta} error={e.modalidad}>
           <Selector name="modalidad" value={tipo} onChange={(ev) => setTipo(ev.target.value as TipoEntregaHerramienta)}>
@@ -159,38 +160,88 @@ export function EntregarHerramienta({
   );
 }
 
-/** Devolución: cómo volvió y nota. El técnico la firma en su app (ADR 160), salvo que no la haya devuelto o nunca haya firmado que la recibió. */
-export function DevolverHerramienta({ id, asignacionId, confirmada }: { id: string; asignacionId: string; confirmada: boolean }) {
+/**
+ * Devolución: cómo volvió (sin nada elegido: hay que mirarla y elegir – ADR 184) y nota. El técnico la firma acá si está
+ * en el mostrador, o en su app (ADR 160), salvo que no la haya devuelto o nunca haya firmado que la recibió.
+ */
+export function DevolverHerramienta({
+  id,
+  asignacionId,
+  confirmada,
+  avisoAuditoria,
+}: {
+  id: string;
+  asignacionId: string;
+  confirmada: boolean;
+  /** "Dañada", "Incompleta", "Perdida" según la última auditoría; null si estaba bien. */
+  avisoAuditoria: string | null;
+}) {
   const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(devolverHerramienta.bind(null, id, asignacionId, confirmada), {});
   const e = estado.errores ?? {};
-  const [como, setComo] = useState<EstadoDevolucion>('ok');
+  const [como, setComo] = useState<EstadoDevolucion | ''>('');
+  const [firmaAqui, setFirmaAqui] = useState(false);
+  const puedeFirmar = confirmada && como !== 'no_devuelta';
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
-      <div className="grid gap-5 md:grid-cols-2">
-        <Campo etiqueta={textos.etiquetas.comoVolvio} ayuda={textos.ayudas.comoVolvio} error={e.estadoDevolucion}>
-          <Selector name="estadoDevolucion" value={como} onChange={(ev) => setComo(ev.target.value as EstadoDevolucion)}>
-            {ESTADOS_DEVOLUCION.map((x) => (
-              <option key={x} value={x}>
-                {ESTADO_DEVOLUCION[x]}
-              </option>
-            ))}
-          </Selector>
-        </Campo>
-        <Campo etiqueta={textos.etiquetas.notas} opcional={como === 'ok'} error={e.nota}>
-          <Entrada name="nota" maxLength={300} autoComplete="off" />
-        </Campo>
-      </div>
+      {avisoAuditoria ? <Alerta tono="alerta">{textos.oficina.avisoAuditoria.replace('{estado}', avisoAuditoria)}</Alerta> : null}
+      <fieldset className="flex flex-col gap-2" aria-describedby={e.estadoDevolucion ? `${asignacionId}-error` : undefined}>
+        <legend className="mb-1 text-base font-semibold">{textos.etiquetas.comoVolvio}</legend>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {ESTADOS_DEVOLUCION.map((x) => (
+            <label
+              key={x}
+              className={cx(
+                'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2',
+                como === x ? 'border-marca bg-marca-suave font-semibold' : e.estadoDevolucion ? 'border-peligro' : 'border-borde',
+              )}
+            >
+              <input type="radio" name="estadoDevolucion" value={x} checked={como === x} onChange={() => setComo(x)} className="size-5 accent-[var(--color-marca)]" />
+              {ESTADO_DEVOLUCION[x]}
+            </label>
+          ))}
+        </div>
+        <p className="text-sm text-texto-2">{textos.ayudas.comoVolvio}</p>
+        {e.estadoDevolucion ? (
+          <p id={`${asignacionId}-error`} role="alert" className="text-sm font-semibold text-peligro">{e.estadoDevolucion}</p>
+        ) : null}
+      </fieldset>
+      <Campo etiqueta={textos.etiquetas.notas} opcional={como === 'ok' || como === ''} error={e.nota}>
+        <Entrada name="nota" maxLength={300} autoComplete="off" />
+      </Campo>
       {como === 'no_devuelta' ? null : !confirmada ? (
         <p className="text-texto-2">{textos.ayudas.devolucionSinFirma}</p>
       ) : (
-        <p className="text-texto-2">{textos.ayudas.firmaDevolucion}</p>
+        <div className="flex flex-col gap-3">
+          <Casilla etiqueta={textos.oficina.firmaDevolucionAqui} checked={firmaAqui} onChange={(ev) => setFirmaAqui(ev.target.checked)} />
+          {firmaAqui && puedeFirmar ? (
+            <>
+              <input type="hidden" name="firmaAqui" value="1" />
+              <PanelFirma name="firma" etiqueta={textos.oficina.firmaDelTecnico} textoBorrar={textos.botones.borrarFirma} error={e.firma} />
+            </>
+          ) : (
+            <p className="text-texto-2">{textos.ayudas.firmaDevolucion}</p>
+          )}
+        </div>
       )}
       <div>
         <Boton type="submit" icono={<Undo2 className="size-5" />} cargando={enviando}>
           {textos.botones.registrarDevolucion}
         </Boton>
       </div>
+    </form>
+  );
+}
+
+/** Deshacer la última devolución (ADR 184): vuelve a quedar a cargo del técnico y se registra de nuevo. */
+export function DeshacerDevolucion({ id, asignacionId }: { id: string; asignacionId: string }) {
+  const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(deshacerDevolucion.bind(null, id, asignacionId), {});
+  return (
+    <form onSubmit={enviar} className="flex flex-wrap items-center gap-3">
+      <Boton type="submit" variante="secundario" tamano="compacto" icono={<RotateCcw className="size-4" />} cargando={enviando}>
+        {textos.oficina.deshacerDevolucion}
+      </Boton>
+      {estado.mensaje ? <span className="font-semibold text-peligro">{estado.mensaje}</span> : null}
     </form>
   );
 }

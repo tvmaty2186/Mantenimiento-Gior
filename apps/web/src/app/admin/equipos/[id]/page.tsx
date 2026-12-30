@@ -7,6 +7,7 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { PestanasFicha, type Pestana } from '@/componentes/PestanasFicha';
 import { ESTADO_EQUIPO, fechaCorta } from '@/componentes/estados';
 import { FormularioEquipo } from '../FormularioEquipo';
 import { Traslado } from '../Traslado';
@@ -22,12 +23,12 @@ export default async function PaginaEquipo({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creado?: string; etiqueta?: string }>;
+  searchParams: Promise<{ creado?: string; etiqueta?: string; ver?: string }>;
 }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'equipos.ver')) notFound();
   const { id } = await params;
-  const { creado, etiqueta } = await searchParams;
+  const { creado, etiqueta, ver } = await searchParams;
   const repo = await repositorio();
   const equipo = await repo.equipo(empresa.id, id);
   if (!equipo) notFound();
@@ -42,6 +43,16 @@ export default async function PaginaEquipo({
     puede(permisos, 'tickets.ver') ? repo.tickets(empresa.id) : Promise.resolve([]),
   ]);
   const estado = ESTADO_EQUIPO[equipo.estado];
+  const o = textos.oficina;
+  const editable = puede(permisos, 'equipos.editar');
+  const pestanas: Pestana[] = [
+    { id: 'datos', titulo: o.pestDatosEquipo },
+    ...(puedeTrasladar ? [{ id: 'trasladar', titulo: o.pestTrasladar }] : []),
+    ...(editable ? [{ id: 'etiqueta', titulo: o.pestEtiqueta }] : []),
+  ];
+  // Después de asignar o generar la etiqueta vuelve con ?etiqueta=…: a esa pestaña.
+  const pedida = etiqueta === 'asignada' || etiqueta === 'generada' ? 'etiqueta' : ver;
+  const pestana = pestanas.some((p) => p.id === pedida) ? pedida! : 'datos';
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -80,25 +91,22 @@ export default async function PaginaEquipo({
       {puede(permisos, 'ordenes.ver') || puede(permisos, 'tickets.ver') ? (
         <HistorialEquipo pedidos={tickets.filter((t) => t.equipoId === id)} ordenes={ordenes} limite={null} />
       ) : null}
-      <FormularioEquipo
-        equipo={equipo}
-        locales={[]}
-        areas={areas}
-        tipos={tipos}
-        editable={puede(permisos, 'equipos.editar')}
-      />
-      {puedeTrasladar ? (
-        <Traslado
-          equipo={{ id: equipo.id, version: equipo.version, localId: equipo.localId }}
-          locales={locales.filter((l) => l.activo).map((l) => ({ id: l.id, nombre: l.nombre }))}
-        />
-      ) : null}
-      {puede(permisos, 'equipos.editar') ? (
-        <section aria-labelledby="etiqueta" className="flex flex-col gap-4 hoja p-5">
-          <h2 id="etiqueta" className="text-xl font-semibold">{textos.titulos.etiquetaQr}</h2>
-          <EtiquetaEquipo key={equipo.codigoQr} equipo={{ id: equipo.id, version: equipo.version, codigoQr: equipo.codigoQr }} />
-        </section>
-      ) : null}
+      {/* Pestañas (ADR 184): datos, traslado y etiqueta, cada una con su único botón. */}
+      <PestanasFicha etiqueta={o.partesEquipo} ruta={`/admin/equipos/${encodeURIComponent(equipo.id)}`} pestanas={pestanas} actual={pestana}>
+        {pestana === 'datos' ? <FormularioEquipo equipo={equipo} locales={[]} areas={areas} tipos={tipos} editable={editable} /> : null}
+        {pestana === 'trasladar' ? (
+          <Traslado
+            equipo={{ id: equipo.id, version: equipo.version, localId: equipo.localId }}
+            locales={locales.filter((l) => l.activo).map((l) => ({ id: l.id, nombre: l.nombre }))}
+          />
+        ) : null}
+        {pestana === 'etiqueta' ? (
+          <section aria-labelledby="etiqueta" className="flex flex-col gap-4 hoja p-5">
+            <h2 id="etiqueta" className="text-xl font-semibold">{textos.titulos.etiquetaQr}</h2>
+            <EtiquetaEquipo key={equipo.codigoQr} equipo={{ id: equipo.id, version: equipo.version, codigoQr: equipo.codigoQr }} />
+          </section>
+        ) : null}
+      </PestanasFicha>
       <HistorialPlegable titulo={textos.titulos.historialTraslados} cantidad={traslados.length}>
         {traslados.length === 0 ? (
           <p className="text-texto-2">{textos.mensajes.sinTraslados}</p>

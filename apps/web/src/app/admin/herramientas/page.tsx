@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Hammer, Users, Camera, QrCode } from 'lucide-react';
+import { Hammer, Users, Camera, PackageCheck, QrCode } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos, type PreferenciasTabla } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
@@ -8,6 +8,7 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { TablaHerramientas } from './TablaHerramientas';
+import { IrPorCodigo } from './IrPorCodigo';
 
 export const metadata: Metadata = { title: 'Herramientas' };
 
@@ -38,14 +39,20 @@ export default async function PaginaHerramientas({ searchParams }: { searchParam
               {textos.botones.imprimirEtiquetas}
             </BotonEnlace>
             {administra ? (
-              <BotonEnlace href="/admin/herramientas/nueva" icono={<Hammer className="size-5" />}>
+              <BotonEnlace href="/admin/herramientas/nueva" variante="secundario" icono={<Hammer className="size-5" />}>
                 {textos.botones.nuevaHerramienta}
+              </BotonEnlace>
+            ) : null}
+            {administra ? (
+              <BotonEnlace href="/admin/herramientas/entregar" icono={<PackageCheck className="size-5" />}>
+                {textos.oficina.botonMostrador}
               </BotonEnlace>
             ) : null}
           </div>
         }
       />
       {q.guardada ? <Alerta tono="exito">{textos.mensajes.herramientaGuardada}</Alerta> : null}
+      {herramientas.length > 0 ? <IrPorCodigo herramientas={herramientas.map((h) => ({ id: h.id, codigo: h.codigo }))} /> : null}
       {herramientas.length === 0 ? (
         <p className="hoja p-5 text-texto-2">{textos.mensajes.sinHerramientas}</p>
       ) : (

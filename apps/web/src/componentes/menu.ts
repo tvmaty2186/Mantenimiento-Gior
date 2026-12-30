@@ -54,7 +54,8 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; alcance?: Alcance
   // Cuadrillas va adentro de Técnicos (ADR 154): solo aparece suelta para quien no entra a Técnicos (supervisor regional).
   { href: '/admin/tecnicos/cuadrillas', texto: textos.menu.cuadrillas, icono: 'usuarios', grupo: 'personal', permiso: 'cuadrillas.gestionar', alcance: 'locales_asignados', sinPermisos: ['tecnicos.ver', 'tecnicos.administrar'] },
   { href: '/admin/tecnicos/en-vivo', texto: textos.menu.enVivo, icono: 'enVivo', grupo: 'personal', permiso: 'cuadrillas.ver_en_vivo', alcance: 'locales_asignados' },
-  { href: '/admin/vehiculos', texto: textos.menu.vehiculos, icono: 'vehiculos', grupo: 'personal', permiso: 'vehiculos.administrar', inicio: 'adentro' },
+  // Los vehículos son activos de la empresa, como los equipos (ADR 184).
+  { href: '/admin/vehiculos', texto: textos.menu.vehiculos, icono: 'vehiculos', grupo: 'activos', permiso: 'vehiculos.administrar', inicio: 'adentro' },
   { href: '/admin/proveedores', texto: textos.menu.proveedores, icono: 'proveedores', grupo: 'personal', permiso: 'proveedores.administrar' },
   { href: '/admin/tecnicos/indicadores', texto: textos.menu.indicadoresTecnicos, icono: 'reportes', grupo: 'personal', permiso: 'reportes.ver', algunPermiso: ['tecnicos.ver', 'tecnicos.administrar'], inicio: 'adentro' },
   { href: '/admin/turnos', texto: textos.menu.turnos, icono: 'turnos', grupo: 'personal', permiso: 'turnos.ver', inicio: 'adentro' },
@@ -63,6 +64,8 @@ export const MENU: Array<ItemMenu & { permiso?: CodigoPermiso; alcance?: Alcance
   // Sin depósito no se carga stock: antes no estaba en el menú (informe de prueba del 15/12).
   { href: '/admin/stock/depositos', texto: textos.menu.depositos, icono: 'stock', grupo: 'materiales', algunPermiso: ['stock.ver', 'articulos.administrar'], inicio: 'adentro' },
   { href: '/admin/herramientas', texto: textos.menu.herramientas, icono: 'herramientas', grupo: 'materiales', algunPermiso: ['herramientas.ver', 'herramientas.administrar'] },
+  // Mostrador del pañol (ADR 184).
+  { href: '/admin/herramientas/entregar', texto: textos.menu.entregarHerramientas, icono: 'entregas', grupo: 'materiales', permiso: 'herramientas.administrar', inicio: 'adentro' },
   { href: '/admin/auditorias', texto: textos.menu.auditorias, icono: 'auditorias', grupo: 'materiales', algunPermiso: ['herramientas.ver', 'herramientas.auditar', 'herramientas.administrar'], inicio: 'adentro' },
   // Pedidos y entregas, en una sola pantalla (ADR 169).
   { href: '/admin/solicitudes', texto: textos.menu.solicitudes, icono: 'solicitudes', grupo: 'materiales', algunPermiso: ['solicitudes.ver', 'solicitudes.crear', 'entregas.ver', 'entregas.registrar'] },
@@ -130,6 +133,7 @@ export const ORDEN_INICIO = [
   '/admin/stock',
   '/admin/stock/depositos',
   '/admin/herramientas',
+  '/admin/herramientas/entregar',
   '/admin/auditorias',
   '/admin/solicitudes',
 ];
@@ -138,7 +142,8 @@ export const ORDEN_INICIO = [
 export const GRUPOS_CONFIGURACION: Array<{ titulo: string; hrefs: string[] }> = [
   { titulo: textos.titulos.grupoEmpresa, hrefs: ['/admin/empresas', '/admin/mi-empresa', '/admin/marca'] },
   { titulo: textos.titulos.grupoPersonas, hrefs: ['/admin/roles', '/admin/areas', '/admin/enlaces'] },
-  { titulo: textos.titulos.grupoLugares, hrefs: ['/admin/sitios', '/admin/importar'] },
+  // Locales y equipos también acá: es lo primero que se arma (ADR 184).
+  { titulo: textos.titulos.grupoLugares, hrefs: ['/admin/locales', '/admin/equipos', '/admin/sitios', '/admin/importar'] },
   { titulo: textos.titulos.grupoTrabajo, hrefs: ['/admin/tipos-equipo', '/admin/formularios', '/admin/despacho'] },
   { titulo: textos.titulos.grupoControl, hrefs: ['/admin/historial', '/admin/errores'] },
 ];
@@ -150,6 +155,7 @@ const MADRE: Record<string, string> = {
   '/admin/tecnicos/indicadores': '/admin/tecnicos',
   '/admin/vehiculos': '/admin/tecnicos/en-vivo',
   '/admin/auditorias': '/admin/herramientas',
+  '/admin/herramientas/entregar': '/admin/herramientas',
   '/admin/stock/depositos': '/admin/stock',
   // Coordinadores y administrador (ven Técnicos) tienen Informes diarios en su lugar; el supervisor regional, que no
   // ve Técnicos, sigue con Nueva recorrida en Inicio (ADR 114). Igual se empieza desde Órdenes de trabajo.

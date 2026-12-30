@@ -17,14 +17,19 @@ botón."), con los botones **Bajar la app** (baja la APK, `/app`) y **Salir**.
 | Usuario o mail | Campo | Tu nombre de usuario (ej.: `lperez`) o, si preferís, tu mail | – |
 | Contraseña | Campo | Tu contraseña | – |
 | Mostrar contraseña / Ocultar contraseña | Botón (ojo) | Muestra u oculta lo que escribiste en Contraseña | – |
-| Ingresar | Botón | Entra a la app | Deshabilitado si la app no está configurada |
+| Logo y "Gior Técnicos" | Texto | Arriba, el nombre de la app | Siempre |
+| Ingresar | Botón grande | Entra a la app. Con un campo vacío dice "Escribí tu usuario y tu contraseña." | Deshabilitado si la app no está configurada |
+| "¿No podés entrar? Llamá a coordinación y te ayudan con el usuario." | Ayuda | Qué hacer si no podés entrar | Siempre |
 
 ### Elegí la empresa
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Un botón por empresa | Botón | Entra a esa empresa (la app la recuerda) | Si tenés una sola empresa, no aparece la pantalla |
 | Probar de nuevo | Botón | Vuelve a cargar las empresas | Solo si hubo un error |
-| Salir | Botón | Cierra la sesión | – |
+| Salir | Botón | Pregunta "¿Salir de la app?" y cierra la sesión. Va separado abajo para no tocarlo sin querer | – |
+
+Sin señal (ADR 180): la app entra sola con la última empresa y los términos ya aceptados. Si nunca entraste con señal en este celular,
+la pantalla se llama **Sin conexión**, explica que hace falta señal la primera vez y tiene **Probar de nuevo**.
 
 ### Términos de uso
 | Elemento (texto exacto) | Tipo | Qué hace |
@@ -41,15 +46,18 @@ podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| "Hola, (tu nombre)" y la fecha ("Sábado 19/12/2026") | Texto | Saludo y día de hoy | Siempre |
+| "Hola, (tu nombre)" y abajo la fecha ("Sábado 19/12/2026") | Texto | Saludo y día de hoy | Siempre |
 | "Hoy: (turno) · 08:00 a 17:00" | Etiqueta con un punto del color del turno | Tu turno de hoy según la planilla de turnos. Franco o vacaciones van sin horario | Si podés ver tus turnos. Sin turno cargado dice "Hoy no tenés turno cargado" |
-| (Local) · "Estás en (hh:mm)" | Tarjeta verde (solo para leer) | En qué local te detectó el sistema y desde qué hora. Las llegadas y salidas las marca solo, con el GPS (ADR 145): no hay que tocar nada | Mientras estás en un local |
+| "Estás en (local) desde las (hh:mm)" | Tarjeta verde (solo para leer) | En qué local te detectó el sistema y desde qué hora. Las llegadas y salidas las marca solo, con el GPS (ADR 145): no hay que tocar nada | Mientras estás en un local |
 | "Los avisos están apagados: no te vas a enterar cuando te asignen una OT." y **Activar avisos** | Aviso rojo y botón | Los avisos del celular están apagados para Gior Técnicos. El botón muestra el cartel del celular o abre los ajustes (Notificaciones › **Permitir**) | Sin permiso de avisos (ADR 130) |
 | "Para que la alarma de OT suene en No molestar, permitilo para Gior Técnicos." y **Sonar en No molestar** | Aviso amarillo y botón | Abre **Acceso a No molestar** del celular: buscá **Gior Técnicos** y activalo. Aparece una sola vez | Android, con los avisos prendidos |
 | "Elegí "Permitir todo el tiempo" así tu ubicación se manda con la app cerrada." y **Permitir ubicación** | Aviso amarillo y botón | Falta el permiso de ubicación "Todo el tiempo". El botón muestra los carteles del celular o abre los ajustes (Permisos › Ubicación › **Permitir todo el tiempo**) | La empresa sigue a los técnicos y el permiso no está dado |
 | "Gior Técnicos – Compartís tu ubicación en el horario de trabajo." | Aviso fijo del celular | Dice que la app manda tu ubicación aunque esté cerrada | Con el permiso "Todo el tiempo" y la sesión abierta |
-| **Lo que sigue** | Tarjeta con borde | La OT en curso o, si no hay, la próxima: cuándo ("Hoy 13:00"), título, local y **Seguir con la OT** (en curso) o **Ver la OT**. Al tocarla abre la OT | Si tenés alguna OT abierta |
-| **Almanaque** | Botón | Abre el **Almanaque** con tus OT de cada día (ADR 146). Detalle: "4 abiertas" / "Sin OT abiertas" | Con permiso para ver o hacer OT |
+| "Hoy trabajás solo" y **Armar cuadrilla** | Una línea con enlace | Abre **Mi cuadrilla**. Si la empresa tiene vehículos, es la tarjeta completa (ver abajo) | Si no estás en una cuadrilla |
+| **Lo que sigue** | Tarjeta con borde | La OT que toca ahora (ADR 180): primero la que está en curso, después las vencidas o atrasadas, las urgentes de hoy, las devueltas y el resto. Dice cuándo ("Hoy 13:00"), título, local, la etiqueta roja **Vencida** o **Atrasada 2 h** si corresponde, y **Seguir con la OT** (en curso) o **Ver la OT**. Vencida o atrasada lleva borde rojo | Si tenés alguna OT abierta |
+| **También para hoy** | Lista corta | Hasta 3 OT más, en el mismo orden, con su etiqueta roja si están atrasadas. Si hay más, **Ver (n) más en Mis OT** | Si tenés más de una OT para hoy |
+| **Mi trabajo** y **Mis cosas** | Títulos | Agrupan los botones: Mis OT, Informe diario, Avisos, Mis pedidos y Pedir materiales; Herramientas y EPP, Auditorías, Mis turnos, Mis locales y Mi credencial | Siempre |
+| **Mis OT** | Botón | Abre **Mis OT** con tus OT de cada día (ADR 146). Detalle: "1 atrasada" en rojo (y la burbuja con cuántas) o "4 abiertas" / "Sin OT abiertas" | Con permiso para ver o hacer OT |
 | **Informe diario** | Botón | Abre tu **Informe diario** de hoy. Detalle: "OT y tareas del día" | Con permiso para cargar el informe diario (ADR 144) |
 | **Avisos** | Botón | Abre **Avisos**. Detalle: "2 sin leer" / "Al día" | Siempre |
 | **Herramientas y EPP** | Botón | Abre lo que tenés a cargo. Detalle: "2 para revisar" (entregas por confirmar, devoluciones por firmar, herramientas vencidas y ropa o EPP para reponer) / "Al día" | Con permiso para ver herramientas |
@@ -59,7 +67,7 @@ podés hacer. Cada uno ve solo los botones de lo que su rol tiene permitido.
 | **Mis turnos** | Botón | Abre **Mis turnos**. Detalle: "Hoy: (turno)" / "Ver el mes" | Con permiso para ver turnos |
 | **Mis locales** | Botón | Abre **Mis locales**. Detalle: "3 locales" | Si tenés locales a cargo |
 | **Mi credencial** | Botón | Abre tu perfil y la credencial con QR. Detalle: "Perfil y QR" | Siempre |
-| Burbuja roja con número | Marca en el ícono del botón | Cuántas cosas pendientes hay ahí (99+ si son más). Sin pendientes no aparece y el detalle va en gris | Cuando hay algo pendiente |
+| Burbuja roja con número | Marca en el ícono del botón | Cuántas cosas pendientes hay ahí (99+ si son más). El detalle va en rojo solo si es urgente (OT atrasadas, herramientas vencidas, auditorías, vehículo); si no, en violeta. Sin pendientes no aparece y el detalle va en gris | Cuando hay algo pendiente |
 | Tirar hacia abajo | Gesto | Actualiza todo (también las burbujas) | Siempre |
 | 🔔 Campanita y ⋮ (arriba a la derecha) | Botones | **Avisos** con su globito y **Más opciones** (ver abajo) | Siempre |
 
@@ -98,15 +106,14 @@ Botón de Inicio con el nombre del que llevás y una burbuja con lo que espera r
 #### Mi cuadrilla (elegir compañeros)
 Ayuda: "Tocá a quienes están con vos. Queda armada cuando confirman." Lista de técnicos (si uno ya está en una, "Está en la Cuadrilla 3": ahí pedís sumarte), **Buscar compañero** y el botón **Pedir que confirme**.
 
-### Almanaque
-Reemplaza a Mis OT (ADR 146): el mes con tus OT de cada día, las que ya hiciste y las que vienen.
+### Mis OT
+Antes se llamaba Almanaque (ADR 146 y 180): la semana con tus OT de cada día, las que ya hiciste y las que vienen.
 
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| "Diciembre 2026" con ‹ y › | Título y botones **Mes anterior** / **Mes siguiente** | Cambian el mes | Siempre |
-| Calendario (L M M J V S D) | Días que se tocan | Cada día con OT lleva un número con cuántas tiene: violeta si falta alguna, **verde** si ya están todas hechas. Hoy va resaltado y el día elegido lleva borde | Siempre |
-| "Tocá un día para ver sus OT: las que ya hiciste y las que vienen." | Ayuda | — | Siempre |
-| **OT del (día)** (por ejemplo "OT del hoy 21/12", "OT del martes 22/12") | Título y tarjetas | Las OT de ese día con código, cuándo, título, local, estado y prioridad. Al tocar una se abre | Siempre. Sin OT: "Sin OT para este día." |
+| Semana (L M M J V S D) con ‹ y › | Días que se tocan y botones **Semana anterior** / **Semana siguiente** | Cada día con OT lleva un número con cuántas tiene: violeta si falta alguna, **verde** si ya están todas hechas. El día elegido lleva borde | Siempre |
+| **Ver el mes** / **Ver solo la semana** | Enlace | Abre el calendario del mes ("Diciembre 2026" con **Mes anterior** / **Mes siguiente**). Al tocar un día se vuelve a cerrar | Siempre |
+| **OT de hoy (21/12)** / **OT del (día)** | Título y tarjetas | Las OT de ese día, primero lo urgente (en curso, vencidas, atrasadas…), con código, cuándo, título, local, estado y prioridad. Las vencidas o atrasadas van con borde y etiqueta roja (**Vencida**, **Atrasada 2 h**). Al tocar una se abre | Siempre. Sin OT: "Sin OT para este día." |
 | **Abiertas sin fecha** | Título y tarjetas | Tus OT abiertas que no tienen día programado | Si hay alguna |
 | Tirar hacia abajo | Gesto | Actualiza el mes | Siempre |
 
@@ -149,7 +156,8 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | "Las tareas se cargan y corrigen el mismo día o el siguiente." | Ayuda | Ese día ya no se puede cambiar | Días anteriores a ayer |
 | **OT del día** | Sección | Tus OT de ese día: "OT (número) · título", local y "De un ticket" si vino de un local. Al tocar una, se abre | Siempre. Sin OT: "No hay OT de este día." |
 | **Otras tareas** | Sección | Hora, dónde y qué hiciste; si anotaste materiales, abajo "Materiales: 2,5 m Burlete de goma, 8 u Tornillos"; si pediste algo desde la tarea, "Pedidos: SOL 9 (5 m Burlete de goma)" (ADR 151). Al tocar una (hoy o ayer) se abre para corregirla o borrarla | Siempre. Sin tareas: "No hay tareas cargadas este día." |
-| **Agregar tarea** | Botón | Abre **Nueva tarea** | Hoy y ayer |
+| **Agregar tarea** | Botón grande | Abre **Nueva tarea** en una hoja que sube desde abajo, con **Guardar tarea** y **Cancelar** fijos abajo (ADR 180). Al corregir una tarea, además **Borrar tarea**, que pregunta "¿Borrar la tarea?" antes | Hoy y ayer |
+| "Sin señal: no hay datos guardados de este día." y **Probar de nuevo** | Aviso amarillo y botón | Sin señal y sin nada guardado de ese día: no se muestran listas vacías que no son ciertas | Sin señal |
 | **Recorrido** | Sección (al final) | Ayuda "Las llegadas y salidas las marca el sistema solo, con el GPS del celular." y, por cada local, "Llegó 10:05 · Se fue 11:20 · 1 h 15 min". Si seguís ahí: "Sigue ahí"; si el celular dejó de mandar la ubicación: "Sin ubicación desde las hh:mm" (ADR 145) | Siempre. Sin locales: "No estuviste en ningún local este día." |
 | **Materiales usados** | Sección (debajo de Recorrido) | Todo lo que usaste ese día: "2,5 m · Burlete de goma" y abajo la hora, la OT ("OT 123") o la tarea, y el local. Sale de las OT que finalizaste (ADR 149) y de tus tareas (ADR 150) | Siempre. Sin nada: "No se anotaron materiales usados este día." |
 | **Pedidos del día** | Sección (al final) | Lo que pediste ese día: "SOL 9" (y la OT si es de una), "De la tarea: …" si la pediste desde una tarea (sale en el día de la tarea), qué pediste, el motivo, el estado (En preparación, En compras, Para retirar, Entregada, Rechazada, Cancelada), **Urgente** si lo marcaste y la hora | Siempre. Sin pedidos: "No hubo solicitudes de materiales este día." |
@@ -163,7 +171,8 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | Buscar actualizaciones | Busca una versión nueva de la app y la baja (ADR 064) | Siempre |
 | Actualizar ahora | Reinicia la app con la versión nueva | Cuando ya bajó una versión nueva (en lugar de Buscar actualizaciones) |
 | Cambiar empresa | Vuelve a "Elegí la empresa" | Si tenés más de una empresa |
-| Salir | Cierra la sesión | Siempre |
+| Modo sol: prender / Modo sol: apagar | Alto contraste para usar al sol: fondo blanco, letras negras y más grandes, bordes gruesos. La app se reinicia para aplicarlo y lo recuerda (ADR 180) | Siempre |
+| Salir | Pregunta "¿Salir de la app?" (lo que no se mandó queda en el celular) y cierra la sesión | Siempre |
 | Versión del sistema: (versión) | Qué versión de la app tenés | Siempre, abajo |
 
 ### Barra de arriba (todas las pantallas)
@@ -178,7 +187,8 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 |---|---|---|---|
 | Para hacer (n) · Para enterarte (n) | Solapas | **Para hacer**: lo que espera algo tuyo. **Para enterarte**: novedades. El número es lo que falta leer o firmar | Siempre |
 | Hoy, Ayer, Esta semana, Antes | Títulos | Separan los avisos por día. Lo urgente sin leer va primero; si es de otro día, arriba de todo en **Urgente** | Según los avisos que haya |
-| Tarjeta de aviso | Botón | Un círculo de color con un dibujo, qué pasó en letra grande, abajo dónde y cuándo ("Café Belgrano, Cabildo 2100. Mañana a las 09:00"), y al final, chico, hace cuánto llegó y el código. Al tocarla abre el aviso | Una por aviso (los últimos 100 de cada solapa) |
+| "Sin señal · datos de las hh:mm" | Franja amarilla | Se ven los avisos guardados en el celular. Si no hay ninguno guardado: "Sin señal: no hay datos guardados. Probá de nuevo con señal." | Sin señal (ADR 180) |
+| Tarjeta de aviso | Botón | Un círculo de color con un dibujo, qué pasó en letra grande en dos renglones como máximo y con el título acortado ("OT nueva: …", "Préstamo: …", "Devuelta: …"), abajo dónde y cuándo ("Café Belgrano, Cabildo 2100. Mañana a las 09:00"), y al final, chico, hace cuánto llegó y el código. Al tocarla abre el aviso | Una por aviso (los últimos 100 de cada solapa) |
 | Colores del círculo | Dibujo | Rojo: urgente o vencido. Azul: trabajo nuevo o mensaje. Verde: listo. Amarillo: espera tu respuesta o tu firma. Gris: novedad | Siempre |
 | Tarjeta toda roja | Tarjeta | Una urgencia que todavía no abriste | Urgencias sin leer |
 | Punto de color y letra negra | Marca | Falta leerlo, o falta tu firma. Los leídos se ven grises | Sin leer o sin firmar |
@@ -192,7 +202,7 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | Título del aviso | Texto | Qué pasó (por ejemplo "Trabajo nuevo: Cambiar burletes de heladera" o "Urgente: No enfría la cámara") | Siempre |
 | Recibido el dd/mm/aaaa hh:mm | Texto | Cuándo llegó el aviso | Siempre |
 | Mensaje | Texto | El detalle del aviso. En una OT asignada: local, dirección y cuándo ("Café Belgrano, Cabildo 2100. Mañana a las 09:00"); si la OT es sin hora, solo el día (ADR 133). El código (OT-000128) va al lado de la fecha en que llegó | Si el aviso tiene detalle |
-| Confirmo que lo leí | Botón | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer. En una OT asignada, además, frena la alarma: hasta que lo confirmes suena de nuevo cada 2 minutos ("Sin confirmar: …") y a los 5 minutos se avisa a tu jefe de área (ADR 130) | Si todavía no lo confirmaste |
+| Confirmo que lo leí | Botón (grande y primero si el aviso no tiene otro botón) | Registra que leíste el aviso, con la fecha y hora del servidor. No se puede deshacer. En una OT asignada, además, frena la alarma: hasta que lo confirmes suena de nuevo cada 2 minutos ("Sin confirmar: …") y a los 5 minutos se avisa a tu jefe de área (ADR 130) | Si todavía no lo confirmaste |
 | Listo. Quedó registrado que lo leíste. | Mensaje verde | Se guardó la confirmación | Después de tocar Confirmo que lo leí |
 | Leído el dd/mm/aaaa hh:mm | Texto verde | Cuándo confirmaste la lectura | Si ya lo confirmaste |
 | Ver trabajo, Confirmar y firmar, Firmar devolución, Ver mis turnos… | Botón | El mismo botón de la tarjeta: abre lo que hay que hacer y deja el aviso como leído | Si el aviso tiene algo para abrir |
@@ -234,21 +244,24 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | Nombre, Empresa y Rol | Datos | De la persona de la credencial | Si el código existe |
 | Vigente / Inactivo y "Credencial vigente: trabaja en la empresa." / "Esta credencial no está vigente." | Etiqueta y mensaje | Si la persona sigue activa en la empresa en este momento | Si el código existe |
 | Verificada el dd/mm/aa hh:mm | Texto | Cuándo se consultó (hora de Argentina) | Si el código existe |
-| No encontramos esta credencial. | Mensaje rojo | El código no es de ninguna credencial | Si el código no existe |
+| No encontramos esta credencial. | Mensaje rojo, con "Puede estar dada de baja. Pedile a la persona que te muestre la credencial desde su app." | El código no es de ninguna credencial | Si el código no existe |
 
 ### Detalle de la OT
+Se hace toda en una pantalla larga (ADR 180). Abajo queda fija una barra con el paso que sigue y el resultado de lo último que tocaste.
+
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
-| Título, estado y prioridad | Texto e insignias | Datos de la OT (el código va arriba). Si es para atender ya, también **A la guardia** (roja) | Siempre |
-| Local · Programada para · Vence · Descripción · Equipos | Datos | Lo que hay que hacer. **Programada para** muestra fecha y hora, o solo la fecha si la OT es sin hora (ADR 133); en las listas dice "Hoy", "Mañana" o "Mar 22/12" sin hora | Si la OT los tiene |
+| Tarjeta de arriba | Tarjeta | Lo esencial junto: título, estado, prioridad, **Vencida** o **Atrasada 2 h** en rojo (con borde rojo), **A la guardia** si es para atender ya; el local con su dirección, **Programada para** y **Vence** (en rojo si ya venció); **Cómo llegar** y **Llamar** (al contacto que dejó el local); el último mensaje del local y **Avisale al local** con respuestas de un toque (**Voy para allá**, **Llego en 30 minutos**…) | Siempre (los mensajes, si la OT vino de un pedido) |
+| Barra de abajo: **Iniciar** / **Reanudar** / **Pausar** y **Finalizar** | Botones grandes fijos | El paso que sigue según el estado de la OT, siempre a mano | Según el estado |
+| Barra de abajo: mensaje | Aviso con ✕ | "Empezaste la OT.", "Sin señal: lo guardamos y se manda solo cuando vuelva.", un error, o "Faltan 3 cosas para finalizar. Mirá la lista." (se actualiza mientras completás; con todo listo dice "Ya está todo: tocá Finalizar.") | Después de tocar algo |
+| Descripción · Equipos | Datos | Lo que hay que hacer. **Programada para** muestra fecha y hora, o solo la fecha si la OT es sin hora (ADR 133); en las listas dice "Hoy", "Mañana" o "Mar 22/12" sin hora | Si la OT los tiene |
 | Lo que contó el local | Sección | Lo que contó el local al reportar (ADR 137). Mismo título y datos que en el panel (ADR 138). Solo con conexión | OT que nació de un pedido del portal |
 | Peligro: (por ejemplo "Agua cerca de la luz") | Cartel rojo | Avisa que hay un peligro: tomá precauciones antes de tocar nada | Si el local marcó un peligro |
-| Qué pasa · ¿Funciona? · ¿Afecta la venta? · ¿Desde cuándo? · Lo que escribió · Horario para ir · Contacto | Datos | Los síntomas elegidos, si el equipo anda, si les frena la venta, desde cuándo, lo que escribió el local, a qué hora conviene ir y con quién hablar | Si el local los cargó |
-| Llamar | Botón | Llama al teléfono del contacto | Si hay teléfono de contacto |
+| Resumen ("Cámara de frío · No enfría · Frena la venta"), Lo que escribió · Horario para ir · Contacto | Datos | Una línea con el equipo, los síntomas, si anda y si frena la venta; después lo que escribió el local, a qué hora conviene ir y con quién hablar | Si el local los cargó |
 | Fotos (miniaturas) | Imágenes | Al tocar una se abre grande | Si el local mandó fotos |
 | Ver video N | Botón | Abre el video en el reproductor del celular | Uno por cada video del local |
 | "Leé todo lo que hay que hacer. Para completar, tocá Iniciar." · Iniciar | Ayuda y botón | Toma tu ubicación y pasa la OT a En curso. Antes de iniciar los formularios se ven en gris, para leer | OT Asignada |
-| Seguir con la OT | Botón | Vuelve a En curso | OT Pausada o Devuelta |
+| Reanudar | Botón (en la barra de abajo) | Vuelve a En curso | OT Pausada o Devuelta |
 | Un formulario por tarjeta: nombre y estado (Sin empezar, Borrador, Enviado) | Tarjetas | Cada formulario de la OT, dentro de la misma pantalla y separado por una tarjeta con una línea violeta a la izquierda. Se completa ahí mismo (ADR 149) | Si la OT tiene formularios |
 | Comentarios del trabajo · Qué hiciste y cómo quedó (opcional) | Tarjeta y campo | Lo que hiciste, para la oficina | OT En curso |
 | Materiales usados | Tarjeta | Ayuda: "Anotá cuánto usaste de lo que te entregaron y agregá lo demás a mano." Por cada cosa que te entregaron para la OT: el nombre, **Entregado: N** y el campo **Usado (u)**. Si no te entregaron nada: "No te entregaron materiales para esta OT." | OT En curso |
@@ -258,13 +271,13 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | No hay quien firme · Por qué no firmó nadie · Hay quien firme | Botón, campo y botón | Si no hay nadie, tocás **No hay quien firme** y escribís por qué. **Hay quien firme** vuelve a la firma | OT En curso |
 | Firma del técnico | Tarjeta | "Firmás vos, que finalizás la OT." Tu nombre, el recuadro y **Borrar firma** | OT En curso |
 | "Lo que completás se guarda solo en el celular." | Ayuda | Todo lo que vas escribiendo queda guardado en el celular aunque cierres la app | OT En curso |
-| Para finalizar falta: | Cartel rojo | Aparece al tocar **Finalizar** si falta algo. Un botón por cosa: **Completar** (nombre del formulario), **Revisar los materiales usados**, **La firma del local**, **Tu firma**. Al tocarlo te lleva a esa parte | Al finalizar con algo incompleto |
+| Para finalizar falta: | Cartel rojo | Aparece al tocar **Finalizar** si falta algo, y la pantalla baja hasta él. Un botón por cosa: **Completar** (nombre del formulario), **Revisar los materiales usados**, **La firma del local**, **Tu firma**. Al tocarlo te lleva a esa parte. Lo que vas completando queda tachado en verde; con todo listo dice "Ya está todo: tocá Finalizar." | Al finalizar con algo incompleto |
 | Finalizar | Botón | Revisa todo y manda juntos los formularios, el comentario, los materiales y las firmas. La OT pasa a Para validar | OT En curso |
 | Pausar | Botón | Pide el motivo. Los formularios a medio hacer se guardan como borrador | OT En curso |
-| Por qué la pausás · Confirmar · Volver | Campo y botones | Escribís el motivo y confirmás la pausa, o volvés sin pausar | Después de tocar Pausar |
+| Por qué la pausás · Pausar la OT · Volver | Campo y botones (en la barra de abajo) | Escribís el motivo y confirmás la pausa, o volvés sin pausar | Después de tocar Pausar |
 | Mensajes con el local | Sección | La conversación del pedido: la misma que el encargado ve en su portal (ADR 138). Ayuda: "Lo ve el encargado en su portal y le llega un aviso. Si responde, te llega a vos." | OT que nació de un pedido del portal |
 | Mensajes (nombre · fecha y hora · texto) | Lista | Lo que escribieron vos, el local y la oficina; los tuyos van en violeta claro y los avisos del sistema en gris. Si no hay: "Todavía no hay mensajes." | Siempre en la sección |
-| Voy para allá · Llego en 30 minutos · Ya llegué · Quedó funcionando | Botones | Mandan ese mensaje al local con un toque | Siempre en la sección |
+| Voy para allá · Llego en 30 minutos · Ya llegué · Quedó funcionando | Botones | Mandan ese mensaje al local con un toque. Están en la tarjeta de arriba (**Avisale al local**) | OT de un pedido |
 | Escribile al local · Enviar mensaje | Campo y botón | Escribís un mensaje y lo mandás | Siempre en la sección |
 | Mandar una foto | Botón | Abre la cámara; la foto queda en **Fotos y archivos** del pedido (en el portal) y se manda el mensaje "Te mandé una foto del trabajo." | Siempre en la sección |
 | Datos de la OT | Sección | Los mismos datos que el panel: **Mandar a la guardia** (Sí, ahora o No), **Especialidad**, **Creada**, **Iniciada** y **Finalizada** (con "—" si todavía no pasó) | Siempre (sin señal, lo último guardado) |
@@ -283,10 +296,11 @@ Se responden dentro de la OT, en la tarjeta de cada formulario (ADR 149). Ya no 
 | "Podés guardar un borrador y seguir después. Al enviar, ya no se puede cambiar." | Ayuda | Explica la pantalla |
 | Preguntas de texto, número, medición, escala, opciones, Sí / No y checklist (Bien, Mal, No aplica) | Campos | Se responden tocando o escribiendo. Las que no dicen "(opcional)" son obligatorias |
 | Tareas para tildar | Casillas numeradas | Tocá cada tarea cuando la hiciste: queda en verde. Arriba dice "2 de 5 hechas". Si te equivocaste, tocala de nuevo. Podés guardar el borrador y seguir después. Si la lista no dice "(opcional)", hay que tildar todas para enviar ("Faltan tareas por tildar.") | Si el formulario la tiene |
-| Buscar | Campo | En una lista larga, escribí parte del nombre y quedan las que coinciden | Solo en las preguntas de lista desplegable |
+| Lista desplegable | Fichas o campo | Con hasta 5 opciones se ven como fichas para tocar. Con más, el campo **Elegir** abre una hoja desde abajo con **Buscar**: escribí parte del nombre y quedan las que coinciden | Preguntas de lista desplegable |
+| Checklist: Bien · Mal · No aplica | Fichas | Bien en verde, Mal en rojo, No aplica en gris | Preguntas de checklist |
 | Fuera de rango | Insignia | La medición está fuera de lo aceptable |
 | Elegir fecha · Elegir hora | Botones | Abren el calendario o el reloj del celular (24 h). La fecha queda escrita dd/mm/aaaa y la hora hh:mm |
-| Sacar foto · Elegir de la galería | Botones | Agregan una foto (se achica sola) y la muestran en miniatura. Según la pregunta aparece uno o los dos |
+| Sacar foto · O elegir de la galería | Botón y enlace | Agregan una foto (se achica sola) y la muestran en miniatura grande, con ✕ para quitarla y **Deshacer**. Según la pregunta aparece uno o los dos |
 | Adjuntar archivo | Botón | Agrega un PDF, foto, Word o Excel (hasta 4 MB) |
 | Quitar | Botón | Saca esa foto o archivo de la respuesta |
 | Firmar · Usar esta firma · Borrar firma · Firmar de nuevo | Botones | Firmar abre el recuadro; firmás con el dedo y tocás Usar esta firma. "Firmada" cuando ya está |
@@ -406,21 +420,24 @@ cargada, avisa "El local no tiene dirección cargada.".
    tiene, y lo tocás (la foto queda a la vista); si no, queda lo que escribiste.
 4. En **Observaciones (opcional)** aclará lo que haga falta (ejemplo: `Los de puño largo`), también si lo elegiste de la
    lista. Poné la **Cantidad**. Para pedir otra cosa, tocá **Agregar otro**.
-5. En **Fotos (opcional)** tocá **Sacar foto** o **Elegir de la galería** para mostrar lo que necesitás ("Sacale una
-   foto a lo que necesitás (la pieza rota, la etiqueta). Hasta 4."). Cada foto tiene **Quitar foto N**.
+5. En **Fotos (opcional)** tocá **Sacar foto** o **De la galería** para mostrar lo que necesitás ("Sacale una
+   foto a lo que necesitás (la pieza rota, la etiqueta). Hasta 4."). Cada foto tiene **Quitar foto N**; si te equivocaste, **Deshacer**.
 6. Si hace falta ya, tocá **Es urgente**. Podés escribir el **Motivo**.
-7. Tocá **Enviar pedido**. Las fotos quedan en **Fotos y archivos** del pedido (las ve el pañol en el panel). Si
+7. Tocá **Enviar pedido** (abajo, fijo; si falta algo, el aviso aparece al lado del botón). Las fotos quedan en **Fotos y archivos** del pedido (las ve el pañol en el panel). Si
    alguna no sube: "El pedido se envió, pero una foto no se pudo subir."
 **Resultado:** en **Mis pedidos** ves cada pedido con su estado: En preparación, En compras, Para retirar,
-Entregada, Rechazada o Cancelada.
+Entregada, Rechazada o Cancelada. Los que están **Para retirar** van con borde verde, "Listo para retirar en (lugar)" y el botón
+**Ya lo retiré, firmar**. Sin señal el pedido se guarda en el celular ("Sin señal: guardamos el pedido y se manda solo cuando vuelva."),
+aparece como **Sin enviar** y se manda solo con señal (ADR 180).
 Si el pañol te dio una parte, abajo de cada renglón ves qué te dieron, qué tenés para retirar y qué falta (ejemplo:
 "Te dieron 4 · Para retirar 2 · Falta 4"). Cuando te dieron todo, esa línea desaparece. Datos demo: SOL-000008 de
 `tecnico@demo.gior` ("Te dieron 4 · Falta 6" en Cinta aisladora).
 
 ### Ver lo que tengo a cargo
 1. En el **Inicio** tocá **Herramientas y EPP** (la burbuja roja dice cuántas cosas hay para revisar).
-**Resultado:** las herramientas que tenés asignadas o prestadas, con su foto si tienen y la fecha para devolver. Las vencidas se marcan
-**Vencida** en rojo. Arriba, **Entregas por confirmar** (con **Por confirmar** y el botón **Confirmar y firmar**) si te dieron algo
+**Resultado:** las herramientas que tenés asignadas o prestadas, con su foto si tienen y la fecha para devolver. Si hay vencidas, arriba
+un cartel rojo "Tenés que devolver N herramienta(s)" con cómo devolverlas, y cada una va con borde rojo y **Vencida**. Sin señal se ve lo
+guardado con "Sin señal · datos de las hh:mm". Arriba, **Entregas por confirmar** (con **Por confirmar** y el botón **Confirmar y firmar**) si te dieron algo
 (EPP, ropa, insumos o una herramienta, que dice **Prestada** o **Asignada**) que todavía no firmaste. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
 y **Hay que reponer** o **Reponer pronto** cuando corresponde.
 
@@ -461,7 +478,7 @@ queda sin leer.
 **Captura:** `tecnicos/app/aviso`, `tecnicos/app/avisos`, `tecnicos/app/aviso-confirmado`
 
 ### Empezar una OT
-1. En el **Inicio** tocá **Almanaque** y el día de la OT (o la tarjeta **Lo que sigue**), y después la OT.
+1. En el **Inicio** tocá **Mis OT** y el día de la OT (o la tarjeta **Lo que sigue**), y después la OT.
 2. Tocá **Iniciar**. La primera vez el celular pide permiso de ubicación: tocá **Permitir**.
 **Resultado:** aviso "Empezaste la OT." y el estado pasa a **En curso**. Tu ubicación queda en el historial de la OT.
 **Captura:** `tecnicos/app/iniciar`
@@ -487,18 +504,21 @@ queda sin leer.
 ### Finalizar una OT
 1. En la OT en curso, con todo completo, tocá **Finalizar** (abajo de todo).
 2. Si falta algo aparece **Para finalizar falta:**; tocá cada botón para ir a esa parte, completala y volvé a tocar **Finalizar**.
-**Resultado:** aviso "Finalizaste la OT."; en el Almanaque pasa a Finalizada y queda para que la valide el jefe de área.
+**Resultado:** aviso "Finalizaste la OT."; en Mis OT pasa a Finalizada y queda para que la valide el jefe de área.
 En el panel, la OT muestra el **Cierre del técnico**. Sin señal: "Sin señal: lo guardamos y se manda solo cuando vuelva."
 **Captura:** `tecnicos/app/finalizar`, `tecnicos/app/finalizar-falta`
 
 ### Trabajar sin señal
-1. Sin señal, abrí la app como siempre: ves lo último que bajó y arriba el aviso "Sin señal: ves lo último que bajó (hora)."
-2. Iniciá, pausá, completá formularios (con fotos y firma) y finalizá igual que con señal.
-**Resultado:** aviso "Sin señal: lo guardamos y se manda solo cuando vuelva."; la OT muestra **Sin enviar** y en
-el Inicio y en el Almanaque aparece "Cambios sin enviar (se mandan solos con señal): N". Cuando vuelve la señal se manda todo solo, en
+1. Sin señal, abrí la app como siempre: entra sola con la última empresa y en cada pantalla (Inicio, Mis OT, la OT, Avisos,
+   Herramientas y EPP, Mis pedidos, Informe diario) ves lo guardado con una franja amarilla "Sin señal · datos de las hh:mm · 2 cambios
+   por enviar". Si de algo no hay nada guardado, lo dice ("no hay datos guardados") en lugar de mostrarlo vacío (ADR 180).
+2. Iniciá, pausá, completá formularios (con fotos y firma), finalizá y pedí materiales igual que con señal.
+**Resultado:** aviso "Sin señal: lo guardamos y se manda solo cuando vuelva."; la OT y el pedido muestran **Sin enviar** y la
+franja cuenta los cambios por enviar. Cuando vuelve la señal se manda todo solo, en
 el orden en que lo hiciste y con la hora en que lo hiciste.
 3. Si algo no se pudo aplicar (por ejemplo, cancelaron la OT mientras no tenías señal), aparece en rojo
-"No se pudo enviar: …" con el motivo. Leelo y tocá **Entendido**.
+"No se pudo enviar: …" con el motivo. Leelo y tocá **Volver a mandar**. Si ya no hace falta, tocá **Descartar** y después **Sí, descartar**: se borra.
+Si lo que falló fue el sistema y no lo que hiciste, no tenés que hacer nada: se vuelve a mandar solo.
 **Captura:** `tecnicos/app/sin-senal`, `tecnicos/app/sin-enviar`, `tecnicos/app/no-se-envio`
 
 ### Actualizar la app
@@ -595,7 +615,8 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 | Sin señal: ves lo último que bajó (hh:mm). | No hay conexión | Nada: trabajá igual |
 | Sin señal: lo guardamos y se manda solo cuando vuelva. | Hiciste algo sin conexión | Nada: se manda solo |
 | Cambios sin enviar (se mandan solos con señal): N | Quedan cosas por mandar | Buscá señal o esperá |
-| No se pudo enviar: … | La base no aceptó lo guardado (dice por qué) | Leelo, tocá **Entendido** y avisale al jefe de área si hace falta |
+| No se pudo enviar: … | El sistema no aceptó lo guardado (dice por qué) | Leelo y tocá **Volver a mandar**. Si vuelve a salir, avisale al jefe de área antes de tocar **Descartar** |
+| El sistema no respondió. Probá de nuevo en un rato. | Falló el sistema, no tu señal | Esperá un rato y probá de nuevo; lo guardado en el celular se manda solo |
 | La hora del celular no es válida. Revisá la fecha y la hora del teléfono. | El celular tiene mal la fecha | Corregí la fecha del teléfono |
 | Usuario o contraseña incorrectos. Revisalos y probá de nuevo. | Datos mal escritos o vacíos | Revisalos (usá el ojo) |
 | No pudimos conectarnos. Revisá la señal y probá de nuevo. | Sin internet | Buscá señal y tocá Probar de nuevo o tirá hacia abajo |

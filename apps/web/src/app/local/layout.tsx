@@ -75,7 +75,14 @@ export default async function LayoutLocal({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
-      <main id="contenido" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-6">
+      {/*
+        Columna centrada pensada para el celular (ADR 068, excepción al ADR 026 documentada en el ADR 181). La
+        pantalla que marca data-ancho="amplio" (el pedido) usa más ancho en computadora para ir en dos columnas.
+      */}
+      <main
+        id="contenido"
+        className="gior-portal mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-6 lg:has-[[data-ancho=amplio]]:max-w-6xl"
+      >
         <BotonVolver />
         {children}
       </main>

@@ -34,6 +34,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Crear herramienta / Guardar | Botón | Guarda | — |
 
 ### Ficha de la herramienta
+Las acciones van en pestañas (ADR 184): **Prestar o asignar**, **Extender préstamo**, **Devolución**, **Cambiar de lugar**, **Cambiar estado**; se ven solo las que corresponden al estado. Tocá la pestaña y completá.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Foto | Sección | La última foto de la herramienta: "De la auditoría del 24/12/2026" o "Cargada el …" (vale la más nueva). Tocala para verla grande. **Subir foto** / **Cambiar foto** la guardan apenas la elegís. **Quitar foto** pide confirmar (**Quitar**): si la habías cargado vos, vuelve la de la auditoría; la de la auditoría no se borra, solo deja de mostrarse | Si tiene foto; los botones y el recuadro sin foto, solo con `herramientas.administrar` |
@@ -41,7 +42,7 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 | Historial | Sección que se abre | Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. Cerrado, avisa **Falta la firma**. Entregas, **Recibida y firmada**, **No la recibió**, devoluciones (**Falta la firma** hasta que el técnico firma), **Devolución firmada**, **No está de acuerdo con la devolución**, préstamos extendidos, cambios de estado y de lugar, con firma y huella SHA-256. Vacío: "Todavía no hay movimientos." | Siempre |
 | Comprobante en PDF | Enlace (en el Historial) | Abre el comprobante de esa entrega o devolución firmada, para imprimir o guardar como PDF (ver comprobantes.md) | En movimientos sin firma |
 | Prestar o asignar: Técnico (lista desplegable con Buscar), Asignación o préstamo, Devolver antes del, Motivo, Entregar herramienta | Campos y botón | Entrega la herramienta. Al técnico le llega a su app: confirma que la recibió y firma ahí | Pañol, con la herramienta "Disponible" |
-| **Por confirmar** | Insignia celeste | Se la diste y todavía no la firmó en su app ("Esperando que el técnico confirme y firme en su app.") | Hasta que firma |
+| **Por confirmar** | Insignia amarilla con reloj | Se la diste y todavía no la firmó en su app ("Esperando que el técnico confirme y firme en su app.") | Hasta que firma |
 | Devolución: Cómo volvió, Notas, Registrar devolución | Campos y botón | Registra la devolución. Al técnico le llega a su app para firmarla. Si nunca firmó que la recibió, no hace falta ("Todavía no firmó que la recibió: no hace falta su firma.") | Pañol, si alguien la tiene |
 | Extender préstamo: Nueva fecha de devolución, Motivo, Extender préstamo | Campos y botón | Corre la fecha de devolución | Pañol, si está prestada |
 | Cambiar de lugar: Nuevo lugar (lista desplegable con Buscar), Motivo, Cambiar de lugar | Campos y botón | Pasa la herramienta a otro pañol, depósito o taller | Pañol, si nadie la tiene |
@@ -65,6 +66,19 @@ vuelve. Darla de alta y entregarla son dos pasos distintos. Todo con la firma de
 **Resultado:** "Listo. Se guardó la herramienta." Queda "Disponible" en su lugar. Todavía no la tiene nadie: para dársela a un técnico, ver "Prestar o asignar".
 **Captura:** `gestion/herramientas/nueva`
 
+### Entregar varias herramientas en el mostrador (pañol, ADR 184)
+Materiales › **Entregar** (`/admin/herramientas/entregar`), o el botón **Entregar** arriba en Herramientas.
+1. **1. Técnico:** elegí al técnico (la lista tiene **Buscar**).
+2. **2. Herramientas:** en **Código o QR** escribí el código y tocá Enter, o usá el lector o la cámara (ayuda: "Escribí el código y tocá Enter, o usá el lector o la cámara."). El código se encuentra igual sin ceros ni guiones (`tal1` = `TAL-01`). Si no la encontrás por código, usá **O buscala por nombre**.
+   - Mensajes: "Se agregó TAL-02.", "No encontramos "…". Revisá el código.", "TAL-01 no está disponible: Prestada." y "TAL-02 ya está en la lista.". Cada una se saca con su ✕.
+3. **3. Cómo se entrega:** **Asignación o préstamo**; si es préstamo, **Devolver antes del** y, si querés, el **Motivo**.
+4. **4. Firma:** si el técnico está en el mostrador, deja elegido **Firma acá** y que firme en el recuadro ("Que el técnico firme en el recuadro."). Si no, elegí que firme en su app.
+5. Tocá **Entregar (N)**.
+**Resultado con firma acá:** "Se entregaron 2 herramientas a Tomás Técnico, con su firma." En el historial de cada una dice **Recibida y firmada** y "Firmó en el mostrador".
+**Resultado en la app:** "Se entregaron 2 herramientas a Tomás Técnico. Falta que firme en su app." Se hace todo junto: si una no se puede, no se entrega ninguna.
+Después: **Entregar otras** (vacía la pantalla) o **Entregar artículos** (stock).
+**Captura:** `gestion/herramientas/mostrador`
+
 ### Prestar o asignar (pañol)
 1. Abrí la herramienta "Disponible".
 2. En **Prestar o asignar**, elegí el **Técnico** y **Asignación o préstamo**.
@@ -84,7 +98,8 @@ recibió, vuelve a estar "Disponible" y te llega qué pasó.
 
 ### Recibir la devolución (pañol)
 1. Abrí la herramienta.
-2. En **Devolución**, elegí **Cómo volvió**: Volvió bien, Dañada, Incompleta o No la devolvió.
+2. En la pestaña **Devolución**, elegí **Cómo volvió**: Volvió bien, Dañada, Incompleta o No la devolvió. No viene nada elegido: si tocás Registrar sin elegir, dice "Elegí cómo volvió.".
+   Si el técnico está acá, tildá **El técnico está acá: firma ahora** y que firme en el recuadro: "Listo. Se registró la devolución con la firma del técnico.".
 3. Si no volvió bien, contá qué pasó en **Notas** (ejemplo: `Se trabó el mecanismo`).
 4. Tocá **Registrar devolución**. Acá no firma nadie.
 **Resultado:** "Listo. Le avisamos al técnico para que firme la devolución en su app." No hay que esperar la firma: vuelve a su
@@ -93,6 +108,14 @@ En el **Historial** dice **Falta la firma** (se ve también cerrado) hasta que e
 comprobante. Si no está de acuerdo, queda anotado lo que contó y te llega el aviso.
 Si no la devolvió, o nunca había firmado que la recibió, no firma: "Listo. Se registró la devolución.".
 **Captura:** `gestion/herramientas/devolver`
+
+### Deshacer una devolución mal cargada (pañol, ADR 184)
+Después de registrar una devolución aparece "Se registró la devolución: Dañada." con el botón **Deshacer devolución** (ayuda:
+"Si te equivocaste, deshacela y registrala de nuevo. Se puede en las 24 h, antes de que el técnico la firme.").
+1. Tocá **Deshacer devolución**.
+**Resultado:** "Se deshizo la devolución. Vuelve a estar a cargo de Tomás Técnico." En el historial queda **Devolución deshecha** (no se borra nada). Registrala de nuevo como corresponde.
+No aparece si ya pasaron 24 h, si el técnico ya la firmó o si la herramienta tuvo otro movimiento después.
+**Captura:** `gestion/herramientas/deshacer-devolucion`
 
 ### Cambiar de lugar (pañol)
 1. Abrí una herramienta que nadie tenga.

@@ -44,9 +44,9 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 | Elemento (texto exacto) | Tipo | Qué hace |
 |---|---|---|
 | Una tarjeta por programa | Sección | Auditorías por mes, Horario, Próxima, Técnicos e insignia "Activa" o "Pausada" |
-| Editar | Desplegable | Abre el mismo formulario para cambiarlo |
-| Nombre, Auditorías por mes, Horas para responder, Desde la hora, Hasta la hora, Activa (se manda sola) | Campos | Cuántos controles por mes (1 a 8), en qué horario y cuánto tiempo tienen (24 a 168 h) |
-| Técnicos | Casillas | Sin tildar ninguno, va a todos los técnicos |
+| Editar | Botón (con lápiz) | Abre el mismo formulario para cambiarlo |
+| Nombre, Auditorías por mes, Horas para responder, Desde la hora, Hasta la hora, Activa (se manda sola) | Campos | **Activa** viene tildada en un programa nuevo (ADR 184). | Cuántos controles por mes (1 a 8), en qué horario y cuánto tiempo tienen (24 a 168 h) |
+| Técnicos | Casillas | "Si no tildás ninguno, va a todos los técnicos." (acá no hay casilla Todos los técnicos) |
 | Guardar programa | Botón | Guarda y calcula la próxima fecha |
 
 ## Acciones
@@ -62,10 +62,12 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 ### Revisar una respuesta
 1. Abrí la auditoría (tocá la fecha) y tocá el nombre del técnico con "Para revisar".
 2. En cada herramienta compará la **Foto anterior** con la **Foto nueva**.
-3. Si está bien, tocá **Aceptar**. Si hay algo raro, escribí la **Nota del pañol** y tocá **Observar**.
+3. Arriba, **Aceptar las N bien** (con una sola, **Aceptar la correcta**) acepta de una vez las que el técnico tiene y están bien ("Las que el técnico tiene y están bien se aceptan juntas. Las demás, una por una."); queda "Listo. Se aceptaron las que estaban bien.". Para las demás: si está bien, tocá **Aceptar**. Si hay algo raro, escribí la **Nota del pañol** y tocá **Observar**.
 4. Si una herramienta del pañol volvió dañada o se perdió, abrila (tocá su nombre) y registrá el cambio en su ficha.
 **Resultado:** "Se guardó la revisión.", en la misma tarjeta (las tarjetas no cambian de lugar). Cuando están todas revisadas, la respuesta queda "Revisada" y al técnico le llega un aviso.
 **Captura:** `gestion/auditorias/revisar`
+
+La ubicación de envío y la de cada herramienta se ven como **Ver en el mapa** (con cuánto puede errar, ejemplo "Ver en el mapa (±12 m)"), no como números.
 
 ### Ver qué no está en orden
 1. Abrí la auditoría.

@@ -65,3 +65,14 @@
 main:has([data-miga]) [data-volver] {
   display: none;
 }
+
+/*
+ * Portal del encargado (ADR 181): campos y listas de 48 px de alto en todos los anchos, para el dedo (doc 11 §4.2).
+ * min-height manda sobre la altura fija de los componentes (h-11 / sm:h-10).
+ */
+.gior-portal input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='file']),
+.gior-portal select,
+.gior-portal button[aria-haspopup='listbox'],
+.gior-portal [role='combobox'] {
+  min-height: 3rem;
+}

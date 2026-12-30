@@ -8,10 +8,13 @@ import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { FotoGuardada } from '@/components/foto-guardada';
 import { Pantalla } from '@/components/pantalla';
+import { Resultado } from '@/components/resultado';
+import { useDeshacer } from '@/components/deshacer';
+import { encolar, guardarAdjuntoLocal } from '@/lib/cola';
 import { achicarFoto, subirArchivo } from '@/lib/archivos';
 import { catalogo, pedirMateriales, type ArticuloApp } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
-import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
+import { ALTO_TACTIL, SEPARACION_BOTONES, colores, espacio, letra } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { CATEGORIAS, prepararRenglones, type CategoriaPedido, type RenglonPedido } from '@/utils/materiales';
 
@@ -36,7 +39,8 @@ function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; 
 
 /** Pedir materiales desde la app (ADR 069): categoría, qué y cuánto, y si es urgente. Desde una OT queda unida a ella. */
 export default function Pedir() {
-  const { empresa } = useSesion();
+  const { empresa, sesion } = useSesion();
+  const [franjaDeshacer, ofrecerDeshacer] = useDeshacer();
   const { ot, otCodigo, motivo: motivoInicial, tarea } = useLocalSearchParams<{ ot?: string; otCodigo?: string; motivo?: string; tarea?: string }>();
   const [categoria, setCategoria] = useState<CategoriaPedido>('repuesto');
   const [renglones, setRenglones] = useState<RenglonPedido[]>([{ ...VACIO }]);
@@ -65,8 +69,27 @@ export default function Pedir() {
     }
     setEnviando(true);
     setError(null);
+    const datos = { categoria, otId: ot ?? null, tareaId: tarea ?? null, urgente, motivo: motivo.trim() || null, items: p.items };
     try {
-      const id = await pedirMateriales(empresa.id, { categoria, otId: ot ?? null, tareaId: tarea ?? null, urgente, motivo: motivo.trim() || null, items: p.items });
+      let id: string;
+      try {
+        id = await pedirMateriales(empresa.id, datos);
+      } catch (e) {
+        if (!esSinConexion(e) || !sesion) throw e;
+        // Sin señal (ADR 180): queda en la cola de envío, como las OT, y se manda solo cuando vuelve.
+        const copias: { uri_local: string; nombre: string }[] = [];
+        for (const [n, uri] of fotos.entries()) {
+          try {
+            const c = guardarAdjuntoLocal(uri, `foto-${n + 1}.jpg`);
+            copias.push({ uri_local: c.uri_local, nombre: `foto-${n + 1}.jpg` });
+          } catch {
+            // Si la foto no se puede copiar, el pedido igual se guarda.
+          }
+        }
+        encolar(sesion.user.id, { tipo: 'pedido', ...datos, fotos: copias });
+        router.replace({ pathname: '/materiales', params: { enCola: '1' } });
+        return;
+      }
       // Las fotos se suben a la solicitud ya creada; si alguna falla, el pedido igual queda hecho.
       let fallo = false;
       for (const [n, uri] of fotos.entries()) {
@@ -78,7 +101,7 @@ export default function Pedir() {
       }
       router.replace({ pathname: '/materiales', params: { creada: '1', ...(fallo ? { fotoFallo: '1' } : {}) } });
     } catch (e) {
-      setError(esSinConexion(e) ? textos.mensajes.sinConexion : mensajeError(e));
+      setError(mensajeError(e));
       setEnviando(false);
     }
   };
@@ -98,10 +121,18 @@ export default function Pedir() {
   };
 
   return (
-    <Pantalla>
+    <Pantalla
+      abajo={
+        <>
+          {error ? <Resultado tono="peligro" texto={error} alCerrar={() => setError(null)} /> : null}
+          <Boton grande onPress={enviar} cargando={enviando}>
+            {textos.botones.enviarPedido}
+          </Boton>
+        </>
+      }
+    >
       {ot && otCodigo ? <Aviso tono="info">{`${textos.etiquetas.paraLaOt}: ${otCodigo}`}</Aviso> : null}
       {tarea ? <Aviso tono="info">{textos.mensajes.pedidoDeTarea}</Aviso> : null}
-      {error ? <Aviso tono="peligro">{error}</Aviso> : null}
       <Text style={estilos.etiqueta}>{textos.etiquetas.categoria}</Text>
       <View style={estilos.grilla}>
         {CATEGORIAS.map((c) => (
@@ -167,26 +198,37 @@ export default function Pedir() {
       {fotos.map((uri, n) => (
         <View key={uri} style={estilos.foto}>
           <Image source={{ uri }} style={estilos.miniatura} accessibilityLabel={`${textos.etiquetas.fotos} ${n + 1}`} />
-          <Boton variante="secundario" onPress={() => setFotos((fs) => fs.filter((_, j) => j !== n))}>
-            {`${textos.botones.quitarFoto} ${n + 1}`}
-          </Boton>
+          <View style={{ flex: 1 }}>
+            <Boton
+              variante="secundario"
+              onPress={() => {
+                const antes = fotos;
+                setFotos((fs) => fs.filter((_, j) => j !== n));
+                ofrecerDeshacer(textos.tecnicos.fotoQuitada, () => setFotos(antes));
+              }}
+            >
+              {`${textos.botones.quitarFoto} ${n + 1}`}
+            </Boton>
+          </View>
         </View>
       ))}
+      {franjaDeshacer}
       {fotos.length < MAX_FOTOS ? (
-        <View style={estilos.grilla}>
-          <Boton variante="secundario" onPress={() => void sumarFoto('camara')}>
-            {textos.botones.sacarFoto}
-          </Boton>
-          <Boton variante="secundario" onPress={() => void sumarFoto('galeria')}>
-            {textos.botones.elegirFoto}
-          </Boton>
+        <View style={estilos.dosBotones}>
+          <View style={{ flex: 1 }}>
+            <Boton variante="secundario" onPress={() => void sumarFoto('camara')}>
+              {textos.botones.sacarFoto}
+            </Boton>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Boton variante="secundario" onPress={() => void sumarFoto('galeria')}>
+              {textos.tecnicos.galeria}
+            </Boton>
+          </View>
         </View>
       ) : null}
       <Opcion texto={textos.etiquetas.esUrgente} elegida={urgente} onPress={() => setUrgente(!urgente)} />
       <Campo etiqueta={textos.etiquetas.motivo} opcional value={motivo} onChangeText={setMotivo} maxLength={500} multiline />
-      <Boton onPress={enviar} cargando={enviando}>
-        {textos.botones.enviarPedido}
-      </Boton>
     </Pantalla>
   );
 }
@@ -195,8 +237,9 @@ const estilos = StyleSheet.create({
   etiqueta: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
   ayuda: { fontSize: letra.chica, color: colores.texto2 },
   foto: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
-  miniatura: { width: 72, height: 72, borderRadius: 6, backgroundColor: colores.borde },
-  grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
+  miniatura: { width: 96, height: 96, borderRadius: 6, backgroundColor: colores.borde },
+  grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: SEPARACION_BOTONES },
+  dosBotones: { flexDirection: 'row', gap: SEPARACION_BOTONES },
   opcion: {
     minHeight: ALTO_TACTIL,
     justifyContent: 'center',

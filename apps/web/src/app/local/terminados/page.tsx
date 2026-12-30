@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { Boton, Campo, Entrada, textos } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { codigoTicket } from '@/componentes/estados';
-import { datosPortal } from '../portal';
+import { conEstado, datosPortal } from '../portal';
 import { TERMINADOS_POR_PAGINA, coincideBusqueda } from '@/lib/portal';
 import { TarjetaPedido } from '../TarjetaPedido';
 
@@ -25,7 +25,7 @@ export default async function PaginaTerminados({ searchParams }: { searchParams:
     .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
   const paginas = Math.max(1, Math.ceil(terminados.length / TERMINADOS_POR_PAGINA));
   const pagina = Math.min(paginas, Math.max(1, Number.parseInt(q.pagina ?? '1', 10) || 1));
-  const visibles = terminados.slice((pagina - 1) * TERMINADOS_POR_PAGINA, pagina * TERMINADOS_POR_PAGINA);
+  const visibles = await conEstado(repo, empresa.id, terminados.slice((pagina - 1) * TERMINADOS_POR_PAGINA, pagina * TERMINADOS_POR_PAGINA));
   const enlace = (p: number) => `/local/terminados?${new URLSearchParams({ ...(busqueda ? { q: busqueda } : {}), pagina: String(p) })}`;
 
   return (
@@ -45,8 +45,8 @@ export default async function PaginaTerminados({ searchParams }: { searchParams:
         <p className="text-texto-2">{busqueda ? textos.mensajes.sinTerminadosBusqueda : textos.mensajes.sinTerminados}</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {visibles.map((t) => (
-            <TarjetaPedido key={t.id} ticket={t} variosLocales={variosLocales} />
+          {visibles.map((p) => (
+            <TarjetaPedido key={p.ticket.id} pedido={p} variosLocales={variosLocales} />
           ))}
         </ul>
       )}

@@ -323,9 +323,9 @@ export default async function PaginaSeguimiento({
                         {p.respondidoEn ? (
                           <span className="numeros">{horaDe(p.respondidoEn)}</span>
                         ) : esperandoPedido(p.respondidoEn, p.pedidoEn) ? (
-                          <Insignia tono="info">{p.pushEstado === 'sin_celular' ? textos.estados.sinCelular : textos.estados.esperandoUbicacion}</Insignia>
+                          <Insignia tono="alerta">{p.pushEstado === 'sin_celular' ? textos.estados.sinCelular : textos.estados.esperandoUbicacion}</Insignia>
                         ) : (
-                          <Insignia tono="alerta">{p.pushEstado === 'sin_celular' ? textos.estados.sinCelular : textos.estados.sinRespuestaUbicacion}</Insignia>
+                          <Insignia tono="peligro">{p.pushEstado === 'sin_celular' ? textos.estados.sinCelular : textos.estados.sinRespuestaUbicacion}</Insignia>
                         )}
                       </td>
                       <td className="py-2 pr-4">

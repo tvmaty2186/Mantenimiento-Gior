@@ -8,9 +8,8 @@ async function crearFormulario(page: Page, nombre: string) {
   await page.getByRole('button', { name: 'Crear formulario' }).click();
   await expect(page).toHaveURL(/\/admin\/formularios\/frm-.+/);
   await expect(page.getByRole('heading', { level: 1, name: nombre })).toBeVisible();
-  // Uno nuevo empieza por Configuración (ADR 175).
-  await expect(page.getByRole('tab', { name: 'Configuración' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('button', { name: 'Ir a Preguntas' }).click();
+  // Uno nuevo abre directo en Preguntas (ADR 184).
+  await expect(page.getByRole('tab', { name: 'Preguntas' })).toHaveAttribute('aria-selected', 'true');
 }
 
 test.describe('Formularios', () => {

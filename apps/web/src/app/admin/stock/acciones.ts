@@ -129,3 +129,61 @@ export async function moverStock(_previo: EstadoStock, formulario: FormData): Pr
   }
   redirect(`/admin/stock/articulos/${r.data.articuloId}?${res.datos.grupoId ? 'movimiento' : 'sinCambios'}=1`);
 }
+
+/** Movimiento con varios renglones (ADR 184). */
+export interface EstadoMovimientos extends EstadoStock {
+  listo?: { renglones: number; hechos: number; vez: number };
+}
+
+const MAL_CANTIDAD = 'Poné una cantidad mayor que cero (hasta 2 decimales).';
+
+/**
+ * Un remito o un recuento con varios artículos, todo o nada (ADR 184). Si vino desde la ficha de un artículo (un solo
+ * renglón) vuelve a la ficha; si es un egreso a una OT, a la OT; si no, se queda en la pantalla para registrar otro.
+ */
+export async function moverStockVarios(previo: EstadoMovimientos, formulario: FormData): Promise<EstadoMovimientos> {
+  const errores: Record<string, string> = {};
+  const tipo = String(formulario.get('tipo') ?? '');
+  if (!['ingreso', 'egreso', 'ajuste', 'transferencia'].includes(tipo)) errores.tipo = 'Elegí el tipo de movimiento.';
+  const depositoId = String(formulario.get('depositoId') ?? '');
+  if (!depositoId) errores.depositoId = 'Elegí el depósito.';
+  const destinoId = tipo === 'transferencia' ? String(formulario.get('destinoId') ?? '') || null : null;
+  if (tipo === 'transferencia' && (!destinoId || destinoId === depositoId)) errores.destinoId = 'Elegí otro depósito como destino.';
+  const otId = tipo === 'egreso' ? String(formulario.get('otId') ?? '') || null : null;
+  const motivo = String(formulario.get('motivo') ?? '').trim().slice(0, 300) || null;
+  if (tipo === 'ajuste' && !motivo) errores.motivo = 'Contá el motivo del ajuste.';
+  const renglones: Array<{ articuloId: string; cantidad: number }> = [];
+  const claves = formulario.getAll('renglon').map(String);
+  claves.forEach((k) => {
+    const articuloId = String(formulario.get(`articuloId-${k}`) ?? '');
+    const texto = String(formulario.get(`cantidad-${k}`) ?? '').trim();
+    // Un renglón vacío al final no cuenta.
+    if (!articuloId && !texto && claves.length > 1) return;
+    if (!articuloId) errores[`articulo-${k}`] = 'Elegí el artículo.';
+    const n = Number(texto.replace(',', '.'));
+    if (texto === '' || !Number.isFinite(n) || n < 0 || (tipo !== 'ajuste' && n === 0) || n > 9_999_999 || Math.round(n * 100) / 100 !== n) {
+      errores[`cantidad-${k}`] = MAL_CANTIDAD;
+    }
+    if (articuloId && renglones.some((r) => r.articuloId === articuloId)) errores[`articulo-${k}`] = 'Ya está en otro renglón.';
+    renglones.push({ articuloId, cantidad: n });
+  });
+  if (renglones.length === 0) errores.renglones = 'Agregá al menos un artículo.';
+  if (Object.keys(errores).length > 0) return { errores, mensaje: 'Revisá los campos marcados.' };
+  const { empresa } = await contexto();
+  if (!empresa) return { mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const res = await repo.moverStockVarios(empresa.id, {
+    tipo: tipo as 'ingreso' | 'egreso' | 'ajuste' | 'transferencia', depositoId, destinoId, otId, motivo, renglones,
+  });
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/stock', 'layout');
+  if (otId) {
+    revalidatePath(`/admin/ordenes/${otId}`);
+    redirect(`/admin/ordenes/${otId}?repuesto=1`);
+  }
+  // Un solo artículo: a su ficha, donde se ve cómo quedó (como antes). Varios: la pantalla queda lista para otro.
+  if (renglones.length === 1) {
+    redirect(`/admin/stock/articulos/${renglones[0]!.articuloId}?${res.datos.hechos ? 'movimiento' : 'sinCambios'}=1`);
+  }
+  return { listo: { renglones: renglones.length, hechos: res.datos.hechos, vez: (previo.listo?.vez ?? 0) + 1 } };
+}

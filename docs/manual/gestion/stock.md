@@ -17,6 +17,15 @@
 | Registrar | Botón | Guarda el movimiento | — |
 
 ## Acciones
+### Cargar varios artículos juntos (ADR 184)
+1. Elegí el **Tipo de movimiento** (ejemplo: Ingreso) y el **Depósito**; valen para todos los renglones ("Un renglón por artículo. Tipo, depósito y motivo valen para todos.").
+2. En **Artículo** elegí el primero y escribí la **Cantidad**. Abajo dice cuánto hay en ese depósito y cuánto va a quedar; si no alcanza, avisa.
+3. Tocá **Agregar renglón** para el siguiente (**Artículo 2**, **Cantidad 2**…). Cada renglón se saca con **Quitar renglón N** (✕).
+4. Tocá **Registrar (N)**.
+**Resultado:** "Se registró el movimiento de 2 artículos." con **Ver stock** y **Registrar otro**. Se guarda todo junto: si un renglón falla, no se guarda ninguno.
+Con un solo renglón funciona como antes y lleva a la ficha del artículo.
+**Captura:** `gestion/stock/varios-renglones`
+
 ### Pasar un artículo a la camioneta de un técnico
 1. Tocá **Registrar movimiento**.
 2. En **Tipo de movimiento** elegí `Transferencia a otro depósito`.
@@ -51,8 +60,11 @@ apareciendo al final de la lista.
 ### Cargar muchos artículos desde Excel
 1. Entrá en Configuración › **Importar**.
 2. En **Qué querés importar** elegí **Artículos de stock**. Ayuda: "El código no se repite. Categorías: Repuesto, Insumo, Herramienta, EPP, Ropa de trabajo u Otro."
-3. Tocá **Descargar plantilla**, completala (Código y Nombre son obligatorios; Categoría, Unidad, Marca, Stock mínimo, Descripción y Reposición cada (días), para ropa y EPP, son optativos) y subila.
-4. Tocá **Revisar archivo**: muestra cada fila con problemas (ejemplo: "El código "BUR-01" ya existe en el sistema."). Si todo está bien, tocá **Importar**: "Se importaron 2 artículos.".
+3. Abrí **Qué columnas lleva** para ver cada columna, si es obligatoria, un ejemplo y qué se puede poner.
+4. Tocá **Descargar plantilla**: trae la hoja **Datos** solo con los títulos (sin filas de ejemplo) y la hoja **Cómo completar** con lo mismo ("Completá la hoja Datos desde la fila 2, sin cambiar los títulos. Las columnas con * son obligatorias."). Completala y subila.
+5. Tocá **Revisar archivo** (sin archivo: "Elegí un archivo para revisarlo."). Arriba dice cuántas están **listas para importar**, cuántas **con problemas** y cuántas **ya existen: se saltean**. Cada fila con problemas dice qué tiene (ejemplo: "Código: falta.").
+6. Tocá **Importar (N)**: entran las buenas y las que ya existen se saltean. "Se importaron 2 artículos." y, si quedaron, "Quedó 1 fila sin importar: corregila y subila de nuevo.".
+7. **Bajar las que fallan** baja un Excel solo con esas filas y una columna **Problema**: corregilas y subilo de nuevo (ADR 184).
 
 **Locales:** la plantilla trae **Nombre**, Código, Dirección, Teléfono, Horario, Latitud, Longitud, Radio (m), **Marca**,
 **Localidad**, **Razón social** y **CUIT**. También se acepta una planilla con las columnas *Marca, Local, Localidad,
@@ -75,7 +87,7 @@ sin mandar. Mail y teléfono pueden quedar vacíos: el enlace va después por Wh
 importar.** Después, en **Personal**, abrí a cada persona y tocá **Enlace por WhatsApp** (elegís el contacto en
 WhatsApp). Hace falta **Invitar usuarios**.
 
-El código se guarda en mayúsculas. Sin categoría queda **Repuesto**; sin unidad, `u`; sin mínimo, 0. Se importa todo o nada.
+El código se guarda en mayúsculas. Sin categoría queda **Repuesto**; sin unidad, `u`; sin mínimo, 0. Se importan las filas buenas (ADR 184).
 Hace falta el permiso **Administrar artículos**. Los saldos no se importan: se cargan con **Registrar movimiento** (ingreso).
 
 ## Sin control de stock (ADR 083)

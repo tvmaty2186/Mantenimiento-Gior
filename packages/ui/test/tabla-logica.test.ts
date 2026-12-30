@@ -4,6 +4,7 @@ import {
   alternarOrden,
   anchoAutomatico,
   anchoMinimo,
+  buscarFilas,
   columnasVisibles,
   EXTRA_ENCABEZADO,
   filtrar,
@@ -109,5 +110,22 @@ describe('columnasVisibles (ADR 158)', () => {
   it('si está filtrando u ordenando por una, se ve', () => {
     expect(ids({ version: 1, filtros: { area: { contiene: 'gas' } } })).toContain('area');
     expect(ids({ version: 1, orden: [{ id: 'area', dir: 'asc' }] })).toContain('area');
+  });
+});
+
+describe('buscarFilas con códigos (ADR 184)', () => {
+  const equipos = [{ codigo: 'EQ-000003', nombre: 'Cámara' }, { codigo: 'EQ-000030', nombre: 'Horno' }, { codigo: 'HER-12', nombre: 'Taladro' }];
+  const cols: ColumnaLogica<(typeof equipos)[number]>[] = [
+    { id: 'codigo', valor: (f) => f.codigo },
+    { id: 'nombre', valor: (f) => f.nombre },
+  ];
+  it('encuentra el código sin ceros ni guion', () => {
+    expect(buscarFilas(equipos, cols, 'EQ-3').map((f) => f.nombre)).toEqual(['Cámara', 'Horno']);
+    expect(buscarFilas(equipos, cols, 'eq30').map((f) => f.nombre)).toEqual(['Horno']);
+    expect(buscarFilas(equipos, cols, 'her12').map((f) => f.nombre)).toEqual(['Taladro']);
+  });
+  it('lo de siempre sigue igual', () => {
+    expect(buscarFilas(equipos, cols, 'camara').map((f) => f.nombre)).toEqual(['Cámara']);
+    expect(buscarFilas(equipos, cols, 'xyz')).toHaveLength(0);
   });
 });

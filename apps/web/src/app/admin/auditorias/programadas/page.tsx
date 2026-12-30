@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { puede } from '@gior/shared';
-import { Alerta, Insignia, textos } from '@gior/ui';
+import { Alerta, Insignia, clasesBoton, cx, textos } from '@gior/ui';
+import { Pencil } from 'lucide-react';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { Encabezado } from '@/componentes/Encabezado';
@@ -52,7 +53,13 @@ export default async function PaginaProgramadas({ searchParams }: { searchParams
             </div>
           </dl>
           <details className="border-t border-borde pt-4">
-            <summary className="cursor-pointer font-semibold text-marca">{textos.botones.editar}</summary>
+            {/* Con la forma de los demás botones Editar (ADR 184), no un triángulo de texto. */}
+            <summary className={cx(clasesBoton({ variante: 'secundario' }), 'w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden')}>
+              <span aria-hidden="true" className="inline-flex size-5 items-center justify-center">
+                <Pencil className="size-5" />
+              </span>
+              <span>{textos.botones.editar}</span>
+            </summary>
             <div className="pt-4">
               <FormularioPrograma programa={p} tecnicos={tecnicos} />
             </div>

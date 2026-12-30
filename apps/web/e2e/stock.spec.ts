@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { abrirHistorial, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion } from './ayudas';
+import { abrirHistorial, elegirEnDesplegable, esperarSinProblemas, ingresar, irAlMenu, elegirOpcion } from './ayudas';
 
 test.describe('Stock', () => {
   test.beforeEach(async ({ page }) => {
@@ -13,7 +13,7 @@ test.describe('Stock', () => {
     await expect(page.getByText('Hay 2 artículos sin stock.')).toBeVisible();
     await expect(page.getByText('Hay 1 artículo bajo el mínimo.')).toBeVisible();
     const tabla = page.getByRole('table');
-    await expect(tabla.getByRole('row', { name: /Filtro de campana/ }).getByText('Bajo el mínimo')).toBeVisible();
+    await expect(tabla.getByRole('row', { name: /Filtro de campana/ }).getByText('Bajo mínimo')).toBeVisible();
 
     // Ingreso de térmicas: deja de estar sin stock.
     await page.getByRole('link', { name: 'Registrar movimiento' }).click();
@@ -55,6 +55,25 @@ test.describe('Stock', () => {
     await expect(page.getByText('Se registró el movimiento.')).toBeVisible();
     await expect(porDeposito.getByRole('listitem').filter({ hasText: 'Pañol central' })).toContainText('1,5 u');
     await expect((await abrirHistorial(page, 'Últimos movimientos')).getByText('Recuento de diciembre')).toBeVisible();
+  });
+
+  test('ingreso de varios artículos juntos viendo cuánto hay (ADR 184)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/stock/movimiento');
+    await elegirOpcion(page.getByLabel('Tipo de movimiento'), { label: 'Ingreso (entra al depósito)' });
+    await elegirEnDesplegable(page, 'Depósito', 'Pañol central');
+    await elegirEnDesplegable(page, 'Artículo', 'Guantes de nitrilo (GUA-NIT)');
+    await expect(page.getByText(/^Hay [\d,]+ caja en Pañol central\.$/)).toBeVisible();
+    await page.getByLabel(/^Cantidad/).fill('2');
+    await page.getByRole('button', { name: 'Agregar renglón' }).click();
+    await elegirEnDesplegable(page, 'Artículo 2', 'Burlete de cámara (BUR-01)');
+    await page.getByLabel(/^Cantidad 2/).fill('1');
+    await page.getByLabel(/^Motivo/).fill('Remito 0001-123');
+    await page.getByRole('button', { name: 'Registrar (2)' }).click();
+    await expect(page.getByText('Se registró el movimiento de 2 artículos.')).toBeVisible();
+    // Queda lista para el próximo remito.
+    await expect(page.getByLabel(/^Cantidad/)).toHaveValue('');
+    await esperarSinProblemas(page, 'Movimiento de varios artículos');
   });
 
   test('el repuesto usado queda en la OT y en los reportes', async ({ page }) => {

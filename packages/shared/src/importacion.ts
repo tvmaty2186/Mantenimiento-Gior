@@ -25,62 +25,64 @@ export interface ColumnaImportacion {
   /** Otros títulos aceptados (sin importar mayúsculas ni tildes). */
   alias?: readonly string[];
   ejemplo: string | number;
+  /** Qué se puede poner, para la hoja "Cómo completar" de la plantilla y la tabla de la pantalla (ADR 184). */
+  valores?: string;
 }
 
 export const COLUMNAS_IMPORTACION: Record<TipoImportacion, readonly ColumnaImportacion[]> = {
   locales: [
     { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['local', 'nombre del local'], ejemplo: 'Palermo Soho' },
-    { clave: 'codigo', titulo: 'Código', obligatoria: false, alias: ['cod'], ejemplo: 'PAL' },
+    { clave: 'codigo', titulo: 'Código', obligatoria: false, alias: ['cod'], ejemplo: 'PAL', valores: 'Corto y único. Si ya existe, la fila se saltea.' },
     { clave: 'direccion', titulo: 'Dirección', obligatoria: false, alias: ['domicilio'], ejemplo: 'Honduras 4800, CABA' },
     { clave: 'telefono', titulo: 'Teléfono', obligatoria: false, alias: ['tel'], ejemplo: '11 4831-0000' },
     { clave: 'horario', titulo: 'Horario', obligatoria: false, alias: ['horario de atencion'], ejemplo: 'Lun a dom 8 a 24' },
-    { clave: 'lat', titulo: 'Latitud', obligatoria: false, alias: ['lat'], ejemplo: -34.5885 },
-    { clave: 'lng', titulo: 'Longitud', obligatoria: false, alias: ['lng', 'lon', 'long'], ejemplo: -58.4305 },
-    { clave: 'radioM', titulo: 'Radio (m)', obligatoria: false, alias: ['radio', 'radio de tolerancia'], ejemplo: 150 },
+    { clave: 'lat', titulo: 'Latitud', obligatoria: false, alias: ['lat'], ejemplo: -34.5885, valores: 'Con la longitud, o las dos vacías: se ubica con la dirección.' },
+    { clave: 'lng', titulo: 'Longitud', obligatoria: false, alias: ['lng', 'lon', 'long'], ejemplo: -58.4305, valores: 'Con la latitud, o las dos vacías.' },
+    { clave: 'radioM', titulo: 'Radio (m)', obligatoria: false, alias: ['radio', 'radio de tolerancia'], ejemplo: 150, valores: 'Metros alrededor del local. Vacío: 150.' },
     { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Kentucky' },
     { clave: 'localidad', titulo: 'Localidad', obligatoria: false, alias: ['partido', 'ciudad'], ejemplo: 'CABA' },
     { clave: 'razonSocial', titulo: 'Razón social', obligatoria: false, alias: ['sociedad', 'empresa'], ejemplo: 'Piandisetta SA' },
-    { clave: 'cuit', titulo: 'CUIT', obligatoria: false, ejemplo: '30-71430317-8' },
+    { clave: 'cuit', titulo: 'CUIT', obligatoria: false, ejemplo: '30-71430317-8', valores: '11 números, con o sin guiones.' },
   ],
   equipos: [
-    { clave: 'local', titulo: 'Local', obligatoria: true, alias: ['codigo del local', 'local (nombre o codigo)'], ejemplo: 'Palermo Soho' },
+    { clave: 'local', titulo: 'Local', obligatoria: true, alias: ['codigo del local', 'local (nombre o codigo)'], ejemplo: 'Palermo Soho', valores: 'Nombre o código de un local activo.' },
     { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['equipo', 'nombre del equipo'], ejemplo: 'Cámara frigorífica' },
-    { clave: 'codigo', titulo: 'Código', obligatoria: false, alias: ['cod'], ejemplo: 'EQ-000001' },
-    { clave: 'area', titulo: 'Especialidad', obligatoria: false, alias: ['rubro', 'area'], ejemplo: 'Refrigeración' },
-    { clave: 'tipo', titulo: 'Tipo', obligatoria: false, ejemplo: 'Cámara' },
+    { clave: 'codigo', titulo: 'Código', obligatoria: false, alias: ['cod'], ejemplo: 'EQ-000001', valores: 'Vacío: se numera solo. Si ya existe, la fila se saltea.' },
+    { clave: 'area', titulo: 'Especialidad', obligatoria: false, alias: ['rubro', 'area'], ejemplo: 'Refrigeración', valores: 'Una de las especialidades de la empresa.' },
+    { clave: 'tipo', titulo: 'Tipo', obligatoria: false, ejemplo: 'Cámara', valores: 'Uno de los tipos de equipo de la empresa.' },
     { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Frío Sur' },
     { clave: 'modelo', titulo: 'Modelo', obligatoria: false, ejemplo: 'CF-300' },
     { clave: 'nroSerie', titulo: 'Número de serie', obligatoria: false, alias: ['serie', 'nro de serie', 'n de serie'], ejemplo: 'FS-2021-0042' },
-    { clave: 'fechaInstalacion', titulo: 'Fecha de instalación', obligatoria: false, alias: ['instalacion'], ejemplo: '15/03/2021' },
-    { clave: 'garantiaHasta', titulo: 'Garantía hasta', obligatoria: false, alias: ['garantia'], ejemplo: '15/03/2024' },
+    { clave: 'fechaInstalacion', titulo: 'Fecha de instalación', obligatoria: false, alias: ['instalacion'], ejemplo: '15/03/2021', valores: 'dd/mm/aaaa.' },
+    { clave: 'garantiaHasta', titulo: 'Garantía hasta', obligatoria: false, alias: ['garantia'], ejemplo: '15/03/2024', valores: 'dd/mm/aaaa.' },
     { clave: 'ubicacionInterna', titulo: 'Ubicación en el local', obligatoria: false, alias: ['ubicacion', 'ubicacion interna'], ejemplo: 'Depósito, fondo' },
-    { clave: 'estado', titulo: 'Estado', obligatoria: false, ejemplo: 'Operativo' },
+    { clave: 'estado', titulo: 'Estado', obligatoria: false, ejemplo: 'Operativo', valores: 'Operativo, Con falla, Fuera de servicio o De baja. Vacío: Operativo.' },
   ],
   articulos: [
-    { clave: 'codigo', titulo: 'Código', obligatoria: true, alias: ['cod', 'codigo del articulo', 'sku'], ejemplo: 'BUR-CAM' },
+    { clave: 'codigo', titulo: 'Código', obligatoria: true, alias: ['cod', 'codigo del articulo', 'sku'], ejemplo: 'BUR-CAM', valores: 'Único. Si ya existe, la fila se saltea.' },
     { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['articulo', 'descripcion corta'], ejemplo: 'Burlete de cámara' },
-    { clave: 'categoria', titulo: 'Categoría', obligatoria: false, alias: ['rubro', 'tipo'], ejemplo: 'Repuesto' },
-    { clave: 'unidad', titulo: 'Unidad', obligatoria: false, alias: ['unidad de medida', 'um'], ejemplo: 'm' },
+    { clave: 'categoria', titulo: 'Categoría', obligatoria: false, alias: ['rubro', 'tipo'], ejemplo: 'Repuesto', valores: 'Repuesto, Insumo, Herramienta, EPP, Ropa u Otro.' },
+    { clave: 'unidad', titulo: 'Unidad', obligatoria: false, alias: ['unidad de medida', 'um'], ejemplo: 'm', valores: 'u, m, kg, l, par, caja, rollo… Vacío: u.' },
     { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Frío Sur' },
-    { clave: 'stockMinimo', titulo: 'Stock mínimo', obligatoria: false, alias: ['minimo', 'stock min'], ejemplo: 10 },
+    { clave: 'stockMinimo', titulo: 'Stock mínimo', obligatoria: false, alias: ['minimo', 'stock min'], ejemplo: 10, valores: 'Número. Vacío: 0 (sin aviso).' },
     { clave: 'descripcion', titulo: 'Descripción', obligatoria: false, alias: ['detalle', 'notas'], ejemplo: 'Para cámaras de 2 puertas' },
-    { clave: 'reposicionDias', titulo: 'Reposición cada (días)', obligatoria: false, alias: ['reposicion', 'reponer cada'], ejemplo: '' },
+    { clave: 'reposicionDias', titulo: 'Reposición cada (días)', obligatoria: false, alias: ['reposicion', 'reponer cada'], ejemplo: '', valores: 'Solo ropa y EPP: cada cuántos días se repone.' },
   ],
   herramientas: [
-    { clave: 'codigo', titulo: 'Código', obligatoria: true, alias: ['cod', 'codigo de la herramienta'], ejemplo: 'TAL-01' },
+    { clave: 'codigo', titulo: 'Código', obligatoria: true, alias: ['cod', 'codigo de la herramienta'], ejemplo: 'TAL-01', valores: 'Va en el QR. Si ya existe, la fila se saltea.' },
     { clave: 'nombre', titulo: 'Nombre', obligatoria: true, alias: ['herramienta'], ejemplo: 'Taladro percutor' },
     { clave: 'marca', titulo: 'Marca', obligatoria: false, ejemplo: 'Bosch' },
     { clave: 'nroSerie', titulo: 'Número de serie', obligatoria: false, alias: ['serie', 'nro de serie', 'n de serie'], ejemplo: 'GSB-13-0042' },
-    { clave: 'deposito', titulo: 'Dónde se guarda', obligatoria: false, alias: ['deposito', 'panol', 'lugar'], ejemplo: 'Pañol central' },
+    { clave: 'deposito', titulo: 'Dónde se guarda', obligatoria: false, alias: ['deposito', 'panol', 'lugar'], ejemplo: 'Pañol central', valores: 'Nombre de un pañol, depósito o taller activo.' },
     { clave: 'notas', titulo: 'Notas', obligatoria: false, alias: ['detalle', 'descripcion'], ejemplo: '' },
   ],
   personal: [
     { clave: 'nombre', titulo: 'Nombre', obligatoria: true, ejemplo: 'Laura' },
     { clave: 'apellido', titulo: 'Apellido', obligatoria: false, ejemplo: 'Gómez' },
-    { clave: 'email', titulo: 'Mail', obligatoria: false, alias: ['email', 'correo', 'e-mail'], ejemplo: 'laura@ejemplo.com' },
+    { clave: 'email', titulo: 'Mail', obligatoria: false, alias: ['email', 'correo', 'e-mail'], ejemplo: 'laura@ejemplo.com', valores: 'Mail o teléfono: al menos uno.' },
     { clave: 'telefono', titulo: 'Teléfono', obligatoria: false, alias: ['tel', 'celular', 'whatsapp'], ejemplo: '11 5555-0000' },
-    { clave: 'rol', titulo: 'Rol', obligatoria: true, alias: ['puesto', 'perfil'], ejemplo: 'Técnico' },
-    { clave: 'locales', titulo: 'Locales', obligatoria: false, alias: ['local'], ejemplo: '' },
+    { clave: 'rol', titulo: 'Rol', obligatoria: true, alias: ['puesto', 'perfil'], ejemplo: 'Técnico', valores: 'Uno de los roles de la empresa.' },
+    { clave: 'locales', titulo: 'Locales', obligatoria: false, alias: ['local'], ejemplo: '', valores: 'Nombres o códigos separados por coma.' },
   ],
 };
 
@@ -171,6 +173,8 @@ export interface FilaAnalizada<T> {
   numero: number;
   datos: T | null;
   errores: string[];
+  /** El código ya existe en el sistema: la fila se saltea en vez de importarse (ADR 184). */
+  yaExiste?: boolean;
 }
 
 export interface ResultadoAnalisis<T> {
@@ -316,14 +320,16 @@ function analizar<T>(
     };
     const datos = leerFila(valor, errores);
     const clave = claveDuplicado(datos);
+    let yaExiste = false;
     if (clave) {
       const normal = normalizarTexto(clave);
       if (existentes.has(normal)) errores.push(`${etiquetaDuplicado} "${clave}" ya existe en el sistema.`);
+      yaExiste = existentes.has(normal);
       const anterior = vistos.get(normal);
       if (anterior !== undefined) errores.push(`${etiquetaDuplicado} "${clave}" está repetido (también en la fila ${anterior}).`);
       else vistos.set(normal, numero);
     }
-    return { numero, datos: errores.length === 0 ? datos : null, errores };
+    return { numero, datos: errores.length === 0 ? datos : null, errores, ...(yaExiste ? { yaExiste } : {}) };
   });
   return { errorGeneral: null, columnasIgnoradas: ignoradas, filas };
 }

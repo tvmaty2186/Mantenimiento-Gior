@@ -30,8 +30,8 @@
   --gior-peligro: #b91c1c;
   --gior-peligro-hover: #991b1b;
   --gior-peligro-suave: #fdecec;
-  --gior-info: #01656a;
-  --gior-info-suave: #e6f4f4;
+  --gior-info: #1d4ed8;
+  --gior-info-suave: #eef4ff;
   --gior-neutro: #4b5260;
   --gior-neutro-suave: #eceef1;
   color-scheme: light;
@@ -61,8 +61,8 @@
     --gior-peligro: #fca5a5;
     --gior-peligro-hover: #fecaca;
     --gior-peligro-suave: #3f0d0d;
-    --gior-info: #5fd4d9;
-    --gior-info-suave: #0a3133;
+    --gior-info: #93c5fd;
+    --gior-info-suave: #172554;
     --gior-neutro: #c6c9d1;
     --gior-neutro-suave: #2a2d37;
     color-scheme: dark;
@@ -92,8 +92,8 @@
   --gior-peligro: #fca5a5;
   --gior-peligro-hover: #fecaca;
   --gior-peligro-suave: #3f0d0d;
-  --gior-info: #5fd4d9;
-  --gior-info-suave: #0a3133;
+  --gior-info: #93c5fd;
+  --gior-info-suave: #172554;
   --gior-neutro: #c6c9d1;
   --gior-neutro-suave: #2a2d37;
   color-scheme: dark;

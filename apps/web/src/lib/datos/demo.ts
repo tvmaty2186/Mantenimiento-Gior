@@ -1,4 +1,5 @@
 import 'server-only';
+import { unirRepetidos } from '../avisos-lista';
 import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { cookies } from 'next/headers';
@@ -58,7 +59,7 @@ import {
 import { diaDe, inicioDia, lunesDe, sumarDias } from '../fechas';
 import { resumenItems as resumenItemsSolicitud } from './solicitudes';
 import { camposCambiados, codigoNumero, POR_PAGINA_HISTORIAL, resumenCambios, tituloRegistro } from '../historial';
-import { ordenarACargo, reponerEl } from './herramientas';
+import { ordenMovimiento, ordenarACargo, reponerEl } from './herramientas';
 import { generarNombreUsuario, NOMBRE_USUARIO_VALIDO } from '../legajo';
 import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { sumarRepuestos } from './repuestos';
@@ -321,7 +322,7 @@ interface EstadoDemo {
   propuestasIa: Array<Omit<PropuestaIa, 'areaNombre' | 'tecnicoNombre' | 'creadoPorNombre'> & { empresaId: string; creadoPorId: string | null; resueltoPorId: string | null }>;
 }
 
-interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre' | 'fotoOrigen'> {
+interface HerramientaDemo extends Omit<Herramienta, 'tenencia' | 'historial' | 'depositoNombre' | 'fotoOrigen' | 'devolucionDeshacible' | 'ultimaAuditoria'> {
   empresaId: string;
 }
 interface AsignacionHerrDemo {
@@ -343,9 +344,12 @@ interface AsignacionHerrDemo {
   confirmadaEn: string | null;
   /** Avisó que no la recibió. */
   rechazadaEn?: string;
+  /** Firmó la devolución (en el mostrador, en el demo – ADR 184). */
+  devolucionFirmadaEn?: string;
 }
 type MovimientoHerrDemo = Omit<MovimientoHerramienta, 'tecnicoNombre' | 'usuarioNombre' | 'depositoNombre'> & {
   depositoId: string | null;
+  asignacionId?: string | null;
   empresaId: string;
   herramientaId: string;
   tecnicoId: string | null;
@@ -2367,28 +2371,54 @@ function crearSeguimiento() {
     ...crearVehiculos(ahora),
     pedidosUbicacion: [],
     entregas,
+    // Avisos de muestra en todos los colores y días (ADR 182, doc 13 §4): urgente, para hacer, para enterarte, leídos.
     notificaciones: [
       {
         id: 'not-1', empresaId: 'emp-demo-1', usuarioId: 'usr-tec', tipo: 'entrega.asignada', titulo: 'Tu pedido está listo para retirar',
         cuerpo: 'En Taller y pañol Barracas: 2 caja Guantes de nitrilo, 1 u Pinza amperométrica. Cuando lo tengas, firmalo.',
-        enlace: '/admin/entregas/ent-1', leida: false, creadoEn,
+        enlace: '/admin/entregas/ent-1', entidadId: 'ent-1', leida: false, creadoEn,
       },
       {
         id: 'not-2', empresaId: 'emp-demo-1', usuarioId: 'usr-tec2', tipo: 'herramienta.vencida', titulo: 'Préstamo vencido: Pinza amperométrica',
-        cuerpo: 'Venció ayer. Devolvela al pañol.', enlace: '/admin/herramientas/her-pinza', leida: false, creadoEn,
+        cuerpo: 'Venció ayer. Devolvela al pañol.', enlace: '/admin/herramientas/her-pinza', entidadId: 'her-pinza', leida: false, creadoEn,
       },
       {
         id: 'not-3', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'herramienta.vencida_panol', titulo: 'Préstamo vencido: Pinza amperométrica',
-        cuerpo: 'Tamara Técnica la tenía que devolver ayer.', enlace: '/admin/herramientas/her-pinza', leida: false, creadoEn,
-      },
-      // Encargada (ADR 125): abren el pedido dentro del portal.
-      {
-        id: 'not-4', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.tecnico', titulo: 'Asignaron a Tomás Técnico en Palermo',
-        cuerpo: 'Freidora no calienta', enlace: '/admin/ordenes/ot-1', leida: false, creadoEn,
+        cuerpo: 'Tamara Técnica la tenía que devolver ayer.', enlace: '/admin/herramientas/her-pinza', entidadId: 'her-pinza', leida: false, creadoEn,
       },
       {
-        id: 'not-5', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'ticket.estado', titulo: 'TK-000005: se creó la OT',
-        cuerpo: 'La puerta de la cámara no cierra', enlace: '/admin/tickets/tk-5', leida: true, creadoEn,
+        id: 'not-6', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'ticket.nuevo', titulo: 'Ticket nuevo: Pierde agua la bacha de la cocina',
+        cuerpo: 'Palermo Soho · TK-000001', enlace: '/admin/tickets/tk-1', entidadId: 'tk-1', leida: false, creadoEn: new Date(ahora - 25 * 60_000).toISOString(),
+      },
+      {
+        id: 'not-7', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'ot.finalizada', titulo: 'Para validar: Cámara con temperatura alta',
+        cuerpo: 'Palermo Soho · OT-000003', enlace: '/admin/ordenes/ot-3', entidadId: 'ot-3', leida: false, creadoEn: new Date(ahora - 27 * 3600_000).toISOString(),
+      },
+      {
+        id: 'not-8', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'stock.bajo_minimo', titulo: 'Quedó bajo el mínimo: Guantes de nitrilo',
+        cuerpo: 'Quedan 2 caja en el Depósito central.', enlace: '/admin/stock', entidadId: null, leida: true, creadoEn: new Date(ahora - 4 * 86_400_000).toISOString(),
+      },
+      {
+        id: 'not-9', empresaId: 'emp-demo-1', usuarioId: 'usr-admin', tipo: 'tecnico.llego', titulo: 'Tomás Técnico llegó a Belgrano',
+        cuerpo: 'Termotanque sin agua caliente · OT-000002', enlace: '/admin/seguimiento', entidadId: null, leida: false, creadoEn: new Date(ahora - 50 * 60_000).toISOString(),
+      },
+      // Encargada (ADR 125): abren el pedido dentro del portal. "Trabajo nuevo" y "Asignamos a Tomás" del mismo
+      // trabajo se ven como un solo aviso (ADR 182).
+      {
+        id: 'not-10', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.ot_nueva', titulo: 'Trabajo nuevo: La freidora derecha no llega a temperatura',
+        cuerpo: 'Palermo Soho · OT-000001', enlace: '/admin/ordenes/ot-1', entidadId: 'ot-1', leida: false, creadoEn: new Date(ahora - 3 * 3600_000 - 60_000).toISOString(),
+      },
+      {
+        id: 'not-4', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.tecnico', titulo: 'Asignamos a Tomás Técnico: Freidora no calienta',
+        cuerpo: 'Palermo Soho · OT-000001', enlace: '/admin/ordenes/ot-1', entidadId: 'ot-1', leida: false, creadoEn,
+      },
+      {
+        id: 'not-11', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'local.ot_estado', titulo: 'Terminaron: Cámara con temperatura alta',
+        cuerpo: 'Palermo Soho · OT-000003', enlace: '/admin/ordenes/ot-3', entidadId: 'ot-3', leida: false, creadoEn: new Date(ahora - 26 * 3600_000).toISOString(),
+      },
+      {
+        id: 'not-5', empresaId: 'emp-demo-1', usuarioId: 'usr-enc', tipo: 'ticket.estado', titulo: 'Armamos el trabajo: La puerta de la cámara no cierra',
+        cuerpo: 'Palermo Soho · TK-000005', enlace: '/admin/tickets/tk-5', entidadId: 'tk-5', leida: true, creadoEn: new Date(ahora - 3 * 86_400_000).toISOString(),
       },
     ] as EstadoDemo['notificaciones'],
   };
@@ -2526,7 +2556,7 @@ function crearHerramientas(ahora: number) {
     id: 'asg-soldadora', empresaId: 'emp-demo-1', herramientaId: 'her-soldadora', tecnicoId: 'usr-tec2', modalidad: 'asignacion', motivo: null,
     desde: hace(400), vence: null, devueltaEn: hace(73), estadoDevolucion: 'danada', nota: 'No enciende', confirmadaEn: hace(400), version: 2,
   });
-  mov('her-soldadora', 'devolucion', 'en_reparacion', 73, { tecnicoId: 'usr-tec2', comentario: 'No enciende', esperaFirma: true });
+  mov('her-soldadora', 'devolucion', 'en_reparacion', 73, { tecnicoId: 'usr-tec2', comentario: 'No enciende', esperaFirma: true, asignacionId: 'asg-soldadora' });
   mov('her-soldadora', 'estado', 'en_reparacion', 72, { comentario: 'No enciende: al service' });
   her('her-escalera', 'ESC-01', 'Escalera telescópica', null, null, 'dep-taller', 'extraviada');
   mov('her-escalera', 'estado', 'extraviada', 400, { comentario: 'No apareció en el recuento' });
@@ -2753,9 +2783,11 @@ function notificarDemo(empresaId: string, usuarioId: string | null, tipo: string
   if (!usuarioId || (!avisoObligatorio(tipo) && estado().avisos.get(`${empresaId}|${usuarioId}|${tipo}`) === false)) return;
   estado().notificaciones.push({
     id: `not-${crypto.randomUUID()}`, empresaId, usuarioId, tipo, titulo: titulo.slice(0, 80), cuerpo: cuerpo.slice(0, 300),
-    enlace, leida: false, creadoEn: new Date().toISOString(),
+    enlace, entidadId: entidadDeEnlace(enlace), leida: false, creadoEn: new Date().toISOString(),
   });
 }
+/** Como la columna entidad_id: de qué es el aviso, sacado del enlace (/admin/ordenes/ot-1 → ot-1). */
+const entidadDeEnlace = (enlace: string) => /^\/admin\/[a-z-]+\/([^/?#]+)$/.exec(enlace)?.[1] ?? null;
 
 /** Lo que salió del depósito con una entrega en mano vuelve (al cancelarla o si el técnico no la recibió). */
 function devolverStockEntregaDemo(x: EntregaDemo, motivo: string) {
@@ -2825,19 +2857,19 @@ function avisosOtCreadaDemo(o: OrdenDemo, actor: string | null) {
   if (!urgente || (estado().despacho.get(o.empresaId)?.modo ?? 'manual') !== 'manual') {
     for (const id of asignan) {
       if (id === actor) continue;
-      notificarDemo(o.empresaId, id, 'ot.para_asignar', `${urgente ? 'Urgente' : 'OT nueva'} en ${local}: ${o.titulo}`,
-        `Si todavía no tiene técnico, asignalo vos. · ${codigoOt(o.numero)}`, `/admin/ordenes/${o.id}`);
+      notificarDemo(o.empresaId, id, 'ot.para_asignar', `${urgente ? 'Urgente para asignar' : 'Para asignar'}: ${o.titulo}`,
+        `${local}. Si todavía no tiene técnico, asignalo vos. · ${codigoOt(o.numero)}`, `/admin/ordenes/${o.id}`);
     }
   }
   avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, {
     tipo: urgente ? 'local.urgencia' : 'local.ot_nueva',
-    titulo: `${urgente ? 'Urgencia' : 'OT nueva'} en ${local}: ${codigoOt(o.numero)}`, cuerpo: o.titulo, enlace: `/admin/ordenes/${o.id}`,
+    titulo: `${urgente ? 'Urgencia' : 'Trabajo nuevo'}: ${o.titulo}`, cuerpo: `${local}${cuandoAviso(o)} · ${codigoOt(o.numero)}`, enlace: `/admin/ordenes/${o.id}`,
   }, actor, asignan);
 }
 function avisosOtTecnicoDemo(o: OrdenDemo, tecnicoId: string, actor: string | null) {
   const local = estado().locales.get(o.localId)?.nombre ?? 'tu local';
   avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, {
-    tipo: 'local.tecnico', titulo: `${nombreDe(tecnicoId) || 'Un técnico'} va a ${local} (${codigoOt(o.numero)})`, cuerpo: o.titulo,
+    tipo: 'local.tecnico', titulo: `Asignamos a ${nombreDe(tecnicoId) || 'un técnico'}: ${o.titulo}`, cuerpo: `${local}${cuandoAviso(o)} · ${codigoOt(o.numero)}`,
     enlace: `/admin/ordenes/${o.id}`,
   }, actor);
 }
@@ -2849,11 +2881,11 @@ function avisosOtEstadoDemo(o: OrdenDemo, nuevo: EstadoOrden, actor: string | nu
   // Una sola vez "empezó" y "terminada" por OT (como privado.avisos_ot_estado, ADR 158). El historial ya tiene este paso.
   const veces = o.historial.filter((h) => h.a === nuevo).length;
   if (nuevo === 'pausada' || ((nuevo === 'en_curso' || nuevo === 'finalizada') && veces <= 1)) {
-    const que = nuevo === 'en_curso' ? 'empezó' : nuevo === 'pausada' ? 'en pausa' : 'terminada';
-    avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, { tipo: 'local.ot_estado', titulo: `${cod} en ${local || 'tu local'}: ${que}`, cuerpo: o.titulo, enlace }, actor);
+    const que = nuevo === 'en_curso' ? 'Empezaron' : nuevo === 'pausada' ? 'En pausa' : 'Terminaron';
+    avisarLocalDemo('ordenes.ver', o.empresaId, o.localId, { tipo: 'local.ot_estado', titulo: `${que}: ${o.titulo}`, cuerpo: `${local || 'Tu local'} · ${cod}`, enlace }, actor);
   }
   if (nuevo === 'finalizada') {
-    avisarConPermisoDemo('ordenes.validar', o.empresaId, o.localId, { tipo: 'ot.finalizada', titulo: `Para validar: ${cod}`, cuerpo: `${o.titulo} · ${local}`, enlace }, actor);
+    avisarConPermisoDemo('ordenes.validar', o.empresaId, o.localId, { tipo: 'ot.finalizada', titulo: `Para validar: ${o.titulo}`, cuerpo: `${local} · ${cod}`, enlace }, actor);
   }
   if (nuevo === 'devuelta' || nuevo === 'cancelada') {
     for (const t of o.asignados) {
@@ -2863,8 +2895,8 @@ function avisosOtEstadoDemo(o: OrdenDemo, nuevo: EstadoOrden, actor: string | nu
   }
 }
 const ESTADO_TICKET_AVISO: Record<EstadoTicket, string> = {
-  abierto: 'abierto', en_revision: 'en revisión', convertido_en_ot: 'con OT', resuelto: 'resuelto', cerrado: 'cerrado',
-  rechazado: 'rechazado', unido: 'unido a otro',
+  abierto: 'Reabierto', en_revision: 'En revisión', convertido_en_ot: 'Armamos el trabajo', resuelto: 'Resuelto', cerrado: 'Cerrado',
+  rechazado: 'Rechazado', unido: 'Unido a otro pedido',
 };
 function avisoTicketEstadoDemo(t: TicketDemo, actor: string | null) {
   if (!t.creadoPor || t.creadoPor === actor) return;
@@ -2873,7 +2905,8 @@ function avisoTicketEstadoDemo(t: TicketDemo, actor: string | null) {
     t.estado === 'convertido_en_ot' && t.otId &&
     estado().notificaciones.some((n) => n.usuarioId === t.creadoPor && n.enlace === `/admin/ordenes/${t.otId}` && (n.tipo === 'local.ot_nueva' || n.tipo === 'local.urgencia'))
   ) return;
-  notificarDemo(t.empresaId, t.creadoPor, 'ticket.estado', `Tu ${codigoTicket(t.numero)}: ${ESTADO_TICKET_AVISO[t.estado]}`, t.titulo, `/admin/tickets/${t.id}`);
+  notificarDemo(t.empresaId, t.creadoPor, 'ticket.estado', `${ESTADO_TICKET_AVISO[t.estado]}: ${t.titulo}`,
+    `${estado().locales.get(t.localId)?.nombre ?? ''} · ${codigoTicket(t.numero)}`, `/admin/tickets/${t.id}`);
 }
 
 function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: string) {
@@ -2882,14 +2915,19 @@ function avisarGestoresDemo(o: OrdenDemo, tipo: string, titulo: string, cuerpo: 
   }
 }
 
+/** " · 31/12 a las 10:00" (o " · 31/12" sin hora) si está programada: la lista lo cambia por "hoy" o "mañana". */
+function cuandoAviso(o: OrdenDemo) {
+  return o.atencion !== 'inmediata' && o.programadaPara
+    ? ` · ${esSinHora(o.programadaPara) ? diaMesHoraLatina(o.programadaPara).slice(0, 5) : diaMesHoraLatina(o.programadaPara).replace(' ', ' a las ')}`
+    : '';
+}
+
 /** Aviso al técnico: recién cuando queda asignado (ADR 029). */
 function avisarTecnicoDemo(o: OrdenDemo, usuarioId: string) {
   const l = estado().locales.get(o.localId);
   const local = [l?.nombre, l?.direccion].filter(Boolean).join(', ');
   const urgente = o.atencion === 'inmediata';
-  const cuando = !urgente && o.programadaPara
-    ? ` · ${esSinHora(o.programadaPara) ? diaMesHoraLatina(o.programadaPara).slice(0, 5) : diaMesHoraLatina(o.programadaPara).replace(' ', ' a las ')}`
-    : '';
+  const cuando = cuandoAviso(o);
   notificarDemo(o.empresaId, usuarioId, urgente ? 'ot.asignada_urgente' : 'ot.asignada',
     urgente ? `Urgente: ${o.titulo}` : `Trabajo nuevo: ${o.titulo}`,
     `${local}${cuando} · ${codigoOt(o.numero)}`, `/admin/ordenes/${o.id}`);
@@ -2970,8 +3008,8 @@ function procesarRelevamientoDemo(o: OrdenDemo, respuestaId: string, def: Defini
     e.tickets.set(id, tk);
     avisarConPermisoDemo('tickets.gestionar', o.empresaId, tk.localId, {
       tipo: 'ticket.nuevo',
-      titulo: `Ticket nuevo: ${codigoTicket(numero)} en ${e.locales.get(tk.localId)?.nombre ?? ''}`,
-      cuerpo: tk.titulo, enlace: `/admin/tickets/${id}`,
+      titulo: `Ticket nuevo: ${tk.titulo}`,
+      cuerpo: `${e.locales.get(tk.localId)?.nombre ?? ''} · ${codigoTicket(numero)}`, enlace: `/admin/tickets/${id}`,
     }, actor);
     ticketAlDespachoDemo(tk);
   };
@@ -3192,15 +3230,72 @@ function responderHerramientaDemo(a: AsignacionHerrDemo, usuarioId: string | nul
   return { ok: true, datos: undefined };
 }
 
+const TEXTO_DEVOLUCION_DEMO: Record<EstadoDevolucion, string> = { ok: 'Volvió bien', danada: 'Dañada', incompleta: 'Incompleta', no_devuelta: 'No la devolvió' };
+
+/** Validaciones de privado.entregar_herramienta_base(). */
+function revisarEntregaDemo(empresaId: string, id: string, d: { tecnicoId: string; modalidad: TipoEntregaHerramienta; vence: string | null }) {
+  const e = estado();
+  const h = e.herramientas.get(id);
+  if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
+  const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+  if (h.estado !== 'disponible') return error(`La herramienta ${h.codigo} no está disponible.`);
+  if (h.modalidad !== 'ambas' && h.modalidad !== d.modalidad) return error(`La herramienta ${h.codigo} no se entrega de esa forma.`);
+  if (!e.usuarios.some((x) => x.usuarioId === d.tecnicoId && x.membresias[empresaId] && !x.inactivo?.[empresaId])) {
+    return error('Elegí una persona activa de la empresa.');
+  }
+  if (d.modalidad === 'prestamo') {
+    const ahora = Date.now();
+    const t = d.vence ? new Date(d.vence).getTime() : ahora + h.plazoDias * 86_400_000;
+    if (!(t > ahora) || t > ahora + 366 * 86_400_000) return error('La devolución tiene que ser en el próximo año.');
+  }
+  return null;
+}
+
+/** Cuerpo de privado.entregar_herramienta_base(): ya validado con revisarEntregaDemo(). */
+function entregarUnaDemo(empresaId: string, id: string, d: { tecnicoId: string; modalidad: TipoEntregaHerramienta; vence: string | null; motivo: string | null },
+  usuarioId: string, avisar: boolean): AsignacionHerrDemo {
+  const e = estado();
+  const h = e.herramientas.get(id)!;
+  const ahora = Date.now();
+  const vence = d.modalidad === 'prestamo' ? new Date(d.vence ? new Date(d.vence).getTime() : ahora + h.plazoDias * 86_400_000).toISOString() : null;
+  const motivo = d.motivo?.trim().slice(0, 300) || null;
+  const a: AsignacionHerrDemo = {
+    id: `asg-${crypto.randomUUID()}`, empresaId, herramientaId: id, tecnicoId: d.tecnicoId, modalidad: d.modalidad, motivo,
+    desde: new Date(ahora).toISOString(), vence, devueltaEn: null, estadoDevolucion: null, nota: null, confirmadaEn: null, version: 1,
+  };
+  e.asignacionesHerr.push(a);
+  Object.assign(h, { estado: d.modalidad === 'prestamo' ? 'prestada' : 'asignada', version: h.version + 1 });
+  movimientoHerrDemo(h, 'entrega', d.tecnicoId, null, motivo, vence, usuarioId, false, a.id);
+  if (avisar) {
+    notificarDemo(empresaId, d.tecnicoId, 'herramienta.entregada',
+      `${d.modalidad === 'prestamo' ? 'Te prestaron' : 'Tenés a cargo'}: ${h.nombre}`,
+      `Confirmá que la recibiste y firmá. ${vence ? `Devolvela antes del ${fechaHoraAr(vence)}.` : 'Queda a tu cargo hasta que la devuelvas.'}`, `/admin/herramientas/${id}`);
+  }
+  return a;
+}
+
+/** Como las reglas de public.deshacer_devolucion(): la última devolución, en 24 h, sin firma y sin nada después. */
+function devolucionDeshacibleDemo(h: HerramientaDemo): Herramienta['devolucionDeshacible'] {
+  const e = estado();
+  const movs = e.movimientosHerr.filter((m) => m.herramientaId === h.id);
+  const ult = [...movs].reverse().find((m) => m.tipo === 'devolucion');
+  const a = ult?.asignacionId ? e.asignacionesHerr.find((x) => x.id === ult.asignacionId) : undefined;
+  if (!ult || !a?.devueltaEn || !a.estadoDevolucion || a.rechazadaEn || a.devolucionFirmadaEn) return null;
+  if (Date.now() - new Date(a.devueltaEn).getTime() > 24 * 3_600_000) return null;
+  if (movs.some((m) => m.horaServidor >= a.devueltaEn! && m.asignacionId !== a.id)) return null;
+  if (e.asignacionesHerr.some((x) => x.herramientaId === h.id && !x.devueltaEn)) return null;
+  return { asignacionId: a.id, tecnicoNombre: nombreDe(a.tecnicoId), como: a.estadoDevolucion };
+}
+
 function movimientoHerrDemo(h: HerramientaDemo, tipo: MovimientoHerrDemo['tipo'], tecnicoId: string | null, firma: { nombre: string; firma: Trazos } | null,
-  comentario: string | null, venceEn: string | null, usuarioId: string, esperaFirma = false) {
+  comentario: string | null, venceEn: string | null, usuarioId: string, esperaFirma = false, asignacionId: string | null = null) {
   const horaServidor = new Date().toISOString();
   const datos = {
     tipo, estado: h.estado, depositoId: h.depositoId, tecnicoId, nombreFirma: firma?.nombre.trim() ?? null, firma: firma?.firma ?? null,
     firmaEscrita: false, comentario, venceEn,
   };
   estado().movimientosHerr.push({
-    empresaId: h.empresaId, herramientaId: h.id, ...datos, usuarioId, horaServidor, esperaFirma,
+    empresaId: h.empresaId, herramientaId: h.id, ...datos, usuarioId, horaServidor, esperaFirma, asignacionId,
     hash: createHash('sha256').update(JSON.stringify([h.id, datos, usuarioId, horaServidor])).digest('hex'),
   });
 }
@@ -4924,6 +5019,29 @@ export const repositorioDemo: Repositorio = {
     return { ok: true, datos: { grupoId } };
   },
 
+  async moverStockVarios(empresaId, d) {
+    // Como public.mover_stock_varios(): todo o nada; el error dice qué artículo falló.
+    const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
+    if (d.renglones.length === 0) return error('Agregá al menos un artículo.');
+    if (d.renglones.length > 100) return error('Cargá hasta 100 renglones por vez.');
+    if (new Set(d.renglones.map((r) => r.articuloId)).size !== d.renglones.length) return error('Hay un artículo repetido: sumá las cantidades en un solo renglón.');
+    const e = estado();
+    const movs = e.movimientos.length;
+    const avisos = e.notificaciones.length;
+    let hechos = 0;
+    for (const r of d.renglones) {
+      const res = await this.moverStock(empresaId, { ...d, articuloId: r.articuloId, cantidad: r.cantidad });
+      if (!res.ok) {
+        e.movimientos.length = movs;
+        e.notificaciones.length = avisos;
+        if (res.codigo === 'sin_permiso') return res;
+        return error(`${e.articulos.get(r.articuloId)?.nombre ?? 'Artículo'}: ${res.mensaje}`);
+      }
+      if (res.datos.grupoId) hechos += 1;
+    }
+    return { ok: true, datos: { hechos } };
+  },
+
   async sitios(empresaId) {
     const p = await permisosDe(empresaId);
     if (!p['configuracion.administrar'] && !p['tecnicos.consultar_ubicacion'] && !p['stock.ver'] && !p['entregas.ver']) return [];
@@ -5598,7 +5716,8 @@ export const repositorioDemo: Repositorio = {
   },
 
   async avisosSinLeer(empresaId) {
-    return (await this.notificaciones(empresaId)).filter((n) => !n.leida).length;
+    // Un aviso por hecho, como en la lista (ADR 182).
+    return unirRepetidos((await this.notificaciones(empresaId)).filter((n) => !n.leida)).length;
   },
 
   async notificaciones(empresaId, grupo) {
@@ -6000,10 +6119,16 @@ export const repositorioDemo: Repositorio = {
       })(),
       historial: estado()
         .movimientosHerr.filter((m) => m.herramientaId === id && (todas || m.tecnicoId === u.usuarioId))
-        .sort((a, b) => b.horaServidor.localeCompare(a.horaServidor))
-        .map(({ empresaId: _x, herramientaId: _h, tecnicoId, usuarioId, depositoId, ...m }) => ({
+        .sort((a, b) => b.horaServidor.localeCompare(a.horaServidor) || ordenMovimiento(b.tipo) - ordenMovimiento(a.tipo))
+        .map(({ empresaId: _x, herramientaId: _h, tecnicoId, usuarioId, depositoId, asignacionId: _a, ...m }) => ({
           ...m, depositoNombre: depositoId ? estado().depositos.get(depositoId)?.nombre ?? null : null, tecnicoNombre: tecnicoId ? nombreDe(tecnicoId) : null, usuarioNombre: nombreDe(usuarioId),
         })),
+      devolucionDeshacible: todas ? devolucionDeshacibleDemo(h) : null,
+      ultimaAuditoria: (() => {
+        const i = [...estado().itemsAud.values()].filter((x) => x.herramientaId === id && x.respondidoEn)
+          .sort((a, b) => b.respondidoEn!.localeCompare(a.respondidoEn!))[0];
+        return i ? { estado: i.estado, situacion: i.situacion, fecha: i.respondidoEn! } : null;
+      })(),
     };
   },
 
@@ -6034,34 +6159,62 @@ export const repositorioDemo: Repositorio = {
   async entregarHerramienta(empresaId, id, d) {
     // Como public.entregar_herramienta().
     if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para entregar herramientas.' };
-    const e = estado();
-    const h = e.herramientas.get(id);
-    if (!h || h.empresaId !== empresaId) return SIN_PERMISO;
+    const problema = revisarEntregaDemo(empresaId, id, d);
+    if (problema) return problema;
+    const u = await usuarioActual();
+    entregarUnaDemo(empresaId, id, d, u?.usuarioId ?? '', true);
+    return { ok: true, datos: undefined };
+  },
+
+  async entregarHerramientas(empresaId, d) {
+    // Como public.entregar_herramientas() (ADR 184): todas o ninguna.
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para entregar herramientas.' };
     const error = (mensaje: string) => ({ ok: false as const, codigo: 'validacion' as const, mensaje });
-    if (h.estado !== 'disponible') return error('La herramienta no está disponible.');
-    if (h.modalidad !== 'ambas' && h.modalidad !== d.modalidad) return error('Esta herramienta no se entrega de esa forma.');
-    if (!e.usuarios.some((x) => x.usuarioId === d.tecnicoId && x.membresias[empresaId] && !x.inactivo?.[empresaId])) {
-      return error('Elegí una persona activa de la empresa.');
-    }
-    const ahora = Date.now();
-    let vence: string | null = null;
-    if (d.modalidad === 'prestamo') {
-      const t = d.vence ? new Date(d.vence).getTime() : ahora + h.plazoDias * 86_400_000;
-      if (!(t > ahora) || t > ahora + 366 * 86_400_000) return error('La devolución tiene que ser en el próximo año.');
-      vence = new Date(t).toISOString();
+    if (d.herramientaIds.length === 0) return error('Agregá al menos una herramienta.');
+    if (d.herramientaIds.length > 50) return error('Entregá hasta 50 herramientas por vez.');
+    if (new Set(d.herramientaIds).size !== d.herramientaIds.length) return error('Hay una herramienta repetida en la lista.');
+    if (d.firma && !firmaValida(d.firma)) return error('Falta la firma del técnico.');
+    for (const id of d.herramientaIds) {
+      const problema = revisarEntregaDemo(empresaId, id, d);
+      if (problema) return problema;
     }
     const u = await usuarioActual();
-    const asignacionId = `asg-${crypto.randomUUID()}`;
-    const motivo = d.motivo?.trim().slice(0, 300) || null;
-    e.asignacionesHerr.push({
-      id: asignacionId, empresaId, herramientaId: id, tecnicoId: d.tecnicoId, modalidad: d.modalidad, motivo,
-      desde: new Date(ahora).toISOString(), vence, devueltaEn: null, estadoDevolucion: null, nota: null, confirmadaEn: null, version: 1,
-    });
-    Object.assign(h, { estado: d.modalidad === 'prestamo' ? 'prestada' : 'asignada', version: h.version + 1 });
-    movimientoHerrDemo(h, 'entrega', d.tecnicoId, null, motivo, vence, u?.usuarioId ?? '');
-    notificarDemo(empresaId, d.tecnicoId, 'herramienta.entregada',
-      `${d.modalidad === 'prestamo' ? 'Te prestaron' : 'Tenés a cargo'}: ${h.nombre}`,
-      `Confirmá que la recibiste y firmá. ${vence ? `Devolvela antes del ${fechaHoraAr(vence)}.` : 'Queda a tu cargo hasta que la devuelvas.'}`, `/admin/herramientas/${id}`);
+    const quien = u?.usuarioId ?? '';
+    const nombre = nombreDe(d.tecnicoId) || 'Técnico';
+    for (const id of d.herramientaIds) {
+      const a = entregarUnaDemo(empresaId, id, d, quien, !d.firma);
+      if (d.firma) {
+        a.confirmadaEn = new Date().toISOString();
+        a.version += 1;
+        movimientoHerrDemo(estado().herramientas.get(id)!, 'recepcion', d.tecnicoId, { nombre, firma: d.firma },
+          `Firmó en el mostrador.${a.motivo ? ` ${a.motivo}` : ''}`.slice(0, 300), a.vence, quien, false, a.id);
+      }
+    }
+    if (d.firma) {
+      const n = d.herramientaIds.length;
+      notificarDemo(empresaId, d.tecnicoId, 'entrega.recibida', `Firmaste en el pañol: ${n} ${n === 1 ? 'herramienta' : 'herramientas'}`,
+        d.herramientaIds.map((id) => estado().herramientas.get(id)!.nombre).join(', '), '/admin/herramientas/a-cargo');
+    }
+    return { ok: true, datos: { cantidad: d.herramientaIds.length } };
+  },
+
+  async deshacerDevolucion(empresaId, asignacionId) {
+    // Como public.deshacer_devolucion() (ADR 184).
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para recibir herramientas.' };
+    const e = estado();
+    const a = e.asignacionesHerr.find((x) => x.id === asignacionId && x.empresaId === empresaId);
+    if (!a) return SIN_PERMISO;
+    const h = e.herramientas.get(a.herramientaId)!;
+    const d = devolucionDeshacibleDemo(h);
+    if (!d || d.asignacionId !== a.id) return { ok: false, codigo: 'validacion', mensaje: 'Esta devolución ya no se puede deshacer.' };
+    const como = a.estadoDevolucion!;
+    const nota = a.nota;
+    Object.assign(a, { devueltaEn: null, estadoDevolucion: null, nota: null, version: a.version + 1 });
+    Object.assign(h, { estado: a.modalidad === 'prestamo' ? 'prestada' : 'asignada', version: h.version + 1 });
+    for (const m of e.movimientosHerr) if (m.asignacionId === a.id && m.tipo === 'devolucion') m.esperaFirma = false;
+    const u = await usuarioActual();
+    movimientoHerrDemo(h, 'devolucion_anulada', a.tecnicoId, null, `Se deshizo: ${TEXTO_DEVOLUCION_DEMO[como]}${nota ? `. ${nota}` : ''}`.slice(0, 300),
+      a.vence, u?.usuarioId ?? '', false, a.id);
     return { ok: true, datos: undefined };
   },
 
@@ -6074,13 +6227,24 @@ export const repositorioDemo: Repositorio = {
     if (a.devueltaEn) return error('Esa herramienta ya se devolvió.');
     const nota = d.nota?.trim().slice(0, 300) || null;
     if (d.estado !== 'ok' && !nota) return error('Contá qué le pasó.');
+    if (d.firma) {
+      if (!firmaValida(d.firma)) return error('Falta la firma del técnico.');
+      if (!a.confirmadaEn) return error('Nunca firmó que la recibió: registrá la devolución sin firma.');
+      if (d.estado === 'no_devuelta') return error('Si no la devolvió, no hay nada para firmar.');
+    }
     const h = e.herramientas.get(a.herramientaId)!;
     const nuevo: EstadoHerramienta = d.estado === 'ok' ? 'disponible' : d.estado === 'no_devuelta' ? 'extraviada' : 'en_reparacion';
-    Object.assign(a, { devueltaEn: new Date().toISOString(), estadoDevolucion: d.estado, nota, version: a.version + 1 });
+    const ahora = new Date().toISOString();
+    Object.assign(a, { devueltaEn: ahora, estadoDevolucion: d.estado, nota, version: a.version + 1 });
     Object.assign(h, { estado: nuevo, version: h.version + 1 });
     const u = await usuarioActual();
-    const espera = d.estado !== 'no_devuelta' && !!a.confirmadaEn;
-    movimientoHerrDemo(h, 'devolucion', a.tecnicoId, null, nota, null, u?.usuarioId ?? '', espera);
+    const espera = d.estado !== 'no_devuelta' && !!a.confirmadaEn && !d.firma;
+    movimientoHerrDemo(h, 'devolucion', a.tecnicoId, null, nota, null, u?.usuarioId ?? '', espera, a.id);
+    if (d.firma) {
+      a.devolucionFirmadaEn = ahora;
+      movimientoHerrDemo(h, 'firma_devolucion', a.tecnicoId, { nombre: nombreDe(a.tecnicoId) || 'Técnico', firma: d.firma },
+        `Firmó en el mostrador. ${TEXTO_DEVOLUCION_DEMO[d.estado]}${nota ? `. ${nota}` : ''}`.slice(0, 300), null, u?.usuarioId ?? '', false, a.id);
+    }
     if (espera) {
       notificarDemo(empresaId, a.tecnicoId, 'herramienta.devuelta', `Devolviste: ${h.nombre}`, 'Revisá cómo quedó y firmá en tu app.', `/admin/herramientas/${h.id}`);
     }
@@ -7108,8 +7272,8 @@ export const repositorioDemo: Repositorio = {
     const tk = e.tickets.get(id)!;
     avisarConPermisoDemo('tickets.gestionar', empresaId, tk.localId, {
       tipo: 'ticket.nuevo',
-      titulo: `${tk.atencion === 'inmediata' ? 'Ticket urgente' : 'Ticket nuevo'}: ${codigoTicket(numero)} en ${e.locales.get(tk.localId)?.nombre ?? ''}`,
-      cuerpo: tk.titulo, enlace: `/admin/tickets/${id}`,
+      titulo: `${tk.atencion === 'inmediata' ? 'Ticket urgente' : 'Ticket nuevo'}: ${tk.titulo}`,
+      cuerpo: `${e.locales.get(tk.localId)?.nombre ?? ''} · ${codigoTicket(numero)}`, enlace: `/admin/tickets/${id}`,
     }, tk.creadoPor);
     ticketAlDespachoDemo(tk);
     return { ok: true, datos: { id } };
@@ -7316,10 +7480,10 @@ export const repositorioDemo: Repositorio = {
     // Como privado.avisos_ticket_mensaje().
     const cod = codigoTicket(t.numero);
     if ((u?.usuarioId ?? null) !== t.creadoPor) {
-      notificarDemo(empresaId, t.creadoPor, 'ticket.mensaje', `Te respondieron en ${cod}`, texto.slice(0, 300), `/admin/tickets/${t.id}`);
+      notificarDemo(empresaId, t.creadoPor, 'ticket.mensaje', `Te respondieron: ${t.titulo}`, `${texto.slice(0, 280)} · ${cod}`, `/admin/tickets/${t.id}`);
     } else {
       avisarConPermisoDemo('tickets.gestionar', empresaId, t.localId,
-        { tipo: 'ticket.mensaje', titulo: `Mensaje nuevo en ${cod}`, cuerpo: texto.slice(0, 300), enlace: `/admin/tickets/${t.id}` }, t.creadoPor);
+        { tipo: 'ticket.mensaje', titulo: `Mensaje nuevo: ${t.titulo}`, cuerpo: `${texto.slice(0, 280)} · ${cod}`, enlace: `/admin/tickets/${t.id}` }, t.creadoPor);
     }
     return { ok: true };
   },

@@ -6,6 +6,9 @@ import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Pantalla } from '@/components/pantalla';
+import { Esqueleto } from '@/components/esqueleto';
+import { FranjaSinSenal, textoFranja } from '@/components/estado-cola';
+import { conCache } from '@/lib/almacen';
 import { TarjetaAviso } from '@/components/tarjeta-aviso';
 import { actualizarSinLeer, confirmarLectura, idsSinFirmar, misAvisos, type AvisoApp } from '@/lib/notificaciones';
 import { useSesion } from '@/lib/sesion';
@@ -18,6 +21,8 @@ interface Datos {
   sinFirmar: ReadonlySet<string> | null;
   /** Hora de la carga: de ahí salen "Hace 5 min" y los días. */
   ahora: number;
+  /** Sin señal: cuándo se guardó lo que se ve (ADR 180). */
+  guardadoEn: string | null;
 }
 
 /** Avisos (ADR 161): una tarjeta por aviso, en "Para hacer" y "Para enterarte", por día y con el botón a mano. */
@@ -30,8 +35,9 @@ export default function Avisos() {
   const cargar = useCallback(async () => {
     if (!empresa) return;
     try {
-      const [listas, sinFirmar] = await Promise.all([misAvisos(empresa.id), idsSinFirmar(empresa.id)]);
-      setDatos({ listas, sinFirmar, ahora: Date.now() });
+      // Sin señal: lo último que bajó, con la franja que dice de qué hora es (ADR 180).
+      const [r, sinFirmar] = await Promise.all([conCache(`avisos.${empresa.id}`, () => misAvisos(empresa.id)), idsSinFirmar(empresa.id)]);
+      setDatos({ listas: r.datos, sinFirmar, ahora: Date.now(), guardadoEn: r.guardadoEn });
       setError(null);
       void actualizarSinLeer();
     } catch (e) {
@@ -80,7 +86,9 @@ export default function Avisos() {
 
   return (
     <Pantalla gris arriba={solapas}>
-      {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+      {datos?.guardadoEn ? <FranjaSinSenal texto={textoFranja(datos.guardadoEn, 0) ?? ''} /> : null}
+      {!datos && !error ? <Esqueleto tarjetas={4} alto={88} /> : null}
+      {error ? <Aviso tono="peligro">{error === textos.mensajes.sinConexion ? textos.tecnicos.sinSenalSinDatos : error}</Aviso> : null}
       {error ? (
         <Boton variante="secundario" onPress={cargar}>
           {textos.botones.reintentar}

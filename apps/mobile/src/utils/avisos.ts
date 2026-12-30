@@ -59,6 +59,7 @@ const DIBUJO: Record<string, { color: ColorAviso; icono: IconoAviso }> = {
   'ot.cancelada': { color: 'gris', icono: 'block' },
   'ot.vencida': { color: 'rojo', icono: 'schedule' },
   'ot.vencida_gestion': { color: 'rojo', icono: 'schedule' },
+  'sistema.copia': { color: 'rojo', icono: 'notification-important' },
   'ot.finalizada': { color: 'ambar', icono: 'fact-check' },
   'turnos.publicados': { color: 'gris', icono: 'calendar-month' },
   'cuadrilla.invitacion': { color: 'ambar', icono: 'groups' },
@@ -173,4 +174,15 @@ export function agruparAvisos<A extends AvisoParaMostrar>(lista: readonly A[], a
   const primero = (a: A) => (esUrgente(a.tipo) && !a.leida_en ? 0 : 1);
   grupos[1]!.avisos.sort((a, b) => primero(a) - primero(b));
   return grupos.filter((g) => g.avisos.length > 0);
+}
+
+/**
+ * Título corto para la tarjeta (ADR 180): lo importante en las primeras palabras y en dos renglones como mucho.
+ * "Te asignaron la OT-000077: Cambiar tubos" → "OT nueva: Cambiar tubos". El detalle completo sigue en el aviso.
+ */
+export function tituloCorto(titulo: string): string {
+  return titulo
+    .replace(/^Te asignaron (?:la|una)\s+OT(?:[- ]?\d+)?\s*(?:urgente)?\s*:\s*/i, 'OT nueva: ')
+    .replace(/^Te prestaron:\s*/i, 'Préstamo: ')
+    .replace(/^Te devolvieron:\s*/i, 'Devuelta: ');
 }

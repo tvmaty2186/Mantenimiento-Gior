@@ -31,7 +31,9 @@ test('el menú de arriba sigue el orden y los grupos de Inicio', async ({ page }
     return nombres;
   };
   expect(await abrir('Operación')).toEqual(['Tickets', 'Órdenes de trabajo', 'Informes diarios', 'Nueva recorrida', 'Agenda', 'Preventivos']);
-  expect(await abrir('Materiales')).toEqual(['Stock', 'Depósitos', 'Herramientas', 'Auditorías', 'Pedidos y entregas']);
+  expect(await abrir('Materiales')).toEqual(['Stock', 'Depósitos', 'Herramientas', 'Entregar', 'Auditorías', 'Pedidos y entregas']);
+  // Los vehículos son activos, como los equipos (ADR 184).
+  expect(await abrir('Activos')).toContain('Vehículos');
   const config = await abrir('Configuración');
   expect(config[0]).toBe('Ver todo');
   expect(config.filter((n) => ['Mi empresa', 'Roles y permisos', 'Historial'].includes(n))).toEqual(['Mi empresa', 'Roles y permisos', 'Historial']);
@@ -50,7 +52,7 @@ test('Configuración agrupa lo que se arma una vez', async ({ page }) => {
   const grupos = {
     Empresa: ['Empresas', 'Mi empresa', 'Marca'],
     Personas: ['Roles y permisos', 'Especialidades', 'Compartir enlaces'],
-    'Lugares y datos': ['Sitios', 'Importar'],
+    'Lugares y datos': ['Locales', 'Equipos', 'Sitios', 'Importar'],
     Trabajo: ['Tipos de equipo', 'Formularios', 'Despacho'],
     Control: ['Historial', 'Errores'],
   };

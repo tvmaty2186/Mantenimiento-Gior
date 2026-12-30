@@ -16,9 +16,10 @@ export function DesplegableConAlta({ alta, ...props }: Omit<DesplegableProps, 'c
     // Lo eliminado deja de estar elegido.
     (id) => props.valor.includes(id) && props.alCambiar(props.valor.filter((v) => v !== id)),
   );
+  // Sin lápiz en las listas de personas (ADR 184): se tocaba sin querer al elegir; a una persona se la edita en su ficha.
   return (
     <>
-      <Desplegable {...props} opciones={opciones} crear={crear} gestionar={gestionar} />
+      <Desplegable {...props} opciones={opciones} crear={crear} gestionar={alta === 'persona' ? undefined : gestionar} />
       {ventana}
     </>
   );

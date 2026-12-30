@@ -21,7 +21,7 @@ test.describe('Personal', () => {
 
   test('en la ficha del local se ve y se cambia quién lo tiene a cargo', async ({ page }) => {
     await ingresar(page);
-    await page.goto('/admin/locales/loc-palermo');
+    await page.goto('/admin/locales/loc-palermo?ver=personal');
     const seccion = page.getByRole('region', { name: 'Personal del local' });
     await expect(seccion.getByText('Elena Encargada')).toBeVisible();
     await expect(seccion.getByText('Sergio Supervisor')).toBeVisible();

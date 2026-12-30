@@ -52,16 +52,19 @@ de cada OT, y encontrarlas rápido con **filtros** y **búsqueda**. También sir
 ### Colores y marcas
 | Estado | Color e ícono |
 |---|---|
-| Nueva | turquesa, círculo con punto |
-| Asignada | violeta, persona con tilde |
-| En curso | amarillo, llave |
-| Pausada | gris, pausa |
+| Nueva | blanco con borde azul, círculo con punto |
+| Asignada | azul, persona con tilde |
+| En curso | azul, llave |
+| Pausada | amarillo, pausa |
 | Finalizada | verde, tilde |
 | Validada | blanco con borde verde, sello |
-| Devuelta | rojo, flecha de vuelta |
+| Devuelta | amarillo, flecha de vuelta (falta corregir algo) |
 | Cancelada | gris, tachada |
 | **Vencida** | borde rojo y reloj despertador: pasó la fecha límite y no terminó |
 | **Atrasada** | reloj amarillo: estaba para un día que ya pasó y no terminó |
+
+Los colores son los mismos de todo el sistema (ADR 182): rojo urgente o vencido, amarillo espera o falta algo, azul nuevo
+o en curso, verde terminado, gris informativo o cancelado.
 
 ## Acciones
 ### Pasar una OT a otro día arrastrándola (compu)

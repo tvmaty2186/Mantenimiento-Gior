@@ -42,7 +42,9 @@ export default async function VerificarCredencial({ params }: { params: Promise<
           <p className="text-sm text-texto-2">{`${textos.etiquetas.verificadaEl} ${ahora}`}</p>
         </div>
       ) : (
-        <Alerta tono="peligro">{textos.mensajes.credencialNoExiste}</Alerta>
+        <Alerta tono="peligro" titulo={textos.mensajes.credencialNoExiste}>
+          {textos.oficina.credencialNoExisteAyuda}
+        </Alerta>
       )}
     </main>
   );

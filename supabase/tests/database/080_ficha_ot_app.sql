@@ -63,7 +63,7 @@ select lives_ok(format($$insert into public.archivos (empresa_id, entidad, entid
 select is((select count(*)::int from public.tickets), 0, 'Sigue sin ver los pedidos en general');
 reset role;
 
-select is((select count(*)::int from public.notificaciones where usuario_id = :'enc' and titulo like 'Te respondieron en TK-%'), 1,
+select is((select count(*)::int from public.notificaciones where usuario_id = :'enc' and titulo like 'Te respondieron: %' and cuerpo like '% · TK-%'), 1,
   'Al encargado le llega el mensaje del técnico');
 
 select pruebas.como(:'enc');
@@ -71,7 +71,7 @@ set local role authenticated;
 insert into public.ticket_mensajes (empresa_id, ticket_id, texto) values (:'emp_a', :'tk', 'Te esperamos');
 select is((select count(*)::int from public.archivos where entidad = 'ticket' and entidad_id = :'tk'), 2, 'El encargado ve la foto del técnico');
 reset role;
-select is((select count(*)::int from public.notificaciones where usuario_id = :'tec' and titulo like 'El local escribió en TK-%'), 1,
+select is((select count(*)::int from public.notificaciones where usuario_id = :'tec' and titulo like 'El local escribió: %' and cuerpo like '% · TK-%'), 1,
   'Al técnico le llega lo que escribió el local');
 
 select pruebas.como(:'tec2');

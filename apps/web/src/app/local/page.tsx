@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Bell, CalendarDays, HardHat, Megaphone, PenLine, Repeat, Ticket, UserRound, Wrench } from 'lucide-react';
+import { Bell, CalendarDays, HardHat, Megaphone, PenLine, Repeat, Ticket, Wrench } from 'lucide-react';
 import { puede } from '@gior/shared';
 import { Alerta, textos } from '@gior/ui';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -7,6 +7,7 @@ import { LogoMarcaLocal } from '@/componentes/LogoMarcaLocal';
 import { cuandoProgramada } from '@/lib/fechas';
 import { cantidad } from '@/lib/portal';
 import { BotonPortal } from './BotonPortal';
+import { TarjetaPedido } from './TarjetaPedido';
 import { datosPortal, pedidosDelLocal } from './portal';
 
 export const metadata: Metadata = { title: 'Mi local' };
@@ -14,9 +15,12 @@ export const metadata: Metadata = { title: 'Mi local' };
 /** Disponibles hoy: en un local, trabajando, de turno o de guardia (ADR 128). */
 const DISPONIBLE = ['en_este_local', 'en_otro_local', 'trabajando', 'de_turno', 'de_guardia'];
 
+/** Pedidos en curso que se ven en el inicio; el resto, en Pedidos. */
+const EN_CURSO_EN_INICIO = 3;
+
 /**
- * Inicio del portal de los locales (ADR 128): el local elegido y un botón por función con lo pendiente.
- * Pensado para el celular: dos botones por fila; en pantallas grandes, tres.
+ * Inicio del portal de los locales (ADR 128 y 181): el local, Reportar un problema, lo que hay para firmar en una
+ * tarjeta destacada, los pedidos en curso con quién va y cuándo, y abajo los demás accesos en una lista simple.
  */
 export default async function PaginaLocal() {
   const { empresa, permisos, sesion, repo, local, variosLocales } = await datosPortal();
@@ -39,7 +43,9 @@ export default async function PaginaLocal() {
     repo.proximasVisitasLocal(empresa.id, local.id),
     repo.avisosSinLeer(empresa.id),
   ]);
-  const conProblemas = equipos.filter((e) => e.activo && (e.estado === 'con_falla' || e.estado === 'fuera_de_servicio')).length;
+  // Un equipo con un pedido abierto también tiene un problema, diga lo que diga su ficha (ADR 181).
+  const conPedido = new Set([...pedidos.paraFirmar, ...pedidos.abiertos].map((p) => p.ticket.equipoId).filter(Boolean));
+  const conProblemas = equipos.filter((e) => e.activo && (e.estado === 'con_falla' || e.estado === 'fuera_de_servicio' || conPedido.has(e.id))).length;
   const activosEquipos = equipos.filter((e) => e.activo && e.estado !== 'de_baja').length;
   const delLocal = tecnicos.filter((t) => !t.referente);
   const enTuLocal = delLocal.filter((t) => t.estado === 'en_este_local').length;
@@ -65,13 +71,17 @@ export default async function PaginaLocal() {
       ? textos.portal.proximaVisita.replace('{cuando}', cuandoProgramada(proxima.programadaPara!))
       : textos.portal.sinVisitas;
 
+  const unoParaFirmar = pedidos.paraFirmar.length === 1 ? pedidos.paraFirmar[0]! : null;
+
   return (
     <>
       <section aria-labelledby="titulo-local" className="flex flex-col gap-3">
         <p className="text-texto-2">{textos.portal.hola.replace('{nombre}', nombre)}</p>
         <div className="flex items-center gap-3">
-          <LogoMarcaLocal nombre={local.marca ?? local.nombre} url={local.logoMarcaUrl} />
+          {/* Sin logo cargado no se muestran iniciales: se leían como un error ("¿por qué Belgrano dice PS?", ADR 181). */}
+          {local.logoMarcaUrl ? <LogoMarcaLocal nombre={local.marca ?? local.nombre} url={local.logoMarcaUrl} /> : null}
           <div className="min-w-0 flex-1">
+            {local.marca ? <p className="text-sm font-semibold text-texto-2 [overflow-wrap:anywhere]">{local.marca}</p> : null}
             <h1 id="titulo-local" className="text-2xl font-bold leading-tight [overflow-wrap:anywhere]">
               {local.nombre}
             </h1>
@@ -94,39 +104,48 @@ export default async function PaginaLocal() {
       ) : null}
 
       {pedidos.paraFirmar.length > 0 ? (
-        <Alerta tono="alerta">
-          <span className="flex flex-wrap items-center justify-between gap-3">
-            <span>{textos.portal.firmarAviso}</span>
-            <BotonEnlace href="/local/pedidos?ver=firmar" variante="secundario" icono={<PenLine className="size-5" />}>
-              {textos.portal.verParaFirmar}
-            </BotonEnlace>
-          </span>
-        </Alerta>
+        // Lo que tiene que hacer el encargado, arriba y destacado (ADR 181).
+        <section aria-labelledby="para-firmar" className="flex flex-col gap-3 rounded-lg border-2 border-alerta bg-alerta-suave p-4" data-prueba="aviso-firmar">
+          <h2 id="para-firmar" className="flex items-center gap-2 text-xl font-semibold">
+            <PenLine aria-hidden="true" className="size-6 text-alerta" />
+            {textos.portal.firmarTitulo}
+          </h2>
+          <p>{unoParaFirmar ? unoParaFirmar.ticket.titulo : cantidad(pedidos.paraFirmar.length, textos.portal.firmarUno, textos.portal.firmarVarios)}</p>
+          <BotonEnlace
+            href={unoParaFirmar ? `/local/tickets/${unoParaFirmar.ticket.id}#conformidad` : '/local/pedidos?ver=firmar'}
+            tamano="grande"
+            className="w-full"
+            icono={<PenLine className="size-5" />}
+          >
+            {textos.portal.verParaFirmar}
+          </BotonEnlace>
+        </section>
       ) : null}
 
-      <nav aria-label={textos.titulos.miLocal}>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <BotonPortal
-            href="/local/pedidos"
-            icono={<Ticket className="size-6" />}
-            fondo="#b4234a"
-            titulo={textos.portal.pedidos}
-            detalle={detallePedidos}
-            burbuja={pedidos.paraFirmar.length}
-            etiquetaBurbuja={cantidad(pedidos.paraFirmar.length, textos.portal.firmarUno, textos.portal.firmarVarios)}
-          />
-          <BotonPortal
-            href="/local/tecnicos"
-            icono={<HardHat className="size-6" />}
-            fondo="#a1531a"
-            titulo={textos.portal.tecnicos}
-            detalle={detalleTecnicos}
-          />
+      <section aria-labelledby="en-curso" className="flex flex-col gap-3">
+        <h2 id="en-curso" className="text-xl font-semibold">{textos.portal.enCurso}</h2>
+        {pedidos.abiertos.length === 0 ? <p className="text-texto-2">{textos.portal.sinEnCurso}</p> : null}
+        <ul className="flex flex-col gap-3">
+          {pedidos.abiertos.slice(0, EN_CURSO_EN_INICIO).map((p) => (
+            <TarjetaPedido key={p.ticket.id} pedido={p} />
+          ))}
+        </ul>
+        <div>
+          <BotonEnlace href="/local/pedidos" variante="secundario" icono={<Ticket className="size-5" />}>
+            {textos.portal.verMisPedidos}
+          </BotonEnlace>
+        </div>
+      </section>
+
+      <nav aria-label={textos.titulos.miLocal} className="flex flex-col gap-3">
+        <h2 className="text-xl font-semibold">{textos.portal.otrasOpciones}</h2>
+        <ul className="hoja flex flex-col divide-y divide-borde overflow-hidden">
+          <BotonPortal href="/local/pedidos" icono={<Ticket className="size-5" />} titulo={textos.portal.pedidos} detalle={detallePedidos} />
+          <BotonPortal href="/local/tecnicos" icono={<HardHat className="size-5" />} titulo={textos.portal.tecnicos} detalle={detalleTecnicos} />
           {puede(permisos, 'equipos.ver') ? (
             <BotonPortal
               href="/local/equipos"
-              icono={<Wrench className="size-6" />}
-              fondo="#475569"
+              icono={<Wrench className="size-5" />}
               titulo={textos.portal.equipos}
               detalle={
                 conProblemas > 0
@@ -134,31 +153,18 @@ export default async function PaginaLocal() {
                   : cantidad(activosEquipos, textos.portal.equipoUno, textos.portal.equiposVarios)
               }
               burbuja={conProblemas}
+              urgente
               etiquetaBurbuja={cantidad(conProblemas, textos.portal.conProblemaUno, textos.portal.conProblemasVarios)}
             />
           ) : null}
-          <BotonPortal
-            href="/local/visitas"
-            icono={<CalendarDays className="size-6" />}
-            fondo="#1d6fa5"
-            titulo={textos.portal.visitas}
-            detalle={detalleVisitas}
-          />
+          <BotonPortal href="/local/visitas" icono={<CalendarDays className="size-5" />} titulo={textos.portal.visitas} detalle={detalleVisitas} />
           <BotonPortal
             href="/local/avisos"
-            icono={<Bell className="size-6" />}
-            fondo="#5b4a8a"
+            icono={<Bell className="size-5" />}
             titulo={textos.portal.avisos}
             detalle={sinLeer > 0 ? cantidad(sinLeer, textos.inicio.avisosUno, textos.inicio.avisosVarios) : textos.inicio.alDia}
             burbuja={sinLeer}
             etiquetaBurbuja={cantidad(sinLeer, textos.inicio.avisosUno, textos.inicio.avisosVarios)}
-          />
-          <BotonPortal
-            href="/local/mi-legajo"
-            icono={<UserRound className="size-6" />}
-            fondo="#2f7a3b"
-            titulo={textos.portal.legajo}
-            detalle={textos.portal.legajoDetalle}
           />
         </ul>
       </nav>

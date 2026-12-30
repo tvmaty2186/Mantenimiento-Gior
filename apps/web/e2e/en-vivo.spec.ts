@@ -73,6 +73,7 @@ test.describe('Cuadrillas en vivo y vehículos', () => {
     await expect(filas.first()).toContainText('Tomás Técnico');
 
     await nombre.click();
+    await menu.getByText('Más opciones').click();
     await menu.getByLabel('Contiene').fill('tamara');
     await menu.getByRole('button', { name: 'Aplicar' }).click();
     await expect(filas).toHaveCount(1);

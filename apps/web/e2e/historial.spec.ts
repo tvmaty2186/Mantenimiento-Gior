@@ -10,7 +10,7 @@ test.describe('Historial de cambios', () => {
   test('administración ve el cambio de un local con lo de antes y lo de después', async ({ page }) => {
     const horario = `Lunes a viernes de 7 a ${Math.floor(Math.random() * 10) + 14}`;
     await ingresar(page);
-    await page.goto('/admin/locales/loc-belgrano');
+    await page.goto('/admin/locales/loc-belgrano?ver=datos');
     await page.getByLabel('Horario de atención').fill(horario);
     await page.getByRole('button', { name: 'Guardar local' }).click();
     await expect(page.getByText('El local se guardó.')).toBeVisible();

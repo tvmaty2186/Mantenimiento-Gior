@@ -18,9 +18,16 @@ test.describe('Legajo', () => {
     await expect(page.getByLabel(/^Nombre de usuario/)).toHaveValue(`lperez${sufijo}`);
     await page.getByLabel(/^Teléfono \(WhatsApp\)/).fill('11 5555-0000');
     await elegirEnDesplegable(page, 'Rol', 'Técnico');
+    // Técnico (ADR 184): especialidades en el mismo paso; los talles van plegados en "Más datos".
+    await elegirEnDesplegable(page, /^Especialidades/, 'Refrigeración');
+    await expect(page.getByLabel(/^Talle de remera/)).toBeHidden();
+    await page.getByText('Más datos (opcional)').click();
     await elegirOpcion(page.getByLabel(/^Talle de remera/), 'M');
     await page.getByRole('button', { name: 'Invitar' }).click();
     await expect(page.getByRole('heading', { name: 'Invitación lista' })).toBeVisible();
+    await expect(page.locator('[data-prueba="usuario-invitado"]')).toHaveText(`lperez${sufijo}`);
+    await expect(page.getByRole('link', { name: 'Ver su ficha' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Invitar a otra persona' })).toBeVisible();
     const whatsapp = page.getByRole('link', { name: 'Mandar por WhatsApp' });
     await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\/5491155550000\?text=/);
     await expect(whatsapp).toHaveAttribute('href', new RegExp(`lperez${sufijo}`));

@@ -19,8 +19,8 @@ type Opcion = { id: string; nombre: string };
 const DIBUJO = {
   urgente: { clases: 'bg-peligro text-fondo', icono: <Siren className="size-6" /> },
   resolver: { clases: 'bg-info text-fondo', icono: <ClipboardList className="size-6" /> },
-  compras: { clases: 'bg-alerta text-fondo', icono: <ShoppingCart className="size-6" /> },
-  firmar: { clases: 'bg-exito text-fondo', icono: <PenLine className="size-6" /> },
+  compras: { clases: 'bg-info text-fondo', icono: <ShoppingCart className="size-6" /> },
+  firmar: { clases: 'bg-alerta text-fondo', icono: <PenLine className="size-6" /> },
 };
 
 const enlaceDe = (p: Pedido) => (p.clase === 'pedido' ? `/admin/solicitudes/${encodeURIComponent(p.id)}` : `/admin/entregas/${encodeURIComponent(p.id)}`);
@@ -187,9 +187,9 @@ function Hay({ stock, falta }: { stock: number; falta: number }) {
 
 function Pendiente({ e, mia, deshace }: { e: EntregaPendiente; mia: boolean; deshace: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-exito bg-exito-suave px-3 py-2">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded border border-alerta bg-alerta-suave px-3 py-2">
       <p className="flex min-w-0 flex-1 basis-52 items-start gap-2 [overflow-wrap:anywhere]">
-        <HandHelping aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-exito" />
+        <HandHelping aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-alerta" />
         <span>
           {e.dada ? textos.pedidos.entregadoFaltaFirma : textos.pedidos.listoEn.replace('{lugar}', e.sitioNombre ?? '')}
           <span className="numeros"> · {cuandoCorto(e.creadoEn)}</span>

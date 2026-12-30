@@ -58,7 +58,7 @@ test.describe('Usuarios', () => {
   test('avisa que el técnico tiene herramientas a cargo antes de desactivarlo', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/usuarios/m-usr-tec');
-    await expect(page.getByText(/Tiene \d+ herramienta\(s\) a cargo\. Pedí que las devuelva antes de desactivarlo\./)).toBeVisible();
+    await expect(page.getByText(/Tiene (\d+ herramientas|1 herramienta) a cargo\. Pedí que la(s)? devuelva antes de desactivarlo\./)).toBeVisible();
     await page.getByRole('main').getByRole('link', { name: 'Qué tiene cada uno' }).click();
     await expect(page).toHaveURL(/\/admin\/herramientas\/a-cargo$/);
   });

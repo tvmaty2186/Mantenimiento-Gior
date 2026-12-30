@@ -1,4 +1,5 @@
 import 'server-only';
+import { unirRepetidos } from '../avisos-lista';
 import { createHash } from 'node:crypto';
 import {
   AVISOS_PARA_SABER,
@@ -27,7 +28,7 @@ import { marcasDeLocales } from './marcas';
 import { ACTOR_BORRADAS, ACTOR_SISTEMA, SIN_MAIL } from './tipos';
 import { todas } from './paginas';
 import { resumenItems } from './solicitudes';
-import { ordenarACargo, reponerEl } from './herramientas';
+import { ordenMovimiento, ordenarACargo, reponerEl } from './herramientas';
 import { sumarRepuestos } from './repuestos';
 import { inicioDia, sumarDias } from '../fechas';
 import {
@@ -1656,6 +1657,17 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: { grupoId: (data as string | null) ?? null } };
   },
 
+  async moverStockVarios(empresaId, d) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('mover_stock_varios', {
+      p_empresa: empresaId, p_tipo: d.tipo, p_deposito: d.depositoId, p_destino: d.destinoId, p_motivo: d.motivo,
+      p_ot: d.tipo === 'egreso' ? (d.otId ?? null) : null,
+      p_renglones: d.renglones.map((r) => ({ articulo_id: r.articuloId, cantidad: r.cantidad })),
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { hechos: (data as number | null) ?? 0 } };
+  },
+
   async sitios(empresaId) {
     const sb = await clienteServidor();
     const { data, error } = await sb.from('sitios').select(COLUMNAS_SITIO).eq('empresa_id', empresaId).order('activo', { ascending: false }).order('nombre');
@@ -1965,21 +1977,26 @@ export const repositorioSupabase: Repositorio = {
 
   async avisosSinLeer(empresaId) {
     const sb = await clienteServidor();
-    // Solo cuenta (sin traer filas): RLS ya limita a los avisos del usuario.
-    const { count, error } = await sb
+    // RLS ya limita a los avisos del usuario. Un aviso por hecho, como en la lista (ADR 182).
+    const { data, error } = await sb
       .from('notificaciones')
-      .select('id', { count: 'exact', head: true })
+      .select('id, tipo, entidad_id, creado_en')
       .eq('empresa_id', empresaId)
-      .is('leida_en', null);
+      .is('leida_en', null)
+      .limit(500);
     if (error) throw error;
-    return count ?? 0;
+    return unirRepetidos(
+      (data ?? []).map((f: any) => ({
+        id: f.id, tipo: f.tipo, titulo: '', cuerpo: null, enlace: null, entidadId: f.entidad_id ?? null, leida: false, creadoEn: f.creado_en,
+      })),
+    ).length;
   },
 
   async notificaciones(empresaId, grupo) {
     const sb = await clienteServidor();
     let q = sb
       .from('notificaciones')
-      .select('id, tipo, titulo, cuerpo, enlace, leida_en, creado_en')
+      .select('id, tipo, titulo, cuerpo, enlace, entidad_id, leida_en, creado_en')
       .eq('empresa_id', empresaId)
       .order('creado_en', { ascending: false })
       .limit(100);
@@ -1993,6 +2010,7 @@ export const repositorioSupabase: Repositorio = {
       titulo: f.titulo,
       cuerpo: f.cuerpo,
       enlace: f.enlace,
+      entidadId: f.entidad_id ?? null,
       leida: f.leida_en !== null,
       creadoEn: f.creado_en,
     }));
@@ -2380,7 +2398,7 @@ export const repositorioSupabase: Repositorio = {
     const sb = await clienteServidor();
     const { data, error } = await sb
       .from('herramientas')
-      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, foto:archivos!herramientas_foto_archivo_id_fkey (entidad, creado_en), herramienta_movimientos (tipo, estado, deposito_id, depositos!herramienta_movimientos_deposito_id_fkey (nombre), tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido, asignacion:asignaciones_herramienta!herramienta_movimientos_asignacion_id_fkey (confirmada_en, estado_devolucion, devolucion_firmada_en, devolucion_objetada_en))`)
+      .select(`${COLUMNAS_HERRAMIENTA}, notas, version, foto:archivos!herramientas_foto_archivo_id_fkey (entidad, creado_en), herramienta_movimientos (tipo, estado, deposito_id, depositos!herramienta_movimientos_deposito_id_fkey (nombre), tecnico_id, nombre_firma, firma, firma_escrita, comentario, vence_en, usuario_id, hora_servidor, hash_contenido, asignacion_id, asignacion:asignaciones_herramienta!herramienta_movimientos_asignacion_id_fkey (confirmada_en, devuelta_en, estado_devolucion, devolucion_firmada_en, devolucion_objetada_en, rechazada_en))`)
       .eq('empresa_id', empresaId)
       .eq('id', id)
       .is('asignaciones_herramienta.devuelta_en', null)
@@ -2388,7 +2406,18 @@ export const repositorioSupabase: Repositorio = {
     if (error) throw error;
     if (!data) return null;
     const f = data as any;
-    const movs = [...(f.herramienta_movimientos ?? [])].sort((a: any, b: any) => b.hora_servidor.localeCompare(a.hora_servidor));
+    const { data: aud } = await sb
+      .from('auditoria_items')
+      .select('estado, situacion, respondido_en')
+      .eq('empresa_id', empresaId)
+      .eq('herramienta_id', id)
+      .not('respondido_en', 'is', null)
+      .order('respondido_en', { ascending: false })
+      .limit(1);
+    const ultAud = (aud as any[] | null)?.[0];
+    const movs = [...(f.herramienta_movimientos ?? [])].sort((a: any, b: any) => b.hora_servidor.localeCompare(a.hora_servidor) || ordenMovimiento(b.tipo) - ordenMovimiento(a.tipo));
+    const ultimaDevolucion = new Map<string, any>();
+    for (const m of movs) if (m.tipo === 'devolucion' && !ultimaDevolucion.has(m.asignacion_id)) ultimaDevolucion.set(m.asignacion_id, m);
     const n = await nombres(empresaId, [
       ...(f.asignaciones_herramienta ?? []).map((a: any) => a.tecnico_id), ...movs.flatMap((m: any) => [m.tecnico_id, m.usuario_id]),
     ]);
@@ -2401,9 +2430,21 @@ export const repositorioSupabase: Repositorio = {
         tipo: m.tipo, estado: m.estado, depositoNombre: m.depositos?.nombre ?? null, tecnicoNombre: m.tecnico_id ? n.get(m.tecnico_id) ?? '' : null, nombreFirma: m.nombre_firma,
         firma: m.firma, firmaEscrita: m.firma_escrita, comentario: m.comentario, venceEn: m.vence_en,
         usuarioNombre: n.get(m.usuario_id) ?? '', horaServidor: m.hora_servidor, hash: m.hash_contenido,
-        esperaFirma: m.tipo === 'devolucion' && !!m.asignacion?.confirmada_en && m.asignacion.estado_devolucion !== 'no_devuelta'
-          && !m.asignacion.devolucion_firmada_en && !m.asignacion.devolucion_objetada_en,
+        // Solo la última devolución de cada asignación (si se deshizo, la anterior ya no espera firma – ADR 184).
+        esperaFirma: m.tipo === 'devolucion' && ultimaDevolucion.get(m.asignacion_id) === m && !!m.asignacion?.confirmada_en && !!m.asignacion.devuelta_en
+          && m.asignacion.estado_devolucion !== 'no_devuelta' && !m.asignacion.devolucion_firmada_en && !m.asignacion.devolucion_objetada_en,
       })),
+      devolucionDeshacible: (() => {
+        // Como public.deshacer_devolucion(): la última devolución, sin respuesta del técnico, de las últimas 24 h y sin nada después.
+        const ult = movs.find((m: any) => m.tipo === 'devolucion');
+        const a = ult?.asignacion;
+        if (!ult || !a?.devuelta_en || a.rechazada_en || a.devolucion_firmada_en || a.devolucion_objetada_en) return null;
+        if (Date.now() - new Date(a.devuelta_en).getTime() > 24 * 3_600_000) return null;
+        if (movs.some((m: any) => m.hora_servidor >= a.devuelta_en && m.asignacion_id !== ult.asignacion_id)) return null;
+        if ((f.asignaciones_herramienta ?? []).length > 0) return null;
+        return { asignacionId: ult.asignacion_id, tecnicoNombre: ult.tecnico_id ? n.get(ult.tecnico_id) ?? '' : '', como: a.estado_devolucion };
+      })(),
+      ultimaAuditoria: ultAud ? { estado: ultAud.estado, situacion: ultAud.situacion, fecha: ultAud.respondido_en } : null,
     };
   },
 
@@ -2432,11 +2473,28 @@ export const repositorioSupabase: Repositorio = {
 
   async devolverHerramienta(_empresaId, asignacionId, d) {
     const sb = await clienteServidor();
-    const { data, error } = await sb.rpc('devolver_herramienta', {
-      p_asignacion: asignacionId, p_estado: d.estado, p_nota: d.nota,
-    });
+    const { data, error } = d.firma
+      ? await sb.rpc('devolver_herramienta_firmada', { p_asignacion: asignacionId, p_estado: d.estado, p_nota: d.nota, p_firma: d.firma })
+      : await sb.rpc('devolver_herramienta', { p_asignacion: asignacionId, p_estado: d.estado, p_nota: d.nota });
     if (error) return traducir(error);
     return { ok: true, datos: { estado: data as EstadoHerramienta } };
+  },
+
+  async entregarHerramientas(_empresaId, d) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb.rpc('entregar_herramientas', {
+      p_tecnico: d.tecnicoId, p_herramientas: d.herramientaIds, p_modalidad: d.modalidad, p_vence: d.vence, p_motivo: d.motivo,
+      p_firma: d.firma,
+    });
+    if (error) return traducir(error);
+    return { ok: true, datos: { cantidad: ((data as string[] | null) ?? []).length } };
+  },
+
+  async deshacerDevolucion(_empresaId, asignacionId) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('deshacer_devolucion', { p_asignacion: asignacionId });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
   },
 
   async extenderPrestamo(_empresaId, asignacionId, vence, motivo) {

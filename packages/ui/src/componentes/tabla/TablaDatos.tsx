@@ -79,6 +79,11 @@ export interface TablaDatosProps<F> {
   inactiva?: (fila: F) => boolean;
   /** Sin el buscador de arriba (listas muy cortas). */
   sinBuscador?: boolean;
+  /**
+   * Cuántas filas se dibujan de entrada (ADR 184). Con más, al final aparece "Mostrar N más" y "Mostrar todas": con
+   * cientos de equipos la página no se traba. La búsqueda y los filtros siempre recorren todas.
+   */
+  porPagina?: number;
 }
 
 /** En pantallas angostas (celular) la tabla se dibuja como tarjetas (informe de prueba del 15/12). */
@@ -134,6 +139,7 @@ export function TablaDatos<F>({
   alturaMaxima = '70vh',
   inactiva,
   sinBuscador = false,
+  porPagina,
 }: TablaDatosProps<F>) {
   const angosto = useAngosto();
   const [busqueda, setBusqueda] = useState('');
@@ -213,6 +219,17 @@ export function TablaDatos<F>({
     [filasBase, columnas, filtros, orden, busqueda],
   );
   const filtrosActivos = Object.entries(filtros).filter(([, f]) => filtroActivo(f));
+  // De a partes (ADR 184): en el celular, menos (cada tarjeta es alta). Al buscar o filtrar se vuelve al principio.
+  const pagina = porPagina ?? (angosto ? 50 : 200);
+  const [limite, setLimite] = useState<number | null>(pagina);
+  const claveVista = `${busqueda}|${JSON.stringify(filtros)}|${verInactivos}|${pagina}`;
+  const [vistaAnterior, setVistaAnterior] = useState(claveVista);
+  if (vistaAnterior !== claveVista) {
+    setVistaAnterior(claveVista);
+    setLimite(pagina);
+  }
+  const filasDibujadas = limite === null || filasVisibles.length <= limite ? filasVisibles : filasVisibles.slice(0, limite);
+  const faltan = filasVisibles.length - filasDibujadas.length;
 
   const actualizar = (cambio: (p: PreferenciasTabla) => PreferenciasTabla) => setPrefs((p) => cambio(p));
 
@@ -330,7 +347,7 @@ export function TablaDatos<F>({
       </div>
 
       {angosto ? (
-        <Tarjetas filas={filasVisibles} columnas={vistas} idFila={idFila} inactiva={inactiva} etiqueta={etiqueta} textoVacio={textoVacio} />
+        <Tarjetas filas={filasDibujadas} columnas={vistas} idFila={idFila} inactiva={inactiva} etiqueta={etiqueta} textoVacio={textoVacio} />
       ) : (
       <div
         className="relative min-w-0 overflow-auto rounded border border-borde"
@@ -389,9 +406,9 @@ export function TablaDatos<F>({
                 </td>
               </tr>
             ) : null}
-            {filasVisibles.map((fila, indice) => {
+            {filasDibujadas.map((fila, indice) => {
               const g = grupo && !ordenManual ? grupo(fila) : undefined;
-              const gAnterior = grupo && !ordenManual && indice > 0 ? grupo(filasVisibles[indice - 1] as F) : undefined;
+              const gAnterior = grupo && !ordenManual && indice > 0 ? grupo(filasDibujadas[indice - 1] as F) : undefined;
               return (
                 <FilaConGrupo
                   key={idFila(fila)}
@@ -437,6 +454,19 @@ export function TablaDatos<F>({
         </table>
       </div>
       )}
+      {faltan > 0 ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="numeros text-sm text-texto-2">
+            {textos.mensajes.filasDibujadas.replace('{n}', filasDibujadas.length.toLocaleString('es-AR')).replace('{total}', filasVisibles.length.toLocaleString('es-AR'))}
+          </p>
+          <Boton variante="secundario" tamano="compacto" onClick={() => setLimite((l) => (l ?? pagina) + pagina)}>
+            {textos.botones.mostrarMas.replace('{n}', String(Math.min(pagina, faltan)))}
+          </Boton>
+          <Boton variante="terciario" tamano="compacto" onClick={() => setLimite(null)}>
+            {textos.botones.mostrarTodas}
+          </Boton>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -468,9 +498,19 @@ function Tarjetas<F>({
   return (
     <ul aria-label={etiqueta} className="flex flex-col gap-2">
       {filas.map((fila) => (
-        <li key={idFila(fila)} className={cx('flex flex-col gap-2 rounded border border-borde bg-fondo p-3', inactiva?.(fila) && 'text-texto-2')}>
+        <li
+          key={idFila(fila)}
+          className={cx(
+            // Toda la tarjeta abre la ficha (ADR 184): el enlace de la primera columna se estira sobre la tarjeta y lo
+            // demás que se toca (otros enlaces, acciones) queda por encima.
+            'relative flex flex-col gap-2 rounded border border-borde bg-fondo p-3 has-[[data-tarjeta-principal]_a:hover]:border-marca',
+            '[&_[data-tarjeta-principal]_a]:after:absolute [&_[data-tarjeta-principal]_a]:after:inset-0 [&_[data-tarjeta-principal]_a]:after:content-[""]',
+            '[&_dd_a]:relative [&_dd_a]:z-10 [&_dd_button]:relative [&_dd_button]:z-10',
+            inactiva?.(fila) && 'text-texto-2',
+          )}
+        >
           <div className="flex min-w-0 items-start justify-between gap-2">
-            <div className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{primera ? (primera.celda ? primera.celda(fila) : textoDe(primera, fila)) : null}</div>
+            <div data-tarjeta-principal="" className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{primera ? (primera.celda ? primera.celda(fila) : textoDe(primera, fila)) : null}</div>
             {estados.length ? (
               <div className="flex shrink-0 flex-col items-end gap-1">
                 {estados.map((c) => (
@@ -491,7 +531,7 @@ function Tarjetas<F>({
               );
             })}
           </dl>
-          {acciones?.celda ? <div className="flex justify-end">{acciones.celda(fila)}</div> : null}
+          {acciones?.celda ? <div className="relative z-10 flex justify-end">{acciones.celda(fila)}</div> : null}
         </li>
       ))}
     </ul>
@@ -747,17 +787,6 @@ export function MenuAutofiltro<F>({
         </div>
       ) : null}
 
-      {esTexto ? (
-        <label className="flex flex-col gap-1">
-          <span className="text-sm font-semibold">{textos.etiquetas.contiene}</span>
-          <input
-            value={contiene}
-            onChange={(e) => setContiene(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && aplicar()}
-            className="h-11 rounded border border-borde-campo bg-fondo px-3 sm:h-10"
-          />
-        </label>
-      ) : null}
 
       <div className="flex flex-col gap-2">
         <label className="flex flex-col gap-1">
@@ -812,6 +841,22 @@ export function MenuAutofiltro<F>({
           ))}
         </ul>
       </div>
+
+      {/* Un solo cuadro arriba (ADR 184): "Contiene" queda en Más opciones. */}
+      {esTexto ? (
+        <details open={!!filtro?.contiene} className="rounded border border-borde">
+          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold sm:min-h-9">{textos.botones.masOpciones}</summary>
+          <label className="flex flex-col gap-1 border-t border-borde p-3">
+            <span className="text-sm font-semibold">{textos.etiquetas.contiene}</span>
+            <input
+              value={contiene}
+              onChange={(e) => setContiene(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && aplicar()}
+              className="h-11 rounded border border-borde-campo bg-fondo px-3 sm:h-10"
+            />
+          </label>
+        </details>
+      ) : null}
 
       {esTexto && alAjustarTexto ? (
         <label className="flex min-h-11 cursor-pointer items-center gap-3">

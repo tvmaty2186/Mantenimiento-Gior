@@ -2,8 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { olvidarDispositivoPush } from './avisos';
-import { borrarTodo } from './almacen';
+import { borrarTodo, conCache, guardar, leer } from './almacen';
 import { borrarFotosVehiculo } from './documentos';
+import { esSinConexion } from '@/utils/errores';
 import { aceptarTerminos as registrarAceptacion, aceptoTerminos, misEmpresas, type EmpresaApp } from './datos';
 
 const CLAVE_EMPRESA = 'gior.empresa';
@@ -15,6 +16,8 @@ interface EstadoSesion {
   empresa: EmpresaApp | null;
   terminosOk: boolean;
   error: string | null;
+  /** El error es por falta de señal (y no hay nada guardado para entrar). */
+  sinSenal: boolean;
   elegirEmpresa: (e: EmpresaApp | null) => void;
   aceptarTerminos: () => Promise<void>;
   salir: () => Promise<void>;
@@ -32,6 +35,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const [empresa, setEmpresa] = useState<EmpresaApp | null>(null);
   const [terminosOk, setTerminosOk] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sinSenal, setSinSenal] = useState(false);
   const [vuelta, setVuelta] = useState(0);
 
   useEffect(() => {
@@ -56,14 +60,29 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     let vigente = true;
     setCargandoDatos(true);
     setError(null);
-    misEmpresas()
-      .then((lista) => {
+    setSinSenal(false);
+    // Sin señal se entra con lo último guardado (ADR 180): la app abre igual y se trabaja con lo del celular.
+    // Lo guardado se usa enseguida, sin esperar a que la red falle.
+    const previas = leer<EmpresaApp[]>(`empresas.${usuarioId}`)?.datos;
+    if (previas) {
+      const guardada = localStorage.getItem(CLAVE_EMPRESA);
+      setEmpresas(previas);
+      setEmpresa(previas.find((e) => e.id === guardada) ?? (previas.length === 1 ? previas[0] : null));
+    }
+    conCache(`empresas.${usuarioId}`, misEmpresas)
+      .then(({ datos: lista }) => {
         if (!vigente) return;
         setEmpresas(lista);
         const guardada = localStorage.getItem(CLAVE_EMPRESA);
-        setEmpresa(lista.find((e) => e.id === guardada) ?? (lista.length === 1 ? lista[0] : null));
+        const nueva = lista.find((e) => e.id === guardada) ?? (lista.length === 1 ? lista[0] : null);
+        // Si es la misma que ya estaba (la guardada), no se cambia: así no se vuelve a cargar todo.
+        setEmpresa((antes) => (antes && nueva && antes.id === nueva.id && antes.nombre === nueva.nombre ? antes : nueva));
       })
-      .catch((e: Error) => vigente && setError(e.message))
+      .catch((e: Error) => {
+        if (!vigente) return;
+        setError(e.message);
+        setSinSenal(esSinConexion(e));
+      })
       .finally(() => vigente && setCargandoDatos(false));
     return () => {
       vigente = false;
@@ -77,8 +96,10 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     }
     let vigente = true;
     setCargandoDatos(true);
-    aceptoTerminos(empresa.id, usuarioId)
-      .then((ok) => vigente && setTerminosOk(ok))
+    // La aceptación también queda guardada: sin señal no vuelve a pedir los términos (ADR 180).
+    if (leer<boolean>(`terminos.${empresa.id}.${usuarioId}`)?.datos) setTerminosOk(true);
+    conCache(`terminos.${empresa.id}.${usuarioId}`, () => aceptoTerminos(empresa.id, usuarioId))
+      .then(({ datos: ok }) => vigente && setTerminosOk(ok))
       .catch((e: Error) => vigente && setError(e.message))
       .finally(() => vigente && setCargandoDatos(false));
     return () => {
@@ -95,8 +116,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const aceptarTerminos = useCallback(async () => {
     if (!empresa) return;
     await registrarAceptacion(empresa.id);
+    if (usuarioId) guardar(`terminos.${empresa.id}.${usuarioId}`, true);
     setTerminosOk(true);
-  }, [empresa]);
+  }, [empresa, usuarioId]);
 
   const salir = useCallback(async () => {
     await olvidarDispositivoPush();
@@ -112,6 +134,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     empresa,
     terminosOk,
     error,
+    sinSenal,
     elegirEmpresa,
     aceptarTerminos,
     salir,

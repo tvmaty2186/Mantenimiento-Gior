@@ -15,7 +15,7 @@ import {
   TIPO_ENTREGA_HERRAMIENTA,
 } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
-import { AgregarItem, EnviarAuditoria, ItemRespuesta, RevisarItem } from './Componentes';
+import { AceptarLasBien, AgregarItem, EnviarAuditoria, ItemRespuesta, RevisarItem } from './Componentes';
 
 export const metadata: Metadata = { title: 'Auditoría de herramientas' };
 
@@ -42,7 +42,7 @@ function Insignias({ i }: { i: ItemAuditoria }) {
       {i.situacion ? (
         <Insignia tono={SITUACION_AUDITADA[i.situacion].tono}>{SITUACION_AUDITADA[i.situacion].texto}</Insignia>
       ) : (
-        <Insignia tono="neutro">{textos.estados.sinCompletar}</Insignia>
+        <Insignia tono="alerta">{textos.estados.sinCompletar}</Insignia>
       )}
       {/* Si se perdió, no tiene sentido decir cómo está (revisión con usuario inexperto). */}
       {i.estado && i.situacion && i.situacion !== 'perdida' ? <Insignia tono={ESTADO_HERR_AUDITADA[i.estado].tono}>{ESTADO_HERR_AUDITADA[i.estado].texto}</Insignia> : null}
@@ -110,7 +110,8 @@ export default async function PaginaRespuesta({ params, searchParams }: { params
                 rel="noreferrer"
                 className="numeros inline-flex min-h-11 items-center text-marca underline underline-offset-4 sm:min-h-0"
               >
-                {`${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}${r.precisionM !== null ? ` (±${Math.round(r.precisionM)} m)` : ''}`}
+                {/* Sin coordenadas crudas (ADR 184): el enlace al mapa y cuánto puede errar. */}
+                {r.precisionM !== null ? textos.oficina.verEnMapaPrecision.replace('{m}', String(Math.round(r.precisionM))) : textos.oficina.verEnMapa}
               </a>
             ) : r.estado === 'pendiente' ? (
               '—'
@@ -128,6 +129,19 @@ export default async function PaginaRespuesta({ params, searchParams }: { params
       </dl>
 
       {r.items.length === 0 ? <p className="hoja p-5 text-texto-2">{textos.mensajes.sinItemsAuditoria}</p> : null}
+      {revisa ? (
+        <AceptarLasBien
+          respuestaId={r.id}
+          items={r.items
+            .filter(
+              (i) =>
+                i.revision === null &&
+                i.estado === 'bien' &&
+                (i.situacion === 'la_tengo' || (i.situacion === 'prestada' && i.confirmacionPrestamo === 'confirmada')),
+            )
+            .map((i) => ({ id: i.id, version: i.version }))}
+        />
+      ) : null}
       {r.items.map((i) => (
         <section key={i.id} id={`item-${i.id}`} aria-label={i.descripcion} className="hoja flex scroll-mt-20 flex-col gap-4 p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -160,9 +174,18 @@ export default async function PaginaRespuesta({ params, searchParams }: { params
             </p>
           ) : null}
           {i.respondidoEn ? (
-            <p className="flex flex-wrap gap-x-3 text-sm text-texto-2">
+            <p className="flex flex-wrap items-center gap-x-3 text-sm text-texto-2">
               <span className="numeros">{fechaHora(i.respondidoEn)}</span>
-              {i.lat !== null && i.lng !== null ? <span className="numeros">{`${i.lat.toFixed(5)}, ${i.lng.toFixed(5)}`}</span> : null}
+              {i.lat !== null && i.lng !== null ? (
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${i.lat}&mlon=${i.lng}#map=17/${i.lat}/${i.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center text-marca underline underline-offset-4 sm:min-h-0"
+                >
+                  {textos.oficina.verEnMapa}
+                </a>
+              ) : null}
             </p>
           ) : null}
           {i.notaRevision ? (

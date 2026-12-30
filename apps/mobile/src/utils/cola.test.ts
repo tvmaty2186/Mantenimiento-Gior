@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Valores } from '@gior/shared';
-import { agregarACola, estadoConCola, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola } from './cola';
+import { MAXIMO_FALLAS, agregarACola, conFalla, estadoConCola, pendientes, rechazadas, reintentada, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola } from './cola';
 
 const pos = { lat: -34.6, lng: -58.4, precisionM: 8, simulada: false };
 const accion = (id: string, estado: 'en_curso' | 'pausada' | 'finalizada', extra: Partial<ItemCola> = {}): ItemCola =>
@@ -63,5 +63,26 @@ describe('cola sin señal', () => {
       firma: { adjunto_id: 'nuevo-2', nombre: 'firma.png' },
       texto: 'hola',
     });
+  });
+});
+
+describe('volver a mandar lo que no se pudo enviar (ADR 177)', () => {
+  it('una falla del servidor no rechaza ni cambia el orden; recién a las muchas queda a la vista', () => {
+    let cola = [accion('a', 'en_curso'), accion('b', 'finalizada')];
+    for (let n = 1; n < MAXIMO_FALLAS; n++) cola = conFalla(cola, 'a', 'No respondió');
+    expect(pendientes(cola).map((i) => i.id)).toEqual(['a', 'b']);
+    cola = conFalla(cola, 'a', 'No respondió');
+    expect(rechazadas(cola).map((i) => [i.id, i.rechazo])).toEqual([['a', 'No respondió']]);
+  });
+
+  it('se reintenta en su lugar, con un id nuevo y con lo mismo que se había hecho', () => {
+    const cola = [accion('a', 'en_curso', { rechazo: 'No se puede', fallas: 3 }), accion('b', 'finalizada')];
+    const nueva = reintentada(cola, 'a', 'z');
+    expect(nueva).toEqual([accion('z', 'en_curso'), accion('b', 'finalizada')]);
+  });
+
+  it('guardar de nuevo un formulario saca lo rechazado de ese formulario, no lo demás', () => {
+    const cola = [{ ...respuesta('r1', true, { p: 'viejo' }), rechazo: 'No' }, accion('a', 'en_curso', { rechazo: 'No' })];
+    expect(agregarACola(cola, respuesta('r2', true, { p: 'nuevo' })).map((i) => i.id)).toEqual(['a', 'r2']);
   });
 });

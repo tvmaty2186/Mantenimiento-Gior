@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { puede, todosLosCampos } from '@gior/shared';
+import { puede } from '@gior/shared';
 import { Alerta, Insignia, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
@@ -40,13 +40,9 @@ export default async function PaginaFormulario({
   // La lista de Tipos de equipo (ADR 111); los ya elegidos se agregan solos en el constructor.
   const tiposEquipo = tipos.filter((t) => t.activo).map((t) => t.nombre);
 
-  // Un formulario recién creado empieza por la primera pestaña; uno ya armado, por las preguntas (ADR 175).
-  const parteInicial: ParteFormulario =
-    ver === 'configuracion' || ver === 'preguntas' || ver === 'uso'
-      ? ver
-      : puedeEditar && todosLosCampos(formulario.borrador).length === 0
-        ? 'configuracion'
-        : 'preguntas';
+  // Siempre empieza por las preguntas (ADR 184; antes uno nuevo abría en Configuración y pedía otra vez la
+  // especialidad que ya se había elegido al crearlo).
+  const parteInicial: ParteFormulario = ver === 'configuracion' || ver === 'preguntas' || ver === 'uso' ? ver : 'preguntas';
 
   return (
     <Constructor

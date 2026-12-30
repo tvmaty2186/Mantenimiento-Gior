@@ -19,13 +19,13 @@ test.describe('Tickets de los locales', () => {
     await elegirOpcion(page.getByLabel(/¿Qué equipo\?/), { label: 'Cámara frigorífica' });
     await page.getByLabel('Contá el problema').fill('No enfría');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
-    await expect(page.getByText('El ticket se envió.', { exact: false })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Cámara frigorífica – No enfría');
+    await expect(page.getByText('Listo, recibimos tu pedido.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Cámara frigorífica – no enfría');
     const pedido = new URL(page.url()).pathname.split('/').pop()!;
 
-    await page.getByLabel('Mensaje').fill('Está a 12 grados.');
-    await page.getByRole('button', { name: 'Enviar mensaje' }).click();
-    await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Está a 12 grados.');
+    await page.getByLabel('Escribí un mensaje').fill('Está a 12 grados.');
+    await page.getByRole('button', { name: 'Enviar', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Mensajes' })).toContainText('Está a 12 grados.');
     // El local no gestiona: no ve "Crear OT".
     await expect(page.getByRole('button', { name: 'Crear OT' })).toHaveCount(0);
 
@@ -185,7 +185,8 @@ test.describe('Tickets de los locales', () => {
     await page.getByLabel('Motivo').fill('Volvió a hacer ruido a la noche');
     await page.getByRole('button', { name: 'Reabrir' }).click();
     await expect(page).toHaveURL(/\/local\/tickets\/tk-2\?estado=en_revision$/);
-    await expect(page.getByText('El ticket quedó: En revisión.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Conversación' })).toContainText('Reabierto: Volvió a hacer ruido a la noche');
+    await expect(page.getByText('Tu pedido quedó: Recibido.')).toBeVisible();
+    // El cambio va en la línea de tiempo, en palabras del encargado (ADR 181).
+    await expect(page.getByRole('region', { name: 'Qué pasó con el pedido' })).toContainText('Se volvió a abrir: Volvió a hacer ruido a la noche');
   });
 });

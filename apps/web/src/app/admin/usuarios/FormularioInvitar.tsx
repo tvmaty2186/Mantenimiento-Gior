@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { KeyRound, Mail, MessageCircle, Send, UserPlus } from 'lucide-react';
-import { Alerta, Boton, Campo, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Desplegable, textos } from '@gior/ui';
 import { DesplegableConAlta } from '@/componentes/crear/DesplegableConAlta';
 import { CamposLegajo } from '@/componentes/legajo/CamposLegajo';
 import { CompartirInvitacion, UsuarioCreado } from '@/componentes/legajo/CompartirInvitacion';
@@ -21,16 +21,26 @@ export function FormularioInvitar({
   locales,
   inicial,
   sectores,
+  rolesTecnico = [],
+  areas = [],
 }: {
   roles: RolAsignable[];
   locales: Array<{ id: string; nombre: string }>;
   inicial?: { rolId: string; locales: string[] } | undefined;
   sectores: string[];
+  /** Roles de técnico: con ellos se piden también especialidades y locales donde trabaja (ADR 184). */
+  rolesTecnico?: string[];
+  /** Especialidades de la empresa; vacío si quien invita no puede editar técnicos. */
+  areas?: Array<{ id: string; nombre: string }>;
 }) {
   const { estado, enviar, enviando } = useEnvio<EstadoLegajo>(invitarConLegajo, {});
   const [canal, setCanal] = useState<Canal>('whatsapp');
   const [rolId, setRolId] = useState(inicial?.rolId ?? '');
   const [localesElegidos, setLocalesElegidos] = useState(inicial?.locales ?? []);
+  const [especialidades, setEspecialidades] = useState<string[]>([]);
+  const [localesTrabajo, setLocalesTrabajo] = useState<string[]>([]);
+  const esTecnico = rolesTecnico.includes(rolId);
+  const usaLocales = !rolId || !!roles.find((r) => r.id === rolId)?.usaLocales;
   const e = estado.errores ?? {};
   if (estado.compartir) return <CompartirInvitacion {...estado.compartir} />;
   if (estado.creado) return <UsuarioCreado {...estado.creado} />;
@@ -68,7 +78,19 @@ export function FormularioInvitar({
             <Campo etiqueta={textos.etiquetas.rol} ayuda={textos.ayudas.rolInvitacion} error={e.rolId}>
               <DesplegableConAlta alta="rol" name="rolId" opciones={roles} valor={rolId ? [rolId] : []} alCambiar={(ids) => setRolId(ids[0] ?? rolId)} />
             </Campo>
-            {locales.length > 0 ? (
+            {esTecnico && areas.length > 0 ? (
+              <>
+                <Campo etiqueta={textos.etiquetas.especialidades} opcional error={e.especialidades}>
+                  <Desplegable name="especialidades" multiple opciones={areas} valor={especialidades} alCambiar={setEspecialidades} />
+                </Campo>
+                {locales.length > 0 ? (
+                  <Campo etiqueta={textos.etiquetas.localesTrabajo} opcional ayuda={textos.ayudas.localesTrabajoInvitar} error={e.localesTrabajo}>
+                    <DesplegableConAlta alta="local" name="localesTrabajo" multiple opciones={locales} valor={localesTrabajo} alCambiar={setLocalesTrabajo} />
+                  </Campo>
+                ) : null}
+              </>
+            ) : null}
+            {locales.length > 0 && (usaLocales || !esTecnico) ? (
               <Campo etiqueta={textos.etiquetas.localesACargo} ayuda={textos.ayudas.localesACargo} error={e.locales}>
                 <DesplegableConAlta alta="local" name="locales" multiple opciones={locales} valor={localesElegidos} alCambiar={setLocalesElegidos} />
               </Campo>

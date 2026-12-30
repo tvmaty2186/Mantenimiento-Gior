@@ -7,6 +7,9 @@ import { Boton } from '@/components/boton';
 import { FotoGuardada } from '@/components/foto-guardada';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
+import { Esqueleto } from '@/components/esqueleto';
+import { FranjaSinSenal, textoFranja } from '@/components/estado-cola';
+import { conCache } from '@/lib/almacen';
 import { devolucionesPorFirmar, entregasPorConfirmar, type DevolucionPorFirmar, type EntregaPorConfirmar } from '@/lib/entregas';
 import { aMiCargo, miEpp, type EppRecibido, type HerramientaACargo } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
@@ -24,17 +27,21 @@ export default function AMiCargo() {
   const [porConfirmar, setPorConfirmar] = useState<EntregaPorConfirmar[]>([]);
   const [devoluciones, setDevoluciones] = useState<DevolucionPorFirmar[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
     if (!empresa || !sesion) return;
     try {
-      setLista((await aMiCargo(empresa.id, sesion.user.id)).datos);
+      const r = await aMiCargo(empresa.id, sesion.user.id);
+      setLista(r.datos);
+      setGuardadoEn(r.guardadoEn);
       setError(null);
       // La ropa y el EPP son un extra: si falla (por ejemplo, base sin actualizar), no tapa las herramientas.
-      setEpp(await miEpp(empresa.id, sesion.user.id).then((r) => r.datos, () => []));
+      setEpp(await miEpp(empresa.id, sesion.user.id).then((x) => x.datos, () => []));
+      // Sin señal, lo último guardado también de lo que falta firmar (ADR 180).
       const [porRecibir, devueltas] = await Promise.all([
-        entregasPorConfirmar(empresa.id).catch(() => []),
-        devolucionesPorFirmar(empresa.id).catch(() => []),
+        conCache(`entregas.${empresa.id}`, () => entregasPorConfirmar(empresa.id)).then((x) => x.datos, () => []),
+        conCache(`devoluciones.${empresa.id}`, () => devolucionesPorFirmar(empresa.id)).then((x) => x.datos, () => []),
       ]);
       setPorConfirmar(porRecibir);
       setDevoluciones(devueltas);
@@ -51,9 +58,25 @@ export default function AMiCargo() {
 
   const ahora = Date.now();
   const hoy = hoyArgentina();
+  const vencidas = (lista ?? []).filter((h) => h.devolverAntes && new Date(h.devolverAntes).getTime() < ahora);
   return (
     <Pantalla>
+      {guardadoEn ? <FranjaSinSenal texto={textoFranja(guardadoEn, 0) ?? ''} /> : null}
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+      {error ? (
+        <Boton variante="secundario" onPress={() => void cargar()}>
+          {textos.botones.reintentar}
+        </Boton>
+      ) : null}
+      {lista === null && !error ? <Esqueleto /> : null}
+      {vencidas.length > 0 ? (
+        <View accessibilityRole="alert" style={estilos.urgente}>
+          <Text style={estilos.urgenteTitulo}>
+            {vencidas.length === 1 ? textos.tecnicos.devolverUna : textos.tecnicos.devolverVarias.replace('{n}', String(vencidas.length))}
+          </Text>
+          <Text style={estilos.urgenteTexto}>{textos.tecnicos.comoDevolver}</Text>
+        </View>
+      ) : null}
       {porConfirmar.length > 0 ? <Text style={estilos.titulo}>{textos.titulos.entregasPorConfirmar}</Text> : null}
       {porConfirmar.map((e) => (
         <View key={e.id} style={estilos.tarjeta}>
@@ -82,7 +105,7 @@ export default function AMiCargo() {
       {(lista ?? []).map((h) => {
         const vencida = h.devolverAntes ? new Date(h.devolverAntes).getTime() < ahora : false;
         return (
-          <View key={h.id} style={estilos.tarjeta}>
+          <View key={h.id} style={[estilos.tarjeta, vencida && estilos.tarjetaVencida]}>
             <View style={estilos.cabecera}>
               <FotoGuardada id={h.fotoId} nombre={h.nombre} lado={72} />
               <Text style={[estilos.nombre, estilos.crece]}>{h.nombre}</Text>
@@ -108,7 +131,7 @@ export default function AMiCargo() {
             <Text style={estilos.nombre}>{r.nombre}</Text>
             <View style={estilos.fila}>
               <Text style={estilos.codigo}>{fechaHora(r.entregadoEn)}</Text>
-              {rep === 'vencido' ? <Insignia tono="peligro" texto={textos.estados.reponer} /> : null}
+              {rep === 'vencido' ? <Insignia tono="peligro" texto={textos.tecnicos.reponerYa} /> : null}
               {rep === 'pronto' ? <Insignia tono="alerta" texto={textos.estados.reponerPronto} /> : null}
             </View>
             {r.reponerEl ? (
@@ -131,6 +154,10 @@ const estilos = StyleSheet.create({
   titulo: { fontSize: letra.base, fontWeight: '700', color: colores.texto, marginTop: espacio.m },
   nombre: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
   detalle: { fontSize: letra.base, color: colores.texto },
-  codigo: { fontSize: letra.chica, color: colores.texto2 },
-  fecha: { fontSize: letra.chica, color: colores.texto2 },
+  codigo: { fontSize: letra.chica, color: colores.texto },
+  fecha: { fontSize: letra.base, color: colores.texto },
+  tarjetaVencida: { borderColor: colores.peligro, borderWidth: 2 },
+  urgente: { backgroundColor: colores.peligroSuave, borderColor: colores.peligro, borderWidth: 2, borderRadius: 12, padding: espacio.l, gap: espacio.s },
+  urgenteTitulo: { fontSize: letra.grande, fontWeight: '800', color: colores.peligro },
+  urgenteTexto: { fontSize: letra.base, color: colores.texto },
 });

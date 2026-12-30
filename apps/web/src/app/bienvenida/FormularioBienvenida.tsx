@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Alerta, Boton, Campo, Entrada, textos } from '@gior/ui';
+import { Alerta, Boton, Campo, Entrada, textos, clasesBoton } from '@gior/ui';
+import Link from '@/componentes/Enlace';
 import { useEnvio } from '@/componentes/useEnvio';
 import { definirContrasena, type EstadoBienvenida } from './acciones';
 
@@ -21,7 +22,19 @@ export function FormularioBienvenida() {
     if (window.location.hash) window.history.replaceState(null, '', window.location.pathname);
   }, []);
   if (!tokens) return null;
-  if (!tokens.access || !tokens.refresh || tokens.error) return <Alerta tono="peligro">{textos.mensajes.enlaceInvalido}</Alerta>;
+  // Enlace vencido (ADR 184): que diga qué pasó y adónde ir, no solo el error.
+  if (!tokens.access || !tokens.refresh || tokens.error) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h2 className="text-xl font-semibold">{textos.oficina.enlaceNoSirve}</h2>
+        <Alerta tono="peligro">{textos.mensajes.enlaceInvalido}</Alerta>
+        <p className="text-texto-2">{textos.oficina.enlaceNoSirveAyuda}</p>
+        <Link href="/ingresar" className={clasesBoton({ variante: 'secundario', anchoCompleto: true })}>
+          {textos.oficina.irAIngresar}
+        </Link>
+      </div>
+    );
+  }
   const e = estado.errores ?? {};
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">

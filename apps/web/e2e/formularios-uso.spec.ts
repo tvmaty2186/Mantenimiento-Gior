@@ -15,6 +15,7 @@ test.describe('Formularios: para qué se usan', () => {
     await page.getByRole('button', { name: 'Crear formulario' }).click();
     await expect(page).toHaveURL(/\/admin\/formularios\/frm-.+/);
 
+    await page.getByRole('tab', { name: 'Configuración' }).click(); // uno nuevo abre en Preguntas (ADR 184)
     await elegirOpcion(page.getByLabel('Para qué se usa'), { label: 'Tipos de equipo' });
     // Sin tipo elegido avisa que falta.
     await expect(page.getByText('Elegí al menos un tipo de equipo.')).toBeVisible();

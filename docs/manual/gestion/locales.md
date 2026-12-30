@@ -13,6 +13,14 @@ grupo (ejemplo: Grupo GIOR); cada local puede ser de otra sociedad del grupo (AD
 | Tabla de locales | Tabla | Un local por fila: Nombre, Código (solo si algún local tiene), Marca (con su logo al lado; sin logo, un recuadro con las iniciales, por ejemplo "KE"), Dirección, Localidad, Razón social, CUIT (30-71430317-8), Ubicación, Equipos, Estado. El nombre abre la ficha. Se puede filtrar y ordenar por cualquier columna (ejemplo: todos los de una razón social) | — |
 
 ### Ficha del local
+La ficha va en pestañas (ADR 184), cada una con su propio botón de guardar: **Equipos** (la que se abre primero), **Datos y
+ubicación**, **Personal** e **Imagen**. Al lado del nombre de cada pestaña va cuántos hay (ejemplo: Equipos 12). La pestaña
+queda en la dirección (`?ver=datos`, `?ver=personal`, `?ver=imagen`), así se puede compartir.
+
+En la **ficha del equipo**, el **Historial del equipo** va arriba y abajo las pestañas **Datos**, **Trasladar** y **Etiqueta QR**.
+Si el equipo tiene una etiqueta asignada se ve "Etiqueta asignada: <código>" (los códigos largos no se muestran: "Tiene la
+etiqueta del sistema: la de Imprimir etiqueta.").
+
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo aparece |
 |---|---|---|---|
 | Sumar encargado | Botón (arriba a la derecha) | Abre "Invitar a una persona" con el rol de encargado y este local ya elegidos | Con permiso `usuarios.invitar` |
@@ -30,6 +38,12 @@ grupo (ejemplo: Grupo GIOR); cada local puede ser de otra sociedad del grupo (AD
 | Historial del equipo | Sección que se abre (en la ficha del equipo) | Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. "OT terminadas: 4. La última, el 20/12/2026." y todas sus OT y tickets, de lo más nuevo a lo más viejo | Con permiso `ordenes.ver` o `tickets.ver` |
 | Historial de traslados | Sección que se abre (en la ficha del equipo) | De qué local a cuál, cuándo, por qué y quién | Siempre |
 | Imprimir etiquetas | Botón (en Equipos del local) | Abre **Etiquetas QR**: una etiqueta por equipo activo del local, lista para imprimir en A4 | Si el local tiene equipos |
+
+## Listas largas (ADR 184)
+En Locales, Equipos y las demás listas se ven las primeras 200 filas (50 en el celular) y abajo "Se ven 200 de 640." con
+**Mostrar 200 más** y **Mostrar todas**. **Buscar** mira todas, no solo las que se ven, y encuentra los códigos sin ceros ni
+guiones (`eq42` encuentra `EQ-0042`). En el celular, tocá cualquier parte de la tarjeta para abrir la ficha. En el filtro de
+una columna, **Contiene** está en **Más opciones**.
 
 ## Acciones
 ### Imprimir las etiquetas QR de un local

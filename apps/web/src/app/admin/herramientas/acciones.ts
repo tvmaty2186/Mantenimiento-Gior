@@ -14,10 +14,26 @@ import { contexto } from '@/lib/contexto';
 import { leerFoto } from '@/componentes/foto/servidor';
 import { desdeEntradaFechaHora } from '@/lib/fechas';
 import { erroresPorCampo, leer, textoOpcional } from '@/lib/validacion';
+import { firmaValida } from '@gior/shared';
+import { textos } from '@gior/ui/textos';
 
 export interface EstadoHerramientaForm {
   mensaje?: string;
   errores?: Record<string, string>;
+}
+
+/** Mostrador (ADR 184): lo que devuelve la entrega de varias. */
+export interface EstadoMostrador extends EstadoHerramientaForm {
+  listo?: { cantidad: number; quien: string; firmada: boolean; vez: number };
+}
+
+function leerTrazos(formulario: FormData, campo: string) {
+  try {
+    const t = JSON.parse(String(formulario.get(campo) ?? '')) as unknown;
+    return firmaValida(t) ? t : null;
+  } catch {
+    return null;
+  }
 }
 
 const REVISA = 'Revisá los campos marcados.';
@@ -83,16 +99,21 @@ export async function devolverHerramienta(
 ): Promise<EstadoHerramientaForm> {
   const errores: Record<string, string> = {};
   const estado = String(formulario.get('estadoDevolucion') ?? '') as EstadoDevolucion;
-  if (!ESTADOS_DEVOLUCION.includes(estado)) errores.estadoDevolucion = 'Elegí cómo volvió.';
+  if (!ESTADOS_DEVOLUCION.includes(estado)) errores.estadoDevolucion = textos.oficina.elegiComoVolvio + '.';
   const nota = String(formulario.get('nota') ?? '').trim().slice(0, 300) || null;
-  if (estado !== 'ok' && !nota) errores.nota = 'Contá qué le pasó.';
+  if (ESTADOS_DEVOLUCION.includes(estado) && estado !== 'ok' && !nota) errores.nota = 'Contá qué le pasó.';
+  // Con el técnico en el mostrador, firma ahí (ADR 184); si no, en su app (ADR 160).
+  const firmaAqui = formulario.get('firmaAqui') === '1' && confirmada && estado !== 'no_devuelta';
+  const firma = firmaAqui ? leerTrazos(formulario, 'firma') : null;
+  if (firmaAqui && !firma) errores.firma = textos.oficina.faltaFirma;
   if (Object.keys(errores).length > 0) return { errores, mensaje: REVISA };
   const emp = await empresaId();
   if (!emp) return { mensaje: 'Elegí una empresa.' };
-  const res = await (await repositorio()).devolverHerramienta(emp, asignacionId, { estado, nota });
+  const res = await (await repositorio()).devolverHerramienta(emp, asignacionId, { estado, nota, firma });
   if (!res.ok) return { mensaje: res.mensaje };
-  revalidatePath('/admin/herramientas');
-  redirect(`/admin/herramientas/${encodeURIComponent(id)}?devuelta=${confirmada && estado !== 'no_devuelta' ? 'firma' : '1'}`);
+  revalidatePath('/admin/herramientas', 'layout');
+  const aviso = firma ? 'firmada' : confirmada && estado !== 'no_devuelta' ? 'firma' : '1';
+  redirect(`/admin/herramientas/${encodeURIComponent(id)}?devuelta=${aviso}&como=${estado}`);
 }
 
 export async function extenderPrestamo(
@@ -137,4 +158,41 @@ export async function moverHerramienta(
   if (!res.ok) return { mensaje: res.mensaje };
   revalidatePath('/admin/herramientas');
   redirect(`/admin/herramientas/${encodeURIComponent(id)}?movida=1`);
+}
+
+/** Mostrador del pañol (ADR 184): varias herramientas a un técnico, con su firma ahí o en su app. Se queda en la pantalla. */
+export async function entregarVarias(previo: EstadoMostrador, formulario: FormData): Promise<EstadoMostrador> {
+  const errores: Record<string, string> = {};
+  const tecnicoId = String(formulario.get('tecnicoId') ?? '');
+  const herramientaIds = formulario.getAll('herramientaId').map(String).filter(Boolean);
+  const modalidad = String(formulario.get('modalidad') ?? '');
+  const firmaAqui = formulario.get('firmaModo') === 'aqui';
+  if (!tecnicoId) errores.tecnicoId = textos.oficina.faltaTecnico;
+  if (herramientaIds.length === 0) errores.herramientas = textos.oficina.faltaHerramientas;
+  if (modalidad !== 'prestamo' && modalidad !== 'asignacion') errores.modalidad = 'Elegí asignación o préstamo.';
+  const vence = modalidad === 'prestamo' ? desdeEntradaFechaHora(String(formulario.get('vence') ?? '')) : null;
+  if (vence === undefined) errores.vence = 'Ingresá una fecha y hora válidas.';
+  else if (vence && new Date(vence).getTime() <= Date.now()) errores.vence = 'Tiene que ser una fecha futura.';
+  const firma = firmaAqui ? leerTrazos(formulario, 'firma') : null;
+  if (firmaAqui && !firma) errores.firma = textos.oficina.faltaFirma;
+  const motivo = String(formulario.get('motivo') ?? '').trim().slice(0, 300) || null;
+  if (Object.keys(errores).length > 0) return { errores, mensaje: REVISA };
+  const emp = await empresaId();
+  if (!emp) return { mensaje: 'Elegí una empresa.' };
+  const repo = await repositorio();
+  const res = await repo.entregarHerramientas(emp, { tecnicoId, herramientaIds, modalidad: modalidad as 'prestamo' | 'asignacion', vence: vence ?? null, motivo, firma });
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/herramientas', 'layout');
+  const quien = String(formulario.get('tecnicoNombre') ?? '').slice(0, 120);
+  return { listo: { cantidad: res.datos.cantidad, quien, firmada: !!firma, vez: (previo.listo?.vez ?? 0) + 1 } };
+}
+
+/** Deshace una devolución mal registrada (ADR 184). */
+export async function deshacerDevolucion(id: string, asignacionId: string, _previo: EstadoHerramientaForm, _formulario: FormData): Promise<EstadoHerramientaForm> {
+  const emp = await empresaId();
+  if (!emp) return { mensaje: 'Elegí una empresa.' };
+  const res = await (await repositorio()).deshacerDevolucion(emp, asignacionId);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/herramientas', 'layout');
+  redirect(`/admin/herramientas/${encodeURIComponent(id)}?deshecha=1`);
 }

@@ -36,7 +36,7 @@ insert into public.ordenes_trabajo (empresa_id, local_id, titulo, atencion) valu
 set constraints all immediate;
 reset role;
 select is((select string_agg(tipo || '|' || titulo, ',') from public.notificaciones where usuario_id = :'sup' and entidad_id = :'ot'),
-  'ot.para_asignar|OT nueva en Palermo: Pierde la canilla', 'Al supervisor le llega un solo aviso, para asignar');
+  'ot.para_asignar|Para asignar: Pierde la canilla', 'Al supervisor le llega un solo aviso, para asignar');
 select is((select string_agg(tipo, ',') from public.notificaciones where usuario_id = :'sup' and entidad_id = :'ot_urg'), 'ot.inmediata', 'Una urgencia avisa una sola vez');
 select is((select string_agg(tipo, ',') from public.notificaciones where usuario_id = :'enc' and entidad_id = :'ot'), 'local.ot_nueva', 'El encargado recibe el de siempre');
 select is((select count(*)::int from public.notificaciones where usuario_id = :'sup' and entidad_id = :'ot_lejos'), 0, 'De otro local no le avisa');

@@ -17,6 +17,7 @@ export function PanelFirma({
   textoBorrar,
   error,
   deshabilitado = false,
+  grande = false,
 }: {
   name: string;
   /** Nombre accesible del recuadro (ej.: "Firma del encargado"). */
@@ -24,6 +25,11 @@ export function PanelFirma({
   textoBorrar: string;
   error?: string;
   deshabilitado?: boolean;
+  /**
+   * Recuadro alto (~200 px) a todo el ancho, para firmar con el dedo en el celular (portal, ADR 181). Los trazos se
+   * siguen guardando en el lienzo de 600 × 200: el recuadro se estira y la línea mantiene su grosor.
+   */
+  grande?: boolean;
 }) {
   const [trazos, setTrazos] = useState<Trazos>([]);
   const dibujando = useRef(false);
@@ -64,8 +70,11 @@ export function PanelFirma({
         aria-label={etiqueta}
         aria-describedby={error ? idError : undefined}
         viewBox={`0 0 ${LIENZO_FIRMA.ancho} ${LIENZO_FIRMA.alto}`}
+        preserveAspectRatio={grande ? 'none' : undefined}
+        tabIndex={grande ? -1 : undefined}
         className={cx(
-          'aspect-[3/1] w-full max-w-xl touch-none select-none rounded border-2 border-dashed bg-fondo',
+          'w-full touch-none select-none rounded border-2 border-dashed bg-fondo',
+          grande ? 'h-52 sm:h-56' : 'aspect-[3/1] max-w-xl',
           error ? 'border-peligro' : 'border-borde-campo',
           deshabilitado ? 'opacity-50' : 'cursor-crosshair',
         )}
@@ -74,12 +83,20 @@ export function PanelFirma({
         onPointerUp={terminar}
         onPointerCancel={terminar}
       >
-        <line x1="30" y1="160" x2="570" y2="160" className="stroke-borde" strokeWidth="2" />
-        <path d={trazosAPath(trazos)} fill="none" className="stroke-texto" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="30" y1="160" x2="570" y2="160" className="stroke-borde" strokeWidth="2" vectorEffect={grande ? 'non-scaling-stroke' : undefined} />
+        <path
+          d={trazosAPath(trazos)}
+          fill="none"
+          className="stroke-texto"
+          strokeWidth={grande ? 3 : 4}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect={grande ? 'non-scaling-stroke' : undefined}
+        />
       </svg>
       <input type="hidden" name={name} value={trazos.length ? JSON.stringify(trazos) : ''} />
       {error ? (
-        <p id={idError} className="text-sm font-semibold text-peligro">
+        <p id={idError} role="alert" data-error-campo="" className="text-sm font-semibold text-peligro">
           {error}
         </p>
       ) : null}

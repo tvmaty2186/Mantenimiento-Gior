@@ -96,7 +96,7 @@ export default async function PaginaVehiculo({
               </p>
             ) : null}
           </form>
-          <HistorialPlegable titulo={t.historialUso} cantidad={historial.entregas.length}>
+          <HistorialPlegable titulo={t.historialUso} cantidad={historial.entregas.length} abiertoAlInicio>
             <Usos entregas={historial.entregas} />
           </HistorialPlegable>
         </>

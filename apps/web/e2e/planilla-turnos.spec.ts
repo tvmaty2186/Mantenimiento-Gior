@@ -131,6 +131,7 @@ test.describe('Planilla de turnos: inmovilizada y con autofiltro (pedido del 21/
 
     await page.getByRole('button', { name: 'Autofiltro de Técnico' }).click();
     const menu = page.getByRole('dialog', { name: 'Autofiltro de Técnico' });
+    await menu.getByText('Más opciones').click();
     await menu.getByLabel('Contiene').fill('Tamara');
     await menu.getByRole('button', { name: 'Aplicar' }).click();
     await expect(filas).toHaveCount(1);

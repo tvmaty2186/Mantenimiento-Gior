@@ -98,7 +98,7 @@ test.describe('Auditorías de herramientas', () => {
 
     await page.getByRole('button', { name: 'Enviar auditoría' }).click();
     await expect(page.getByText('Enviaste la auditoría. El pañol la va a revisar.')).toBeVisible();
-    await expect(page.getByRole('link', { name: /-34.58890, -58.43050/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Ver en el mapa/ }).first()).toBeVisible(); // sin coordenadas crudas (ADR 184)
     await expect(page.getByRole('button', { name: 'Guardar herramienta' })).toHaveCount(0);
 
     await page.context().clearCookies();

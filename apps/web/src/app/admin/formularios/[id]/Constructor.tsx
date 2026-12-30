@@ -520,7 +520,7 @@ export function Constructor({
                 {textos.etiquetas.version} {formulario.versionPublicada}
               </span>
             ) : null}
-            {formulario.estado === 'publicado' && (formulario.cambiosSinPublicar || sucio) ? <Insignia tono="info">{textos.estados.conCambios}</Insignia> : null}
+            {formulario.estado === 'publicado' && (formulario.cambiosSinPublicar || sucio) ? <Insignia tono="alerta">{textos.estados.conCambios}</Insignia> : null}
           </span>
           {puedeEditar ? (
             <EstadoGuardado
@@ -545,7 +545,14 @@ export function Constructor({
               </>
             ) : null}
             {puedePublicar && !archivado ? (
-              <Boton onClick={publicar} disabled={!hayQuePublicar || pendiente} cargando={accion === 'publicar'} title={textos.ayudas.publicar} className="sm:mx-1">
+              <Boton
+                onClick={publicar}
+                disabled={!hayQuePublicar || pendiente}
+                cargando={accion === 'publicar'}
+                // Apagado, dice por qué (ADR 184).
+                title={!hayQuePublicar ? (campos.length === 0 ? textos.oficina.publicarSinPreguntas : textos.oficina.publicarSinCambios) : textos.ayudas.publicar}
+                className="sm:mx-1"
+              >
                 {textos.botones.publicar}
               </Boton>
             ) : null}
@@ -822,14 +829,15 @@ export function Constructor({
                               <div className="flex min-w-0 flex-col gap-1">
                                 <p className={cx('text-lg [overflow-wrap:anywhere]', !c.etiqueta && 'text-texto-2')}>
                                   {titulo}
-                                  {c.obligatorio ? <span className="font-semibold text-peligro"> *</span> : null}
+                                  {/* Nunca solo un asterisco (doc 11 §4.2, ADR 184). */}
+                                  {c.obligatorio ? <span className="ml-2 align-middle text-sm font-semibold text-texto-2">{textos.etiquetas.obligatoria}</span> : null}
                                 </p>
                                 {c.ayuda ? <p className="text-sm text-texto-2 [overflow-wrap:anywhere]">{c.ayuda}</p> : null}
                               </div>
                               <MuestraPregunta campo={c} />
                               {c.condicion ? (
                                 <span className="self-start">
-                                  <Insignia tono="info">{textos.estados.condicional}</Insignia>
+                                  <Insignia tono="neutro">{textos.estados.condicional}</Insignia>
                                 </span>
                               ) : null}
                               <Problemas lista={suyos} />

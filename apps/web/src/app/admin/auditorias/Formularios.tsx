@@ -9,7 +9,10 @@ import { crearAuditoria, guardarPrograma, type EstadoAuditoriaForm } from './acc
 
 type Persona = { id: string; nombre: string };
 
-/** Casillas de técnicos con "Todos los técnicos" arriba. */
+/**
+ * Casillas de técnicos con "Todos los técnicos" arriba. Con `ayuda` (programa: ninguno = todos) no va la casilla
+ * "Todos": eran dos formas de decir lo mismo (ADR 184).
+ */
 function ElegirTecnicos({ tecnicos, iniciales, error, ayuda }: { tecnicos: Persona[]; iniciales: string[]; error?: string; ayuda?: string }) {
   const [elegidos, setElegidos] = useState<string[]>(iniciales);
   const todos = tecnicos.length > 0 && elegidos.length === tecnicos.length;
@@ -17,8 +20,10 @@ function ElegirTecnicos({ tecnicos, iniciales, error, ayuda }: { tecnicos: Perso
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 font-semibold">{textos.etiquetas.tecnicos}</legend>
       {ayuda ? <p className="text-sm text-texto-2">{ayuda}</p> : null}
-      <Casilla etiqueta={textos.etiquetas.todosLosTecnicos} checked={todos} onChange={() => setElegidos(todos ? [] : tecnicos.map((t) => t.id))} />
-      <div className="grid gap-x-6 border-t border-borde pt-1 sm:grid-cols-2 xl:grid-cols-3">
+      {ayuda ? null : (
+        <Casilla etiqueta={textos.etiquetas.todosLosTecnicos} checked={todos} onChange={() => setElegidos(todos ? [] : tecnicos.map((t) => t.id))} />
+      )}
+      <div className={ayuda ? 'grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3' : 'grid gap-x-6 border-t border-borde pt-1 sm:grid-cols-2 xl:grid-cols-3'}>
         {tecnicos.map((t) => (
           <Casilla
             key={t.id}
@@ -109,7 +114,7 @@ export function FormularioPrograma({ programa, tecnicos }: { programa: ProgramaA
           </Selector>
         </Campo>
         <div className="flex items-end">
-          <Casilla name="activo" value="si" etiqueta={textos.etiquetas.programaActivo} defaultChecked={programa?.activo ?? false} />
+          <Casilla name="activo" value="si" etiqueta={textos.etiquetas.programaActivo} defaultChecked={programa?.activo ?? true} />
         </div>
       </div>
       <ElegirTecnicos tecnicos={tecnicos} iniciales={programa?.tecnicos ?? []} ayuda={textos.ayudas.tecnicosPrograma} />

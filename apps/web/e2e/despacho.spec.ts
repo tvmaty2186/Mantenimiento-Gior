@@ -51,13 +51,14 @@ test.describe('Despacho de tareas', () => {
     await ingresar(page, 'tecnico@demo.gior');
     await page.getByRole('link', { name: /^Avisos: \d+ sin leer/ }).click();
     await expect(page.getByRole('link', { name: 'Trabajo nuevo: Cámara no enfría (despacho)' }).first()).toBeVisible();
-    await expect(page.getByText(new RegExp(`· ${codigo}$`)).first()).toBeVisible();
+    await expect(page.getByText(codigo, { exact: true }).first()).toBeVisible();
 
     // El local pide asistencia inmediata desde su portal (con prioridad Urgente queda inmediata): el ticket pasa solo a OT.
     await ingresar(page, 'encargado@demo.gior');
     await page.goto('/local/nuevo');
     await elegirOpcion(page.getByLabel(/^Especialidad/), { label: 'Electricidad' });
-    await elegirOpcion(page.getByLabel('Prioridad'), { label: 'Urgente' });
+    // Con peligro, la prioridad sale Urgente (ADR 181).
+    await page.getByRole('group', { name: /¿Hay peligro\?/ }).getByRole('button', { name: 'Sí', exact: true }).click();
     await page.getByLabel('Contá el problema').fill('Se cortó la luz de la cocina');
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page).toHaveURL(/\/local\/tickets\/[\w-]+\?creado=1$/);
@@ -87,6 +88,6 @@ test.describe('Despacho de tareas', () => {
     await expect(page.getByText('La asignó el sistema:')).toHaveCount(0);
     const codigo = (await page.getByRole('heading', { level: 1, name: /Pierde gas la hornalla/ }).textContent())!.match(/OT-\d{6}/)![0];
     await page.getByRole('link', { name: /^Avisos/ }).click();
-    await expect(page.getByRole('link', { name: `Urgente para asignar: ${codigo}` })).toBeVisible();
+    await expect(page.getByRole('link', { name: `Urgente para asignar: ${codigo}`, exact: true })).toBeVisible();
   });
 });

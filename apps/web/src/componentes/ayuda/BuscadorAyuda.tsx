@@ -12,7 +12,20 @@ import { Pregunta } from './Respuesta';
  * Buscador de preguntas del manual (ADR 173): contesta mientras se escribe, sin ir al servidor. El manual se baja una
  * vez, al abrir Ayuda. Sin nada escrito se ve `children` (preguntas frecuentes y temas).
  */
-export function BuscadorAyuda({ fichas, inicial = '', base, children }: { fichas: string[]; inicial?: string; base?: string; children: ReactNode }) {
+export function BuscadorAyuda({
+  fichas,
+  inicial = '',
+  base,
+  ejemplo = textos.ayuda.ejemplo,
+  children,
+}: {
+  fichas: string[];
+  inicial?: string;
+  base?: string;
+  /** Ejemplo del buscador; en el portal, una tarea del encargado (ADR 181). */
+  ejemplo?: string;
+  children: ReactNode;
+}) {
   const [pregunta, setPregunta] = useState(inicial);
   const [indice, setIndice] = useState<EntradaAyuda[] | null>(null);
   const ids = fichas.join(',');
@@ -52,7 +65,7 @@ export function BuscadorAyuda({ fichas, inicial = '', base, children }: { fichas
     <div className="flex flex-col gap-6">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="relative max-w-3xl">
         <Campo etiqueta={textos.ayuda.buscador}>
-          <Entrada type="search" value={pregunta} onChange={(e) => escribir(e.target.value)} placeholder={textos.ayuda.ejemplo} autoComplete="off" maxLength={120} className="pl-10" />
+          <Entrada type="search" value={pregunta} onChange={(e) => escribir(e.target.value)} placeholder={ejemplo} autoComplete="off" maxLength={120} className="pl-10" />
         </Campo>
         <Search aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 size-5 text-texto-2 sm:bottom-2.5" />
       </form>

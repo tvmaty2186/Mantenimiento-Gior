@@ -157,10 +157,10 @@ export function FormularioLocal({
 
           <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             <Campo etiqueta={textos.etiquetas.latitud} opcional error={e.lat}>
-              <Entrada name="lat" inputMode="decimal" value={lat} onChange={(ev) => setLat(ev.target.value)} placeholder="-34.603700" />
+              <Entrada name="lat" inputMode="decimal" value={lat} onChange={(ev) => setLat(ev.target.value)} />
             </Campo>
             <Campo etiqueta={textos.etiquetas.longitud} opcional error={e.lng}>
-              <Entrada name="lng" inputMode="decimal" value={lng} onChange={(ev) => setLng(ev.target.value)} placeholder="-58.381600" />
+              <Entrada name="lng" inputMode="decimal" value={lng} onChange={(ev) => setLng(ev.target.value)} />
             </Campo>
             <Campo etiqueta={textos.etiquetas.radio} error={e.radioM} ayuda={textos.ayudas.radio}>
               <Entrada name="radioM" type="number" inputMode="numeric" min={20} max={2000} defaultValue={local?.radioM ?? 150} />
