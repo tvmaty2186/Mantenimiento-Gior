@@ -88,6 +88,9 @@ export function ordenar<F>(filas: readonly F[], columnas: readonly ColumnaLogica
 
 const normalizar = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+/** Un código sin signos y sin ceros a la izquierda en cada número: "eq-000003" → "eq3". */
+const claveCodigo = (s: string) => s.replace(/[^a-z0-9]/g, '').replace(/(^|[a-z])0+(?=\d)/g, '$1');
+
 export function filtrar<F>(
   filas: readonly F[],
   columnas: readonly ColumnaLogica<F>[],
@@ -113,7 +116,15 @@ export function buscarFilas<F>(filas: readonly F[], columnas: readonly ColumnaLo
   if (palabras.length === 0) return [...filas];
   return filas.filter((fila) => {
     const todo = normalizar(columnas.map((c) => textoDe(c, fila)).join(' '));
-    return palabras.every((p) => todo.includes(p));
+    let codigos: string[] | null = null;
+    return palabras.every((p) => {
+      if (todo.includes(p)) return true;
+      // Códigos sin los ceros ni los guiones (ADR 184): "EQ-3" o "eq3" encuentran EQ-000003.
+      if (!/\d/.test(p)) return false;
+      codigos ??= todo.split(/\s+/).map(claveCodigo);
+      const buscado = claveCodigo(p);
+      return buscado !== '' && codigos.some((c) => c.includes(buscado));
+    });
   });
 }
 
