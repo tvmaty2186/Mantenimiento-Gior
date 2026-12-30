@@ -246,7 +246,11 @@ function Capas({
   const caja = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!abierto) return;
+    // Al cerrar, lo buscado se borra: la próxima vez se ven todas las capas.
+    if (!abierto) {
+      setBuscado('');
+      return;
+    }
     const fuera = (e: PointerEvent) => {
       if (caja.current && !caja.current.contains(e.target as Node)) setAbierto(false);
     };
