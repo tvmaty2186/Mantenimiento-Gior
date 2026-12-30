@@ -1,7 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { confirmarYFirmar, elegirEnDesplegable, ingresar, irAlMenu, elegirOpcion } from './ayudas';
 
 /** Pedidos de ropa, EPP, herramientas, repuestos y compras (ADR 035). */
+/** Con stock para todo, Pedir por mail viene plegado (ADR 183): se abre si hace falta. */
+async function abrirPedirPorMail(page: Page) {
+  const plegado = page.getByText('Pedir por mail lo que falta (hay stock)');
+  if (await plegado.isVisible()) await plegado.click();
+}
+
 test.describe('Pedidos', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -14,7 +20,7 @@ test.describe('Pedidos', () => {
     await expect(page.getByRole('heading', { name: 'Pedidos y entregas', level: 1 })).toBeVisible();
     // Solo ve los suyos, sin botones para entregar.
     await expect(page.getByText('Tamara Técnica')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Entregar', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Entregar( |$)/ })).toHaveCount(0);
     await page.getByRole('link', { name: 'Nuevo pedido' }).click();
     await expect(page.getByLabel('Para quién')).toHaveCount(0);
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
@@ -42,13 +48,13 @@ test.describe('Pedidos', () => {
     const tarjeta = page.getByRole('main').getByRole('listitem').filter({ hasText: motivo });
     await expect(tarjeta).toContainText('2 caja Guantes de nitrilo');
     await expect(tarjeta).toContainText(/Hay \d+/);
-    await tarjeta.getByRole('button', { name: 'Entregar', exact: true }).click();
+    await tarjeta.getByRole('button', { name: /^Entregar( |$)/ }).click();
     await expect(page.getByText('Listo. Tomás Técnico ya lo tiene en su app para firmar.')).toBeVisible();
     await expect(tarjeta).toHaveCount(0);
     // Se equivocó: lo deshace y vuelve a entregarlo.
     await page.getByRole('button', { name: 'Deshacer' }).first().click();
     await expect(tarjeta).toBeVisible();
-    await tarjeta.getByRole('button', { name: 'Entregar', exact: true }).click();
+    await tarjeta.getByRole('button', { name: /^Entregar( |$)/ }).click();
     await expect(page.getByText('Listo. Tomás Técnico ya lo tiene en su app para firmar.')).toBeVisible();
 
     // El técnico lo firma y recién ahí queda entregado (ADR 159).
@@ -73,7 +79,7 @@ test.describe('Pedidos', () => {
     const url = page.url();
     await ingresar(page);
     await page.goto(url);
-    await page.getByRole('button', { name: 'Otra forma' }).click();
+    await page.getByRole('button', { name: 'Parte o para retirar' }).click();
     await page.getByLabel('Le aviso para que pase a retirarlo').check();
     await page.getByRole('button', { name: 'Avisar que está listo' }).click();
     await expect(page.getByText('Listo. Le avisamos a Tomás Técnico que pase a retirarlo.')).toBeVisible();
@@ -117,12 +123,12 @@ test.describe('Pedidos', () => {
     await expect(page.getByRole('main').getByText('Por resolver', { exact: true }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Rechazar' }).click();
     const ventana = page.getByRole('dialog', { name: 'Rechazar o cancelar' });
-    await ventana.getByRole('button', { name: 'Confirmar' }).click();
+    await ventana.getByRole('button', { name: 'Rechazar pedido' }).click();
     await expect(ventana.getByText('Contá por qué lo rechazás.')).toBeVisible();
     await ventana.getByLabel('Motivo').fill('Vinieron del talle equivocado');
-    await ventana.getByRole('button', { name: 'Confirmar' }).click();
+    await ventana.getByRole('button', { name: 'Rechazar pedido' }).click();
     await expect(page.getByRole('main').getByText('Rechazada', { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Entregar', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Entregar( |$)/ })).toHaveCount(0);
   });
 
   test('el técnico cancela su pedido', async ({ page }) => {
@@ -130,7 +136,7 @@ test.describe('Pedidos', () => {
     await page.goto('/admin/solicitudes/sol-1');
     await expect(page.getByRole('button', { name: 'Rechazar' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Cancelar pedido' }).click();
-    await page.getByRole('dialog', { name: 'Cancelar pedido' }).getByRole('button', { name: 'Confirmar' }).click();
+    await page.getByRole('dialog', { name: 'Cancelar pedido' }).getByRole('button', { name: 'Cancelar pedido' }).click();
     await expect(page.getByRole('main').getByText('Cancelada', { exact: true }).first()).toBeVisible();
   });
 
@@ -189,7 +195,7 @@ test.describe('Pedidos', () => {
     await page.goto(url);
     // ADR 172: sin "Pasar a otro sector"; para comprar está A compras y para afuera, Pedir por mail.
     await expect(page.getByText('Pasar a otro sector')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Pedir por mail', level: 2 })).toBeVisible();
+    await expect(page.getByText(/^Pedir por mail/).first()).toBeVisible();
     await page.getByRole('button', { name: 'A compras' }).click();
     await expect(page.getByRole('main').getByText('En compras', { exact: true }).first()).toBeVisible();
     // Fotos y archivos en el pedido.
@@ -231,6 +237,7 @@ test.describe('Pedidos', () => {
   test('pedir por mail: se eligen los artículos y sale el borrador con el PDF (ADR 143)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/solicitudes/sol-8');
+    await abrirPedirPorMail(page);
     const region = page.getByRole('region', { name: 'Pedir por mail' });
     await expect(region.getByRole('heading', { name: 'Pedir por mail' })).toBeVisible();
     // Viene con lo que falta entregar (otra prueba puede haber entregado una parte antes).
@@ -256,6 +263,7 @@ test.describe('Pedidos', () => {
   test('Pedir por mail recuerda las direcciones usadas y las sugiere al escribir (ADR 143)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/solicitudes/sol-8');
+    await abrirPedirPorMail(page);
     const region = page.getByRole('region', { name: 'Pedir por mail' });
     await region.getByLabel('Para (mail)').fill('compras@demo.gior, proveedor@otra.com');
     const bajada = page.waitForEvent('download');

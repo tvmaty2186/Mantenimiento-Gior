@@ -32,7 +32,7 @@ test.describe('Para hacer hoy y navegación', () => {
 
   test('la ficha de la OT se guarda sola', async ({ page }) => {
     await ingresar(page);
-    await page.goto('/admin/ordenes/ot-4');
+    await page.goto('/admin/ordenes/ot-8');
     await page.getByRole('group', { name: 'Horas comunes' }).getByRole('button', { name: '14:00' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Guardado' })).toBeVisible();
     await page.reload();

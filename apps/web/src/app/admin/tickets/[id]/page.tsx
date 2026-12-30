@@ -132,6 +132,7 @@ export default async function PaginaTicket({
       otros={otros}
       tecnicos={opcionesTecnicos}
       formularios={formularios}
+      preelegir={!!ticket.equipoId}
       delLocal={delLocal}
       otsDelLocal={otsDelLocal}
     />

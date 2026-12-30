@@ -202,7 +202,7 @@ export default async function PaginaSolicitud({
         // Con stock para entregar, pedir por mail queda plegado y no compite con "Entregar" (auditoría, hallazgo 15).
         <details className="hoja p-5">
           <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-texto-2">{textos.pedidos.verPedirPorMail}</summary>
-          <div className="mt-3">{mail}</div>
+          <section aria-labelledby="por-mail" className="mt-3">{mail}</section>
         </details>
       ) : mandaMail ? (
         <section aria-labelledby="por-mail" className="hoja p-5">

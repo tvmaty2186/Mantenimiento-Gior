@@ -131,11 +131,11 @@ export async function ParaHacerHoy({ empresaId, permisos, usuarioId }: { empresa
                 <span aria-hidden="true" className={cx('flex size-11 shrink-0 items-center justify-center rounded-full', cero ? CIRCULO.neutro : CIRCULO[x.tono])}>
                   {cero ? <CheckCircle2 className="size-5" /> : <x.Icono className="size-5" />}
                 </span>
-                <span className="flex min-w-0 flex-col">
+                <div className="flex min-w-0 flex-col">
                   <span className={cx('numeros font-semibold leading-tight', typeof x.valor === 'number' ? 'text-3xl' : 'text-xl', cero && 'text-texto-2')}>{x.valor}</span>
                   <span className="font-semibold">{x.etiqueta}</span>
                   {x.detalle ? <span className="truncate text-sm text-texto-2" title={x.detalle}>{x.detalle}</span> : null}
-                </span>
+                </div>
               </Link>
             </li>
           );

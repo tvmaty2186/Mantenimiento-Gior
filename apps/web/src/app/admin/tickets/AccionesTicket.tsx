@@ -24,6 +24,7 @@ export function AccionesTicket({
   otros,
   tecnicos,
   formularios = [],
+  preelegir = false,
   delLocal = [],
   otsDelLocal = [],
   portal = false,
@@ -37,6 +38,8 @@ export function AccionesTicket({
   tecnicos?: OpcionTecnico[];
   /** Formularios publicados: la OT nueva lleva al menos uno (ADR 158). */
   formularios?: OpcionFormulario[];
+  /** Con equipo, el formulario sugerido para su tipo ya viene elegido (ADR 183). Sin equipo no se adivina. */
+  preelegir?: boolean;
   /** Otros tickets abiertos del mismo local, para juntarlos en la misma OT (ADR 118). */
   delLocal?: Array<{ id: string; nombre: string }>;
   /** OTs del local que todavía no empezaron, para sumarle el ticket. */
@@ -49,7 +52,7 @@ export function AccionesTicket({
   const [paso, setPaso] = useState<Paso>(null);
   const [elegidos, setElegidos] = useState<string[]>([]);
   // El formulario sugerido ya viene elegido (ADR 183): antes el campo invitaba a dejarlo vacío y era obligatorio.
-  const [conFormularios, setConFormularios] = useState<string[]>(() => formularios.filter((f) => f.sugerida).slice(0, 1).map((f) => f.id));
+  const [conFormularios, setConFormularios] = useState<string[]>(() => (preelegir ? formularios.filter((f) => f.sugerida).slice(0, 1).map((f) => f.id) : []));
   const [sumar, setSumar] = useState<string[]>([]);
   const [destino, setDestino] = useState<string[]>([]);
   const aExistente = destino.length > 0;
