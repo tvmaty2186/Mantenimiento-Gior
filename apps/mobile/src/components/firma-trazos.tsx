@@ -4,7 +4,8 @@ import Svg, { Path } from 'react-native-svg';
 import { LIENZO_FIRMA, trazosAPath, type Trazos } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Boton } from '@/components/boton';
-import { colores, espacio } from '@/theme';
+import { SEPARACION_BOTONES, colores } from '@/theme';
+import { useDeshacer } from '@/components/deshacer';
 import { sumarPunto } from '@/utils/entregas';
 
 /**
@@ -24,6 +25,7 @@ export function FirmaTrazos({
   const [trazos, setTrazos] = useState<Trazos>(inicial ?? []);
   const medida = useRef({ ancho: 1, alto: 1 });
   const actual = useRef<Trazos>(inicial ?? []);
+  const [franja, ofrecer] = useDeshacer();
   const aviso = useRef(alCambiar);
   aviso.current = alCambiar;
 
@@ -64,7 +66,17 @@ export function FirmaTrazos({
           <Path d={trazosAPath(trazos)} stroke={colores.texto} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       </View>
-      <Boton variante="secundario" deshabilitado={deshabilitado || trazos.length === 0} onPress={() => poner([])}>
+      {franja}
+      <Boton
+        variante="secundario"
+        deshabilitado={deshabilitado || trazos.length === 0}
+        onPress={() => {
+          // Sin diálogo, pero con 5 segundos para deshacer (ADR 180).
+          const antes = actual.current;
+          poner([]);
+          ofrecer(textos.tecnicos.firmaBorrada, () => poner(antes));
+        }}
+      >
         {textos.botones.borrarFirma}
       </Boton>
     </View>
@@ -72,6 +84,6 @@ export function FirmaTrazos({
 }
 
 const estilos = StyleSheet.create({
-  caja: { gap: espacio.m },
+  caja: { gap: SEPARACION_BOTONES },
   lienzo: { height: 200, borderWidth: 2, borderColor: colores.bordeCampo, borderRadius: 8, backgroundColor: '#ffffff' },
 });

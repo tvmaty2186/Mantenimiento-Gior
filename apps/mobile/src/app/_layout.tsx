@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, router, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { textos } from '@gior/ui/textos';
@@ -17,7 +17,10 @@ import { colores, espacio } from '@/theme';
 // Errores sin atrapar → base → GitHub (ADR 064).
 instalarReporteErrores();
 
-/** Pantalla amable si una pantalla se rompe: avisa, reporta el error y deja probar de nuevo (ADR 064). */
+/**
+ * Pantalla amable si una pantalla se rompe: avisa, reporta el error y deja probar de nuevo o ir al inicio
+ * (ADR 064 y 180): nunca deja al técnico encerrado.
+ */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => {
     reportarError(error, 'pantalla');
@@ -25,7 +28,20 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: espacio.l, padding: espacio.l, backgroundColor: colores.fondo }}>
       <Aviso tono="peligro">{textos.mensajes.errorInesperado}</Aviso>
-      <Boton onPress={() => void retry()}>{textos.botones.reintentar}</Boton>
+      <Boton grande onPress={() => void retry()}>{textos.botones.reintentar}</Boton>
+      <Boton
+        variante="secundario"
+        onPress={() => {
+          try {
+            router.replace('/');
+          } catch {
+            // Sin navegación (se rompió la raíz): probar de nuevo es lo único posible.
+          }
+          void retry();
+        }}
+      >
+        {textos.tecnicos.irAlInicio}
+      </Boton>
     </ScrollView>
   );
 }
@@ -76,7 +92,7 @@ function Navegacion() {
           name="index"
           options={{ title: textos.titulos.appTecnicos, headerRight: () => <BarraDerecha /> }}
         />
-        <Stack.Screen name="almanaque" options={{ ...barra, title: textos.inicio.almanaque }} />
+        <Stack.Screen name="almanaque" options={{ ...barra, title: textos.inicio.misOt }} />
         <Stack.Screen name="turnos" options={{ ...barra, title: textos.inicio.turnos }} />
         <Stack.Screen name="locales" options={{ ...barra, title: textos.inicio.locales }} />
         <Stack.Screen name="ot/[id]" options={{ ...barra, title: '' }} />

@@ -15,11 +15,16 @@ describe('botones del inicio (ADR 121)', () => {
   it('el técnico ve sus funciones con la burbuja de lo pendiente', () => {
     const b = botonesInicio(TECNICO, { ...RESUMEN_VACIO, avisos: 3, entregas: 1, devoluciones: 1, herramientas_vencidas: 1, auditorias: 2, pedidos_para_retirar: 1, locales: 4 }, 5);
     expect(b.map((x) => x.ruta)).toEqual(['/almanaque', '/informe', '/avisos', '/a-cargo', '/auditorias', '/materiales', '/pedir', '/turnos', '/locales', '/perfil']);
-    expect(b.find((x) => x.ruta === '/almanaque')).toMatchObject({ cantidad: 5, detalle: '5 abiertas' });
+    expect(b.find((x) => x.ruta === '/almanaque')).toMatchObject({ titulo: 'Mis OT', cantidad: 0, detalle: '5 abiertas', alerta: false, grupo: 'trabajo' });
+    expect(b.find((x) => x.ruta === '/a-cargo')).toMatchObject({ alerta: true, grupo: 'cosas' });
     expect(b.find((x) => x.ruta === '/a-cargo')).toMatchObject({ cantidad: 3, detalle: '3 para revisar' });
     expect(b.find((x) => x.ruta === '/auditorias')?.cantidad).toBe(2);
     expect(b.find((x) => x.ruta === '/locales')?.detalle).toBe('4 locales');
     expect(b.find((x) => x.ruta === '/informe')).toMatchObject({ titulo: 'Informe diario', detalle: 'OT y tareas del día' });
+  });
+  it('la burbuja roja de Mis OT es solo para las atrasadas (ADR 180)', () => {
+    const b = botonesInicio(TECNICO, RESUMEN_VACIO, 4, 1).find((x) => x.ruta === '/almanaque');
+    expect(b).toMatchObject({ cantidad: 1, detalle: '1 atrasada', alerta: true });
   });
   it('sin pendientes no hay burbuja y el detalle lo dice', () => {
     const v = botonesInicio(TECNICO, { ...RESUMEN_VACIO, vehiculo: { nombre: 'Kangoo 1', pendientes: 2 } }, 0).find((x) => x.ruta === '/vehiculo');

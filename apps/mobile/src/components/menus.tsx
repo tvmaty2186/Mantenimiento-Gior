@@ -8,7 +8,9 @@ import { versionApp } from '@/lib/errores';
 import { useSinLeer } from '@/lib/notificaciones';
 import { useSesion } from '@/lib/sesion';
 import { Aviso } from './aviso';
-import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
+import { useConfirmar } from './confirmar';
+import { cambiarModoSol } from '@/lib/modo-sol';
+import { ALTO_TACTIL, colores, espacio, letra, modoSol } from '@/theme';
 
 /** Botón de ícono de la barra de arriba (48 × 48, doc 11). */
 function BotonBarra({
@@ -122,6 +124,7 @@ export function MenuOpciones() {
   const [pedido, setPedido] = useState(false);
   const { empresas, elegirEmpresa, salir } = useSesion();
   const { estado, buscar, aplicar } = useActualizaciones();
+  const [dialogo, confirmar] = useConfirmar();
   const m = pedido || estado === 'lista' ? MENSAJE[estado] : undefined;
   const cerrar = () => {
     setAbierto(false);
@@ -130,6 +133,7 @@ export function MenuOpciones() {
   return (
     <>
       <BotonBarra icono="more-vert" etiqueta={textos.botones.masOpciones} onPress={() => setAbierto(true)} marca={estado === 'lista'} />
+      {dialogo}
       <Hoja visible={abierto} cerrar={cerrar} lado="derecha">
         {m ? (
           <View style={{ padding: espacio.m }}>
@@ -156,12 +160,15 @@ export function MenuOpciones() {
             }}
           />
         ) : null}
+        {/* Alto contraste para leer al sol (ADR 180): un toque y la app se vuelve a abrir así. */}
+        <Opcion texto={modoSol ? textos.tecnicos.apagarModoSol : textos.tecnicos.prenderModoSol} activa={modoSol} onPress={() => void cambiarModoSol()} />
         <Opcion
           texto={textos.botones.salir}
           peligro
-          onPress={() => {
+          onPress={async () => {
             cerrar();
-            void salir();
+            const ok = await confirmar({ titulo: textos.tecnicos.salirTitulo, texto: textos.tecnicos.salirTexto, si: textos.botones.salir, peligro: true });
+            if (ok) void salir();
           }}
         />
         <Text style={estilos.version}>{`${textos.etiquetas.versionSistema}: ${versionApp()}`}</Text>

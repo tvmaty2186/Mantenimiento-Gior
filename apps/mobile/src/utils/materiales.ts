@@ -17,7 +17,8 @@ export const ESTADO_SOLICITUD: Record<EstadoSolicitud, { tono: Tono; texto: stri
   nueva: { tono: 'info', texto: textos.estados.nueva },
   en_panol: { tono: 'alerta', texto: textos.pedidos.enPreparacion },
   en_compras: { tono: 'alerta', texto: textos.estados.enCompras },
-  para_retirar: { tono: 'info', texto: textos.estados.paraRetirar },
+  // Listo: en verde, como en los avisos (ADR 180).
+  para_retirar: { tono: 'exito', texto: textos.estados.paraRetirar },
   entregada: { tono: 'exito', texto: textos.estados.entregada },
   rechazada: { tono: 'peligro', texto: textos.estados.solRechazada },
   cancelada: { tono: 'neutro', texto: textos.estados.cancelada },
@@ -107,8 +108,8 @@ export function estadoReposicion(reponerEl: string | null, hoy: string): 'vencid
   return reponerEl <= limite.toISOString().slice(0, 10) ? 'pronto' : null;
 }
 
-/** "7/12/2026" a partir de AAAA-MM-DD. */
+/** "07/12/2026" (dd/mm/aaaa, ADR 082) a partir de AAAA-MM-DD. */
 export function diaConAnio(dia: string): string {
   const [a, m, d] = dia.split('-');
-  return `${Number(d)}/${Number(m)}/${a}`;
+  return `${d}/${m}/${a}`;
 }

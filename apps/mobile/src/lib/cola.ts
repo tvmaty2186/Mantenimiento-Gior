@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
-import { subirAdjunto } from './archivos';
+import { subirAdjunto, subirArchivo } from './archivos';
 import { supabase } from './supabase';
 import { finalizarConCierre, sincronizarEstado, guardarRespuestaCola } from './datos';
 import { enviarVisitaGuardada } from './visitas';
+import { pedirMateriales } from './materiales';
+import type { CategoriaPedido } from '@/utils/materiales';
 import {
   agregarACola,
   conFalla,
@@ -92,6 +94,21 @@ async function enviarItem(empresaId: string, usuarioId: string, item: ItemCola):
       ? await finalizarConCierre(item.id, item.otId, item.cierre, item.posicion, item.hora)
       : await sincronizarEstado(item);
     return r.estado === 'rechazada' ? (r.mensaje ?? '') : null;
+  }
+  if (item.tipo === 'pedido') {
+    const id = await pedirMateriales(empresaId, {
+      categoria: item.categoria as CategoriaPedido, otId: item.otId, tareaId: item.tareaId, urgente: item.urgente, motivo: item.motivo, items: item.items,
+    });
+    // Las fotos van a la solicitud ya creada; si alguna falla, el pedido igual queda hecho (como con señal, ADR 141).
+    for (const [n, f] of item.fotos.entries()) {
+      try {
+        await subirArchivo(empresaId, 'solicitud', id, f.uri_local, `foto-${n + 1}.jpg`, ['jpg']);
+      } catch {
+        // Sigue con las demás.
+      }
+      borrarLocal({ adjunto_id: '', uri_local: f.uri_local });
+    }
+    return null;
   }
   if (item.tipo === 'visita') {
     // Un rechazo de la base (por ejemplo, ya marcó la salida desde otro celular) tira un error que queda a la vista.

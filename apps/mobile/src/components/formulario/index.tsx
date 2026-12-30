@@ -8,6 +8,7 @@ import {
 import { textos } from '@gior/ui/textos';
 import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
+import { HojaInferior } from '@/components/hoja-inferior';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 import { EntradaFecha } from './fecha';
 import { Firma } from './firma';
@@ -92,19 +93,78 @@ function EntradaNumero({
   );
 }
 
-/** "Lista desplegable" del formulario: con Buscar arriba (ADR 171). La elegida queda siempre a la vista. */
+/** Hasta esta cantidad de opciones, la lista va en fichas a la vista (ADR 180); con más, se abre con su buscador. */
+const MAX_FICHAS = 5;
+
+/** Ficha tocable de 48: elegida con fondo de color y ✓ (también el checklist: Bien en verde, Mal en rojo). */
+function Ficha({ texto, elegida, color = colores.marca, onPress }: { texto: string; elegida: boolean; color?: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: elegida }}
+      accessibilityLabel={texto}
+      onPress={onPress}
+      style={[estilos.ficha, { borderColor: elegida ? color : colores.bordeCampo }, elegida && { backgroundColor: color }]}
+    >
+      {elegida ? <Ionicons name="checkmark" size={20} color={colores.sobreMarca} /> : null}
+      <Text numberOfLines={1} style={[estilos.textoFicha, elegida && { color: colores.sobreMarca, fontWeight: '700' }]}>
+        {texto}
+      </Text>
+    </Pressable>
+  );
+}
+
+/**
+ * "Lista desplegable" del formulario (ADR 171 y 180): con pocas opciones, fichas en una fila; con muchas, un campo
+ * con la elegida que abre la lista en una hoja de abajo, con Buscar arriba (toda lista desplegable tiene buscador).
+ */
 function ListaConBuscar({
-  opciones, valor, alCambiar,
-}: { opciones: Array<{ id: string; texto: string }>; valor: ValorCampo | undefined; alCambiar: (v: ValorCampo | undefined) => void }) {
+  etiqueta, opciones, valor, alCambiar,
+}: { etiqueta: string; opciones: Array<{ id: string; texto: string }>; valor: ValorCampo | undefined; alCambiar: (v: ValorCampo | undefined) => void }) {
   const [buscado, setBuscado] = useState('');
+  const [abierta, setAbierta] = useState(false);
+  if (opciones.length <= MAX_FICHAS) {
+    return (
+      <View style={estilos.fichas}>
+        {opciones.map((o) => (
+          <Ficha key={o.id} texto={o.texto} elegida={valor === o.id} onPress={() => alCambiar(valor === o.id ? undefined : o.id)} />
+        ))}
+      </View>
+    );
+  }
+  const elegida = opciones.find((o) => o.id === valor);
   const visibles = filtrarOpciones(opciones, buscado, typeof valor === 'string' ? valor : null);
   return (
     <>
-      <Campo etiqueta={textos.etiquetas.buscar} value={buscado} onChangeText={setBuscado} autoCorrect={false} />
-      {visibles.map((o) => (
-        <Opcion key={o.id} tipo="radio" marcada={valor === o.id} onPress={() => alCambiar(o.id)}>{o.texto}</Opcion>
-      ))}
-      {visibles.length === 0 ? <Text style={estilos.nota}>{textos.mensajes.sinOpciones}</Text> : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${etiqueta}: ${elegida?.texto ?? textos.tecnicos.elegir}`}
+        onPress={() => setAbierta(true)}
+        style={estilos.desplegable}
+      >
+        <Text numberOfLines={1} style={[estilos.textoDesplegable, !elegida && { color: colores.texto2 }]}>
+          {elegida?.texto ?? textos.tecnicos.elegir}
+        </Text>
+        <Ionicons name="chevron-down" size={24} color={colores.texto} />
+      </Pressable>
+      <HojaInferior visible={abierta} titulo={etiqueta} alCerrar={() => setAbierta(false)}>
+        <Campo etiqueta={textos.etiquetas.buscar} value={buscado} onChangeText={setBuscado} autoCorrect={false} />
+        {visibles.map((o) => (
+          <Opcion
+            key={o.id}
+            tipo="radio"
+            marcada={valor === o.id}
+            onPress={() => {
+              alCambiar(o.id);
+              setAbierta(false);
+              setBuscado('');
+            }}
+          >
+            {o.texto}
+          </Opcion>
+        ))}
+        {visibles.length === 0 ? <Text style={estilos.nota}>{textos.mensajes.sinOpciones}</Text> : null}
+      </HojaInferior>
     </>
   );
 }
@@ -188,7 +248,7 @@ function Pregunta({
     case 'lista':
       return (
         <Grupo {...comun}>
-          <ListaConBuscar opciones={c.config.opciones} valor={valor} alCambiar={alCambiar} />
+          <ListaConBuscar etiqueta={c.etiqueta} opciones={c.config.opciones} valor={valor} alCambiar={alCambiar} />
         </Grupo>
       );
     case 'opcion_unica':
@@ -233,11 +293,16 @@ function Pregunta({
           {c.config.items.map((i) => (
             <View key={i.id} style={estilos.item}>
               <Text style={estilos.textoItem}>{i.texto}</Text>
+              {/* Fichas grandes: Bien en verde, Mal en rojo, No aplica en gris (ADR 180) */}
               <View style={estilos.estadosItem}>
                 {estados.map(([e, t]) => (
-                  <Opcion key={e} tipo="radio" marcada={resp[i.id] === e} peligro={e === 'no_ok'} enLinea onPress={() => alCambiar({ ...resp, [i.id]: e })}>
-                    {t}
-                  </Opcion>
+                  <Ficha
+                    key={e}
+                    texto={t}
+                    elegida={resp[i.id] === e}
+                    color={e === 'ok' ? colores.exito : e === 'no_ok' ? colores.peligro : colores.neutro}
+                    onPress={() => alCambiar({ ...resp, [i.id]: e })}
+                  />
                 ))}
               </View>
             </View>
@@ -335,5 +400,10 @@ const estilos = StyleSheet.create({
   tarea: { minHeight: ALTO_TACTIL + 8, flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingHorizontal: espacio.m, paddingVertical: espacio.s },
   tareaSeparada: { borderTopWidth: 1, borderColor: colores.borde },
   textoTarea: { flex: 1, fontSize: letra.base, color: colores.texto },
-  estadosItem: { flexDirection: 'row', flexWrap: 'wrap', columnGap: espacio.l },
+  estadosItem: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m, marginTop: espacio.m, marginBottom: espacio.s },
+  fichas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.m },
+  ficha: { minHeight: ALTO_TACTIL, flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingHorizontal: espacio.l, borderRadius: 999, borderWidth: 2, backgroundColor: colores.fondo },
+  textoFicha: { fontSize: letra.base, color: colores.texto, fontWeight: '600' },
+  desplegable: { minHeight: ALTO_TACTIL, flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingHorizontal: espacio.m, borderWidth: 1, borderColor: colores.bordeCampo, borderRadius: 4 },
+  textoDesplegable: { flex: 1, fontSize: letra.base, color: colores.texto },
 });

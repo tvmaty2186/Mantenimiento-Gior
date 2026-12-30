@@ -2,7 +2,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
+import { sumarDias } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Esqueleto } from '@/components/esqueleto';
 import { Aviso } from '@/components/aviso';
 import { EstadoCola } from '@/components/estado-cola';
 import { TarjetaOrden } from '@/components/tarjeta-orden';
@@ -20,6 +22,7 @@ const SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const t = textos.inicio;
 
 /**
+ * Mis OT (ADR 180): arriba la semana en una franja y las OT del día elegido; el mes entero se abre con "Ver el mes".
  * Almanaque (ADR 146): reemplaza a Mis OT. El mes con un número en cada día que tiene OT (verde si ya están
  * todas hechas); al tocar un día se ven sus OT abajo, las hechas y las que vienen. Las abiertas sin fecha, al final.
  */
@@ -32,6 +35,7 @@ export default function Almanaque() {
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [verMes, setVerMes] = useState(false);
   const { cola } = useCola(sesion?.user.id ?? null);
   const dias = useMemo(() => diasDelMes(mes), [mes]);
 
@@ -62,6 +66,18 @@ export default function Almanaque() {
     [ordenes, cola],
   );
 
+  /** Elegir un día: si cae en otro mes, se piden las OT de ese mes. */
+  const irADia = (f: string) => {
+    if (f.slice(0, 7) !== mes) {
+      setMes(f.slice(0, 7));
+      setOrdenes(null);
+    }
+    setDia(f);
+  };
+  // La semana del día elegido, de lunes a domingo.
+  const lunes = sumarDias(dia, -((new Date(`${dia}T12:00:00Z`).getUTCDay() + 6) % 7));
+  const semana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+
   const cambiarMes = (n: number) => {
     const nuevo = sumarMes(mes, n);
     setMes(nuevo);
@@ -78,7 +94,9 @@ export default function Almanaque() {
   const delDia = porDia.get(dia) ?? [];
   const nombreDia = dias.find((d) => d.fecha === dia)?.nombre ?? '';
   const [, m, d] = dia.split('-');
-  const tituloDia = t.otDelDia.replace('{dia}', `${dia === hoy ? t.hoy.toLowerCase() : nombreDia.toLowerCase()} ${d}/${m}`);
+  const tituloDia = dia === hoy
+    ? textos.tecnicos.otDeHoy.replace('{fecha}', `${d}/${m}`)
+    : textos.tecnicos.otDelDia.replace('{dia}', nombreDia.toLowerCase()).replace('{fecha}', `${d}/${m}`);
   const abrir = (o: OrdenAlmanaque) => router.push({ pathname: '/ot/[id]', params: { id: o.id } });
 
   return (
@@ -88,6 +106,54 @@ export default function Almanaque() {
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colores.marca]} />}
     >
       {sesion ? <EstadoCola usuarioId={sesion.user.id} guardadoEn={guardadoEn} /> : null}
+      {/* La semana del día elegido (ADR 180); el mes entero, al tocar "Ver el mes" */}
+      {verMes ? null : (
+        <View style={estilos.calendario}>
+          <View style={estilos.semana}>
+            <Pressable accessibilityRole="button" accessibilityLabel={textos.tecnicos.semanaAnterior} onPress={() => irADia(sumarDias(dia, -7))} style={estilos.flechaChica}>
+              <MaterialIcons name="chevron-left" size={28} color={colores.marca} />
+            </Pressable>
+            {semana.map((f, j) => {
+              const lista = f.slice(0, 7) === mes ? (porDia.get(f) ?? []) : [];
+              const esHoy = f === hoy;
+              const elegido = f === dia;
+              return (
+                <Pressable
+                  key={f}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: elegido }}
+                  accessibilityLabel={`${Number(f.slice(8))}: ${lista.length} OT`}
+                  onPress={() => irADia(f)}
+                  style={[estilos.celda, esHoy && estilos.celdaHoy, elegido && estilos.celdaElegida]}
+                >
+                  <Text style={estilos.diaSemanaChico}>{SEMANA[j]}</Text>
+                  <Text style={[estilos.numero, esHoy && estilos.numeroHoy, elegido && estilos.numeroElegido]}>{Number(f.slice(8))}</Text>
+                  {lista.length > 0 ? (
+                    <View style={[estilos.ficha, { backgroundColor: diaCompleto(lista) ? colores.exito : colores.marca }]}>
+                      <Text style={estilos.cantidad}>{lista.length}</Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+            <Pressable accessibilityRole="button" accessibilityLabel={textos.tecnicos.semanaSiguiente} onPress={() => irADia(sumarDias(dia, 7))} style={estilos.flechaChica}>
+              <MaterialIcons name="chevron-right" size={28} color={colores.marca} />
+            </Pressable>
+          </View>
+        </View>
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: verMes }}
+        onPress={() => setVerMes((v) => !v)}
+        style={estilos.verMes}
+      >
+        <MaterialIcons name={verMes ? 'expand-less' : 'calendar-month'} size={22} color={colores.marca} />
+        <Text style={estilos.textoVerMes}>{verMes ? textos.tecnicos.ocultarMes : textos.tecnicos.verMes}</Text>
+      </Pressable>
+      {error ? <Aviso tono="peligro">{error}</Aviso> : null}
+      {verMes ? (
+        <>
       <View style={estilos.cabecera}>
         <Pressable accessibilityRole="button" accessibilityLabel={t.mesAnterior} onPress={() => cambiarMes(-1)} style={estilos.flecha}>
           <MaterialIcons name="chevron-left" size={32} color={colores.marca} />
@@ -99,7 +165,6 @@ export default function Almanaque() {
           <MaterialIcons name="chevron-right" size={32} color={colores.marca} />
         </Pressable>
       </View>
-      {error ? <Aviso tono="peligro">{error}</Aviso> : null}
 
       <View style={estilos.calendario}>
         <View style={estilos.semana}>
@@ -123,7 +188,10 @@ export default function Almanaque() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: elegido }}
                   accessibilityLabel={`${Number(f.slice(8))}: ${lista.length} OT`}
-                  onPress={() => setDia(f)}
+                  onPress={() => {
+                    setDia(f);
+                    setVerMes(false);
+                  }}
                   style={[estilos.celda, esHoy && estilos.celdaHoy, elegido && estilos.celdaElegida]}
                 >
                   <Text style={[estilos.numero, esHoy && estilos.numeroHoy, elegido && estilos.numeroElegido]}>{Number(f.slice(8))}</Text>
@@ -140,9 +208,13 @@ export default function Almanaque() {
       </View>
       <Text style={estilos.ayuda}>{textos.ayudas.almanaque}</Text>
 
+        </>
+      ) : null}
+
       <Text style={estilos.titulo} accessibilityRole="header">
         {tituloDia}
       </Text>
+      {ordenes === null && !error ? <Esqueleto tarjetas={2} alto={120} /> : null}
       {ordenes && delDia.length === 0 ? <Aviso tono="info">{t.sinOtDia}</Aviso> : null}
       {delDia.map((o) => (
         <TarjetaOrden key={o.id} orden={o} hoy={hoy} onPress={() => abrir(o)} />
@@ -178,6 +250,10 @@ const estilos = StyleSheet.create({
   numeroElegido: { fontWeight: '800' },
   ficha: { minWidth: 24, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   cantidad: { color: '#ffffff', fontSize: 12, fontWeight: '800' },
-  ayuda: { fontSize: letra.chica, color: colores.texto2 },
+  ayuda: { fontSize: letra.chica, color: colores.texto },
+  flechaChica: { width: 36, minHeight: ALTO_TACTIL, alignItems: 'center', justifyContent: 'center' },
+  diaSemanaChico: { fontSize: 12, fontWeight: '700', color: colores.texto },
+  verMes: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, minHeight: ALTO_TACTIL, alignSelf: 'flex-start' },
+  textoVerMes: { fontSize: letra.base, fontWeight: '700', color: colores.marca },
   titulo: { fontSize: letra.base + 2, fontWeight: '800', color: colores.texto, marginTop: espacio.s },
 });

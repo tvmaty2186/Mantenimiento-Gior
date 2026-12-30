@@ -45,7 +45,7 @@ describe('reposición de ropa y EPP', () => {
   });
   it('usa la fecha argentina y la muestra con año', () => {
     expect(hoyArgentina(new Date('2026-12-14T01:00:00Z'))).toBe('2026-12-13');
-    expect(diaConAnio('2027-06-01')).toBe('1/6/2027');
+    expect(diaConAnio('2027-06-01')).toBe('01/06/2027');
   });
 });
 
