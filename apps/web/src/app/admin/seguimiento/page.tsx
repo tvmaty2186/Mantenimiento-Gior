@@ -10,6 +10,7 @@ import { avisosPorLocal } from '@/lib/avisos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
+import { FormularioAlCambiar } from '@/componentes/FormularioAlCambiar';
 import { FiltrosPlegables } from '@/componentes/FiltrosPlegables';
 import { Mapa } from '@/componentes/Mapa';
 import { cuandoCorto, diaDe, horaDe, inicioDia, sumarDias } from '@/lib/fechas';
@@ -166,7 +167,7 @@ export default async function PaginaSeguimiento({
       {config.activo ? null : <Alerta tono="info">{textos.mensajes.seguimientoApagado}</Alerta>}
 
       <FiltrosPlegables activos={[ver, marca, localidad, especialidad, elegido].filter(Boolean).length}>
-      <form method="get" className="hoja flex flex-wrap items-end gap-4 p-5" aria-label={textos.botones.filtrarMapa}>
+      <FormularioAlCambiar className="hoja flex flex-wrap items-end gap-4 p-5" aria-label={textos.botones.filtrarMapa}>
         <Campo etiqueta={textos.etiquetas.queLocales} className="w-full sm:w-64">
           <Selector name="ver" defaultValue={ver ?? ''}>
             <option value="">{textos.etiquetas.todosLosLocales}</option>
@@ -229,10 +230,11 @@ export default async function PaginaSeguimiento({
             {textos.botones.quitarFiltros}
           </BotonEnlace>
         ) : null}
-      </form>
+      </FormularioAlCambiar>
       </FiltrosPlegables>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      {/* El mapa es lo principal: alto y ancho; la lista de técnicos al costado (auditoría de diseño, hallazgo 12). */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-labelledby="mapa-tecnicos" className="hoja flex flex-col gap-4 p-5">
           <h2 id="mapa-tecnicos" className="text-xl font-semibold">
             {nombreElegido ? `${textos.titulos.recorridoDeHoy}: ${nombreElegido}` : textos.titulos.mapa}
@@ -248,6 +250,7 @@ export default async function PaginaSeguimiento({
               atenuado: f.persona.estado === 'sin_senal',
             }))}
             recorrido={recorrido.map((p) => [p.lat, p.lng])}
+            alto="h-[24rem] lg:h-[max(32rem,65vh)]"
           />
         </section>
 

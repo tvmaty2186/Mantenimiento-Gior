@@ -129,6 +129,8 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
   test('el mapa muestra los puntos de interés y se pueden ocultar por tipo', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/seguimiento');
+    // Las capas van plegadas en un botón "Mostrar en el mapa" (ADR 183).
+    await page.getByText('Mostrar en el mapa').click();
     const leyenda = page.getByRole('group', { name: 'Mostrar en el mapa' });
     for (const tipo of ['Técnicos', 'Locales', 'Oficinas', 'Talleres', 'Depósitos', 'Pañoles']) {
       await expect(leyenda.getByLabel(tipo)).toBeChecked();
@@ -182,8 +184,8 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     const lista = page.getByRole('region', { name: 'Locales que piden atención' });
     await expect(lista.getByRole('row').nth(1)).toBeVisible();
 
+    // El filtro se aplica solo al elegir (ADR 183).
     await elegirOpcion(page.getByLabel('Qué locales'), { label: 'Solo los que piden asistencia' });
-    await page.getByRole('button', { name: 'Filtrar el mapa' }).click();
     await expect(page).toHaveURL(/ver=asistencia/);
     await expect(mapa.locator('.gior-pin').first()).toBeVisible();
     const pines = await mapa.locator('.gior-pin').count();
