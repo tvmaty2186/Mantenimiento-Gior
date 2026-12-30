@@ -121,12 +121,19 @@ export function FormularioOrden({
     if (espera.current) clearTimeout(espera.current);
     espera.current = setTimeout(() => setPendiente((n) => n + 1), 800);
   };
+  // La firma deja afuera la versión: cambia sola después de cada guardado y volvía a guardar sin fin.
+  const firmaDe = (f: HTMLFormElement) => {
+    const { version: _v, ...resto } = valoresFormulario(f);
+    return JSON.stringify(resto);
+  };
+  const atendido = useRef(0);
   useEffect(() => {
-    if (autoguarda && formulario.current && firmaGuardada.current === null) firmaGuardada.current = JSON.stringify(valoresFormulario(formulario.current));
+    if (autoguarda && formulario.current && firmaGuardada.current === null) firmaGuardada.current = firmaDe(formulario.current);
   }, [autoguarda]);
   useEffect(() => {
-    if (!pendiente || enviando || !formulario.current) return;
-    const firma = JSON.stringify(valoresFormulario(formulario.current));
+    if (!pendiente || pendiente === atendido.current || enviando || !formulario.current) return;
+    atendido.current = pendiente;
+    const firma = firmaDe(formulario.current);
     if (firma === firmaGuardada.current) return;
     firmaGuardada.current = firma;
     formulario.current.requestSubmit();

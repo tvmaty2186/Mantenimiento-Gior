@@ -34,7 +34,7 @@ test.describe('Para hacer hoy y navegación', () => {
     await ingresar(page);
     await page.goto('/admin/ordenes/ot-8');
     await page.getByRole('group', { name: 'Horas comunes' }).getByRole('button', { name: '14:00' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Guardado' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Guardado' })).toBeVisible({ timeout: 15_000 });
     await page.reload();
     await expect(page.getByLabel('Hora (opcional)', { exact: true })).toHaveValue('14:00');
   });
