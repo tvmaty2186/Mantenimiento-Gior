@@ -1,8 +1,8 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Layers, Minus, Plus } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ChevronDown, Layers, Minus, Plus, Search } from 'lucide-react';
 import type { Map as MapaLeaflet } from 'leaflet';
 import { Casilla, textos } from '@gior/ui';
 import type { TipoSitio } from '@gior/shared';
@@ -183,22 +183,123 @@ export function Mapa({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* La leyenda va arriba: antes de mirar el mapa se sabe qué es cada letra. */}
-      {presentes.length > 0 ? (
-        // Las capas van plegadas: en el celular ocupaban más que el mapa (auditoría de diseño, hallazgo 12).
-        <details className="group">
-        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded border border-borde px-3 font-semibold hover:bg-superficie sm:min-h-9 [&::-webkit-details-marker]:hidden">
-          <Layers aria-hidden className="size-5" />
-          {textos.etiquetas.mostrarEnMapa}
-          <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
-        </summary>
-        <fieldset aria-label={textos.etiquetas.mostrarEnMapa} className="mt-2 flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {presentes.map((c) => (
-              <span key={c} className="inline-flex items-center gap-2">
+      {/* isolate: las capas de Leaflet (z-index hasta 1000) no pasan por encima del menú ni de la barra de arriba. */}
+      <div className="relative isolate">
+        <div
+          ref={contenedor}
+          role="region"
+          aria-label={etiqueta}
+          className={`${alto} w-full overflow-hidden rounded border border-borde bg-superficie-2`}
+        />
+        {cargado ? null : (
+          <p role="status" className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center text-texto-2">
+            {textos.mensajes.cargandoMapa}
+          </p>
+        )}
+        {presentes.length > 0 ? (
+          <Capas
+            presentes={presentes}
+            ocultas={ocultas}
+            setOcultas={setOcultas}
+            nombres={nombres}
+            setNombres={setNombres}
+            conAsistencia={conAsistencia}
+            conProgramadas={conProgramadas}
+          />
+        ) : null}
+        <div className="absolute right-2 top-2 z-[500] flex flex-col gap-2">
+          <BotonIcono etiqueta={textos.botones.acercar} icono={<Plus className="size-5" />} onClick={() => mapa.current?.zoomIn()} />
+          <BotonIcono etiqueta={textos.botones.alejar} icono={<Minus className="size-5" />} onClick={() => mapa.current?.zoomOut()} />
+        </div>
+      </div>
+      <p className="text-sm text-texto-2">{textos.mensajes.atribucionMapa}</p>
+    </div>
+  );
+}
+
+type Capa = ClasePunto | 'tecnico';
+
+/**
+ * "Capas ▾" sobre el mapa (ADR 187, auditoría hallazgo 12): qué se ve (técnicos, locales, sitios, nombres) y qué es cada
+ * letra y cada aviso. Con buscador, como toda lista para elegir; Escape o tocar afuera lo cierran.
+ */
+function Capas({
+  presentes,
+  ocultas,
+  setOcultas,
+  nombres,
+  setNombres,
+  conAsistencia,
+  conProgramadas,
+}: {
+  presentes: Capa[];
+  ocultas: Capa[];
+  setOcultas: (f: (o: Capa[]) => Capa[]) => void;
+  nombres: boolean;
+  setNombres: (v: boolean) => void;
+  conAsistencia: boolean;
+  conProgramadas: boolean;
+}) {
+  const id = useId();
+  const [abierto, setAbierto] = useState(false);
+  const [buscado, setBuscado] = useState('');
+  const caja = useRef<HTMLDivElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => {
+      if (caja.current && !caja.current.contains(e.target as Node)) setAbierto(false);
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAbierto(false);
+        boton.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', fuera);
+    document.addEventListener('keydown', tecla);
+    caja.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+    return () => {
+      document.removeEventListener('pointerdown', fuera);
+      document.removeEventListener('keydown', tecla);
+    };
+  }, [abierto]);
+  const q = buscado.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  const pasa = (t: string) => !q || t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes(q);
+  const apagadas = ocultas.filter((c) => presentes.includes(c)).length;
+  return (
+    <div ref={caja} className="absolute left-2 top-2 z-[500] max-w-[calc(100%-4.5rem)]">
+      <button
+        ref={boton}
+        type="button"
+        aria-expanded={abierto}
+        aria-controls={abierto ? id : undefined}
+        onClick={() => setAbierto((a) => !a)}
+        className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded border border-borde-campo bg-fondo px-3 font-semibold text-texto shadow hover:bg-superficie"
+      >
+        <Layers aria-hidden className="size-5" />
+        {apagadas > 0 ? `${textos.oficina.capas} (${presentes.length - apagadas}/${presentes.length})` : textos.oficina.capas}
+        <ChevronDown aria-hidden className={`size-4 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+      </button>
+      {abierto ? (
+        <div id={id} data-flotante="" className="mt-1 flex w-72 max-w-[calc(100vw-3rem)] flex-col gap-2 rounded border border-borde bg-fondo p-3 text-texto shadow-lg">
+          <label className="relative flex items-center">
+            <span className="sr-only">{textos.oficina.buscarEnMenu}</span>
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 size-4 text-texto-2" />
+            <input
+              type="search"
+              value={buscado}
+              onChange={(e) => setBuscado(e.target.value)}
+              placeholder={textos.oficina.buscarEnMenu}
+              className="h-11 w-full rounded border border-borde-campo bg-fondo pl-9 pr-3"
+            />
+          </label>
+          <fieldset aria-label={textos.etiquetas.mostrarEnMapa} className="flex flex-col">
+            {presentes.filter((c) => pasa(ESTILO[c].texto)).map((c) => (
+              <span key={c} className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className={c === 'tecnico' ? 'size-4 rounded-full border-2 border-white shadow' : 'gior-poi'}
+                  className={c === 'tecnico' ? 'size-4 shrink-0 rounded-full border-2 border-white shadow' : 'gior-poi shrink-0'}
                   style={{ background: ESTILO[c].color }}
                 >
                   {ESTILO[c].letra}
@@ -210,10 +311,12 @@ export function Mapa({
                 />
               </span>
             ))}
-            <Casilla etiqueta={textos.etiquetas.verNombres} checked={nombres} onChange={(e) => setNombres(e.target.checked)} />
-          </div>
+            {pasa(textos.etiquetas.verNombres) ? (
+              <Casilla etiqueta={textos.etiquetas.verNombres} checked={nombres} onChange={(e) => setNombres(e.target.checked)} />
+            ) : null}
+          </fieldset>
           {conAsistencia || conProgramadas ? (
-            <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <p className="flex flex-col gap-1 border-t border-borde pt-2 text-sm">
               {conAsistencia ? (
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="gior-aviso gior-aviso-asistencia">!</span>
@@ -228,28 +331,8 @@ export function Mapa({
               ) : null}
             </p>
           ) : null}
-        </fieldset>
-        </details>
-      ) : null}
-      {/* isolate: las capas de Leaflet (z-index hasta 1000) no pasan por encima del menú ni de la barra de arriba. */}
-      <div className="relative isolate">
-        <div
-          ref={contenedor}
-          role="region"
-          aria-label={etiqueta}
-          className={`${alto} w-full overflow-hidden rounded border border-borde bg-superficie-2`}
-        />
-        {cargado ? null : (
-          <p role="status" className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center text-texto-2">
-            {textos.mensajes.cargandoMapa}
-          </p>
-        )}
-        <div className="absolute right-2 top-2 z-[500] flex flex-col gap-2">
-          <BotonIcono etiqueta={textos.botones.acercar} icono={<Plus className="size-5" />} onClick={() => mapa.current?.zoomIn()} />
-          <BotonIcono etiqueta={textos.botones.alejar} icono={<Minus className="size-5" />} onClick={() => mapa.current?.zoomOut()} />
         </div>
-      </div>
-      <p className="text-sm text-texto-2">{textos.mensajes.atribucionMapa}</p>
+      ) : null}
     </div>
   );
 }

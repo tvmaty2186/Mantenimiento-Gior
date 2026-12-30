@@ -99,7 +99,7 @@ test.describe('Cuadrillas en vivo y vehículos', () => {
     await page.goto('/admin/tecnicos/en-vivo');
     await page.getByRole('link', { name: 'Mapa', exact: true }).click();
     await expect(page).toHaveURL(/ver=mapa/);
-    await expect(page.getByText('Mostrar en el mapa')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Capas' })).toBeVisible();
     await page.getByRole('link', { name: 'Dibujo', exact: true }).click();
     await expect(page.getByRole('region', { name: 'En la calle' })).toBeVisible();
   });

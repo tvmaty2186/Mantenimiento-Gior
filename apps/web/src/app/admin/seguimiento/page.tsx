@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from '@/componentes/Enlace';
 import { notFound } from 'next/navigation';
-import { Filter, MapPinCheck, Settings, X } from 'lucide-react';
+import { Filter, MapPinCheck, Route, Settings, Users, X } from 'lucide-react';
 import { puede, puntoMasCercano, ubicar, type EstadoEnVivo, type PuntoConRadio } from '@gior/shared';
 import { puntosDeInteres } from '@/lib/puntos';
 import { Alerta, Boton, Campo, Insignia, Selector, textos, type TonoEstado } from '@gior/ui';
@@ -27,6 +27,10 @@ const SITUACION: Record<EstadoEnVivo, { tono: TonoEstado; texto: string }> = {
   detenido: { tono: 'alerta', texto: textos.estados.detenido },
   sin_senal: { tono: 'neutro', texto: textos.estados.sinSenal },
 };
+
+/** Iniciales para el círculo de cada técnico (no hay foto en la posición). */
+const iniciales = (nombre: string) =>
+  nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('');
 
 const metros = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 })} km`);
 
@@ -151,7 +155,8 @@ export default async function PaginaSeguimiento({
       <Encabezado
         titulo={textos.titulos.seguimiento}
         ayuda={textos.ayudas.seguimiento}
-        acciones={
+        // Las dos son secundarias: en el celular van en "Más ▾" (ADR 187).
+        mas={
           <>
             <BotonEnlace href="/admin/seguimiento/visitas" variante="secundario" icono={<MapPinCheck className="size-5" />}>
               {textos.botones.controlVisitas}
@@ -223,9 +228,12 @@ export default async function PaginaSeguimiento({
             ))}
           </Selector>
         </Campo>
-        <Boton type="submit" variante="secundario" icono={<Filter className="size-5" />}>
-          {textos.botones.filtrarMapa}
-        </Boton>
+        {/* Los filtros se aplican al elegir (FormularioAlCambiar): el botón queda solo para quien no tiene JavaScript. */}
+        <noscript>
+          <Boton type="submit" variante="secundario" icono={<Filter className="size-5" />}>
+            {textos.botones.filtrarMapa}
+          </Boton>
+        </noscript>
         {filtrando || elegido ? (
           <BotonEnlace href="/admin/seguimiento" variante="terciario" icono={<X className="size-5" />}>
             {textos.botones.quitarFiltros}
@@ -234,9 +242,12 @@ export default async function PaginaSeguimiento({
       </FormularioAlCambiar>
       </FiltrosPlegables>
 
-      {/* El mapa es lo principal: alto y ancho; la lista de técnicos al costado (auditoría de diseño, hallazgo 12). */}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <section aria-labelledby="mapa-tecnicos" className="hoja flex flex-col gap-4 p-5">
+      {/*
+        El mapa es lo principal (ADR 187, auditoría hallazgo 12): ~70 % del alto. En la computadora, a la izquierda el
+        panel de técnicos y, al ver un recorrido, sus tramos al lado del mapa. En el celular, primero el mapa.
+      */}
+      <div className="grid gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
+        <section aria-labelledby="mapa-tecnicos" className="hoja flex min-w-0 flex-col gap-4 p-4 sm:p-5">
           <h2 id="mapa-tecnicos" className="text-xl font-semibold">
             {nombreElegido ? `${textos.titulos.recorridoDeHoy}: ${nombreElegido}` : textos.titulos.mapa}
           </h2>
@@ -251,48 +262,80 @@ export default async function PaginaSeguimiento({
               atenuado: f.persona.estado === 'sin_senal',
             }))}
             recorrido={recorrido.map((p) => [p.lat, p.lng])}
-            alto="h-[24rem] lg:h-[max(32rem,65vh)]"
+            alto="h-[60vh] min-h-[22rem] xl:h-[70vh]"
           />
         </section>
 
-        <section aria-labelledby="lista-tecnicos" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="lista-tecnicos" className="text-xl font-semibold">{textos.etiquetas.ultimaPosicion}</h2>
-          {filas.length === 0 ? (
-            <p className="text-texto-2">{textos.mensajes.sinPosiciones}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-borde">
-              {filas.map(({ p, persona, cerca }) => (
-                <li key={p.usuarioId} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="font-semibold">{p.usuarioNombre}</span>
-                    <Insignia tono={SITUACION[persona.estado].tono}>
-                      {persona.lugar?.clase === 'local' ? textos.estados.sigueEnElLocal : SITUACION[persona.estado].texto}
-                    </Insignia>
-                    <span className="numeros text-texto-2">{textos.etiquetas.ultimaSenalA.replace('{hora}', cuandoCorto(p.registradaEn))}</span>
-                  </div>
-                  <p className="text-texto-2">
-                    {persona.lugar && persona.lugar.id !== cerca?.punto.id
-                      ? `${textos.etiquetas.lugar}: ${persona.lugar.nombre}`
-                      : cerca
-                        ? `${persona.lugar || cerca.dentro ? textos.etiquetas.lugar : textos.etiquetas.cercaDe}: ${cerca.punto.nombre} (${metros(cerca.distanciaM)})`
-                        : ''}
-                  </p>
-                  <div>
-                    <Link
-                      href={elegido === p.usuarioId ? conFiltros() : conFiltros(p.usuarioId)}
-                      className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0"
-                      aria-current={elegido === p.usuarioId ? 'true' : undefined}
-                    >
-                      {elegido === p.usuarioId ? textos.botones.verTodos : textos.botones.verRecorrido}
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+        <aside className="flex min-w-0 flex-col gap-6 xl:order-first xl:max-h-[calc(70vh+6.5rem)] xl:overflow-y-auto">
+          <section aria-labelledby="lista-tecnicos" className="hoja flex flex-col gap-3 p-4 sm:p-5">
+            <h2 id="lista-tecnicos" className="text-xl font-semibold">{textos.etiquetas.ultimaPosicion}</h2>
+            {filas.length === 0 ? (
+              <p className="text-texto-2">{textos.mensajes.sinPosiciones}</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {(elegido ? filas.filter((f) => f.p.usuarioId === elegido) : filas).map(({ p, persona, cerca }) => {
+                  const esElegido = elegido === p.usuarioId;
+                  return (
+                    <li key={p.usuarioId} className={`flex gap-3 rounded-lg border p-3 ${esElegido ? 'border-marca bg-marca-suave' : 'border-borde bg-fondo'}`}>
+                      <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-marca text-sm font-bold text-sobre-marca">
+                        {iniciales(p.usuarioNombre)}
+                      </span>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="font-semibold [overflow-wrap:anywhere]">{p.usuarioNombre}</span>
+                          <Insignia tono={SITUACION[persona.estado].tono}>
+                            {persona.lugar?.clase === 'local' ? textos.estados.sigueEnElLocal : SITUACION[persona.estado].texto}
+                          </Insignia>
+                        </div>
+                        <p className="numeros text-sm">{textos.etiquetas.ultimaSenalA.replace('{hora}', cuandoCorto(p.registradaEn))}</p>
+                        <p className="text-sm [overflow-wrap:anywhere]">
+                          {persona.lugar && persona.lugar.id !== cerca?.punto.id
+                            ? `${textos.etiquetas.lugar}: ${persona.lugar.nombre}`
+                            : cerca
+                              ? `${persona.lugar || cerca.dentro ? textos.etiquetas.lugar : textos.etiquetas.cercaDe}: ${cerca.punto.nombre} (${metros(cerca.distanciaM)})`
+                              : ''}
+                        </p>
+                        <div className="pt-1">
+                          <BotonEnlace
+                            href={esElegido ? conFiltros() : conFiltros(p.usuarioId)}
+                            variante="secundario"
+                            tamano="compacto"
+                            icono={esElegido ? <Users className="size-4" /> : <Route className="size-4" />}
+                            aria-current={esElegido ? 'true' : undefined}
+                          >
+                            {esElegido ? textos.oficina.verTodosLosTecnicos : textos.botones.verRecorrido}
+                          </BotonEnlace>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
 
+          {nombreElegido ? (
+            <section aria-labelledby="recorrido" className="hoja flex flex-col gap-3 p-4 sm:p-5">
+              <h2 id="recorrido" className="text-xl font-semibold">{textos.oficina.tramosDelRecorrido}</h2>
+              <ol className="flex flex-col divide-y divide-borde">
+                {tramos(recorrido, lugares).map((t, i) => (
+                  <li key={t.desde} className="flex items-start gap-3 py-2 first:pt-0 last:pb-0">
+                    <span aria-hidden="true" className="numeros inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-marca text-sm font-bold text-marca">
+                      {i + 1}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="font-semibold [overflow-wrap:anywhere]">{t.lugar ?? textos.estados.enViaje}</span>
+                      <span className="numeros text-sm">
+                        {`${horaDe(t.desde)} – ${horaDe(t.hasta)} · ${t.puntos} ${textos.etiquetas.puntos.toLowerCase()}`}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+        </aside>
+      </div>
 
       <section aria-labelledby="ubicacion-en-vivo" className="hoja flex flex-col gap-4 p-5">
         <h2 id="ubicacion-en-vivo" className="text-xl font-semibold">{textos.titulos.ubicacionEnVivo}</h2>
@@ -362,7 +405,29 @@ export default async function PaginaSeguimiento({
           {conAvisos.length === 0 ? (
             <p className="text-texto-2">{textos.mensajes.sinLocalesConAvisos}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* En el celular, tarjetas (ADR 187): la tabla se cortaba a la derecha. */}
+            <ul className="flex flex-col gap-2 sm:hidden">
+              {conAvisos.map(({ l, a }) => (
+                <li key={l.id} className="relative flex flex-col gap-1 rounded-lg border border-borde bg-fondo p-3 shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link
+                      href={`/admin/locales/${l.id}`}
+                      className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 [overflow-wrap:anywhere]"
+                    >
+                      {l.nombre}
+                    </Link>
+                    {a.asistencia ? <Insignia tono="peligro">{`${textos.etiquetas.pideAsistencia}: ${a.asistencia}`}</Insignia> : null}
+                  </div>
+                  <p className="text-sm [overflow-wrap:anywhere]">
+                    {[l.marca, l.localidad, `${textos.etiquetas.tareasProgramadas}: ${a.programadas}`, l.lat === null || l.lng === null ? textos.estados.sinUbicacion : null]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[40rem] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-borde">
@@ -393,37 +458,8 @@ export default async function PaginaSeguimiento({
                 </tbody>
               </table>
             </div>
+            </>
           )}
-        </section>
-      ) : null}
-
-      {nombreElegido ? (
-        <section aria-labelledby="recorrido" className="hoja flex flex-col gap-4 p-5">
-          <h2 id="recorrido" className="text-xl font-semibold">
-            {textos.titulos.recorridoDeHoy}: {nombreElegido}
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[32rem] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-borde">
-                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.desde}</th>
-                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.hasta}</th>
-                  <th scope="col" className="py-2 pr-4">{textos.etiquetas.lugar}</th>
-                  <th scope="col" className="py-2 pr-4 text-right">{textos.etiquetas.puntos}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tramos(recorrido, lugares).map((t) => (
-                  <tr key={t.desde} className="border-b border-borde last:border-0">
-                    <td className="numeros py-2 pr-4">{horaDe(t.desde)}</td>
-                    <td className="numeros py-2 pr-4">{horaDe(t.hasta)}</td>
-                    <td className="py-2 pr-4">{t.lugar ?? textos.estados.enViaje}</td>
-                    <td className="numeros py-2 pr-4 text-right">{t.puntos}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </section>
       ) : null}
 

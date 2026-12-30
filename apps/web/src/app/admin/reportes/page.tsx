@@ -12,6 +12,7 @@ import { Encabezado } from '@/componentes/Encabezado';
 import { atajosPeriodo, leerPeriodo } from '@/lib/periodo';
 import { calcularReporte } from '@/lib/reportes';
 import { TablaReporteLocales, TablaReporteTecnicos } from './TablasReporte';
+import { GraficoLocales } from './GraficoLocales';
 
 export const metadata: Metadata = { title: 'Reportes' };
 
@@ -143,6 +144,8 @@ export default async function PaginaReportes({ searchParams }: { searchParams: P
         <Numero etiqueta={textos.etiquetas.preventivasAlDiaPct} valor={t.preventivasAlDia === null ? textos.mensajes.sinPreventivasCargadas : n(t.preventivasAlDia, ' %')} actual={t.preventivasAlDia} anterior={ta?.preventivasAlDia} mejor="subir" />
         <Numero etiqueta={textos.etiquetas.ticketsCreados} valor={n(t.tickets)} actual={t.tickets} anterior={ta?.tickets} />
       </div>
+
+      {vacio ? null : <GraficoLocales filas={r.locales} />}
 
       <section aria-labelledby="por-local" className="flex flex-col gap-3 break-inside-avoid-page">
         <h2 id="por-local" className="text-xl font-semibold">{textos.titulos.reportePorLocal}</h2>

@@ -3266,6 +3266,9 @@ export const textos = {
     graficoPorLocalAyuda: 'Barra entera: OT creadas en el período. Parte oscura: para validar o validadas.',
     graficoFila: '{local}: {creadas} creadas, {terminadas} para validar o validadas',
     graficoVacio: 'No hay OT en estas fechas.',
+    graficoMas: 'Y {n} locales más: están en la tabla de abajo.',
+    leyendaTerminadas: 'Para validar o validadas',
+    leyendaResto: 'El resto de las creadas',
   },
 } as const;
 

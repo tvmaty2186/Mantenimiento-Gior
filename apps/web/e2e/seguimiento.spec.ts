@@ -58,7 +58,9 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
     await expect(lista.getByText('Tomás Técnico')).toBeVisible();
     await lista.getByRole('listitem').filter({ hasText: 'Tomás Técnico' }).getByRole('link', { name: 'Ver recorrido' }).click();
     await expect(page.getByRole('heading', { name: 'Recorrido de hoy: Tomás Técnico', level: 2 }).last()).toBeVisible();
-    await expect(page.getByRole('table').last().getByText('Palermo Soho')).toBeVisible();
+    // Los tramos van al lado del mapa (ADR 187); la lista queda con el elegido y "Ver todos los técnicos".
+    await expect(page.getByRole('region', { name: 'Tramos del recorrido' }).getByText('Palermo Soho').first()).toBeVisible();
+    await expect(lista.getByRole('link', { name: 'Ver todos los técnicos' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Configurar' }).click();
     await page.getByLabel('Sábado').check();
@@ -129,9 +131,15 @@ test.describe('Seguimiento GPS, sitios y entregas a técnicos', () => {
   test('el mapa muestra los puntos de interés y se pueden ocultar por tipo', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/seguimiento');
-    // Las capas van plegadas en un botón "Mostrar en el mapa" (ADR 183).
-    await page.getByText('Mostrar en el mapa').click();
+    // Las capas van en un botón "Capas" sobre el mapa (ADR 187), con buscador; Escape lo cierra.
+    await page.getByRole('button', { name: 'Capas' }).click();
     const leyenda = page.getByRole('group', { name: 'Mostrar en el mapa' });
+    await page.getByRole('searchbox', { name: 'Buscar' }).fill('pañ');
+    await expect(leyenda.getByLabel('Locales')).toHaveCount(0);
+    await expect(leyenda.getByLabel('Pañoles')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(leyenda).toHaveCount(0);
+    await page.getByRole('button', { name: 'Capas' }).click();
     for (const tipo of ['Técnicos', 'Locales', 'Oficinas', 'Talleres', 'Depósitos', 'Pañoles']) {
       await expect(leyenda.getByLabel(tipo)).toBeChecked();
     }

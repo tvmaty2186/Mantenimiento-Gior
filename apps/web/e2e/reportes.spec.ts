@@ -16,10 +16,23 @@ test.describe('Reportes', () => {
     await expect(page.getByRole('region', { name: 'Por local' }).first().getByText('Palermo')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Por técnico' }).first().getByText('Tomás Técnico')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Imprimir' })).toBeVisible();
+    // Gráfico de barras por local con su texto para lectores de pantalla (ADR 187).
+    await expect(page.getByRole('figure', { name: 'OT por local' }).getByText(/^Palermo Soho: \d+ creadas, \d+ para validar o validadas$/)).toBeAttached();
 
     const descarga = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Exportar a Excel' }).click();
     expect((await descarga).suggestedFilename()).toMatch(/^reporte-\d{4}-\d{2}-\d{2}-a-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  });
+
+  test('a 1440 las tablas entran sin desplazarse de costado (ADR 187)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await ingresar(page);
+    await page.goto('/admin/reportes');
+    for (const nombre of ['Por local', 'Por técnico']) {
+      const caja = page.getByRole('region', { name: nombre }).getByRole('region', { name: nombre });
+      await expect(caja).toBeVisible();
+      await expect.poll(() => caja.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    }
   });
 
   test('sin datos o con fechas al revés avisa', async ({ page }) => {
