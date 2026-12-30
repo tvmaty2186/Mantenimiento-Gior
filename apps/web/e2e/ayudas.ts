@@ -301,3 +301,9 @@ export async function abrirHistorial(page: Page, titulo = 'Historial'): Promise<
   }).toPass();
   return seccion;
 }
+
+/** Abre el menú de la cuenta (avatar arriba a la derecha): ahí están Mi legajo, Mis avisos y Salir (ADR 183). */
+export async function abrirMenuUsuario(page: Page) {
+  await page.getByRole('button', { name: /^Tu cuenta/ }).click();
+  await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible();
+}

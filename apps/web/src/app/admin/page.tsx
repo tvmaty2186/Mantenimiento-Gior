@@ -26,7 +26,7 @@ export default async function PaginaInicio() {
         }
       />
       {empresa ? <ParaHacerHoy empresaId={empresa.id} permisos={permisos} usuarioId={sesion.usuarioId} /> : null}
-      <nav aria-labelledby="titulo-aplicaciones" className="flex flex-col gap-4">
+      <nav aria-label="Aplicaciones" className="flex flex-col gap-4">
         <h2 id="titulo-aplicaciones" className="text-xl font-semibold">{textos.titulos.aplicaciones}</h2>
         <GrillaApps apps={apps} />
       </nav>
