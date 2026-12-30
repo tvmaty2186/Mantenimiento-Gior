@@ -272,7 +272,7 @@ function Capas({
   const pasa = (t: string) => !q || t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes(q);
   const apagadas = ocultas.filter((c) => presentes.includes(c)).length;
   return (
-    <div ref={caja} className="absolute left-2 top-2 z-[500] max-w-[calc(100%-4.5rem)]">
+    <div ref={caja} className="absolute left-2 top-2 z-[600] max-w-[calc(100%-1rem)]">
       <button
         ref={boton}
         type="button"
