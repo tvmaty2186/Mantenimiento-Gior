@@ -6,9 +6,8 @@ import { ConfigurarAvisos } from '@/componentes/avisos/ConfigurarAvisos';
 export const metadata: Metadata = { title: 'Mis avisos' };
 
 /** Qué avisos recibe el encargado, sin salir del portal (ADR 125). */
-export default async function PaginaMisAvisosLocal({ searchParams }: { searchParams: Promise<{ guardado?: string }> }) {
+export default async function PaginaMisAvisosLocal() {
   const { empresa, permisos } = await contexto();
   if (!empresa) notFound();
-  const { guardado } = await searchParams;
-  return <ConfigurarAvisos empresaId={empresa.id} permisos={permisos} guardado={!!guardado} base="/local" />;
+  return <ConfigurarAvisos empresaId={empresa.id} permisos={permisos} base="/local" />;
 }

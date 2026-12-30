@@ -147,3 +147,21 @@ export function avisoActivo(codigo: CodigoAviso, elegidos: Readonly<Record<strin
   if (avisoObligatorio(codigo)) return true;
   return elegidos[codigo] ?? avisoActivoPorDefecto(codigo, permisos);
 }
+
+/** Los avisos del trabajo de campo: sus OT, su cuadrilla, su vehículo y lo que tiene a cargo. */
+const GRUPOS_DE_CAMPO: readonly GrupoAviso[] = ['mis_tareas', 'entregas'];
+
+/** Como privado.es_tecnico (ADR 105): ejecuta OT y no administra roles. */
+export function trabajaEnCampo(permisos: PermisosEfectivos): boolean {
+  return permisos.has('ordenes.ejecutar') && !permisos.has('roles.administrar');
+}
+
+/**
+ * Los avisos que la persona ve en "Mis avisos" (ADR 182): los de su rol. A quien no trabaja en la calle no se le
+ * ofrecen los del técnico (cuadrilla, vehículo, auditorías de herramientas); igual le llegan si le asignan una OT,
+ * porque esos vienen activos.
+ */
+export function avisosParaElegir(permisos: PermisosEfectivos): CodigoAviso[] {
+  const campo = trabajaEnCampo(permisos);
+  return avisosDisponibles(permisos).filter((c) => campo || !GRUPOS_DE_CAMPO.includes(TIPOS_AVISO[c].grupo));
+}

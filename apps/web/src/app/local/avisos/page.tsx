@@ -12,5 +12,5 @@ export default async function PaginaAvisosLocal() {
   const { empresa } = await contexto();
   if (!empresa) notFound();
   const clavePublica = await (await repositorio()).clavePublicaAvisosWeb();
-  return <ListaAvisos base="/local" arriba={<AvisosCelular clavePublica={clavePublica} />} />;
+  return <ListaAvisos base="/local" abajo={<AvisosCelular clavePublica={clavePublica} ayuda="/local/ayuda" />} />;
 }

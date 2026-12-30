@@ -98,7 +98,7 @@ export default async function PaginaHerramienta({
         acciones={
           <div className="flex flex-wrap items-center gap-2">
             {vencido ? <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia> : null}
-            {faltaFirma ? <Insignia tono="info">{textos.estados.porConfirmar}</Insignia> : null}
+            {faltaFirma ? <Insignia tono="alerta">{textos.estados.porConfirmar}</Insignia> : null}
             <Insignia tono={e.tono}>{e.texto}</Insignia>
           </div>
         }

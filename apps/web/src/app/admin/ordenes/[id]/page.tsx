@@ -477,7 +477,7 @@ export default async function PaginaOrden({
               </span>
               {h.horaCelular ? (
                 <p className="text-sm">
-                  <Insignia tono="info">{textos.estados.sinSenal}</Insignia>
+                  <Insignia tono="neutro">{textos.estados.sinSenal}</Insignia>
                   {` ${textos.etiquetas.hechoALas} ${fechaHora(h.horaCelular)}`}
                 </p>
               ) : null}
