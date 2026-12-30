@@ -174,14 +174,14 @@ export default async function PaginaRespuesta({ params, searchParams }: { params
             </p>
           ) : null}
           {i.respondidoEn ? (
-            <p className="flex flex-wrap gap-x-3 text-sm text-texto-2">
+            <p className="flex flex-wrap items-center gap-x-3 text-sm text-texto-2">
               <span className="numeros">{fechaHora(i.respondidoEn)}</span>
               {i.lat !== null && i.lng !== null ? (
                 <a
                   href={`https://www.openstreetmap.org/?mlat=${i.lat}&mlon=${i.lng}#map=17/${i.lat}/${i.lng}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-marca underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center text-marca underline underline-offset-4 sm:min-h-0"
                 >
                   {textos.oficina.verEnMapa}
                 </a>

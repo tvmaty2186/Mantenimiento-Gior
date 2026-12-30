@@ -210,6 +210,7 @@ test.describe('Desplegables', () => {
     await page.getByRole('link', { name: 'Nuevo formulario' }).click();
     await page.getByLabel('Nombre', { exact: true }).fill('Muchos tipos');
     await page.getByRole('button', { name: 'Crear formulario' }).click();
+    await page.getByRole('tab', { name: 'Configuración' }).click(); // uno nuevo abre en Preguntas (ADR 184)
     await elegirOpcion(page.getByLabel('Para qué se usa'), { label: 'Tipos de equipo' });
     const campo = page.getByRole('button', { name: 'Tipos de equipo', exact: true });
     await campo.click();

@@ -3121,7 +3121,7 @@ export const textos = {
     publicarSinPreguntas: 'Agregá al menos una pregunta para publicar.',
     publicarSinCambios: 'No hay cambios para publicar.',
     aceptarLasBien: 'Aceptar las {n} bien',
-    aceptarLaBien: 'Aceptar la que está bien',
+    aceptarLaBien: 'Aceptar la correcta',
     aceptarLasBienAyuda: 'Las que el técnico tiene y están bien se aceptan juntas. Las demás, una por una.',
     aceptadasLasBien: 'Listo. Se aceptaron las que estaban bien.',
     verEnMapa: 'Ver en el mapa',

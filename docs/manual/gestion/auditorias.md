@@ -62,7 +62,7 @@ diferencias (dañadas, perdidas, prestadas a otro técnico o que no estaban en l
 ### Revisar una respuesta
 1. Abrí la auditoría (tocá la fecha) y tocá el nombre del técnico con "Para revisar".
 2. En cada herramienta compará la **Foto anterior** con la **Foto nueva**.
-3. Arriba, **Aceptar las N bien** acepta de una vez las que el técnico tiene y están bien ("Las que el técnico tiene y están bien se aceptan juntas. Las demás, una por una."); queda "Listo. Se aceptaron las que estaban bien.". Para las demás: si está bien, tocá **Aceptar**. Si hay algo raro, escribí la **Nota del pañol** y tocá **Observar**.
+3. Arriba, **Aceptar las N bien** (con una sola, **Aceptar la correcta**) acepta de una vez las que el técnico tiene y están bien ("Las que el técnico tiene y están bien se aceptan juntas. Las demás, una por una."); queda "Listo. Se aceptaron las que estaban bien.". Para las demás: si está bien, tocá **Aceptar**. Si hay algo raro, escribí la **Nota del pañol** y tocá **Observar**.
 4. Si una herramienta del pañol volvió dañada o se perdió, abrila (tocá su nombre) y registrá el cambio en su ficha.
 **Resultado:** "Se guardó la revisión.", en la misma tarjeta (las tarjetas no cambian de lugar). Cuando están todas revisadas, la respuesta queda "Revisada" y al técnico le llega un aviso.
 **Captura:** `gestion/auditorias/revisar`

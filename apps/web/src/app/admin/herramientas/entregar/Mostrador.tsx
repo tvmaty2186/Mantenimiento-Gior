@@ -53,6 +53,11 @@ export function Mostrador({
   const [vuelta, setVuelta] = useState(0);
   const e = estado.errores ?? {};
 
+  // El lector de códigos escribe donde está el foco: arranca acá, sin mover la pantalla (en tablets saltaba al paso 2).
+  useEffect(() => {
+    document.querySelector<HTMLInputElement>('[data-codigo-mostrador]')?.focus({ preventScroll: true });
+  }, []);
+
   // Entregadas: la pantalla queda vacía para el próximo técnico.
   const ultimaVez = useRef(0);
   useEffect(() => {
@@ -154,7 +159,6 @@ export function Mostrador({
                 autoComplete="off"
                 autoCapitalize="characters"
                 enterKeyHint="done"
-                autoFocus
               />
             </Campo>
             <div className="flex flex-wrap gap-2 md:mb-7">
