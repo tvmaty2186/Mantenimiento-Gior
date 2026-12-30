@@ -116,12 +116,12 @@ export default async function PaginaOrdenes({ searchParams }: { searchParams: Pr
         <Alerta tono="alerta">
           {paraAsignar === 1 ? textos.proveedores.paraAsignar1 : textos.proveedores.paraAsignar.replace('{n}', String(paraAsignar))}{' '}
           <span className="inline-flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/admin/ordenes?estado=nueva" className="font-semibold text-marca underline underline-offset-4">
+            <Link href="/admin/ordenes?estado=nueva" className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0">
               {textos.proveedores.verlas}
             </Link>
             {puede(permisos, 'configuracion.administrar') ? (
               // Por qué hay OT sin asignar: el despacho (auditoría de diseño, hallazgo 23).
-              <Link href="/admin/despacho" className="font-semibold text-marca underline underline-offset-4">
+              <Link href="/admin/despacho" className="inline-flex min-h-11 items-center font-semibold text-marca underline underline-offset-4 sm:min-h-0">
                 {textos.etiquetas.comoSeAsignan}
               </Link>
             ) : null}
