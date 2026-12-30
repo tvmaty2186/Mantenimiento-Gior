@@ -23,6 +23,10 @@ y la semana de turnos no coincidían, que "Salir" era lo más visible de la barr
 - **Navegación:** barra de un renglón; logo de la empresa visible; **Salir**, Mi legajo, Mis avisos y el cambio de empresa
   pasan a un menú de la cuenta (avatar). Las fichas que dependen de otra llevan **← (pantalla)** (`Miga`) y entonces el
   **Volver** genérico se oculta (CSS `:has`); las pantallas del menú no llevan Volver. Ningún botón de cancelar dice "Volver".
+- **Campanita:** en el panel y en el portal abre **Últimos avisos** (hasta 8, pedidos al servidor al abrirla con
+  `ultimosAvisos`): las mismas tarjetas de Avisos en chico (ADR 182), lo urgente sin leer en rojo y arriba, cada una a
+  `/…/avisos/ir/<id>`; al pie **Ver todos** y **Marcar todo leído**. Escape o tocar afuera la cierran; en el celular ocupa
+  el ancho. Los dibujos y colores salen de `componentes/avisos/iconos.ts`, compartido con la lista.
 - **"Pedido"** en el panel queda solo para materiales; lo que reporta un local es un **ticket**.
 - **Turnos:** en el mes, los turnos cargados a mano muestran su sigla (T, GA, GP, V, L, F) con borde punteado y leyenda;
   la semana muestra la sigla y el nombre de la ficha. La ficha elegida se nota (fondo, tilde, "Pintando con").

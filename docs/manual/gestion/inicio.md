@@ -66,11 +66,18 @@ aparece directo en Inicio en lugar del botón Configuración.
 | Elemento (texto exacto) | Tipo | Qué hace | Cuándo no aparece |
 |---|---|---|---|
 | Barra de arriba | Barra | Un solo renglón: Inicio, menús, el logo de tu empresa, **Ayuda** (el manual, con buscador), campanita de avisos y tu cuenta (círculo con tus iniciales). En el celular el logo y Ayuda no se ven: Ayuda está dentro de tu cuenta | En Ingresar, Bienvenida y la página pública de la credencial |
+| Campanita (con un número rojo si hay sin leer) | Botón | Abre **Últimos avisos**: hasta 8 tarjetas chicas (círculo de color con el dibujo del tipo, título en negrita si no lo leíste, dónde/cuándo y hace cuánto). Lo urgente sin leer va en rojo y arriba. Tocar uno lleva a lo que avisa. Al pie: **Ver todos** (abre Avisos) y **Marcar todo leído** (si hay sin leer). Se cierra con Escape o tocando afuera; en el celular ocupa todo el ancho (ADR 183). Sin avisos: "No tenés avisos. Lo que hacés vos no te lo avisamos." | — |
 | Tu cuenta (círculo con tus iniciales, y en pantallas grandes tu nombre y la empresa) | Botón | Abre un menú con tu nombre y empresa, **Cambiar de empresa** (si trabajás en más de una), **Mi legajo**, **Mis avisos**, **Ayuda** (solo en el celular) y, al final, **Salir** | — |
 | Volver | Botón (flecha a la izquierda) | Vuelve a la pantalla anterior, como la flecha del navegador. Si entraste directo (desde un aviso o un enlace), va a la lista de esa sección (ejemplo: de una OT, a Órdenes de trabajo). En el portal del encargado, a **Mi local** | En Inicio (y en Mi local), en las pantallas que se abren desde el menú de arriba y en las que tienen su propio enlace de vuelta (ver abajo). No sale impreso |
 | ← (nombre de la pantalla) | Enlace con flecha | En las fichas que dependen de otra (un ticket, una OT, el informe de un técnico, un turno), vuelve a esa pantalla y dice a cuál: por ejemplo **← Tickets** o **← Tomás Técnico**. Reemplaza a **Volver**: nunca hay dos | — |
 
 En los cuadros de confirmación, el botón que no hace nada ya no dice **Volver**: dice **Cancelar** o **No, dejar como está** (ADR 183).
+
+### Ver los últimos avisos desde cualquier pantalla
+1. Tocá la campanita, arriba a la derecha.
+2. Tocá el aviso que te interesa (o **Ver todos** para la lista completa).
+**Resultado:** se abre lo que avisa (la OT, el pedido, el ticket…) y el aviso queda leído.
+**Captura:** `gestion/inicio/campanita`
 
 ### Salir del sistema
 1. Tocá tu cuenta (el círculo con tus iniciales, arriba a la derecha).
