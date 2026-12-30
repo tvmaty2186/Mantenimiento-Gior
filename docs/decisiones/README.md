@@ -182,3 +182,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [175](175-editor-de-formularios.md) | Editor de formularios: tarjetas limpias, tres pestañas y guardado solo | Aceptada |
 | [176](176-permisos-una-vez-por-consulta.md) | Los permisos se calculan una vez por consulta | Aceptada |
 | [177](177-volver-a-mandar.md) | App: una falla del servidor se reintenta y lo rechazado se puede volver a mandar | Aceptada |
+| [178](178-copias-de-seguridad.md) | Copias de seguridad cifradas en el Google Drive del dueño | Aceptada |

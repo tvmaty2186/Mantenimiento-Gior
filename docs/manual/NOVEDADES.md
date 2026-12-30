@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-30 | gestion/copias-de-seguridad.md (nueva), gestion/mis-avisos.md | **Copias de seguridad** (ADR 178): cada madrugada se guarda una copia cerrada en el Google Drive del dueño; si falta, llega el aviso **No se está guardando la copia de seguridad**. No necesita video. |
 | 2026-12-30 | tecnicos/app.md | **Volver a mandar** (ADR 177): lo que no se pudo enviar muestra **Volver a mandar** y **Descartar** (con **Sí, descartar**) en lugar de **Entendido**. Si falla el sistema, se reintenta solo. Rehacer la captura `no-se-envio`. |
 | 2026-12-29 | gestion/formularios.md, gestion/planes-varios.md | **Editor de formularios nuevo** (ADR 175): pestañas Configuración, Preguntas y Dónde se usa; preguntas en tarjetas, tipo con íconos y buscador que se puede cambiar, se guarda solo y tiene Deshacer. Ya no hay **Guardar borrador** en el editor. Rehacer todos los videos de crear o editar formularios. |
 | 2026-12-29 | gestion/documentos.md, gestion/vehiculos.md, tecnicos/app.md | **Papeles de los vehículos** (ADR 174): cédula, seguro, VTV… en Documentos y en la ficha del vehículo; el técnico que lo tiene los ve en la app con **Ver documentación**. |

@@ -37,7 +37,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 - **Nombre:** `mantenimiento gior` · **ID (project ref):** `mzzpqkwwnkpaykokwikq`
 - **Región:** `us-east-1` (Estados Unidos, Virginia) · **PostgreSQL 17**
 - **URL de la API:** `https://mzzpqkwwnkpaykokwikq.supabase.co`
-- **Plan:** Free (sin copias de seguridad descargables; para producción conviene Pro).
+- **Plan:** Free (sin copias propias; van al Drive del dueño, ADR 178).
 - **Contraseña de la base:** la generó el dueño al crear el proyecto (gestor de contraseñas). Se puede cambiar en
   Project Settings → Database → Reset password.
 - **Claves de la API:** Project Settings → API. La `anon`/publishable es pública (la protege RLS).
@@ -365,6 +365,7 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-30)
+**Copias de seguridad (30/12, ADR 178):** función `copia-seguridad`, migración `20261230000200`, prueba 108; programa de Google `docs/copias/Copias.gs`; abrir y recuperar en `docs/copias/README.md`. El código de conexión se crea a mano y sirve una vez.
 **Permisos rápidos (30/12, ADR 176):** migración `20261230000100`, prueba 107. Reglas de lectura con `privado.empresas_con`, `locales_con`, `ots_con` y `mis_empresas`. **Volver a mandar en la app (ADR 177):** `esPasajero` en `utils/errores.ts`, `reintentada` y `conFalla` en `utils/cola.ts`. Salieron de la auditoría técnica del 30/12; de ella quedan pendientes: copias de seguridad (el dueño elige dónde), pantallas que traen todas las OT y los tickets, limpieza del registro de tareas programadas y revisión automática de código.
 **Editor de formularios nuevo (29/12, ADR 175):** `app/admin/formularios/[id]/Constructor.tsx` (pestañas, guardado solo, deshacer) y `componentes/formularios/` (`EditorCampo`, `MuestraPregunta`, `iconosTipo`, `useArrastre`); reglas nuevas en `@gior/shared` (`cambiarTipoCampo`, `completarBorrador`, `abrirBorrador`). Sin migraciones ni cambios en la app.
 **Papeles de los vehículos (29/12, ADR 174):** `documentos.vehiculo_id`; solapa Documentación en `app/admin/vehiculos/[id]`; app `documentos-vehiculo.tsx` y `lib/documentos.ts` (fotos guardadas en el celular); migraciones `20261229000900` y `001000` aplicadas en producción, prueba 106. **Ayuda (ADR 173):** `manual.json` se regenera con `node apps/web/scripts/manual.mjs` al tocar `docs/manual`.
