@@ -91,6 +91,8 @@ export default function DetalleOt() {
   const [entregados, setEntregados] = useState<MaterialEntregado[]>([]);
   const [relevamiento, setRelevamiento] = useState<DatosRelevamiento | undefined>(undefined);
   const [faltan, setFaltan] = useState<{ clave: string; texto: string }[] | null>(null);
+  /** El aviso de lo que falta, en la barra de abajo; la cuenta se actualiza sola (ADR 180). */
+  const [avisoFaltan, setAvisoFaltan] = useState(false);
   const [miNombre, setMiNombre] = useState('');
   const { sesion, empresa } = useSesion();
   const usuarioId = sesion?.user.id ?? '';
@@ -240,11 +242,12 @@ export default function DetalleOt() {
     if (falta.length) {
       setFaltan(falta);
       // El aviso queda en la barra de abajo y la pantalla va a la lista de lo que falta (ADR 180).
-      setError(falta.length === 1 ? textos.tecnicos.faltaUnaCosa : textos.tecnicos.faltanCosas.replace('{n}', String(falta.length)));
+      setAvisoFaltan(true);
       setTimeout(() => irA('faltan'), 50);
       return;
     }
     setFaltan(null);
+    setAvisoFaltan(false);
     setEnviando('finalizada');
     try {
       const posicion = await posicionActual();
@@ -337,6 +340,16 @@ export default function DetalleOt() {
   // La barra de abajo: el resultado de lo último y la acción que sigue (ADR 180).
   const resultado = error ? (
     <Resultado tono="peligro" texto={error} alCerrar={() => setError(null)} />
+  ) : avisoFaltan && faltanAhora && enCurso ? (
+    faltanAhora.size === 0 ? (
+      <Resultado tono="exito" texto={textos.tecnicos.yaPodesFinalizar} alCerrar={() => setAvisoFaltan(false)} />
+    ) : (
+      <Resultado
+        tono="peligro"
+        texto={faltanAhora.size === 1 ? textos.tecnicos.faltaUnaCosa : textos.tecnicos.faltanCosas.replace('{n}', String(faltanAhora.size))}
+        alCerrar={() => setAvisoFaltan(false)}
+      />
+    )
   ) : ok ? (
     <Resultado tono={ok === textos.mensajes.guardadoSinSenal ? 'alerta' : 'exito'} texto={ok} alCerrar={() => setOk(null)} />
   ) : null;
@@ -371,7 +384,7 @@ export default function DetalleOt() {
           {textoAccion('pausada', estadoVisto)}
         </Boton>
       </View>
-      <View style={estilos.crece}>
+      <View style={estilos.doble}>
         <Boton grande cargando={enviando === 'finalizada'} deshabilitado={enviando !== null} onPress={() => void finalizar()}>
           {textoAccion('finalizada', estadoVisto)}
         </Boton>
@@ -559,6 +572,7 @@ const estilos = StyleSheet.create({
   linea: { flexDirection: 'row', alignItems: 'flex-start', gap: espacio.m },
   crece: { flex: 1 },
   chico: { flex: 1 },
+  doble: { flex: 2 },
   filaBotones: { flexDirection: 'row', gap: SEPARACION_BOTONES, alignItems: 'center' },
   pausa: { gap: espacio.m },
   ultimo: { borderLeftWidth: 4, borderLeftColor: colores.marca, paddingLeft: espacio.m, gap: 2 },
