@@ -434,6 +434,7 @@ export const textos = {
     desactivarAvisos: 'Desactivar avisos',
   },
   etiquetas: {
+    articuloDelStock: 'Artículo {n} del stock',
     pintandoCon: 'Pintando con: {ficha}',
     comoSeAsignan: 'Cómo se asignan',
     filtroParaValidar: 'Para validar',
@@ -2070,6 +2071,7 @@ export const textos = {
     sinTerminadosBusqueda: 'No hay pedidos terminados con esa búsqueda.',
   },
   ayudas: {
+    articuloODescripcion: 'Elegí un artículo del stock o escribí la descripción: uno de los dos.',
     cuadrillaMenu: 'Con los tres puntos de cada técnico armás, movés o sacás de una cuadrilla.',
     agendaSinFechaLista: 'Arrastralas a un día para programarlas.',
     cargarTurno: 'Elegí la persona, el tipo y el horario. Se ve en la semana y en el mes, y llega a la app al publicar.',

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { FileText } from 'lucide-react';
+import { FileText, Pencil, X } from 'lucide-react';
 import { puede } from '@gior/shared';
-import { Alerta, Insignia, VerFirma, textos } from '@gior/ui';
+import { Alerta, Insignia, VerFirma, clasesBoton, cx, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -127,6 +127,23 @@ export default async function PaginaEntrega({
             {!esperaFirma ? <p>{textos.pedidos.retiraEn.replace('{lugar}', entrega.sitioNombre ?? '')}</p> : null}
             <ConfirmarEntrega id={entrega.id} />
           </section>
+        ) : registra && pendiente && !esperaFirma ? (
+          // Editar ocupa la columna de la derecha, que antes quedaba vacía (auditoría de diseño, hallazgo 17).
+          <details className="hoja group p-5">
+            <summary className={cx(clasesBoton({ variante: 'secundario' }), 'list-none [&::-webkit-details-marker]:hidden')}>
+              <Pencil aria-hidden className="size-5" />
+              {textos.botones.editar}
+            </summary>
+            <div className="mt-4">
+              <FormularioEntrega
+            entrega={entrega}
+            tecnicos={tecnicos.map((t) => ({ id: t.id, nombre: t.nombre }))}
+            sitios={sitios.filter((s) => s.activo).map((s) => ({ id: s.id, nombre: s.nombre }))}
+            puedeCrearSitio={puede(permisos, 'configuracion.administrar')}
+            articulos={articulos.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre, codigo: a.codigo, unidad: a.unidad, categoria: a.categoria }))}
+          />
+            </div>
+          </details>
         ) : null}
       </div>
 
@@ -141,23 +158,13 @@ export default async function PaginaEntrega({
 
       {registra && pendiente ? (
         <>
-          {!esperaFirma ? (
-          <details className="hoja p-5">
-            <summary className="cursor-pointer text-xl font-semibold">{textos.botones.editar}</summary>
-            <div className="mt-4">
-              <FormularioEntrega
-                entrega={entrega}
-                tecnicos={tecnicos.map((t) => ({ id: t.id, nombre: t.nombre }))}
-                sitios={sitios.filter((s) => s.activo).map((s) => ({ id: s.id, nombre: s.nombre }))}
-                puedeCrearSitio={puede(permisos, 'configuracion.administrar')}
-                articulos={articulos.filter((a) => a.activo).map((a) => ({ id: a.id, nombre: a.nombre, codigo: a.codigo, unidad: a.unidad, categoria: a.categoria }))}
-              />
-            </div>
-          </details>
-          ) : null}
-          <details className="hoja p-5">
-            <summary className="cursor-pointer text-xl font-semibold">{textos.botones.cancelarEntrega}</summary>
-            <div className="mt-4">
+          {/* Lo destructivo, discreto y al pie (doc 11). */}
+          <details className="border-t border-borde pt-3">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-peligro underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+              <X aria-hidden className="size-5" />
+              {textos.botones.cancelarEntrega}
+            </summary>
+            <div className="hoja mt-3 p-5">
               <CancelarEntrega id={entrega.id} version={entrega.version} />
             </div>
           </details>
