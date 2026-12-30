@@ -17,10 +17,10 @@ export function CambiarContrasenaPlegable({ children }: { children: ReactNode })
           type="button"
           aria-expanded={abierto}
           onClick={() => setAbierto(!abierto)}
-          className="flex min-h-14 w-full items-center justify-between gap-3 p-4 text-left text-lg font-semibold"
+          className="flex min-h-14 w-full items-center justify-between gap-3 p-4 text-left text-base font-semibold"
         >
-          <span className="flex items-center gap-3">
-            <KeyRound aria-hidden="true" className="size-5 text-marca" />
+          <span className="flex items-center gap-2 whitespace-nowrap">
+            <KeyRound aria-hidden="true" className="size-5 shrink-0 text-marca max-[360px]:hidden" />
             <span id="cambiar-contrasena">{textos.titulos.cambiarContrasena}</span>
           </span>
           <ChevronDown aria-hidden="true" className={cx('size-5 shrink-0 transition-transform', abierto && 'rotate-180')} />
