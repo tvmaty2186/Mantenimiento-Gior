@@ -472,6 +472,9 @@ Cada encabezado tiene, como en Excel:
 
 Las tablas se muestran como **tarjetas**; ordenar y filtrar se hace desde un botón "Filtrar y ordenar" que abre una
 hoja inferior con las mismas opciones del autofiltro.
+La hoja (`HojaInferior`, ADR 187) tiene **Ordenar por**, **Filtrar por** (listas con buscador) y **Ver todos los datos**;
+cada cambio se aplica al momento y el botón muestra cuántos hay ("Filtrar y ordenar (2)"). Arriba de la lista, la
+descripción de la pantalla no se muestra y lo que no es la acción principal va en **Más ▾**.
 
 ### 14.6 Controles automáticos (se suman a §10)
 

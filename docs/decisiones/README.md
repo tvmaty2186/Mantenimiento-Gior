@@ -190,3 +190,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [184](184-panol-mostrador-y-oficina.md) | Mostrador del pañol y pantallas de oficina más directas | Aceptada |
 | [185](185-urgentes-sin-codigo.md) | Avisos a quien asigna sin el código en el título | Aceptada |
 | [186](186-pantallas-livianas-y-politica-de-contenido.md) | Pantallas que piden solo lo que muestran, política de contenido y revisor de código | Aceptada |
+| [187](187-oficina-listas-en-celular-mapa-pedidos-reportes.md) | Oficina: "Filtrar y ordenar" en el celular, menú "Más", mapa protagonista y gráfico por local | Aceptada |
