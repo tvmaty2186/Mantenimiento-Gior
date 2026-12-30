@@ -434,6 +434,8 @@ export const textos = {
     desactivarAvisos: 'Desactivar avisos',
   },
   etiquetas: {
+    igualAnterior: 'Igual que el período anterior',
+    vsAnterior: '{signo} {n} vs. período anterior',
     articuloDelStock: 'Artículo {n} del stock',
     pintandoCon: 'Pintando con: {ficha}',
     comoSeAsignan: 'Cómo se asignan',
