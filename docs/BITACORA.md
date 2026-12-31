@@ -84,7 +84,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  **Última:** 31/12/2026, desde `main` (`d1be703`, **pedir más días y letra del panel**, ADR 194 y 195), con `eas-cli` (grupo `bf37260b`).
+  **Última:** 31/12/2026, desde `main` (`71355cc`, **materiales que se confirman**, ADR 194), con `eas-cli` (grupo `e04c1b7c`).
   Las anteriores están en §12. Al publicar otra: cambiar esta línea y pasar la vieja a §12.
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
@@ -753,6 +753,7 @@ pendiente y lo que espera al dueño está en §9.
 ## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
 De la más nueva a la más vieja. La última está en §2.
 
+- 31/12/2026, desde `main` (`d1be703`, **pedir más días y letra del panel**, ADR 194 y 195), con `eas-cli` (grupo `bf37260b`)
 - 31/12/2026, desde `main` (`7b9e454`), con `eas-cli` (grupo `92f18a5c`): repite la anterior; el mensaje dice "Pedir más días" pero no lo trae
 - 31/12/2026, desde `main` (`86cbce6`, **sin comentarios del trabajo**, ADR 193), con `eas-cli` (grupo `0e584162`)
 - 31/12/2026, desde `main` (`8c918a1`, **un pedido entra una sola vez**, ADR 192), con `eas-cli` (grupo `fc62171d`)
