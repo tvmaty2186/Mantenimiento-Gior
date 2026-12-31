@@ -39,10 +39,13 @@ test.describe('Tickets de los locales', () => {
   });
 
   test('desde la ficha del equipo se reporta una falla', async ({ page }) => {
-    // El supervisor regional (crea pedidos en el panel, no OT): Nuevo ticket desde la ficha viene con el equipo elegido.
+    // El coordinador regional arma la OT desde la ficha (ADR 202), con el local y el equipo elegidos.
     await ingresar(page, 'supervisor@demo.gior');
     await page.goto('/admin/equipos/eq-emp-demo-1-2');
-    await page.getByRole('link', { name: 'Nuevo ticket' }).click();
+    await page.getByRole('link', { name: 'Nueva OT' }).click();
+    await expect(page.getByRole('button', { name: /^Local/ })).toHaveText('Palermo Soho');
+    // Y el ticket con el equipo en la dirección también viene elegido (así llega desde el QR).
+    await page.goto('/admin/tickets/nuevo?equipo=eq-emp-demo-1-2');
     await expect(page.getByRole('button', { name: /^Equipo/ })).toHaveText('Horno convector');
   });
 
@@ -208,7 +211,7 @@ test.describe('Tickets técnicos (ADR 202)', () => {
     await expect(datos).toContainText('Lo encontró');
     await page.getByRole('button', { name: 'Crear OT' }).click();
     await elegirEnDesplegable(page, 'Formularios a completar', 'Control de cámara frigorífica');
-    await page.locator('form').filter({ has: page.getByLabel('Título de la OT (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
+    await page.locator('form').filter({ has: page.getByLabel('Programada para (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /^OT-\d{6} · La llave de gas/ })).toBeVisible({ timeout: 20_000 });
   });
 
