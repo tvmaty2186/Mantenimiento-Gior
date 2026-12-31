@@ -84,7 +84,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  **Última:** 31/12/2026, desde `main` (`076c600`, **aviso de ubicación y privacidad**, ADR 201), en los canales `preview` (grupo `58313f12`) y `production` (grupo `98127548`): desde ahora va siempre a los dos.
+  **Última:** 31/12/2026, desde `main` (`b202249`, **tickets técnicos**, ADR 202), en los canales `preview` (grupo `bb447f02`) y `production` (grupo `23772e90`): va siempre a los dos.
   Las anteriores están en §12. Al publicar otra: cambiar esta línea y pasar la vieja a §12.
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
@@ -766,6 +766,7 @@ pendiente y lo que espera al dueño está en §9.
 ## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
 De la más nueva a la más vieja. La última está en §2.
 
+- 31/12/2026, desde `main` (`076c600`, **aviso de ubicación y privacidad**, ADR 201), en `preview` (grupo `58313f12`) y `production` (grupo `98127548`).
 - 31/12/2026, desde `main` (`93cef92`, **lo pedido en la OT y buscar sin tildes**, ADR 200), con `eas-cli` (grupo `3260ea0b`).
 - 31/12/2026, desde `main` (`a298b23`, **devolución de herramientas**, ADR 198), con `eas-cli` (grupo `a72320b3`).
 - 31/12/2026, desde `main` (`553ae13`, **revisión tarea por tarea**, ADR 198), con `eas-cli` (grupo `f6d2fdf4`).
