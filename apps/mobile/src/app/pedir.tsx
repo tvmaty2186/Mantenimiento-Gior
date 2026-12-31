@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { nombreUnidad } from '@gior/shared';
+import * as Crypto from 'expo-crypto';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
@@ -18,7 +19,7 @@ import { catalogo, pedirMateriales, type ArticuloApp } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
 import { ALTO_TACTIL, SEPARACION_BOTONES, colores, espacio, letra } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
-import { CATEGORIAS, prepararRenglones, type CategoriaPedido, type RenglonPedido } from '@/utils/materiales';
+import { CATEGORIAS, intentoDePedido, prepararRenglones, type CategoriaPedido, type IntentoPedido, type RenglonPedido } from '@/utils/materiales';
 
 /** Hasta 4 fotos por pedido (ADR 141): las saca quien pide. */
 const MAX_FOTOS = 4;
@@ -52,6 +53,7 @@ export default function Pedir() {
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [fotos, setFotos] = useState<string[]>([]);
+  const intento = useRef<IntentoPedido | null>(null);
 
   useEffect(() => {
     if (!empresa) return;
@@ -72,10 +74,12 @@ export default function Pedir() {
     setEnviando(true);
     setError(null);
     const datos = { categoria, otId: ot ?? null, tareaId: tarea ?? null, urgente, motivo: motivo.trim() || null, items: p.items };
+    intento.current = intentoDePedido(intento.current, datos, Crypto.randomUUID);
+    const { operacion } = intento.current;
     try {
       let id: string;
       try {
-        id = await pedirMateriales(empresa.id, datos);
+        id = await pedirMateriales(empresa.id, operacion, datos);
       } catch (e) {
         if (!esSinConexion(e) || !sesion) throw e;
         // Sin señal (ADR 180): queda en la cola de envío, como las OT, y se manda solo cuando vuelve.
@@ -88,7 +92,7 @@ export default function Pedir() {
             // Si la foto no se puede copiar, el pedido igual se guarda.
           }
         }
-        encolar(sesion.user.id, { tipo: 'pedido', ...datos, fotos: copias });
+        encolar(sesion.user.id, { tipo: 'pedido', operacion, ...datos, fotos: copias });
         router.replace({ pathname: '/materiales', params: { enCola: '1' } });
         return;
       }

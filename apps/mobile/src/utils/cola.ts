@@ -59,6 +59,8 @@ export interface VisitaGuardada extends Base {
 /** Pedido de materiales hecho sin señal (ADR 180): se crea en la base cuando vuelve, con sus fotos. */
 export interface PedidoGuardado extends Base {
   tipo: 'pedido';
+  /** Número del pedido en la base, el mismo desde el primer intento con señal: así no entra dos veces (ADR 192). */
+  operacion?: string;
   categoria: string;
   otId: string | null;
   tareaId: string | null;
@@ -100,14 +102,19 @@ export const conFalla = (cola: ItemCola[], id: string, motivo: string): ItemCola
 
 /**
  * Vuelve a poner para mandar algo que no se pudo enviar, en su lugar. Lleva un id nuevo: la base recuerda el rechazo
- * de cada operación y con el mismo id contestaría siempre lo mismo.
+ * de cada operación y con el mismo id contestaría siempre lo mismo. Un pedido conserva su número: la base no anota los
+ * rechazos de pedidos, y si en realidad ya lo había creado, contesta con ese (ADR 192).
  */
 export const reintentada = (cola: ItemCola[], id: string, idNuevo: string): ItemCola[] =>
   cola.map((i) => {
     if (i.id !== id) return i;
     const { rechazo: _r, fallas: _f, ...resto } = i;
+    if (i.tipo === 'pedido') return { ...resto, id: idNuevo, operacion: operacionDePedido(i) } as ItemCola;
     return { ...resto, id: idNuevo } as ItemCola;
   });
+
+/** Número con el que se manda un pedido de la cola (los guardados antes de ADR 192 usan el de la cola). */
+export const operacionDePedido = (i: PedidoGuardado): string => i.operacion ?? i.id;
 
 /** Saca lo rechazado de un formulario que se volvió a guardar: reintentarlo pisaría lo nuevo con lo viejo. */
 export const sinRechazadasDe = (cola: ItemCola[], otFormularioId: string): ItemCola[] =>

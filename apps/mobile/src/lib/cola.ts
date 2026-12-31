@@ -11,6 +11,7 @@ import type { CategoriaPedido } from '@/utils/materiales';
 import {
   agregarACola,
   conFalla,
+  operacionDePedido,
   pendientes,
   rechazadas,
   reemplazarAdjuntosLocales,
@@ -96,7 +97,7 @@ async function enviarItem(empresaId: string, usuarioId: string, item: ItemCola):
     return r.estado === 'rechazada' ? (r.mensaje ?? '') : null;
   }
   if (item.tipo === 'pedido') {
-    const id = await pedirMateriales(empresaId, {
+    const id = await pedirMateriales(empresaId, operacionDePedido(item), {
       categoria: item.categoria as CategoriaPedido, otId: item.otId, tareaId: item.tareaId, urgente: item.urgente, motivo: item.motivo, items: item.items,
     });
     // Las fotos van a la solicitud ya creada; si alguna falla, el pedido igual queda hecho (como con señal, ADR 141).

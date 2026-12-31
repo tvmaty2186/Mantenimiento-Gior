@@ -115,3 +115,15 @@ export function diaConAnio(dia: string): string {
   const [a, m, d] = dia.split('-');
   return `${d}/${m}/${a}`;
 }
+
+/** Número del pedido que se está armando (ADR 192) y lo que decía cuando se mandó. */
+export interface IntentoPedido {
+  operacion: string;
+  contenido: string;
+}
+
+/** Tocar Enviar otra vez con lo mismo repite el número (no se duplica); si se cambió algo, es otro pedido. */
+export function intentoDePedido(previo: IntentoPedido | null, datos: unknown, nuevoId: () => string): IntentoPedido {
+  const contenido = JSON.stringify(datos);
+  return previo?.contenido === contenido ? previo : { operacion: nuevoId(), contenido };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codigoSolicitud, progresoRenglon, textoRenglon, diaConAnio, estadoReposicion, hoyArgentina, prepararRenglones, urlComoLlegar } from './materiales';
+import { codigoSolicitud, progresoRenglon, textoRenglon, diaConAnio, estadoReposicion, hoyArgentina, intentoDePedido, prepararRenglones, urlComoLlegar } from './materiales';
 
 describe('pedido de materiales', () => {
   it('arma los renglones: artículo del catálogo o texto libre', () => {
@@ -61,5 +61,13 @@ describe('lo entregado de cada renglón (ADR 129)', () => {
     expect(progresoRenglon({ ...r, entregada: 4, enCamino: 2 })).toBe('Te dieron 4 · Para retirar 2 · Falta 4');
     expect(progresoRenglon({ ...r, entregada: 4.5 })).toBe('Te dieron 4,5 · Falta 5,5');
     expect(textoRenglon(r)).toBe('10 u · Cinta aisladora');
+  });
+
+  it('enviar de nuevo lo mismo repite el número del pedido; si se cambia algo, es otro (ADR 192)', () => {
+    let n = 0;
+    const id = () => `op${++n}`;
+    const uno = intentoDePedido(null, { items: ['Cemento'], urgente: false }, id);
+    expect(intentoDePedido(uno, { items: ['Cemento'], urgente: false }, id).operacion).toBe('op1');
+    expect(intentoDePedido(uno, { items: ['Cemento'], urgente: true }, id).operacion).toBe('op2');
   });
 });

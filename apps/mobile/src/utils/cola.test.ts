@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Valores } from '@gior/shared';
-import { MAXIMO_FALLAS, agregarACola, conFalla, estadoConCola, pendientes, rechazadas, reintentada, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola } from './cola';
+import { MAXIMO_FALLAS, agregarACola, conFalla, estadoConCola, operacionDePedido, pendientes, rechazadas, reintentada, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola, type PedidoGuardado } from './cola';
 
 const pos = { lat: -34.6, lng: -58.4, precisionM: 8, simulada: false };
 const accion = (id: string, estado: 'en_curso' | 'pausada' | 'finalizada', extra: Partial<ItemCola> = {}): ItemCola =>
@@ -79,6 +79,18 @@ describe('volver a mandar lo que no se pudo enviar (ADR 177)', () => {
     const cola = [accion('a', 'en_curso', { rechazo: 'No se puede', fallas: 3 }), accion('b', 'finalizada')];
     const nueva = reintentada(cola, 'a', 'z');
     expect(nueva).toEqual([accion('z', 'en_curso'), accion('b', 'finalizada')]);
+  });
+
+  it('un pedido de materiales conserva su número al reintentarlo: la base no lo carga dos veces', () => {
+    const pedido: PedidoGuardado = {
+      tipo: 'pedido', id: 'p', hora: '2026-12-31T12:00:00Z', operacion: 'op', categoria: 'insumo', otId: null, tareaId: null,
+      urgente: false, motivo: null, items: [], fotos: [], rechazo: 'No respondió',
+    };
+    const [otra] = reintentada([pedido], 'p', 'z') as PedidoGuardado[];
+    expect([otra!.id, operacionDePedido(otra!), otra!.rechazo]).toEqual(['z', 'op', undefined]);
+    // Guardado por una versión anterior de la app: vale el número que tenía en la cola.
+    const { operacion: _o, ...viejo } = pedido;
+    expect(operacionDePedido(reintentada([viejo], 'p', 'z')[0] as PedidoGuardado)).toBe('p');
   });
 
   it('guardar de nuevo un formulario saca lo rechazado de ese formulario, no lo demás', () => {

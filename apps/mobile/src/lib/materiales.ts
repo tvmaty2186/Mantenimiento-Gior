@@ -87,30 +87,22 @@ export function misSolicitudes(empresaId: string, usuarioId: string): Promise<Co
   });
 }
 
-/** Pide materiales (la base valida permiso, renglones y que la OT sea de la empresa). */
+/**
+ * Pide materiales (la base valida permiso, renglones y que la OT sea de la empresa). `operacion` identifica al pedido:
+ * si se vuelve a mandar con el mismo, la base contesta con el que ya creó (ADR 192).
+ */
 export async function pedirMateriales(
   empresaId: string,
+  operacion: string,
   d: { categoria: CategoriaPedido; otId: string | null; tareaId?: string | null; urgente: boolean; motivo: string | null; items: unknown[] },
 ): Promise<string> {
-  // Desde una tarea propia del informe diario, el pedido queda unido a la tarea (ADR 151).
-  if (d.tareaId) {
-    const { data, error } = await supabase.rpc('crear_solicitud_de_tarea', {
-      p_empresa: empresaId,
-      p_tarea: d.tareaId,
-      p_categoria: d.categoria,
-      p_urgente: d.urgente,
-      p_motivo: d.motivo,
-      p_items: d.items,
-    });
-    if (error) fallo(error);
-    return data as string;
-  }
-  const { data, error } = await supabase.rpc('crear_solicitud', {
+  const { data, error } = await supabase.rpc('pedir_materiales', {
+    p_operacion: operacion,
     p_empresa: empresaId,
     p_categoria: d.categoria,
-    p_para: null,
-    p_local: null,
     p_ot: d.otId,
+    // Desde una tarea propia del informe diario, el pedido queda unido a la tarea (ADR 151).
+    p_tarea: d.tareaId ?? null,
     p_urgente: d.urgente,
     p_motivo: d.motivo,
     p_items: d.items,

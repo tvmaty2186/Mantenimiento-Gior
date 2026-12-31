@@ -32,7 +32,7 @@ nuevo, la empresa sin elegir), que el pedido de materiales sin señal se perdía
 ## Consecuencias
 - No hay migraciones: todo es de la app (`apps/mobile`) y textos (`packages/ui`).
 - `crear_solicitud` no es idempotente: si se corta la señal justo después de mandarlo y antes de la respuesta, el pedido de la cola puede
-  quedar dos veces. Es raro; el pañol lo ve repetido y lo cierra.
+  quedar dos veces. Es raro; el pañol lo ve repetido y lo cierra. **Resuelto en el ADR 192.**
 - "Voy a devolverla" / "Pedir más días" en herramientas vencidas no se hizo: necesita base y panel del pañol. Por ahora la tarjeta roja
   explica cómo devolver.
 - La fuente Atkinson Hyperlegible (doc 11) no se agregó: en React Native no hay fuente por defecto global; habría que poner `fontFamily`
