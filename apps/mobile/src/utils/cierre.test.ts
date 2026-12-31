@@ -41,6 +41,9 @@ describe('cierre de la OT', () => {
     expect(datosCierre(completo({ conforme: true, queQuedoMal: ' Muy prolijo ' }), entregados).firma_local?.comentario).toBe('Muy prolijo');
     expect(datosCierre(completo({ conforme: true, queQuedoMal: '' }), entregados).firma_local?.comentario).toBeNull();
   });
+  it('no manda comentarios del trabajo (ADR 193)', () => {
+    expect(datosCierre(completo({}), entregados)).not.toHaveProperty('comentario');
+  });
   it('materiales: cantidades con coma, a mano y renglones a medias', () => {
     const b = completo({ usados: { i1: '2,5' }, manuales: [{ descripcion: 'Precinto', cantidad: '4', unidad: '' }] });
     expect(faltantesCierre(b, entregados)).toEqual([]);

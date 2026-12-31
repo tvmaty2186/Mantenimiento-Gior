@@ -539,7 +539,6 @@ export const textos = {
     deLaTarea: 'De la tarea',
     dondeSeUso: 'Dónde se usó',
     queSePidio: 'Qué se pidió',
-    comentarioTrabajo: 'Qué hiciste y cómo quedó',
     usado: 'Usado',
     entregadoN: 'Entregado: {n}',
     motivoSinFirma: 'Por qué no firmó nadie',

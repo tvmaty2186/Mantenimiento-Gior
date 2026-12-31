@@ -263,7 +263,6 @@ Se hace toda en una pantalla larga (ADR 180). Abajo queda fija una barra con el 
 | "Leé todo lo que hay que hacer. Para completar, tocá Iniciar." · Iniciar | Ayuda y botón | Toma tu ubicación y pasa la OT a En curso. Antes de iniciar los formularios se ven en gris, para leer | OT Asignada |
 | Reanudar | Botón (en la barra de abajo) | Vuelve a En curso | OT Pausada o Devuelta |
 | Un formulario por tarjeta: nombre y estado (Sin empezar, Borrador, Enviado) | Tarjetas | Cada formulario de la OT, dentro de la misma pantalla y separado por una tarjeta con una línea violeta a la izquierda. Se completa ahí mismo (ADR 149) | Si la OT tiene formularios |
-| Comentarios del trabajo · Qué hiciste y cómo quedó (opcional) | Tarjeta y campo | Lo que hiciste, para la oficina | OT En curso |
 | Materiales usados | Tarjeta | Ayuda: "Anotá cuánto usaste de lo que te entregaron y agregá lo demás a mano." Por cada cosa que te entregaron para la OT: el nombre, **Entregado: N** y el campo **Usado (u)**. Si no te entregaron nada: "No te entregaron materiales para esta OT." | OT En curso |
 | Agregar material · Descripción · Cantidad · Unidad · Quitar | Botón y campos | Suma un material escrito a mano; **Unidad** se elige de la lista (con **Buscar**) | OT En curso |
 | Pedido de materiales · Pedir materiales | Tarjeta y botón | "Si te falta algo, pedilo desde acá." Abre Pedir materiales con la OT elegida | OT En curso (antes de iniciar, **Pedir materiales** está arriba, al lado de **Cómo llegar**) |
@@ -272,7 +271,7 @@ Se hace toda en una pantalla larga (ADR 180). Abajo queda fija una barra con el 
 | Firma del técnico | Tarjeta | "Firmás vos, que finalizás la OT." Tu nombre, el recuadro y **Borrar firma** | OT En curso |
 | "Lo que completás se guarda solo en el celular." | Ayuda | Todo lo que vas escribiendo queda guardado en el celular aunque cierres la app | OT En curso |
 | Para finalizar falta: | Cartel rojo | Aparece al tocar **Finalizar** si falta algo, y la pantalla baja hasta él. Un botón por cosa: **Completar** (nombre del formulario), **Revisar los materiales usados**, **La firma del local**, **Tu firma**. Al tocarlo te lleva a esa parte. Lo que vas completando queda tachado en verde; con todo listo dice "Ya está todo: tocá Finalizar." | Al finalizar con algo incompleto |
-| Finalizar | Botón | Revisa todo y manda juntos los formularios, el comentario, los materiales y las firmas. La OT pasa a Para validar | OT En curso |
+| Finalizar | Botón | Revisa todo y manda juntos los formularios, los materiales y las firmas (no hay comentarios del trabajo: lo que pasó va en el formulario, ADR 193). La OT pasa a Para validar | OT En curso |
 | Pausar | Botón | Pide el motivo. Los formularios a medio hacer se guardan como borrador | OT En curso |
 | Por qué la pausás · Pausar la OT · Volver | Campo y botones (en la barra de abajo) | Escribís el motivo y confirmás la pausa, o volvés sin pausar | Después de tocar Pausar |
 | Mensajes con el local | Sección | La conversación del pedido: la misma que el encargado ve en su portal (ADR 138). Ayuda: "Lo ve el encargado en su portal y le llega un aviso. Si responde, te llega a vos." | OT que nació de un pedido del portal |
@@ -491,14 +490,13 @@ queda sin leer.
 **Resultado:** aviso "Pausaste la OT." y el estado pasa a **Pausada**. Para retomarla tocá **Seguir con la OT**.
 **Captura:** `tecnicos/app/pausar`
 
-### Completar la OT (formularios, comentarios, materiales y firmas)
+### Completar la OT (formularios, materiales y firmas)
 1. En la OT en curso, bajá y completá cada formulario en su tarjeta. Para fotos tocá **Sacar foto** o **Elegir de la galería**.
-2. En **Comentarios del trabajo** contá qué hiciste (opcional).
-3. En **Materiales usados** anotá cuánto usaste de lo entregado; con **Agregar material** sumás lo que no estaba.
-4. Si te falta algo, tocá **Pedir materiales**.
-5. Que firme alguien del local: nombre, **Conforme** o **No conforme**, y la firma con el dedo. Si no hay nadie, tocá
+2. En **Materiales usados** anotá cuánto usaste de lo entregado; con **Agregar material** sumás lo que no estaba.
+3. Si te falta algo, tocá **Pedir materiales**.
+4. Que firme alguien del local: nombre, **Conforme** o **No conforme**, un comentario si quiere (si no quedó conforme, es obligatorio) y la firma con el dedo. Si no hay nadie, tocá
    **No hay quien firme** y escribí por qué.
-6. Firmá vos en **Firma del técnico**.
+5. Firmá vos en **Firma del técnico**.
 **Resultado:** todo queda guardado en el celular mientras trabajás; se manda al finalizar.
 **Captura:** `tecnicos/app/completar-ot`, `tecnicos/app/firmas-ot`
 

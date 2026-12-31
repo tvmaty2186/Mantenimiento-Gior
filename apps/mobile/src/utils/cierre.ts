@@ -20,7 +20,6 @@ export interface MaterialManual {
 }
 
 export interface BorradorCierre {
-  comentario: string;
   /** Lo usado de cada renglón entregado (texto tal cual se escribe, con coma). */
   usados: Record<string, string>;
   manuales: MaterialManual[];
@@ -35,7 +34,6 @@ export interface BorradorCierre {
 }
 
 export const borradorVacio = (): BorradorCierre => ({
-  comentario: '',
   usados: {},
   manuales: [],
   sinFirmaLocal: false,
@@ -48,8 +46,8 @@ export const borradorVacio = (): BorradorCierre => ({
 });
 
 /** Lo que viaja a la base (public.finalizar_ot_app). */
+/** Sin comentarios del trabajo (ADR 193): la base los sigue aceptando, pero la app ya no los manda. */
 export interface DatosCierre {
-  comentario: string | null;
   firma_tecnico: Trazos;
   materiales: { solicitud_item_id?: string; descripcion: string; unidad: string; cantidad: number }[];
   firma_local: { nombre: string; conforme: boolean; comentario: string | null; firma: Trazos } | null;
@@ -93,7 +91,6 @@ export function datosCierre(b: BorradorCierre, entregados: MaterialEntregado[]):
     }
   }
   return {
-    comentario: b.comentario.trim() || null,
     firma_tecnico: b.firmaTecnico,
     materiales,
     firma_local: b.sinFirmaLocal

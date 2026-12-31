@@ -14,7 +14,7 @@ import type { BorradorCierre, MaterialEntregado } from '@/utils/cierre';
 type Cambiar = (cambio: Partial<BorradorCierre>) => void;
 
 /**
- * Cada parte de la OT (formulario, comentarios, materiales, firmas) en su propia tarjeta con título y una
+ * Cada parte de la OT (formulario, materiales, firmas) en su propia tarjeta con título y una
  * línea de color a la izquierda: se ve dónde empieza y termina cada una (ADR 149).
  */
 export function Bloque({ titulo, ayuda, derecha, children }: { titulo: string; ayuda?: string; derecha?: ReactNode; children: ReactNode }) {
@@ -29,21 +29,6 @@ export function Bloque({ titulo, ayuda, derecha, children }: { titulo: string; a
       {ayuda ? <Text style={estilos.ayuda}>{ayuda}</Text> : null}
       {children}
     </View>
-  );
-}
-
-export function Comentarios({ b, cambiar }: { b: BorradorCierre; cambiar: Cambiar }) {
-  return (
-    <Bloque titulo={textos.titulos.comentariosTrabajo}>
-      <Campo
-        etiqueta={textos.etiquetas.comentarioTrabajo}
-        opcional
-        value={b.comentario}
-        onChangeText={(t) => cambiar({ comentario: t })}
-        maxLength={2000}
-        multiline
-      />
-    </Bloque>
   );
 }
 

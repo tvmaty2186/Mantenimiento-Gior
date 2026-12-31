@@ -196,5 +196,6 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [190](190-informes-sin-revision.md) | Los informes diarios no se revisan, y sin cuadro de días con actividad | Aceptada |
 | [191](191-ot-mas-simple.md) | OT más simple: la misma firma del local en todos lados, sin comentarios y la app sin datos de más | Aceptada |
 | [192](192-pedido-sin-duplicar.md) | Un pedido de materiales de la app entra una sola vez | Aceptada |
+| [193](193-sin-comentarios-del-trabajo.md) | La OT se cierra sin "Comentarios del trabajo" | Aceptada |
 | [194](194-letra-de-la-app.md) | La app usa la misma letra que el panel | Aceptada |
 | [195](195-pedir-mas-dias.md) | El técnico pide más días para una herramienta desde la app | Aceptada |
