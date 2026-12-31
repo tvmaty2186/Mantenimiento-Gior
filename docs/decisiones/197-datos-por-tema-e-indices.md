@@ -1,4 +1,4 @@
-# ADR 196 – Acceso a datos por tema e índices de relaciones
+# ADR 197 – Acceso a datos por tema e índices de relaciones
 
 **Fecha:** 2026-12-31 · **Estado:** aceptada
 

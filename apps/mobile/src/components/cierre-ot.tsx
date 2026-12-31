@@ -39,7 +39,7 @@ export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre
   const [franja, ofrecer] = useDeshacer();
   const ponerManual = (i: number, c: Partial<BorradorCierre['manuales'][number]>) =>
     cambiar({ manuales: manuales.map((m, j) => (j === i ? { ...m, ...c } : m)) });
-  // Cada material se confirma y queda como renglón (ADR 194).
+  // Cada material se confirma y queda como renglón (ADR 196).
   const r = useRenglones({
     lista: manuales,
     poner: (l) => cambiar({ manuales: l }),

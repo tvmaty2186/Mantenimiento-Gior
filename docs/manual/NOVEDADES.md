@@ -5,7 +5,8 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
-| 2026-12-31 | tecnicos/app.md | **Materiales que se confirman** (ADR 194): en Materiales usados de la OT, en Pedir materiales y en las tareas del informe diario, cada material tiene **Confirmar** y queda como renglón ("1 l · Pintura blanca") con lápiz para editar y tacho para quitar; después, **Agregar otro material**. Capturas nuevas: renglón abierto, a medias (con el aviso), confirmado y editando. |
+| 2026-12-31 | tecnicos/app.md | **Teclado** (ADR 188): al escribir, el botón de abajo (por ejemplo **Enviar pedido**) queda entero arriba del teclado y el casillero que se completa queda a la vista. |
+| 2026-12-31 | tecnicos/app.md | **Materiales que se confirman** (ADR 196): en Materiales usados de la OT, en Pedir materiales y en las tareas del informe diario, cada material tiene **Confirmar** y queda como renglón ("1 l · Pintura blanca") con lápiz para editar y tacho para quitar; después, **Agregar otro material**. Capturas nuevas: renglón abierto, a medias (con el aviso), confirmado y editando. |
 | 2026-12-31 | tecnicos/app.md, gestion/herramientas.md, gestion/mis-avisos.md | **Pedir más días** (ADR 195): en la app, cada herramienta prestada tiene el botón **Pedir más días**; en la ficha del panel, el pañol ve el pedido arriba con **Darle más días** y **No se puede**. Tutorial corto nuevo y capturas de Herramientas y EPP. |
 | 2026-12-31 | tecnicos/app.md | **Letra más clara en la app** (ADR 194): la misma del panel. Rehacer las capturas de la app cuando se pueda; no cambia ningún botón. |
 | 2026-12-31 | tecnicos/app.md, gestion/ficha-ot.md | **Sin Comentarios del trabajo** (ADR 193): al completar la OT en la app ya no está la tarjeta "Comentarios del trabajo" (Qué hiciste y cómo quedó). En el panel solo aparece en OT cerradas antes. Rehacer la captura `tecnicos/app/completar-ot`. |

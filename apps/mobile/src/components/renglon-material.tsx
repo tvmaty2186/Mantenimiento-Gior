@@ -8,7 +8,7 @@ import { abiertoInicial, cerrarAbierto } from '@/utils/renglones';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 
 /**
- * Renglones que se confirman de a uno (ADR 194): el abierto muestra sus campos con **Confirmar** y **Quitar**;
+ * Renglones que se confirman de a uno (ADR 196): el abierto muestra sus campos con **Confirmar** y **Quitar**;
  * confirmado, queda como una línea con **Editar** y **Quitar**, y abajo se agrega otro. Antes de abrir otro o de
  * agregar, el abierto se confirma solo si está bien; si quedó vacío se descarta; si está a medias, dice qué falta.
  */

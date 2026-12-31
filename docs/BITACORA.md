@@ -84,7 +84,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  **Última:** 31/12/2026, desde `main` (`d1be703`, **pedir más días y letra del panel**, ADR 194 y 195), con `eas-cli` (grupo `bf37260b`).
+  **Última:** 31/12/2026, desde `main` (`71355cc`, **materiales que se confirman**, ADR 196), con `eas-cli` (grupo `e04c1b7c`).
   Las anteriores están en §12. Al publicar otra: cambiar esta línea y pasar la vieja a §12.
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
@@ -218,7 +218,7 @@ técnicos se compila con **Expo / EAS** (APK Android) y los avisos push salen po
 ```
 apps/web            Panel (Next.js). Pantallas en src/app/admin/*, login en src/app/ingresar
   src/lib/datos     Acceso a datos: interfaz Repositorio con 2 versiones:
-                      supabase/ (real) y demo/ (datos de prueba en memoria), un archivo por tema (ADR 196)
+                      supabase/ (real) y demo/ (datos de prueba en memoria), un archivo por tema (ADR 197)
   e2e/              Pruebas Playwright (flujos + controles de diseño en todos los anchos)
 apps/mobile         App de técnicos (Expo). Pantallas en src/app, conexión en src/lib (ADR 054)
 scripts/produccion  Aplicar migraciones y consultar la base de producción (sin claves adentro)
@@ -331,7 +331,7 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 
 **El dueño decidió (2026-12-07):** por ahora no correo propio (SMTP; las invitaciones van por WhatsApp) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
 
-**Estado al 31/12/2026:** todo publicado hasta el ADR 196, base con todas las migraciones aplicadas (la última,
+**Estado al 31/12/2026:** todo publicado hasta el ADR 197, base con todas las migraciones aplicadas (la última,
 `20261231004000`), app al día por EAS y tareas programadas sin fallas. Auditoría técnica y auditoría de diseño,
 terminadas. En la base figura una migración más que en el repositorio: `enlace_nueva_clave` quedó registrada dos veces
 (`20261216000600` y `20261216101704`); no falta ninguna. Copias de seguridad diarias al Drive del dueño, con una recuperación completa probada el 30/12.
@@ -378,7 +378,7 @@ pendiente y lo que espera al dueño está en §9.
   la app ni recordárselo.
 - Ser proactivo: proponer y hacer lo que convenga. Cuidar el diseño: antes de entregar, sacar capturas a 390 y a
   1440 y mirarlas, y **hacer la tarea de punta a punta con datos**, como el técnico, con una captura por paso
-  (doc 11 §13, ADR 194). Mirar la pantalla quieta no alcanza.
+  (doc 11 §13, ADR 196). Mirar la pantalla quieta no alcanza.
 - Avisos y listas: tarjetas de color con ícono, agrupadas por día, con lo no leído resaltado (ADR 161 y 182).
 - **Toda lista desplegable tiene buscador.**
 - El **Encargado de local es un cliente interno:** el portal le habla en palabras simples y sin datos técnicos.
@@ -453,11 +453,11 @@ pendiente y lo que espera al dueño está en §9.
 - Pedir materiales: unidad elegida de una lista de 35, con buscador; cada pedido entra una sola vez aunque se
   reintente (ADR 189 y 192).
 - Materiales (en la OT, en Pedir y en el informe): cada uno se **confirma** y queda como renglón con Editar y Quitar
-  (`useRenglones`, ADR 194). Toda lista que se carga a mano usa este patrón.
+  (`useRenglones`, ADR 196). Toda lista que se carga a mano usa este patrón.
 - Herramientas y EPP: **Pedir más días** de un préstamo; el pañol contesta desde la ficha (ADR 195).
 - Letra Atkinson, la del panel: usar `Text` y `TextInput` de `@/components/texto` (ADR 194).
-- Panel: el acceso a datos está en `lib/datos/supabase/` y `lib/datos/demo/`, un archivo por tema; un método nuevo va en los dos (ADR 196).
-- Índices: solo los de búsquedas medidas; el aviso de Supabase por las demás relaciones se deja a propósito (ADR 196).
+- Panel: el acceso a datos está en `lib/datos/supabase/` y `lib/datos/demo/`, un archivo por tema; un método nuevo va en los dos (ADR 197).
+- Índices: solo los de búsquedas medidas; el aviso de Supabase por las demás relaciones se deja a propósito (ADR 197).
 - Informe diario (ADR 144): tareas propias con materiales y pedido (ADR 150 y 151) y "Tus locales" primero (ADR 189).
 - Sin señal: se guarda en una cola y se vuelve a mandar (ADR 062 y 177). Botones de Android y teclado (ADR 188,
   falta probarlo en un celular real).
@@ -745,17 +745,19 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **OT más simple** (ADR 191): la misma firma del local en app, panel y portal; sin comentarios en la OT; la app sin Datos de la OT ni Técnicos asignados, y Fotos y archivos solo para ver. |
 | 2026-12-31 | **Bitácora ordenada:** el §10 pasó a estar por tema (cómo se trabaja, cómo se publica, mapa por tema, datos cargados, lo que se sacó y lo abierto). El detalle por fecha quedó en `docs/bitacora/detalle-diciembre-2026.md`. |
 | 2026-12-31 | **Sin Comentarios del trabajo** (ADR 193): la app cierra la OT sin esa tarjeta; el panel los muestra solo en OT viejas. Sin migraciones. App por EAS. |
-| 2026-12-31 | **Materiales que se confirman** (ADR 194): en la OT, en Pedir y en el informe, cada material se confirma y queda como renglón. Doc 11 §13 suma el recorrido de punta a punta con datos. App por EAS. |
+| 2026-12-31 | **Materiales que se confirman** (ADR 196): en la OT, en Pedir y en el informe, cada material se confirma y queda como renglón. Doc 11 §13 suma el recorrido de punta a punta con datos. App por EAS. |
 | 2026-12-30 | **Resto de la auditoría técnica** (ADR 186, migración `20261230007000`): pantallas que piden solo lo que muestran, política de contenido, contraseñas fáciles rechazadas, revisor de código en CI, limpieza del registro de tareas y pruebas que no fallan a la madrugada. Primera recuperación completa de una copia: salió bien. |
 | 2026-12-31 | **APK nueva** (build `b7cde36d`, versión 1.1.0): `/app` baja la nueva; vence el 14/01/2027. Se arma con `eas-cli build` y la llave de Expo del entorno. |
 | 2026-12-31 | **Bitácora puesta al día**: pendientes reales en §9, tareas y funciones que faltaban en §2, cómo van las migraciones en §2.3 y actualizaciones anteriores de la app en §12. |
 | 2026-12-31 | **App: un pedido de materiales entra una sola vez** aunque se corte la señal (ADR 192, migración `20261231002000`, aplicada en producción); por EAS. |
 | 2026-12-31 | **Pedir más días** para una herramienta prestada, desde la app (ADR 195, migración `20261231003000`, aplicada en producción), la **letra del panel en la app** (ADR 194) y herramientas de armar y probar la app al día (Vitest 4). App por EAS. |
-| 2026-12-31 | **Acceso a datos por tema e índices** (ADR 196, migración `20261231004000`, aplicada en producción): los dos archivos largos del panel pasan a 21 temas cada uno, sin cambios a la vista, y seis índices medidos. Últimos puntos de la auditoría técnica. |
+| 2026-12-31 | **Acceso a datos por tema e índices** (ADR 197, migración `20261231004000`, aplicada en producción): los dos archivos largos del panel pasan a 21 temas cada uno, sin cambios a la vista, y seis índices medidos. Últimos puntos de la auditoría técnica. |
+| 2026-12-31 | **App: el teclado ya no tapa el botón de abajo** ni el casillero que se escribe (corrección del ADR 188, con captura de un celular real): la barra de Android se descontaba dos veces. Vale para todas las pantallas; por EAS. |
 
 ## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
 De la más nueva a la más vieja. La última está en §2.
 
+- 31/12/2026, desde `main` (`d1be703`, **pedir más días y letra del panel**, ADR 194 y 195), con `eas-cli` (grupo `bf37260b`)
 - 31/12/2026, desde `main` (`7b9e454`), con `eas-cli` (grupo `92f18a5c`): repite la anterior; el mensaje dice "Pedir más días" pero no lo trae
 - 31/12/2026, desde `main` (`86cbce6`, **sin comentarios del trabajo**, ADR 193), con `eas-cli` (grupo `0e584162`)
 - 31/12/2026, desde `main` (`8c918a1`, **un pedido entra una sola vez**, ADR 192), con `eas-cli` (grupo `fc62171d`)

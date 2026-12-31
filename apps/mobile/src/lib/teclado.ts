@@ -28,11 +28,17 @@ export function useTeclado(refScroll?: RefObject<Scroll | null>) {
     if (!campo || borde === null || !refScroll?.current) return;
     // Después de que la pantalla dejó el lugar del teclado.
     setTimeout(() => {
-      campo.measureInWindow((_x, y, _ancho, h) => {
-        const bajar = desplazamientoParaCampo(y, h, borde);
-        if (bajar > 0) refScroll.current?.scrollTo({ y: arriba.current + bajar, animated: true });
+      const lista = refScroll.current?.getNativeScrollRef();
+      if (!lista) return;
+      // Lo que se ve termina donde termina la lista: entre ella y el teclado puede haber un botón fijo.
+      lista.measureInWindow((_lx, listaArriba, _la, listaAlto) => {
+        const visible = Math.min(borde, listaArriba + listaAlto);
+        campo.measureInWindow((_x, y, _ancho, h) => {
+          const bajar = desplazamientoParaCampo(y, h, visible);
+          if (bajar > 0) refScroll.current?.scrollTo({ y: arriba.current + bajar, animated: true });
+        });
       });
-    }, 80);
+    }, 100);
   }, [refScroll]);
 
   useEffect(() => {
@@ -63,7 +69,7 @@ export function useTeclado(refScroll?: RefObject<Scroll | null>) {
 
   return {
     /** Lugar extra abajo mientras está el teclado (además del área segura, que ya se reserva aparte). */
-    espacio: Platform.OS === 'web' ? 0 : espacioPorTeclado(alto, insets.bottom),
+    espacio: Platform.OS === 'web' ? 0 : espacioPorTeclado(alto, insets.bottom, Platform.OS === 'ios'),
     /** Para el `onScroll` del ScrollView: así se sabe cuánto bajar. */
     alDesplazar,
     insetAbajo: insets.bottom,

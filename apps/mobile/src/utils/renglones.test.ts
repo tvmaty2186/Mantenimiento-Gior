@@ -4,7 +4,7 @@ import { abiertoInicial, cerrarAbierto, lineaMaterial, problemaMaterial, problem
 const m = (descripcion: string, cantidad: string) => ({ descripcion, cantidad, unidad: 'l' });
 const vacio = (r: { descripcion: string; cantidad: string }) => !r.descripcion.trim() && !r.cantidad.trim();
 
-describe('renglones que se confirman de a uno (ADR 194)', () => {
+describe('renglones que se confirman de a uno (ADR 196)', () => {
   it('dice qué falta para confirmar', () => {
     expect(problemaMaterial(m('', '1'))).toBe('Escribí qué material es.');
     expect(problemaMaterial(m('Pintura', '0'))).toBe('La cantidad tiene que ser mayor que cero.');

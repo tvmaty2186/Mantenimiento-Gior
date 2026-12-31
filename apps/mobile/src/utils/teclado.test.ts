@@ -8,8 +8,12 @@ describe('teclado (ADR 188)', () => {
   it('baja lo justo para que el campo quede arriba del teclado, con margen', () => {
     expect(desplazamientoParaCampo(600, 48, 500)).toBe(172);
   });
-  it('descuenta la barra de navegación del alto del teclado', () => {
-    expect(espacioPorTeclado(320, 48)).toBe(272);
-    expect(espacioPorTeclado(0, 48)).toBe(0);
+  it('Android: el alto ya viene sin la barra de navegación, no se descuenta de nuevo', () => {
+    expect(espacioPorTeclado(320, 48, false)).toBe(320);
+    expect(espacioPorTeclado(0, 48, false)).toBe(0);
+  });
+  it('iPhone: el alto incluye el área segura y se descuenta', () => {
+    expect(espacioPorTeclado(320, 34, true)).toBe(286);
+    expect(espacioPorTeclado(0, 34, true)).toBe(0);
   });
 });

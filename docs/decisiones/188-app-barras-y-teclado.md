@@ -19,8 +19,8 @@ de la barra de navegación y del teclado, y la ventana ya no se achica sola cuan
 - **Ventanas aparte** (`HojaInferior`, `Hoja` del menú, `useConfirmar`): con `navigationBarTranslucent` se dibujan
   de borde a borde, como la app. La hoja y el menú dejan abajo el lugar de la barra, y el blanco sigue por detrás.
 - **Teclado** (`lib/teclado.ts`, `useTeclado`):
-  - Al abrirse el teclado, `Pantalla` y `HojaInferior` le dejan su lugar con padding abajo (alto del teclado
-    menos el área segura, que ya se reserva aparte).
+  - Al abrirse el teclado, `Pantalla` y `HojaInferior` le dejan su lugar con padding abajo (en Android,
+    el alto que avisa React Native, que ya viene sin la barra de navegación; el área segura se reserva aparte).
   - Además, bajan lo justo para que el campo enfocado quede a la vista con 24 px de margen
     (`desplazamientoParaCampo`, con prueba).
   - Al pasar de un campo a otro con el teclado abierto, `Campo` avisa (`avisarCampoEnfocado`), porque Android no
@@ -29,5 +29,6 @@ de la barra de navegación y del teclado, y la ventana ya no se achica sola cuan
 
 ## Consecuencias
 - La barra fija de la OT (ADR 180) sube con el teclado y queda encima de él.
-- Probado con pruebas unitarias y compilación de Android. Falta comprobarlo en un celular real: si algún modelo
-  calcula distinto el alto del teclado, se ajusta en `espacioPorTeclado`.
+- **Corregido el 31/12/2026**, con una captura de un celular real: la barra de navegación se descontaba dos veces y el
+  teclado tapaba el botón fijo de abajo. Y el campo se llevaba hasta el teclado, no hasta el botón, que lo tapaba: ahora
+  se toma dónde termina la lista (`espacioPorTeclado` y `useTeclado`).

@@ -1668,7 +1668,7 @@ export const textos = {
     tareaSinSenal: 'Sin señal no se puede guardar la tarea. Probá de nuevo en un rato.',
     elegiAlgunRenglon: 'Elegí al menos un artículo para el mail.',
     cantidadMayorACero: 'Las cantidades tienen que ser mayores a 0.',
-    // Renglones que se confirman de a uno (ADR 194)
+    // Renglones que se confirman de a uno (ADR 196)
     escribiQueMaterial: 'Escribí qué material es.',
     cantidadMayorQueCero: 'La cantidad tiene que ser mayor que cero.',
     noSePudoAbrirArchivo: 'No se pudo abrir el archivo. Probá de nuevo con conexión.',

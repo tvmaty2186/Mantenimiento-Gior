@@ -1,4 +1,4 @@
--- Índices de relaciones (ADR 196).
+-- Índices de relaciones (ADR 197).
 -- De las 127 relaciones sin índice propio, solo estas se buscan de verdad en tablas que crecen todos los días
 -- (medido con años de datos simulados). Las demás no se agregan: cada índice hace más lento cada guardado.
 
