@@ -16,7 +16,7 @@ una línea en §11 (historial), en el mismo commit que se une a `main`.
 - `supabase/tests/stub` – entorno mínimo de Supabase SOLO para pruebas locales/CI.
 - `packages/ui` – sistema de diseño (tokens, `Boton`, `Campo`, `TablaDatos`...) y textos en `src/textos/es-AR.ts`.
 - `apps/web` – panel (Next.js 16, App Router; `src/proxy.ts` hace de middleware). Datos solo vía `src/lib/datos`
-  (`Repositorio`: `supabase.ts` real, `demo.ts` en memoria – ADR 011). Pruebas de punta a punta en `apps/web/e2e`.
+  (`Repositorio`: carpeta `supabase/` real, `demo/` en memoria, un archivo por tema – ADR 011 y 196). Pruebas de punta a punta en `apps/web/e2e`.
 - `docs/` – documento de ingeniería; `docs/decisiones/` – ADRs.
 - `docs/manual/` – manual técnico de usuario por perfil (fuente de los videos tutoriales – doc 13).
 - `apps/mobile` – app de técnicos (Expo SDK 58, Expo Router – ADR 054). Rutas solo en `src/app/`; datos vía

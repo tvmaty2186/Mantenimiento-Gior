@@ -34,5 +34,5 @@ export default tseslint.config(
     rules: { 'no-restricted-imports': ['error', { paths: [{ name: 'react-native', importNames: ['Text', 'TextInput'], message: "Usá Text y TextInput de '@/components/texto' (ADR 194)." }] }] },
   },
   // Filas de la base sin tipos generados: deuda anotada (auditoría del 30/12, punto 9). El resto del código no puede.
-  { files: ['apps/web/src/lib/datos/supabase.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
+  { files: ['apps/web/src/lib/datos/supabase/**/*.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
 );

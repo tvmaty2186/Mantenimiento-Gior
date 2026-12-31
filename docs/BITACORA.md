@@ -218,7 +218,7 @@ técnicos se compila con **Expo / EAS** (APK Android) y los avisos push salen po
 ```
 apps/web            Panel (Next.js). Pantallas en src/app/admin/*, login en src/app/ingresar
   src/lib/datos     Acceso a datos: interfaz Repositorio con 2 versiones:
-                      supabase.ts (real) y demo.ts (datos de prueba en memoria)
+                      supabase/ (real) y demo/ (datos de prueba en memoria), un archivo por tema (ADR 196)
   e2e/              Pruebas Playwright (flujos + controles de diseño en todos los anchos)
 apps/mobile         App de técnicos (Expo). Pantallas en src/app, conexión en src/lib (ADR 054)
 scripts/produccion  Aplicar migraciones y consultar la base de producción (sin claves adentro)
@@ -331,8 +331,8 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 
 **El dueño decidió (2026-12-07):** por ahora no correo propio (SMTP; las invitaciones van por WhatsApp) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
 
-**Estado al 31/12/2026:** todo publicado hasta el ADR 195, base con todas las migraciones aplicadas (la última,
-`20261231003000`), app al día por EAS y tareas programadas sin fallas. Auditoría técnica y auditoría de diseño,
+**Estado al 31/12/2026:** todo publicado hasta el ADR 196, base con todas las migraciones aplicadas (la última,
+`20261231004000`), app al día por EAS y tareas programadas sin fallas. Auditoría técnica y auditoría de diseño,
 terminadas. En la base figura una migración más que en el repositorio: `enlace_nueva_clave` quedó registrada dos veces
 (`20261216000600` y `20261216101704`); no falta ninguna. Copias de seguridad diarias al Drive del dueño, con una recuperación completa probada el 30/12.
 El sistema sigue en **modo prueba**. Las listas viejas de pendientes de diciembre se revisaron una por una: lo que no
@@ -453,6 +453,8 @@ pendiente y lo que espera al dueño está en §9.
   reintente (ADR 189 y 192).
 - Herramientas y EPP: **Pedir más días** de un préstamo; el pañol contesta desde la ficha (ADR 195).
 - Letra Atkinson, la del panel: usar `Text` y `TextInput` de `@/components/texto` (ADR 194).
+- Panel: el acceso a datos está en `lib/datos/supabase/` y `lib/datos/demo/`, un archivo por tema; un método nuevo va en los dos (ADR 196).
+- Índices: solo los de búsquedas medidas; el aviso de Supabase por las demás relaciones se deja a propósito (ADR 196).
 - Informe diario (ADR 144): tareas propias con materiales y pedido (ADR 150 y 151) y "Tus locales" primero (ADR 189).
 - Sin señal: se guarda en una cola y se vuelve a mandar (ADR 062 y 177). Botones de Android y teclado (ADR 188,
   falta probarlo en un celular real).
@@ -745,6 +747,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **Bitácora puesta al día**: pendientes reales en §9, tareas y funciones que faltaban en §2, cómo van las migraciones en §2.3 y actualizaciones anteriores de la app en §12. |
 | 2026-12-31 | **App: un pedido de materiales entra una sola vez** aunque se corte la señal (ADR 192, migración `20261231002000`, aplicada en producción); por EAS. |
 | 2026-12-31 | **Pedir más días** para una herramienta prestada, desde la app (ADR 195, migración `20261231003000`, aplicada en producción), la **letra del panel en la app** (ADR 194) y herramientas de armar y probar la app al día (Vitest 4). App por EAS. |
+| 2026-12-31 | **Acceso a datos por tema e índices** (ADR 196, migración `20261231004000`, aplicada en producción): los dos archivos largos del panel pasan a 21 temas cada uno, sin cambios a la vista, y seis índices medidos. Últimos puntos de la auditoría técnica. |
 
 ## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
 De la más nueva a la más vieja. La última está en §2.
