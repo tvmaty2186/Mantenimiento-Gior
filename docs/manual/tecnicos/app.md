@@ -171,6 +171,7 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | Buscar actualizaciones | Busca una versión nueva de la app y la baja (ADR 064) | Siempre |
 | Actualizar ahora | Reinicia la app con la versión nueva | Cuando ya bajó una versión nueva (en lugar de Buscar actualizaciones) |
 | Cambiar empresa | Vuelve a "Elegí la empresa" | Si tenés más de una empresa |
+| Privacidad | Abre en el navegador la política de privacidad: qué datos se guardan, para qué y cómo pedir que se borren (ADR 201) | Siempre |
 | Modo sol: prender / Modo sol: apagar | Alto contraste para usar al sol: fondo blanco, letras negras y más grandes, bordes gruesos. La app se reinicia para aplicarlo y lo recuerda (ADR 180) | Siempre |
 | Salir | Pregunta "¿Salir de la app?" (lo que no se mandó queda en el celular) y cierra la sesión | Siempre |
 | Versión del sistema: (versión) | Qué versión de la app tenés | Siempre, abajo |
@@ -321,8 +322,9 @@ Se responden dentro de la OT, en la tarjeta de cada formulario (ADR 149). Ya no 
 
 ### Dejar que la ubicación se mande con la app cerrada
 1. En el **Inicio**, tocá **Permitir ubicación** (aparece con el aviso amarillo).
-2. El celular pregunta por la ubicación: tocá **Mientras se usa la app**.
-3. Se abre la pantalla de permisos: elegí **Permitir todo el tiempo** y volvé con ←.
+2. Leé el aviso **Tu ubicación en el trabajo** y tocá **Acepto** (con **Ahora no** se cierra y no se pide nada).
+3. El celular pregunta por la ubicación: tocá **Mientras se usa la app**.
+4. Se abre la pantalla de permisos: elegí **Permitir todo el tiempo** y volvé con ←.
 **Resultado:** el aviso amarillo desaparece y en la barra del celular queda "Compartís tu ubicación en el horario de
 trabajo.". Desde ahí la ubicación se manda cada 2 minutos (o lo que diga la empresa) en el horario de trabajo,
 aunque cierres la app. Al tocar **Salir** se deja de mandar.

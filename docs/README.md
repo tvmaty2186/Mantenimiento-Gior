@@ -28,6 +28,7 @@ se lee la sección que corresponde; si una decisión cambia, se actualiza el doc
 | 12 | [Puesta en marcha](12-puesta-en-marcha.md) | Cuentas, secretos, publicar la base, primer usuario, panel en Vercel |
 | 13 | [Manual y material para videos](13-manual-y-material-para-videos.md) | Manual técnico de usuario (`manual/`), material para los videos tutoriales |
 | – | [Integraciones pendientes](integraciones/) | Servicios externos estudiados y todavía no construidos: [sensores IoT de ESP Design](integraciones/espdesign-sensores.md) |
+| – | [Google Play](google-play/README.md) | Textos, imágenes y respuestas para publicar la app |
 | – | [Decisiones (ADR)](decisiones/) | Registro de decisiones de arquitectura y sus motivos |
 
 ## Resumen en pocas líneas

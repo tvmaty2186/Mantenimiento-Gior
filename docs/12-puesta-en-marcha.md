@@ -66,4 +66,4 @@ Settings → Git conectar el repositorio.
 ## 6. Después
 - Correo propio para invitaciones (Supabase → Authentication → SMTP), por ejemplo Resend: el correo incluido manda pocos por hora.
 - Copias de seguridad: cada madrugada al Google Drive del dueño (ADR 178, [cómo se instalan y se recuperan](copias/README.md)).
-- App de técnicos: se arma con Expo en `apps/mobile` y se reparte por **prueba interna** de Google Play (hasta 100 personas).
+- App de técnicos: se arma con Expo en `apps/mobile` y se reparte por **prueba interna** de Google Play (hasta 100 personas): pasos y respuestas en [google-play](google-play/README.md).

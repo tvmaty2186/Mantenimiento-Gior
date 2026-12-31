@@ -4,6 +4,7 @@ import { ANCHOS, controlarAccesibilidad, esperarSinProblemas, ingresar, diaRelat
 /** Controles de diseño del doc 11 §13 en cada ancho de pantalla. */
 const PANTALLAS = [
   { ruta: '/ingresar', nombre: 'Ingresar', conSesion: false },
+  { ruta: '/privacidad', nombre: 'Política de privacidad (sin ingresar, ADR 201)', conSesion: false },
   { ruta: '/admin', nombre: 'Inicio', conSesion: true },
   { ruta: '/admin/configuracion', nombre: 'Configuración', conSesion: true },
   { ruta: '/admin/ayuda', nombre: 'Ayuda', conSesion: true },

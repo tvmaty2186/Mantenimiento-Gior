@@ -28,7 +28,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 | Panel web publicado | Vercel | https://mantenimiento-gior.vercel.app | Entra con GitHub; proyecto `mantenimiento-gior` |
 | App del celular (compilar, APK, actualizaciones) | Expo / EAS | https://expo.dev/accounts/maty2186/projects/gior-tecnicos | `maty2186`, entra con GitHub |
 | Avisos push en Android | Firebase (Google) | https://console.firebase.google.com/project/gior-tecnicos | Cuenta de Google del dueño |
-| Publicar app Android | Google Play Console | https://play.google.com/console | Cuenta personal `MATY2186` (ya pagada) |
+| Publicar app Android | Google Play Console | https://play.google.com/console | Cuenta personal `MATY2186` (ya pagada). Pasos, textos e imágenes en `docs/google-play/` (ADR 201) |
 | Mapas | OpenStreetMap | https://tile.openstreetmap.org | Sin cuenta (gratis) |
 | Errores del sistema para arreglar | GitHub Issues | https://github.com/tvmaty2186/Mantenimiento-Gior/issues?q=label%3Aerror-automatico | Etiqueta `error-automatico` (ADR 064) |
 | Quién programa | Claude Code (en la nube) | https://claude.ai/code | Cuenta de Claude del dueño (ver §2.1) |
@@ -759,6 +759,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **Revisión de la app: devolución de herramientas** (ADR 198, segunda vuelta): recorrido nuevo de pedir más días, firmar y objetar devoluciones. En entregas y devoluciones, el aviso de firma o motivo que falta sale al lado del recuadro. Por EAS. |
 | 2026-12-31 | **Revisión de la app tarea por tarea** (ADR 198): herramienta `apps/mobile/revision/` (Supabase de mentira y recorridos con captura por paso). Arreglos: error crudo del GPS, orden de "Lo que sigue", estado A medias/Completo del formulario, ayuda de la OT pausada. Por EAS. |
 | 2026-12-31 | **App: el teclado ya no tapa el botón de abajo** ni el casillero que se escribe (corrección del ADR 188, con captura de un celular real): la barra de Android se descontaba dos veces. Vale para todas las pantallas; por EAS. |
+| 2026-12-31 | **Google Play** (ADR 201): política de privacidad pública en `/privacidad`, aviso antes del permiso de ubicación, ícono propio, menos permisos y todo lo que piden los formularios en `docs/google-play/`. Falta que el dueño cree la app en Play Console y grabe el video. |
 
 ## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
 De la más nueva a la más vieja. La última está en §2.

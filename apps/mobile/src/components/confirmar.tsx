@@ -10,6 +10,8 @@ export interface PedidoConfirmacion {
   texto?: string;
   /** Texto del botón que hace la acción ("Borrar tarea", "Salir"). */
   si: string;
+  /** Texto del botón para no seguir; si no se pone, "Cancelar". */
+  no?: string;
   /** Acción que borra o que no se puede deshacer: el botón va en rojo. */
   peligro?: boolean;
 }
@@ -51,7 +53,7 @@ export function useConfirmar(): [ReactNode, (p: PedidoConfirmacion) => Promise<b
               {pedido?.si ?? textos.botones.confirmar}
             </Boton>
             <Boton variante="secundario" onPress={() => cerrar(false)}>
-              {textos.botones.cancelar}
+              {pedido?.no ?? textos.botones.cancelar}
             </Boton>
           </View>
         </Pressable>

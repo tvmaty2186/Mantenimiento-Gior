@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
@@ -9,6 +9,7 @@ import { useActualizaciones, type EstadoActualizacion } from '@/lib/actualizacio
 import { versionApp } from '@/lib/errores';
 import { useSinLeer } from '@/lib/notificaciones';
 import { useSesion } from '@/lib/sesion';
+import { PANEL_URL } from '@/utils/perfil';
 import { Aviso } from './aviso';
 import { useConfirmar } from './confirmar';
 import { cambiarModoSol } from '@/lib/modo-sol';
@@ -169,6 +170,7 @@ export function MenuOpciones() {
         ) : null}
         {/* Alto contraste para leer al sol (ADR 180): un toque y la app se vuelve a abrir así. */}
         <Opcion texto={modoSol ? textos.tecnicos.apagarModoSol : textos.tecnicos.prenderModoSol} activa={modoSol} onPress={() => void cambiarModoSol()} />
+        <Opcion texto={textos.botones.privacidad} onPress={() => void Linking.openURL(`${PANEL_URL}/privacidad`)} />
         <Opcion
           texto={textos.botones.salir}
           peligro

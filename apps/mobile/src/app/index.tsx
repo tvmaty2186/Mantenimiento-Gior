@@ -3,7 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { horaLatina } from '@gior/shared';
+import { AVISO_UBICACION, horaLatina } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
@@ -15,6 +15,7 @@ import { useCola } from '@/lib/cola';
 import { misOrdenesGuardadas } from '@/lib/datos';
 import { misPermisos, resumenApp } from '@/lib/inicio';
 import { miPerfil } from '@/lib/perfil';
+import { useConfirmar } from '@/components/confirmar';
 import { usePermisoUbicacionSiempre } from '@/lib/seguimiento';
 import { usePermisoAvisos } from '@/lib/avisos';
 import { useSesion } from '@/lib/sesion';
@@ -50,6 +51,17 @@ export default function Inicio() {
   const visita = useMemo(() => visitaConCola(visitaBase, cola), [visitaBase, cola]);
   // Sin el permiso "Todo el tiempo" la ubicación solo se manda con la app abierta (ADR 090).
   const ubicacion = usePermisoUbicacionSiempre(empresa?.id ?? null);
+  // Antes del cartel del celular se dice qué se recopila y para qué, y se acepta acá (lo exige Google Play, ADR 201).
+  const [dialogo, confirmar] = useConfirmar();
+  const pedirUbicacion = async () => {
+    const acepta = await confirmar({
+      titulo: textos.titulos.avisoUbicacion,
+      texto: AVISO_UBICACION.join('\n\n'),
+      si: textos.botones.aceptoTerminos,
+      no: textos.botones.ahoraNo,
+    });
+    if (acepta) await ubicacion.pedir();
+  };
   // Sin avisos no se entera de las OT asignadas (ADR 130): va primero y en rojo.
   const avisos = usePermisoAvisos(empresa?.id ?? null);
 
@@ -161,10 +173,11 @@ export default function Inicio() {
           </Boton>
         </>
       ) : null}
+      {dialogo}
       {ubicacion.falta ? (
         <>
           <Aviso tono="alerta">{textos.mensajes.ubicacionSiempre}</Aviso>
-          <Boton onPress={() => void ubicacion.pedir()}>{textos.botones.permitirUbicacion}</Boton>
+          <Boton onPress={() => void pedirUbicacion()}>{textos.botones.permitirUbicacion}</Boton>
         </>
       ) : null}
 
