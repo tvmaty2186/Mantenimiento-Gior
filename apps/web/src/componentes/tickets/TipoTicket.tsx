@@ -12,12 +12,12 @@ export function EtiquetaTipo({ tipo, texto = TIPO_TICKET[tipo] }: { tipo: TipoTi
   return (
     <span
       className={cx(
-        'inline-flex h-7 max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-sm font-semibold',
+        'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-sm font-semibold',
         tipo === 'tecnico' ? 'border-marca bg-marca-suave text-marca' : 'border-borde-campo bg-superficie text-texto-2',
       )}
     >
       <Icono aria-hidden="true" className="size-4 shrink-0" />
-      <span className="truncate">{texto}</span>
+      <span>{texto}</span>
     </span>
   );
 }
