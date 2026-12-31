@@ -167,8 +167,8 @@ test.describe('Órdenes de trabajo', () => {
     await expect(pedidos.getByRole('link', { name: 'SOL-000008' }).first()).toHaveAttribute('href', '/admin/solicitudes/sol-8');
     await page.goto('/admin/ordenes/ot-6');
     await expect(page.getByRole('region', { name: 'Materiales pedidos' })).toHaveCount(0);
-    await page.goto('/admin/ordenes');
-    await page.getByRole('searchbox').first().fill('termica tablero');
-    await expect(page.getByText('Cambiar térmica del tablero').first()).toBeVisible();
+    await page.goto('/admin/ordenes?todas=1');
+    await page.getByRole('searchbox').first().fill('perdida lavavajillas');
+    await expect(page.getByText('Revisar pérdida del lavavajillas').first()).toBeVisible();
   });
 });
