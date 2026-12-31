@@ -397,11 +397,11 @@ El ancho mínimo de cada columna incluye el botón de autofiltro de 44 px y crec
 - [ ] Una acción principal clara; destructivas con confirmación.
 - [ ] Accesible con teclado y lector de pantalla; contraste AA (axe sin errores).
 - [ ] Capturas de antes/después adjuntas.
-- [ ] **Recorrido de punta a punta con datos** (ADR 194): no alcanza con mirar la pantalla quieta. Se hace la tarea
+- [ ] **Recorrido de punta a punta con datos** (ADR 196): no alcanza con mirar la pantalla quieta. Se hace la tarea
       entera como la haría el técnico o el encargado (escribir, equivocarse, corregir, agregar otro, borrar, volver
       atrás, mandar) y se saca una captura por paso. En cada paso: ¿sabe qué hacer ahora? ¿ve que lo que hizo quedó?
 - [ ] **Listas que se cargan a mano** (materiales, renglones de un pedido, ítems): cada renglón se **confirma** y queda
-      como una línea con **Editar** y **Quitar**; recién ahí aparece **Agregar otro** (`useRenglones`, ADR 194).
+      como una línea con **Editar** y **Quitar**; recién ahí aparece **Agregar otro** (`useRenglones`, ADR 196).
 - [ ] Toda acción que guarda o suma algo deja una señal visible de que quedó (renglón con tilde, aviso, cambio de estado).
 
 ---

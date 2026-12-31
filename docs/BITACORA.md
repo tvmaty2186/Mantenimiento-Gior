@@ -84,7 +84,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  **Última:** 31/12/2026, desde `main` (`71355cc`, **materiales que se confirman**, ADR 194), con `eas-cli` (grupo `e04c1b7c`).
+  **Última:** 31/12/2026, desde `main` (`71355cc`, **materiales que se confirman**, ADR 196), con `eas-cli` (grupo `e04c1b7c`).
   Las anteriores están en §12. Al publicar otra: cambiar esta línea y pasar la vieja a §12.
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
@@ -378,7 +378,7 @@ pendiente y lo que espera al dueño está en §9.
   la app ni recordárselo.
 - Ser proactivo: proponer y hacer lo que convenga. Cuidar el diseño: antes de entregar, sacar capturas a 390 y a
   1440 y mirarlas, y **hacer la tarea de punta a punta con datos**, como el técnico, con una captura por paso
-  (doc 11 §13, ADR 194). Mirar la pantalla quieta no alcanza.
+  (doc 11 §13, ADR 196). Mirar la pantalla quieta no alcanza.
 - Avisos y listas: tarjetas de color con ícono, agrupadas por día, con lo no leído resaltado (ADR 161 y 182).
 - **Toda lista desplegable tiene buscador.**
 - El **Encargado de local es un cliente interno:** el portal le habla en palabras simples y sin datos técnicos.
@@ -453,7 +453,7 @@ pendiente y lo que espera al dueño está en §9.
 - Pedir materiales: unidad elegida de una lista de 35, con buscador; cada pedido entra una sola vez aunque se
   reintente (ADR 189 y 192).
 - Materiales (en la OT, en Pedir y en el informe): cada uno se **confirma** y queda como renglón con Editar y Quitar
-  (`useRenglones`, ADR 194). Toda lista que se carga a mano usa este patrón.
+  (`useRenglones`, ADR 196). Toda lista que se carga a mano usa este patrón.
 - Herramientas y EPP: **Pedir más días** de un préstamo; el pañol contesta desde la ficha (ADR 195).
 - Letra Atkinson, la del panel: usar `Text` y `TextInput` de `@/components/texto` (ADR 194).
 - Informe diario (ADR 144): tareas propias con materiales y pedido (ADR 150 y 151) y "Tus locales" primero (ADR 189).
@@ -743,7 +743,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **OT más simple** (ADR 191): la misma firma del local en app, panel y portal; sin comentarios en la OT; la app sin Datos de la OT ni Técnicos asignados, y Fotos y archivos solo para ver. |
 | 2026-12-31 | **Bitácora ordenada:** el §10 pasó a estar por tema (cómo se trabaja, cómo se publica, mapa por tema, datos cargados, lo que se sacó y lo abierto). El detalle por fecha quedó en `docs/bitacora/detalle-diciembre-2026.md`. |
 | 2026-12-31 | **Sin Comentarios del trabajo** (ADR 193): la app cierra la OT sin esa tarjeta; el panel los muestra solo en OT viejas. Sin migraciones. App por EAS. |
-| 2026-12-31 | **Materiales que se confirman** (ADR 194): en la OT, en Pedir y en el informe, cada material se confirma y queda como renglón. Doc 11 §13 suma el recorrido de punta a punta con datos. App por EAS. |
+| 2026-12-31 | **Materiales que se confirman** (ADR 196): en la OT, en Pedir y en el informe, cada material se confirma y queda como renglón. Doc 11 §13 suma el recorrido de punta a punta con datos. App por EAS. |
 | 2026-12-30 | **Resto de la auditoría técnica** (ADR 186, migración `20261230007000`): pantallas que piden solo lo que muestran, política de contenido, contraseñas fáciles rechazadas, revisor de código en CI, limpieza del registro de tareas y pruebas que no fallan a la madrugada. Primera recuperación completa de una copia: salió bien. |
 | 2026-12-31 | **APK nueva** (build `b7cde36d`, versión 1.1.0): `/app` baja la nueva; vence el 14/01/2027. Se arma con `eas-cli build` y la llave de Expo del entorno. |
 | 2026-12-31 | **Bitácora puesta al día**: pendientes reales en §9, tareas y funciones que faltaban en §2, cómo van las migraciones en §2.3 y actualizaciones anteriores de la app en §12. |

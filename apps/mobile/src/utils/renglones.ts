@@ -2,7 +2,7 @@ import { textos } from '@gior/ui/textos';
 import { leerNumero } from './numeros';
 
 /**
- * Renglones de materiales que se confirman de a uno (ADR 194): mientras se escribe, el renglón está abierto con sus
+ * Renglones de materiales que se confirman de a uno (ADR 196): mientras se escribe, el renglón está abierto con sus
  * campos y **Confirmar**; confirmado, queda como una línea ("1 l · Pintura blanca") con **Editar** y **Quitar**.
  * Se usa en el cierre de la OT, en Pedir materiales y en las tareas del informe diario. Acá, la lógica sin efectos.
  */

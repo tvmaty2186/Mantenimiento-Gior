@@ -550,7 +550,7 @@ export default function Informe() {
   );
 }
 
-/** Materiales de la tarea: cada uno se confirma y queda como renglón (ADR 194). */
+/** Materiales de la tarea: cada uno se confirma y queda como renglón (ADR 196). */
 function MaterialesTarea({
   lista, poner, ponerMaterial,
 }: {

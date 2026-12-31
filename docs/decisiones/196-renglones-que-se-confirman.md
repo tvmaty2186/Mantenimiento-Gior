@@ -1,4 +1,4 @@
-# ADR 194 – Los materiales se confirman de a uno y quedan como renglón
+# ADR 196 – Los materiales se confirman de a uno y quedan como renglón
 
 **Fecha:** 2026-12-31 · **Estado:** aceptada
 

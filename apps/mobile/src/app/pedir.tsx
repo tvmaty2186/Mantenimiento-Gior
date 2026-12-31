@@ -66,7 +66,7 @@ export default function Pedir() {
   }, [empresa]);
 
   const cambiar = (i: number, cambio: Partial<RenglonPedido>) => setRenglones((rs) => rs.map((r, j) => (j === i ? { ...r, ...cambio } : r)));
-  // Cada renglón se confirma y queda como una línea (ADR 194).
+  // Cada renglón se confirma y queda como una línea (ADR 196).
   const filas = useRenglones({
     lista: renglones,
     poner: setRenglones,
