@@ -39,7 +39,7 @@ Siempre en el mismo orden, sea cual sea el estado:
 2. La barra de pasos (Nueva → Asignada → En curso → Para validar → Validada) y los botones de lo que sigue (por ejemplo
    **Validar** o **Devolver**). La insignia de estado solo aparece aparte si la OT está pausada, devuelta o cancelada.
 3. **Técnicos asignados** y **Proveedor** a la izquierda; **Datos de la OT** a la derecha (en pantallas grandes).
-4. Lo que contó el local, equipos, formularios, repuestos, cierre, conformidad, fotos y archivos e historial. La OT no tiene comentarios: todo lo que haya que decir va en la **Descripción** (ADR 191).
+4. Lo que contó el local, equipos, formularios, materiales pedidos, repuestos, cierre, conformidad, fotos y archivos e historial. La OT no tiene comentarios: todo lo que haya que decir va en la **Descripción** (ADR 191).
 5. Al pie, separado y en rojo discreto: **Cancelar OT**. Al tocarlo se abre el motivo y la confirmación; **Cancelar** lo cierra sin hacer nada.
 
 **Un solo modo de guardar:** los técnicos se guardan solos al elegirlos y los **Datos de la OT** también: al cambiar un
@@ -66,6 +66,7 @@ campo, debajo dice "Guardando…" y después "Guardado". Ya no hay botón **Guar
 | Sin señal · hecho en el celular el (fecha y hora) | Insignia y texto | El técnico lo hizo sin señal: la hora del renglón es cuando llegó y esta es cuando lo hizo | Si se hizo sin señal |
 | Ver en el mapa | Enlace | Abre la posición en OpenStreetMap, en otra pestaña | Si el paso tiene ubicación |
 
+| Materiales pedidos | Sección | Lo que se pidió para la OT, un renglón por material: cantidad, nombre, aclaración, estado del pedido, **Urgente** y el número, que abre el pedido (ADR 199). Datos demo: OT-1, con lo de SOL-000008 | No se pidió nada, o sin permiso para ver esos pedidos |
 | Repuestos usados | Sección | Los egresos de stock cargados a la OT: artículo, cantidad, depósito y fecha. Si no hay: "Todavía no se cargó ningún repuesto a esta OT." | Sin permiso `stock.ver` |
 | Cierre del técnico | Sección | Lo que el técnico mandó al finalizar desde la app (ADR 149): quién y cuándo, **Comentarios del trabajo** (solo en OT cerradas antes del 31/12/2026: la app ya no los pide, ADR 193), **Materiales usados** (cantidad, unidad y nombre; los que salieron de lo entregado llevan la insignia **Entregado**, los demás los escribió a mano), **Sin firma del local** con el motivo si no firmó nadie (si firmó, la firma está en **Conformidad**) y **Firma del técnico** | OT que no se finalizó desde la app nueva |
 | Registrar repuesto | Botón | Abre **Registrar movimiento** con la OT ya elegida (ver la ficha de Stock) | Sin `stock.mover` o con la OT validada o cancelada |

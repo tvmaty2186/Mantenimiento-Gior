@@ -157,4 +157,18 @@ test.describe('Órdenes de trabajo', () => {
     await page.goto('/admin/ordenes/ot-1');
     await expect(page.getByRole('region', { name: 'Cierre del técnico' })).toHaveCount(0);
   });
+
+  test('la ficha muestra lo que se pidió para la OT, y se busca sin tildes (ADR 199)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/ordenes/ot-1');
+    const pedidos = page.getByRole('region', { name: 'Materiales pedidos' });
+    await expect(pedidos.getByRole('listitem')).toHaveCount(2);
+    await expect(pedidos).toContainText('10 u · Cinta aisladora');
+    await expect(pedidos.getByRole('link', { name: 'SOL-000008' }).first()).toHaveAttribute('href', '/admin/solicitudes/sol-8');
+    await page.goto('/admin/ordenes/ot-6');
+    await expect(page.getByRole('region', { name: 'Materiales pedidos' })).toHaveCount(0);
+    await page.goto('/admin/ordenes');
+    await page.getByRole('searchbox').first().fill('termica tablero');
+    await expect(page.getByText('Cambiar térmica del tablero').first()).toBeVisible();
+  });
 });

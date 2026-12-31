@@ -1395,6 +1395,7 @@ export const textos = {
     etiquetasQr: 'Etiquetas QR',
     etiquetasHerramientas: 'Etiquetas de herramientas',
     repuestosUsados: 'Repuestos usados',
+    materialesPedidos: 'Materiales pedidos',
     repuestosPorLocal: 'Repuestos usados por local',
     errores: 'Errores del sistema',
     detalleError: 'Detalle del error',

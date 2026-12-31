@@ -1,5 +1,6 @@
 'use client';
 
+import { coincideTexto } from '@gior/shared';
 import {
   useCallback,
   useEffect,
@@ -919,7 +920,7 @@ export function MenuAutofiltro<F>({
     };
   }, [alCerrar, ancla]);
 
-  const visibles = valores.filter((v) => v.toLowerCase().includes(busqueda.toLowerCase()));
+  const visibles = valores.filter((v) => coincideTexto(v, busqueda));
   const todos = visibles.every((v) => elegidos.has(v));
 
   const aplicar = () => {

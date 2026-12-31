@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { nombreUnidad } from '@gior/shared';
+import { coincideTexto, nombreUnidad } from '@gior/shared';
 import * as Crypto from 'expo-crypto';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -75,6 +75,12 @@ export default function Pedir() {
     problema: problemaRenglonPedido,
   });
 
+  /** Desde una OT vuelve a esa OT, donde queda la lista de lo pedido (ADR 199); si no, a Mis pedidos. */
+  const terminar = (operacion: string, params: { creada?: string; enCola?: string; fotoFallo?: string }) => {
+    if (ot) router.dismissTo({ pathname: '/ot/[id]', params: { id: ot, pedido: operacion, ...params } });
+    else router.replace({ pathname: '/materiales', params });
+  };
+
   const enviar = async () => {
     if (!empresa) return;
     const lista = filas.listoParaMandar();
@@ -105,8 +111,11 @@ export default function Pedir() {
             // Si la foto no se puede copiar, el pedido igual se guarda.
           }
         }
-        encolar(sesion.user.id, { tipo: 'pedido', operacion, ...datos, fotos: copias });
-        router.replace({ pathname: '/materiales', params: { enCola: '1' } });
+        const lineas = lista
+          .filter((r) => r.descripcion.trim())
+          .map((r) => lineaMaterial(r.cantidad, articulos.find((a) => a.id === r.articuloId)?.unidad ?? r.unidad, r.descripcion));
+        encolar(sesion.user.id, { tipo: 'pedido', operacion, ...datos, renglones: lineas, fotos: copias });
+        terminar(operacion, { enCola: '1' });
         return;
       }
       // Las fotos se suben a la solicitud ya creada; si alguna falla, el pedido igual queda hecho.
@@ -118,7 +127,7 @@ export default function Pedir() {
           fallo = true;
         }
       }
-      router.replace({ pathname: '/materiales', params: { creada: '1', ...(fallo ? { fotoFallo: '1' } : {}) } });
+      terminar(operacion, { creada: '1', ...(fallo ? { fotoFallo: '1' } : {}) });
     } catch (e) {
       setError(mensajeError(e));
       setEnviando(false);
@@ -159,10 +168,10 @@ export default function Pedir() {
         ))}
       </View>
       {renglones.map((r, i) => {
-        const buscado = r.descripcion.trim().toLowerCase();
+        const buscado = r.descripcion.trim();
         const sugeridos =
           !r.articuloId && buscado.length >= 2
-            ? articulos.filter((a) => a.nombre.toLowerCase().includes(buscado) || a.codigo?.toLowerCase().includes(buscado)).slice(0, 5)
+            ? articulos.filter((a) => coincideTexto([a.codigo, a.nombre], buscado)).slice(0, 5)
             : [];
         const elegido = r.articuloId ? articulos.find((a) => a.id === r.articuloId) : undefined;
         if (i !== filas.abierto) {

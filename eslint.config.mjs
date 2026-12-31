@@ -26,6 +26,11 @@ export default tseslint.config(
       'no-eval': 'error',
       'use-isnan': 'error',
       eqeqeq: ['error', 'always', { null: 'ignore' }],
+      // Los buscadores no miran tildes ni mayúsculas (ADR 199).
+      'no-restricted-syntax': ['error', {
+        selector: "CallExpression[callee.property.name='includes'][callee.object.callee.property.name=/^to(Locale)?LowerCase$/]",
+        message: "Para buscar usá coincideTexto de '@gior/shared': no mira tildes ni mayúsculas (ADR 199).",
+      }],
     },
   },
   // En la app, todo texto lleva la letra del sistema (ADR 194).

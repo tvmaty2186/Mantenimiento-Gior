@@ -23,3 +23,4 @@ export * from './informe';
 export * from './cuadrillas';
 export * from './en-vivo';
 export * from './vehiculos';
+export * from './buscar';

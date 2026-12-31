@@ -8,6 +8,7 @@
  *     npx expo export --platform web --output-dir <carpeta>
  *   node revision/recorridos.cjs <carpeta> <carpeta de capturas>
  */
+const ARTICULOS = [{ id: 'art1', codigo: 'PIN-01', nombre: 'Pintura látex blanca 4 l', categoria: 'insumo', unidad: 'u', foto_archivo_id: null }, { id: 'art2', codigo: 'ROD-01', nombre: 'Rodillo 22 cm', categoria: 'herramienta', unidad: 'u', foto_archivo_id: null }, { id: 'art3', codigo: 'TER-04', nombre: 'Térmica 4x25 A tetrapolar', categoria: 'repuesto', unidad: 'u', foto_archivo_id: null }];
 const fs = require('fs');
 const path = require('path');
 
@@ -89,10 +90,10 @@ function crear(est) {
     materiales_entregados_ot: () => [],
     pedido_de_ot: () => null,
     guardar_respuesta_formulario: () => 2,
-    catalogo_solicitudes: () => [{ id: 'art1', codigo: 'PIN-01', nombre: 'Pintura látex blanca 4 l', categoria: 'insumo', unidad: 'u', foto_archivo_id: null }, { id: 'art2', codigo: 'ROD-01', nombre: 'Rodillo 22 cm', categoria: 'herramienta', unidad: 'u', foto_archivo_id: null }],
+    catalogo_solicitudes: () => ARTICULOS,
     pedir_materiales: (a) => {
       const id = `s${Date.now()}`;
-      est.solicitudes.unshift({ id, numero: sigNum(), categoria: a.p_categoria, estado: 'nueva', urgente: a.p_urgente, creado_en: new Date().toISOString(), solicitud_items: a.p_items.map((i, n) => ({ id: `${id}-${n}`, descripcion: i.descripcion ?? 'Artículo del pañol', observaciones: i.observaciones, cantidad: i.cantidad, unidad: i.unidad ?? 'u', orden: n })) });
+      est.solicitudes.unshift({ id, numero: sigNum(), categoria: a.p_categoria, ot_id: a.p_ot ?? null, estado: 'en_panol', urgente: a.p_urgente, creado_en: new Date().toISOString(), solicitud_items: a.p_items.map((i, n) => ({ id: `${id}-${n}`, descripcion: i.descripcion ?? ARTICULOS.find((x) => x.id === i.articulo_id)?.nombre ?? 'Artículo del pañol', observaciones: i.observaciones, cantidad: i.cantidad, unidad: i.unidad ?? 'u', orden: n })) });
       est.llamadas.push({ pedir: a });
       return id;
     },
@@ -119,7 +120,10 @@ function crear(est) {
     if (nombre === 'terminos_aceptaciones') return [{ id: 't1' }];
     if (nombre === 'ordenes_trabajo') return id ? est.ots.filter((o) => o.id === id).map((o) => ({ ...o, ot_equipos: [] })) : est.ots;
     if (nombre === 'ot_formularios') return [{ id: 'v1', formularios: { nombre: 'Trabajo realizado' }, formulario_versiones: { definicion: FORM } }];
-    if (nombre === 'solicitudes') return est.solicitudes;
+    if (nombre === 'solicitudes') {
+      const ot = q.get('ot_id')?.replace('eq.', '');
+      return ot ? est.solicitudes.filter((s) => s.ot_id === ot).reverse() : est.solicitudes;
+    }
     if (nombre === 'notificaciones') {
       if (metodo === 'PATCH') { est.avisos.forEach((a) => { if (!id || a.id === id) a.leida_en = new Date().toISOString(); }); return []; }
       return id ? est.avisos.filter((a) => a.id === id) : est.avisos;

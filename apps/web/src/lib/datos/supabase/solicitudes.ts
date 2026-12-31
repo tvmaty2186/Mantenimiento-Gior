@@ -90,6 +90,22 @@ export const solicitudesSupabase = {
     };
   },
 
+  async pedidosDeOt(empresaId, otId) {
+    const sb = await clienteServidor();
+    const { data, error } = await sb
+      .from('solicitudes')
+      .select('id, numero, estado, urgente, solicitud_items (id, orden, descripcion, observaciones, unidad, cantidad)')
+      .eq('empresa_id', empresaId)
+      .eq('ot_id', otId)
+      .order('numero')
+      .limit(200);
+    if (error) throw error;
+    return ((data ?? []) as any[]).map((f) => ({
+      id: f.id, numero: Number(f.numero), estado: f.estado, urgente: f.urgente,
+      items: itemsSolicitud(f).map(({ id, descripcion, observaciones, unidad, cantidad }) => ({ id, descripcion, observaciones, unidad, cantidad })),
+    }));
+  },
+
   async puedoAprobarSolicitud(_empresaId, id) {
     const sb = await clienteServidor();
     const { data, error } = await sb.rpc('puedo_aprobar_solicitud', { p_solicitud: id });

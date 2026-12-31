@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { textos } from '@gior/ui/textos';
 import { Boton } from './boton';
 import { Text } from '@/components/texto';
 import { abiertoInicial, cerrarAbierto } from '@/utils/renglones';
-import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
+import type { EstadoSolicitud } from '@/utils/materiales';
+import { ALTO_TACTIL, colores, espacio, letra, type Tono } from '@/theme';
 
 /**
  * Renglones que se confirman de a uno (ADR 196): el abierto muestra sus campos con **Confirmar** y **Quitar**;
@@ -82,6 +83,36 @@ export function RenglonConfirmado({ linea, detalle, alEditar, alQuitar }: { line
   );
 }
 
+type Icono = ComponentProps<typeof Ionicons>['name'];
+
+export const ICONO_PEDIDO: Record<EstadoSolicitud, Icono> = {
+  nueva: 'time-outline',
+  en_panol: 'time-outline',
+  en_compras: 'cart-outline',
+  para_retirar: 'bag-check-outline',
+  entregada: 'checkmark-circle',
+  rechazada: 'close-circle',
+  cancelada: 'close-circle-outline',
+};
+
+/** Un material ya pedido (ADR 199): la línea igual que en Materiales usados y, abajo, cómo va. No se edita. */
+export function RenglonPedidoOt({ linea, detalle, tono, icono, estado, progreso }: {
+  linea: string; detalle?: string | null; tono: Tono; icono: Icono; estado: string; progreso?: string | null;
+}) {
+  const color = tono === 'neutro' ? colores.texto2 : colores[tono];
+  return (
+    <View style={estilos.confirmado}>
+      <Ionicons name={icono} size={22} color={color} />
+      <View style={estilos.textos}>
+        <Text style={estilos.linea}>{linea}</Text>
+        {detalle ? <Text style={estilos.detalle}>{detalle}</Text> : null}
+        <Text style={[estilos.estado, { color }]}>{estado}</Text>
+        {progreso ? <Text style={estilos.detalle}>{progreso}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
 /** Pie del renglón abierto: qué falta (si tocó Confirmar a medias), y Confirmar / Quitar en una línea. */
 export function PieRenglonAbierto({ error, alConfirmar, alQuitar }: { error: string | null; alConfirmar: () => void; alQuitar?: () => void }) {
   return (
@@ -135,6 +166,7 @@ const estilos = StyleSheet.create({
   textos: { flex: 1, paddingVertical: espacio.s },
   linea: { fontSize: letra.base, fontWeight: '600', color: colores.texto },
   detalle: { fontSize: letra.chica, color: colores.texto2 },
+  estado: { fontSize: letra.chica, fontWeight: '700' },
   icono: { width: ALTO_TACTIL, height: ALTO_TACTIL, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
   botones: { flexDirection: 'row', gap: espacio.m },
   boton: { flex: 1 },

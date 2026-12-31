@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import type { MiVehiculo } from '@gior/shared';
+import { coincideTexto, type MiVehiculo } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
@@ -59,7 +59,7 @@ export default function EntregarVehiculo() {
     </Pressable>
   );
 
-  const companeros = (d?.companeros ?? []).filter((c) => c.nombre.toLowerCase().includes(buscado.trim().toLowerCase()));
+  const companeros = (d?.companeros ?? []).filter((c) => coincideTexto(c.nombre, buscado));
   return (
     <Pantalla>
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}

@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-31 | tecnicos/app.md, gestion/ficha-ot.md | **Lo pedido, dentro de la OT** (ADR 199): en la app, **Pedido de materiales** muestra un renglón por material con su estado, y al enviar un pedido desde la OT se vuelve a la OT. En el panel, la ficha de la OT suma **Materiales pedidos**. Todos los buscadores encuentran aunque se escriba sin tildes. Rehacer el video de Pedir materiales desde una OT. |
 | 2026-12-31 | tecnicos/app.md | **Entregas y devoluciones** (ADR 198): si falta la firma o el motivo, el aviso sale en rojo al lado del recuadro o del casillero, ya no arriba de todo. Rehacer las capturas de "sin firma" de entregas y devoluciones. |
 | 2026-12-31 | tecnicos/app.md | **Revisión tarea por tarea** (ADR 198): el formulario de la OT dice **A medias** o **Completo** (antes "Borrador"); en una OT pausada la ayuda dice "Para seguir completando, tocá Seguir con la OT."; en el inicio, entre las OT de hoy va primero la más temprana. Rehacer las capturas `completar-ot` y `ot-pausada`. |
 | 2026-12-31 | tecnicos/app.md | **Teclado** (ADR 188): al escribir, el botón de abajo (por ejemplo **Enviar pedido**) queda entero arriba del teclado y el casillero que se completa queda a la vista. |

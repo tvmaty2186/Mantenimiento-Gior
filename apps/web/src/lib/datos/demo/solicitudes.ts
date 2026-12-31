@@ -61,7 +61,7 @@ export const solicitudesDemo = {
     const x = estado().solicitudes.get(id);
     if (!u || !x || x.empresaId !== empresaId || !(await puedeVerSolicitudDemo(x, u.usuarioId))) return null;
     return {
-      ...aSolicitudResumenDemo(x), motivo: x.motivo, otId: null, entregaId: x.entregaId,
+      ...aSolicitudResumenDemo(x), motivo: x.motivo, otId: x.otId ?? null, entregaId: x.entregaId,
       tarea: (() => {
         const t = estado().tareasDiarias.find((y) => y.id === x.tareaId);
         return t ? { id: t.id, fecha: t.fecha, descripcion: t.descripcion, usuarioId: t.usuarioId } : null;
@@ -88,6 +88,20 @@ export const solicitudesDemo = {
       }),
       version: x.version,
     };
+  },
+
+  async pedidosDeOt(empresaId, otId) {
+    const u = await usuarioActual();
+    if (!u) return [];
+    const suyos: SolicitudDemo[] = [];
+    for (const x of estado().solicitudes.values())
+      if (x.empresaId === empresaId && x.otId === otId && (await puedeVerSolicitudDemo(x, u.usuarioId))) suyos.push(x);
+    return suyos
+      .sort((a, b) => a.numero - b.numero)
+      .map((x) => ({
+        id: x.id, numero: x.numero, estado: x.estado, urgente: x.urgente,
+        items: x.items.map((i, n) => ({ id: `${x.id}-${n}`, descripcion: i.descripcion, observaciones: i.observaciones, unidad: i.unidad, cantidad: i.cantidad })),
+      }));
   },
 
   async puedoAprobarSolicitud(empresaId, id) {

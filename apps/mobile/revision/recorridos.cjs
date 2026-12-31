@@ -86,6 +86,35 @@ const RECORRIDOS = {
     await paso('mis-pedidos');
   },
 
+  /** Pedir desde una OT (ADR 199): se busca sin tilde y lo pedido queda como lista dentro de la OT; otra vez sin señal. */
+  async 'pedir-desde-la-ot'({ p, paso }) {
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await p.getByText('Pintar pared del salón').first().click(); await espera(p, 2000);
+    await boton(p, 'Iniciar').click(); await espera(p, 2500);
+    const pedir = async () => { await boton(p, 'Pedir materiales').scrollIntoViewIfNeeded(); await boton(p, 'Pedir materiales').click(); await espera(p, 1800); };
+    await pedir();
+    await p.getByLabel(/Qué necesitás/).first().fill('termica tetrapolar'); await espera(p, 600);
+    await paso('busca-sin-tilde');
+    await p.getByText('TER-04 · Térmica 4x25 A tetrapolar').click(); await espera(p, 400);
+    await p.getByLabel('Cantidad').first().fill('2');
+    await boton(p, 'Confirmar').click(); await espera(p, 400);
+    await boton(p, 'Agregar otro').click(); await espera(p, 400);
+    await p.getByLabel(/Qué necesitás/).last().fill('Lija al agua 180');
+    await p.getByLabel(/Observaciones/).last().fill('La gris');
+    await p.getByLabel('Cantidad').last().fill('5');
+    await boton(p, 'Enviar pedido').click(); await espera(p, 2500);
+    await paso('vuelve-a-la-ot');
+    await boton(p, 'Pedir materiales').scrollIntoViewIfNeeded(); await espera(p, 400);
+    await paso('lista-en-la-ot');
+    await pedir();
+    await p.getByLabel(/Qué necesitás/).first().fill('Enduido');
+    await p.getByLabel('Cantidad').first().fill('1');
+    await p.route('**/rest/v1/rpc/pedir_materiales*', (r) => r.abort('internetdisconnected'));
+    await boton(p, 'Enviar pedido').click(); await espera(p, 2500);
+    await boton(p, 'Pedir materiales').scrollIntoViewIfNeeded(); await espera(p, 400);
+    await paso('sin-senal');
+  },
+
   /** Cargar una tarea en el informe diario con un material. */
   async 'informe-diario'({ p, paso }) {
     await p.goto('https://app.local/'); await espera(p, 2500);

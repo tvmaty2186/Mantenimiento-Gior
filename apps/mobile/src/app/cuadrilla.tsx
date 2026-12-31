@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import type { EstadoMiCuadrilla } from '@gior/shared';
+import { coincideTexto, type EstadoMiCuadrilla } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
@@ -36,8 +36,7 @@ export default function ElegirCuadrilla() {
   // Al sumar, los que ya están en mi cuadrilla no aparecen.
   const lista = useMemo(() => {
     const ya = new Set(datos?.cuadrillas.find((c) => c.cuadrillaId === sumar)?.integrantes.filter((i) => i.hasta === null).map((i) => i.usuarioId));
-    const b = buscar.trim().toLowerCase();
-    return (datos?.companeros ?? []).filter((c) => !ya.has(c.id) && c.nombre.toLowerCase().includes(b));
+    return (datos?.companeros ?? []).filter((c) => !ya.has(c.id) && coincideTexto(c.nombre, buscar));
   }, [datos, sumar, buscar]);
 
   async function enviar() {

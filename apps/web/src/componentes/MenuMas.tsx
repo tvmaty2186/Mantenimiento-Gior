@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
+import { coincideTexto } from '@gior/shared';
 import { clasesBoton, cx, textos } from '@gior/ui';
 
 export interface OpcionMenu {
@@ -60,7 +61,7 @@ export function MenuMas({
     const deseada = alinear === 'izquierda' ? 0 : c.width - w;
     setIzquierda(Math.max(8 - c.left, Math.min(deseada, ancho - 8 - w - c.left)));
   }, [abierto, alinear]);
-  const visibles = (opciones ?? []).filter((o) => o.texto.toLowerCase().includes(buscado.trim().toLowerCase()));
+  const visibles = (opciones ?? []).filter((o) => coincideTexto(o.texto, buscado));
 
   const cerrar = (foco = true) => {
     setAbierto(false);

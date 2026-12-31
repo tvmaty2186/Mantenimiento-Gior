@@ -53,41 +53,57 @@ export function misSolicitudes(empresaId: string, usuarioId: string): Promise<Co
   return conCache(`solicitudes2:${empresaId}:${usuarioId}`, async () => {
     const { data, error } = await supabase
       .from('solicitudes')
-      .select('id, numero, categoria, estado, urgente, creado_en, solicitud_items (id, descripcion, observaciones, cantidad, unidad, orden)')
+      .select(COLUMNAS_SOLICITUD)
       .eq('empresa_id', empresaId)
       .eq('solicitante_id', usuarioId)
       .order('numero', { ascending: false })
       .limit(100);
     if (error) fallo(error);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const filas = (data ?? []) as any[];
-    const cantidades = new Map<string, { entregada: number; enCamino: number }>();
-    if (filas.length > 0) {
-      const { data: c, error: e2 } = await supabase.rpc('cantidades_de_solicitudes', { p_ids: filas.map((f) => f.id) });
-      if (e2) fallo(e2);
-      for (const x of (c ?? []) as Array<{ item_id: string; entregada: number; en_camino: number }>) {
-        cantidades.set(x.item_id, { entregada: Number(x.entregada), enCamino: Number(x.en_camino) });
-      }
-    }
-    return filas.map((f) => ({
-      id: f.id,
-      numero: f.numero,
-      categoria: f.categoria,
-      estado: f.estado,
-      urgente: f.urgente,
-      creadoEn: f.creado_en,
-      items: [...(f.solicitud_items ?? [])]
-        .sort((a: { orden: number }, b: { orden: number }) => a.orden - b.orden)
-        .map((i: { id: string; descripcion: string; observaciones: string | null; cantidad: number; unidad: string }) => ({
-          descripcion: i.descripcion,
-          observaciones: i.observaciones,
-          unidad: i.unidad,
-          cantidad: Number(i.cantidad),
-          entregada: cantidades.get(i.id)?.entregada ?? 0,
-          enCamino: cantidades.get(i.id)?.enCamino ?? 0,
-        })),
-    }));
+    return armarSolicitudes(data ?? []);
   });
+}
+
+/** Lo pedido para una OT, en el orden en que se pidió (ADR 199). La base deja ver los pedidos propios o para uno. */
+export function solicitudesDeOt(otId: string): Promise<ConCache<SolicitudApp[]>> {
+  return conCache(`solicitudesot:${otId}`, async () => {
+    const { data, error } = await supabase.from('solicitudes').select(COLUMNAS_SOLICITUD).eq('ot_id', otId).order('numero').limit(100);
+    if (error) fallo(error);
+    return armarSolicitudes(data ?? []);
+  });
+}
+
+const COLUMNAS_SOLICITUD =
+  'id, numero, categoria, estado, urgente, creado_en, solicitud_items (id, descripcion, observaciones, cantidad, unidad, orden)';
+
+/** Suma a cada renglón lo entregado y lo que está en camino. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function armarSolicitudes(filas: any[]): Promise<SolicitudApp[]> {
+  const cantidades = new Map<string, { entregada: number; enCamino: number }>();
+  if (filas.length > 0) {
+    const { data: c, error: e2 } = await supabase.rpc('cantidades_de_solicitudes', { p_ids: filas.map((f) => f.id) });
+    if (e2) fallo(e2);
+    for (const x of (c ?? []) as Array<{ item_id: string; entregada: number; en_camino: number }>) {
+      cantidades.set(x.item_id, { entregada: Number(x.entregada), enCamino: Number(x.en_camino) });
+    }
+  }
+  return filas.map((f) => ({
+    id: f.id,
+    numero: f.numero,
+    categoria: f.categoria,
+    estado: f.estado,
+    urgente: f.urgente,
+    creadoEn: f.creado_en,
+    items: [...(f.solicitud_items ?? [])]
+      .sort((a: { orden: number }, b: { orden: number }) => a.orden - b.orden)
+      .map((i: { id: string; descripcion: string; observaciones: string | null; cantidad: number; unidad: string }) => ({
+        descripcion: i.descripcion,
+        observaciones: i.observaciones,
+        unidad: i.unidad,
+        cantidad: Number(i.cantidad),
+        entregada: cantidades.get(i.id)?.entregada ?? 0,
+        enCamino: cantidades.get(i.id)?.enCamino ?? 0,
+      })),
+  }));
 }
 
 /**

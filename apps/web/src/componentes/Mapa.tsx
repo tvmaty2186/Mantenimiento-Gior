@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Layers, Minus, Plus, Search } from 'lucide-react';
 import type { Map as MapaLeaflet } from 'leaflet';
 import { Casilla, textos } from '@gior/ui';
-import type { TipoSitio } from '@gior/shared';
+import { coincideTexto, type TipoSitio } from '@gior/shared';
 import { BotonIcono } from './BotonIcono';
 
 /** Clase de punto de interés: un local o un tipo de sitio de la gestión. */
@@ -268,8 +268,7 @@ function Capas({
       document.removeEventListener('keydown', tecla);
     };
   }, [abierto]);
-  const q = buscado.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-  const pasa = (t: string) => !q || t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes(q);
+  const pasa = (t: string) => coincideTexto(t, buscado);
   const apagadas = ocultas.filter((c) => presentes.includes(c)).length;
   return (
     <div ref={caja} className="absolute left-2 top-2 z-[600] max-w-[calc(100%-1rem)]">

@@ -5,13 +5,16 @@ import { Text } from '@/components/texto';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { SelectorUnidad } from '@/components/selector-unidad';
-import { PieRenglonAbierto, RenglonConfirmado, useRenglones } from './renglon-material';
+import { ICONO_PEDIDO, PieRenglonAbierto, RenglonConfirmado, RenglonPedidoOt, useRenglones } from './renglon-material';
 import { lineaMaterial, problemaMaterial } from '@/utils/renglones';
 import { FirmaTrazos } from '@/components/firma-trazos';
 import { Grupo, Opcion } from '@/components/formulario/grupo';
 import { useDeshacer } from '@/components/deshacer';
 import { SEPARACION_BOTONES, colores, espacio, letra } from '@/theme';
 import type { BorradorCierre, MaterialEntregado } from '@/utils/cierre';
+import type { SolicitudApp } from '@/lib/materiales';
+import type { PedidoGuardado } from '@/utils/cola';
+import { ESTADO_SOLICITUD, codigoSolicitud, progresoRenglon, textoRenglon } from '@/utils/materiales';
 
 type Cambiar = (cambio: Partial<BorradorCierre>) => void;
 
@@ -104,9 +107,32 @@ export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre
   );
 }
 
-export function PedidoMateriales({ alPedir }: { alPedir: () => void }) {
+/** Lo pedido para la OT, un renglón por material con cómo va (ADR 199), y el botón para pedir. */
+export function PedidoMateriales({ pedidos, sinEnviar, alPedir }: { pedidos: SolicitudApp[]; sinEnviar: PedidoGuardado[]; alPedir: () => void }) {
+  const hay = pedidos.length + sinEnviar.length > 0;
   return (
-    <Bloque titulo={textos.titulos.pedidoMaterialesOt} ayuda={textos.ayudas.pedidoMaterialesOt}>
+    <Bloque titulo={textos.titulos.pedidoMaterialesOt} ayuda={hay ? undefined : textos.ayudas.pedidoMaterialesOt}>
+      {pedidos.flatMap((s) =>
+        s.items.map((i, n) => {
+          const e = ESTADO_SOLICITUD[s.estado];
+          return (
+            <RenglonPedidoOt
+              key={`${s.id}-${n}`}
+              linea={textoRenglon(i)}
+              detalle={i.observaciones?.trim() || null}
+              tono={e.tono}
+              icono={ICONO_PEDIDO[s.estado]}
+              estado={[e.texto, codigoSolicitud(s.numero)].join(' · ')}
+              progreso={progresoRenglon(i)}
+            />
+          );
+        }),
+      )}
+      {sinEnviar.flatMap((p) =>
+        (p.renglones ?? [textos.tecnicos.pedidoMateriales]).map((linea, n) => (
+          <RenglonPedidoOt key={`${p.id}-${n}`} linea={linea} tono="alerta" icono="cloud-offline-outline" estado={textos.estados.sinEnviar} />
+        )),
+      )}
       <Boton variante="secundario" onPress={alPedir}>
         {textos.botones.pedirMateriales}
       </Boton>

@@ -267,7 +267,7 @@ Se hace toda en una pantalla larga (ADR 180). Abajo queda fija una barra con el 
 | Materiales usados | Tarjeta | Ayuda: "Anotá cuánto usaste de lo que te entregaron y agregá lo demás a mano." Por cada cosa que te entregaron para la OT: el nombre, **Entregado: N** y el campo **Usado (u)**. Si no te entregaron nada: "No te entregaron materiales para esta OT." | OT En curso |
 | Agregar material · Descripción · Cantidad · Unidad · Confirmar · Quitar | Botón y campos | Suma un material escrito a mano; **Unidad** se elige de la lista (con **Buscar**). **Confirmar** lo deja como renglón ("1 l · Pintura blanca", con tilde verde); si falta algo dice "Escribí qué material es." o "La cantidad tiene que ser mayor que cero.". Después, **Agregar otro material** (ADR 196) | OT En curso |
 | Renglón confirmado · ✏ Editar · 🗑 Quitar | Renglón y botones | El lápiz vuelve a abrir el material para cambiarlo; el tacho lo saca (con **Deshacer**) | Material confirmado |
-| Pedido de materiales · Pedir materiales | Tarjeta y botón | "Si te falta algo, pedilo desde acá." Abre Pedir materiales con la OT elegida | OT En curso (antes de iniciar, **Pedir materiales** está arriba, al lado de **Cómo llegar**) |
+| Pedido de materiales · Pedir materiales | Tarjeta y botón | Lo que ya pediste para esa OT, un renglón por material: "2 u · Térmica tetrapolar", la aclaración, el estado (En preparación, En compras, Para retirar, Entregada, Rechazada, Cancelada), el número del pedido y, si te dieron una parte, cuánto falta. Lo pedido sin señal dice **Sin enviar**. Si no pediste nada: "Si te falta algo, pedilo desde acá." El botón abre Pedir materiales con la OT elegida (ADR 199). Fuera de En curso, la tarjeta aparece si hay algo pedido | OT En curso (antes de iniciar, **Pedir materiales** está arriba, al lado de **Cómo llegar**) |
 | Firma del local | Tarjeta | "Que firme el encargado o quien esté a cargo del local." **Nombre de quien firma**, **¿Quedó conforme?** (**Conforme** / **No conforme**), **Comentario** de quien firma (opcional si quedó conforme; con No conforme es obligatorio: "Como no quedó conforme, contá qué quedó mal."), el recuadro para firmar con el dedo y **Borrar firma**. Lo mismo que en el panel y el portal (ADR 191) | OT En curso |
 | No hay quien firme · Por qué no firmó nadie · Hay quien firme | Botón, campo y botón | Si no hay nadie, tocás **No hay quien firme** y escribís por qué. **Hay quien firme** vuelve a la firma | OT En curso |
 | Firma del técnico | Tarjeta | "Firmás vos, que finalizás la OT." Tu nombre, el recuadro y **Borrar firma** | OT En curso |
@@ -407,8 +407,8 @@ cargada, avisa "El local no tiene dirección cargada.".
 ### Pedir materiales
 1. Desde la OT tocá **Pedir materiales** (el pedido queda unido a esa OT), o desde el **Inicio** › **Pedir materiales**.
 2. Elegí la categoría: Repuesto, Insumo, Herramienta, EPP o Ropa de trabajo.
-3. En **¿Qué necesitás?** escribí el nombre: si está en el pañol aparece abajo, con su foto si
-   tiene, y lo tocás (la foto queda a la vista); si no, queda lo que escribiste.
+3. En **¿Qué necesitás?** escribí el nombre, con o sin tildes (`termica tetrapolar` encuentra "Térmica 4x25 A tetrapolar"):
+   si está en el pañol aparece abajo, con su foto si tiene, y lo tocás (la foto queda a la vista); si no, queda lo que escribiste.
 4. En **Observaciones (opcional)** aclará lo que haga falta (ejemplo: `Los de puño largo`), también si lo elegiste de la
    lista. Poné la **Cantidad** y, si no es un artículo de la lista, elegí la **Unidad** (con artículo, se ve la del artículo). Tocá **Confirmar**: queda como renglón ("2 par · Guantes", con la aclaración abajo); el lápiz lo edita y el tacho lo saca. Para pedir otra cosa, tocá **Agregar otro** (ADR 196). Si tocás **Enviar pedido** con un renglón abierto y bien escrito, va igual.
 5. En **Fotos (opcional)** tocá **Sacar foto** o **De la galería** para mostrar lo que necesitás ("Sacale una
@@ -416,7 +416,8 @@ cargada, avisa "El local no tiene dirección cargada.".
 6. Si hace falta ya, tocá **Es urgente**. Podés escribir el **Motivo**.
 7. Tocá **Enviar pedido** (abajo, fijo; si falta algo, el aviso aparece al lado del botón). Las fotos quedan en **Fotos y archivos** del pedido (las ve el pañol en el panel). Si
    alguna no sube: "El pedido se envió, pero una foto no se pudo subir."
-**Resultado:** en **Mis pedidos** ves cada pedido con su estado: En preparación, En compras, Para retirar,
+**Resultado:** si lo pediste desde una OT, volvés a la OT con "Listo. Enviamos el pedido." abajo y lo pedido queda como lista en
+**Pedido de materiales** (ADR 199). En **Mis pedidos** ves cada pedido con su estado: En preparación, En compras, Para retirar,
 Entregada, Rechazada o Cancelada. Los que están **Para retirar** van con borde verde, "Listo para retirar en (lugar)" y el botón
 **Ya lo retiré, firmar**. Sin señal el pedido se guarda en el celular ("Sin señal: guardamos el pedido y se manda solo cuando vuelva."),
 aparece como **Sin enviar** y se manda solo con señal (ADR 180).

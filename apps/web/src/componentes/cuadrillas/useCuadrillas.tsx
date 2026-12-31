@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type ReactNode } from 'react';
 import { CircleCheckBig, Truck, UserMinus, UserPlus, Users } from 'lucide-react';
-import { colorCuadrilla, cuadrillaDe, nombresJuntos, quienesManejan, vigentes, type Cuadrilla, type CuadrillasDelDia, type VehiculoEnUso } from '@gior/shared';
+import { coincideTexto, colorCuadrilla, cuadrillaDe, nombresJuntos, quienesManejan, vigentes, type Cuadrilla, type CuadrillasDelDia, type VehiculoEnUso } from '@gior/shared';
 import { Alerta, Boton, Entrada, Ventana, textos } from '@gior/ui';
 import { armarCuadrilla, darVehiculo, dejarVehiculo, sacarDeCuadrilla, sumarACuadrilla, terminarCuadrilla, type EstadoCuadrillas } from '@/app/admin/tecnicos/cuadrillas/acciones';
 import { diaDe } from '@/lib/fechas';
@@ -173,7 +173,7 @@ function ElegirTecnicos({
 }) {
   const [elegidos, setElegidos] = useState(iniciales);
   const [buscado, setBuscado] = useState('');
-  const visibles = tecnicos.filter((t) => t.nombre.toLowerCase().includes(buscado.trim().toLowerCase()));
+  const visibles = tecnicos.filter((t) => coincideTexto(t.nombre, buscado));
   return (
     <div className="flex flex-col gap-4">
       {error ? <Alerta tono="peligro">{error}</Alerta> : null}

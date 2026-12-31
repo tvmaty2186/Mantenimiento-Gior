@@ -2,7 +2,7 @@
  * Lógica pura de la tabla (sin React): ordenar, filtrar y calcular anchos.
  * Separada para poder probarla con pruebas unitarias.
  */
-import { fechaLatina } from '@gior/shared';
+import { coincideTexto, fechaLatina, sinTildes } from '@gior/shared';
 
 export type TipoColumna = 'texto' | 'numero' | 'fecha' | 'estado' | 'si_no';
 export type ValorCelda = string | number | boolean | Date | null | undefined;
@@ -86,7 +86,6 @@ export function ordenar<F>(filas: readonly F[], columnas: readonly ColumnaLogica
     .map((x) => x.fila);
 }
 
-const normalizar = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 /** Un código sin signos y sin ceros a la izquierda en cada número: "eq-000003" → "eq3". */
 const claveCodigo = (s: string) => s.replace(/[^a-z0-9]/g, '').replace(/(^|[a-z])0+(?=\d)/g, '$1');
@@ -104,7 +103,7 @@ export function filtrar<F>(
     activos.every(({ f, col }) => {
       const t = textoDe(col, fila);
       if (f.valores && !f.valores.includes(t === '' ? VACIAS : t)) return false;
-      if (f.contiene && !normalizar(t).includes(normalizar(f.contiene))) return false;
+      if (f.contiene && !coincideTexto(t, f.contiene)) return false;
       return true;
     }),
   );
@@ -112,10 +111,10 @@ export function filtrar<F>(
 
 /** Buscador de la tabla: deja las filas donde alguna columna contiene todas las palabras buscadas. */
 export function buscarFilas<F>(filas: readonly F[], columnas: readonly ColumnaLogica<F>[], buscado: string): F[] {
-  const palabras = normalizar(buscado).split(/\s+/).filter(Boolean);
+  const palabras = sinTildes(buscado).split(/\s+/).filter(Boolean);
   if (palabras.length === 0) return [...filas];
   return filas.filter((fila) => {
-    const todo = normalizar(columnas.map((c) => textoDe(c, fila)).join(' '));
+    const todo = sinTildes(columnas.map((c) => textoDe(c, fila)).join(' '));
     let codigos: string[] | null = null;
     return palabras.every((p) => {
       if (todo.includes(p)) return true;

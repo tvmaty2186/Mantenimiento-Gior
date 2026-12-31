@@ -38,8 +38,9 @@ import {
   type DetalleOrden,
   type FormularioDeOrden,
 } from '@/lib/datos';
+import { solicitudesDeOt, type SolicitudApp } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
-import { estadoConCola, pendientesDeOrden, respuestaConCola } from '@/utils/cola';
+import { estadoConCola, pedidosEnColaDeOt, pendientesDeOrden, respuestaConCola } from '@/utils/cola';
 import { borradorVacio, datosCierre, faltantesCierre, type BorradorCierre, type MaterialEntregado } from '@/utils/cierre';
 import { ALTO_TACTIL, SEPARACION_BOTONES, colores, espacio, letra, type Tono } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
@@ -60,6 +61,9 @@ const MENSAJE_OK: Record<AccionOrden, string> = {
   finalizada: textos.mensajes.otFinalizada,
 };
 
+/** Resultados que salen en amarillo: quedó guardado, pero falta algo. */
+const EN_ALERTA: string[] = [textos.mensajes.guardadoSinSenal, textos.tecnicos.pedidoEnCola, textos.mensajes.fotoSolicitudNoSubio];
+
 /** Lo que el técnico va completando, guardado en el celular hasta finalizar (ADR 149). */
 interface Guardado {
   valores: Record<string, Valores>;
@@ -77,7 +81,7 @@ const claveBorrador = (otId: string) => `borrador.ot.${otId}`;
  * la vista. La lista de lo que falta se actualiza sola mientras se completa.
  */
 export default function DetalleOt() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, pedido: pedidoHecho, enCola, fotoFallo } = useLocalSearchParams<{ id: string; pedido?: string; enCola?: string; fotoFallo?: string }>();
   const [orden, setOrden] = useState<DetalleOrden | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -92,6 +96,7 @@ export default function DetalleOt() {
   const [errores, setErrores] = useState<Record<string, Record<string, string>>>({});
   const [cierre, setCierre] = useState<BorradorCierre>(borradorVacio);
   const [entregados, setEntregados] = useState<MaterialEntregado[]>([]);
+  const [pedidos, setPedidos] = useState<SolicitudApp[]>([]);
   const [relevamiento, setRelevamiento] = useState<DatosRelevamiento | undefined>(undefined);
   const [faltan, setFaltan] = useState<{ clave: string; texto: string }[] | null>(null);
   /** El aviso de lo que falta, en la barra de abajo; la cuenta se actualiza sola (ADR 180). */
@@ -125,6 +130,7 @@ export default function DetalleOt() {
       // Lo mismo que muestra el panel (ADR 138); sin señal, lo último guardado.
       fichaOtGuardada(id).then((r) => setFicha(r.datos), () => undefined);
       materialesEntregadosGuardados(id).then((r) => setEntregados(r.datos), () => undefined);
+      solicitudesDeOt(id).then((r) => setPedidos(r.datos), () => undefined);
     } catch (e) {
       setError(mensajeError(e));
       setOrden((o) => o ?? null);
@@ -139,6 +145,13 @@ export default function DetalleOt() {
   useEffect(() => {
     if (borradorLeido.current) guardar<Guardado>(claveBorrador(id), { valores, cierre });
   }, [id, valores, cierre]);
+
+  // Al volver de Pedir materiales (ADR 199): lo dice abajo; el pedido ya está en la lista.
+  useEffect(() => {
+    if (!pedidoHecho) return;
+    setError(null);
+    setOk(enCola ? textos.tecnicos.pedidoEnCola : fotoFallo ? textos.mensajes.fotoSolicitudNoSubio : textos.mensajes.solicitudCreada);
+  }, [pedidoHecho, enCola, fotoFallo]);
 
   // Cuando termina de mandarse lo hecho sin señal, se vuelve a pedir (versión y estado nuevos).
   const hayPendientes = pendientes.length > 0;
@@ -313,6 +326,7 @@ export default function DetalleOt() {
   // Lo hecho sin señal se ve ya (ADR 062).
   const estadoVisto = estadoConCola(orden.id, orden.estado, cola);
   const sinEnviar = pendientesDeOrden(orden.id, cola) > 0;
+  const pedidosSinEnviar = pedidosEnColaDeOt(orden.id, cola);
   const formulariosVistos = formularios.map((f) => ({ ...f, respuesta: respuestaConCola(f.id, f.respuesta, cola) }));
   const estado = ESTADO_ORDEN[estadoVisto];
   const prioridad = PRIORIDAD_ORDEN[orden.prioridad];
@@ -354,7 +368,7 @@ export default function DetalleOt() {
       />
     )
   ) : ok ? (
-    <Resultado tono={ok === textos.mensajes.guardadoSinSenal ? 'alerta' : 'exito'} texto={ok} alCerrar={() => setOk(null)} />
+    <Resultado tono={EN_ALERTA.includes(ok) ? 'alerta' : 'exito'} texto={ok} alCerrar={() => setOk(null)} />
   ) : null;
   const accionAbajo = pausando ? (
     <View style={estilos.pausa}>
@@ -475,7 +489,9 @@ export default function DetalleOt() {
         <Dato etiqueta={textos.etiquetas.equipos} valor={orden.equipos.map((e) => `${e.codigo} · ${e.nombre}`).join('\n')} />
       ) : null}
       {pedido ? <PedidoLocal pedido={pedido} alFallar={setError} /> : null}
-      {enCurso ? null : (
+      {enCurso ? null : pedidos.length + pedidosSinEnviar.length > 0 ? (
+        <PedidoMateriales pedidos={pedidos} sinEnviar={pedidosSinEnviar} alPedir={pedir} />
+      ) : (
         <Boton variante="secundario" onPress={pedir}>
           {textos.botones.pedirMateriales}
         </Boton>
@@ -515,7 +531,7 @@ export default function DetalleOt() {
       {enCurso ? (
         <>
           {parte('materiales', <MaterialesUsados b={cierre} cambiar={cambiarCierre} entregados={entregados} />)}
-          {parte('pedido', <PedidoMateriales alPedir={pedir} />)}
+          {parte('pedido', <PedidoMateriales pedidos={pedidos} sinEnviar={pedidosSinEnviar} alPedir={pedir} />)}
           {parte('firmaLocal', <FirmaLocal b={cierre} cambiar={cambiarCierre} error={errorFirma('firmaLocal')} />)}
           {parte('firmaTecnico', <FirmaTecnico b={cierre} cambiar={cambiarCierre} nombre={miNombre} error={errorFirma('firmaTecnico')} />)}
           <Text style={estilos.ayuda}>{textos.ayudas.seGuardaEnCelular}</Text>

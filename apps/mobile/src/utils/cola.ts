@@ -67,6 +67,8 @@ export interface PedidoGuardado extends Base {
   urgente: boolean;
   motivo: string | null;
   items: unknown[];
+  /** Los renglones como se leen ("2 u · Cinta"), para mostrarlos en la OT mientras espera señal (ADR 199). */
+  renglones?: string[];
   /** Copias de las fotos en el celular; se suben al crear el pedido. */
   fotos: { uri_local: string; nombre: string }[];
 }
@@ -159,6 +161,9 @@ export const pendientesDeOrden = (otId: string, cola: ItemCola[]) =>
 
 /** Pedidos de materiales que esperan señal para mandarse (se muestran en Mis pedidos). */
 export const pedidosEnCola = (cola: ItemCola[]) => pendientes(cola).filter((i): i is PedidoGuardado => i.tipo === 'pedido');
+
+/** Los de una OT que todavía no se mandaron (se muestran en la OT, ADR 199). */
+export const pedidosEnColaDeOt = (otId: string, cola: ItemCola[]) => pedidosEnCola(cola).filter((p) => p.otId === otId);
 
 /** Dónde está el técnico según la base (ADR 094): el local de la última llegada sin salida. */
 export interface VisitaAbierta {

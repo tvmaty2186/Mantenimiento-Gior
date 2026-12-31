@@ -1,6 +1,7 @@
 /** Lógica pura del desplegable (sin React), probada en `test/desplegable-logica.test.ts`. */
 
 import type { ReactNode } from 'react';
+import { sinTildes } from '@gior/shared';
 
 export interface OpcionDesplegable {
   id: string;
@@ -28,7 +29,7 @@ export interface GrupoDesplegable {
 
 /** Minúsculas y sin tildes: "Refrigeración" se encuentra escribiendo "refrigeracion". */
 export function normalizar(texto: string): string {
-  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  return sinTildes(texto);
 }
 
 /** Opciones cuyo nombre contiene todas las palabras buscadas, en cualquier orden. */

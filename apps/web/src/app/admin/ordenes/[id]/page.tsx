@@ -10,7 +10,7 @@ import { contexto } from '@/lib/contexto';
 import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
-import { ATENCION, ESTADO_ORDEN, PRIORIDAD_ORDEN, TIPO_TURNO, codigoOrden, codigoTicket } from '@/componentes/estados';
+import { ATENCION, ESTADO_ORDEN, ESTADO_SOLICITUD, PRIORIDAD_ORDEN, TIPO_TURNO, cantidadConUnidad, codigoOrden, codigoSolicitud, codigoTicket } from '@/componentes/estados';
 import { SeccionArchivos } from '@/componentes/archivos/SeccionArchivos';
 import { diaDe, fechaHora } from '@/lib/fechas';
 import { AccionesOrden, CancelarOrden } from '../AccionesOrden';
@@ -79,7 +79,7 @@ export default async function PaginaOrden({
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
   const asignaProveedor = coordina('proveedores.asignar');
   const veStock = puede(permisos, 'stock.ver');
-  const [areas, tecnicos, historial, formularios, otConformidad, conformidades, archivos, repuestos, cierre, proveedoresOt, proveedores] = await Promise.all([
+  const [areas, tecnicos, historial, formularios, otConformidad, conformidades, archivos, repuestos, cierre, proveedoresOt, proveedores, pedidos] = await Promise.all([
     repo.areas(empresa.id),
     puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
@@ -91,6 +91,7 @@ export default async function PaginaOrden({
     repo.cierreOrden(empresa.id, id),
     repo.proveedoresOrden(empresa.id, id),
     asignaProveedor ? repo.proveedores(empresa.id) : Promise.resolve([]),
+    repo.pedidosDeOt(empresa.id, id),
   ]);
   // Recorrida enviada (ADR 114): tickets que salieron de sus respuestas.
   const relevados = formularios.some((f) => f.respuesta?.estado === 'enviada') ? await repo.ticketsRelevados(empresa.id, id) : [];
@@ -336,6 +337,31 @@ export default async function PaginaOrden({
           )}
         </Seccion>
       </div>
+
+      {/* Lo que se pidió para esta OT, un renglón por material, igual que en la app (ADR 199). */}
+      {pedidos.length > 0 ? (
+        <Seccion id="pedidos" titulo={textos.titulos.materialesPedidos}>
+          <ul className="flex flex-col divide-y divide-borde">
+            {pedidos.flatMap((p) =>
+              p.items.map((i) => (
+                <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
+                  <div className="flex min-w-0 flex-1 basis-48 flex-col">
+                    <span className="font-semibold [overflow-wrap:anywhere]">
+                      <span className="numeros">{cantidadConUnidad(i.cantidad, i.unidad)}</span> · {i.descripcion}
+                    </span>
+                    {i.observaciones ? <span className="text-sm text-texto-2 [overflow-wrap:anywhere]">{i.observaciones}</span> : null}
+                  </div>
+                  <Insignia tono={ESTADO_SOLICITUD[p.estado].tono}>{ESTADO_SOLICITUD[p.estado].texto}</Insignia>
+                  {p.urgente ? <Insignia tono="peligro">{textos.estados.urgente}</Insignia> : null}
+                  <Link href={`/admin/solicitudes/${encodeURIComponent(p.id)}`} className="inline-flex min-h-11 items-center text-marca underline underline-offset-4">
+                    {codigoSolicitud(p.numero)}
+                  </Link>
+                </li>
+              )),
+            )}
+          </ul>
+        </Seccion>
+      ) : null}
 
       {veStock ? (
         <Seccion id="repuestos" titulo={textos.titulos.repuestosUsados}>

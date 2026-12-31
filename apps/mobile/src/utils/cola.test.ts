@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Valores } from '@gior/shared';
-import { MAXIMO_FALLAS, agregarACola, conFalla, estadoConCola, operacionDePedido, pendientes, rechazadas, reintentada, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola, type PedidoGuardado } from './cola';
+import { MAXIMO_FALLAS, agregarACola, conFalla, estadoConCola, operacionDePedido, pedidosEnColaDeOt, pendientes, rechazadas, reintentada, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola, type PedidoGuardado } from './cola';
 
 const pos = { lat: -34.6, lng: -58.4, precisionM: 8, simulada: false };
 const accion = (id: string, estado: 'en_curso' | 'pausada' | 'finalizada', extra: Partial<ItemCola> = {}): ItemCola =>
@@ -96,5 +96,14 @@ describe('volver a mandar lo que no se pudo enviar (ADR 177)', () => {
   it('guardar de nuevo un formulario saca lo rechazado de ese formulario, no lo demás', () => {
     const cola = [{ ...respuesta('r1', true, { p: 'viejo' }), rechazo: 'No' }, accion('a', 'en_curso', { rechazo: 'No' })];
     expect(agregarACola(cola, respuesta('r2', true, { p: 'nuevo' })).map((i) => i.id)).toEqual(['a', 'r2']);
+  });
+
+  it('en la OT se ven los pedidos sin enviar de esa OT, no los de otra ni los rechazados (ADR 199)', () => {
+    const pedido = (id: string, otId: string | null, rechazo?: string): PedidoGuardado => ({
+      tipo: 'pedido', id, hora: '2026-12-31T12:00:00Z', categoria: 'insumo', otId, tareaId: null, urgente: false, motivo: null,
+      items: [], renglones: ['2 u · Cinta'], fotos: [], ...(rechazo ? { rechazo } : {}),
+    });
+    const cola: ItemCola[] = [pedido('a', 'ot-1'), pedido('b', 'ot-2'), pedido('c', null), pedido('d', 'ot-1', 'No')];
+    expect(pedidosEnColaDeOt('ot-1', cola).map((p) => p.id)).toEqual(['a']);
   });
 });

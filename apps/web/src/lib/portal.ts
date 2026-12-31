@@ -1,4 +1,4 @@
-import { puede, type PermisosEfectivos } from '@gior/shared';
+import { coincideTexto, puede, type PermisosEfectivos } from '@gior/shared';
 
 /** Fotos que se pueden mandar con un pedido desde el portal (ADR 068). */
 export const MAX_FOTOS_REPORTE = 3;
@@ -79,11 +79,7 @@ export function destinoAviso(
 
 /** Busca en los pedidos terminados por título, código, local o equipo (sin importar tildes ni mayúsculas). */
 export function coincideBusqueda(textos: Array<string | null | undefined>, busqueda: string): boolean {
-  const normal = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const palabras = normal(busqueda).split(/\s+/).filter(Boolean);
-  if (palabras.length === 0) return true;
-  const todo = normal(textos.filter(Boolean).join(' '));
-  return palabras.every((p) => todo.includes(p));
+  return coincideTexto(textos, busqueda);
 }
 
 /** Cookie con el local elegido en el portal (ADR 128): quien tiene varios locales ve uno por vez. */

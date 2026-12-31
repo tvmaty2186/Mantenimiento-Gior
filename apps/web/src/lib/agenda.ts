@@ -1,3 +1,4 @@
+import { sinTildes } from '@gior/shared';
 import type { EstadoOrden, OrdenAgenda, PrioridadOrden } from '@/lib/datos/tipos';
 import { diaDe, esDia, lunesDe, sumarDias } from './fechas';
 
@@ -151,7 +152,7 @@ export function leerFiltros(v: unknown): FiltrosAgenda {
 
 /** Minúsculas y sin tildes, para buscar "freidora" en "Freidora" o "camara" en "Cámara". */
 export function normalizar(s: string): string {
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  return sinTildes(s);
 }
 
 /** Texto donde busca el buscador: código, título, local, técnicos, equipos, tipo de equipo y especialidad. */

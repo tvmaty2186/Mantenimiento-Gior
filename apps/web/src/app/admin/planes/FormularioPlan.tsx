@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, Save } from "lucide-react";
 import {
+  coincideTexto,
   FRECUENCIAS_PLAN,
   fechaPlan,
   textoFrecuencia,
@@ -64,14 +65,6 @@ const NOMBRE_FRECUENCIA: Record<FrecuenciaPlan, string> = {
   semestral: "Semestres",
   anual: "Años",
 };
-
-const sinAcentos = (v: string) =>
-  v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-/** Todas las palabras buscadas, en cualquier orden y sin acentos. */
-const coincide = (nombre: string, buscado: string) =>
-  sinAcentos(buscado)
-    .split(/\s+/)
-    .every((p) => sinAcentos(nombre).includes(p));
 
 /**
  * Alta o edición de un plan preventivo. Muestra las próximas fechas mientras se completa.
@@ -303,7 +296,7 @@ export function FormularioPlan({
                 <div className="grid max-h-96 grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-6 gap-y-1 overflow-y-auto border-t border-borde pt-2">
                   {/* Los que no coinciden se esconden, no se sacan: si estaban elegidos, siguen elegidos. */}
                   {locales.map((l) => (
-                    <div key={l.id} hidden={!coincide(l.nombre, buscado)}>
+                    <div key={l.id} hidden={!coincideTexto(l.nombre, buscado)}>
                     <Casilla
                       name="locales"
                       value={l.id}

@@ -1,4 +1,4 @@
-import { distanciaMetros } from '@gior/shared';
+import { coincideTexto, distanciaMetros } from '@gior/shared';
 
 /** Local para elegir al marcar "llegué" (ADR 094). */
 export interface LocalParaVisita {
@@ -28,10 +28,7 @@ export function localesPorCercania(locales: LocalParaVisita[], lat: number, lng:
 
 /** Busca por nombre o dirección, sin importar mayúsculas ni tildes. */
 export function filtrarLocales<T extends LocalParaVisita>(locales: T[], texto: string): T[] {
-  const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const t = normal(texto.trim());
-  if (!t) return locales;
-  return locales.filter((l) => normal(`${l.nombre} ${l.direccion ?? ''}`).includes(t));
+  return locales.filter((l) => coincideTexto([l.nombre, l.direccion], texto));
 }
 
 /**

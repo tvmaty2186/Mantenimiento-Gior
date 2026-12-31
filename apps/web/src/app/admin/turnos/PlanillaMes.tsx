@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Eraser, Filter, Undo2, X } from 'lucide-react';
+import { coincideTexto } from '@gior/shared';
 import { Alerta, Boton, MenuAutofiltro, cx, filtroActivo, textos, type FiltroColumna } from '@gior/ui';
 import type { FichaTurno, TipoTurno } from '@/lib/datos/tipos';
 import { diaConAnio } from '@/lib/fechas';
@@ -14,7 +15,7 @@ const BORRAR = '__borrar__';
 const CLAVE_VISTA = 'gior.turnos.planilla.tecnicos';
 type Vista = { dir?: 'asc' | 'desc'; filtro?: FiltroColumna };
 const pasaFiltro = (nombre: string, f: FiltroColumna | undefined) =>
-  !f || ((!f.valores || f.valores.includes(nombre)) && (!f.contiene || nombre.toLowerCase().includes(f.contiene.toLowerCase())));
+  !f || ((!f.valores || f.valores.includes(nombre)) && (!f.contiene || coincideTexto(nombre, f.contiene)));
 const clave = (usuarioId: string, dia: string) => `${usuarioId}|${dia}`;
 /** Sigla de un turno cargado a mano (ADR 183): antes era un "•" sin explicación. */
 const SIGLA: Record<TipoTurno, string> = {

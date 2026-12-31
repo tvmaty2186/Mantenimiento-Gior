@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ClipboardList, HandHelping, PenLine, ShoppingCart, Siren, Undo2 } from 'lucide-react';
+import { coincideTexto } from '@gior/shared';
 import { Alerta, Boton, Entrada, Insignia, cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
@@ -25,8 +26,7 @@ const DIBUJO = {
 
 const enlaceDe = (p: Pedido) => (p.clase === 'pedido' ? `/admin/solicitudes/${encodeURIComponent(p.id)}` : `/admin/entregas/${encodeURIComponent(p.id)}`);
 const textoDe = (p: Pedido) =>
-  `${p.paraNombre} ${p.localNombre ?? ''} ${p.motivo ?? ''} ${p.clase === 'pedido' ? codigoSolicitud(p.numero) : codigoEntrega(p.numero)} ${p.items.map((i) => `${i.descripcion} ${i.observaciones ?? ''}`).join(' ')}`
-    .normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  `${p.paraNombre} ${p.localNombre ?? ''} ${p.motivo ?? ''} ${p.clase === 'pedido' ? codigoSolicitud(p.numero) : codigoEntrega(p.numero)} ${p.items.map((i) => `${i.descripcion} ${i.observaciones ?? ''}`).join(' ')}`;
 
 /** Lo que espera algo, en tarjetas (ADR 169): quién, qué, si hay, y el botón de lo que sigue. Lo urgente arriba. */
 export function ListaPedidos({ pedidos, permisos, sitios, depositos, vacio }: {
@@ -39,7 +39,6 @@ export function ListaPedidos({ pedidos, permisos, sitios, depositos, vacio }: {
   const [buscado, setBuscado] = useState('');
   const [hecho, setHecho] = useState<(EstadoPedidoForm & { para: string }) | null>(null);
   const grupos = useMemo(() => {
-    const q = buscado.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
     const hoy = diaDe(new Date());
     const lunes = lunesDe(hoy);
     const de = (p: Pedido) => {
@@ -51,7 +50,7 @@ export function ListaPedidos({ pedidos, permisos, sitios, depositos, vacio }: {
     };
     const g = new Map<string, Pedido[]>();
     for (const p of [...pedidos].sort((x, y) => Number(y.urgente) - Number(x.urgente))) {
-      if (q && !textoDe(p).includes(q)) continue;
+      if (!coincideTexto(textoDe(p), buscado)) continue;
       g.set(de(p), [...(g.get(de(p)) ?? []), p]);
     }
     return [...g];

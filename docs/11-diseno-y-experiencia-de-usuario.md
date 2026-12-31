@@ -403,6 +403,8 @@ El ancho mínimo de cada columna incluye el botón de autofiltro de 44 px y crec
       En la app: `apps/mobile/revision/` (ADR 198) hace los recorridos solos, sin tocar producción.
 - [ ] **Listas que se cargan a mano** (materiales, renglones de un pedido, ítems): cada renglón se **confirma** y queda
       como una línea con **Editar** y **Quitar**; recién ahí aparece **Agregar otro** (`useRenglones`, ADR 196).
+- [ ] **Buscadores:** comparan con `coincideTexto` de `@gior/shared` (sin tildes, sin mayúsculas, palabras en cualquier
+      orden; ADR 199).
 - [ ] Toda acción que guarda o suma algo deja una señal visible de que quedó (renglón con tilde, aviso, cambio de estado).
 
 ---

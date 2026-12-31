@@ -167,6 +167,15 @@ export interface Pedido {
   pendientes: EntregaPendiente[];
 }
 
+/** Lo pedido para una OT, como se ve en su ficha (ADR 199). */
+export interface PedidoDeOt {
+  id: string;
+  numero: number;
+  estado: EstadoSolicitud;
+  urgente: boolean;
+  items: Array<{ id: string; descripcion: string; observaciones: string | null; unidad: string; cantidad: number }>;
+}
+
 export interface SolicitudResumen {
   id: string;
   numero: number;
@@ -1929,6 +1938,8 @@ export interface Repositorio {
   /** Avisos que eligió recibir o no la persona actual (lo que no eligió usa el valor por defecto, ADR 030). */
   usuariosEmpresa(empresaId: string): Promise<UsuarioEmpresa[]>;
   solicitud(empresaId: string, id: string): Promise<Solicitud | null>;
+  /** Lo que se pidió para una OT, en el orden en que se pidió (ADR 199). */
+  pedidosDeOt(empresaId: string, otId: string): Promise<PedidoDeOt[]>;
   /** Si la persona actual puede aprobarla: quien la pidió no, salvo que no haya otra persona que apruebe (ADR 103). */
   puedoAprobarSolicitud(empresaId: string, id: string): Promise<boolean>;
   /** Artículos activos para pedir (no hace falta ver el stock). */
