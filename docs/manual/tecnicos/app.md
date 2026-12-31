@@ -264,7 +264,8 @@ Se hace toda en una pantalla larga (ADR 180). Abajo queda fija una barra con el 
 | Reanudar | Botón (en la barra de abajo) | Vuelve a En curso | OT Pausada o Devuelta |
 | Un formulario por tarjeta: nombre y estado (Sin empezar, Borrador, Enviado) | Tarjetas | Cada formulario de la OT, dentro de la misma pantalla y separado por una tarjeta con una línea violeta a la izquierda. Se completa ahí mismo (ADR 149) | Si la OT tiene formularios |
 | Materiales usados | Tarjeta | Ayuda: "Anotá cuánto usaste de lo que te entregaron y agregá lo demás a mano." Por cada cosa que te entregaron para la OT: el nombre, **Entregado: N** y el campo **Usado (u)**. Si no te entregaron nada: "No te entregaron materiales para esta OT." | OT En curso |
-| Agregar material · Descripción · Cantidad · Unidad · Quitar | Botón y campos | Suma un material escrito a mano; **Unidad** se elige de la lista (con **Buscar**) | OT En curso |
+| Agregar material · Descripción · Cantidad · Unidad · Confirmar · Quitar | Botón y campos | Suma un material escrito a mano; **Unidad** se elige de la lista (con **Buscar**). **Confirmar** lo deja como renglón ("1 l · Pintura blanca", con tilde verde); si falta algo dice "Escribí qué material es." o "La cantidad tiene que ser mayor que cero.". Después, **Agregar otro material** (ADR 194) | OT En curso |
+| Renglón confirmado · ✏ Editar · 🗑 Quitar | Renglón y botones | El lápiz vuelve a abrir el material para cambiarlo; el tacho lo saca (con **Deshacer**) | Material confirmado |
 | Pedido de materiales · Pedir materiales | Tarjeta y botón | "Si te falta algo, pedilo desde acá." Abre Pedir materiales con la OT elegida | OT En curso (antes de iniciar, **Pedir materiales** está arriba, al lado de **Cómo llegar**) |
 | Firma del local | Tarjeta | "Que firme el encargado o quien esté a cargo del local." **Nombre de quien firma**, **¿Quedó conforme?** (**Conforme** / **No conforme**), **Comentario** de quien firma (opcional si quedó conforme; con No conforme es obligatorio: "Como no quedó conforme, contá qué quedó mal."), el recuadro para firmar con el dedo y **Borrar firma**. Lo mismo que en el panel y el portal (ADR 191) | OT En curso |
 | No hay quien firme · Por qué no firmó nadie · Hay quien firme | Botón, campo y botón | Si no hay nadie, tocás **No hay quien firme** y escribís por qué. **Hay quien firme** vuelve a la firma | OT En curso |
@@ -392,7 +393,7 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 
 ### Anotar materiales o pedir algo en una tarea propia
 1. En el **Informe diario**, tocá **Agregar tarea** (o tocá una tarea de hoy o de ayer).
-2. En **Materiales usados** tocá **Agregar material** y escribí **Descripción** (ej.: "Burlete de goma"), **Cantidad** (ej.: "2,5") y en **Unidad** tocá la lista y elegí la unidad (ej.: "Metro (m)"; podés escribir en **Buscar**). Repetí para cada material; **Quitar** saca uno.
+2. En **Materiales usados** tocá **Agregar material** y escribí **Descripción** (ej.: "Burlete de goma"), **Cantidad** (ej.: "2,5") y en **Unidad** tocá la lista y elegí la unidad (ej.: "Metro (m)"; podés escribir en **Buscar**). Tocá **Confirmar**: queda como renglón ("2,5 m · Burlete de goma"). Para otro, **Agregar otro material**. En cada renglón, el lápiz lo edita y el tacho lo saca (ADR 194).
 3. Tocá **Guardar tarea**. Lo anotado aparece en la tarea y en **Materiales usados**, al final del informe.
 4. Si te falta algo, en **Pedido de materiales** tocá **Pedir materiales**: se guarda la tarea (si falta algo, avisa igual que **Guardar tarea**) y se abre el pedido con el aviso "El pedido queda unido a tu tarea del informe diario.". Completalo y tocá **Enviar pedido** (ver **Pedir materiales**). El pedido queda unido a la tarea (ADR 151): en la tarea aparece "Pedidos: SOL 9 (5 m Burlete de goma)" y en **Solicitudes**, al final del informe de ese día, "De la tarea: …".
 - Por ahora lo que anotás no descuenta stock.
@@ -408,7 +409,7 @@ cargada, avisa "El local no tiene dirección cargada.".
 3. En **¿Qué necesitás?** escribí el nombre: si está en el pañol aparece abajo, con su foto si
    tiene, y lo tocás (la foto queda a la vista); si no, queda lo que escribiste.
 4. En **Observaciones (opcional)** aclará lo que haga falta (ejemplo: `Los de puño largo`), también si lo elegiste de la
-   lista. Poné la **Cantidad** y, si no es un artículo de la lista, elegí la **Unidad** (con artículo, se ve la del artículo). Para pedir otra cosa, tocá **Agregar otro**.
+   lista. Poné la **Cantidad** y, si no es un artículo de la lista, elegí la **Unidad** (con artículo, se ve la del artículo). Tocá **Confirmar**: queda como renglón ("2 par · Guantes", con la aclaración abajo); el lápiz lo edita y el tacho lo saca. Para pedir otra cosa, tocá **Agregar otro** (ADR 194). Si tocás **Enviar pedido** con un renglón abierto y bien escrito, va igual.
 5. En **Fotos (opcional)** tocá **Sacar foto** o **De la galería** para mostrar lo que necesitás ("Sacale una
    foto a lo que necesitás (la pieza rota, la etiqueta). Hasta 4."). Cada foto tiene **Quitar foto N**; si te equivocaste, **Deshacer**.
 6. Si hace falta ya, tocá **Es urgente**. Podés escribir el **Motivo**.
@@ -492,7 +493,7 @@ queda sin leer.
 
 ### Completar la OT (formularios, materiales y firmas)
 1. En la OT en curso, bajá y completá cada formulario en su tarjeta. Para fotos tocá **Sacar foto** o **Elegir de la galería**.
-2. En **Materiales usados** anotá cuánto usaste de lo entregado; con **Agregar material** sumás lo que no estaba.
+2. En **Materiales usados** anotá cuánto usaste de lo entregado; con **Agregar material** sumás lo que no estaba y tocás **Confirmar** para dejarlo como renglón.
 3. Si te falta algo, tocá **Pedir materiales**.
 4. Que firme alguien del local: nombre, **Conforme** o **No conforme**, un comentario si quiere (si no quedó conforme, es obligatorio) y la firma con el dedo. Si no hay nadie, tocá
    **No hay quien firme** y escribí por qué.

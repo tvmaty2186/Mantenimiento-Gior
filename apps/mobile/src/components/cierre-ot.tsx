@@ -5,6 +5,8 @@ import { Text } from '@/components/texto';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { SelectorUnidad } from '@/components/selector-unidad';
+import { PieRenglonAbierto, RenglonConfirmado, useRenglones } from './renglon-material';
+import { lineaMaterial, problemaMaterial } from '@/utils/renglones';
 import { FirmaTrazos } from '@/components/firma-trazos';
 import { Grupo, Opcion } from '@/components/formulario/grupo';
 import { useDeshacer } from '@/components/deshacer';
@@ -37,6 +39,18 @@ export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre
   const [franja, ofrecer] = useDeshacer();
   const ponerManual = (i: number, c: Partial<BorradorCierre['manuales'][number]>) =>
     cambiar({ manuales: manuales.map((m, j) => (j === i ? { ...m, ...c } : m)) });
+  // Cada material se confirma y queda como renglón (ADR 194).
+  const r = useRenglones({
+    lista: manuales,
+    poner: (l) => cambiar({ manuales: l }),
+    nuevo: () => ({ descripcion: '', cantidad: '', unidad: 'u' }),
+    vacio: (m) => !m.descripcion.trim() && !m.cantidad.trim(),
+    problema: problemaMaterial,
+  });
+  const quitar = (i: number) => {
+    r.quitar(i);
+    ofrecer(textos.tecnicos.materialQuitado, () => cambiar({ manuales }));
+  };
   return (
     <Bloque titulo={textos.titulos.materialesUsados} ayuda={textos.ayudas.materialesUsadosOt}>
       {entregados.length === 0 ? <Text style={estilos.ayuda}>{textos.mensajes.sinMaterialesEntregados}</Text> : null}
@@ -56,38 +70,34 @@ export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre
           />
         </View>
       ))}
-      {manuales.map((m, i) => (
-        <View key={i} style={estilos.renglon}>
-          <Campo etiqueta={textos.etiquetas.descripcion} value={m.descripcion} onChangeText={(t) => ponerManual(i, { descripcion: t })} maxLength={120} />
-          <View style={estilos.fila}>
-            <View style={{ flex: 1 }}>
-              <Campo
-                etiqueta={textos.etiquetas.cantidad}
-                keyboardType="decimal-pad"
-                value={m.cantidad}
-                onChangeText={(t) => ponerManual(i, { cantidad: t })}
-                maxLength={12}
-              />
+      {manuales.map((m, i) =>
+        i === r.abierto ? (
+          <View key={i} style={estilos.renglon}>
+            <Campo etiqueta={textos.etiquetas.descripcion} value={m.descripcion} onChangeText={(t) => ponerManual(i, { descripcion: t })} maxLength={120} />
+            <View style={estilos.fila}>
+              <View style={{ flex: 1 }}>
+                <Campo
+                  etiqueta={textos.etiquetas.cantidad}
+                  keyboardType="decimal-pad"
+                  value={m.cantidad}
+                  onChangeText={(t) => ponerManual(i, { cantidad: t })}
+                  maxLength={12}
+                />
+              </View>
+              <View style={{ flex: 1.4 }}>
+                <SelectorUnidad valor={m.unidad} alCambiar={(unidad) => ponerManual(i, { unidad })} />
+              </View>
             </View>
-            <View style={{ flex: 1.4 }}>
-              <SelectorUnidad valor={m.unidad} alCambiar={(unidad) => ponerManual(i, { unidad })} />
-            </View>
+            <PieRenglonAbierto error={r.error} alConfirmar={r.confirmar} alQuitar={() => quitar(i)} />
           </View>
-          <Boton
-            variante="secundario"
-            onPress={() => {
-              cambiar({ manuales: manuales.filter((_, j) => j !== i) });
-              ofrecer(textos.tecnicos.materialQuitado, () => cambiar({ manuales }));
-            }}
-          >
-            {textos.botones.quitar}
-          </Boton>
-        </View>
-      ))}
+        ) : (
+          <RenglonConfirmado key={i} linea={lineaMaterial(m.cantidad, m.unidad, m.descripcion)} alEditar={() => r.abrir(i)} alQuitar={() => quitar(i)} />
+        ),
+      )}
       {franja}
-      {manuales.length < 50 ? (
-        <Boton variante="secundario" onPress={() => cambiar({ manuales: [...manuales, { descripcion: '', cantidad: '', unidad: 'u' }] })}>
-          {textos.botones.agregarMaterial}
+      {manuales.length < 50 && r.abierto === null ? (
+        <Boton variante="secundario" onPress={r.agregar}>
+          {manuales.length ? textos.botones.agregarOtroMaterial : textos.botones.agregarMaterial}
         </Boton>
       ) : null}
     </Bloque>
