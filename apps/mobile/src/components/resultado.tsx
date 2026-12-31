@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { TONOS, colores, espacio, letra, type Tono } from '@/theme';
 
 const ICONO: Record<Tono, keyof typeof MaterialIcons.glyphMap> = {

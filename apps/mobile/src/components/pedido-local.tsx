@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Boton } from '@/components/boton';
 import { urlArchivoPedido, type PedidoDeOt } from '@/lib/pedido';
 import { resumenPedido, textosPedido } from '@/utils/pedido';

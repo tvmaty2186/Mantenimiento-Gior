@@ -30,6 +30,9 @@ export interface HerramientaACargo {
   modalidad: 'asignacion' | 'prestamo';
   entregadaEn: string;
   devolverAntes: string | null;
+  /** Pidió tenerla más días y falta que le contesten (ADR 193). */
+  pideHasta: string | null;
+  pideMotivo: string | null;
   /** La última foto, de la auditoría o del panel (ADR 163). */
   fotoId: string | null;
 }
@@ -113,10 +116,10 @@ export async function pedirMateriales(
 
 /** Herramientas que el técnico tiene ahora (asignadas o prestadas, sin devolver). */
 export function aMiCargo(empresaId: string, usuarioId: string): Promise<ConCache<HerramientaACargo[]>> {
-  return conCache(`acargo2:${empresaId}:${usuarioId}`, async () => {
+  return conCache(`acargo3:${empresaId}:${usuarioId}`, async () => {
     const { data, error } = await supabase
       .from('asignaciones_herramienta')
-      .select('id, modalidad, entregada_en, devolucion_prevista_en, herramientas (codigo, nombre, foto_archivo_id)')
+      .select('id, modalidad, entregada_en, devolucion_prevista_en, pide_hasta, pide_motivo, herramientas (codigo, nombre, foto_archivo_id)')
       .eq('empresa_id', empresaId)
       .eq('tecnico_id', usuarioId)
       .is('devuelta_en', null)
@@ -132,9 +135,17 @@ export function aMiCargo(empresaId: string, usuarioId: string): Promise<ConCache
       modalidad: f.modalidad,
       entregadaEn: f.entregada_en,
       devolverAntes: f.devolucion_prevista_en,
+      pideHasta: f.pide_hasta ?? null,
+      pideMotivo: f.pide_motivo ?? null,
       fotoId: f.herramientas?.foto_archivo_id ?? null,
     }));
   });
+}
+
+/** Le pide al pañol tenerla hasta ese día (ADR 193). Hace falta señal: contesta una persona. */
+export async function pedirMasDias(asignacionId: string, hasta: string, motivo: string): Promise<void> {
+  const { error } = await supabase.rpc('pedir_mas_dias', { p_asignacion: asignacionId, p_hasta: hasta, p_motivo: motivo.trim() || null });
+  if (error) fallo(error);
 }
 
 export interface EppRecibido {

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Text } from '@/components/texto';
 import { colores, espacio, letra } from '@/theme';
 
 /** Bloque con título, como las secciones de la OT en el panel (mismos títulos, ADR 138). */

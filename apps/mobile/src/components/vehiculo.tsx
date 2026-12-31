@@ -1,9 +1,10 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import Svg, { Circle, Ellipse, Path, Rect, Text as TextoSvg } from 'react-native-svg';
 import { ITEMS_CONTROL, type ControlVehiculo } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Insignia } from '@/components/insignia';
 import { TONOS, colores, espacio, letra, type Tono } from '@/theme';
 

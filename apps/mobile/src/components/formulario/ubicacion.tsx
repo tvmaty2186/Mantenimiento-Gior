@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Boton } from '@/components/boton';
 import { colores, espacio, letra } from '@/theme';
 import { mensajeError } from '@/utils/errores';

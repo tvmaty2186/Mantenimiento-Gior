@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { nombreUnidad } from '@gior/shared';
 import * as Crypto from 'expo-crypto';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';

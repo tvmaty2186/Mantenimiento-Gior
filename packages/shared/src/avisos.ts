@@ -53,6 +53,7 @@ export const TIPOS_AVISO = {
   'herramienta.devuelta': { grupo: 'entregas', etiqueta: 'Devolví una herramienta y tengo que firmarla', permisos: ['herramientas.ver'], destino: 'propio' },
   'herramienta.por_vencer': { grupo: 'entregas', etiqueta: 'Un préstamo mío está por vencer', permisos: ['herramientas.ver'], destino: 'propio' },
   'herramienta.vencida': { grupo: 'entregas', etiqueta: 'Un préstamo mío venció', permisos: ['herramientas.ver'], destino: 'propio' },
+  'herramienta.plazo_negado': { grupo: 'entregas', etiqueta: 'No me dan más días para una herramienta', permisos: ['herramientas.ver'], destino: 'propio' },
   // Auditorías de herramientas (ADR 041).
   'auditoria.recibida': { grupo: 'entregas', etiqueta: 'Me piden una auditoría de herramientas', permisos: ['herramientas.ver'], destino: 'propio' },
   'auditoria.por_vencer': { grupo: 'entregas', etiqueta: 'Mi auditoría de herramientas está por vencer', permisos: ['herramientas.ver'], destino: 'propio' },
@@ -92,6 +93,7 @@ export const TIPOS_AVISO = {
   'entrega.rechazada': { grupo: 'panol', etiqueta: 'El técnico dice que no recibió una entrega', permisos: ['entregas.registrar'], destino: 'propio' },
   'epp.reponer_panol': { grupo: 'panol', etiqueta: 'A un técnico le toca reponer ropa o EPP', permisos: ['entregas.registrar'], destino: 'gestion' },
   'herramienta.vencida_panol': { grupo: 'panol', etiqueta: 'Un técnico no devolvió un préstamo', permisos: ['herramientas.administrar'], destino: 'gestion' },
+  'herramienta.pide_plazo': { grupo: 'panol', etiqueta: 'Un técnico pide más días para una herramienta', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'auditoria.respondida': { grupo: 'panol', etiqueta: 'Un técnico respondió una auditoría', permisos: ['herramientas.administrar'], destino: 'gestion' },
   'stock.bajo_minimo': { grupo: 'panol', etiqueta: 'Un artículo quedó bajo el mínimo', permisos: ['stock.mover', 'stock.ajustar'], destino: 'gestion' },
   // El sistema mismo (ADR 178).

@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import type { GrupoLista } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Pantalla } from '@/components/pantalla';

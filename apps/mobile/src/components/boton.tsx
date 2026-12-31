@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/texto';
 import { ALTO_PRINCIPAL, ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 
 type Variante = 'principal' | 'secundario' | 'peligro';

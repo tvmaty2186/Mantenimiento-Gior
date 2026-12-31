@@ -37,6 +37,7 @@ const POR_TIPO: Record<string, Dibujo> = {
   'herramienta.devuelta': { color: 'ambar', dibujo: 'firma' },
   'herramienta.por_vencer': { color: 'ambar', dibujo: 'reloj' },
   'herramienta.vencida': { color: 'rojo', dibujo: 'reloj' },
+  'herramienta.plazo_negado': { color: 'ambar', dibujo: 'reloj' },
   'auditoria.revisada': { color: 'verde', dibujo: 'listo' },
   'solicitud.retirar': { color: 'verde', dibujo: 'paquete' },
   'solicitud.estado': { color: 'gris', dibujo: 'paquete' },
@@ -58,6 +59,7 @@ const POR_TIPO: Record<string, Dibujo> = {
   'solicitud.compras': { color: 'azul', dibujo: 'compras' },
   'epp.reponer_panol': { color: 'ambar', dibujo: 'herramienta' },
   'herramienta.vencida_panol': { color: 'rojo', dibujo: 'reloj' },
+  'herramienta.pide_plazo': { color: 'ambar', dibujo: 'reloj' },
   'auditoria.respondida': { color: 'ambar', dibujo: 'revisar' },
   'stock.bajo_minimo': { color: 'ambar', dibujo: 'stock' },
   // Una copia que no se guardó: mismo rojo que en la app (ADR 178).

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { horaLatina } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { BotonDeInicio } from '@/components/boton-inicio';

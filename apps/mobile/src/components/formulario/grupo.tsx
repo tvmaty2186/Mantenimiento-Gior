@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Text } from '@/components/texto';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 
 /** Pregunta con título, "(opcional)", ayuda y error, como el `Campo` del panel. */

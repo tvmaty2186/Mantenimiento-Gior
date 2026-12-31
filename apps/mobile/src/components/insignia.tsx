@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/texto';
 import { TONOS, espacio, letra, type Tono } from '@/theme';
 
 /** Estado = color + texto (nunca solo color, doc 11). */

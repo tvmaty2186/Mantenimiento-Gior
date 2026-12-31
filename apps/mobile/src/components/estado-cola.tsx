@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { horaLatina } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { descartar, reintentar, useCola } from '@/lib/cola';

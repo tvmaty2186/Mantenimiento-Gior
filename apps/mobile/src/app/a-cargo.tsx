@@ -1,11 +1,14 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { FotoGuardada } from '@/components/foto-guardada';
 import { Insignia } from '@/components/insignia';
+import { MasDias } from '@/components/mas-dias';
 import { Pantalla } from '@/components/pantalla';
 import { Esqueleto } from '@/components/esqueleto';
 import { FranjaSinSenal, textoFranja } from '@/components/estado-cola';
@@ -13,7 +16,7 @@ import { conCache } from '@/lib/almacen';
 import { devolucionesPorFirmar, entregasPorConfirmar, type DevolucionPorFirmar, type EntregaPorConfirmar } from '@/lib/entregas';
 import { aMiCargo, miEpp, type EppRecibido, type HerramientaACargo } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
-import { colores, espacio, letra } from '@/theme';
+import { borde, colores, espacio, letra } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { textoItem } from '@/utils/entregas';
 import { fechaHora } from '@/utils/fechas';
@@ -28,6 +31,8 @@ export default function AMiCargo() {
   const [devoluciones, setDevoluciones] = useState<DevolucionPorFirmar[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
+  const [pidiendo, setPidiendo] = useState<HerramientaACargo | null>(null);
+  const [pedido, setPedido] = useState(false);
 
   const cargar = useCallback(async () => {
     if (!empresa || !sesion) return;
@@ -68,6 +73,7 @@ export default function AMiCargo() {
           {textos.botones.reintentar}
         </Boton>
       ) : null}
+      {pedido ? <Aviso tono="exito">{textos.tecnicos.masDiasPedido}</Aviso> : null}
       {lista === null && !error ? <Esqueleto /> : null}
       {vencidas.length > 0 ? (
         <View accessibilityRole="alert" style={estilos.urgente}>
@@ -120,6 +126,17 @@ export default function AMiCargo() {
                 {textos.etiquetas.devolverAntes}: {fechaHora(h.devolverAntes)}
               </Text>
             ) : null}
+            {h.pideHasta ? (
+              <View style={estilos.espera}>
+                <MaterialIcons name="hourglass-top" size={22} color={colores.alerta} />
+                <Text style={[estilos.detalle, estilos.crece]}>{textos.tecnicos.masDiasEspera.replace('{dia}', diaConAnio(hoyArgentina(new Date(h.pideHasta))))}</Text>
+              </View>
+            ) : null}
+            {h.modalidad === 'prestamo' && h.devolverAntes ? (
+              <Boton variante="secundario" onPress={() => setPidiendo(h)}>
+                {h.pideHasta ? textos.tecnicos.masDiasCambiar : textos.tecnicos.pedirMasDias}
+              </Boton>
+            ) : null}
           </View>
         );
       })}
@@ -142,12 +159,23 @@ export default function AMiCargo() {
           </View>
         );
       })}
+      {pidiendo ? (
+        <MasDias
+          herramienta={pidiendo}
+          alCerrar={() => setPidiendo(null)}
+          alPedir={() => {
+            setPidiendo(null);
+            setPedido(true);
+            void cargar();
+          }}
+        />
+      ) : null}
     </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.l, gap: espacio.s },
+  tarjeta: { borderWidth: 1, borderColor: colores.borde, borderRadius: 8, padding: espacio.l, gap: espacio.m },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
   crece: { flex: 1 },
   fila: { marginBottom: espacio.s, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.m },
@@ -156,6 +184,7 @@ const estilos = StyleSheet.create({
   detalle: { fontSize: letra.base, color: colores.texto },
   codigo: { fontSize: letra.chica, color: colores.texto },
   fecha: { fontSize: letra.base, color: colores.texto },
+  espera: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, backgroundColor: colores.alertaSuave, borderColor: colores.alerta, borderWidth: borde, borderRadius: 8, padding: espacio.m },
   tarjetaVencida: { borderColor: colores.peligro, borderWidth: 2 },
   urgente: { backgroundColor: colores.peligroSuave, borderColor: colores.peligro, borderWidth: 2, borderRadius: 12, padding: espacio.l, gap: espacio.s },
   urgenteTitulo: { fontSize: letra.grande, fontWeight: '800', color: colores.peligro },

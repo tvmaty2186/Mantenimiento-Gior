@@ -1,7 +1,8 @@
 import { useRef, type ComponentRef, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { useTeclado } from '@/lib/teclado';
 import { colores, espacio, letra } from '@/theme';
 

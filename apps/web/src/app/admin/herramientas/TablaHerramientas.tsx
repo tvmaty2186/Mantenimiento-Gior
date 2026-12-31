@@ -48,9 +48,11 @@ export function TablaHerramientas({
         id: 'estado',
         titulo: textos.etiquetas.estado,
         tipo: 'estado',
-        valor: (h) => (vencido(h, ahora) ? textos.estados.prestamoVencido : faltaFirma(h) ? textos.estados.porConfirmar : ESTADO_HERRAMIENTA[h.estado].texto),
+        valor: (h) => (h.tenencia?.pide ? textos.estados.pideMasDias : vencido(h, ahora) ? textos.estados.prestamoVencido : faltaFirma(h) ? textos.estados.porConfirmar : ESTADO_HERRAMIENTA[h.estado].texto),
         celda: (h) =>
-          vencido(h, ahora) ? (
+          h.tenencia?.pide ? (
+            <Insignia tono="alerta">{textos.estados.pideMasDias}</Insignia>
+          ) : vencido(h, ahora) ? (
             <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia>
           ) : faltaFirma(h) ? (
             <Insignia tono="alerta">{textos.estados.porConfirmar}</Insignia>

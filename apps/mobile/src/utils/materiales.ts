@@ -116,6 +116,16 @@ export function diaConAnio(dia: string): string {
   return `${d}/${m}/${a}`;
 }
 
+/** Días que se ofrecen para pedir más plazo (ADR 193). */
+export const DIAS_DE_MAS = [1, 3, 7, 15] as const;
+
+/** El día que queda al pedir `dias` más: desde el que vencía o, si ya venció, desde hoy. */
+export function sumarPlazo(devolverAntes: string, dias: number, ahora = new Date()): string {
+  const vence = hoyArgentina(new Date(devolverAntes));
+  const hoy = hoyArgentina(ahora);
+  return new Date(Date.parse(`${vence > hoy ? vence : hoy}T12:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** Número del pedido que se está armando (ADR 192) y lo que decía cuando se mandó. */
 export interface IntentoPedido {
   operacion: string;

@@ -1,7 +1,8 @@
 import { useState, type ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { textos } from '@gior/ui/textos';
+import { Text, TextInput } from '@/components/texto';
 import { avisarCampoEnfocado } from '@/lib/teclado';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 
 const DURA_MS = 5000;

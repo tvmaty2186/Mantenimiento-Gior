@@ -73,6 +73,8 @@ const DIBUJO: Record<string, { color: ColorAviso; icono: IconoAviso }> = {
   'herramienta.devuelta': { color: 'ambar', icono: 'draw' },
   'herramienta.por_vencer': { color: 'ambar', icono: 'schedule' },
   'herramienta.vencida': { color: 'rojo', icono: 'schedule' },
+  'herramienta.plazo_negado': { color: 'ambar', icono: 'schedule' },
+  'herramienta.pide_plazo': { color: 'ambar', icono: 'schedule' },
   'auditoria.revisada': { color: 'verde', icono: 'check-circle' },
   'solicitud.retirar': { color: 'verde', icono: 'inventory-2' },
   'solicitud.estado': { color: 'gris', icono: 'inventory-2' },
@@ -126,7 +128,7 @@ export function accionDeAviso(a: AvisoParaMostrar, sinFirmar: ReadonlySet<string
   if (a.tipo === 'solicitud.retirar' || a.tipo === 'solicitud.estado') return { texto: b.verPedido, ruta: '/materiales' };
   if (a.tipo === 'auditoria.prestamo') return { texto: b.verAuditoria, ruta: '/auditorias' };
   if (a.entidad === 'auditoria_respuestas' && a.tipo !== 'auditoria.respondida' && a.entidad_id) return { texto: b.verAuditoria, ruta: `/auditoria/${a.entidad_id}` };
-  if (['herramienta.por_vencer', 'herramienta.vencida', 'herramienta.entregada', 'epp.reponer'].includes(a.tipo)) return { texto: b.verLoQueTengo, ruta: '/a-cargo' };
+  if (['herramienta.por_vencer', 'herramienta.vencida', 'herramienta.plazo_negado', 'herramienta.entregada', 'epp.reponer'].includes(a.tipo)) return { texto: b.verLoQueTengo, ruta: '/a-cargo' };
   return null;
 }
 

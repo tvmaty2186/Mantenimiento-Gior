@@ -14,7 +14,7 @@ import { HistorialPlegable } from '@/componentes/HistorialPlegable';
 import { PanelAcciones, type AccionPanel } from '@/componentes/PanelAcciones';
 import { aEntradaFechaHora, diaConAnio, diaDe, fechaHora } from '@/lib/fechas';
 import { ESTADO_DEVOLUCION } from '@/componentes/estados';
-import { CambiarEstado, DeshacerDevolucion, DevolverHerramienta, EntregarHerramienta, ExtenderPrestamo, FormularioHerramienta, MoverHerramienta } from '../Formularios';
+import { CambiarEstado, DeshacerDevolucion, DevolverHerramienta, EntregarHerramienta, ExtenderPrestamo, FormularioHerramienta, MoverHerramienta, PedidoMasDias } from '../Formularios';
 import { ConfirmarEntrega, RechazarEntrega } from '../../entregas/RecibirEntrega';
 
 export const metadata: Metadata = { title: 'Herramienta' };
@@ -46,7 +46,7 @@ export default async function PaginaHerramienta({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; como?: string; deshecha?: string; extendido?: string; estado?: string; movida?: string; confirmada?: string; rechazada?: string; foto?: string }>;
+  searchParams: Promise<{ guardada?: string; entregada?: string; devuelta?: string; como?: string; deshecha?: string; extendido?: string; negado?: string; estado?: string; movida?: string; confirmada?: string; rechazada?: string; foto?: string }>;
 }) {
   const { empresa, permisos, sesion } = await contexto();
   if (!empresa) notFound();
@@ -83,6 +83,8 @@ export default async function PaginaHerramienta({
       ? textos.mensajes.herramientaDevuelta
       : q.extendido
         ? textos.mensajes.prestamoExtendido
+        : q.negado
+          ? textos.oficina.masDiasNegado
         : q.estado
           ? textos.mensajes.estadoHerrCambiado
           : q.movida
@@ -197,6 +199,15 @@ export default async function PaginaHerramienta({
           <DeshacerDevolucion id={h.id} asignacionId={deshacible.asignacionId} />
         </div>
       ) : null}
+      {t?.pide && administra ? (
+        <PedidoMasDias
+          id={h.id}
+          asignacionId={t.asignacionId}
+          titulo={textos.oficina.pideMasDias.replace('{quien}', t.tecnicoNombre).replace('{dia}', diaConAnio(diaDe(new Date(t.pide.hasta))))}
+          motivo={t.pide.motivo}
+        />
+      ) : null}
+      {t?.pide && !administra ? <Alerta tono="info">{textos.oficina.esperandoMasDias.replace('{dia}', diaConAnio(diaDe(new Date(t.pide.hasta))))}</Alerta> : null}
       <AvisoFoto valor={q.foto} />
       {faltaFirma && !esMia && !q.entregada ? <Alerta tono="info">{textos.mensajes.esperandoConfirmacion}</Alerta> : null}
 

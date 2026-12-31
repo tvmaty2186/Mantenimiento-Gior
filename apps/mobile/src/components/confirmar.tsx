@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Boton } from '@/components/boton';
 import { SEPARACION_BOTONES, colores, espacio, letra } from '@/theme';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ComponentProps } from 'react';
-import { CalendarPlus, Hammer, MapPin, PackageCheck, RefreshCw, RotateCcw, Save, Undo2 } from 'lucide-react';
+import { CalendarPlus, Check, Hammer, MapPin, PackageCheck, RefreshCw, RotateCcw, Save, Undo2, X } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Desplegable, Entrada, PanelFirma, Selector, cx, textos } from '@gior/ui';
 import { ESTADOS_DEVOLUCION, type EstadoDevolucion, type EstadoHerramienta, type Herramienta, type TipoEntregaHerramienta } from '@/lib/datos/tipos';
 import { ESTADO_DEVOLUCION, ESTADO_HERRAMIENTA, TIPO_ENTREGA_HERRAMIENTA } from '@/componentes/estados';
@@ -17,6 +17,7 @@ import {
   extenderPrestamo,
   guardarHerramienta,
   moverHerramienta,
+  responderMasDias,
   type EstadoHerramientaForm,
 } from './acciones';
 
@@ -264,6 +265,45 @@ export function ExtenderPrestamo({ id, asignacionId, venceSugerido }: { id: stri
         <Boton type="submit" variante="secundario" icono={<CalendarPlus className="size-5" />} cargando={enviando}>
           {textos.botones.extenderPrestamo}
         </Boton>
+      </div>
+    </form>
+  );
+}
+
+/** El técnico pidió tenerla más días (ADR 193): se le dan con un toque, o se le dice que no y por qué. */
+export function PedidoMasDias({ id, asignacionId, titulo, motivo }: { id: string; asignacionId: string; titulo: string; motivo: string | null }) {
+  const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(responderMasDias.bind(null, id, asignacionId), {});
+  const [no, setNo] = useState(false);
+  return (
+    <form onSubmit={enviar} noValidate aria-labelledby="pide-mas-dias" className="flex flex-col gap-4 rounded-lg border-2 border-alerta bg-alerta-suave p-5 shadow-sm">
+      <div className="flex items-start gap-4">
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-alerta text-sobre-marca">
+          <CalendarPlus className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="pide-mas-dias" className="text-xl font-semibold">{titulo}</h2>
+          {motivo ? <p className="[overflow-wrap:anywhere]">«{motivo}»</p> : null}
+        </div>
+      </div>
+      {estado.mensaje ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
+      {no ? (
+        <Campo etiqueta={textos.oficina.porQueNo} ayuda={textos.oficina.porQueNoAyuda} opcional>
+          <Entrada name="comentario" maxLength={200} autoComplete="off" autoFocus />
+        </Campo>
+      ) : null}
+      <input type="hidden" name="dar" value={no ? '0' : '1'} />
+      <div className="flex flex-wrap gap-3">
+        {no ? (
+          <>
+            <Boton key="avisar" type="submit" variante="peligro" icono={<X className="size-5" />} cargando={enviando}>{textos.oficina.avisarQueNo}</Boton>
+            <Boton key="volver" type="button" variante="secundario" onClick={() => setNo(false)}>{textos.botones.cancelar}</Boton>
+          </>
+        ) : (
+          <>
+            <Boton key="dar" type="submit" icono={<Check className="size-5" />} cargando={enviando}>{textos.oficina.darMasDias}</Boton>
+            <Boton key="no" type="button" variante="secundario" icono={<X className="size-5" />} onClick={() => setNo(true)}>{textos.oficina.noDarMasDias}</Boton>
+          </>
+        )}
       </div>
     </form>
   );

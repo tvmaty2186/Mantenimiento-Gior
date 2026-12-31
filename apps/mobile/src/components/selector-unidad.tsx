@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { nombreUnidad, opcionesUnidad } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import { Campo } from './campo';
 import { Opcion } from './formulario/grupo';
 import { HojaInferior } from './hoja-inferior';
+import { Text } from '@/components/texto';
 import { filtrarOpciones } from '@/utils/opciones';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 

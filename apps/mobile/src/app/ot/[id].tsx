@@ -3,10 +3,11 @@ import {
   type ResultadoRespuesta, type Valores,
 } from '@gior/shared';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, Text, View, type ScrollView } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, View, type ScrollView } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';

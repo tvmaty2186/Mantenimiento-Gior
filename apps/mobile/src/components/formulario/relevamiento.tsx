@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   LIMITES_FORMULARIO, TEXTO_URGENCIA_TAREA, URGENCIAS_TAREA, nuevoId,
   type EquipoRelevado, type TareaRelevada, type ValorCampo,
 } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { colores, espacio, letra } from '@/theme';

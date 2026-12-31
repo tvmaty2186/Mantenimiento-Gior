@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { SelectorUnidad } from '@/components/selector-unidad';

@@ -339,6 +339,8 @@ interface AsignacionHerrDemo {
   confirmadaEn: string | null;
   /** Avisó que no la recibió. */
   rechazadaEn?: string;
+  /** Pidió tenerla más días y falta contestarle (ADR 193). */
+  pide?: { hasta: string; motivo: string | null } | null;
   /** Firmó la devolución (en el mostrador, en el demo – ADR 184). */
   devolucionFirmadaEn?: string;
 }
@@ -2530,6 +2532,8 @@ function crearHerramientas(ahora: number) {
   };
   her('her-taladro', 'TAL-01', 'Taladro percutor', 'Bosch', 'BSH-55821', 'dep-central', 'prestada');
   dar('her-taladro', 'usr-tec', 'prestamo', 20, 52, 'Fijar estantes en Palermo');
+  // Pidió más días desde la app: el pañol le tiene que contestar (ADR 193).
+  asignacionesHerr[0]!.pide = { hasta: new Date(ahora + (52 + 7 * 24) * 3600_000).toISOString(), motivo: 'Falta la mitad de los estantes' };
   her('her-pinza', 'PIN-01', 'Pinza amperométrica', 'Fluke', 'FLK-3021', 'dep-central', 'prestada');
   dar('her-pinza', 'usr-tec2', 'prestamo', 200, -30, 'Medir consumo de cámaras');
   her('her-mano', 'MAN-01', 'Juego de manómetros', 'Refco', 'RF-7781', 'dep-taller', 'asignada');
@@ -3196,7 +3200,8 @@ function aHerramientaResumenDemo(h: HerramientaDemo, soloDe: string | null): Her
     fotoId: h.fotoId,
     tenencia: a
       ? { asignacionId: a.id, tecnicoId: a.tecnicoId, tecnicoNombre: nombreDe(a.tecnicoId), modalidad: a.modalidad, motivo: a.motivo,
-          desde: a.desde, vence: a.vence, confirmada: !!a.confirmadaEn, version: a.version }
+          desde: a.desde, vence: a.vence, confirmada: !!a.confirmadaEn,
+          pide: a.pide ?? null, version: a.version }
       : null,
   };
 }
@@ -6248,12 +6253,29 @@ export const repositorioDemo: Repositorio = {
       return { ok: false, codigo: 'validacion', mensaje: 'Elegí una fecha posterior a la actual.' };
     }
     a.vence = new Date(t).toISOString();
+    a.pide = null;
     a.version += 1;
     const h = e.herramientas.get(a.herramientaId)!;
     const u = await usuarioActual();
     movimientoHerrDemo(h, 'extension', a.tecnicoId, null, motivo?.trim().slice(0, 300) || null, a.vence, u?.usuarioId ?? '');
     notificarDemo(empresaId, a.tecnicoId, 'herramienta.entregada', `Préstamo extendido: ${h.nombre}`,
       `Devolvela antes del ${fechaHoraAr(a.vence)}.`, `/admin/herramientas/${h.id}`);
+    return { ok: true, datos: undefined };
+  },
+
+  async responderMasDias(empresaId, asignacionId, dar, comentario) {
+    if (!(await puedeEn(empresaId, 'herramientas.administrar'))) return { ok: false, codigo: 'sin_permiso', mensaje: 'No tenés permiso para extender préstamos.' };
+    const e = estado();
+    const a = e.asignacionesHerr.find((x) => x.id === asignacionId && x.empresaId === empresaId);
+    if (!a) return SIN_PERMISO;
+    if (!a.pide || a.devueltaEn) return { ok: false, codigo: 'validacion', mensaje: 'Ese pedido ya se contestó.' };
+    const c = comentario?.trim().slice(0, 200) || null;
+    if (dar) return this.extenderPrestamo(empresaId, asignacionId, a.pide.hasta, ['Pidió más días', a.pide.motivo, c].filter(Boolean).join('. '));
+    a.pide = null;
+    a.version += 1;
+    const h = e.herramientas.get(a.herramientaId)!;
+    notificarDemo(empresaId, a.tecnicoId, 'herramienta.plazo_negado', `No hay más días: ${h.nombre}`,
+      `Devolvela antes del ${fechaHoraAr(a.vence!)}.${c ? ` ${c}` : ''}`, `/admin/herramientas/${h.id}`);
     return { ok: true, datos: undefined };
   },
 

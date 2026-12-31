@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { textos } from '@gior/ui/textos';
 import { ProveedorSesion, useSesion } from '@/lib/sesion';
+import { letraLista, useLetra } from '@/lib/letra';
 import { useSeguimiento } from '@/lib/seguimiento';
 import { useAvisosPush } from '@/lib/avisos';
 import { useEnvioCola } from '@/lib/cola';
@@ -13,6 +14,7 @@ import { Boton } from '@/components/boton';
 import { BarraDerecha, BotonVolver } from '@/components/menus';
 import { useAvisosSinLeer } from '@/lib/notificaciones';
 import { colores, espacio } from '@/theme';
+import { FAMILIA } from '@/utils/letra';
 
 // Errores sin atrapar → base → GitHub (ADR 064).
 instalarReporteErrores();
@@ -74,7 +76,7 @@ function Navegacion() {
       screenOptions={{
         headerStyle: { backgroundColor: colores.marca },
         headerTintColor: colores.sobreMarca,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTitleStyle: letraLista() ? { fontFamily: FAMILIA['700'], fontWeight: 'normal' } : { fontWeight: '700' },
         contentStyle: { backgroundColor: colores.fondo },
       }}
     >
@@ -120,6 +122,8 @@ function Navegacion() {
 }
 
 export default function Raiz() {
+  const conLetra = useLetra();
+  if (!conLetra) return <View style={{ flex: 1, backgroundColor: colores.fondo }} />;
   return (
     <ProveedorSesion>
       <StatusBar style="light" />

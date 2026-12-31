@@ -56,6 +56,7 @@ export default async function PaginaACargo() {
                           </span>
                         ) : null}
                         {h.tenencia && !h.tenencia.confirmada ? <Insignia tono="info">{textos.estados.porConfirmar}</Insignia> : null}
+                        {h.tenencia?.pide ? <Insignia tono="alerta">{textos.estados.pideMasDias}</Insignia> : null}
                         {vencido ? (
                           <Insignia tono="peligro">{textos.estados.prestamoVencido}</Insignia>
                         ) : (

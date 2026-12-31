@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import {
   esNoConforme, evaluarCondiciones,
   type Campo as CampoFormulario, type DefinicionFormulario, type EstadoItemChecklist, type ValorCampo, type Valores,
 } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
 import { HojaInferior } from '@/components/hoja-inferior';

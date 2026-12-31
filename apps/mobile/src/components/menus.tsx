@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { useActualizaciones, type EstadoActualizacion } from '@/lib/actualizaciones';
 import { versionApp } from '@/lib/errores';
 import { useSinLeer } from '@/lib/notificaciones';

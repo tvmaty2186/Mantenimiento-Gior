@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codigoSolicitud, progresoRenglon, textoRenglon, diaConAnio, estadoReposicion, hoyArgentina, intentoDePedido, prepararRenglones, urlComoLlegar } from './materiales';
+import { codigoSolicitud, progresoRenglon, textoRenglon, diaConAnio, estadoReposicion, hoyArgentina, intentoDePedido, prepararRenglones, sumarPlazo, urlComoLlegar } from './materiales';
 
 describe('pedido de materiales', () => {
   it('arma los renglones: artículo del catálogo o texto libre', () => {
@@ -69,5 +69,15 @@ describe('lo entregado de cada renglón (ADR 129)', () => {
     const uno = intentoDePedido(null, { items: ['Cemento'], urgente: false }, id);
     expect(intentoDePedido(uno, { items: ['Cemento'], urgente: false }, id).operacion).toBe('op1');
     expect(intentoDePedido(uno, { items: ['Cemento'], urgente: true }, id).operacion).toBe('op2');
+  });
+});
+
+describe('pedir más días (ADR 193)', () => {
+  it('suma desde el día que vencía; si ya venció, desde hoy; con el día de Argentina', () => {
+    const ahora = new Date('2026-12-31T15:00:00Z');
+    expect(sumarPlazo('2027-01-02T20:00:00Z', 3, ahora)).toBe('2027-01-05');
+    expect(sumarPlazo('2026-12-20T20:00:00Z', 1, ahora)).toBe('2027-01-01');
+    // 23:30 del 2 en Argentina ya es el 3 en UTC.
+    expect(sumarPlazo('2027-01-03T02:30:00Z', 1, ahora)).toBe('2027-01-03');
   });
 });

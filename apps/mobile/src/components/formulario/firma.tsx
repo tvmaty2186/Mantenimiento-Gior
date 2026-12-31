@@ -1,9 +1,10 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { PanResponder, StyleSheet, Text, View } from 'react-native';
+import { PanResponder, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 import type { Adjunto } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Boton } from '@/components/boton';
 import { subirAdjunto } from '@/lib/archivos';
 import { guardarAdjuntoLocal } from '@/lib/cola';

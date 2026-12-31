@@ -1,7 +1,8 @@
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { fechaHoraLatina } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
+import { Text } from '@/components/texto';
 import { Insignia } from '@/components/insignia';
 import { Seccion, SeccionPlegable, estilosSeccion as e } from '@/components/seccion';
 import { urlAdjunto } from '@/lib/archivos';

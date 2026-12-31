@@ -131,6 +131,20 @@ export async function extenderPrestamo(
   redirect(`/admin/herramientas/${encodeURIComponent(id)}?extendido=1`);
 }
 
+/** Contesta el pedido de más días (ADR 193). `dar` lo pone el botón que se tocó. */
+export async function responderMasDias(
+  id: string, asignacionId: string, _previo: EstadoHerramientaForm, formulario: FormData,
+): Promise<EstadoHerramientaForm> {
+  const dar = formulario.get('dar') === '1';
+  const comentario = String(formulario.get('comentario') ?? '').trim().slice(0, 200) || null;
+  const emp = await empresaId();
+  if (!emp) return { mensaje: 'Elegí una empresa.' };
+  const res = await (await repositorio()).responderMasDias(emp, asignacionId, dar, comentario);
+  if (!res.ok) return { mensaje: res.mensaje };
+  revalidatePath('/admin/herramientas', 'layout');
+  redirect(`/admin/herramientas/${encodeURIComponent(id)}?${dar ? 'extendido' : 'negado'}=1`);
+}
+
 export async function cambiarEstadoHerramienta(
   id: string, version: number, _previo: EstadoHerramientaForm, formulario: FormData,
 ): Promise<EstadoHerramientaForm> {

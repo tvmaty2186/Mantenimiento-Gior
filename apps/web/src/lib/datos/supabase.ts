@@ -618,7 +618,7 @@ function aOrden(f: any, nombres: Map<string, string>): Orden {
 /* eslint-disable @typescript-eslint/no-explicit-any -- filas sin tipos generados todavía. */
 const COLUMNAS_HERRAMIENTA =
   'id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, foto_archivo_id, deposito_id, depositos!herramientas_deposito_id_fkey (nombre), ' +
-  'asignaciones_herramienta (id, tecnico_id, modalidad, motivo, entregada_en, confirmada_en, devolucion_prevista_en, version)';
+  'asignaciones_herramienta (id, tecnico_id, modalidad, motivo, entregada_en, confirmada_en, devolucion_prevista_en, pide_hasta, pide_motivo, version)';
 
 function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen {
   const a = (f.asignaciones_herramienta ?? [])[0];
@@ -631,7 +631,8 @@ function aHerramientaResumen(f: any, n: Map<string, string>): HerramientaResumen
     tenencia: a
       ? {
           asignacionId: a.id, tecnicoId: a.tecnico_id, tecnicoNombre: n.get(a.tecnico_id) ?? '', modalidad: a.modalidad, motivo: a.motivo,
-          desde: a.entregada_en, vence: a.devolucion_prevista_en, confirmada: !!a.confirmada_en, version: a.version,
+          desde: a.entregada_en, vence: a.devolucion_prevista_en, confirmada: !!a.confirmada_en,
+          pide: a.pide_hasta ? { hasta: a.pide_hasta, motivo: a.pide_motivo ?? null } : null, version: a.version,
         }
       : null,
   };
@@ -2470,6 +2471,13 @@ export const repositorioSupabase: Repositorio = {
     return { ok: true, datos: undefined };
   },
 
+  async responderMasDias(_empresaId, asignacionId, dar, comentario) {
+    const sb = await clienteServidor();
+    const { error } = await sb.rpc('responder_mas_dias', { p_asignacion: asignacionId, p_dar: dar, p_comentario: comentario });
+    if (error) return traducir(error);
+    return { ok: true, datos: undefined };
+  },
+
   async cambiarEstadoHerramienta(_empresaId, id, estado, comentario, version) {
     const sb = await clienteServidor();
     const { error } = await sb.rpc('cambiar_estado_herramienta', { p_herramienta: id, p_estado: estado, p_comentario: comentario, p_version: version });
@@ -2489,7 +2497,7 @@ export const repositorioSupabase: Repositorio = {
     const [herr, recib] = await Promise.all([
       sb
         .from('asignaciones_herramienta')
-        .select('herramientas!inner (id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, deposito_id, depositos!herramientas_deposito_id_fkey (nombre)), id, tecnico_id, modalidad, motivo, entregada_en, confirmada_en, devolucion_prevista_en, version')
+        .select('herramientas!inner (id, codigo, nombre, marca, nro_serie, modalidad, plazo_dias, estado, deposito_id, depositos!herramientas_deposito_id_fkey (nombre)), id, tecnico_id, modalidad, motivo, entregada_en, confirmada_en, devolucion_prevista_en, pide_hasta, pide_motivo, version')
         .eq('empresa_id', empresaId)
         .is('devuelta_en', null)
         .limit(2000),

@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { Text } from '@/components/texto';
 import { Insignia } from '@/components/insignia';
 import { TONOS, colores, espacio, letra } from '@/theme';
 import { cuando } from '@/utils/inicio';
