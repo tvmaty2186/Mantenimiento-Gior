@@ -568,6 +568,8 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 **Captura:** `tecnicos/app/prestamos`
 
 ## Estados y reglas
+- **Botones de Android y teclado** (ADR 188): nada queda debajo de los botones de navegación del celular. Al tocar un
+  campo, la pantalla sube sola para que se vea arriba del teclado; la barra de abajo de la OT queda encima del teclado.
 - Solo ves las OT asignadas a vos. La base de datos controla qué podés ver y hacer, igual que en el panel.
 - Asignada → En curso → (Pausada ↔ En curso) → Para validar (el jefe de área la valida). Si el jefe de área la devuelve, aparece Devuelta y la seguís.
 - Para finalizar, los formularios de la OT tienen que estar enviados.

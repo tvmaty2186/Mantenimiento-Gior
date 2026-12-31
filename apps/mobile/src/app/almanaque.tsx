@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { sumarDias } from '@gior/shared';
@@ -27,6 +28,8 @@ const t = textos.inicio;
  * todas hechas); al tocar un día se ven sus OT abajo, las hechas y las que vienen. Las abiertas sin fecha, al final.
  */
 export default function Almanaque() {
+  // ADR 188: lo último de la lista queda arriba de la barra de navegación de Android.
+  const insets = useSafeAreaInsets();
   const { sesion, empresa } = useSesion();
   const hoy = hoyArgentina();
   const [mes, setMes] = useState(hoy.slice(0, 7));
@@ -102,7 +105,7 @@ export default function Almanaque() {
   return (
     <ScrollView
       style={{ backgroundColor: colores.superficie }}
-      contentContainerStyle={estilos.contenido}
+      contentContainerStyle={[estilos.contenido, { paddingBottom: espacio.xl + insets.bottom }]}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colores.marca]} />}
     >
       {sesion ? <EstadoCola usuarioId={sesion.user.id} guardadoEn={guardadoEn} /> : null}

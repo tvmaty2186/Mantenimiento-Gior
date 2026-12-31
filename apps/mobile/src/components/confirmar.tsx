@@ -38,7 +38,7 @@ export function useConfirmar(): [ReactNode, (p: PedidoConfirmacion) => Promise<b
   };
 
   const dialogo = (
-    <Modal visible={pedido !== null} transparent animationType="fade" onRequestClose={() => cerrar(false)} statusBarTranslucent>
+    <Modal visible={pedido !== null} transparent animationType="fade" onRequestClose={() => cerrar(false)} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityLabel={textos.botones.cancelar} style={estilos.fondo} onPress={() => cerrar(false)}>
         <Pressable accessibilityRole="alert" style={estilos.caja} onPress={() => undefined}>
           <Text accessibilityRole="header" style={estilos.titulo}>

@@ -2,6 +2,7 @@ import { useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { textos } from '@gior/ui/textos';
+import { avisarCampoEnfocado } from '@/lib/teclado';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 
 type PropsEntrada = Omit<ComponentProps<typeof TextInput>, 'style' | 'secureTextEntry'> & {
@@ -25,6 +26,10 @@ export function Campo({ etiqueta, ayuda, error, contrasena = false, opcional = f
       <View style={[estilos.caja, error ? estilos.cajaError : null]}>
         <TextInput
           {...resto}
+          onFocus={(e) => {
+            avisarCampoEnfocado();
+            resto.onFocus?.(e);
+          }}
           accessibilityLabel={etiqueta}
           secureTextEntry={contrasena && !visible}
           placeholderTextColor={colores.texto2}

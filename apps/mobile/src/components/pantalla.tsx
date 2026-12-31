@@ -1,6 +1,7 @@
-import type { ComponentRef, ReactNode, RefObject } from 'react';
+import { useRef, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTeclado } from '@/lib/teclado';
 import { colores, espacio } from '@/theme';
 
 /** Contenedor común: ocupa todo el ancho, con márgenes de 16 y desplazamiento vertical. */
@@ -26,11 +27,25 @@ export function Pantalla({
    */
   abajo?: ReactNode;
 }) {
+  const propio = useRef<ComponentRef<typeof ScrollView>>(null);
+  const ref = refScroll ?? propio;
+  // ADR 188: con el teclado abierto la pantalla le deja su lugar y baja hasta el campo que se escribe. El área
+  // segura de abajo (barra de navegación de Android) la suma SafeAreaView a este padding.
+  const teclado = useTeclado(ref);
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={[estilos.fondo, gris && { backgroundColor: colores.superficie }]}>
+    <SafeAreaView
+      edges={['bottom', 'left', 'right']}
+      style={[estilos.fondo, gris && { backgroundColor: colores.superficie }, teclado.espacio ? { paddingBottom: teclado.espacio } : null]}
+    >
       {arriba}
       {desplazable ? (
-        <ScrollView ref={refScroll} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          ref={ref}
+          contentContainerStyle={estilos.contenido}
+          keyboardShouldPersistTaps="handled"
+          onScroll={teclado.alDesplazar}
+          scrollEventThrottle={64}
+        >
           {children}
         </ScrollView>
       ) : (

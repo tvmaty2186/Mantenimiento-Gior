@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { textos } from '@gior/ui/textos';
@@ -16,6 +17,8 @@ const SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 /** Mis turnos (ADR 121): el mes en un calendario con la ficha de cada día y, abajo, la lista con el horario (en el mes actual, de hoy en adelante). */
 export default function MisTurnos() {
+  // ADR 188: lo último de la lista queda arriba de la barra de navegación de Android.
+  const insets = useSafeAreaInsets();
   const { empresa } = useSesion();
   const hoy = hoyArgentina();
   const [mes, setMes] = useState(hoy.slice(0, 7));
@@ -54,7 +57,7 @@ export default function MisTurnos() {
   return (
     <ScrollView
       style={{ backgroundColor: colores.superficie }}
-      contentContainerStyle={estilos.contenido}
+      contentContainerStyle={[estilos.contenido, { paddingBottom: espacio.xl + insets.bottom }]}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colores.marca]} />}
     >
       <View style={estilos.cabecera}>

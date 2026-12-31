@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { horaLatina } from '@gior/shared';
@@ -32,6 +33,8 @@ import type { BotonInicio } from '@/utils/inicio';
  * último guardado.
  */
 export default function Inicio() {
+  // ADR 188: lo último de la lista queda arriba de la barra de navegación de Android.
+  const insets = useSafeAreaInsets();
   const { sesion, empresa } = useSesion();
   const [ordenes, setOrdenes] = useState<OrdenApp[] | null>(null);
   const [permisos, setPermisos] = useState<Set<string> | null>(null);
@@ -123,7 +126,7 @@ export default function Inicio() {
   return (
     <ScrollView
       style={{ backgroundColor: colores.superficie }}
-      contentContainerStyle={estilos.contenido}
+      contentContainerStyle={[estilos.contenido, { paddingBottom: espacio.xl + insets.bottom }]}
       refreshControl={<RefreshControl refreshing={actualizando} onRefresh={cargar} colors={[colores.marca]} />}
     >
       {/* Saludo, fecha y turno de hoy */}

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
 import { textos } from '@gior/ui/textos';
@@ -98,10 +99,15 @@ function Opcion({ texto, onPress, peligro, activa }: { texto: string; onPress: (
 }
 
 function Hoja({ visible, cerrar, lado, children }: { visible: boolean; cerrar: () => void; lado: 'izquierda' | 'derecha'; children: ReactNode }) {
+  // ADR 188: el menú lateral llega hasta abajo, pero sus opciones quedan arriba de la barra de navegación de Android.
+  const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={cerrar} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={cerrar} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityLabel={textos.botones.cerrarMenu} style={estilos.fondo} onPress={cerrar}>
-        <Pressable style={lado === 'izquierda' ? estilos.lateral : estilos.desplegable} onPress={() => undefined}>
+        <Pressable
+          style={lado === 'izquierda' ? [estilos.lateral, { paddingTop: insets.top, paddingBottom: espacio.l + insets.bottom }] : [estilos.desplegable, { marginTop: insets.top }]}
+          onPress={() => undefined}
+        >
           {children}
         </Pressable>
       </Pressable>

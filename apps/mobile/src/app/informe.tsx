@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import {
@@ -75,6 +76,8 @@ function materialesDeEdicion(lista: readonly MaterialEditado[]): MaterialTarea[]
  * tareas que hizo (dónde y qué). Hoy y ayer se pueden cargar y corregir; los días anteriores solo se miran.
  */
 export default function Informe() {
+  // ADR 188: lo último de la lista queda arriba de la barra de navegación de Android.
+  const insets = useSafeAreaInsets();
   const { sesion, empresa } = useSesion();
   const hoy = hoyArgentina();
   const [fecha, setFecha] = useState(hoy);
@@ -221,7 +224,7 @@ export default function Informe() {
   return (
     <ScrollView
       style={{ backgroundColor: colores.fondo }}
-      contentContainerStyle={estilos.contenido}
+      contentContainerStyle={[estilos.contenido, { paddingBottom: espacio.xl + insets.bottom }]}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={actualizando} onRefresh={cargar} colors={[colores.marca]} />}
     >

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { textos } from '@gior/ui/textos';
@@ -13,6 +14,8 @@ import { urlComoLlegar } from '@/utils/materiales';
 
 /** Mis locales (ADR 121): los que tengo a cargo, con dirección, horario, Cómo llegar y Llamar. */
 export default function MisLocales() {
+  // ADR 188: lo último de la lista queda arriba de la barra de navegación de Android.
+  const insets = useSafeAreaInsets();
   const { empresa } = useSesion();
   const [locales, setLocales] = useState<LocalMio[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +43,7 @@ export default function MisLocales() {
   return (
     <ScrollView
       style={{ backgroundColor: colores.superficie }}
-      contentContainerStyle={estilos.contenido}
+      contentContainerStyle={[estilos.contenido, { paddingBottom: espacio.xl + insets.bottom }]}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colores.marca]} />}
     >
       {error ? <Aviso tono="peligro">{error}</Aviso> : null}
