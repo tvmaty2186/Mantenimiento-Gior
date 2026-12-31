@@ -16,11 +16,12 @@ contraseña**: el repositorio es público.
 - **31/12/2026:** app creada en Play Console (`ar.gior.tecnicos`) y versión 2 (1.1.0) publicada en **prueba interna**, por ahora
   solo para el dueño. Hasta que Google la revise se ve con el nombre temporal "ar.gior.tecnicos (unreviewed)".
 - **31/12/2026, prueba cerrada** (pedido del dueño: compartir un enlace, sin cargar mails). Guardado y **sin mandar a revisión**:
-  9 de los 12 formularios de contenido, categoría y mail de contacto, ficha con textos e imágenes (borrador), país
-  Argentina y versión 2 (borrador).
-- **Falta:** crear el Grupo de Google `gior-tecnicos` (Google pide un "No soy un robot": lo marca el dueño) y elegirlo en
-  Verificadores; la clasificación del contenido (implica aceptar las condiciones de IARC); la declaración de recursos hechos con
-  IA de la ficha; los dos formularios de ubicación (piden el video y no guardan borrador); y mandar todo a revisión.
+  10 de los 12 formularios de contenido (clasificación: todas las edades), categoría y mail de contacto, ficha completa (el ícono
+  y la portada declarados como hechos con IA, con el visto bueno del dueño), país Argentina, versión 2 en borrador y, como
+  verificadores, el Grupo de Google [gior-tecnicos](https://groups.google.com/g/gior-tecnicos), al que cualquiera puede unirse.
+- **Falta:** los dos formularios de ubicación (piden el video y no guardan borrador), confirmar la versión y mandar todo a
+  revisión. Cada persona entra al grupo y después instala desde https://play.google.com/apps/testing/ar.gior.tecnicos (ese enlace
+  funciona recién cuando Google aprueba).
 - **Revisores de Google:** entran con un técnico inventado de la empresa "Prueba Google Play", aislada de Gior. Su clave está en
   el documento privado de claves. No borrar esa empresa ni sus usuarios: Google los usa en cada revisión.
 - **Abierta para todos (producción):** Play Console avisa que esta cuenta primero tiene que completar la prueba cerrada y pedir
@@ -70,7 +71,7 @@ contraseña**: el repositorio es público.
 | Anuncios | No contiene anuncios |
 | Acceso a la app | Todo o parte está restringido. Usuario y contraseña de una cuenta de prueba (se crean en ese momento y se guardan en el documento privado de claves) |
 | Público objetivo | 18 años o más |
-| Clasificación del contenido | Categoría: utilidad, productividad, comunicación u otras. Violencia, sexo, drogas, apuestas y compras: no. ¿Los usuarios se comunican entre sí?: sí (mensajes con el local). ¿Comparte la ubicación del usuario con otros usuarios?: sí (con su empresa) |
+| Clasificación del contenido | Categoría: el resto de los tipos de app. Violencia, sexo, drogas, apuestas y compras: no. Contenido en línea: sí (órdenes y documentos). ¿Los usuarios se comunican entre sí?: sí (mensajes con el local), sin bloquear, denunciar ni moderar. ¿Comparte la ubicación del usuario con otros usuarios?: sí (con su empresa) |
 | App de noticias, salud, finanzas, gobierno | No |
 | Identificador de publicidad | No lo usa |
 
