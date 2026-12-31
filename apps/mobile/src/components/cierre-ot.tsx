@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { textos } from '@gior/ui/textos';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { SelectorUnidad } from '@/components/selector-unidad';
 import { FirmaTrazos } from '@/components/firma-trazos';
 import { Grupo, Opcion } from '@/components/formulario/grupo';
 import { useDeshacer } from '@/components/deshacer';
@@ -73,7 +74,7 @@ export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre
         <View key={i} style={estilos.renglon}>
           <Campo etiqueta={textos.etiquetas.descripcion} value={m.descripcion} onChangeText={(t) => ponerManual(i, { descripcion: t })} maxLength={120} />
           <View style={estilos.fila}>
-            <View style={{ flex: 2 }}>
+            <View style={{ flex: 1 }}>
               <Campo
                 etiqueta={textos.etiquetas.cantidad}
                 keyboardType="decimal-pad"
@@ -82,8 +83,8 @@ export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre
                 maxLength={12}
               />
             </View>
-            <View style={{ flex: 1 }}>
-              <Campo etiqueta={textos.etiquetas.unidad} value={m.unidad} onChangeText={(t) => ponerManual(i, { unidad: t })} maxLength={12} />
+            <View style={{ flex: 1.4 }}>
+              <SelectorUnidad valor={m.unidad} alCambiar={(unidad) => ponerManual(i, { unidad })} />
             </View>
           </View>
           <Boton

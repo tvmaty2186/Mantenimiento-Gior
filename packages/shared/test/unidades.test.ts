@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNIDADES_ARTICULO, opcionesUnidad } from '../src/unidades';
+import { UNIDADES_ARTICULO, nombreUnidad, opcionesUnidad } from '../src/unidades';
 
 describe('unidades de artículos', () => {
   it('trae las comunes, con códigos de hasta 12 caracteres y sin repetir', () => {
@@ -14,5 +14,11 @@ describe('unidades de artículos', () => {
     expect(opcionesUnidad('bidón').at(-1)).toEqual({ valor: 'bidón', nombre: 'bidón' });
     expect(opcionesUnidad('caja')).toHaveLength(UNIDADES_ARTICULO.length);
     expect(opcionesUnidad(null)).toHaveLength(UNIDADES_ARTICULO.length);
+  });
+
+  it('muestra el nombre de la unidad guardada (ADR 189)', () => {
+    expect(nombreUnidad('kg')).toBe('Kilo (kg)');
+    expect(nombreUnidad('paquete')).toBe('Paquete');
+    expect(nombreUnidad('bolsón')).toBe('bolsón');
   });
 });

@@ -7,12 +7,14 @@ describe('pedido de materiales', () => {
       { articuloId: 'a1', descripcion: 'Guantes', observaciones: ' Los de puño largo ', cantidad: '2' },
       { articuloId: null, descripcion: ' Cinta aisladora ', observaciones: '', cantidad: '1,5' },
       { articuloId: null, descripcion: '', observaciones: '', cantidad: '' },
+      { articuloId: null, descripcion: 'Cemento', observaciones: '', cantidad: '2', unidad: 'kg' },
     ]);
     expect(r).toEqual({
       ok: true,
       items: [
-        { articulo_id: 'a1', descripcion: null, observaciones: 'Los de puño largo', cantidad: 2, talle: null },
-        { articulo_id: null, descripcion: 'Cinta aisladora', observaciones: null, cantidad: 1.5, talle: null },
+        { articulo_id: 'a1', descripcion: null, observaciones: 'Los de puño largo', cantidad: 2, unidad: null, talle: null },
+        { articulo_id: null, descripcion: 'Cinta aisladora', observaciones: null, cantidad: 1.5, unidad: 'u', talle: null },
+        { articulo_id: null, descripcion: 'Cemento', observaciones: null, cantidad: 2, unidad: 'kg', talle: null },
       ],
     });
   });

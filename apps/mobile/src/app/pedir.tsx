@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { nombreUnidad } from '@gior/shared';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { SelectorUnidad } from '@/components/selector-unidad';
 import { FotoGuardada } from '@/components/foto-guardada';
 import { Pantalla } from '@/components/pantalla';
 import { Resultado } from '@/components/resultado';
@@ -21,7 +23,7 @@ import { CATEGORIAS, prepararRenglones, type CategoriaPedido, type RenglonPedido
 /** Hasta 4 fotos por pedido (ADR 141): las saca quien pide. */
 const MAX_FOTOS = 4;
 
-const VACIO: RenglonPedido = { articuloId: null, descripcion: '', observaciones: '', cantidad: '1' };
+const VACIO: RenglonPedido = { articuloId: null, descripcion: '', observaciones: '', cantidad: '1', unidad: 'u' };
 
 /** Botón que se elige (categoría, urgente): marcado con borde y fondo de la marca. */
 function Opcion({ texto, elegida, onPress }: { texto: string; elegida: boolean; onPress: () => void }) {
@@ -173,13 +175,28 @@ export default function Pedir() {
               onChangeText={(t) => cambiar(i, { observaciones: t })}
               maxLength={120}
             />
-            <Campo
-              etiqueta={textos.etiquetas.cantidad}
-              value={r.cantidad}
-              onChangeText={(t) => cambiar(i, { cantidad: t })}
-              keyboardType="decimal-pad"
-              maxLength={9}
-            />
+            {/* Cantidad y unidad (ADR 189): con artículo del catálogo, la unidad es la del artículo. */}
+            <View style={estilos.fila}>
+              <View style={{ flex: 1 }}>
+                <Campo
+                  etiqueta={textos.etiquetas.cantidad}
+                  value={r.cantidad}
+                  onChangeText={(t) => cambiar(i, { cantidad: t })}
+                  keyboardType="decimal-pad"
+                  maxLength={9}
+                />
+              </View>
+              <View style={{ flex: 1.4 }}>
+                {elegido ? (
+                  <View style={estilos.unidadFija}>
+                    <Text style={estilos.etiqueta}>{textos.etiquetas.unidad}</Text>
+                    <Text style={estilos.textoOpcion}>{nombreUnidad(elegido.unidad)}</Text>
+                  </View>
+                ) : (
+                  <SelectorUnidad valor={r.unidad ?? 'u'} alCambiar={(unidad) => cambiar(i, { unidad })} />
+                )}
+              </View>
+            </View>
             {renglones.length > 1 ? (
               <Boton variante="secundario" onPress={() => setRenglones((rs) => rs.filter((_, j) => j !== i))}>
                 {textos.botones.quitar}
@@ -251,6 +268,8 @@ const estilos = StyleSheet.create({
   },
   opcionElegida: { borderColor: colores.marca, backgroundColor: colores.marcaSuave },
   textoOpcion: { fontSize: letra.base, color: colores.texto },
+  fila: { flexDirection: 'row', gap: espacio.m, alignItems: 'flex-start' },
+  unidadFija: { gap: espacio.s, minHeight: ALTO_TACTIL },
   renglon: { gap: espacio.m, borderTopWidth: 1, borderTopColor: colores.borde, paddingTop: espacio.l },
   textoSugerido: { flex: 1 },
   sugerido: { minHeight: ALTO_TACTIL, flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, paddingHorizontal: espacio.l, borderWidth: 1, borderColor: colores.borde, borderRadius: 8 },

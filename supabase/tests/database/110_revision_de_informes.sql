@@ -18,14 +18,14 @@ insert into public.membresias (usuario_id, empresa_id, rol_id) values
 
 select pruebas.como(:'admin_a');
 set local role authenticated;
-select lives_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha, comentario) values (%L, %L, current_date - 1, '  Bien  ') $$, :'emp_a', :'juan'),
+select lives_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha, comentario) values (%L, %L, privado.hoy_ar() - 1, '  Bien  ') $$, :'emp_a', :'juan'),
   'El administrador marca revisado el informe de ayer de Juan');
 select is((select comentario from public.revisiones_informe), 'Bien', 'El comentario queda sin espacios de más');
-select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, current_date - 1) $$, :'emp_a', :'juan'),
+select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, privado.hoy_ar() - 1) $$, :'emp_a', :'juan'),
   '23505', null, 'Una sola revisión por técnico y día');
-select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, current_date + 1) $$, :'emp_a', :'pedro'),
+select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, privado.hoy_ar() + 1) $$, :'emp_a', :'pedro'),
   '22023', null, 'No se revisa un día que no pasó');
-select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, current_date) $$, :'emp_a', :'admin_b'),
+select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, privado.hoy_ar()) $$, :'emp_a', :'admin_b'),
   '22023', null, 'El técnico tiene que ser de la empresa');
 select throws_ok($$ update public.revisiones_informe set comentario = 'Cambiado' $$, '42501', null, 'No se cambia');
 select throws_ok($$ delete from public.revisiones_informe $$, '42501', null, 'Ni se borra');
@@ -35,16 +35,16 @@ select ok(exists (select 1 from public.auditoria where tabla = 'revisiones_infor
 select pruebas.como(:'admin_b');
 set local role authenticated;
 select is((select count(*)::int from public.revisiones_informe), 0, 'La empresa B no ve las revisiones de la A');
-select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, current_date) $$, :'emp_a', :'pedro'),
+select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, privado.hoy_ar()) $$, :'emp_a', :'pedro'),
   '42501', null, 'Ni revisa informes de la A');
 reset role;
 
 select pruebas.como(:'juan');
 set local role authenticated;
 select is((select count(*)::int from public.revisiones_informe), 1, 'Juan ve que su informe se revisó');
-select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, current_date) $$, :'emp_a', :'juan'),
+select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, privado.hoy_ar()) $$, :'emp_a', :'juan'),
   '42501', null, 'Nadie revisa su propio informe');
-select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, current_date) $$, :'emp_a', :'pedro'),
+select throws_ok(format($$ insert into public.revisiones_informe (empresa_id, tecnico_id, fecha) values (%L, %L, privado.hoy_ar()) $$, :'emp_a', :'pedro'),
   '42501', null, 'Un técnico no revisa el de otro');
 reset role;
 select pruebas.como(:'pedro');

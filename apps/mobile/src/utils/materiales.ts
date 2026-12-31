@@ -68,12 +68,14 @@ export interface RenglonPedido {
   /** Aclaración opcional, con o sin artículo (ADR 167). */
   observaciones: string;
   cantidad: string;
+  /** Unidad de un renglón sin artículo (ADR 189); con artículo manda la del artículo. Sin unidad, "u". */
+  unidad?: string;
 }
 
 /** Valida los renglones y los deja listos para la base; devuelve el error a mostrar si hay. */
 export function prepararRenglones(
   renglones: RenglonPedido[],
-): { ok: true; items: Array<{ articulo_id: string | null; descripcion: string | null; observaciones: string | null; cantidad: number; talle: null }> } | { ok: false; mensaje: string } {
+): { ok: true; items: Array<{ articulo_id: string | null; descripcion: string | null; observaciones: string | null; cantidad: number; unidad: string | null; talle: null }> } | { ok: false; mensaje: string } {
   const usados = renglones.filter((r) => r.articuloId || r.descripcion.trim() || r.observaciones.trim() || r.cantidad.trim());
   if (usados.length === 0) return { ok: false, mensaje: textos.mensajes.elegiArticulo };
   const items = [];
@@ -81,7 +83,7 @@ export function prepararRenglones(
     if (!r.articuloId && !r.descripcion.trim()) return { ok: false, mensaje: textos.mensajes.elegiArticulo };
     const cantidad = Number(r.cantidad.replace(',', '.'));
     if (!Number.isFinite(cantidad) || cantidad <= 0) return { ok: false, mensaje: 'La cantidad tiene que ser mayor que cero.' };
-    items.push({ articulo_id: r.articuloId, descripcion: r.articuloId ? null : r.descripcion.trim().slice(0, 120), observaciones: r.observaciones.trim().slice(0, 120) || null, cantidad, talle: null });
+    items.push({ articulo_id: r.articuloId, descripcion: r.articuloId ? null : r.descripcion.trim().slice(0, 120), observaciones: r.observaciones.trim().slice(0, 120) || null, cantidad, unidad: r.articuloId ? null : r.unidad?.trim().slice(0, 12) || 'u', talle: null });
   }
   if (items.length > 30) return { ok: false, mensaje: 'Cargá entre 1 y 30 renglones.' };
   return { ok: true, items };

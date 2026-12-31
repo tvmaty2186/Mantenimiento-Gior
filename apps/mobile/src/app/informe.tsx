@@ -23,6 +23,7 @@ import { textos } from '@gior/ui/textos';
 import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
+import { SelectorUnidad } from '@/components/selector-unidad';
 import { EstadoCola } from '@/components/estado-cola';
 import { Insignia } from '@/components/insignia';
 import { TarjetaCuadrilla } from '@/components/tarjeta-cuadrilla';
@@ -527,11 +528,11 @@ export default function Informe() {
             <View key={i} style={estilos.material}>
               <Campo etiqueta={textos.etiquetas.descripcion} value={m.descripcion} onChangeText={(t) => ponerMaterial(i, { descripcion: t })} maxLength={120} />
               <View style={estilos.fila}>
-                <View style={{ flex: 2 }}>
+                <View style={{ flex: 1 }}>
                   <Campo etiqueta={textos.etiquetas.cantidad} keyboardType="decimal-pad" value={m.cantidad} onChangeText={(t) => ponerMaterial(i, { cantidad: t })} maxLength={12} />
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Campo etiqueta={textos.etiquetas.unidad} value={m.unidad} onChangeText={(t) => ponerMaterial(i, { unidad: t })} maxLength={12} />
+                <View style={{ flex: 1.4 }}>
+                  <SelectorUnidad valor={m.unidad} alCambiar={(unidad) => ponerMaterial(i, { unidad })} />
                 </View>
               </View>
               <Boton variante="secundario" onPress={() => setEdicion({ ...edicion, materiales: edicion.materiales.filter((_, j) => j !== i) })}>
