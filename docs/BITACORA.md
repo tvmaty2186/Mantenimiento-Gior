@@ -84,7 +84,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  **Última:** 31/12/2026, desde `main` (`93cef92`, **lo pedido en la OT y buscar sin tildes**, ADR 200), con `eas-cli` (grupo `3260ea0b`).
+  **Última:** 31/12/2026, desde `main` (`076c600`, **aviso de ubicación y privacidad**, ADR 201), en los canales `preview` (grupo `58313f12`) y `production` (grupo `98127548`): desde ahora va siempre a los dos.
   Las anteriores están en §12. Al publicar otra: cambiar esta línea y pasar la vieja a §12.
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
@@ -92,6 +92,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   en los servidores de Expo; se corre desde expo.dev (*Workflows* → *Run*, rama `main`) o con el conector de Expo.
 - **Variables de EAS:** `GOOGLE_SERVICES_JSON` (archivo, secreto, preview y production) → la toma `app.config.ts`.
 - **Credenciales de EAS:** clave FCM V1 de la cuenta de servicio `firebase-adminsdk-fbsvc@gior-tecnicos.iam.gserviceaccount.com`.
+- **Archivo para Google Play** (`.aab`, versión 1.1.0, código 2): build `e843b15e-e368-4b04-a520-57388334fdc4`, 31/12/2026. El enlace vence el 30/01/2027; si vence, se arma otro.
 - Primer APK: build `c2be1d68-71cb-4861-8780-6ca5b9c6d8d5` (2026-12-07). Ver builds en *Builds* del proyecto.
 
 ### Datos del proyecto Firebase (solo para los avisos push)
@@ -764,6 +765,7 @@ pendiente y lo que espera al dueño está en §9.
 ## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
 De la más nueva a la más vieja. La última está en §2.
 
+- 31/12/2026, desde `main` (`93cef92`, **lo pedido en la OT y buscar sin tildes**, ADR 200), con `eas-cli` (grupo `3260ea0b`).
 - 31/12/2026, desde `main` (`a298b23`, **devolución de herramientas**, ADR 198), con `eas-cli` (grupo `a72320b3`).
 - 31/12/2026, desde `main` (`553ae13`, **revisión tarea por tarea**, ADR 198), con `eas-cli` (grupo `f6d2fdf4`).
 - 31/12/2026, desde `main` (`dc59f4e`, **el teclado no tapa el botón de abajo**, ADR 188), con `eas-cli` (grupo `0e6f802e`).
