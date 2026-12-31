@@ -23,7 +23,8 @@ contraseña**: el repositorio es público.
   revisión. Cada persona entra al grupo y después instala desde https://play.google.com/apps/testing/ar.gior.tecnicos (ese enlace
   funciona recién cuando Google aprueba).
 - **Revisores de Google:** entran con un técnico inventado de la empresa "Prueba Google Play", aislada de Gior. Su clave está en
-  el documento privado de claves. No borrar esa empresa ni sus usuarios: Google los usa en cada revisión.
+  el documento privado de claves. No borrar esa empresa ni sus usuarios: Google los usa en cada
+  revisión. Tiene el seguimiento prendido las 24 horas para que el revisor vea el botón **Permitir ubicación** en el Inicio.
 - **Abierta para todos (producción):** Play Console avisa que esta cuenta primero tiene que completar la prueba cerrada y pedir
   el acceso a producción.
 
