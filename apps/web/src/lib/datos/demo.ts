@@ -4219,22 +4219,6 @@ export const repositorioDemo: Repositorio = {
     return [...o.historial].reverse();
   },
 
-  async comentariosOrden(empresaId, id) {
-    const o = estado().ordenes.get(id);
-    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return [];
-    const veInternos = await puedeEn(empresaId, 'ordenes.ver', o.localId);
-    return o.comentarios.filter((c) => veInternos || !c.interno);
-  },
-
-  async comentarOrden(empresaId, id, texto, interno) {
-    const o = estado().ordenes.get(id);
-    if (!o || o.empresaId !== empresaId || !(await puedeEnOrden(o, 'ordenes.ver'))) return SIN_PERMISO;
-    if (interno && !(await puedeEn(empresaId, 'ordenes.ver', o.localId))) return SIN_PERMISO;
-    const u = await usuarioActual();
-    o.comentarios.push({ id: crypto.randomUUID(), fecha: new Date().toISOString(), texto, interno, por: u?.nombre ?? null });
-    return { ok: true };
-  },
-
   async planes(empresaId) {
     const lista: Plan[] = [];
     const administra = await puedeEn(empresaId, 'planes.administrar');

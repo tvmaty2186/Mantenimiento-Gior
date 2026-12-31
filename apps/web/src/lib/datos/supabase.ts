@@ -1502,32 +1502,6 @@ export const repositorioSupabase: Repositorio = {
     }));
   },
 
-  async comentariosOrden(empresaId, id) {
-    const sb = await clienteServidor();
-    const { data, error } = await sb
-      .from('ot_comentarios')
-      .select('id, creado_en, texto, interno, creado_por')
-      .eq('empresa_id', empresaId)
-      .eq('ot_id', id)
-      .order('creado_en');
-    if (error) throw error;
-    const mapa = await nombres(empresaId, (data ?? []).map((c) => c.creado_por as string | null));
-    return (data ?? []).map((c) => ({
-      id: c.id as string,
-      fecha: c.creado_en as string,
-      texto: c.texto as string,
-      interno: c.interno as boolean,
-      por: mapa.get(c.creado_por as string) ?? null,
-    }));
-  },
-
-  async comentarOrden(empresaId, id, texto, interno) {
-    const sb = await clienteServidor();
-    const { error } = await sb.from('ot_comentarios').insert({ empresa_id: empresaId, ot_id: id, texto, interno });
-    if (error) return traducir(error);
-    return { ok: true };
-  },
-
   async articulos(empresaId) {
     const sb = await clienteServidor();
     const [data, totales] = await Promise.all([

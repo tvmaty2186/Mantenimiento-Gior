@@ -18,7 +18,6 @@ import { Asignacion } from '../Asignacion';
 import { SeccionProveedor } from '../SeccionProveedor';
 import { sugerirTecnicos } from '../sugerencias';
 import { FormularioOrden } from '../FormularioOrden';
-import { NuevoComentario } from '../NuevoComentario';
 import { estadoRespuesta, puedeCompletarFormularios } from '../respuestas';
 import { TicketsGenerados } from '@/componentes/formularios/TicketsGenerados';
 import { TicketsDeLaOt } from './TicketsDeLaOt';
@@ -80,11 +79,10 @@ export default async function PaginaOrden({
   const puedeAsignar = coordina('ordenes.asignar') && CON_ASIGNACION.includes(orden.estado);
   const asignaProveedor = coordina('proveedores.asignar');
   const veStock = puede(permisos, 'stock.ver');
-  const [areas, tecnicos, historial, comentarios, formularios, otConformidad, conformidades, archivos, repuestos, cierre, proveedoresOt, proveedores] = await Promise.all([
+  const [areas, tecnicos, historial, formularios, otConformidad, conformidades, archivos, repuestos, cierre, proveedoresOt, proveedores] = await Promise.all([
     repo.areas(empresa.id),
     puedeAsignar ? repo.tecnicosDetalle(empresa.id) : Promise.resolve([]),
     repo.historialOrden(empresa.id, id),
-    repo.comentariosOrden(empresa.id, id),
     repo.formulariosOrden(empresa.id, id),
     repo.otParaConformidad(empresa.id, id),
     repo.conformidades(empresa.id, id),
@@ -253,7 +251,7 @@ export default async function PaginaOrden({
       {puedeTerminarRecorrida(orden, sesion.usuarioId, formularios.map((f) => f.respuesta)) ? <TerminarRecorrida ordenId={orden.id} version={orden.version} /> : null}
 
       {/* ADR 183: orden fijo, igual en todas las OT: lo que hay que hacer, técnicos y datos, lo que contó el local,
-          equipos y formularios, repuestos, cierre, fotos, comentarios e historial. Cancelar va al pie, discreto. */}
+          equipos y formularios, repuestos, cierre, fotos e historial (sin comentarios: va todo en la descripción, ADR 191). Cancelar va al pie, discreto. */}
       {principales.length > 0 ? (
         <Seccion id="acciones" titulo={textos.titulos.acciones}>
           <AccionesOrden id={orden.id} version={orden.version} disponibles={principales} />
@@ -428,26 +426,6 @@ export default async function PaginaOrden({
       ) : null}
 
       <SeccionArchivos entidad="orden" entidadId={orden.id} archivos={archivos} puedeSubir={!['cancelada', 'validada'].includes(orden.estado)} subido={!!subido} quitado={!!quitado} />
-
-      <Seccion id="comentarios" titulo={textos.titulos.comentarios}>
-        {comentarios.length === 0 ? (
-          <p className="text-texto-2">{textos.mensajes.sinComentarios}</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {comentarios.map((c) => (
-              <li key={c.id} className="flex flex-col gap-1 border-l-4 border-borde pl-3">
-                <span className="flex flex-wrap items-center gap-2 text-sm text-texto-2">
-                  <span className="font-semibold text-texto">{c.por ?? '—'}</span>
-                  <span>{fechaHora(c.fecha)}</span>
-                  {c.interno ? <Insignia tono="alerta">{textos.estados.interno}</Insignia> : null}
-                </span>
-                <p className="whitespace-pre-line [overflow-wrap:anywhere]">{c.texto}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-        {!cerrada ? <NuevoComentario id={orden.id} puedeInterno={coordina('ordenes.ver')} /> : null}
-      </Seccion>
 
       <HistorialPlegable
         titulo={textos.titulos.historial}

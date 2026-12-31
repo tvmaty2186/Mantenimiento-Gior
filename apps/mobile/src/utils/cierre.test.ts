@@ -37,6 +37,10 @@ describe('cierre de la OT', () => {
     expect(faltantesCierre(completo({ conforme: false }), entregados).map((f) => f.parte)).toEqual(['firmaLocal']);
     expect(faltantesCierre(completo({ conforme: false, queQuedoMal: 'Gotea' }), entregados)).toEqual([]);
   });
+  it('conforme también manda el comentario de quien firma, si lo escribió (ADR 191)', () => {
+    expect(datosCierre(completo({ conforme: true, queQuedoMal: ' Muy prolijo ' }), entregados).firma_local?.comentario).toBe('Muy prolijo');
+    expect(datosCierre(completo({ conforme: true, queQuedoMal: '' }), entregados).firma_local?.comentario).toBeNull();
+  });
   it('materiales: cantidades con coma, a mano y renglones a medias', () => {
     const b = completo({ usados: { i1: '2,5' }, manuales: [{ descripcion: 'Precinto', cantidad: '4', unidad: '' }] });
     expect(faltantesCierre(b, entregados)).toEqual([]);

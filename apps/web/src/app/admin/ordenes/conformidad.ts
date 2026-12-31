@@ -16,12 +16,7 @@ export interface EstadoConformidad {
 const esquema = z
   .object({
     nombre: z.string().trim().min(2, 'Escribí el nombre de quien firma.').max(120, 'Usá hasta 120 caracteres.'),
-    cargo: textoOpcional(80, 'Cargo'),
     conforme: z.enum(['si', 'no'], { message: 'Elegí si quedó bien.' }),
-    calificacion: z
-      .string()
-      .transform((v) => (v === '' ? null : Number(v)))
-      .refine((v) => v === null || (Number.isInteger(v) && v >= 1 && v <= 5), 'Elegí de 1 a 5.'),
     comentario: textoOpcional(1000, 'Comentario'),
     firmaEscrita: z.string().transform((v) => v === 'si'),
     firma: z.string(),
@@ -41,7 +36,8 @@ const esquema = z
     }
   });
 
-const CAMPOS = ['nombre', 'cargo', 'conforme', 'calificacion', 'comentario', 'firmaEscrita', 'firma'] as const;
+// Firma del local igual en panel, portal y app (ADR 191): quién firma, conforme o no, comentario y la firma.
+const CAMPOS = ['nombre', 'conforme', 'comentario', 'firmaEscrita', 'firma'] as const;
 
 /** Firma la conformidad de la OT y vuelve a la pantalla desde la que se firmó (ticket u OT). */
 export async function firmarConformidad(
@@ -62,9 +58,9 @@ export async function firmarConformidad(
   const repo = await repositorio();
   const resultado = await repo.firmarConformidad(empresa.id, ordenId, {
     nombre: d.nombre,
-    cargo: d.cargo,
+    cargo: null,
     conforme: d.conforme === 'si',
-    calificacion: d.calificacion,
+    calificacion: null,
     comentario: d.comentario,
     firma: d.firmaEscrita ? null : JSON.parse(d.firma),
     firmaEscrita: d.firmaEscrita,

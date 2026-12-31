@@ -6,16 +6,8 @@ import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, PanelFirma, Selector
 import { useEnvio } from '@/componentes/useEnvio';
 import { firmarConformidad, type EstadoConformidad } from '@/app/admin/ordenes/conformidad';
 
-const CALIFICACIONES = [
-  ['5', '5 · Excelente'],
-  ['4', '4 · Muy bien'],
-  ['3', '3 · Bien'],
-  ['2', '2 · Regular'],
-  ['1', '1 · Mal'],
-] as const;
-
 /**
- * Formulario de conformidad (ADR 023). `enDispositivoTecnico`: lo completa el encargado en el celular
+ * Formulario de conformidad (ADR 023 y 191: quién firma, conforme o no, comentario y la firma, igual que la app). `enDispositivoTecnico`: lo completa el encargado en el celular
  * del técnico (no se precarga el nombre); si no, firma el encargado con su propia sesión.
  */
 export function FirmarConformidad({
@@ -42,27 +34,19 @@ export function FirmarConformidad({
         <Campo etiqueta={textos.etiquetas.nombreFirmante} error={e.nombre}>
           <Entrada name="nombre" maxLength={120} autoComplete="name" defaultValue={nombreInicial ?? ''} />
         </Campo>
-        <Campo etiqueta={textos.etiquetas.cargo} opcional error={e.cargo}>
-          <Entrada name="cargo" maxLength={80} />
-        </Campo>
         <Campo etiqueta={textos.etiquetas.quedoBien} error={e.conforme}>
           <Selector name="conforme" value={conforme} onChange={(ev) => setConforme(ev.target.value)}>
             <option value="si">{textos.etiquetas.siQuedoBien}</option>
             <option value="no">{textos.etiquetas.noQuedoBien}</option>
           </Selector>
         </Campo>
-        <Campo etiqueta={textos.etiquetas.calificacion} opcional error={e.calificacion}>
-          <Selector name="calificacion" defaultValue="">
-            <option value="">—</option>
-            {CALIFICACIONES.map(([v, t]) => (
-              <option key={v} value={v}>
-                {t}
-              </option>
-            ))}
-          </Selector>
-        </Campo>
       </div>
-      <Campo etiqueta={textos.etiquetas.comentario} opcional={conforme === 'si'} error={e.comentario}>
+      <Campo
+        etiqueta={textos.etiquetas.comentario}
+        opcional={conforme === 'si'}
+        ayuda={conforme === 'si' ? undefined : textos.tecnicos.comentarioNoConforme}
+        error={e.comentario}
+      >
         <AreaTexto name="comentario" maxLength={1000} />
       </Campo>
       <fieldset className="flex flex-col gap-2">

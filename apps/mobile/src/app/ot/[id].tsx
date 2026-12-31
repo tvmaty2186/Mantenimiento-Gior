@@ -13,7 +13,7 @@ import { Campo } from '@/components/campo';
 import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
 import { PedidoLocal } from '@/components/pedido-local';
-import { ArchivosOt, ComentariosOt, DatosOt, HistorialOt, TecnicosOt } from '@/components/ficha-ot';
+import { ArchivosOt, HistorialOt } from '@/components/ficha-ot';
 import { Bloque, Comentarios, FirmaLocal, FirmaTecnico, MaterialesUsados, PedidoMateriales } from '@/components/cierre-ot';
 import { VistaFormulario } from '@/components/formulario';
 import type { DatosRelevamiento } from '@/components/formulario/relevamiento';
@@ -536,10 +536,9 @@ export default function DetalleOt() {
       ) : null}
       {ficha && empresa ? (
         <>
-          <DatosOt ficha={ficha} />
-          <TecnicosOt ficha={ficha} otId={orden.id} />
-          <ArchivosOt ficha={ficha} empresaId={empresa.id} otId={orden.id} puedeSubir={abierta} alCambiar={() => void cargar()} avisar={avisar} />
-          <ComentariosOt ficha={ficha} empresaId={empresa.id} otId={orden.id} puedeComentar={abierta} alCambiar={() => void cargar()} avisar={avisar} />
+          {/* ADR 191: los datos de la OT, los asignados y los comentarios no se muestran en la app (los ve el panel);
+              Fotos y archivos es solo para ver lo que mandó la oficina: el técnico suma fotos desde el formulario. */}
+          <ArchivosOt ficha={ficha} alError={(m) => avisar(null, m)} />
           <HistorialOt ficha={ficha} />
         </>
       ) : null}

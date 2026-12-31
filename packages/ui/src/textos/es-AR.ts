@@ -2605,6 +2605,8 @@ export const textos = {
     galeria: 'De la galería',
     oElegirDeGaleria: 'O elegir de la galería',
     elegirUnLocal: 'Elegir un local',
+    // Ayudas (ADR 191)
+    comentarioNoConforme: 'Como no quedó conforme, contá qué quedó mal.',
     // Etiquetas (ADR 189)
     tusLocales: 'Tus locales',
     resultadosBusqueda: 'Locales que coinciden',

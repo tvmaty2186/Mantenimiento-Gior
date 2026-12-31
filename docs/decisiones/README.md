@@ -194,3 +194,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [188](188-app-barras-y-teclado.md) | App: nada queda debajo de los botones de Android ni del teclado | Aceptada |
 | [189](189-informe-tus-locales-primero.md) | Informe diario: tus locales primero, y la unidad de los materiales como lista | Aceptada |
 | [190](190-informes-sin-revision.md) | Los informes diarios no se revisan, y sin cuadro de días con actividad | Aceptada |
+| [191](191-ot-mas-simple.md) | OT más simple: la misma firma del local en todos lados, sin comentarios y la app sin datos de más | Aceptada |

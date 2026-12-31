@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ChevronDown, PenLine, Star, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { PenLine, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { Alerta, AreaTexto, Boton, Campo, Casilla, Entrada, PanelFirma, cx, textos } from '@gior/ui';
 import { useEnvio } from '@/componentes/useEnvio';
 import { firmarConformidad, type EstadoConformidad } from '@/app/admin/ordenes/conformidad';
@@ -10,13 +10,13 @@ const P = textos.portal;
 
 /**
  * Firmar la conformidad desde el portal (ADR 181): dos botones grandes ("Quedó bien" / "Hay un problema"), el
- * recuadro de firma alto y a todo el ancho y un botón Firmar grande. Comentario y puntaje, plegados (si hay un
- * problema, el comentario se pide y queda abierto). Si falta la firma, lo dice y lleva al recuadro sin enviar.
+ * recuadro de firma alto y a todo el ancho y un botón Firmar grande. Comentario siempre a la vista (si hay un
+ * problema, se pide); sin puntaje ni cargo, igual que la app (ADR 191). Si falta la firma, lo dice y lleva al
+ * recuadro sin enviar.
  */
 export function FirmarConformidadPortal({ ordenId, volverA, nombreInicial }: { ordenId: string; volverA: string; nombreInicial: string }) {
   const { estado, enviar, enviando } = useEnvio<EstadoConformidad>(firmarConformidad.bind(null, ordenId, volverA), {});
   const [conforme, setConforme] = useState<'si' | 'no'>('si');
-  const [puntaje, setPuntaje] = useState(0);
   const [escrita, setEscrita] = useState(false);
   const [faltaFirma, setFaltaFirma] = useState(false);
   const zonaFirma = useRef<HTMLDivElement>(null);
@@ -70,44 +70,15 @@ export function FirmarConformidadPortal({ ordenId, volverA, nombreInicial }: { o
         </div>
       </fieldset>
 
-      {conforme === 'no' ? (
-        <Campo etiqueta={P.queQuedoMal} error={e.comentario}>
-          <AreaTexto name="comentario" maxLength={1000} />
-        </Campo>
-      ) : (
-        <details className="group rounded-lg border border-borde" open={!!e.calificacion}>
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold text-marca">
-            {P.agregarComentario}
-            <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="flex flex-col gap-4 px-4 pb-4">
-            <fieldset>
-              <legend className="mb-1.5 text-base font-semibold">
-                {P.puntaje} <span className="font-normal text-texto-2">(opcional)</span>
-              </legend>
-              <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    aria-pressed={puntaje === n}
-                    aria-label={P.estrellas.replace('{n}', String(n))}
-                    onClick={() => setPuntaje(puntaje === n ? 0 : n)}
-                    className="inline-flex size-12 items-center justify-center rounded hover:bg-superficie-2"
-                  >
-                    <Star aria-hidden="true" className={cx('size-8', n <= puntaje ? 'fill-alerta text-alerta' : 'text-texto-2')} />
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <Campo etiqueta={textos.etiquetas.comentario} opcional error={e.comentario}>
-              <AreaTexto name="comentario" maxLength={1000} />
-            </Campo>
-          </div>
-        </details>
-      )}
-      <input type="hidden" name="calificacion" value={puntaje ? String(puntaje) : ''} />
-      <input type="hidden" name="cargo" value="" />
+      {/* Comentario de quien firma, siempre a la vista; si hay un problema, hace falta (ADR 191). */}
+      <Campo
+        etiqueta={textos.etiquetas.comentario}
+        opcional={conforme === 'si'}
+        ayuda={conforme === 'si' ? undefined : P.queQuedoMal}
+        error={e.comentario}
+      >
+        <AreaTexto name="comentario" maxLength={1000} />
+      </Campo>
 
       <Campo etiqueta={textos.etiquetas.nombreFirmante} error={e.nombre}>
         <Entrada name="nombre" maxLength={120} autoComplete="name" defaultValue={nombreInicial} />

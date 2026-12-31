@@ -2032,8 +2032,6 @@ export interface Repositorio {
     version: number,
   ): Promise<Resultado<{ version: number }>>;
   historialOrden(empresaId: string, id: string): Promise<PasoHistorialOrden[]>;
-  comentariosOrden(empresaId: string, id: string): Promise<ComentarioOrden[]>;
-  comentarOrden(empresaId: string, id: string, texto: string, interno: boolean): Promise<Resultado>;
   /** Formularios de la OT con su definición y respuesta. */
   formulariosOrden(empresaId: string, ordenId: string): Promise<FormularioOrden[]>;
   /** Formularios publicados con uso "Local", para empezar una recorrida (ADR 114). */

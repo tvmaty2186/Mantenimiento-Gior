@@ -39,7 +39,7 @@ Siempre en el mismo orden, sea cual sea el estado:
 2. La barra de pasos (Nueva → Asignada → En curso → Para validar → Validada) y los botones de lo que sigue (por ejemplo
    **Validar** o **Devolver**). La insignia de estado solo aparece aparte si la OT está pausada, devuelta o cancelada.
 3. **Técnicos asignados** y **Proveedor** a la izquierda; **Datos de la OT** a la derecha (en pantallas grandes).
-4. Lo que contó el local, equipos, formularios, repuestos, cierre, conformidad, fotos y archivos, comentarios e historial.
+4. Lo que contó el local, equipos, formularios, repuestos, cierre, conformidad, fotos y archivos e historial. La OT no tiene comentarios: todo lo que haya que decir va en la **Descripción** (ADR 191).
 5. Al pie, separado y en rojo discreto: **Cancelar OT**. Al tocarlo se abre el motivo y la confirmación; **Cancelar** lo cierra sin hacer nada.
 
 **Un solo modo de guardar:** los técnicos se guardan solos al elegirlos y los **Datos de la OT** también: al cambiar un

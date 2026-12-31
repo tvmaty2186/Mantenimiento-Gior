@@ -91,22 +91,12 @@ test.describe('Órdenes de trabajo', () => {
     await expect(historial.getByRole('listitem').getByText('Falta la foto del burlete nuevo')).toBeVisible();
   });
 
-  test('comentario interno: lo ve la coordinación, no el técnico', async ({ page }) => {
+  test('la OT no tiene comentarios: va todo en la descripción (ADR 191)', async ({ page }) => {
     await ingresar(page, 'coordinador@demo.gior');
     await page.goto('/admin/ordenes/ot-2');
-    await page.getByRole('textbox', { name: 'Comentario' }).fill('Consultar garantía con Rheem');
-    await page.getByLabel('Interno (no lo ve el técnico)').check();
-    await page.getByRole('button', { name: 'Agregar comentario' }).click();
-    await expect(page.getByText('El comentario se agregó.')).toBeVisible();
-    await expect(page.getByText('Consultar garantía con Rheem')).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Comentario' })).toHaveValue('');
-
-    await page.context().clearCookies();
-    await ingresar(page, 'tecnico@demo.gior');
-    await page.goto('/admin/ordenes/ot-2');
     await expect(page.getByRole('heading', { level: 1, name: /Termotanque/ })).toBeVisible();
-    await expect(page.getByText('Consultar garantía con Rheem')).toHaveCount(0);
-    await expect(page.getByLabel('Interno (no lo ve el técnico)')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Agregar comentario' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Comentarios', exact: true })).toHaveCount(0);
   });
 
   test('el técnico ve solo sus OTs y no puede asignar ni validar', async ({ page }) => {

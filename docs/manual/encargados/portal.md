@@ -91,7 +91,7 @@ Si no aparece alguien, es porque no está en turno o no tiene el teléfono carga
 Cuando el técnico termina, arriba del pedido aparece la tarjeta **Firmá si quedó bien** (también en el inicio, con
 **Firmar ahora**). Es lo primero que se ve:
 1. Tocá **Quedó bien** o **Hay un problema**. Si hay un problema, contá qué quedó mal (es obligatorio).
-2. Si querés, abrí **Agregar un comentario o puntaje** y tocá las estrellas.
+2. Si querés, escribí un **Comentario** (si hay un problema, es obligatorio).
 3. Revisá **Nombre de quien firma** (viene con tu nombre).
 4. Dibujá tu firma con el dedo en el recuadro grande. Si no podés, marcá **Firmo escribiendo mi nombre**.
 5. Tocá **Firmar**.

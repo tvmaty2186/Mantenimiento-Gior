@@ -267,7 +267,7 @@ Se hace toda en una pantalla larga (ADR 180). Abajo queda fija una barra con el 
 | Materiales usados | Tarjeta | Ayuda: "Anotá cuánto usaste de lo que te entregaron y agregá lo demás a mano." Por cada cosa que te entregaron para la OT: el nombre, **Entregado: N** y el campo **Usado (u)**. Si no te entregaron nada: "No te entregaron materiales para esta OT." | OT En curso |
 | Agregar material · Descripción · Cantidad · Unidad · Quitar | Botón y campos | Suma un material escrito a mano; **Unidad** se elige de la lista (con **Buscar**) | OT En curso |
 | Pedido de materiales · Pedir materiales | Tarjeta y botón | "Si te falta algo, pedilo desde acá." Abre Pedir materiales con la OT elegida | OT En curso (antes de iniciar, **Pedir materiales** está arriba, al lado de **Cómo llegar**) |
-| Firma del local | Tarjeta | "Que firme el encargado o quien esté a cargo del local." **Nombre de quien firma**, **¿Quedó conforme?** (**Conforme** / **No conforme**; con No conforme pide **Qué quedó mal**), el recuadro para firmar con el dedo y **Borrar firma** | OT En curso |
+| Firma del local | Tarjeta | "Que firme el encargado o quien esté a cargo del local." **Nombre de quien firma**, **¿Quedó conforme?** (**Conforme** / **No conforme**), **Comentario** de quien firma (opcional si quedó conforme; con No conforme es obligatorio: "Como no quedó conforme, contá qué quedó mal."), el recuadro para firmar con el dedo y **Borrar firma**. Lo mismo que en el panel y el portal (ADR 191) | OT En curso |
 | No hay quien firme · Por qué no firmó nadie · Hay quien firme | Botón, campo y botón | Si no hay nadie, tocás **No hay quien firme** y escribís por qué. **Hay quien firme** vuelve a la firma | OT En curso |
 | Firma del técnico | Tarjeta | "Firmás vos, que finalizás la OT." Tu nombre, el recuadro y **Borrar firma** | OT En curso |
 | "Lo que completás se guarda solo en el celular." | Ayuda | Todo lo que vas escribiendo queda guardado en el celular aunque cierres la app | OT En curso |
@@ -280,12 +280,7 @@ Se hace toda en una pantalla larga (ADR 180). Abajo queda fija una barra con el 
 | Voy para allá · Llego en 30 minutos · Ya llegué · Quedó funcionando | Botones | Mandan ese mensaje al local con un toque. Están en la tarjeta de arriba (**Avisale al local**) | OT de un pedido |
 | Escribile al local · Enviar mensaje | Campo y botón | Escribís un mensaje y lo mandás | Siempre en la sección |
 | Mandar una foto | Botón | Abre la cámara; la foto queda en **Fotos y archivos** del pedido (en el portal) y se manda el mensaje "Te mandé una foto del trabajo." | Siempre en la sección |
-| Datos de la OT | Sección | Los mismos datos que el panel: **Mandar a la guardia** (Sí, ahora o No), **Especialidad**, **Creada**, **Iniciada** y **Finalizada** (con "—" si todavía no pasó) | Siempre (sin señal, lo último guardado) |
-| Técnicos asignados | Sección | Quiénes trabajan la OT; el responsable dice "(técnico principal)". Si no hay: "Todavía no hay técnicos asignados.". Si va un proveedor: "Proveedor: Destapes del Sur". Quien puede asignar ve **Asignar en el panel** (ADR 165) | Siempre |
-| Fotos y archivos | Sección | Lo subido a la OT (desde el panel, los formularios o la app) en miniaturas: las fotos se ven chiquitas, los videos con el ícono ▶ y los demás archivos con el ícono de documento; debajo, nombre y fecha. Tocá uno para abrirlo. Si no hay: "Todavía no hay archivos subidos." | Siempre |
-| Agregar foto | Botón | Abre la cámara y sube la foto a la OT: "La foto se agregó." | OT no validada ni cancelada |
-| Comentarios | Sección | Los comentarios de la OT (los mismos del panel; los internos de la oficina no se ven). Si no hay: "Todavía no hay comentarios." | Siempre |
-| Comentario · Agregar comentario | Campo y botón | Suma un comentario a la OT: "El comentario se agregó." | OT no validada ni cancelada |
+| Fotos y archivos | Sección | Solo para ver lo que te mandó la oficina (coordinador o jefe de área) y lo subido a la OT, en miniaturas: las fotos se ven chiquitas, los videos con el ícono ▶ y los demás archivos con el ícono de documento; debajo, nombre y fecha. Tocá uno para abrirlo. Desde acá no se suben fotos: se suman en el formulario, si lo pide (ADR 191) | Si la OT tiene archivos |
 | Historial | Sección que se abre | Cada cambio de estado (anterior → nuevo), fecha, quién y el motivo. Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. Cerrado, muestra el último motivo (por qué se devolvió, por ejemplo) | Siempre |
 
 ### Preguntas de los formularios
@@ -345,11 +340,6 @@ aunque cierres la app. Al tocar **Salir** se deja de mandar.
 3. Para mandar una foto del trabajo, tocá **Mandar una foto** y sacala.
 **Resultado:** "El mensaje se envió." El encargado lo ve en la **Conversación** del pedido en su portal y le llega un
 aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…", que abre la OT. Necesita señal.
-
-### Comentar o sumar una foto a la OT
-1. En la OT, bajá hasta **Comentarios**, escribí en **Comentario** y tocá **Agregar comentario**.
-2. Para una foto, en **Fotos y archivos** tocá **Agregar foto**.
-**Resultado:** queda en la OT y la oficina lo ve en el panel, en las mismas secciones.
 
 ### Cargar una tarea en el informe diario
 1. En Inicio tocá **Informe diario**.

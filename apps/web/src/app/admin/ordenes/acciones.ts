@@ -195,20 +195,6 @@ export async function cambiarEstado(_previo: EstadoAccion, formulario: FormData)
   redirect(`/admin/ordenes/${id}?estado=${estado}`);
 }
 
-export async function comentar(_previo: EstadoAccion, formulario: FormData): Promise<EstadoAccion> {
-  const texto = String(formulario.get('texto') ?? '').trim();
-  if (texto.length === 0) return { errores: { texto: 'Escribí el comentario.' } };
-  if (texto.length > 2000) return { errores: { texto: 'Usá hasta 2000 caracteres.' } };
-  const { empresa } = await contexto();
-  if (!empresa) return { mensaje: 'Elegí una empresa.' };
-  const id = String(formulario.get('id'));
-  const repo = await repositorio();
-  const resultado = await repo.comentarOrden(empresa.id, id, texto, formulario.get('interno') === 'on');
-  if (!resultado.ok) return { mensaje: resultado.mensaje };
-  rutas(id);
-  return { ok: true };
-}
-
 /**
  * Guarda el borrador o envía la respuesta de un formulario de la OT.
  * Se valida con @gior/shared (misma regla que la app, ADR 013) contra la versión fijada en la OT.

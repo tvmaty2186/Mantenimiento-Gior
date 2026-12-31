@@ -39,8 +39,9 @@ test.describe('Conformidad del encargado', () => {
     await expect(seccion.getByText('Contá qué quedó mal.').first()).toBeVisible();
 
     await seccion.getByRole('button', { name: 'Quedó bien' }).click();
-    await seccion.getByText('Agregar un comentario o puntaje').click();
-    await seccion.getByRole('button', { name: '5 de 5' }).click();
+    // Sin puntaje ni cargo, igual que la app: el comentario queda a la vista (ADR 191).
+    await expect(seccion.getByRole('button', { name: '5 de 5' })).toHaveCount(0);
+    await seccion.getByLabel(/^Comentario/).fill('Quedó impecable');
     await seccion.getByRole('button', { name: 'Firmar', exact: true }).click();
 
     await expect(page).toHaveURL(/\/local\/tickets\/tk-5\?conformidad=1$/);
@@ -48,7 +49,7 @@ test.describe('Conformidad del encargado', () => {
     await expect(page.getByRole('region', { name: 'Qué está pasando' })).toContainText('Terminado');
     const firmada = page.getByRole('region', { name: 'Conformidad del trabajo' });
     await expect(firmada.getByText('Conforme', { exact: true })).toBeVisible();
-    await expect(firmada.getByText('5 de 5')).toBeVisible();
+    await expect(firmada.getByText('Quedó impecable')).toBeVisible();
     await expect(firmada.getByRole('img', { name: 'Firma: Elena Encargada' })).toBeVisible();
     // Sin datos técnicos para el encargado.
     await expect(page.getByRole('main')).not.toContainText('Huella');

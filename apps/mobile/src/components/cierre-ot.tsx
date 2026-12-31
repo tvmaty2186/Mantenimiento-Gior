@@ -147,9 +147,16 @@ export function FirmaLocal({ b, cambiar, error }: { b: BorradorCierre; cambiar: 
               </Opcion>
             </View>
           </Grupo>
-          {b.conforme ? null : (
-            <Campo etiqueta={textos.etiquetas.queQuedoMal} value={b.queQuedoMal} onChangeText={(t) => cambiar({ queQuedoMal: t })} maxLength={1000} multiline />
-          )}
+          {/* Comentario de quien firma (ADR 191): siempre a la vista; si no quedó conforme, hace falta. */}
+          <Campo
+            etiqueta={textos.etiquetas.comentario}
+            opcional={b.conforme}
+            ayuda={b.conforme ? undefined : textos.tecnicos.comentarioNoConforme}
+            value={b.queQuedoMal}
+            onChangeText={(t) => cambiar({ queQuedoMal: t })}
+            maxLength={1000}
+            multiline
+          />
           <FirmaTrazos inicial={b.firmaLocal} alCambiar={(t) => cambiar({ firmaLocal: t })} />
           <View style={estilos.aparte}>
             <Boton variante="secundario" onPress={() => cambiar({ sinFirmaLocal: true })}>

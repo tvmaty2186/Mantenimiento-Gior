@@ -28,6 +28,7 @@ export interface BorradorCierre {
   motivoSinFirma: string;
   nombreLocal: string;
   conforme: boolean;
+  /** Comentario de quien firma por el local (ADR 191); hace falta si no quedó conforme. */
   queQuedoMal: string;
   firmaLocal: Trazos;
   firmaTecnico: Trazos;
@@ -97,7 +98,7 @@ export function datosCierre(b: BorradorCierre, entregados: MaterialEntregado[]):
     materiales,
     firma_local: b.sinFirmaLocal
       ? null
-      : { nombre: b.nombreLocal.trim(), conforme: b.conforme, comentario: b.conforme ? null : b.queQuedoMal.trim(), firma: b.firmaLocal },
+      : { nombre: b.nombreLocal.trim(), conforme: b.conforme, comentario: b.queQuedoMal.trim() || null, firma: b.firmaLocal },
     motivo_sin_firma: b.sinFirmaLocal ? b.motivoSinFirma.trim() : null,
   };
 }
