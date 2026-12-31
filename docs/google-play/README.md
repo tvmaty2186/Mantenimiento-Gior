@@ -12,6 +12,14 @@ contraseña**: el repositorio es público.
    cerrada con 12 personas durante 14 días seguidos
    ([regla de Google](https://support.google.com/googleplay/android-developer/answer/14151465?hl=es-419)).
 
+## Estado
+- **31/12/2026:** app creada en Play Console (`ar.gior.tecnicos`) y versión 2 (1.1.0) publicada en **prueba interna**, por ahora
+  solo para el dueño. Hasta que Google la revise se ve con el nombre temporal "ar.gior.tecnicos (unreviewed)".
+- **Lo que sigue (pedido del dueño: compartir un enlace, sin cargar mails):** **prueba cerrada** con un **Grupo de Google** al
+  que cualquiera pueda unirse. Pide completar los formularios de abajo, el video de ubicación y la revisión de Google.
+- **Abierta para todos (producción):** Play Console avisa que esta cuenta primero tiene que completar la prueba cerrada y pedir
+  el acceso a producción.
+
 ## Crear app
 | Pregunta | Respuesta |
 |---|---|
