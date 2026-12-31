@@ -16,12 +16,13 @@ contraseña**: el repositorio es público.
 - **31/12/2026:** app creada en Play Console (`ar.gior.tecnicos`) y versión 2 (1.1.0) publicada en **prueba interna**, por ahora
   solo para el dueño. Hasta que Google la revise se ve con el nombre temporal "ar.gior.tecnicos (unreviewed)".
 - **31/12/2026, prueba cerrada** (pedido del dueño: compartir un enlace, sin cargar mails). Guardado y **sin mandar a revisión**:
-  10 de los 12 formularios de contenido (clasificación: todas las edades), categoría y mail de contacto, ficha completa (el ícono
+  los 12 formularios de contenido (clasificación: todas las edades), categoría y mail de contacto, ficha completa (el ícono
   y la portada declarados como hechos con IA, con el visto bueno del dueño), país Argentina, versión 2 en borrador y, como
   verificadores, el Grupo de Google [gior-tecnicos](https://groups.google.com/g/gior-tecnicos), al que cualquiera puede unirse.
-- **Falta:** los dos formularios de ubicación (piden el video y no guardan borrador), confirmar la versión y mandar todo a
-  revisión. Cada persona entra al grupo y después instala desde https://play.google.com/apps/testing/ar.gior.tecnicos (ese enlace
-  funciona recién cuando Google aprueba).
+- **Falta:** recortar el video de ubicación (al principio se ve el ingreso y después las apps del celular; sirve del segundo 14 al
+  31) y, con el visto bueno del dueño, tocar **Enviar cambios a revisión** en *Descripción general de la publicación*. Después,
+  cada persona entra al grupo e instala desde https://play.google.com/apps/testing/ar.gior.tecnicos (funciona recién cuando
+  Google aprueba).
 - **Revisores de Google:** entran con un técnico inventado de la empresa "Prueba Google Play", aislada de Gior. Su clave está en
   el documento privado de claves. No borrar esa empresa ni sus usuarios: Google los usa en cada
   revisión. Tiene el seguimiento prendido las 24 horas para que el revisor vea el botón **Permitir ubicación** en el Inicio.
@@ -122,7 +123,7 @@ Se declara también para la prueba interna, y la revisión puede tardar varias s
 7. Volver a la app, cerrarla y bajar la barra de avisos: se ve "Compartís tu ubicación en el horario de trabajo.".
 
 ### Servicio en primer plano (tipo ubicación)
-Mismo texto y mismo video que arriba. Tarea: actualizaciones de ubicación iniciadas por el usuario durante el horario laboral.
+Mismo video que arriba. Tarea marcada: **Uso compartido de la ubicación iniciado por el usuario**.
 
 ## La firma
 La APK que ya se instaló está firmada con una clave que guarda Expo. Si Google firma la app con otra, **esos celulares no
