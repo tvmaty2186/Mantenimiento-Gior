@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filtrarLocales, localesPorCercania, metros } from './visitas';
+import { filtrarLocales, localesParaElegir, localesPorCercania, metros } from './visitas';
 import { visitaConCola, type ItemCola } from './cola';
 
 const locales = [
@@ -33,5 +33,26 @@ describe('llegué a un local (ADR 094)', () => {
     expect(visitaConCola(null, [llegada])).toEqual({ localId: 'p', localNombre: 'Palermo', desde: '2026-12-15T10:00:00Z' });
     expect(visitaConCola({ localId: 'p', localNombre: 'Palermo', desde: 'x' }, [salida])).toBeNull();
     expect(visitaConCola(null, [{ ...llegada, rechazo: 'No' }])).toBeNull();
+  });
+});
+
+describe('localesParaElegir (ADR 189)', () => {
+  const l = (id: string, nombre: string) => ({ id, nombre, direccion: null, lat: null, lng: null });
+  const todos = [l('a', 'Alcorta'), l('b', 'Belgrano'), l('c', 'Caballito'), l('p', 'Palermo'), l('r', 'Recoleta')];
+
+  it('sin buscar, muestra primero y solos los locales a cargo, por nombre', () => {
+    const r = localesParaElegir(todos, new Set(['r', 'p']), '');
+    expect(r.sonAsignados).toBe(true);
+    expect(r.lista.map((x) => x.nombre)).toEqual(['Palermo', 'Recoleta']);
+  });
+  it('sin locales a cargo, los primeros por nombre', () => {
+    const r = localesParaElegir(todos, new Set(), '', 3);
+    expect(r.sonAsignados).toBe(false);
+    expect(r.lista.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+  });
+  it('al buscar, busca en todos los locales, también los que no tiene a cargo', () => {
+    const r = localesParaElegir(todos, new Set(['p']), 'cabal');
+    expect(r.sonAsignados).toBe(false);
+    expect(r.lista.map((x) => x.id)).toEqual(['c']);
   });
 });

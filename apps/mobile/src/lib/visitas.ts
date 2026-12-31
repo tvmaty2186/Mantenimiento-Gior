@@ -30,7 +30,8 @@ export function miVisitaAbierta(empresaId: string, usuarioId: string): Promise<C
 
 /** Locales activos de la empresa con su ubicación (para elegir dónde llegó). */
 export function localesParaVisita(empresaId: string): Promise<ConCache<LocalParaVisita[]>> {
-  return conCache(`locales.${empresaId}`, async () => {
+  // Otra clave que Mis locales (`locales.`): compartían la misma y una pisaba a la otra en el celular (ADR 189).
+  return conCache(`localesEmpresa.${empresaId}`, async () => {
     const { data, error } = await supabase
       .from('locales')
       .select('id, nombre, direccion, lat, lng')

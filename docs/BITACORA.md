@@ -366,6 +366,7 @@ límite de envíos; plan Pro de Supabase para copias de seguridad diarias; domin
 desarrollador de Apple (solo para publicar en iPhone).
 
 ## 10. Para seguir desde otro chat (al 2026-12-31)
+**Informe diario, tus locales primero (31/12, ADR 189):** `localesParaElegir` en `utils/visitas.ts`; el informe carga `misLocales` y muestra esos locales bajo **Tus locales**; al buscar, todos. La caché de locales de la empresa pasó a `localesEmpresa.` (chocaba con Mis locales). Por EAS.
 **App: botones de Android y teclado (31/12, ADR 188):** `lib/teclado.ts` (`useTeclado`, `avisarCampoEnfocado` desde `Campo`), `utils/teclado.ts` con prueba; `Pantalla` y `HojaInferior` dejan lugar al teclado y bajan hasta el campo; las cinco listas sin `Pantalla` suman `insets.bottom`; los Modal con `navigationBarTranslucent`. Por EAS, sin APK nuevo. Falta probarlo en un celular real.
 **Resto de la auditoría técnica (30/12, ADR 186):** migración `20261230007000`, prueba 111. Las pantallas piden con `FiltroOrdenes`/`FiltroTickets` (`lib/pedir.ts`); política de contenido en `proxy.ts` y `lib/politica-contenido.ts` (lo que se cargue de otra dirección se suma ahí); contraseñas fáciles rechazadas (`packages/shared/src/contrasena.ts`); `pnpm lint` en CI (`eslint.config.mjs`). Órdenes y Tickets: lo cerrado, por fechas (90 días de entrada).
 **Avisos de seguridad de paquetes (30/12):** los graves de `pnpm audit` (`node-forge`, `domutils`, `tinypool`) son de las herramientas de compilar y probar la app; ninguno está en el panel. Se van al subir Expo y Vitest.
@@ -931,4 +932,5 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-30 | **Urgentes sin código** (ADR 185, migración `20261230006001`): los avisos a quien asigna dicen qué es el trabajo, no el número de OT. |
 | 2026-12-30 | **Oficina completa** (ADR 187): Filtrar y ordenar en el celular, mapa de Seguimiento más grande con técnicos al costado y Capas, Más en Pedidos y gráfico por local en Reportes. |
 | 2026-12-31 | **App: botones de Android y teclado** (ADR 188): nada queda tapado por los botones de navegación y la pantalla sube para ver el campo arriba del teclado; por EAS. |
+| 2026-12-31 | **Informe diario: tus locales primero** (ADR 189): al elegir dónde se hizo la tarea, primero los locales a cargo del técnico; los demás, con Buscar local. Por EAS. |
 | 2026-12-30 | **Resto de la auditoría técnica** (ADR 186, migración `20261230007000`): pantallas que piden solo lo que muestran, política de contenido, contraseñas fáciles rechazadas, revisor de código en CI, limpieza del registro de tareas y pruebas que no fallan a la madrugada. Primera recuperación completa de una copia: salió bien. |

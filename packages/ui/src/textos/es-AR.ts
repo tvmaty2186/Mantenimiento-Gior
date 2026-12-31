@@ -2615,6 +2615,9 @@ export const textos = {
     galeria: 'De la galería',
     oElegirDeGaleria: 'O elegir de la galería',
     elegirUnLocal: 'Elegir un local',
+    // Etiquetas (ADR 189)
+    tusLocales: 'Tus locales',
+    resultadosBusqueda: 'Locales que coinciden',
     verMes: 'Ver el mes',
     ocultarMes: 'Ver solo la semana',
     semanaAnterior: 'Semana anterior',

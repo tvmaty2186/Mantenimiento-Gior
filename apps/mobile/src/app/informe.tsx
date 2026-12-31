@@ -34,6 +34,7 @@ import { codigoOrden } from '@/utils/ordenes';
 import { codigoSolicitud } from '@/utils/materiales';
 import { Seccion, estilosSeccion } from '@/components/seccion';
 import { agregarTarea, borrarTarea, editarTarea, miInforme, salirDeTarea } from '@/lib/informe';
+import { misLocales } from '@/lib/inicio';
 import { useSesion } from '@/lib/sesion';
 import { localesParaVisita, miVisitaAbierta } from '@/lib/visitas';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
@@ -42,7 +43,7 @@ import { leerNumero } from '@/utils/numeros';
 import { fechaLarga } from '@/utils/inicio';
 import { ESTADO_SOLICITUD, hoyArgentina, type EstadoSolicitud } from '@/utils/materiales';
 import { ESTADO_ORDEN, type EstadoOrden } from '@/utils/ordenes';
-import { filtrarLocales, type LocalParaVisita } from '@/utils/visitas';
+import { localesParaElegir, type LocalParaVisita } from '@/utils/visitas';
 
 type MaterialEditado = { descripcion: string; cantidad: string; unidad: string };
 type Edicion = {
@@ -84,6 +85,7 @@ export default function Informe() {
   const [informe, setInforme] = useState<InformeDiario | null>(null);
   const [guardadoEn, setGuardadoEn] = useState<string | null>(null);
   const [locales, setLocales] = useState<LocalParaVisita[]>([]);
+  const [asignados, setAsignados] = useState<ReadonlySet<string>>(new Set());
   const [actualizando, setActualizando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Sin señal y sin nada guardado de este día: no se muestran los "no hay" (serían falsos, ADR 180). */
@@ -126,6 +128,10 @@ export default function Informe() {
     if (!empresa) return;
     localesParaVisita(empresa.id)
       .then((l) => setLocales(l.datos))
+      .catch(() => undefined);
+    // Los locales a cargo del técnico se muestran primero al elegir dónde hizo la tarea (ADR 189).
+    misLocales(empresa.id)
+      .then((l) => setAsignados(new Set(l.datos.map((x) => x.id))))
       .catch(() => undefined);
   }, [empresa]);
 
@@ -217,7 +223,7 @@ export default function Informe() {
   const ponerMaterial = (i: number, c: Partial<MaterialEditado>) =>
     edicion && setEdicion({ ...edicion, materiales: edicion.materiales.map((m, j) => (j === i ? { ...m, ...c } : m)) });
 
-  const opciones = useMemo(() => filtrarLocales(locales, buscar).slice(0, 6), [locales, buscar]);
+  const opciones = useMemo(() => localesParaElegir(locales, asignados, buscar), [locales, asignados, buscar]);
   const elegido = locales.find((l) => l.id === edicion?.localId) ?? null;
   const tituloDia = fecha === hoy ? `${textos.inicio.hoy} · ${fechaLarga(fecha)}` : fecha === sumarDias(hoy, -1) ? `${textos.inicio.ayer} · ${fechaLarga(fecha)}` : fechaLarga(fecha);
 
@@ -475,7 +481,10 @@ export default function Informe() {
           ) : (
             <>
               <Campo etiqueta={textos.etiquetas.buscarLocal} value={buscar} onChangeText={setBuscar} />
-              {opciones.map((l) => (
+              {opciones.sonAsignados || buscar.trim() ? (
+                <Text style={estilos.subtitulo}>{opciones.sonAsignados ? textos.tecnicos.tusLocales : textos.tecnicos.resultadosBusqueda}</Text>
+              ) : null}
+              {opciones.lista.map((l) => (
                 <Pressable
                   key={l.id}
                   accessibilityRole="button"
@@ -560,6 +569,7 @@ const estilos = StyleSheet.create({
   titulo: { fontSize: letra.base, fontWeight: '700', color: colores.texto },
   tocable: { paddingVertical: espacio.s, minHeight: ALTO_TACTIL, justifyContent: 'center' },
   etiqueta: { fontSize: letra.base, fontWeight: '600', color: colores.texto },
+  subtitulo: { fontSize: letra.chica, fontWeight: '700', color: colores.texto2, textTransform: 'uppercase', marginTop: espacio.s },
   error: { fontSize: letra.base, color: colores.peligro, fontWeight: '700' },
   opcion: {
     flexDirection: 'row',
