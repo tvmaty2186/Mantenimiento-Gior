@@ -45,6 +45,8 @@ Las acciones van en pestañas (ADR 184): **Prestar o asignar**, **Extender prés
 | **Por confirmar** | Insignia amarilla con reloj | Se la diste y todavía no la firmó en su app ("Esperando que el técnico confirme y firme en su app.") | Hasta que firma |
 | Devolución: Cómo volvió, Notas, Registrar devolución | Campos y botón | Registra la devolución. Al técnico le llega a su app para firmarla. Si nunca firmó que la recibió, no hace falta ("Todavía no firmó que la recibió: no hace falta su firma.") | Pañol, si alguien la tiene |
 | Extender préstamo: Nueva fecha de devolución, Motivo, Extender préstamo | Campos y botón | Corre la fecha de devolución | Pañol, si está prestada |
+| **(Técnico) la quiere tener hasta el (día)**, con **Darle más días** y **No se puede** | Recuadro amarillo arriba | El técnico pidió más días desde su app. Darle más días corre la fecha; No se puede abre **Por qué no** (opcional) y **Avisarle que no** | Pañol, si hay un pedido sin contestar |
+| **Pide más días** | Insignia amarilla (también en la lista y en Qué tiene cada técnico) | Hay un pedido sin contestar: abrí la herramienta | Hasta que le contestás |
 | Cambiar de lugar: Nuevo lugar (lista desplegable con Buscar), Motivo, Cambiar de lugar | Campos y botón | Pasa la herramienta a otro pañol, depósito o taller | Pañol, si nadie la tiene |
 | Cambiar estado: Nuevo estado, Motivo, Cambiar estado | Campos y botón | Pasa a Disponible, En reparación, De baja o Extraviada | Pañol, si nadie la tiene |
 | Datos de la herramienta | Formulario | Editar código, nombre, marca, serie y notas | Pañol |
@@ -95,6 +97,14 @@ recibió, vuelve a estar "Disponible" y te llega qué pasó.
 3. Tocá **Extender préstamo**.
 **Resultado:** "Listo. Se extendió el préstamo." Queda en el historial y le avisa al técnico.
 **Captura:** `gestion/herramientas/extender`
+
+### Contestar un pedido de más días (pañol, ADR 193)
+Te llega el aviso "Pide más días: (herramienta)", con quién, hasta qué día y para qué. En la lista dice **Pide más días**.
+1. Abrí la herramienta desde el aviso o la lista.
+2. Tocá **Darle más días**. Si no se puede, tocá **No se puede**, escribí **Por qué no** si querés (ejemplo: `La necesita otro técnico`) y tocá **Avisarle que no**.
+**Resultado:** "Listo. Se extendió el préstamo." o "Listo. Le avisamos al técnico que la tiene que devolver en la fecha." Al técnico
+le llega la respuesta. Si preferís otra fecha, usá **Extender préstamo**: también cierra el pedido.
+**Captura:** `gestion/herramientas/pide-mas-dias`
 
 ### Recibir la devolución (pañol)
 1. Abrí la herramienta.

@@ -163,6 +163,23 @@ test.describe('Herramientas', () => {
     await expect(page.getByRole('heading', { name: 'Tamara Técnica' })).toHaveCount(0);
   });
 
+  test('el técnico pidió más días: el pañol se los da desde la ficha (ADR 193)', async ({ page }) => {
+    await ingresar(page);
+    await page.goto('/admin/herramientas');
+    await expect(page.getByRole('row', { name: /TAL-01/ }).getByText('Pide más días')).toBeVisible();
+    await page.getByRole('link', { name: 'TAL-01', exact: true }).click();
+    const pedido = page.getByRole('form', { name: /^Tomás Técnico la quiere tener hasta el \d{2}\/\d{2}\/\d{4}$/ });
+    await expect(pedido.getByText('«Falta la mitad de los estantes»')).toBeVisible();
+    await pedido.getByRole('button', { name: 'No se puede' }).click();
+    await pedido.getByLabel('Por qué no').fill('La necesita otro técnico');
+    await pedido.getByRole('button', { name: 'Cancelar' }).click();
+    await pedido.getByRole('button', { name: 'Darle más días' }).click();
+    await expect(page.getByText('Listo. Se extendió el préstamo.')).toBeVisible();
+    await expect(pedido).toHaveCount(0);
+    await abrirHistorial(page);
+    await expect(page.getByText('Pidió más días. Falta la mitad de los estantes')).toBeVisible();
+  });
+
   test('qué tiene cada técnico: herramientas, préstamos vencidos y EPP recibido', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/herramientas');

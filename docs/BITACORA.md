@@ -331,8 +331,8 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 
 **El dueño decidió (2026-12-07):** por ahora no correo propio (SMTP; las invitaciones van por WhatsApp) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
 
-**Estado al 31/12/2026:** todo publicado hasta el ADR 192, base con todas las migraciones aplicadas (la última,
-`20261231002000`), app al día por EAS y tareas programadas sin fallas. Auditoría técnica y auditoría de diseño,
+**Estado al 31/12/2026:** todo publicado hasta el ADR 194, base con todas las migraciones aplicadas (la última,
+`20261231003000`), app al día por EAS y tareas programadas sin fallas. Auditoría técnica y auditoría de diseño,
 terminadas. En la base figura una migración más que en el repositorio: `enlace_nueva_clave` quedó registrada dos veces
 (`20261216000600` y `20261216101704`); no falta ninguna. Copias de seguridad diarias al Drive del dueño, con una recuperación completa probada el 30/12.
 El sistema sigue en **modo prueba**. Las listas viejas de pendientes de diciembre se revisaron una por una: lo que no
@@ -354,13 +354,14 @@ aparece abajo ya está hecho (detalle en §11).
 - Al usarlo en los locales de verdad: Vercel Pro (Hobby no permite uso comercial).
 
 **Técnico, sin urgencia:**
-- Subir Expo y Vitest: se van los avisos graves de `pnpm audit` (solo herramientas de armar y probar la app).
+- `pnpm audit`: quedan `domutils`/`css-what` (por `react-native-svg`) y `minimatch` (por Expo). No viajan en la app ni están
+  en el panel; se van cuando esos paquetes se actualicen. Los demás se cerraron el 31/12 (Vitest 4.1.12 y `pnpm.overrides`
+  de `node-forge`, `ws` y `js-yaml`). Expo sube de versión con la próxima APK, no por EAS: sus piezas van adentro de la APK.
 - Probar en un celular real los botones de Android y el teclado (ADR 188) y los avisos del portal (ADR 125).
-- App: letra Atkinson y "pedir más días" en herramientas (ADR 180).
 - Quedaron sin uso en la base `ot_comentarios` (ADR 191) y `revisiones_informe` (ADR 190); no se borran por el historial.
 - Ramas viejas sin unir en GitHub (`capturas/portal-*`, `ccr-af4587a1-2x0fhn`, `epp-reposicion`,
-  `claude/historial-plegable`, `claude/reporte-guiado`): sus ADR ya están en `main`. No se compararon línea por línea:
-  hacerlo antes de borrarlas.
+  `claude/historial-plegable`, `claude/reporte-guiado`): comparadas el 31/12, no hay trabajo perdido (pantallas viejas que
+  después se rehicieron y capturas de prueba). Se pueden borrar cuando el dueño diga.
 
 ## 10. Para seguir desde otro chat (al 2026-12-31)
 Esto es lo que vale **hoy**, ordenado por tema. El detalle de cada día, tal como se fue anotando, está en
@@ -448,6 +449,8 @@ pendiente y lo que espera al dueño está en §9.
 - Almanaque de OT (ADR 146), Mis turnos y Mis locales.
 - Pedir materiales: unidad elegida de una lista de 35, con buscador; cada pedido entra una sola vez aunque se
   reintente (ADR 189 y 192).
+- Herramientas y EPP: **Pedir más días** de un préstamo; el pañol contesta desde la ficha (ADR 193).
+- Letra Atkinson, la del panel: usar `Text` y `TextInput` de `@/components/texto` (ADR 194).
 - Informe diario (ADR 144): tareas propias con materiales y pedido (ADR 150 y 151) y "Tus locales" primero (ADR 189).
 - Sin señal: se guarda en una cola y se vuelve a mandar (ADR 062 y 177). Botones de Android y teclado (ADR 188,
   falta probarlo en un celular real).
@@ -736,6 +739,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **APK nueva** (build `b7cde36d`, versión 1.1.0): `/app` baja la nueva; vence el 14/01/2027. Se arma con `eas-cli build` y la llave de Expo del entorno. |
 | 2026-12-31 | **Bitácora puesta al día**: pendientes reales en §9, tareas y funciones que faltaban en §2, cómo van las migraciones en §2.3 y actualizaciones anteriores de la app en §12. |
 | 2026-12-31 | **App: un pedido de materiales entra una sola vez** aunque se corte la señal (ADR 192, migración `20261231002000`, aplicada en producción); por EAS. |
+| 2026-12-31 | **Pedir más días** para una herramienta prestada, desde la app (ADR 193, migración `20261231003000`, aplicada en producción), la **letra del panel en la app** (ADR 194) y herramientas de armar y probar la app al día (Vitest 4). App por EAS. |
 
 ## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
 De la más nueva a la más vieja. La última está en §2.

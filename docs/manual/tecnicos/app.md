@@ -431,6 +431,17 @@ guardado con "Sin señal · datos de las hh:mm". Arriba, **Entregas por confirma
 (EPP, ropa, insumos o una herramienta, que dice **Prestada** o **Asignada**) que todavía no firmaste. Abajo, **Ropa y EPP recibidos**: lo último que te entregaron de cada cosa, con **Reponer el …**
 y **Hay que reponer** o **Reponer pronto** cuando corresponde.
 
+### Pedir más días para una herramienta
+Si te la prestaron y no llegás a la fecha (ADR 193). Hace falta señal.
+1. En **Herramientas y EPP**, tocá **Pedir más días** en la herramienta.
+2. Elegí **1 día más**, **3 días más**, **7 días más** o **15 días más**: al lado dice hasta qué día. Si querés, escribí **Para qué la necesitás**.
+3. Tocá **Pedir más días**.
+**Resultado:** "Listo. Le avisamos al pañol. Cuando te contesten, te llega un aviso." En la herramienta queda "Pediste tenerla hasta el (día). Falta
+que te contesten." y el botón pasa a **Cambiar el pedido**. Hasta que te contesten vale la fecha de antes. Si te dicen que sí, cambia
+**Devolver antes del**; si no, te llega "No hay más días: (herramienta)" con el porqué. Sin elegir días: "Elegí hasta cuándo la necesitás.".
+Sin señal: "Para pedir más días hace falta señal. Probá de nuevo cuando tengas.". Lo que dice **Asignada** no tiene fecha y no lleva este botón.
+**Captura:** `tecnicos/app/pedir-mas-dias`
+
 ### Retirar un pedido que está listo
 1. Te llega "Tu pedido está listo para retirar", con el lugar y qué es. También está en **Herramientas y EPP** › **Entregas por confirmar**, con "Listo para retirar en …".
 2. Pasá a buscarlo. **Cuando lo tengas**, tocá **Confirmar y firmar**, firmá y tocá **Confirmar y firmar**.
