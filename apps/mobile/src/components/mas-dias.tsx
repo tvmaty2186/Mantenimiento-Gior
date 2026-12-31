@@ -12,7 +12,7 @@ import { ALTO_PRINCIPAL, colores, espacio, letra } from '@/theme';
 import { esSinConexion, mensajeError } from '@/utils/errores';
 import { DIAS_DE_MAS, diaConAnio, sumarPlazo } from '@/utils/materiales';
 
-/** Pedirle al pañol más días para una herramienta prestada (ADR 193): se elige cuántos y queda dicho hasta qué día. */
+/** Pedirle al pañol más días para una herramienta prestada (ADR 195): se elige cuántos y queda dicho hasta qué día. */
 export function MasDias({ herramienta: h, alCerrar, alPedir }: { herramienta: HerramientaACargo; alCerrar: () => void; alPedir: () => void }) {
   const [dias, setDias] = useState<number | null>(null);
   const [motivo, setMotivo] = useState(h.pideMotivo ?? '');

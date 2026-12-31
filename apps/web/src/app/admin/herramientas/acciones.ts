@@ -131,7 +131,7 @@ export async function extenderPrestamo(
   redirect(`/admin/herramientas/${encodeURIComponent(id)}?extendido=1`);
 }
 
-/** Contesta el pedido de más días (ADR 193). `dar` lo pone el botón que se tocó. */
+/** Contesta el pedido de más días (ADR 195). `dar` lo pone el botón que se tocó. */
 export async function responderMasDias(
   id: string, asignacionId: string, _previo: EstadoHerramientaForm, formulario: FormData,
 ): Promise<EstadoHerramientaForm> {

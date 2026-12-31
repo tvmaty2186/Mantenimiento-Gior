@@ -282,7 +282,7 @@ export interface TenenciaHerramienta {
   vence: string | null;
   /** Falso: todavía no la firmó en su app (ADR 159). */
   confirmada: boolean;
-  /** El técnico pidió tenerla más días y falta contestarle (ADR 193). */
+  /** El técnico pidió tenerla más días y falta contestarle (ADR 195). */
   pide: { hasta: string; motivo: string | null } | null;
   version: number;
 }
@@ -1963,7 +1963,7 @@ export interface Repositorio {
   /** Deshace una devolución mal registrada (ADR 184). Queda en el historial. */
   deshacerDevolucion(empresaId: string, asignacionId: string): Promise<Resultado>;
   extenderPrestamo(empresaId: string, asignacionId: string, vence: string, motivo: string | null): Promise<Resultado>;
-  /** Contesta el pedido de más días del técnico (ADR 193): se los da o le avisa que no. */
+  /** Contesta el pedido de más días del técnico (ADR 195): se los da o le avisa que no. */
   responderMasDias(empresaId: string, asignacionId: string, dar: boolean, comentario: string | null): Promise<Resultado>;
   cambiarEstadoHerramienta(empresaId: string, id: string, estado: EstadoHerramienta, comentario: string | null, version: number): Promise<Resultado>;
   /** Cambia dónde se guarda (solo si nadie la tiene). */

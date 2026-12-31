@@ -72,7 +72,7 @@ describe('lo entregado de cada renglón (ADR 129)', () => {
   });
 });
 
-describe('pedir más días (ADR 193)', () => {
+describe('pedir más días (ADR 195)', () => {
   it('suma desde el día que vencía; si ya venció, desde hoy; con el día de Argentina', () => {
     const ahora = new Date('2026-12-31T15:00:00Z');
     expect(sumarPlazo('2027-01-02T20:00:00Z', 3, ahora)).toBe('2027-01-05');

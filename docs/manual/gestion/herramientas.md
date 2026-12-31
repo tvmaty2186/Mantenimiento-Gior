@@ -98,7 +98,7 @@ recibió, vuelve a estar "Disponible" y te llega qué pasó.
 **Resultado:** "Listo. Se extendió el préstamo." Queda en el historial y le avisa al técnico.
 **Captura:** `gestion/herramientas/extender`
 
-### Contestar un pedido de más días (pañol, ADR 193)
+### Contestar un pedido de más días (pañol, ADR 195)
 Te llega el aviso "Pide más días: (herramienta)", con quién, hasta qué día y para qué. En la lista dice **Pide más días**.
 1. Abrí la herramienta desde el aviso o la lista.
 2. Tocá **Darle más días**. Si no se puede, tocá **No se puede**, escribí **Por qué no** si querés (ejemplo: `La necesita otro técnico`) y tocá **Avisarle que no**.

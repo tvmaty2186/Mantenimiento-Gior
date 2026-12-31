@@ -432,7 +432,7 @@ guardado con "Sin señal · datos de las hh:mm". Arriba, **Entregas por confirma
 y **Hay que reponer** o **Reponer pronto** cuando corresponde.
 
 ### Pedir más días para una herramienta
-Si te la prestaron y no llegás a la fecha (ADR 193). Hace falta señal.
+Si te la prestaron y no llegás a la fecha (ADR 195). Hace falta señal.
 1. En **Herramientas y EPP**, tocá **Pedir más días** en la herramienta.
 2. Elegí **1 día más**, **3 días más**, **7 días más** o **15 días más**: al lado dice hasta qué día. Si querés, escribí **Para qué la necesitás**.
 3. Tocá **Pedir más días**.

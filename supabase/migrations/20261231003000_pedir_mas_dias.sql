@@ -1,5 +1,5 @@
 -- =====================================================================================
--- ADR 193 – El técnico pide más días para una herramienta prestada, desde la app.
+-- ADR 195 – El técnico pide más días para una herramienta prestada, desde la app.
 -- · El pedido queda en la asignación (pide_hasta, pide_motivo, pide_en), que ya tiene RLS y auditoría.
 -- · public.pedir_mas_dias(): solo quien la tiene. Le avisa al pañol (herramienta.pide_plazo).
 -- · public.responder_mas_dias(): el pañol se los da (usa extender_prestamo()) o le avisa que no (herramienta.plazo_negado).

@@ -2662,7 +2662,7 @@ export const textos = {
     // Ayudas
     errorFirmaLocal: 'Falta la firma del local. Pedile que firme en el recuadro o tocá «No hay quien firme».',
     errorFirmaTecnico: 'Falta tu firma: firmá con el dedo en el recuadro.',
-    // Pedir más días (ADR 193)
+    // Pedir más días (ADR 195)
     pedirMasDias: 'Pedir más días',
     masDiasTitulo: '¿Hasta cuándo la necesitás?',
     masDiasDia: '1 día más',
@@ -3167,7 +3167,7 @@ export const textos = {
     firmaDevolucionAqui: 'El técnico está acá: firma ahora',
     devueltaDeshacer: 'Se registró la devolución: {como}.',
     devolucionFirmadaAqui: 'Listo. Se registró la devolución con la firma del técnico.',
-    // El técnico pide más días (ADR 193)
+    // El técnico pide más días (ADR 195)
     pideMasDias: '{quien} la quiere tener hasta el {dia}',
     esperandoMasDias: 'Pediste tenerla hasta el {dia}. Falta que el pañol te conteste.',
     darMasDias: 'Darle más días',

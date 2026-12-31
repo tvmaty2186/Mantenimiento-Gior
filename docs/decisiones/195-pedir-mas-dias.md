@@ -1,4 +1,4 @@
-# ADR 193 – El técnico pide más días para una herramienta desde la app
+# ADR 195 – El técnico pide más días para una herramienta desde la app
 
 **Fecha:** 2026-12-31 · **Estado:** aceptada
 

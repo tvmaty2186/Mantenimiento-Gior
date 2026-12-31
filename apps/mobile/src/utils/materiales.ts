@@ -116,7 +116,7 @@ export function diaConAnio(dia: string): string {
   return `${d}/${m}/${a}`;
 }
 
-/** Días que se ofrecen para pedir más plazo (ADR 193). */
+/** Días que se ofrecen para pedir más plazo (ADR 195). */
 export const DIAS_DE_MAS = [1, 3, 7, 15] as const;
 
 /** El día que queda al pedir `dias` más: desde el que vencía o, si ya venció, desde hoy. */

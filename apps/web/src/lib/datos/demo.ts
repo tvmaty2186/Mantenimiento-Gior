@@ -339,7 +339,7 @@ interface AsignacionHerrDemo {
   confirmadaEn: string | null;
   /** Avisó que no la recibió. */
   rechazadaEn?: string;
-  /** Pidió tenerla más días y falta contestarle (ADR 193). */
+  /** Pidió tenerla más días y falta contestarle (ADR 195). */
   pide?: { hasta: string; motivo: string | null } | null;
   /** Firmó la devolución (en el mostrador, en el demo – ADR 184). */
   devolucionFirmadaEn?: string;
@@ -2532,7 +2532,7 @@ function crearHerramientas(ahora: number) {
   };
   her('her-taladro', 'TAL-01', 'Taladro percutor', 'Bosch', 'BSH-55821', 'dep-central', 'prestada');
   dar('her-taladro', 'usr-tec', 'prestamo', 20, 52, 'Fijar estantes en Palermo');
-  // Pidió más días desde la app: el pañol le tiene que contestar (ADR 193).
+  // Pidió más días desde la app: el pañol le tiene que contestar (ADR 195).
   asignacionesHerr[0]!.pide = { hasta: new Date(ahora + (52 + 7 * 24) * 3600_000).toISOString(), motivo: 'Falta la mitad de los estantes' };
   her('her-pinza', 'PIN-01', 'Pinza amperométrica', 'Fluke', 'FLK-3021', 'dep-central', 'prestada');
   dar('her-pinza', 'usr-tec2', 'prestamo', 200, -30, 'Medir consumo de cámaras');

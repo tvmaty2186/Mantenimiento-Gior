@@ -163,7 +163,7 @@ test.describe('Herramientas', () => {
     await expect(page.getByRole('heading', { name: 'Tamara Técnica' })).toHaveCount(0);
   });
 
-  test('el técnico pidió más días: el pañol se los da desde la ficha (ADR 193)', async ({ page }) => {
+  test('el técnico pidió más días: el pañol se los da desde la ficha (ADR 195)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/herramientas');
     await expect(page.getByRole('row', { name: /TAL-01/ }).getByText('Pide más días')).toBeVisible();

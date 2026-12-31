@@ -30,7 +30,7 @@ export interface HerramientaACargo {
   modalidad: 'asignacion' | 'prestamo';
   entregadaEn: string;
   devolverAntes: string | null;
-  /** Pidió tenerla más días y falta que le contesten (ADR 193). */
+  /** Pidió tenerla más días y falta que le contesten (ADR 195). */
   pideHasta: string | null;
   pideMotivo: string | null;
   /** La última foto, de la auditoría o del panel (ADR 163). */
@@ -142,7 +142,7 @@ export function aMiCargo(empresaId: string, usuarioId: string): Promise<ConCache
   });
 }
 
-/** Le pide al pañol tenerla hasta ese día (ADR 193). Hace falta señal: contesta una persona. */
+/** Le pide al pañol tenerla hasta ese día (ADR 195). Hace falta señal: contesta una persona. */
 export async function pedirMasDias(asignacionId: string, hasta: string, motivo: string): Promise<void> {
   const { error } = await supabase.rpc('pedir_mas_dias', { p_asignacion: asignacionId, p_hasta: hasta, p_motivo: motivo.trim() || null });
   if (error) fallo(error);

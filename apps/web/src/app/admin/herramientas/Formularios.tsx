@@ -270,7 +270,7 @@ export function ExtenderPrestamo({ id, asignacionId, venceSugerido }: { id: stri
   );
 }
 
-/** El técnico pidió tenerla más días (ADR 193): se le dan con un toque, o se le dice que no y por qué. */
+/** El técnico pidió tenerla más días (ADR 195): se le dan con un toque, o se le dice que no y por qué. */
 export function PedidoMasDias({ id, asignacionId, titulo, motivo }: { id: string; asignacionId: string; titulo: string; motivo: string | null }) {
   const { estado, enviar, enviando } = useEnvio<EstadoHerramientaForm>(responderMasDias.bind(null, id, asignacionId), {});
   const [no, setNo] = useState(false);
