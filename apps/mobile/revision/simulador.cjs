@@ -51,6 +51,8 @@ function estadoInicial() {
     avisos: [
       { id: 'n1', empresa_id: 'e1', tipo: 'ot.asignada', titulo: 'Te asignaron la OT-000014', cuerpo: 'Freidora no calienta · Sbarro Caballito', entidad: 'ordenes_trabajo', entidad_id: '00000000-0000-4000-8000-000000000002', enlace: null, leida_en: null, creado_en: new Date(Date.now() - 20 * 60_000).toISOString() },
     ],
+    // Un problema de ayer que ya tiene OT y uno del local que ya está avisado (ADR 202).
+    problemas: [{ id: 'k0', numero: 30, titulo: 'El tablero de la cocina está recalentado', descripcion: 'Conviene que lo vea un electricista.', local: 'Sbarro Caballito', equipo: null, urgencia: 'alta', hace_falta: 'otro_tecnico', estado: 'convertido_en_ot', motivo: null, ot_numero: 22, creado_en: iso(-1), de_antes: true }],
     llamadas: [],
   };
 }
@@ -103,7 +105,15 @@ function crear(est) {
       tareas: est.tareas.filter((t) => t.fecha === a.p_fecha),
       ordenes: est.ots.filter((o) => o.programada_para?.slice(0, 10) === a.p_fecha).map((o) => ({ id: o.id, numero: o.numero, titulo: o.titulo, tipo: o.tipo, origen: 'manual', estado: o.estado, local: o.locales.nombre, de_ticket: false, programada_para: o.programada_para, iniciada_en: null, finalizada_en: o.finalizada_en })),
       visitas: [], materiales: [], solicitudes: [], cuadrillas: [],
+      problemas: est.problemas.filter((x) => (x.creado_en.slice(0, 10) === a.p_fecha) || a.p_fecha === fecha(0)),
     }),
+    problemas_abiertos_del_local: () => [{ id: 'k9', numero: 28, titulo: 'Freidora 2 – no llega a temperatura', equipo_id: 'q2', tipo: 'local', estado: 'abierto', creado_en: iso(-1) }],
+    reportar_problema: (a) => {
+      const id = `k${Date.now()}`;
+      est.problemas.unshift({ id, numero: 31, titulo: a.p_titulo, descripcion: a.p_descripcion, local: 'Kentucky Abasto', equipo: null, urgencia: a.p_urgencia, hace_falta: a.p_hace_falta, estado: 'abierto', motivo: null, ot_numero: null, creado_en: new Date().toISOString(), de_antes: false });
+      est.llamadas.push({ problema: a });
+      return id;
+    },
     entregas_para_confirmar: () => est.entregas,
     confirmar_entrega: (a) => { est.entregas = est.entregas.filter((e) => e.id !== a.p_entrega && e.id !== a.p_id); return null; },
     devoluciones_para_firmar: () => est.devoluciones,
@@ -118,7 +128,7 @@ function crear(est) {
     const id = (q.get('id') ?? '').replace('eq.', '');
     if (nombre === 'empresas') return [{ id: 'e1', nombre: 'Gior', usa_stock: false }];
     if (nombre === 'terminos_aceptaciones') return [{ id: 't1' }];
-    if (nombre === 'ordenes_trabajo') return id ? est.ots.filter((o) => o.id === id).map((o) => ({ ...o, ot_equipos: [] })) : est.ots;
+    if (nombre === 'ordenes_trabajo') return id ? est.ots.filter((o) => o.id === id).map((o) => ({ ...o, local_id: 'l1', ot_equipos: [] })) : est.ots;
     if (nombre === 'ot_formularios') return [{ id: 'v1', formularios: { nombre: 'Trabajo realizado' }, formulario_versiones: { definicion: FORM } }];
     if (nombre === 'solicitudes') {
       const ot = q.get('ot_id')?.replace('eq.', '');
@@ -137,6 +147,7 @@ function crear(est) {
       return est.tareas;
     }
     if (nombre === 'asignaciones_herramienta') return est.herramientas;
+    if (nombre === 'equipos') return [{ id: 'q1', codigo: 'FRE-01', nombre: 'Freidora 1' }, { id: 'q2', codigo: 'FRE-02', nombre: 'Freidora 2' }, { id: 'q3', codigo: 'CAM-01', nombre: 'Cámara de frío' }];
     if (nombre === 'locales') return rpc.mis_locales();
     return [];
   };

@@ -10,9 +10,9 @@ import { contexto } from '@/lib/contexto';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { Encabezado } from '@/componentes/Encabezado';
 import { ChapaCuadrilla } from '@/componentes/cuadrillas/ChapaCuadrilla';
-import { ESTADO_ORDEN, ESTADO_SOLICITUD, codigoOrden, codigoSolicitud } from '@/componentes/estados';
+import { ESTADO_ORDEN, ESTADO_SOLICITUD, ESTADO_TICKET, HACE_FALTA_TEXTO, PRIORIDAD_ORDEN, codigoOrden, codigoSolicitud, codigoTicket } from '@/componentes/estados';
 import { diaConAnio, diaDe, diaLargo, esDia, horaDe, sumarDias } from '@/lib/fechas';
-import type { EstadoOrden, EstadoSolicitud } from '@/lib/datos/tipos';
+import type { EstadoOrden, EstadoSolicitud, EstadoTicket, PrioridadOrden } from '@/lib/datos/tipos';
 
 export const metadata: Metadata = { title: 'Informe diario' };
 
@@ -48,6 +48,8 @@ export default async function PaginaInformeDiario({
   const ruta = `/admin/tecnicos/${id}/informe`;
   const enlaceDia = (d: string) => (d === hoy ? ruta : `${ruta}?dia=${d}`);
   const siguiente = sumarDias(dia, 1);
+  // Los de otros días que siguen sin terminar los muestra la app; acá va lo de este día.
+  const problemas = informe.problemas.filter((p) => !p.deAntes);
   const recorrido = armarRecorrido(informe.visitas);
   // Cómo se muestra la salida de un tramo: la hora, "Sigue ahí" (hoy, sin salida) o "Sin ubicación desde las…".
   const salidaDe = (t: (typeof recorrido)[number]) =>
@@ -204,6 +206,36 @@ export default async function PaginaInformeDiario({
                 ))}
               </tbody>
             </table>
+          )}
+        </section>
+
+        <section aria-labelledby="problemas" className={SECCION}>
+          <h2 id="problemas" className="text-xl font-semibold">
+            {textos.problemas.seccionPanel} <span className="numeros text-texto-2">({problemas.length})</span>
+          </h2>
+          {problemas.length === 0 ? (
+            <p className="text-texto-2">{textos.problemas.ningunoPanel}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-borde">
+              {problemas.map((p) => (
+                <li key={p.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+                  <span className={HORA}>{horaDe(p.creadoEn)}</span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <Link href={`/admin/tickets/${p.id}`} className="font-semibold text-marca underline underline-offset-4 [overflow-wrap:anywhere]">{p.titulo}</Link>
+                    <p className="[overflow-wrap:anywhere]">{[p.local, p.equipo].filter(Boolean).join(' · ')}</p>
+                    <p className="[overflow-wrap:anywhere]">
+                      {textos.problemas.haceFalta} <strong>{HACE_FALTA_TEXTO[p.haceFalta]}</strong>
+                    </p>
+                    <p className="flex flex-wrap items-center gap-2 text-sm text-texto-2">
+                      <Insignia tono={ESTADO_TICKET[p.estado as EstadoTicket].tono}>{ESTADO_TICKET[p.estado as EstadoTicket].texto}</Insignia>
+                      <Insignia tono={PRIORIDAD_ORDEN[p.urgencia as PrioridadOrden].tono}>{PRIORIDAD_ORDEN[p.urgencia as PrioridadOrden].texto}</Insignia>
+                      <span className="numeros">{codigoTicket(p.numero)}</span>
+                      {p.otNumero !== null ? <span className="numeros">{codigoOrden(p.otNumero)}</span> : null}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 

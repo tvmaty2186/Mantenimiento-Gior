@@ -205,3 +205,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [199](199-revision-del-portal-tarea-por-tarea.md) | Revisión del portal tarea por tarea, y vuelta al reporte corto del ADR 157 | Aceptada |
 | [200](200-pedidos-en-la-ot-y-buscar-sin-tildes.md) | Lo pedido se ve en la OT y los buscadores no miran tildes | Aceptada |
 | [201](201-preparar-google-play.md) | Todo listo para Google Play: privacidad, aviso de ubicación, ícono y fichas | Aceptada |
+| [202](202-tickets-tecnicos.md) | Tickets técnicos: el técnico reporta un problema que no puede resolver | Aceptada |

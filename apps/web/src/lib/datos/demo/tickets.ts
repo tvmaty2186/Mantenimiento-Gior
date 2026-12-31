@@ -3,7 +3,7 @@ import type { EstadoTicket, PrioridadOrden, Repositorio, Ticket, TicketResumen }
 import { avisarConPermisoDemo, avisoTicketEstadoDemo, notificarDemo } from './apoyo/avisos';
 import { codigoTicket, nombreDe, nombreUsuario, registrarCambioDemo } from './apoyo/nombres';
 import { CONFLICTO, puedeEn, SIN_PERMISO, usuarioActual } from './apoyo/permisos';
-import { mensajeSistema, puedeVerTicket, ticketAlDespachoDemo } from './apoyo/tickets';
+import { mensajeSistema, puedeAportarTicket, puedeVerTicket, ticketAlDespachoDemo } from './apoyo/tickets';
 import { estado } from './estado';
 import type { OrdenDemo, TicketDemo } from './tipos';
 
@@ -17,6 +17,7 @@ function aTicket(t: TicketDemo): Ticket {
     areaNombre: t.areaId ? e.areas.get(t.areaId)?.nombre ?? null : null,
     creadoPorNombre: t.creadoPor ? nombreUsuario(t.creadoPor) : '',
     otNumero: t.otId ? e.ordenes.get(t.otId)?.numero ?? null : null,
+    reportadoEnOtNumero: t.reportadoEnOtId ? e.ordenes.get(t.reportadoEnOtId)?.numero ?? null : null,
     unidoANumero: t.unidoAId ? e.tickets.get(t.unidoAId)?.numero ?? null : null,
   };
 }
@@ -71,6 +72,7 @@ export const ticketsDemo = {
       urgencia: peligro ? 'urgente' : datos.urgencia,
       atencion: peligro ? 'inmediata' : (datos.atencion ?? 'programada'),
       reporte: datos.reporte ?? null,
+      tipo: 'local', haceFalta: null, reportadoEnOtId: null,
       otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1, mensajes: [],
     });
     const tk = e.tickets.get(id)!;
@@ -103,7 +105,8 @@ export const ticketsDemo = {
     if (t.version !== version) return CONFLICTO;
     const u = await usuarioActual();
     const gestion = await puedeEn(empresaId, 'tickets.gestionar', t.localId);
-    const local = (await puedeEn(empresaId, 'tickets.crear', t.localId)) || t.creadoPor === u?.usuarioId;
+    // ADR 202: el ticket técnico lo cierra o lo reabre solo quien gestiona, no el local.
+    const local = t.tipo === 'local' && ((await puedeEn(empresaId, 'tickets.crear', t.localId)) || t.creadoPor === u?.usuarioId);
     const m = motivo?.trim() || null;
     const validacion = (mensaje: string) => ({ ok: false, codigo: 'validacion', mensaje }) as const;
     let destino: TicketDemo | undefined;
@@ -246,7 +249,7 @@ export const ticketsDemo = {
 
   async enviarMensajeTicket(empresaId, id, texto) {
     const t = estado().tickets.get(id);
-    if (!t || t.empresaId !== empresaId || !(await puedeVerTicket(t))) return SIN_PERMISO;
+    if (!t || t.empresaId !== empresaId || !(await puedeAportarTicket(t))) return SIN_PERMISO;
     const u = await usuarioActual();
     t.mensajes.push({ id: crypto.randomUUID(), autorId: u?.usuarioId ?? null, autorTipo: 'usuario', texto, creadoEn: new Date().toISOString() });
     // Como privado.avisos_ticket_mensaje().

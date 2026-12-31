@@ -252,6 +252,8 @@ const NOMBRE_CAMPO: Record<string, string> = {
   conductor: 'Quién maneja',
   item_id: 'Ítem',
   origen_item: 'Ítem de origen',
+  hace_falta: 'Qué hace falta',
+  reportado_en_ot_id: 'OT donde lo encontró',
   kilometros: 'Kilómetros',
   radio_m: 'Radio (m)',
   razon_social: 'Razón social',

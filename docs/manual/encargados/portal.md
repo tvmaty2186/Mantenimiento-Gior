@@ -77,6 +77,9 @@ Cada pedido dice en qué está con una palabra y un ícono, igual en la lista y 
 - **No se hará**: se rechazó, con el motivo.
 - **Unido a otro**: era el mismo problema que otro pedido; seguí ese.
 
+Los que dicen **Lo reportó un técnico** los encontró un técnico nuestro en tu local (ADR 202). Están para que sepas que ya
+está avisado y cómo va: no hay que firmarlos ni cerrarlos, y no hace falta reportarlos de nuevo.
+
 Si el día que tenía que ir ya pasó, dice "Tomás tenía que ir el lunes a las 10:00. Te avisamos el día nuevo.".
 
 ## Escribir por WhatsApp

@@ -284,7 +284,7 @@ interface MensajeDemo {
   texto: string;
   creadoEn: string;
 }
-export type TicketDemo = Omit<Ticket, 'localNombre' | 'equipoNombre' | 'areaNombre' | 'creadoPorNombre' | 'otNumero' | 'unidoANumero'> & {
+export type TicketDemo = Omit<Ticket, 'localNombre' | 'equipoNombre' | 'areaNombre' | 'creadoPorNombre' | 'otNumero' | 'unidoANumero' | 'reportadoEnOtNumero'> & {
   empresaId: string;
   /** Respuesta e ítem de la recorrida de la que salió (ADR 114). */
   respuestaId?: string | null;

@@ -27,7 +27,7 @@ En la ficha del ticket, al clasificarlo, **Especialidad** es la misma lista desp
 **Captura:** `gestion/tickets/nuevo`
 
 ### Crear la OT desde el ticket
-Quién: gestión con permiso `ordenes.crear`, con el ticket abierto o en revisión.
+Quién: gestión con permiso `ordenes.crear` (el coordinador regional, en sus locales), con el ticket abierto o en revisión.
 1. En la ficha del ticket, en **Gestión del ticket**, tocá **Crear OT**.
 2. Se abre un formulario corto, en este orden: **Formularios a completar** (obligatorio; si el ticket es de un equipo, el
    sugerido para ese tipo de equipo ya viene elegido; sin elegir dice "Elegí al menos un formulario."), **Técnicos (opcional)**
@@ -68,7 +68,15 @@ Arriba hay pestañas con el número de las que siguen vivas:
 | Rechazados y unidos | Los rechazados y los que se unieron a otro |
 | Todos | Los que siguen vivos y los creados en las fechas elegidas |
 
-En las tres últimas aparecen **Desde** y **Hasta** ("Los que ya terminaron se ven por la fecha en que se crearon."): de
+Debajo, **Origen** separa los tickets por quién los encontró (ADR 202):
+
+| Opción (texto exacto) | Qué muestra |
+|---|---|
+| Todos | Los dos tipos juntos |
+| De los locales | Los que mandaron desde el portal o se cargaron en el panel. En la columna **Tipo** dicen **Local** |
+| Técnicos | Los que reportó un técnico desde la app o salieron de una recorrida. Dicen **Técnico** |
+
+En las tres últimas pestañas aparecen **Desde** y **Hasta** ("Los que ya terminaron se ven por la fecha en que se crearon."): de
 entrada, los últimos 90 días. Cambialas y tocá **Ver esas fechas**, o usá **Este mes**, **Mes pasado** o **Últimos 30 días**.
 Sin nada por hacer: "No hay tickets pendientes.".
 
@@ -83,10 +91,18 @@ Siempre en este orden:
    **Prioridad**, **Mandar a la guardia** y **Especialidad** con **Guardar cambios**; el título y la descripción se corrigen en
    **Corregir qué pasa y el detalle** (cerrado de entrada). Debajo, **Técnicos cerca** y la sugerencia de la IA.
 
+### Ticket técnico (ADR 202)
+En **Datos del ticket** se suman **¿Qué hace falta?** (Otro técnico, Un proveedor, Un repuesto o Que lo decida el
+coordinador), **Lo encontró** (el técnico y cuándo) y, si estaba haciendo una OT, **Lo encontró haciendo la** con el enlace.
+Se gestiona igual que cualquier otro: **Crear OT**, responder, unir o rechazar. Al técnico le avisa cada cambio.
+Lo cierra el coordinador regional o el jefe de área: al local no se le pide firma ni que lo cierre.
+**Captura:** `gestion/tickets/tecnico`
+
 En los cuadros de confirmación (rechazar, unir), el botón que no hace nada dice **No, dejar como está**.
 
 ## Datos demo
 `encargado@demo.gior` (solo Palermo Soho): el local ya viene elegido; no ve "+ Nuevo equipo".
+`supervisor@demo.gior` y `coordinador@demo.gior`: **TK-000012** y **TK-000013** son técnicos.
 `coordinador@demo.gior`: **TK-000011** tiene **Lo que contó el local** y el **Historial del equipo** (TK-000002 y TK-000010).
 
 ## + Nuevo … en las listas

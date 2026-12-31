@@ -44,7 +44,7 @@ export async function conEstado(repo: Repositorio, empresaId: string, tickets: T
         : [null, null, []];
       const ultima = firmas[0];
       const estado = estadoDelPedido(
-        { estado: t.estado, visita, puedeFirmar: !!ot?.puedeFirmar, firma: ultima ? { conforme: ultima.conforme } : null },
+        { estado: t.estado, tipo: t.tipo, visita, puedeFirmar: !!ot?.puedeFirmar, firma: ultima ? { conforme: ultima.conforme } : null },
         ahora,
       );
       return { ticket: t, estado, visita };

@@ -7,6 +7,7 @@ import { supabase } from './supabase';
 import { finalizarConCierre, sincronizarEstado, guardarRespuestaCola } from './datos';
 import { enviarVisitaGuardada } from './visitas';
 import { pedirMateriales } from './materiales';
+import { reportarProblema } from './problemas';
 import type { CategoriaPedido } from '@/utils/materiales';
 import {
   agregarACola,
@@ -104,6 +105,18 @@ async function enviarItem(empresaId: string, usuarioId: string, item: ItemCola):
     for (const [n, f] of item.fotos.entries()) {
       try {
         await subirArchivo(empresaId, 'solicitud', id, f.uri_local, `foto-${n + 1}.jpg`, ['jpg']);
+      } catch {
+        // Sigue con las demás.
+      }
+      borrarLocal({ adjunto_id: '', uri_local: f.uri_local });
+    }
+    return null;
+  }
+  if (item.tipo === 'problema') {
+    const id = await reportarProblema(empresaId, item.operacion, item);
+    for (const [n, f] of item.fotos.entries()) {
+      try {
+        await subirArchivo(empresaId, 'ticket', id, f.uri_local, `foto-${n + 1}.jpg`, ['jpg']);
       } catch {
         // Sigue con las demás.
       }

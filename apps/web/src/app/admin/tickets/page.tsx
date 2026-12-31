@@ -37,12 +37,18 @@ const VIVOS: readonly EstadoTicket[] = [...VISTAS.pendientes.estados, ...VISTAS.
 const URGENCIA = { urgente: 0, alta: 1, media: 2, baja: 3 } as Record<string, number>;
 const vistaDe = (v: string | undefined): Vista => (v === 'abierto' ? 'pendientes' : v && v in VISTAS ? (v as Vista) : 'pendientes');
 
-export default async function PaginaTickets({ searchParams }: { searchParams: Promise<{ estado?: string; desde?: string; hasta?: string }> }) {
+/** De quién son (ADR 202): los que piden los locales y los problemas que encuentran los técnicos, en la misma lista. */
+const TIPOS = { todos: textos.problemas.tipoTodos, local: textos.problemas.tipoLocales, tecnico: textos.problemas.tipoTecnicos } as const;
+type Tipo = keyof typeof TIPOS;
+
+export default async function PaginaTickets({ searchParams }: { searchParams: Promise<{ estado?: string; tipo?: string; desde?: string; hasta?: string }> }) {
   const { empresa, permisos } = await contexto();
   if (!empresa || !puede(permisos, 'tickets.ver')) notFound();
   const repo = await repositorio();
   const q = await searchParams;
   const vista = vistaDe(q.estado);
+  const tipo: Tipo = q.tipo === 'local' || q.tipo === 'tecnico' ? q.tipo : 'todos';
+  const ruta = (v: Vista, t: Tipo) => `/admin/tickets?estado=${v}${t === 'todos' ? '' : `&tipo=${t}`}`;
   const conHistoria = vista !== 'pendientes' && vista !== 'con_ot';
   const periodo = leerPeriodo(q, DIAS_TERMINADOS);
   const [vivos, historia, preferencias] = await Promise.all([
@@ -53,7 +59,7 @@ export default async function PaginaTickets({ searchParams }: { searchParams: Pr
   const todos = juntar(vivos, historia);
   const de = (v: Vista) => {
     const estados = VISTAS[v].estados as EstadoTicket[] | null;
-    return estados ? todos.filter((t) => estados.includes(t.estado)) : todos;
+    return todos.filter((x) => (!estados || estados.includes(x.estado)) && (tipo === 'todos' || x.tipo === tipo));
   };
   const tickets = [...de(vista)].sort(
     (a, b) => (vista === 'pendientes' ? (URGENCIA[a.urgencia] ?? 9) - (URGENCIA[b.urgencia] ?? 9) || a.creadoEn.localeCompare(b.creadoEn) : b.numero - a.numero),
@@ -78,10 +84,17 @@ export default async function PaginaTickets({ searchParams }: { searchParams: Pr
           etiqueta={textos.titulos.tickets}
           items={(Object.keys(VISTAS) as Vista[]).map((v) => {
             const n = v === 'pendientes' || v === 'con_ot' ? de(v).length : 0;
-            return { href: `/admin/tickets?estado=${v}`, texto: n > 0 ? `${VISTAS[v].texto} (${n})` : VISTAS[v].texto, activo: v === vista };
+            return { href: ruta(v, tipo), texto: n > 0 ? `${VISTAS[v].texto} (${n})` : VISTAS[v].texto, activo: v === vista };
           })}
       />
-      {conHistoria ? <FiltroPeriodo ruta="/admin/tickets" periodo={periodo} boton={textos.botones.verEsasFechas} ayuda={textos.mensajes.cerradosPorFecha} fijos={{ estado: vista }} /> : null}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <span className="text-sm font-semibold text-texto-2">{textos.problemas.origen}</span>
+        <Submenu
+          etiqueta={textos.problemas.origen}
+          items={(Object.keys(TIPOS) as Tipo[]).map((t) => ({ href: ruta(vista, t), texto: TIPOS[t], activo: t === tipo }))}
+        />
+      </div>
+      {conHistoria ? <FiltroPeriodo ruta="/admin/tickets" periodo={periodo} boton={textos.botones.verEsasFechas} ayuda={textos.mensajes.cerradosPorFecha} fijos={{ estado: vista, ...(tipo === 'todos' ? {} : { tipo }) }} /> : null}
       {tickets.length === 0 ? (
         <Alerta tono="info">{vista === 'pendientes' ? textos.mensajes.sinPendientesTicket : textos.mensajes.sinResultados}</Alerta>
       ) : (

@@ -1,5 +1,5 @@
 import 'server-only';
-import type { Atencion, ReporteLocal } from '@gior/shared';
+import type { Atencion, HaceFalta, ReporteLocal, TipoTicket } from '@gior/shared';
 import { todas } from '@/lib/datos/paginas';
 import type { EstadoTicket, MensajeTicket, PrioridadOrden, PropuestaIa, Repositorio, Ticket } from '@/lib/datos/tipos';
 import { clienteServidor } from '@/lib/supabase/servidor';
@@ -9,7 +9,8 @@ const COLUMNAS_TICKET =
   'id, numero, local_id, equipo_id, area_gestion_id, titulo, descripcion, urgencia, atencion, estado, ot_id, unido_a_id, motivo, ' +
   'resuelto_en, version, creado_en, creado_por, locales (nombre), equipos (nombre), areas_gestion (nombre), ' +
   'sintomas, peligros, funciona, afecta_venta, desde, horario, horario_detalle, contacto_nombre, contacto_telefono, ' +
-  'ot:ordenes_trabajo!tickets_ot_id_fkey (numero)';
+  'tipo, hace_falta, reportado_en_ot_id, ot:ordenes_trabajo!tickets_ot_id_fkey (numero), ' +
+  'reportado:ordenes_trabajo!tickets_reportado_en_ot_id_fkey (numero)';
 
 function aTicket(f: any, nombresPorId: Map<string, string>, numeros: Map<string, number>): Ticket {
   return {
@@ -31,6 +32,10 @@ function aTicket(f: any, nombresPorId: Map<string, string>, numeros: Map<string,
     creadoPorNombre: nombresPorId.get(f.creado_por) ?? '',
     otId: f.ot_id,
     otNumero: f.ot?.numero != null ? Number(f.ot.numero) : null,
+    tipo: f.tipo as TipoTicket,
+    haceFalta: (f.hace_falta ?? null) as HaceFalta | null,
+    reportadoEnOtId: f.reportado_en_ot_id,
+    reportadoEnOtNumero: f.reportado?.numero != null ? Number(f.reportado.numero) : null,
     motivo: f.motivo,
     unidoAId: f.unido_a_id,
     unidoANumero: f.unido_a_id ? (numeros.get(f.unido_a_id) ?? null) : null,

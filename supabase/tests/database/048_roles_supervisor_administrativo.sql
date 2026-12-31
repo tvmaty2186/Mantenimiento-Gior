@@ -15,8 +15,8 @@ reset role;
 
 select isnt(pruebas.rol(:'emp_a', 'Coordinador regional'), null, 'Una empresa nueva trae el rol Supervisor regional');
 select isnt(pruebas.rol(:'emp_a', 'Administrativo'), null, 'Una empresa nueva trae el rol Administrativo');
-select is((select count(*)::int from public.rol_permisos where rol_id = pruebas.rol(:'emp_a', 'Coordinador regional') and alcance <> 'locales_asignados'),
-  0, 'El supervisor regional solo ve sus locales');
+select is((select count(*)::int from public.rol_permisos where rol_id = pruebas.rol(:'emp_a', 'Coordinador regional') and alcance <> 'locales_asignados' and permiso_codigo <> 'formularios.ver'),
+  0, 'El supervisor regional solo ve sus locales (los formularios son de toda la empresa, ADR 202)');
 
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Palermo') returning id as palermo \gset
 insert into public.locales (empresa_id, nombre) values (:'emp_a', 'Belgrano') returning id as belgrano \gset

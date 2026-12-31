@@ -1,5 +1,5 @@
 import type { CuadrillasDelDia, DiaConActividad, EnVivo, EstadoVehiculo, GrupoLista, HistorialVehiculo, InformeDiario, ReglaVehiculo } from '@gior/shared';
-import type { ReporteLocal } from '@gior/shared';
+import type { HaceFalta, ReporteLocal, TipoTicket } from '@gior/shared';
 import type {
   OrigenError,
   ReporteError,
@@ -1438,6 +1438,13 @@ export interface TicketResumen extends DatosTicket {
   creadoPorNombre: string;
   otId: string | null;
   otNumero: number | null;
+  /** Lo pidió un local o lo reportó un técnico (ADR 202). */
+  tipo: TipoTicket;
+  /** Qué hace falta, según el técnico que lo encontró; null si no lo reportó desde la app. */
+  haceFalta: HaceFalta | null;
+  /** La OT que estaba haciendo cuando lo encontró. */
+  reportadoEnOtId: string | null;
+  reportadoEnOtNumero: number | null;
 }
 
 export interface Ticket extends TicketResumen {

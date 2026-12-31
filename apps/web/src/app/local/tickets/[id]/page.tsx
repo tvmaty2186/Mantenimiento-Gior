@@ -7,6 +7,7 @@ import { Alerta, Insignia, cx, textos } from '@gior/ui';
 import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { PRIORIDAD_ORDEN, codigoTicket } from '@/componentes/estados';
+import { EtiquetaTipo } from '@/componentes/tickets/TipoTicket';
 import { fechaHora } from '@/lib/fechas';
 import { BotonEnlace } from '@/componentes/BotonEnlace';
 import { ESTADO_PORTAL, estadoDelPedido, textoEventoPortal } from '@/lib/portal-pedido';
@@ -47,7 +48,9 @@ export default async function PaginaPedido({
   const repo = await repositorio();
   const ticket = await repo.ticket(empresa.id, id);
   if (!ticket) notFound();
-  const puedeCerrar = puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId;
+  // ADR 202: lo que reportó un técnico el encargado solo lo mira; lo sigue y lo cierra el coordinador.
+  const tecnico = ticket.tipo === 'tecnico';
+  const puedeCerrar = !tecnico && (puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId);
   const cerrado = CERRADOS.includes(ticket.estado);
   const [mensajes, otConformidad, conformidades, archivos, visita, contactos] = await Promise.all([
     repo.mensajesTicket(empresa.id, id),
@@ -57,12 +60,14 @@ export default async function PaginaPedido({
     ticket.otId ? repo.visitaDelPedido(empresa.id, id) : Promise.resolve(null),
     cerrado ? Promise.resolve([]) : repo.contactosDelPedido(empresa.id, id),
   ]);
+  const puedeFirmar = !tecnico && !!otConformidad?.puedeFirmar;
   const [ultima, ...anteriores] = conformidades;
   const estado = estadoDelPedido({
     estado: ticket.estado,
+    tipo: ticket.tipo,
     motivo: ticket.motivo,
     visita,
-    puedeFirmar: !!otConformidad?.puedeFirmar,
+    puedeFirmar,
     firma: ultima ? { conforme: ultima.conforme } : null,
   });
   const paraFirmar = estado.estado === 'firmar' && !!ticket.otId;
@@ -123,6 +128,7 @@ export default async function PaginaPedido({
             <p className="flex flex-wrap items-center gap-2">
               <EtiquetaEstado estado={estado.estado} />
               <Insignia tono={PRIORIDAD_ORDEN[ticket.urgencia].tono}>{PRIORIDAD_ORDEN[ticket.urgencia].texto}</Insignia>
+              {tecnico ? <EtiquetaTipo tipo="tecnico" texto={textos.problemas.portalEtiqueta} /> : null}
             </p>
             {visita && (visita.tecnicos.length > 0 || visita.iniciadaEn || visita.finalizadaEn) ? (
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -189,7 +195,7 @@ export default async function PaginaPedido({
             </section>
           ) : null}
 
-          {!paraFirmar && ticket.otId && otConformidad && (ultima || otConformidad.puedeFirmar) ? (
+          {!paraFirmar && ticket.otId && otConformidad && (ultima || puedeFirmar) ? (
             <section id="conformidad" aria-labelledby="conformidad-titulo" className="hoja flex scroll-mt-24 flex-col gap-4 p-4">
               <h2 id="conformidad-titulo" className="text-xl font-semibold">{textos.titulos.conformidad}</h2>
               {ultima ? <FichaConformidad c={ultima} portal /> : null}
@@ -205,7 +211,7 @@ export default async function PaginaPedido({
                   </div>
                 </details>
               ) : null}
-              {otConformidad.puedeFirmar ? (
+              {puedeFirmar ? (
                 <details className="border-t border-borde pt-3">
                   <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-marca">
                     {ultima ? textos.etiquetas.firmarDeNuevo : P.firmarTitulo}
@@ -220,9 +226,9 @@ export default async function PaginaPedido({
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
-          <details className="hoja group" open={!!q.creado}>
+          <details className="hoja group" open={!!q.creado || tecnico}>
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 p-4">
-              <h2 id="lo-que-contaste" className="text-xl font-semibold">{P.loQueContaste}</h2>
+              <h2 id="lo-que-contaste" className="text-xl font-semibold">{tecnico ? textos.problemas.portalDetalle : P.loQueContaste}</h2>
               <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
             </summary>
             <section aria-labelledby="lo-que-contaste" className="flex flex-col gap-3 px-4 pb-4">
@@ -238,7 +244,7 @@ export default async function PaginaPedido({
             </section>
           </details>
 
-          <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!cerrado} subido={!!q.subido} quitado={!!q.quitado} portal />
+          <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!cerrado && !tecnico} subido={!!q.subido} quitado={!!q.quitado} portal />
 
           {eventos.length > 0 ? (
             <section aria-labelledby="historial-pedido" className="hoja flex flex-col gap-3 p-4">
@@ -255,7 +261,8 @@ export default async function PaginaPedido({
             </section>
           ) : null}
 
-          <section aria-labelledby="conversacion" className="hoja flex flex-col gap-4 p-4">
+          {/* La conversación de un ticket técnico es de la oficina con el técnico. */}
+          {tecnico ? null : <section aria-labelledby="conversacion" className="hoja flex flex-col gap-4 p-4">
             <h2 id="conversacion" className="text-xl font-semibold">{P.mensajes}</h2>
             {charla.length === 0 ? <p className="text-texto-2">{P.sinMensajes}</p> : null}
             {charla.length > 0 ? (
@@ -277,7 +284,7 @@ export default async function PaginaPedido({
               </ol>
             ) : null}
             {cerrado ? null : <MensajePortal id={ticket.id} />}
-          </section>
+          </section>}
         </div>
       </div>
     </div>

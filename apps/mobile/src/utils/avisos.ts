@@ -126,6 +126,8 @@ export function accionDeAviso(a: AvisoParaMostrar, sinFirmar: ReadonlySet<string
   if (a.tipo === 'turnos.publicados') return { texto: b.verMisTurnos, ruta: '/turnos' };
   if (a.tipo === 'cuadrilla.invitacion') return { texto: b.verCuadrilla, ruta: '/' };
   if (a.tipo === 'solicitud.retirar' || a.tipo === 'solicitud.estado') return { texto: b.verPedido, ruta: '/materiales' };
+  // Cómo va un problema que reportó (ADR 202).
+  if (a.tipo === 'ticket.estado' || (a.tipo === 'ticket.mensaje' && a.titulo.startsWith('Te respondieron'))) return { texto: textos.problemas.verInforme, ruta: '/informe' };
   if (a.tipo === 'auditoria.prestamo') return { texto: b.verAuditoria, ruta: '/auditorias' };
   if (a.entidad === 'auditoria_respuestas' && a.tipo !== 'auditoria.respondida' && a.entidad_id) return { texto: b.verAuditoria, ruta: `/auditoria/${a.entidad_id}` };
   if (['herramienta.por_vencer', 'herramienta.vencida', 'herramienta.plazo_negado', 'herramienta.entregada', 'epp.reponer'].includes(a.tipo)) return { texto: b.verLoQueTengo, ruta: '/a-cargo' };

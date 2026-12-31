@@ -4,7 +4,8 @@ import Link from '@/componentes/Enlace';
 import { useCallback, useMemo } from 'react';
 import { Insignia, TablaDatos, textos, type Columna, type PreferenciasTabla } from '@gior/ui';
 import type { TicketResumen } from '@/lib/datos/tipos';
-import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoTicket } from '@/componentes/estados';
+import { ESTADO_TICKET, PRIORIDAD_ORDEN, TIPO_TICKET, codigoTicket } from '@/componentes/estados';
+import { EtiquetaTipo } from '@/componentes/tickets/TipoTicket';
 import { fechaHora } from '@/lib/fechas';
 import { guardarPreferencia } from '../acciones';
 
@@ -32,6 +33,14 @@ export function TablaTickets({
         anchoMin: 120,
       },
       { id: 'titulo', titulo: textos.etiquetas.quePasa, valor: (t) => t.titulo },
+      {
+        id: 'tipo',
+        titulo: textos.problemas.tipo,
+        tipo: 'estado',
+        valor: (t) => TIPO_TICKET[t.tipo],
+        celda: (t) => <EtiquetaTipo tipo={t.tipo} />,
+        anchoContenido: 100,
+      },
       { id: 'local', titulo: textos.etiquetas.local, valor: (t) => t.localNombre },
       { id: 'especialidad', secundaria: true, titulo: textos.etiquetas.especialidad, valor: (t) => t.areaNombre },
       {

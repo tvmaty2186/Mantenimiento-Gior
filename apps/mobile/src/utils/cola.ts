@@ -1,6 +1,6 @@
-import type { Adjunto, Valores } from '@gior/shared';
+import type { Adjunto, HaceFalta, Valores } from '@gior/shared';
 import type { DatosCierre } from './cierre';
-import type { AccionOrden, EstadoOrden } from './ordenes';
+import type { AccionOrden, EstadoOrden, PrioridadOrden } from './ordenes';
 
 /**
  * Cola de lo hecho sin señal (ADR 062). Se guarda en el celular y se manda en orden cuando vuelve la señal.
@@ -73,13 +73,30 @@ export interface PedidoGuardado extends Base {
   fotos: { uri_local: string; nombre: string }[];
 }
 
-export type ItemCola = AccionGuardada | RespuestaGuardada | VisitaGuardada | PedidoGuardado;
+/** Problema que reportó sin señal (ADR 202): el ticket se crea cuando vuelve, con sus fotos. */
+export interface ProblemaGuardado extends Base {
+  tipo: 'problema';
+  /** Número del reporte en la base, el mismo desde el primer intento: así no entra dos veces. */
+  operacion: string;
+  localId: string | null;
+  localNombre: string;
+  equipoId: string | null;
+  otId: string | null;
+  titulo: string;
+  descripcion: string;
+  urgencia: PrioridadOrden;
+  haceFalta: HaceFalta;
+  fotos: { uri_local: string; nombre: string }[];
+}
+
+export type ItemCola = AccionGuardada | RespuestaGuardada | VisitaGuardada | PedidoGuardado | ProblemaGuardado;
 /** Lo que se agrega (el id y la hora los pone la cola). */
 export type NuevoItemCola =
   | Omit<AccionGuardada, 'id' | 'hora'>
   | Omit<RespuestaGuardada, 'id' | 'hora'>
   | Omit<VisitaGuardada, 'id' | 'hora'>
-  | Omit<PedidoGuardado, 'id' | 'hora'>;
+  | Omit<PedidoGuardado, 'id' | 'hora'>
+  | Omit<ProblemaGuardado, 'id' | 'hora'>;
 
 /** Foto, archivo o firma tomada sin señal: queda en el celular hasta que se pueda subir. */
 export type AdjuntoLocal = Adjunto & { uri_local: string };
@@ -105,7 +122,7 @@ export const conFalla = (cola: ItemCola[], id: string, motivo: string): ItemCola
 /**
  * Vuelve a poner para mandar algo que no se pudo enviar, en su lugar. Lleva un id nuevo: la base recuerda el rechazo
  * de cada operación y con el mismo id contestaría siempre lo mismo. Un pedido conserva su número: la base no anota los
- * rechazos de pedidos, y si en realidad ya lo había creado, contesta con ese (ADR 192).
+ * rechazos de pedidos, y si en realidad ya lo había creado, contesta con ese (ADR 192). Un problema, igual (ADR 202).
  */
 export const reintentada = (cola: ItemCola[], id: string, idNuevo: string): ItemCola[] =>
   cola.map((i) => {
@@ -157,10 +174,13 @@ export function respuestaConCola<R extends { estado: 'borrador' | 'enviada'; val
 }
 
 export const pendientesDeOrden = (otId: string, cola: ItemCola[]) =>
-  pendientes(cola).filter((i) => i.tipo !== 'visita' && i.tipo !== 'pedido' && i.otId === otId).length;
+  pendientes(cola).filter((i) => i.tipo !== 'visita' && i.tipo !== 'pedido' && i.tipo !== 'problema' && i.otId === otId).length;
 
 /** Pedidos de materiales que esperan señal para mandarse (se muestran en Mis pedidos). */
 export const pedidosEnCola = (cola: ItemCola[]) => pendientes(cola).filter((i): i is PedidoGuardado => i.tipo === 'pedido');
+
+/** Problemas reportados que esperan señal (se muestran en el informe diario, ADR 202). */
+export const problemasEnCola = (cola: ItemCola[]) => pendientes(cola).filter((i): i is ProblemaGuardado => i.tipo === 'problema');
 
 /** Los de una OT que todavía no se mandaron (se muestran en la OT, ADR 200). */
 export const pedidosEnColaDeOt = (otId: string, cola: ItemCola[]) => pedidosEnCola(cola).filter((p) => p.otId === otId);

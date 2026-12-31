@@ -1,4 +1,4 @@
-import { horaProgramada } from '@gior/shared';
+import { horaProgramada, type TipoTicket } from '@gior/shared';
 import type { TonoEstado } from '@gior/ui';
 import { textos } from '@gior/ui/textos';
 import type { EstadoOrden, EstadoTicket, VisitaPedido } from './datos/tipos';
@@ -36,6 +36,8 @@ export const ESTADO_PORTAL: Record<EstadoPortal, { texto: string; tono: TonoEsta
 /** Lo que hace falta para decir en qué anda un pedido. */
 export interface DatosEstadoPedido {
   estado: EstadoTicket;
+  /** Un ticket técnico lo cierra el coordinador: al encargado no se le pide firma ni cierre (ADR 202). */
+  tipo?: TipoTicket;
   motivo?: string | null;
   visita: VisitaPedido | null;
   /** La OT terminó y el encargado puede firmar la conformidad. */
@@ -99,9 +101,9 @@ export function estadoDelPedido(d: DatosEstadoPedido, ahora: Date = new Date()):
   if (d.firma) {
     return d.firma.conforme ? { estado: 'terminado', proximo: P.terminadoFirmado } : { estado: 'revisar', proximo: P.revisarProblema };
   }
-  if (v && TERMINO.includes(v.estado) && d.puedeFirmar) return { estado: 'firmar', proximo: P.firmarYa };
+  if (v && TERMINO.includes(v.estado) && d.puedeFirmar && d.tipo !== 'tecnico') return { estado: 'firmar', proximo: P.firmarYa };
   // Resuelto sin firma: el local lo cierra o lo reabre en "¿Quedó bien?" (ADR 199); se dice qué tiene que hacer.
-  if (d.estado === 'resuelto') return { estado: 'terminado', proximo: P.cerraloSiQuedoBien };
+  if (d.estado === 'resuelto') return { estado: 'terminado', proximo: d.tipo === 'tecnico' ? fin : P.cerraloSiQuedoBien };
   if (v && TERMINO.includes(v.estado)) return { estado: 'terminado', proximo: fin };
   if (!v) return { estado: 'recibido', proximo: P.enRevision };
   const quien = quienesVan(v.tecnicos);

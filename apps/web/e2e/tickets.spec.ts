@@ -190,3 +190,35 @@ test.describe('Tickets de los locales', () => {
     await expect(page.getByRole('region', { name: 'Qué pasó con el pedido' })).toContainText('Se volvió a abrir: Volvió a hacer ruido a la noche');
   });
 });
+
+test.describe('Tickets técnicos (ADR 202)', () => {
+  test('el coordinador regional los filtra, ve qué hace falta y crea la OT', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ingresar(page, 'supervisor@demo.gior');
+    await page.goto('/admin/tickets');
+    await page.getByRole('link', { name: 'Técnicos', exact: true }).click();
+    await expect(page).toHaveURL(/tipo=tecnico/);
+    await expect(page.getByRole('link', { name: 'TK-000012' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'TK-000011' })).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'TK-000012' }).click();
+    const datos = page.getByRole('region', { name: 'Datos del ticket' });
+    await expect(datos).toContainText('Técnico');
+    await expect(datos).toContainText('Un proveedor');
+    await expect(datos).toContainText('Lo encontró');
+    await page.getByRole('button', { name: 'Crear OT' }).click();
+    await elegirEnDesplegable(page, 'Formularios a completar', 'Control de cámara frigorífica');
+    await page.locator('form').filter({ has: page.getByLabel('Título de la OT (opcional)') }).getByRole('button', { name: 'Crear OT' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /^OT-\d{6} · La llave de gas/ })).toBeVisible({ timeout: 20_000 });
+  });
+
+  test('el encargado lo ve en su portal, pero no lo firma, no escribe ni lo cierra', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await ingresar(page, 'encargado@demo.gior');
+    await page.goto('/local/tickets/tk-12');
+    await expect(page.getByText('Lo reportó un técnico')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Lo que encontró el técnico' })).toBeVisible();
+    await expect(page.getByLabel('Escribí un mensaje')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Cerrar pedido' })).toHaveCount(0);
+  });
+});

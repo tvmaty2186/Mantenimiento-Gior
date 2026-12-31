@@ -9,6 +9,7 @@ export function crearTickets(): Map<string, TicketDemo> {
     tickets.set(id, {
       id, numero, empresaId: 'emp-demo-1', equipoId: null, areaId: null, descripcion: null, urgencia: 'media', estado: 'abierto',
       creadoEn: hace(30), creadoPor: 'usr-enc', otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1,
+      tipo: 'local', haceFalta: null, reportadoEnOtId: null,
       ...datos,
       mensajes: mensajes.map(([autor, texto, horas], i) => ({
         id: `${id}-m${i}`, autorId: autor, autorTipo: autor ? 'usuario' : 'sistema', texto, creadoEn: hace(horas),
@@ -71,5 +72,16 @@ export function crearTickets(): Map<string, TicketDemo> {
       horario: 'antes_abrir', horarioDetalle: null, contactoNombre: 'Laura Encargada', contactoTelefono: '11 4567-8901',
     },
   });
+  // Tickets técnicos (ADR 202): problemas que encontró un técnico y no pudo resolver.
+  ticket('tk-12', 12, {
+    localId: 'loc-palermo', equipoId: 'eq-emp-demo-1-3', areaId: 'area-1', titulo: 'La llave de gas de la freidora pierde', urgencia: 'alta',
+    descripcion: 'La llave de gas de la freidora pierde. La cerré y puse un cartel. Hay que cambiarla con un gasista matriculado.',
+    creadoPor: 'usr-tec', creadoEn: hace(2), tipo: 'tecnico', haceFalta: 'proveedor', reportadoEnOtId: 'ot-1',
+  });
+  ticket('tk-13', 13, {
+    localId: 'loc-belgrano', areaId: 'area-2', titulo: 'El tablero de la cocina está recalentado', urgencia: 'media', estado: 'en_revision',
+    descripcion: 'El tablero de la cocina está recalentado. Conviene que lo vea un electricista.',
+    creadoPor: 'usr-tec', creadoEn: hace(28), version: 2, tipo: 'tecnico', haceFalta: 'otro_tecnico',
+  }, [[null, 'En revisión', 26]]);
   return tickets;
 }

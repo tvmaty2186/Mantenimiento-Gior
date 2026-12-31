@@ -45,6 +45,9 @@ describe('estadoDelPedido', () => {
       .toBe('Tomás está trabajando desde las 10:30');
     const terminada = visita({ estado: 'finalizada', finalizadaEn: '2026-12-26T14:20:00Z' });
     expect(estadoDelPedido({ ...base, estado: 'convertido_en_ot', visita: terminada, puedeFirmar: true }, AHORA).estado).toBe('firmar');
+    // ADR 202: lo que reportó un técnico no se le pide firmar ni cerrar al encargado.
+    expect(estadoDelPedido({ ...base, tipo: 'tecnico', estado: 'convertido_en_ot', visita: terminada, puedeFirmar: true }, AHORA).estado).toBe('terminado');
+    expect(estadoDelPedido({ ...base, tipo: 'tecnico', estado: 'resuelto', visita: terminada, puedeFirmar: true }, AHORA)).toEqual({ estado: 'terminado', proximo: 'Terminado el 26/12' });
     expect(estadoDelPedido({ ...base, estado: 'convertido_en_ot', visita: terminada, puedeFirmar: false }, AHORA)).toEqual({ estado: 'terminado', proximo: 'Terminado el 26/12' });
     expect(estadoDelPedido({ ...base, estado: 'convertido_en_ot', visita: terminada, puedeFirmar: true, firma: { conforme: true } }, AHORA).estado).toBe('terminado');
     expect(estadoDelPedido({ ...base, estado: 'convertido_en_ot', visita: terminada, puedeFirmar: true, firma: { conforme: false } }, AHORA).estado).toBe('revisar');

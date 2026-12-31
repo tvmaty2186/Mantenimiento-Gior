@@ -1,5 +1,5 @@
 import { BLOQUE_DE_TONO, estado, type TonoEstado } from '@gior/ui';
-import { fechaLatina, type Atencion, type CategoriaDocumento, type EstadoDocumento, type TipoSitio } from '@gior/shared';
+import { fechaLatina, type Atencion, type CategoriaDocumento, type EstadoDocumento, type HaceFalta, type TipoSitio, type TipoTicket } from '@gior/shared';
 import { textos } from '@gior/ui/textos';
 import type { EstadoHerrAuditada, EstadoRespuestaAuditoria, SituacionAuditada, TipoAuditoriaGeneral, EstadoDevolucion, EstadoHerramienta, TipoEntregaHerramienta, CategoriaArticulo, CategoriaSolicitud, EstadoSolicitud, EstadoEntrega, TipoDeposito, TipoMovimientoStock, EstadoEquipo, EstadoFormulario, UsoFormulario, EstadoOrden, EstadoUbicacion, EstadoTicket, PrioridadOrden, TipoTurno, EstadoTecnicoHoy } from '@/lib/datos/tipos';
 
@@ -84,6 +84,20 @@ export const ESTADO_TICKET: Record<EstadoTicket, { tono: TonoEstado; texto: stri
   cerrado: estado('listo', textos.estados.cerrado),
   rechazado: estado('urgente', textos.estados.rechazado),
   unido: estado('info', textos.estados.unido),
+};
+
+/** De quién es el ticket (ADR 202). */
+export const TIPO_TICKET: Record<TipoTicket, string> = {
+  local: textos.problemas.tipoLocal,
+  tecnico: textos.problemas.tipoTecnico,
+};
+
+/** Qué hace falta, según el técnico que encontró el problema (ADR 202). */
+export const HACE_FALTA_TEXTO: Record<HaceFalta, string> = {
+  otro_tecnico: textos.problemas.hace_otro_tecnico,
+  proveedor: textos.problemas.hace_proveedor,
+  repuesto: textos.problemas.hace_repuesto,
+  coordinador: textos.problemas.hace_coordinador,
 };
 
 /** TK-000001 */

@@ -1,6 +1,8 @@
 import Link from '@/componentes/Enlace';
 import { ChevronRight } from 'lucide-react';
+import { textos } from '@gior/ui';
 import { codigoTicket } from '@/componentes/estados';
+import { EtiquetaTipo } from '@/componentes/tickets/TipoTicket';
 import { fechaHora } from '@/lib/fechas';
 import type { PedidoPortal } from './portal';
 import { CirculoEstado, EtiquetaEstado } from './EstadoPedido';
@@ -22,6 +24,7 @@ export function TarjetaPedido({ pedido, variosLocales = false, ancla = '' }: { p
           </span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-2">
             <EtiquetaEstado estado={estado.estado} />
+            {ticket.tipo === 'tecnico' ? <EtiquetaTipo tipo="tecnico" texto={textos.problemas.portalEtiqueta} /> : null}
             <span className="numeros">{fechaHora(ticket.creadoEn)}</span>
             {variosLocales ? <span>{ticket.localNombre}</span> : null}
             <span className="numeros">{codigoTicket(ticket.numero)}</span>

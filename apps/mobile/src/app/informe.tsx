@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import {
   armarRecorrido,
   cantidadMaterial,
@@ -38,12 +38,15 @@ import { codigoOrden } from '@/utils/ordenes';
 import { codigoSolicitud } from '@/utils/materiales';
 import { Seccion, estilosSeccion } from '@/components/seccion';
 import { agregarTarea, borrarTarea, editarTarea, miInforme, salirDeTarea } from '@/lib/informe';
+import { useCola } from '@/lib/cola';
 import { misLocales } from '@/lib/inicio';
 import { useSesion } from '@/lib/sesion';
 import { localesParaVisita, miVisitaAbierta } from '@/lib/visitas';
 import { ALTO_TACTIL, colores, espacio, letra } from '@/theme';
 import { mensajeError } from '@/utils/errores';
 import { leerNumero } from '@/utils/numeros';
+import { problemasEnCola } from '@/utils/cola';
+import { codigoTicket, diaMes, estadoProblema, mensajeProblema } from '@/utils/problemas';
 import { fechaLarga } from '@/utils/inicio';
 import { ESTADO_SOLICITUD, hoyArgentina, type EstadoSolicitud } from '@/utils/materiales';
 import { ESTADO_ORDEN, type EstadoOrden } from '@/utils/ordenes';
@@ -102,6 +105,13 @@ export default function Informe() {
   const [guardando, setGuardando] = useState(false);
   // Con quiénes está ahora: lo que carga queda también para ellos (ADR 154).
   const [conAhora, setConAhora] = useState<string[]>([]);
+  const { problema } = useLocalSearchParams<{ problema?: string }>();
+  const { cola } = useCola(sesion?.user.id ?? null);
+  const sinMandar = fecha === hoy ? problemasEnCola(cola) : [];
+  // Al volver de Reportar un problema (ADR 202).
+  useEffect(() => {
+    if (problema) setAviso(mensajeProblema(problema));
+  }, [problema]);
   const editable = diaEditable(fecha, hoy);
   const recorrido = useMemo(() => armarRecorrido(informe?.visitas ?? []), [informe]);
 
@@ -363,6 +373,40 @@ export default function Informe() {
         ) : null}
       </Seccion>
 
+      {/* Problemas que no pudo resolver y cómo van (ADR 202) */}
+      <Seccion titulo={textos.problemas.seccion}>
+        {sinMandar.map((p) => (
+          <View key={p.id} style={[estilosSeccion.renglon, estilos.problema]}>
+            <Text style={estilos.titulo}>{p.titulo}</Text>
+            {p.localNombre ? <Text style={estilosSeccion.meta}>{p.localNombre}</Text> : null}
+            <Insignia tono="alerta" texto={textos.estados.sinEnviar} />
+          </View>
+        ))}
+        {(informe.problemas ?? []).map((p) => {
+          const e = estadoProblema(p);
+          return (
+            <View key={p.id} style={[estilosSeccion.renglon, estilos.problema]}>
+              <Text style={estilos.titulo}>{p.titulo}</Text>
+              <Text style={estilosSeccion.meta}>
+                {[p.local, p.deAntes ? textos.problemas.reportadoEl.replace('{fecha}', diaMes(p.creadoEn)) : horaLatina(p.creadoEn)].filter(Boolean).join(' · ')}
+              </Text>
+              {p.estado === 'rechazado' && p.motivo ? <Text style={estilosSeccion.texto}>{p.motivo}</Text> : null}
+              <View style={estilosSeccion.fila}>
+                <Insignia tono={e.tono} texto={e.texto} />
+                {p.urgencia === 'urgente' ? <Insignia tono="peligro" texto={textos.estados.urgente} /> : null}
+                <Text style={estilosSeccion.meta}>{p.otNumero === null ? codigoTicket(p.numero) : codigoOrden(p.otNumero)}</Text>
+              </View>
+            </View>
+          );
+        })}
+        {sinMandar.length + (informe.problemas ?? []).length === 0 ? <Text style={estilosSeccion.vacio}>{fecha === hoy ? textos.problemas.ninguno : textos.problemas.ningunoPanel}</Text> : null}
+        {fecha === hoy ? (
+          <Boton variante="secundario" onPress={() => router.push('/problema')}>
+            {textos.problemas.reportar}
+          </Boton>
+        ) : null}
+      </Seccion>
+
       {/* Recorrido (ADR 145): lo marca el sistema con el GPS */}
       <Seccion titulo={textos.titulos.recorrido}>
         <Text style={estilosSeccion.meta}>{textos.ayudas.recorrido}</Text>
@@ -619,6 +663,7 @@ const estilos = StyleSheet.create({
   material: { gap: espacio.s, paddingBottom: espacio.m, borderBottomWidth: 1, borderBottomColor: colores.borde },
   fila: { flexDirection: 'row', gap: espacio.m },
   filaBotones: { flexDirection: 'row', gap: 12 },
+  problema: { paddingVertical: espacio.s },
   textoOpcion: { fontSize: letra.base, color: colores.texto },
   enlace: { fontSize: letra.base, color: colores.marca, fontWeight: '600', textDecorationLine: 'underline', paddingVertical: espacio.s },
 });

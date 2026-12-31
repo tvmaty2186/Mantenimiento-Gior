@@ -40,6 +40,7 @@ import {
 } from '@/lib/datos';
 import { solicitudesDeOt, type SolicitudApp } from '@/lib/materiales';
 import { useSesion } from '@/lib/sesion';
+import { mensajeProblema } from '@/utils/problemas';
 import { estadoConCola, pedidosEnColaDeOt, pendientesDeOrden, respuestaConCola } from '@/utils/cola';
 import { borradorVacio, datosCierre, faltantesCierre, type BorradorCierre, type MaterialEntregado } from '@/utils/cierre';
 import { ALTO_TACTIL, SEPARACION_BOTONES, colores, espacio, letra, type Tono } from '@/theme';
@@ -81,7 +82,7 @@ const claveBorrador = (otId: string) => `borrador.ot.${otId}`;
  * la vista. La lista de lo que falta se actualiza sola mientras se completa.
  */
 export default function DetalleOt() {
-  const { id, pedido: pedidoHecho, enCola, fotoFallo } = useLocalSearchParams<{ id: string; pedido?: string; enCola?: string; fotoFallo?: string }>();
+  const { id, pedido: pedidoHecho, enCola, fotoFallo, problema } = useLocalSearchParams<{ id: string; pedido?: string; enCola?: string; fotoFallo?: string; problema?: string }>();
   const [orden, setOrden] = useState<DetalleOrden | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -152,6 +153,13 @@ export default function DetalleOt() {
     setError(null);
     setOk(enCola ? textos.tecnicos.pedidoEnCola : fotoFallo ? textos.mensajes.fotoSolicitudNoSubio : textos.mensajes.solicitudCreada);
   }, [pedidoHecho, enCola, fotoFallo]);
+
+  // Al volver de Reportar un problema (ADR 202).
+  useEffect(() => {
+    if (!problema) return;
+    setError(null);
+    setOk(mensajeProblema(problema));
+  }, [problema]);
 
   // Cuando termina de mandarse lo hecho sin señal, se vuelve a pedir (versión y estado nuevos).
   const hayPendientes = pendientes.length > 0;
@@ -339,6 +347,15 @@ export default function DetalleOt() {
     setError(e);
   };
   const pedir = () => router.push({ pathname: '/pedir', params: { ot: orden.id, otCodigo: codigoOrden(orden.numero) } });
+  const reportar = () =>
+    router.push({ pathname: '/problema', params: { ot: orden.id, otCodigo: codigoOrden(orden.numero), localId: orden.localId ?? undefined, localNombre: orden.local } });
+  const botonProblema = (
+    <Boton variante="secundario" onPress={reportar}>
+      {textos.problemas.reportar}
+    </Boton>
+  );
+  // Un ticket técnico no tiene a nadie del local del otro lado: no se ofrece escribirle (ADR 202).
+  const ticketDelLocal = pedido?.deTecnico ? null : (ficha?.ticketId ?? null);
   const parte = (clave: string, hijo: ReactNode) => (
     <View key={clave} onLayout={marcar(clave)}>
       {hijo}
@@ -467,7 +484,7 @@ export default function DetalleOt() {
             </View>
           ) : null}
         </View>
-        {ficha?.ticketId && empresa && abierta ? (
+        {ticketDelLocal && empresa && abierta ? (
           <View style={estilos.dato}>
             {ultimoDelLocal ? (
               <View style={estilos.ultimo}>
@@ -476,7 +493,7 @@ export default function DetalleOt() {
               </View>
             ) : null}
             <Text style={estilos.etiqueta}>{textos.tecnicos.avisarAlLocal}</Text>
-            <RespuestasRapidas empresaId={empresa.id} ticketId={ficha.ticketId} alCambiar={() => void cargar()} avisar={avisar} />
+            <RespuestasRapidas empresaId={empresa.id} ticketId={ticketDelLocal} alCambiar={() => void cargar()} avisar={avisar} />
           </View>
         ) : null}
       </View>
@@ -496,6 +513,7 @@ export default function DetalleOt() {
           {textos.botones.pedirMateriales}
         </Boton>
       )}
+      {abierta && !enCurso ? botonProblema : null}
 
       {formulariosVistos.map((f) => {
         const enviada = f.respuesta?.estado === 'enviada';
@@ -532,6 +550,7 @@ export default function DetalleOt() {
         <>
           {parte('materiales', <MaterialesUsados b={cierre} cambiar={cambiarCierre} entregados={entregados} />)}
           {parte('pedido', <PedidoMateriales pedidos={pedidos} sinEnviar={pedidosSinEnviar} alPedir={pedir} />)}
+          {botonProblema}
           {parte('firmaLocal', <FirmaLocal b={cierre} cambiar={cambiarCierre} error={errorFirma('firmaLocal')} />)}
           {parte('firmaTecnico', <FirmaTecnico b={cierre} cambiar={cambiarCierre} nombre={miNombre} error={errorFirma('firmaTecnico')} />)}
           <Text style={estilos.ayuda}>{textos.ayudas.seGuardaEnCelular}</Text>
@@ -561,8 +580,8 @@ export default function DetalleOt() {
         )
       ) : null}
 
-      {ficha?.ticketId && empresa ? (
-        <MensajesLocal ficha={{ ...ficha, ticketId: ficha.ticketId }} empresaId={empresa.id} alCambiar={() => void cargar()} avisar={avisar} conRapidas={false} />
+      {ficha && ticketDelLocal && empresa ? (
+        <MensajesLocal ficha={{ ...ficha, ticketId: ticketDelLocal }} empresaId={empresa.id} alCambiar={() => void cargar()} avisar={avisar} conRapidas={false} />
       ) : null}
       {ficha && empresa ? (
         <>

@@ -81,6 +81,8 @@ const PLANTILLAS: Array<{ nombre: string; descripcion: string; permisos: Partial
       'informe_diario.ver': 'locales_asignados', 'cuadrillas.gestionar': 'locales_asignados', 'cuadrillas.ver_en_vivo': 'locales_asignados',
       // ADR 164 y 165: asigna a sus técnicos a cargo o a un proveedor habilitado.
       'ordenes.asignar': 'locales_asignados', 'proveedores.asignar': 'locales_asignados',
+      // ADR 202: gestiona los tickets de sus locales y los pasa a OT (con su formulario).
+      'tickets.gestionar': 'locales_asignados', 'ordenes.crear': 'locales_asignados', 'formularios.ver': 'empresa',
     },
   },
   {

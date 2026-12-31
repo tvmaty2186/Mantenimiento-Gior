@@ -19,6 +19,7 @@ function queEra(i: ItemCola) {
   if (i.tipo === 'estado') return `${i.codigo} · ${textoAccion(i.estado, i.estadoAnterior)}`;
   if (i.tipo === 'visita') return `${i.marca === 'llegada' ? textos.botones.llegue : textos.botones.meFui} · ${i.localNombre}`;
   if (i.tipo === 'pedido') return t.pedidoMateriales;
+  if (i.tipo === 'problema') return `${textos.problemas.titulo} · ${i.titulo}`;
   return i.nombre;
 }
 

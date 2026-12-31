@@ -8,6 +8,7 @@ import {
   ESTADO_EQUIPO,
   ESTADO_ORDEN,
   ESTADO_TICKET,
+  TIPO_TICKET,
   PRIORIDAD_ORDEN,
   codigoOrden,
   codigoTicket,
@@ -68,6 +69,7 @@ export const EXPORTACIONES: Record<string, Exportacion<unknown>> = {
     cargar: (repo, empresa) => repo.tickets(empresa),
     columnas: [
       { titulo: 'Ticket', valor: (t) => codigoTicket(t.numero), ancho: 12 },
+      { titulo: 'Tipo', valor: (t) => TIPO_TICKET[t.tipo] },
       { titulo: 'Título', valor: (t) => t.titulo, ancho: 36 },
       { titulo: 'Estado', valor: (t) => ESTADO_TICKET[t.estado].texto },
       { titulo: 'Urgencia', valor: (t) => PRIORIDAD_ORDEN[t.urgencia].texto },

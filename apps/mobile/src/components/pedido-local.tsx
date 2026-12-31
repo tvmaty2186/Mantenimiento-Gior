@@ -15,6 +15,7 @@ import { colores, espacio, letra } from '@/theme';
 export function PedidoLocal({ pedido, alFallar }: { pedido: PedidoDeOt; alFallar: (mensaje: string) => void }) {
   const t = textosPedido(pedido);
   const resumen = resumenPedido(t);
+  const titulo = pedido.deTecnico ? textos.problemas.loQueEncontro : textos.reporte.loQueConto;
   const fotos = pedido.archivos.filter((a) => !a.esVideo);
   const videos = pedido.archivos.filter((a) => a.esVideo);
   const [vistas, setVistas] = useState<Record<string, string>>({});
@@ -41,9 +42,9 @@ export function PedidoLocal({ pedido, alFallar }: { pedido: PedidoDeOt; alFallar
   };
 
   return (
-    <View style={estilos.caja} accessibilityLabel={textos.reporte.loQueConto}>
+    <View style={estilos.caja} accessibilityLabel={titulo}>
       <Text accessibilityRole="header" style={estilos.titulo}>
-        {textos.reporte.loQueConto}
+        {titulo}
       </Text>
       {t.peligros ? (
         <View style={estilos.peligro}>

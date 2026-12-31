@@ -5,6 +5,8 @@ import { fallo } from './datos';
 /** Lo que mandó el local para la OT (ADR 137): lo que contó, el contacto, fotos y videos. */
 export interface PedidoDeOt {
   numero: number;
+  /** Lo reportó un técnico, no el local (ADR 202). */
+  deTecnico: boolean;
   descripcion: string | null;
   sintomas: Sintoma[];
   peligros: Peligro[];
@@ -27,6 +29,7 @@ export async function pedidoDeOt(otId: string): Promise<PedidoDeOt | null> {
   const d = data as any;
   return {
     numero: Number(d.numero),
+    deTecnico: d.tipo === 'tecnico',
     descripcion: d.descripcion ?? null,
     sintomas: d.sintomas ?? [],
     peligros: d.peligros ?? [],

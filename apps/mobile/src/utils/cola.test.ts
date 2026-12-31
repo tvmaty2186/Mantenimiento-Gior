@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Valores } from '@gior/shared';
-import { MAXIMO_FALLAS, agregarACola, conFalla, estadoConCola, operacionDePedido, pedidosEnColaDeOt, pendientes, rechazadas, reintentada, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola, type PedidoGuardado } from './cola';
+import { MAXIMO_FALLAS, agregarACola, conFalla, estadoConCola, operacionDePedido, pedidosEnColaDeOt, pendientes, problemasEnCola, rechazadas, reintentada, pendientesDeOrden, reemplazarAdjuntosLocales, respuestaConCola, type ItemCola, type PedidoGuardado } from './cola';
 
 const pos = { lat: -34.6, lng: -58.4, precisionM: 8, simulada: false };
 const accion = (id: string, estado: 'en_curso' | 'pausada' | 'finalizada', extra: Partial<ItemCola> = {}): ItemCola =>
@@ -26,6 +26,19 @@ const respuesta = (id: string, enviar: boolean, valores: Valores = {}): ItemCola
   camposNoConformes: [],
   enviar,
   hora: '2026-12-06T10:05:00Z',
+});
+
+describe('problema reportado sin señal (ADR 202)', () => {
+  const problema = { id: 'p1', tipo: 'problema', operacion: 'op', localId: 'l', localNombre: 'Abasto', equipoId: null, otId: 'ot1', titulo: 'Pierde gas',
+    descripcion: 'Pierde gas', urgencia: 'alta', haceFalta: 'proveedor', fotos: [], hora: '2026-12-31T10:00:00Z' } as ItemCola;
+  it('se ve en el informe mientras espera y no traba la OT', () => {
+    expect(problemasEnCola([problema, accion('a', 'en_curso')])).toHaveLength(1);
+    expect(problemasEnCola([{ ...problema, rechazo: 'No' }])).toHaveLength(0);
+    expect(pendientesDeOrden('ot1', [problema])).toBe(0);
+  });
+  it('al reintentar conserva su número: la base no lo crea dos veces', () => {
+    expect(reintentada([{ ...problema, rechazo: 'No' }], 'p1', 'nuevo')[0]).toMatchObject({ id: 'nuevo', operacion: 'op' });
+  });
 });
 
 describe('cola sin señal', () => {

@@ -6,7 +6,8 @@ import { repositorio } from '@/lib/datos';
 import { contexto } from '@/lib/contexto';
 import { BotonImprimir } from '@/componentes/BotonImprimir';
 import { FichaConformidad } from '@/componentes/conformidad/SeccionConformidad';
-import { ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
+import { ESTADO_TICKET, HACE_FALTA_TEXTO, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
+import { EtiquetaTipo } from '@/componentes/tickets/TipoTicket';
 import { fechaHora } from '@/lib/fechas';
 
 export const metadata: Metadata = { title: 'Ticket en PDF' };
@@ -80,6 +81,7 @@ export default async function PaginaTicketPdf({ params }: { params: Promise<{ id
           <p className="flex flex-wrap items-center gap-2">
             <Insignia tono={ESTADO_TICKET[ticket.estado].tono}>{ESTADO_TICKET[ticket.estado].texto}</Insignia>
             <Insignia tono={PRIORIDAD_ORDEN[ticket.urgencia].tono}>{PRIORIDAD_ORDEN[ticket.urgencia].texto}</Insignia>
+            {ticket.tipo === 'tecnico' ? <EtiquetaTipo tipo="tecnico" /> : null}
           </p>
         </div>
 
@@ -87,7 +89,8 @@ export default async function PaginaTicketPdf({ params }: { params: Promise<{ id
           <Dato etiqueta={textos.etiquetas.local}>{ticket.localNombre}</Dato>
           <Dato etiqueta={textos.etiquetas.equipo}>{ticket.equipoNombre ?? '—'}</Dato>
           <Dato etiqueta={textos.etiquetas.especialidad}>{ticket.areaNombre ?? '—'}</Dato>
-          <Dato etiqueta={textos.etiquetas.creadoPor}>
+          {ticket.haceFalta ? <Dato etiqueta={textos.problemas.haceFalta}>{HACE_FALTA_TEXTO[ticket.haceFalta]}</Dato> : null}
+          <Dato etiqueta={ticket.tipo === 'tecnico' ? textos.problemas.loEncontro : textos.etiquetas.creadoPor}>
             {ticket.creadoPorNombre} · {fechaHora(ticket.creadoEn)}
           </Dato>
           {ticket.otNumero !== null ? <Dato etiqueta={textos.etiquetas.ordenTrabajo}>{codigoOrden(ticket.otNumero)}</Dato> : null}

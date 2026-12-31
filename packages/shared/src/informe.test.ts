@@ -28,6 +28,12 @@ describe('informe diario (ADR 144)', () => {
     expect(materialesValidos([{ descripcion: 'x', unidad: 'u', cantidad: 1 }])).toBe(true);
     expect(leerDias([{ fecha: '2026-12-20', tareas: 1, ordenes: 2, visitas: 0 }])[0]!.ordenes).toBe(2);
   });
+  it('lee los problemas reportados (ADR 202)', () => {
+    expect(leerInforme(null).problemas).toEqual([]);
+    const [p] = leerInforme({ problemas: [{ id: 'k', numero: 9, titulo: 'Tablero quemado', local: 'Palermo', equipo: null, urgencia: 'alta',
+      hace_falta: 'proveedor', estado: 'convertido_en_ot', ot_numero: 31, creado_en: 'x', de_antes: true }] }).problemas;
+    expect(p).toMatchObject({ numero: 9, haceFalta: 'proveedor', otNumero: 31, deAntes: true, motivo: null });
+  });
   it('valida qué y dónde como la base', () => {
     expect(validarTarea({ localId: null, lugar: ' ', descripcion: 'x' })).toBe('donde');
     expect(validarTarea({ localId: 'l', lugar: '', descripcion: '  ' })).toBe('descripcion');

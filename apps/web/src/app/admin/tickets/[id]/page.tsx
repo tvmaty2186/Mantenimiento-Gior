@@ -11,7 +11,7 @@ import { contexto } from '@/lib/contexto';
 import { avisoCercanos, tecnicosCercanos } from '@/lib/cercanos';
 import { TecnicosCerca } from '@/componentes/TecnicosCerca';
 import { Encabezado } from '@/componentes/Encabezado';
-import { ATENCION, ESTADO_TICKET, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
+import { ATENCION, ESTADO_TICKET, HACE_FALTA_TEXTO, PRIORIDAD_ORDEN, codigoOrden, codigoTicket } from '@/componentes/estados';
 import { fechaHora } from '@/lib/fechas';
 import { AccionesTicket } from '../AccionesTicket';
 import { NuevoMensaje } from '../Conversacion';
@@ -23,6 +23,7 @@ import { SugerenciaIa } from '../PropuestaIa';
 import { separarSugeridos } from '@/lib/sugerencias-formularios';
 import { sugerirTecnicos } from '../../ordenes/sugerencias';
 import { FichaReporte, HistorialEquipo } from '@/componentes/tickets/FichaReporte';
+import { EtiquetaTipo } from '@/componentes/tickets/TipoTicket';
 import { OT_ABIERTAS, TICKETS_VIVOS } from '@/lib/pedir';
 
 export const metadata: Metadata = { title: 'Ticket' };
@@ -121,7 +122,10 @@ export default async function PaginaTicket({
   const otros = vivos
     .filter((t) => t.id !== ticket.id)
     .map((t) => ({ id: t.id, texto: `${codigoTicket(t.numero)} · ${t.titulo}` }));
-  const puedeCerrar = gestiona || puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId;
+  // ADR 202: el ticket técnico lo cierra quien gestiona; ahí escriben y suben fotos quien gestiona y quien lo reportó.
+  const tecnico = ticket.tipo === 'tecnico';
+  const puedeCerrar = gestiona || (!tecnico && (puede(permisos, 'tickets.crear', 'locales_asignados') || ticket.creadoPor === sesion.usuarioId));
+  const puedeAportar = !['rechazado', 'cerrado', 'unido'].includes(ticket.estado) && (!tecnico || gestiona || ticket.creadoPor === sesion.usuarioId);
 
   const editable = gestiona && abierto;
   const acciones = (
@@ -199,7 +203,7 @@ export default async function PaginaTicket({
             />
           ) : null}
 
-          <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={!['rechazado', 'cerrado', 'unido'].includes(ticket.estado)} subido={!!q.subido} quitado={!!q.quitado} />
+          <SeccionArchivos entidad="ticket" entidadId={ticket.id} archivos={archivos} puedeSubir={puedeAportar} subido={!!q.subido} quitado={!!q.quitado} />
 
           <section aria-labelledby="conversacion" className="hoja p-5">
             <h2 id="conversacion" className="mb-4 text-xl font-semibold">{textos.titulos.conversacion}</h2>
@@ -226,7 +230,7 @@ export default async function PaginaTicket({
                 );
               })}
             </ol>
-            {['cerrado', 'rechazado', 'unido'].includes(ticket.estado) ? null : <NuevoMensaje id={ticket.id} />}
+            {puedeAportar ? <NuevoMensaje id={ticket.id} /> : null}
           </section>
 
           {ticket.equipoId ? <HistorialEquipo pedidos={pedidosEquipo} ordenes={ordenesEquipo} /> : null}
@@ -239,6 +243,10 @@ export default async function PaginaTicket({
               <Dato etiqueta={textos.etiquetas.estado}>
                 <Insignia tono={ESTADO_TICKET[ticket.estado].tono}>{ESTADO_TICKET[ticket.estado].texto}</Insignia>
               </Dato>
+              <Dato etiqueta={textos.problemas.tipo}>
+                <EtiquetaTipo tipo={ticket.tipo} />
+              </Dato>
+              {ticket.haceFalta ? <Dato etiqueta={textos.problemas.haceFalta}><strong>{HACE_FALTA_TEXTO[ticket.haceFalta]}</strong></Dato> : null}
               {editable ? null : (
                 <>
                   <Dato etiqueta={textos.etiquetas.urgencia}>
@@ -252,9 +260,16 @@ export default async function PaginaTicket({
               )}
               <Dato etiqueta={textos.etiquetas.local}>{ticket.localNombre}</Dato>
               <Dato etiqueta={textos.etiquetas.equipo}>{ticket.equipoNombre ?? '—'}</Dato>
-              <Dato etiqueta={textos.etiquetas.creadoPor}>
+              <Dato etiqueta={tecnico ? textos.problemas.loEncontro : textos.etiquetas.creadoPor}>
                 {ticket.creadoPorNombre} · <span className="numeros">{fechaHora(ticket.creadoEn)}</span>
               </Dato>
+              {ticket.reportadoEnOtId && ticket.reportadoEnOtNumero !== null ? (
+                <Dato etiqueta={textos.problemas.enLaOt}>
+                  <Link href={`/admin/ordenes/${ticket.reportadoEnOtId}`} className="font-semibold text-marca underline underline-offset-4">
+                    {codigoOrden(ticket.reportadoEnOtNumero)}
+                  </Link>
+                </Dato>
+              ) : null}
               {ticket.otId && ticket.otNumero !== null ? (
                 <Dato etiqueta={textos.etiquetas.ordenTrabajo}>
                   <Link href={`/admin/ordenes/${ticket.otId}`} className="font-semibold text-marca underline underline-offset-4">

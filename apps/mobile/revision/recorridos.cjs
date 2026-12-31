@@ -134,6 +134,45 @@ const RECORRIDOS = {
     await paso('guardada');
   },
 
+  /** Reportar un problema desde el informe diario y desde una OT; sin señal queda por enviar (ADR 202). */
+  async 'problema'({ p, paso }) {
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await p.getByText('Informe diario').first().click(); await espera(p, 2000);
+    await boton(p, 'Reportar un problema').scrollIntoViewIfNeeded(); await espera(p, 300);
+    await paso('informe');
+    await boton(p, 'Reportar un problema').click(); await espera(p, 1500);
+    await paso('vacio');
+    await boton(p, 'Enviar reporte').click(); await espera(p, 600);
+    await paso('falta-completar');
+    await p.getByRole('button', { name: /En qué local/ }).click(); await espera(p, 800);
+    await paso('elegir-local');
+    await p.getByRole('radio', { name: 'Kentucky Abasto' }).click(); await espera(p, 1000);
+    await p.getByRole('button', { name: /Qué equipo es/ }).click(); await espera(p, 800);
+    await p.getByLabel('Buscar').last().fill('freidora'); await espera(p, 400);
+    await paso('elegir-equipo');
+    await p.getByRole('radio', { name: /Freidora 2/ }).click(); await espera(p, 800);
+    await p.getByLabel('¿Qué pasa?').fill('La llave de gas de la freidora pierde. La cerré y puse un cartel.');
+    await p.getByRole('radio', { name: 'Un proveedor' }).click();
+    await p.getByRole('radio', { name: 'Urgente' }).click(); await espera(p, 400);
+    await paso('completo');
+    await boton(p, 'Enviar reporte').click(); await espera(p, 2500);
+    await paso('reportado');
+    await boton(p, 'Reportar un problema').scrollIntoViewIfNeeded(); await espera(p, 300);
+    await paso('en-el-informe');
+    // Desde una OT, sin señal.
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await p.getByText('Pintar pared del salón').first().click(); await espera(p, 2000);
+    await boton(p, 'Reportar un problema').scrollIntoViewIfNeeded(); await espera(p, 300);
+    await paso('boton-en-la-ot');
+    await boton(p, 'Reportar un problema').click(); await espera(p, 1500);
+    await p.getByLabel('¿Qué pasa?').fill('Hay un caño roto atrás de la pared');
+    await p.getByRole('radio', { name: 'Otro técnico' }).click();
+    await paso('desde-la-ot');
+    await p.route('**/rest/v1/rpc/reportar_problema*', (r) => r.abort('internetdisconnected'));
+    await boton(p, 'Enviar reporte').click(); await espera(p, 2000);
+    await paso('sin-senal');
+  },
+
   /** Avisos: verlos y abrir uno. */
   async 'avisos'({ p, paso }) {
     await p.goto('https://app.local/'); await espera(p, 2500);

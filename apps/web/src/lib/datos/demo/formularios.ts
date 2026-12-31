@@ -52,7 +52,7 @@ function procesarRelevamientoDemo(o: OrdenDemo, respuestaId: string, def: Defini
     const tk: TicketDemo = {
       ...datos, id, numero, empresaId: o.empresaId, estado: 'abierto', creadoEn: new Date().toISOString(), creadoPor: actor,
       atencion: 'programada', otId: null, motivo: null, unidoAId: null, resueltoEn: null, version: 1, mensajes: [],
-      respuestaId, origenItem,
+      respuestaId, origenItem, tipo: 'tecnico', haceFalta: null, reportadoEnOtId: null,
     };
     e.tickets.set(id, tk);
     avisarConPermisoDemo('tickets.gestionar', o.empresaId, tk.localId, {

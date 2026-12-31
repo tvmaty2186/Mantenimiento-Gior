@@ -36,7 +36,7 @@ Cada módulo nuevo agrega sus permisos al catálogo en `packages/shared/permisos
 | Órdenes | `ordenes.ver`, `ordenes.crear`, `ordenes.asignar` (Coordinador regional: en sus locales y solo a sus técnicos a cargo, ADR 165), `ordenes.ejecutar`, `ordenes.validar` |
 | Proveedores | `proveedores.administrar` (Gerente y Jefe de área), `proveedores.asignar` (los mismos, empresa; Coordinador regional, en sus locales y solo los habilitados, ADR 164) |
 | Preventivo | `planes.ver`, `planes.administrar` |
-| Tickets | `tickets.ver`, `tickets.crear`, `tickets.gestionar`, `tickets.firmar_conformidad` |
+| Tickets | `tickets.ver`, `tickets.crear`, `tickets.gestionar` (Coordinador regional: en sus locales, igual que `ordenes.crear`, ADR 202), `tickets.firmar_conformidad`. Los tickets técnicos los reporta quien tiene `informe_diario.cargar` y el local solo los mira |
 | Agenda | `agenda.ver`, `agenda.editar` |
 | Técnicos | `tecnicos.ver`, `tecnicos.administrar`, `tecnicos.consultar_ubicacion`, `visitas.auditar`, `informe_diario.cargar` (propio), `informe_diario.ver` (ADR 144), `cuadrillas.gestionar` (ADR 154: Gerente y Jefe de área, empresa; Coordinador regional, sus técnicos a cargo; Técnico, propio), `cuadrillas.ver_en_vivo` (ADR 155: Gerente y Jefe de área, empresa; Coordinador regional, sus técnicos a cargo), `vehiculos.administrar` (ADR 155: Gerente y Jefe de área) |
 | Turnos y guardias | `turnos.ver` (empresa o propio), `turnos.editar` |

@@ -21,6 +21,15 @@ export async function puedeVerTicket(t: TicketDemo): Promise<boolean> {
   return !!ot && ot.asignados.some((a) => mios.includes(a.id));
 }
 
+/** Como privado.puede_aportar_ticket() (ADR 202): en un ticket técnico escriben y suben quien gestiona, quien lo reportó y el técnico de su OT. */
+export async function puedeAportarTicket(t: TicketDemo): Promise<boolean> {
+  if (t.tipo !== 'tecnico') return puedeVerTicket(t);
+  if (await puedeEn(t.empresaId, 'tickets.gestionar', t.localId)) return true;
+  const u = await usuarioActual();
+  if (!u) return false;
+  return t.creadoPor === u.usuarioId || !!(t.otId && estado().ordenes.get(t.otId)?.asignados.some((a) => a.id === u.usuarioId));
+}
+
 export function mensajeSistema(t: TicketDemo, texto: string, autorId: string | null) {
   t.mensajes.push({ id: crypto.randomUUID(), autorId, autorTipo: 'sistema', texto, creadoEn: new Date().toISOString() });
 }

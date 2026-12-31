@@ -45,6 +45,12 @@ describe('lista de avisos (ADR 161)', () => {
     expect(partirCuerpo(null, AHORA)).toEqual({ detalle: '', codigo: '' });
   });
 
+  it('lo que pasó con un problema que reportó lleva al informe; el ticket nuevo de otro no (ADR 202)', () => {
+    expect(accionDeAviso(av({ tipo: 'ticket.estado', entidad: 'tickets', entidad_id: ID }), null)?.ruta).toBe('/informe');
+    expect(accionDeAviso(av({ tipo: 'ticket.mensaje', titulo: 'Te respondieron: x', entidad: 'tickets', entidad_id: ID }), null)?.ruta).toBe('/informe');
+    expect(accionDeAviso(av({ tipo: 'ticket.nuevo', entidad: 'tickets', entidad_id: ID }), null)).toBeNull();
+  });
+
   it('dice hace cuánto, con el día de Argentina', () => {
     expect(hace('2026-12-24T13:59:40Z', AHORA)).toBe('Recién');
     expect(hace('2026-12-24T13:55:00Z', AHORA)).toBe('Hace 5 min');

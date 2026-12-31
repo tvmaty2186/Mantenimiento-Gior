@@ -157,6 +157,8 @@ Lo ve tu jefe de área o gerente en el panel, en tu ficha de técnico.
 | **OT del día** | Sección | Tus OT de ese día: "OT (número) · título", local y "De un ticket" si vino de un local. Al tocar una, se abre | Siempre. Sin OT: "No hay OT de este día." |
 | **Otras tareas** | Sección | Hora, dónde y qué hiciste; si anotaste materiales, abajo "Materiales: 2,5 m Burlete de goma, 8 u Tornillos"; si pediste algo desde la tarea, "Pedidos: SOL 9 (5 m Burlete de goma)" (ADR 151). Al tocar una (hoy o ayer) se abre para corregirla o borrarla | Siempre. Sin tareas: "No hay tareas cargadas este día." |
 | **Agregar tarea** | Botón grande | Abre **Nueva tarea** en una hoja que sube desde abajo, con **Guardar tarea** y **Cancelar** fijos abajo (ADR 180). Al corregir una tarea, además **Borrar tarea**, que pregunta "¿Borrar la tarea?" antes | Hoy y ayer |
+| **Problemas que encontré** | Sección | Lo que reportaste ese día y, en hoy, lo de otros días que sigue sin terminar ("Reportado el 30/12"). Cada uno dice qué pasa, el local y cómo va: **Avisado**, **Lo están viendo**, **Con OT** (con el número), **Resuelto**, **No se hace** (con el motivo) o **Unido a otro**. Sin señal: **Sin enviar** (ADR 202) | Siempre |
+| **Reportar un problema** | Botón | Abre el formulario para avisar de algo que no podés resolver | Hoy |
 | "Sin señal: no hay datos guardados de este día." y **Probar de nuevo** | Aviso amarillo y botón | Sin señal y sin nada guardado de ese día: no se muestran listas vacías que no son ciertas | Sin señal |
 | **Recorrido** | Sección (al final) | Ayuda "Las llegadas y salidas las marca el sistema solo, con el GPS del celular." y, por cada local, "Llegó 10:05 · Se fue 11:20 · 1 h 15 min". Si seguís ahí: "Sigue ahí"; si el celular dejó de mandar la ubicación: "Sin ubicación desde las hh:mm" (ADR 145) | Siempre. Sin locales: "No estuviste en ningún local este día." |
 | **Materiales usados** | Sección (debajo de Recorrido) | Todo lo que usaste ese día: "2,5 m · Burlete de goma" y abajo la hora, la OT ("OT 123") o la tarea, y el local. Sale de las OT que finalizaste (ADR 149) y de tus tareas (ADR 150) | Siempre. Sin nada: "No se anotaron materiales usados este día." |
@@ -283,6 +285,7 @@ Se hace toda en una pantalla larga (ADR 180). Abajo queda fija una barra con el 
 | Escribile al local · Enviar mensaje | Campo y botón | Escribís un mensaje y lo mandás | Siempre en la sección |
 | Mandar una foto | Botón | Abre la cámara; la foto queda en **Fotos y archivos** del pedido (en el portal) y se manda el mensaje "Te mandé una foto del trabajo." | Siempre en la sección |
 | Fotos y archivos | Sección | Solo para ver lo que te mandó la oficina (coordinador o jefe de área) y lo subido a la OT, en miniaturas: las fotos se ven chiquitas, los videos con el ícono ▶ y los demás archivos con el ícono de documento; debajo, nombre y fecha. Tocá uno para abrirlo. Desde acá no se suben fotos: se suman en el formulario, si lo pide (ADR 191) | Si la OT tiene archivos |
+| **Reportar un problema** | Botón | Avisa de otro problema que encontraste en ese local. No cambia la OT (ADR 202) | OT sin terminar |
 | Historial | Sección que se abre | Cada cambio de estado (anterior → nuevo), fecha, quién y el motivo. Está cerrado: tocá el título para abrirlo; el número dice cuántos renglones tiene. Cerrado, muestra el último motivo (por qué se devolvió, por ejemplo) | Siempre |
 
 ### Preguntas de los formularios
@@ -353,6 +356,21 @@ aviso. Cuando el local contesta, te llega el aviso "El local escribió en TK-…
 - Para corregirla, tocala, cambiá lo que haga falta y **Guardar tarea**; para sacarla, **Borrar tarea** ("Se borró la tarea.").
 - Se puede cargar o corregir hoy y ayer. Necesita señal: sin señal dice "Sin señal no se puede guardar la tarea. Probá de nuevo en un rato.".
 - Errores: "Escribí qué hiciste.", "Elegí el local o escribí el lugar." y "Revisá los materiales: a uno le falta el nombre o la cantidad.".
+
+### Reportar un problema que no podés resolver
+Cuando encontrás algo que necesita otro técnico, un proveedor o un repuesto (ADR 202). Le llega al coordinador como un ticket.
+1. En **Informe diario** tocá **Reportar un problema**. Si estás haciendo una OT, usá el mismo botón adentro de la OT.
+2. Elegí el local en **¿En qué local?** (si estás en uno, ya viene elegido; desde una OT no se pregunta).
+3. En **¿Qué equipo es?** elegí el equipo o dejá **No es de un equipo**. Si ese equipo ya tiene un ticket abierto, te avisa:
+   reportalo solo si es otro problema.
+4. En **¿Qué pasa?** contá lo que viste.
+5. En **¿Qué hace falta?** elegí **Otro técnico**, **Un proveedor**, **Un repuesto** o **Que lo decida el coordinador**.
+6. Elegí la **Prioridad** (viene en Media; **Urgente** si hay peligro o el local no puede trabajar) y, si podés, sumá fotos.
+7. Tocá **Enviar reporte**.
+**Resultado:** "Listo. Le avisamos al coordinador." Queda en **Problemas que encontré**, con cómo va. Cuando cambia, te llega un aviso.
+Sin señal: "Guardado. Se manda solo cuando vuelva la señal."
+- Errores: "Elegí el local.", "Escribí qué pasa." y "Elegí qué hace falta.".
+**Captura:** `tecnicos/app/reportar-problema`, `tecnicos/app/problemas-que-encontre`
 
 ### Armar tu cuadrilla
 1. En **Inicio** (o en **Informe diario**), tocá **Armar cuadrilla**.
@@ -516,7 +534,7 @@ En el panel, la OT muestra el **Cierre del técnico**. Sin señal: "Sin señal: 
 1. Sin señal, abrí la app como siempre: entra sola con la última empresa y en cada pantalla (Inicio, Mis OT, la OT, Avisos,
    Herramientas y EPP, Mis pedidos, Informe diario) ves lo guardado con una franja amarilla "Sin señal · datos de las hh:mm · 2 cambios
    por enviar". Si de algo no hay nada guardado, lo dice ("no hay datos guardados") en lugar de mostrarlo vacío (ADR 180).
-2. Iniciá, pausá, completá formularios (con fotos y firma), finalizá y pedí materiales igual que con señal.
+2. Iniciá, pausá, completá formularios (con fotos y firma), finalizá, pedí materiales y reportá problemas igual que con señal.
 **Resultado:** aviso "Sin señal: lo guardamos y se manda solo cuando vuelva."; la OT y el pedido muestran **Sin enviar** y la
 franja cuenta los cambios por enviar. Cuando vuelve la señal se manda todo solo, en
 el orden en que lo hiciste y con la hora en que lo hiciste.

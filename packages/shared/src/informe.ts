@@ -69,6 +69,32 @@ export interface OtDelDia {
   finalizadaEn: string | null;
 }
 
+/** Qué hace falta para resolver un problema que encontró un técnico (ADR 202); como el `check` de tickets.hace_falta. */
+export const HACE_FALTA = ['otro_tecnico', 'proveedor', 'repuesto', 'coordinador'] as const;
+export type HaceFalta = (typeof HACE_FALTA)[number];
+
+/** De quién es el ticket (ADR 202): lo pidió un local en su portal o lo reportó un técnico. */
+export const TIPOS_TICKET = ['local', 'tecnico'] as const;
+export type TipoTicket = (typeof TIPOS_TICKET)[number];
+
+/** Un problema que el técnico no pudo resolver y reportó desde la app (ADR 202): es un ticket técnico. */
+export interface ProblemaReportado {
+  id: string;
+  numero: number;
+  titulo: string;
+  descripcion: string | null;
+  local: string | null;
+  equipo: string | null;
+  urgencia: string;
+  haceFalta: HaceFalta;
+  estado: string;
+  motivo: string | null;
+  otNumero: number | null;
+  creadoEn: string;
+  /** Es de otro día y sigue sin terminar: aparece solo en el informe de hoy. */
+  deAntes: boolean;
+}
+
 export type OrigenVisita = 'manual' | 'gps' | 'sin_ubicacion';
 
 export interface VisitaDelDia {
@@ -127,6 +153,8 @@ export interface InformeDiario {
   visitas: VisitaDelDia[];
   materiales: MaterialDelDia[];
   solicitudes: SolicitudDelDia[];
+  /** Los que reportó ese día y, en el informe de hoy, los de antes que siguen sin terminar (ADR 202). */
+  problemas: ProblemaReportado[];
   /** Las cuadrillas en las que estuvo ese día (ADR 154). */
   cuadrillas: CuadrillaDelInforme[];
 }
@@ -214,6 +242,21 @@ export function leerInforme(x: unknown): InformeDiario {
       tareaId: txt(x.tarea_id),
       tarea: txt(x.tarea),
       detalle: String(x.detalle ?? ''),
+    })),
+    problemas: lista(r.problemas).map((p) => ({
+      id: String(p.id),
+      numero: Number(p.numero ?? 0),
+      titulo: String(p.titulo ?? ''),
+      descripcion: txt(p.descripcion),
+      local: txt(p.local),
+      equipo: txt(p.equipo),
+      urgencia: String(p.urgencia ?? 'media'),
+      haceFalta: (HACE_FALTA as readonly string[]).includes(String(p.hace_falta)) ? (p.hace_falta as HaceFalta) : 'coordinador',
+      estado: String(p.estado ?? 'abierto'),
+      motivo: txt(p.motivo),
+      otNumero: p.ot_numero == null ? null : Number(p.ot_numero),
+      creadoEn: String(p.creado_en ?? ''),
+      deAntes: Boolean(p.de_antes),
     })),
   };
 }

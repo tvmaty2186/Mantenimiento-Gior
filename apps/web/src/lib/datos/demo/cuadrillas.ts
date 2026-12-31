@@ -108,6 +108,17 @@ function armarInformeDemo(empresaId: string, usuarioId: string, fecha: string): 
         tarea: e.tareasDiarias.find((t) => t.id === x.tareaId)?.descripcion ?? null,
         detalle: x.items.map((i) => `${String(i.cantidad).replace('.', ',')} ${i.unidad} ${i.descripcion}`).join(', '),
       })),
+    // ADR 202: los de ese día y, en el informe de hoy, los de antes sin terminar.
+    problemas: [...e.tickets.values()]
+      .filter((t) => t.empresaId === empresaId && t.creadoPor === usuarioId && t.haceFalta
+        && (delDia(t.creadoEn) || (fecha === diaDe(new Date().toISOString()) && ['abierto', 'en_revision', 'convertido_en_ot'].includes(t.estado))))
+      .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+      .map((t) => ({
+        id: t.id, numero: t.numero, titulo: t.titulo, descripcion: t.descripcion, local: nombreLocal(t.localId),
+        equipo: t.equipoId ? e.equipos.get(t.equipoId)?.nombre ?? null : null, urgencia: t.urgencia, haceFalta: t.haceFalta!,
+        estado: t.estado, motivo: t.motivo, otNumero: t.otId ? e.ordenes.get(t.otId)?.numero ?? null : null,
+        creadoEn: t.creadoEn, deAntes: !delDia(t.creadoEn),
+      })),
   };
 }
 

@@ -4,6 +4,7 @@ import type { EntidadArchivo } from '@/lib/datos/tipos';
 import { estado } from '../estado';
 import { repositorioDemo } from '../index';
 import { gestionaAuditoriasDemo } from './auditorias';
+import { puedeAportarTicket } from './tickets';
 import { permisosDe, puedeEn, usuarioActual } from './permisos';
 
 /** Como privado.puede_ver_entidad / puede_subir_entidad de la base. */
@@ -20,7 +21,11 @@ export async function puedeArchivoEn(empresaId: string, entidad: EntidadArchivo,
     return !!h && (await repositorioDemo.herramienta(empresaId, h.id)) !== null;
   }
   // Ticket u OT: quien los ve, los sube (como privado.puede_ver_ticket / puede_en_ot).
-  if (entidad === 'ticket') return (await repositorioDemo.ticket(empresaId, entidadId)) !== null;
+  if (entidad === 'ticket') {
+    const t = estado().tickets.get(entidadId);
+    if (accion === 'subir' && t && !(await puedeAportarTicket(t))) return false;
+    return (await repositorioDemo.ticket(empresaId, entidadId)) !== null;
+  }
   if (entidad === 'orden') return (await repositorioDemo.orden(empresaId, entidadId)) !== null;
   // Solicitud (ADR 096): quien la ve, sube fotos (como privado.puede_ver_solicitud).
   if (entidad === 'solicitud') return (await repositorioDemo.solicitud(empresaId, entidadId)) !== null;
