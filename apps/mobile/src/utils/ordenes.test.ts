@@ -21,6 +21,18 @@ describe('ordenes de la app', () => {
     expect(lista.map((o) => o.numero)).toEqual([3, 4, 2, 1]);
   });
 
+  it('las de hoy van por hora, aunque la de más tarde tenga más prioridad', () => {
+    const ahora = Date.parse('2026-12-31T00:30:00-03:00');
+    const lista = ordenarOrdenes(
+      [
+        ot({ numero: 14, prioridad: 'alta', programadaPara: '2026-12-31T14:00:00-03:00' }),
+        ot({ numero: 13, prioridad: 'media', programadaPara: '2026-12-31T10:00:00-03:00' }),
+      ],
+      ahora,
+    );
+    expect(lista.map((o) => o.numero)).toEqual([13, 14]);
+  });
+
   it('lo urgente o vencido le gana a una pausada sin fecha (ADR 180)', () => {
     const ahora = Date.parse('2026-12-29T22:30:00-03:00');
     const lista = ordenarOrdenes(

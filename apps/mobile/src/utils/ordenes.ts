@@ -97,13 +97,15 @@ export function grupoDeOrden(o: OrdenApp, ahora: number = Date.now()): number {
 
 export function ordenarOrdenes<T extends OrdenApp>(lista: T[], ahora: number = Date.now()): T[] {
   const fecha = (o: OrdenApp) => o.programadaPara ?? o.venceEn ?? '9999';
-  return [...lista].sort(
-    (a, b) =>
-      grupoDeOrden(a, ahora) - grupoDeOrden(b, ahora) ||
-      PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad] ||
-      fecha(a).localeCompare(fecha(b)) ||
-      a.numero - b.numero,
-  );
+  return [...lista].sort((a, b) => {
+    const ga = grupoDeOrden(a, ahora);
+    const gb = grupoDeOrden(b, ahora);
+    if (ga !== gb) return ga - gb;
+    // Las de hoy con hora van por hora: es el recorrido del día (urgentes y atrasadas ya van antes, en su grupo).
+    const porHora = fecha(a).localeCompare(fecha(b));
+    const porPrioridad = PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad];
+    return (ga === 4 ? porHora || porPrioridad : porPrioridad || porHora) || a.numero - b.numero;
+  });
 }
 
 export type AccionOrden = 'en_curso' | 'pausada' | 'finalizada';

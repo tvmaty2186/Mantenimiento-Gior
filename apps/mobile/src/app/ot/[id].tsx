@@ -46,9 +46,11 @@ import { esSinConexion, mensajeError } from '@/utils/errores';
 import { urlComoLlegar } from '@/utils/materiales';
 import { ESTADO_ORDEN, PRIORIDAD_ORDEN, accionesDisponibles, atrasoOrden, codigoOrden, textoAccion, textoAtraso, type AccionOrden } from '@/utils/ordenes';
 
-const ESTADO_RESPUESTA: Record<'sin' | 'borrador' | 'enviada', { tono: Tono; texto: string }> = {
+// "Completo" cuando ya no falta nada obligatorio; "A medias" si falta algo (antes decía "Borrador" en los dos casos).
+const ESTADO_RESPUESTA: Record<'sin' | 'borrador' | 'completo' | 'enviada', { tono: Tono; texto: string }> = {
   sin: { tono: 'neutro', texto: textos.estados.sinEmpezar },
-  borrador: { tono: 'alerta', texto: textos.estados.borrador },
+  borrador: { tono: 'alerta', texto: textos.estados.aMedias },
+  completo: { tono: 'exito', texto: textos.estados.completo },
   enviada: { tono: 'exito', texto: textos.estados.enviado },
 };
 
@@ -381,7 +383,14 @@ export default function DetalleOt() {
   ) : enCurso ? (
     <View style={estilos.filaBotones}>
       <View style={estilos.chico}>
-        <Boton variante="secundario" deshabilitado={enviando !== null} onPress={() => setPausando(true)}>
+        <Boton
+          variante="secundario"
+          deshabilitado={enviando !== null}
+          onPress={() => {
+            setOk(null);
+            setPausando(true);
+          }}
+        >
           {textoAccion('pausada', estadoVisto)}
         </Boton>
       </View>
@@ -458,7 +467,9 @@ export default function DetalleOt() {
         ) : null}
       </View>
 
-      {empezar ? <Text style={estilos.ayuda}>{textos.ayudas.antesDeIniciar}</Text> : null}
+      {empezar ? (
+        <Text style={estilos.ayuda}>{estadoVisto === 'asignada' ? textos.ayudas.antesDeIniciar : textos.ayudas.antesDeSeguir}</Text>
+      ) : null}
       {orden.descripcion ? <Dato etiqueta={textos.etiquetas.descripcion} valor={orden.descripcion} /> : null}
       {orden.equipos.length ? (
         <Dato etiqueta={textos.etiquetas.equipos} valor={orden.equipos.map((e) => `${e.codigo} · ${e.nombre}`).join('\n')} />
@@ -473,7 +484,10 @@ export default function DetalleOt() {
       {formulariosVistos.map((f) => {
         const enviada = f.respuesta?.estado === 'enviada';
         const vals = enviada ? (f.respuesta?.valores ?? {}) : (valores[f.id] ?? f.respuesta?.valores ?? {});
-        const e = ESTADO_RESPUESTA[enviada ? 'enviada' : Object.keys(valores[f.id] ?? {}).length ? 'borrador' : 'sin'];
+        const empezado = Object.keys(valores[f.id] ?? {}).length > 0;
+        const e = ESTADO_RESPUESTA[
+          enviada ? 'enviada' : !empezado ? 'sin' : validarRespuesta(f.definicion, valores[f.id] ?? {}, 'enviar').ok ? 'completo' : 'borrador'
+        ];
         const editable = enCurso && !enviada;
         const visibles = evaluarCondiciones(f.definicion, vals);
         const noConforme = todosLosCampos(f.definicion).some((c) => visibles.get(c.id)?.visible && esNoConforme(c, vals[c.id]));

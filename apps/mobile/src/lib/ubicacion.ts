@@ -23,11 +23,12 @@ export async function posicionActual(): Promise<Posicion> {
   if (!permiso.granted) throw new Error(textos.mensajes.sinPermisoGps);
   const activo = await Location.hasServicesEnabledAsync();
   if (!activo) throw new Error(textos.mensajes.gpsApagado);
-  const actual = Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+  // Si el GPS falla, se prueba con la última posición; el técnico nunca ve el error crudo (en inglés) del celular.
+  const actual = Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null);
   const tiempo = new Promise<null>((r) => setTimeout(() => r(null), ESPERA_MS));
   let r = await Promise.race([actual, tiempo]);
   if (!r) {
-    const ultima = await Location.getLastKnownPositionAsync({ maxAge: VIEJA_MS });
+    const ultima = await Location.getLastKnownPositionAsync({ maxAge: VIEJA_MS }).catch(() => null);
     if (!ultima) throw new Error(textos.mensajes.sinUbicacion);
     r = ultima;
   }

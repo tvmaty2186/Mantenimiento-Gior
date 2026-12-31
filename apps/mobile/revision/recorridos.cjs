@@ -1,0 +1,146 @@
+/** Recorridos de punta a punta de la app de técnicos, con una captura por paso (doc 11 §13). */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { abrir } = require('./simulador.cjs');
+
+const [carpeta, salida, solo] = process.argv.slice(2);
+fs.mkdirSync(salida, { recursive: true });
+
+/** Dibuja una firma en zigzag dentro de un recuadro. */
+async function firmar(p, recuadro) {
+  await recuadro.scrollIntoViewIfNeeded();
+  const c = await recuadro.boundingBox();
+  await p.mouse.move(c.x + c.width * 0.15, c.y + c.height * 0.6);
+  await p.mouse.down();
+  for (let i = 1; i <= 10; i += 1) await p.mouse.move(c.x + c.width * (0.15 + i * 0.07), c.y + c.height * (i % 2 ? 0.3 : 0.7), { steps: 3 });
+  await p.mouse.up();
+}
+const boton = (p, nombre) => p.getByRole('button', { name: nombre, exact: true }).first();
+const espera = (p, ms = 1200) => p.waitForTimeout(ms);
+
+const RECORRIDOS = {
+  /** Del inicio a una OT finalizada: abrirla, iniciarla, completar el formulario, materiales y firmas. */
+  async 'ot-completa'({ p, paso }) {
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await paso('inicio');
+    await p.getByText('Pintar pared del salón').first().click(); await espera(p, 2000);
+    await paso('ot-asignada');
+    await boton(p, 'Iniciar').click(); await espera(p, 2500);
+    await paso('despues-de-iniciar');
+    await boton(p, 'Finalizar').click(); await espera(p, 1200);
+    await paso('finalizar-sin-completar');
+    await p.getByRole('radio', { name: 'Sí' }).first().click(); await espera(p, 500);
+    await paso('formulario-respondido');
+    await boton(p, 'Agregar material').click(); await espera(p, 500);
+    await p.getByLabel('Descripción').last().fill('Pintura látex blanca');
+    await p.getByLabel('Cantidad').last().fill('4');
+    await paso('material-escrito');
+    await boton(p, 'Confirmar').click(); await espera(p, 500);
+    await paso('material-confirmado');
+    await p.getByLabel('Nombre de quien firma').fill('Marta Encargada');
+    await firmar(p, p.getByLabel('Firma', { exact: true }).nth(0));
+    await paso('firma-local');
+    await boton(p, 'Finalizar').click(); await espera(p, 1500);
+    await paso('finalizar-falta-algo');
+    await firmar(p, p.getByLabel('Firma', { exact: true }).nth(1));
+    await paso('firma-tecnico');
+    await boton(p, 'Finalizar').click(); await espera(p, 2500);
+    await paso('finalizada');
+    await p.goBack(); await espera(p, 2000);
+    await paso('inicio-despues');
+  },
+
+  /** Pausar una OT y retomarla. */
+  async 'pausar'({ p, paso }) {
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await boton(p, 'Ver la OT →').click().catch(() => p.getByText('Ver la OT').first().click()); await espera(p, 2000);
+    await boton(p, 'Iniciar').click(); await espera(p, 2500);
+    await boton(p, 'Pausar').click(); await espera(p, 800);
+    await paso('pide-motivo');
+    await boton(p, 'Pausar la OT').click(); await espera(p, 800);
+    await paso('sin-motivo');
+    await p.getByLabel(/Por qué la pausás/).fill('Falta un repuesto');
+    await boton(p, 'Pausar la OT').click(); await espera(p, 2500);
+    await paso('pausada');
+  },
+
+  /** Pedir materiales desde el inicio: uno del pañol y otro escrito, y verlo en Mis pedidos. */
+  async 'pedir-materiales'({ p, paso }) {
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await p.getByText('Pedir materiales').first().click(); await espera(p, 1800);
+    await paso('pantalla');
+    await p.getByLabel(/Qué necesitás/).first().fill('pint'); await espera(p, 600);
+    await paso('sugerencias');
+    await p.getByText('PIN-01 · Pintura látex blanca 4 l').click(); await espera(p, 400);
+    await p.getByLabel('Cantidad').first().fill('2');
+    await boton(p, 'Confirmar').click(); await espera(p, 400);
+    await paso('primer-renglon');
+    await boton(p, 'Agregar otro').click(); await espera(p, 400);
+    await p.getByLabel(/Qué necesitás/).last().fill('Lija al agua 180');
+    await p.getByLabel('Cantidad').last().fill('5');
+    await paso('segundo-renglon');
+    await boton(p, 'Enviar pedido').click(); await espera(p, 2500);
+    await paso('enviado');
+    await p.goto('https://app.local/materiales'); await espera(p, 2500);
+    await paso('mis-pedidos');
+  },
+
+  /** Cargar una tarea en el informe diario con un material. */
+  async 'informe-diario'({ p, paso }) {
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await p.getByText('Informe diario').first().click(); await espera(p, 2000);
+    await paso('informe');
+    await boton(p, 'Agregar tarea').click(); await espera(p, 1200);
+    await paso('nueva-tarea');
+    await p.getByRole('button', { name: /Kentucky Abasto/ }).last().click(); await espera(p, 400);
+    await paso('local-elegido');
+    await p.getByLabel(/Qué hiciste/).fill('Cambié el burlete de la cámara');
+    await boton(p, 'Agregar material').click(); await espera(p, 400);
+    await p.getByLabel('Descripción').last().fill('Burlete de goma');
+    await p.getByLabel('Cantidad').last().fill('2,5');
+    await boton(p, 'Confirmar').click(); await espera(p, 400);
+    await paso('tarea-completa');
+    await boton(p, 'Guardar tarea').click(); await espera(p, 2500);
+    await paso('guardada');
+  },
+
+  /** Avisos: verlos y abrir uno. */
+  async 'avisos'({ p, paso }) {
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await p.getByText('Avisos').first().click(); await espera(p, 2000);
+    await paso('lista');
+    await p.getByText('Te asignaron la OT-000014').first().click(); await espera(p, 2000);
+    await paso('abierto');
+  },
+
+  /** Herramientas y entregas: confirmar lo que le dieron. */
+  async 'entregas'({ p, paso }) {
+    await p.goto('https://app.local/'); await espera(p, 2500);
+    await p.getByText('Herramientas').first().click(); await espera(p, 2000);
+    await paso('a-cargo');
+    await boton(p, 'Confirmar y firmar').click(); await espera(p, 2000);
+    await paso('entrega');
+  },
+};
+
+(async () => {
+  const navegador = await chromium.launch();
+  for (const [nombre, fn] of Object.entries(RECORRIDOS)) {
+    if (solo && solo !== nombre) continue;
+    const s = await abrir(navegador, carpeta);
+    let n = 0;
+    const paso = async (titulo) => {
+      n += 1;
+      const archivo = `${nombre}-${String(n).padStart(2, '0')}-${titulo}.png`;
+      await s.p.screenshot({ path: path.join(salida, archivo) });
+      console.log(`  ${archivo}`);
+    };
+    console.log(`== ${nombre}`);
+    try { await fn({ ...s, paso }); } catch (e) { console.log(`  FALLÓ: ${e.message.split('\n')[0]}`); await paso('fallo'); }
+    if (s.faltan.size) console.log(`  rpc sin simular: ${[...s.faltan].join(', ')}`);
+    if (s.errores.length) console.log(`  errores: ${s.errores.slice(0, 3).join(' | ')}`);
+    await s.p.context().close();
+  }
+  await navegador.close();
+})();
