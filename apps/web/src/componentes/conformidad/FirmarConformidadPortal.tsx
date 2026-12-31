@@ -19,6 +19,10 @@ export function FirmarConformidadPortal({ ordenId, volverA, nombreInicial }: { o
   const [conforme, setConforme] = useState<'si' | 'no'>('si');
   const [escrita, setEscrita] = useState(false);
   const [faltaFirma, setFaltaFirma] = useState(false);
+  // Todo lo que falta se dice de una vez (firma y qué quedó mal), no de a uno por intento (ADR 199).
+  const [faltaComentario, setFaltaComentario] = useState(false);
+  const [comentario, setComentario] = useState('');
+  const zonaComentario = useRef<HTMLDivElement>(null);
   const zonaFirma = useRef<HTMLDivElement>(null);
   const e = estado.errores ?? {};
   const errorFirma = escrita ? undefined : faltaFirma ? P.faltaFirma : e.firma;
@@ -29,19 +33,23 @@ export function FirmarConformidadPortal({ ordenId, volverA, nombreInicial }: { o
       className="flex flex-col gap-5"
       onSubmit={(ev) => {
         const datos = new FormData(ev.currentTarget);
-        if (!escrita && !String(datos.get('firma') ?? '')) {
+        const sinFirma = !escrita && !String(datos.get('firma') ?? '');
+        const sinComentario = conforme === 'no' && comentario.trim().length < 3;
+        setFaltaFirma(sinFirma);
+        setFaltaComentario(sinComentario);
+        if (sinFirma || sinComentario) {
           ev.preventDefault();
-          setFaltaFirma(true);
           const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-          zonaFirma.current?.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
-          zonaFirma.current?.querySelector('svg')?.focus({ preventScroll: true });
+          const zona = sinComentario ? zonaComentario.current : zonaFirma.current;
+          zona?.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+          if (sinComentario) zona?.querySelector('textarea')?.focus({ preventScroll: true });
+          else zona?.querySelector('svg')?.focus({ preventScroll: true });
           return;
         }
-        setFaltaFirma(false);
         enviar(ev);
       }}
     >
-      {estado.mensaje && !faltaFirma ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
+      {estado.mensaje && !faltaFirma && !faltaComentario ? <Alerta tono="peligro">{estado.mensaje}</Alerta> : null}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-lg font-semibold">{P.comoQuedo}</legend>
@@ -71,14 +79,16 @@ export function FirmarConformidadPortal({ ordenId, volverA, nombreInicial }: { o
       </fieldset>
 
       {/* Comentario de quien firma, siempre a la vista; si hay un problema, hace falta (ADR 191). */}
-      <Campo
-        etiqueta={textos.etiquetas.comentario}
-        opcional={conforme === 'si'}
-        ayuda={conforme === 'si' ? undefined : P.queQuedoMal}
-        error={e.comentario}
-      >
-        <AreaTexto name="comentario" maxLength={1000} />
-      </Campo>
+      <div ref={zonaComentario} className="scroll-mt-24">
+        <Campo
+          etiqueta={textos.etiquetas.comentario}
+          opcional={conforme === 'si'}
+          ayuda={conforme === 'si' ? undefined : P.queQuedoMal}
+          error={conforme === 'no' && comentario.trim().length < 3 && (faltaComentario || e.comentario) ? P.faltaQueQuedoMal : undefined}
+        >
+          <AreaTexto name="comentario" maxLength={1000} value={comentario} onChange={(ev) => setComentario(ev.target.value)} />
+        </Campo>
+      </div>
 
       <Campo etiqueta={textos.etiquetas.nombreFirmante} error={e.nombre}>
         <Entrada name="nombre" maxLength={120} autoComplete="name" defaultValue={nombreInicial} />

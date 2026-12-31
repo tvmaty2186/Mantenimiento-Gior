@@ -200,7 +200,7 @@ export function AccionesTicket({
         {ocultos}
         <input type="hidden" name="estado" value="cerrado" />
         <Boton type="submit" icono={<CheckCheck className="size-5" />} cargando={estado.enviando} anchoCompleto>
-          {textos.botones.cerrarTicket}
+          {portal ? textos.portal.cerrarPedido : textos.botones.cerrarTicket}
         </Boton>
       </form>,
       <Boton key="reabrir" variante="secundario" icono={<RotateCcw className="size-5" />} onClick={() => setPaso('reabrir')}>

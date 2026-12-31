@@ -107,13 +107,14 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(page.getByRole('heading', { name: 'Palermo Soho', level: 1 })).toBeVisible();
   });
 
-  test('reporta un problema: equipo de la lista, qué pasa, preguntas con botones, foto y contacto (ADR 135, 153, 157 y 181)', async ({ page }) => {
+  test('reporta un problema: equipo de la lista, qué pasa, prioridad en lista, foto y contacto (ADR 135, 153, 157 y 199)', async ({ page }) => {
     await ingresar(page, 'encargado@demo.gior');
     await page.getByRole('link', { name: 'Reportar un problema' }).click();
     // Todo a la vista; el local es el elegido en el portal y no se pregunta.
     await expect(page.locator('[data-prueba="local-del-pedido"]')).toContainText('Palermo');
-    // Lo que se sacó: QR, opciones de qué pasa, peligro, funciona, venta, desde cuándo y horario.
+    // Lo que se sacó (ADR 157, y de nuevo en el ADR 199): QR, opciones de qué pasa, peligro, funciona, venta, desde cuándo y horario.
     await expect(page.getByRole('button', { name: /Escanear/ })).toHaveCount(0);
+    for (const pregunta of [/¿Hay peligro\?/, /¿Funciona\?/, /¿Afecta la venta\?/]) await expect(page.getByRole('group', { name: pregunta })).toHaveCount(0);
     await expect(page.getByRole('main').getByRole('checkbox')).toHaveCount(0);
     await expect(page.getByRole('main').getByRole('radio')).toHaveCount(0);
     // Sin escribir qué pasa no deja enviar; es lo único obligatorio.
@@ -124,10 +125,9 @@ test.describe('Portal del encargado (ADR 068)', () => {
     // La especialidad sale del equipo.
     await expect(page.getByLabel(/^Especialidad/)).toHaveCount(0);
     await page.getByLabel('Contá el problema').fill('Se apaga solo a los 10 minutos.');
-    // La prioridad sale de las respuestas (ADR 181): sin contestar, media; si no funciona, alta.
-    await expect(page.locator('[data-prueba="prioridad-calculada"]')).toContainText('Media');
-    await page.getByRole('group', { name: /¿Funciona\?/ }).getByRole('button', { name: 'No', exact: true }).click();
-    await expect(page.locator('[data-prueba="prioridad-calculada"]')).toContainText('Alta');
+    // La prioridad se elige en una lista, Media de entrada (ADR 157 y 199).
+    await expect(page.getByLabel(/^Prioridad/)).toContainText('Media');
+    await elegirOpcion(page.getByLabel(/^Prioridad/), { label: 'Alta' });
     await expect(page.locator('[data-prueba="agregar-video"]')).toHaveCount(0);
     await page.locator('[data-prueba="agregar-foto"]').setInputFiles({ name: 'horno.png', mimeType: 'image/png', buffer: FOTO });
     await expect(page.getByRole('button', { name: 'Quitar foto 1' })).toBeVisible();
@@ -145,7 +145,6 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await expect(quePasa).toContainText('Todavía no asignamos técnico');
     await expect(quePasa.getByText('Alta', { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Lo que contaste' })).toContainText('11 5555-1234');
-    await expect(page.getByRole('region', { name: 'Lo que contaste' })).toContainText('No funciona');
     await expect(page.getByRole('region', { name: 'Fotos' }).getByRole('img')).toHaveCount(1);
     // Puede escribirle a su coordinador, con el pedido ya nombrado.
     const wsp = quePasa.getByRole('list', { name: 'Escribir por WhatsApp' }).getByRole('link', { name: 'WhatsApp: Sergio Supervisor' });
@@ -161,8 +160,7 @@ test.describe('Portal del encargado (ADR 068)', () => {
     await page.getByLabel(/Escribí qué equipo es/).fill('Anafe de la barra');
     await elegirOpcion(page.getByLabel(/^Especialidad/), { label: 'Gas' });
     await page.getByLabel('Contá el problema').fill('Pierde gas');
-    await page.getByRole('group', { name: /¿Hay peligro\?/ }).getByRole('button', { name: 'Sí', exact: true }).click();
-    await page.getByRole('button', { name: 'Olor a gas' }).click();
+    await elegirOpcion(page.getByLabel(/^Prioridad/), { label: 'Urgente' });
     await page.getByRole('button', { name: 'Enviar pedido' }).click();
     await expect(page.getByRole('heading', { name: 'Anafe de la barra – pierde gas', level: 1 })).toBeVisible();
     await expect(page.getByRole('main').getByText('Urgente').first()).toBeVisible();

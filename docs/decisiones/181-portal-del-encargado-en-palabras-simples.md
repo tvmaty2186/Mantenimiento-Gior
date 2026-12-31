@@ -1,6 +1,6 @@
 # ADR 181 – Portal del encargado en palabras simples: quién viene, qué día y firmar arriba
 
-**Fecha:** 2026-12-30 · **Estado:** aceptada
+**Fecha:** 2026-12-30 · **Estado:** aceptada; la prioridad calculada con preguntas la reemplaza el ADR 199 (vuelve la lista del ADR 157)
 
 ## Contexto
 La auditoría de diseño del portal (Mi local) encontró que el encargado, que solo es un cliente interno que pide arreglos,

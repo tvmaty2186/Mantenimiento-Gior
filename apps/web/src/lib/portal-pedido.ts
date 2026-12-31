@@ -100,7 +100,9 @@ export function estadoDelPedido(d: DatosEstadoPedido, ahora: Date = new Date()):
     return d.firma.conforme ? { estado: 'terminado', proximo: P.terminadoFirmado } : { estado: 'revisar', proximo: P.revisarProblema };
   }
   if (v && TERMINO.includes(v.estado) && d.puedeFirmar) return { estado: 'firmar', proximo: P.firmarYa };
-  if (d.estado === 'resuelto' || (v && TERMINO.includes(v.estado))) return { estado: 'terminado', proximo: fin };
+  // Resuelto sin firma: el local lo cierra o lo reabre en "¿Quedó bien?" (ADR 199); se dice qué tiene que hacer.
+  if (d.estado === 'resuelto') return { estado: 'terminado', proximo: P.cerraloSiQuedoBien };
+  if (v && TERMINO.includes(v.estado)) return { estado: 'terminado', proximo: fin };
   if (!v) return { estado: 'recibido', proximo: P.enRevision };
   const quien = quienesVan(v.tecnicos);
   if (v.estado === 'en_curso') {

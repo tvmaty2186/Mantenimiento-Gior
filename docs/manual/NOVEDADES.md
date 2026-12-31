@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-31 | encargados/portal.md | **Reportar un problema vuelve a ser corto** (ADR 199, como el ADR 157): se sacan **¿Funciona?**, **¿Hay peligro?** y **¿Afecta la venta?**; vuelve **Prioridad** en una lista (Media de entrada). Además: el rojo de "Escribí qué pasa." se va al corregir; aviso "Este equipo ya tiene un pedido abierto" con **Ver ese pedido**; al firmar, todo lo que falta se dice de una vez; pedido resuelto: "Terminaron: cerralo si quedó bien", botón **Cerrar pedido** y "Listo, cerraste el pedido. Gracias."; el contacto ya no sale dos veces. Rehacer el video de Reportar un problema y las capturas `reportar-pantalla`, `firmar` y `quedo-bien`. |
 | 2026-12-31 | tecnicos/app.md | **Entregas y devoluciones** (ADR 198): si falta la firma o el motivo, el aviso sale en rojo al lado del recuadro o del casillero, ya no arriba de todo. Rehacer las capturas de "sin firma" de entregas y devoluciones. |
 | 2026-12-31 | tecnicos/app.md | **Revisión tarea por tarea** (ADR 198): el formulario de la OT dice **A medias** o **Completo** (antes "Borrador"); en una OT pausada la ayuda dice "Para seguir completando, tocá Seguir con la OT."; en el inicio, entre las OT de hoy va primero la más temprana. Rehacer las capturas `completar-ot` y `ot-pausada`. |
 | 2026-12-31 | tecnicos/app.md | **Teclado** (ADR 188): al escribir, el botón de abajo (por ejemplo **Enviar pedido**) queda entero arriba del teclado y el casillero que se completa queda a la vista. |

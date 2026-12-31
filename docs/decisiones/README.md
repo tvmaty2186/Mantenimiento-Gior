@@ -202,3 +202,4 @@ Si una decisión cambia, no se borra: se crea un ADR nuevo que la reemplaza y se
 | [196](196-renglones-que-se-confirman.md) | Los materiales se confirman de a uno y quedan como renglón | Aceptada |
 | [197](197-datos-por-tema-e-indices.md) | Acceso a datos por tema e índices de relaciones | Aceptada |
 | [198](198-revision-de-la-app-tarea-por-tarea.md) | Revisión de la app tarea por tarea, con un Supabase de mentira | Aceptada |
+| [199](199-revision-del-portal-tarea-por-tarea.md) | Revisión del portal tarea por tarea, y vuelta al reporte corto del ADR 157 | Aceptada |

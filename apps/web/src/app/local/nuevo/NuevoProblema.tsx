@@ -5,23 +5,18 @@ import { useRouter } from 'next/navigation';
 import { Camera, Film, Send, X } from 'lucide-react';
 import {
   ACEPTA_VIDEOS,
-  AFECTA_VENTA,
   MAX_VIDEOS_REPORTE,
-  PELIGROS,
+  PRIORIDADES_REPORTE,
   TAMANO_MAXIMO_ARCHIVO,
-  prioridadDelReporte,
   tamanoLegible,
   telefonoValido,
-  type AfectaVenta,
-  type Funciona,
-  type Peligro,
+  type PrioridadReporte,
   type TipoVideo,
 } from '@gior/shared';
-import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, cx, textos } from '@gior/ui';
+import { Alerta, AreaTexto, Boton, Campo, Entrada, Selector, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { PRIORIDAD_ORDEN } from '@/componentes/estados';
 import { achicarFoto } from '@/lib/fotos';
-import { TEXTO_AFECTA, TEXTO_PELIGRO } from '@/lib/reporte';
 import { MAX_FOTOS_REPORTE } from '@/lib/portal';
 import { huellaVideo, revisarVideo, subirVideoDirecto } from '@/lib/videos-cliente';
 import { registrarVideoReporte, reportarProblema, type EstadoReporte } from '../acciones';
@@ -34,54 +29,11 @@ interface Opcion {
 /** Opción de la lista para escribir el equipo a mano. */
 const ESCRIBIR = '-';
 const T = textos.reporte;
-const P = textos.portal;
 
-/** Pregunta con botones grandes (ADR 181): un toque, sin abrir listas. Tocar el elegido lo destilda. */
-function Opciones<V extends string>({
-  pregunta,
-  opciones,
-  valor,
-  elegir,
-  multiple = false,
-}: {
-  pregunta: string;
-  opciones: ReadonlyArray<readonly [V, string]>;
-  valor: V[];
-  elegir: (v: V[]) => void;
-  multiple?: boolean;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1.5 text-base font-semibold">
-        {pregunta} {multiple ? null : <span className="font-normal text-texto-2">(opcional)</span>}
-      </legend>
-      {/* Botones en una línea cada uno; si no entran, pasan al renglón de abajo (doc 11 §4.1). */}
-      <div className="flex flex-wrap gap-2">
-        {opciones.map(([v, texto]) => {
-          const activo = valor.includes(v);
-          return (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={activo}
-              onClick={() => elegir(multiple ? (activo ? valor.filter((x) => x !== v) : [...valor, v]) : activo ? [] : [v])}
-              className={cx(
-                'min-h-12 flex-1 basis-auto whitespace-nowrap rounded-lg border-2 px-4 text-base font-semibold',
-                activo ? 'border-marca bg-marca-suave text-marca' : 'border-borde bg-fondo text-texto hover:bg-superficie-2',
-              )}
-            >
-              {texto}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 /**
  * Reportar un problema desde el portal, todo en una sola pantalla (ADR 135 y 157): equipo (de la lista o escrito),
- * especialidad, qué pasa, tres preguntas con botones (la prioridad sale de ahí, ADR 181), fotos y contacto. Solo hace falta escribir qué pasa. El local es el que está
+ * especialidad, qué pasa, prioridad (lista, Media de entrada; ADR 157 y 199), fotos y contacto. Solo hace falta escribir qué pasa. El local es el que está
  * elegido en el portal (ADR 128). Las fotos (hasta 3) viajan con el formulario; los videos (hoy apagados, ADR 153) los
  * sube el navegador directo a Storage una vez creado el pedido.
  */
@@ -92,6 +44,7 @@ export function NuevoProblema({
   equipoInicial,
   localInicial = '',
   contactoInicial,
+  abiertos = [],
   demo = false,
 }: {
   locales: Opcion[];
@@ -101,6 +54,8 @@ export function NuevoProblema({
   /** El local elegido en el portal (ADR 128): se usa ese, sin preguntar (ADR 135). */
   localInicial?: string;
   contactoInicial: { nombre: string; telefono: string };
+  /** Pedidos abiertos del local con equipo: si el equipo elegido ya tiene uno, se avisa para no repetirlo (ADR 199). */
+  abiertos?: Array<{ id: string; titulo: string; equipoId: string }>;
   /** Modo demostración: los videos van a /api/demo/video en lugar de Storage. */
   demo?: boolean;
 }) {
@@ -112,11 +67,8 @@ export function NuevoProblema({
   const [areaId, setAreaId] = useState('');
   const [escrito, setEscrito] = useState('');
   const [descripcion, setDescripcion] = useState('');
-  const [funciona, setFunciona] = useState<Funciona[]>([]);
-  const [hayPeligro, setHayPeligro] = useState<Array<'si' | 'no'>>([]);
-  const [peligros, setPeligros] = useState<Peligro[]>([]);
-  const [venta, setVenta] = useState<AfectaVenta[]>([]);
-  const prioridad = prioridadDelReporte({ funciona: funciona[0] ?? null, afectaVenta: venta[0] ?? null, hayPeligro: hayPeligro[0] === 'si' });
+  // Prioridad elegida en una lista, Media de entrada (ADR 157, pedido del dueño). Sin preguntas de peligro, funciona ni venta.
+  const [prioridad, setPrioridad] = useState<PrioridadReporte>('media');
   const [contactoNombre, setContactoNombre] = useState(contactoInicial.nombre);
   const [contactoTelefono, setContactoTelefono] = useState(contactoInicial.telefono);
   const [fotos, setFotos] = useState<File[]>([]);
@@ -186,10 +138,7 @@ export function NuevoProblema({
     datos.set('areaId', equipo?.areaId ?? areaId);
     datos.set('objeto', objeto.slice(0, 100));
     datos.set('descripcion', descripcion);
-    datos.set('funciona', funciona[0] ?? '');
-    datos.set('afectaVenta', venta[0] ?? '');
-    datos.set('hayPeligro', hayPeligro[0] ?? '');
-    if (hayPeligro[0] === 'si') for (const p of peligros) datos.append('peligros', p);
+    datos.set('prioridad', prioridad);
     datos.set('contactoNombre', contactoNombre);
     datos.set('contactoTelefono', contactoTelefono);
     for (const f of fotos) datos.append('fotos', f);
@@ -197,7 +146,10 @@ export function NuevoProblema({
     iniciar(() => accion(datos));
   };
 
-  const errorCampo = (c: string) => errores[c] ?? erroresServidor[c];
+  // Lo que ya se corrigió deja de marcarse en rojo (ADR 199).
+  const corregido = (c: string) => (c === 'descripcion' ? !!descripcion.trim() : c === 'contactoTelefono' ? !contactoTelefono.trim() || telefonoValido(contactoTelefono) : false);
+  const errorCampo = (c: string) => (corregido(c) ? undefined : (errores[c] ?? erroresServidor[c]));
+  const yaAbierto = equipo ? abiertos.find((a) => a.equipoId === equipo.id) : undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -238,6 +190,14 @@ export function NuevoProblema({
           </Selector>
         </Campo>
       ) : null}
+      {yaAbierto ? (
+        <Alerta tono="info">
+          <span className="block [overflow-wrap:anywhere]">{T.equipoYaTienePedido.replace('{titulo}', yaAbierto.titulo)}</span>
+          <Link href={`/local/tickets/${yaAbierto.id}`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-marca underline">
+            {T.verEsePedido}
+          </Link>
+        </Alerta>
+      ) : null}
       {escribe ? (
         <Campo etiqueta={T.equipoEscrito} opcional error={errorCampo('objeto')}>
           <Entrada name="equipoEscrito" maxLength={60} autoComplete="off" value={escrito} onChange={(ev) => setEscrito(ev.target.value)} />
@@ -257,20 +217,13 @@ export function NuevoProblema({
       <Campo etiqueta={T.queProblema} error={errorCampo('descripcion')}>
         <AreaTexto name="descripcion" maxLength={4000} rows={4} value={descripcion} onChange={(ev) => { setDescripcion(ev.target.value); setAviso(null); }} />
       </Campo>
-      <Opciones
-        pregunta={P.funcionaPregunta}
-        opciones={[['si', P.funcionaSi], ['a_medias', P.funcionaAMedias], ['no', P.funcionaNo]] as const}
-        valor={funciona}
-        elegir={setFunciona}
-      />
-      <Opciones pregunta={P.peligroPregunta} opciones={[['no', P.peligroNo], ['si', P.peligroSi]] as const} valor={hayPeligro} elegir={setHayPeligro} />
-      {hayPeligro[0] === 'si' ? (
-        <Opciones pregunta={P.cualPeligro} opciones={PELIGROS.map((p) => [p, TEXTO_PELIGRO[p]] as const)} valor={peligros} elegir={setPeligros} multiple />
-      ) : null}
-      <Opciones pregunta={P.ventaPregunta} opciones={AFECTA_VENTA.map((a) => [a, TEXTO_AFECTA[a]] as const)} valor={venta} elegir={setVenta} />
-      <p className="text-sm text-texto-2" data-prueba="prioridad-calculada">
-        {P.prioridadCalculada.replace('{prioridad}', PRIORIDAD_ORDEN[prioridad].texto)}
-      </p>
+      <Campo etiqueta={T.prioridad} ayuda={T.prioridadAyuda} error={errorCampo('prioridad')}>
+        <Selector value={prioridad} onChange={(ev) => setPrioridad(ev.target.value as PrioridadReporte)}>
+          {PRIORIDADES_REPORTE.map((p) => (
+            <option key={p} value={p}>{PRIORIDAD_ORDEN[p].texto}</option>
+          ))}
+        </Selector>
+      </Campo>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-lg font-semibold">{MAX_VIDEOS_REPORTE > 0 ? T.fotosVideos : T.fotos}</legend>

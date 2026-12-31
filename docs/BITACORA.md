@@ -378,7 +378,9 @@ pendiente y lo que espera al dueño está en §9.
   la app ni recordárselo.
 - Ser proactivo: proponer y hacer lo que convenga. Cuidar el diseño: antes de entregar, sacar capturas a 390 y a
   1440 y mirarlas, y **hacer la tarea de punta a punta con datos**, como el técnico, con una captura por paso
-  (doc 11 §13, ADR 196; en la app, con `apps/mobile/revision/`, ADR 198). Mirar la pantalla quieta no alcanza.
+  (doc 11 §13, ADR 196; en la app, con `apps/mobile/revision/`, ADR 198; en el portal, `apps/web/revision/portal.cjs`, ADR 199).
+- **Antes de agregar o volver a poner un campo, buscar en los ADR si el dueño lo sacó** (ADR 199): una auditoría no da
+  vuelta una decisión suya sin preguntarle. Mirar la pantalla quieta no alcanza.
 - Avisos y listas: tarjetas de color con ícono, agrupadas por día, con lo no leído resaltado (ADR 161 y 182).
 - **Toda lista desplegable tiene buscador.**
 - El **Encargado de local es un cliente interno:** el portal le habla en palabras simples y sin datos técnicos.
@@ -752,6 +754,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **App: un pedido de materiales entra una sola vez** aunque se corte la señal (ADR 192, migración `20261231002000`, aplicada en producción); por EAS. |
 | 2026-12-31 | **Pedir más días** para una herramienta prestada, desde la app (ADR 195, migración `20261231003000`, aplicada en producción), la **letra del panel en la app** (ADR 194) y herramientas de armar y probar la app al día (Vitest 4). App por EAS. |
 | 2026-12-31 | **Acceso a datos por tema e índices** (ADR 197, migración `20261231004000`, aplicada en producción): los dos archivos largos del panel pasan a 21 temas cada uno, sin cambios a la vista, y seis índices medidos. Últimos puntos de la auditoría técnica. |
+| 2026-12-31 | **Revisión del portal tarea por tarea** (ADR 199): Reportar un problema vuelve al ADR 157 (sin peligro, funciona ni venta; Prioridad en lista), que el ADR 181 había dado vuelta sin pedido del dueño. Arreglos: rojo que no se iba, aviso de pedido abierto del mismo equipo, firma que pide todo de una vez, pedido resuelto con "Cerrar pedido", contacto repetido. Herramienta `apps/web/revision/portal.cjs`. Por Vercel. |
 | 2026-12-31 | **Revisión de la app: devolución de herramientas** (ADR 198, segunda vuelta): recorrido nuevo de pedir más días, firmar y objetar devoluciones. En entregas y devoluciones, el aviso de firma o motivo que falta sale al lado del recuadro. Por EAS. |
 | 2026-12-31 | **Revisión de la app tarea por tarea** (ADR 198): herramienta `apps/mobile/revision/` (Supabase de mentira y recorridos con captura por paso). Arreglos: error crudo del GPS, orden de "Lo que sigue", estado A medias/Completo del formulario, ayuda de la OT pausada. Por EAS. |
 | 2026-12-31 | **App: el teclado ya no tapa el botón de abajo** ni el casillero que se escribe (corrección del ADR 188, con captura de un celular real): la barra de Android se descontaba dos veces. Vale para todas las pantallas; por EAS. |
