@@ -158,7 +158,7 @@ test.describe('Órdenes de trabajo', () => {
     await expect(page.getByRole('region', { name: 'Cierre del técnico' })).toHaveCount(0);
   });
 
-  test('la ficha muestra lo que se pidió para la OT, y se busca sin tildes (ADR 199)', async ({ page }) => {
+  test('la ficha muestra lo que se pidió para la OT, y se busca sin tildes (ADR 200)', async ({ page }) => {
     await ingresar(page);
     await page.goto('/admin/ordenes/ot-1');
     const pedidos = page.getByRole('region', { name: 'Materiales pedidos' });

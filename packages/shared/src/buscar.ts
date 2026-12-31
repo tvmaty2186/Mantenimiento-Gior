@@ -1,5 +1,5 @@
 /**
- * Cómo se compara en todos los buscadores (ADR 199): sin tildes ni mayúsculas, y con las palabras en cualquier orden.
+ * Cómo se compara en todos los buscadores (ADR 200): sin tildes ni mayúsculas, y con las palabras en cualquier orden.
  * "termica tetrapolar" encuentra "Térmica 4x25 A tetrapolar". Ningún buscador compara con `toLowerCase` a mano.
  */
 

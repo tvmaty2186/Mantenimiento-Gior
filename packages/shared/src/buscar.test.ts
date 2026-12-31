@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { coincideTexto, sinTildes } from './buscar';
 
-describe('buscar sin tildes (ADR 199)', () => {
+describe('buscar sin tildes (ADR 200)', () => {
   it('encuentra con o sin tilde, de los dos lados', () => {
     expect(coincideTexto('Térmica tetrapolar', 'termica')).toBe(true);
     expect(coincideTexto('Termica tetrapolar', 'TÉRMICA')).toBe(true);

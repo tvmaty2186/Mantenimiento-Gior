@@ -146,7 +146,7 @@ export default function DetalleOt() {
     if (borradorLeido.current) guardar<Guardado>(claveBorrador(id), { valores, cierre });
   }, [id, valores, cierre]);
 
-  // Al volver de Pedir materiales (ADR 199): lo dice abajo; el pedido ya está en la lista.
+  // Al volver de Pedir materiales (ADR 200): lo dice abajo; el pedido ya está en la lista.
   useEffect(() => {
     if (!pedidoHecho) return;
     setError(null);

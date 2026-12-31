@@ -338,7 +338,7 @@ export default async function PaginaOrden({
         </Seccion>
       </div>
 
-      {/* Lo que se pidió para esta OT, un renglón por material, igual que en la app (ADR 199). */}
+      {/* Lo que se pidió para esta OT, un renglón por material, igual que en la app (ADR 200). */}
       {pedidos.length > 0 ? (
         <Seccion id="pedidos" titulo={textos.titulos.materialesPedidos}>
           <ul className="flex flex-col divide-y divide-borde">

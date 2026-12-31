@@ -46,10 +46,7 @@ De arriba hacia abajo:
 | **¿Qué equipo? (opcional)** | Elegilo de la lista (tiene buscador). Si no está, elegí **No está en la lista, lo escribo** y completá **Escribí qué equipo es (opcional)**. Si no sabés, dejá **No sé cuál es** |
 | **Especialidad (opcional)**: No sé, Refrigeración, Gas, Electricidad… | Elegila si la sabés. No aparece si el equipo elegido ya tiene una |
 | **Contá el problema** | Escribí qué pasa |
-| **¿Funciona?**: Sí, A medias, No | Tocá un botón (opcional) |
-| **¿Hay peligro?**: No, Sí | Si tocás **Sí**, elegí cuál (Olor a gas, Chispas o cables, Pierde agua…) |
-| **¿Afecta la venta?**: No, Un poco, Paramos un sector, Paramos el local | Tocá un botón (opcional) |
-| **Prioridad: Media. Sale de tus respuestas.** | No se elige: con peligro es Urgente; si no funciona o paró un sector, Alta; a medias, Media; si funciona o no afecta la venta, Baja. El jefe de área la puede cambiar |
+| **Prioridad**: Baja, Media, Alta, Urgente | Viene en **Media**. Elegí **Urgente** si hay peligro o el local no puede trabajar (lo dice la ayuda abajo de la lista). La lista tiene buscador. El jefe de área la puede cambiar |
 | **Fotos** "Sacale foto a lo que falla (y si podés, a la chapita)." Botón **Agregar foto** | Sacá o elegí hasta 3 fotos (de la cámara o de la galería, varias juntas); cada una se saca con la ✕ (**Quitar foto N**) |
 | **¿Con quién habla el técnico?** **Nombre (opcional)** y **Teléfono (opcional)** | Vienen de tu legajo: cambialos si va a atender otra persona. Si escribís un teléfono, se revisa |
 | **Enviar pedido** | Manda el pedido |
@@ -58,7 +55,11 @@ De arriba hacia abajo:
 inicio**. El título se arma solo con el equipo y lo que escribiste, sin repetir el equipo (por ejemplo "Horno convector –
 se apaga solo a los 10 minutos.").
 
-Mensajes: "Escribí qué pasa." y "Revisá el teléfono: números, espacios o guiones."
+Mensajes: "Escribí qué pasa." y "Revisá el teléfono: números, espacios o guiones.". Cuando lo corregís, deja de
+marcarse en rojo.
+
+Si el equipo que elegiste ya tiene un pedido abierto, abajo de la lista aparece "Este equipo ya tiene un pedido abierto:
+"(título)". Si es lo mismo, escribí en ese pedido." con el botón **Ver ese pedido**, para no repetirlo.
 
 Atajos: leé el QR de la etiqueta del equipo con la cámara del celular, o tocá **Reportar un problema** en la
 ficha del equipo (Mis equipos): se abre el pedido con ese equipo ya elegido.
@@ -72,7 +73,7 @@ Cada pedido dice en qué está con una palabra y un ícono, igual en la lista y 
 - **Trabajando**: el técnico está en tu local ("Tomás está trabajando desde las 10:05").
 - **En pausa**: el trabajo se frenó (por ejemplo, esperando un repuesto).
 - **Para firmar**: el técnico terminó y espera tu firma.
-- **Terminado**: listo. Si lo firmaste, lo dice.
+- **Terminado**: listo. Si lo firmaste, lo dice. Si falta que lo cierres, dice "Terminaron: cerralo si quedó bien".
 - **No se hará**: se rechazó, con el motivo.
 - **Unido a otro**: era el mismo problema que otro pedido; seguí ese.
 
@@ -95,14 +96,16 @@ Cuando el técnico termina, arriba del pedido aparece la tarjeta **Firmá si que
 3. Revisá **Nombre de quien firma** (viene con tu nombre).
 4. Dibujá tu firma con el dedo en el recuadro grande. Si no podés, marcá **Firmo escribiendo mi nombre**.
 5. Tocá **Firmar**.
-Si falta la firma dice "Falta tu firma: dibujala en el recuadro." y te lleva al recuadro.
+Si falta algo, lo dice todo de una vez, al lado de cada parte: "Falta tu firma: dibujala en el recuadro." y, si tocaste
+**Hay un problema** sin escribir, "Contá qué quedó mal para poder firmar." en el **Comentario**. Te lleva a lo primero que
+falta.
 **Resultado:** arriba dice "Listo, firmaste que quedó bien. Gracias." (o que quedó anotado el problema) y el pedido
 pasa a **Terminado**. La firma queda en **Conformidad del trabajo**; si hace falta, **Corregir: firmar de nuevo**.
 **Captura:** `encargados/portal/firmar`
 
 ## ¿Quedó bien? (pedido resuelto)
-Si el pedido quedó **Terminado** sin firma, abajo aparece **¿Quedó bien?** con "Si quedó bien, cerralo…"
-y dos botones: **Cerrar ticket** (lo da por terminado) y **Reabrir** (pide **Motivo** y vuelve a **Reabrir**; si no
+Si el pedido quedó **Terminado** sin firma, en **Qué está pasando** y en la lista dice "Terminaron: cerralo si quedó
+bien" y abajo aparece **¿Quedó bien?** con "Si quedó bien, cerralo…" y dos botones: **Cerrar pedido** (lo da por terminado: "Listo, cerraste el pedido. Gracias.") y **Reabrir** (pide **Motivo** y vuelve a **Reabrir**; si no
 escribís el motivo dice "Contá por qué sigue el problema."). Después de reabrir dice "Tu pedido quedó: Recibido.".
 **Captura:** `encargados/portal/quedo-bien`
 
@@ -128,10 +131,10 @@ dice "Todavía no asignamos técnico". En pantallas grandes, al lado van lo que 
 las fotos, el historial y los mensajes.
 
 ### Lo que contaste
-Plegado, con lo que mandaste con **Reportar un problema**: qué pasa, ¿Funciona?, ¿Hay peligro?, ¿Afecta la venta? y el
-**Contacto** (el teléfono se puede tocar para llamar). Recién creado el pedido, se ve abierto. No se puede cambiar: si
-falta algo, escribilo en **Mensajes**. Los pedidos anteriores al 24/12/2026 muestran también **¿Desde cuándo?** y
-**Horario para ir**.
+Plegado, con lo que mandaste con **Reportar un problema**: qué pasa y el **Contacto** (el teléfono se puede tocar para
+llamar). Recién creado el pedido, se ve abierto. No se puede cambiar: si
+falta algo, escribilo en **Mensajes**. Los pedidos hechos entre el 30/12 y el 31/12/2026 pueden mostrar también
+**¿Funciona?**, **¿Hay peligro?** y **¿Afecta la venta?**; los anteriores al 24/12/2026, **¿Desde cuándo?** y **Horario para ir**.
 
 ### Fotos y charla con el técnico
 - **Fotos**: las del pedido. Tocá **Agregar foto**, sacala o elegila y se sube sola ("Listo, se sumó la foto.").

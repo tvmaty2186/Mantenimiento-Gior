@@ -400,11 +400,13 @@ El ancho mínimo de cada columna incluye el botón de autofiltro de 44 px y crec
 - [ ] **Recorrido de punta a punta con datos** (ADR 196): no alcanza con mirar la pantalla quieta. Se hace la tarea
       entera como la haría el técnico o el encargado (escribir, equivocarse, corregir, agregar otro, borrar, volver
       atrás, mandar) y se saca una captura por paso. En cada paso: ¿sabe qué hacer ahora? ¿ve que lo que hizo quedó?
-      En la app: `apps/mobile/revision/` (ADR 198) hace los recorridos solos, sin tocar producción.
+      En la app: `apps/mobile/revision/` (ADR 198); en el portal: `apps/web/revision/portal.cjs` (ADR 199).
+- [ ] **Antes de agregar o volver a poner un campo, pregunta o botón**, buscar en los ADR si el dueño lo sacó: una
+      auditoría no da vuelta una decisión del dueño sin preguntarle (ADR 199).
 - [ ] **Listas que se cargan a mano** (materiales, renglones de un pedido, ítems): cada renglón se **confirma** y queda
       como una línea con **Editar** y **Quitar**; recién ahí aparece **Agregar otro** (`useRenglones`, ADR 196).
 - [ ] **Buscadores:** comparan con `coincideTexto` de `@gior/shared` (sin tildes, sin mayúsculas, palabras en cualquier
-      orden; ADR 199).
+      orden; ADR 200).
 - [ ] Toda acción que guarda o suma algo deja una señal visible de que quedó (renglón con tilde, aviso, cambio de estado).
 
 ---

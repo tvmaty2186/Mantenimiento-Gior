@@ -1,4 +1,4 @@
-# ADR 199 – Lo pedido se ve en la OT y los buscadores no miran tildes
+# ADR 200 – Lo pedido se ve en la OT y los buscadores no miran tildes
 
 **Fecha:** 2026-12-31 · **Estado:** aceptada
 

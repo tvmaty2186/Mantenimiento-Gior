@@ -32,11 +32,14 @@ test.describe('Conformidad del encargado', () => {
     const recuadro = seccion.getByRole('img', { name: 'Tu firma' });
     expect((await recuadro.boundingBox())!.height).toBeGreaterThanOrEqual(190);
 
-    // "Hay un problema" pide contar qué quedó mal.
+    // "Hay un problema" sin contar ni firmar: dice las dos cosas de una vez (ADR 199).
     await seccion.getByRole('button', { name: 'Hay un problema' }).click();
+    await seccion.getByRole('button', { name: 'Firmar', exact: true }).click();
+    await expect(seccion.getByText('Contá qué quedó mal para poder firmar.')).toBeInViewport();
+    await expect(seccion.getByText('Falta tu firma: dibujala en el recuadro.')).toBeVisible();
     await firmar(page, recuadro);
     await seccion.getByRole('button', { name: 'Firmar', exact: true }).click();
-    await expect(seccion.getByText('Contá qué quedó mal.').first()).toBeVisible();
+    await expect(seccion.getByText('Contá qué quedó mal para poder firmar.')).toBeVisible();
 
     await seccion.getByRole('button', { name: 'Quedó bien' }).click();
     // Sin puntaje ni cargo, igual que la app: el comentario queda a la vista (ADR 191).

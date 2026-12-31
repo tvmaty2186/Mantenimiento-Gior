@@ -75,7 +75,7 @@ export default function Pedir() {
     problema: problemaRenglonPedido,
   });
 
-  /** Desde una OT vuelve a esa OT, donde queda la lista de lo pedido (ADR 199); si no, a Mis pedidos. */
+  /** Desde una OT vuelve a esa OT, donde queda la lista de lo pedido (ADR 200); si no, a Mis pedidos. */
   const terminar = (operacion: string, params: { creada?: string; enCola?: string; fotoFallo?: string }) => {
     if (ot) router.dismissTo({ pathname: '/ot/[id]', params: { id: ot, pedido: operacion, ...params } });
     else router.replace({ pathname: '/materiales', params });

@@ -107,7 +107,7 @@ export function MaterialesUsados({ b, cambiar, entregados }: { b: BorradorCierre
   );
 }
 
-/** Lo pedido para la OT, un renglón por material con cómo va (ADR 199), y el botón para pedir. */
+/** Lo pedido para la OT, un renglón por material con cómo va (ADR 200), y el botón para pedir. */
 export function PedidoMateriales({ pedidos, sinEnviar, alPedir }: { pedidos: SolicitudApp[]; sinEnviar: PedidoGuardado[]; alPedir: () => void }) {
   const hay = pedidos.length + sinEnviar.length > 0;
   return (

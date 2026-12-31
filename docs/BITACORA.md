@@ -84,7 +84,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  **Última:** 31/12/2026, desde `main` (`f71aeae`, **lo pedido en la OT y buscar sin tildes**, ADR 199), con `eas-cli` (grupo `98faffcf`).
+  **Última:** 31/12/2026, desde `main` (`f71aeae`, **lo pedido en la OT y buscar sin tildes**, ADR 200), con `eas-cli` (grupo `98faffcf`).
   Las anteriores están en §12. Al publicar otra: cambiar esta línea y pasar la vieja a §12.
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
@@ -378,9 +378,11 @@ pendiente y lo que espera al dueño está en §9.
   la app ni recordárselo.
 - Ser proactivo: proponer y hacer lo que convenga. Cuidar el diseño: antes de entregar, sacar capturas a 390 y a
   1440 y mirarlas, y **hacer la tarea de punta a punta con datos**, como el técnico, con una captura por paso
-  (doc 11 §13, ADR 196; en la app, con `apps/mobile/revision/`, ADR 198). Mirar la pantalla quieta no alcanza.
+  (doc 11 §13, ADR 196; en la app, con `apps/mobile/revision/`, ADR 198; en el portal, `apps/web/revision/portal.cjs`, ADR 199).
+- **Antes de agregar o volver a poner un campo, buscar en los ADR si el dueño lo sacó** (ADR 199): una auditoría no da
+  vuelta una decisión suya sin preguntarle. Mirar la pantalla quieta no alcanza.
 - Avisos y listas: tarjetas de color con ícono, agrupadas por día, con lo no leído resaltado (ADR 161 y 182).
-- **Toda lista desplegable tiene buscador**, y ningún buscador mira tildes ni mayúsculas (`coincideTexto`, ADR 199).
+- **Toda lista desplegable tiene buscador**, y ningún buscador mira tildes ni mayúsculas (`coincideTexto`, ADR 200).
 - El **Encargado de local es un cliente interno:** el portal le habla en palabras simples y sin datos técnicos.
 - Nada de textos de ayuda que no ayudan. En el legajo, solo los datos que pidió el dueño (se sacaron DNI, domicilio y
   similares: no volver a agregarlos).
@@ -752,7 +754,8 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **App: un pedido de materiales entra una sola vez** aunque se corte la señal (ADR 192, migración `20261231002000`, aplicada en producción); por EAS. |
 | 2026-12-31 | **Pedir más días** para una herramienta prestada, desde la app (ADR 195, migración `20261231003000`, aplicada en producción), la **letra del panel en la app** (ADR 194) y herramientas de armar y probar la app al día (Vitest 4). App por EAS. |
 | 2026-12-31 | **Acceso a datos por tema e índices** (ADR 197, migración `20261231004000`, aplicada en producción): los dos archivos largos del panel pasan a 21 temas cada uno, sin cambios a la vista, y seis índices medidos. Últimos puntos de la auditoría técnica. |
-| 2026-12-31 | **Lo pedido en la OT y buscar sin tildes** (ADR 199): la OT de la app muestra lo pedido como lista, con su estado, y se vuelve a ella al enviar; el panel suma **Materiales pedidos** en la ficha de la OT; todos los buscadores usan `coincideTexto` y el revisor de código lo exige. Recorrido nuevo `pedir-desde-la-ot`. Sin migración. |
+| 2026-12-31 | **Lo pedido en la OT y buscar sin tildes** (ADR 200): la OT de la app muestra lo pedido como lista, con su estado, y se vuelve a ella al enviar; el panel suma **Materiales pedidos** en la ficha de la OT; todos los buscadores usan `coincideTexto` y el revisor de código lo exige. Recorrido nuevo `pedir-desde-la-ot`. Sin migración. |
+| 2026-12-31 | **Revisión del portal tarea por tarea** (ADR 199): Reportar un problema vuelve al ADR 157 (sin peligro, funciona ni venta; Prioridad en lista), que el ADR 181 había dado vuelta sin pedido del dueño. Arreglos: rojo que no se iba, aviso de pedido abierto del mismo equipo, firma que pide todo de una vez, pedido resuelto con "Cerrar pedido", contacto repetido. Herramienta `apps/web/revision/portal.cjs`. Por Vercel. |
 | 2026-12-31 | **Revisión de la app: devolución de herramientas** (ADR 198, segunda vuelta): recorrido nuevo de pedir más días, firmar y objetar devoluciones. En entregas y devoluciones, el aviso de firma o motivo que falta sale al lado del recuadro. Por EAS. |
 | 2026-12-31 | **Revisión de la app tarea por tarea** (ADR 198): herramienta `apps/mobile/revision/` (Supabase de mentira y recorridos con captura por paso). Arreglos: error crudo del GPS, orden de "Lo que sigue", estado A medias/Completo del formulario, ayuda de la OT pausada. Por EAS. |
 | 2026-12-31 | **App: el teclado ya no tapa el botón de abajo** ni el casillero que se escribe (corrección del ADR 188, con captura de un celular real): la barra de Android se descontaba dos veces. Vale para todas las pantallas; por EAS. |

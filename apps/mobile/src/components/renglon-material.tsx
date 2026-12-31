@@ -95,7 +95,7 @@ export const ICONO_PEDIDO: Record<EstadoSolicitud, Icono> = {
   cancelada: 'close-circle-outline',
 };
 
-/** Un material ya pedido (ADR 199): la línea igual que en Materiales usados y, abajo, cómo va. No se edita. */
+/** Un material ya pedido (ADR 200): la línea igual que en Materiales usados y, abajo, cómo va. No se edita. */
 export function RenglonPedidoOt({ linea, detalle, tono, icono, estado, progreso }: {
   linea: string; detalle?: string | null; tono: Tono; icono: Icono; estado: string; progreso?: string | null;
 }) {

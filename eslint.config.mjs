@@ -26,10 +26,10 @@ export default tseslint.config(
       'no-eval': 'error',
       'use-isnan': 'error',
       eqeqeq: ['error', 'always', { null: 'ignore' }],
-      // Los buscadores no miran tildes ni mayúsculas (ADR 199).
+      // Los buscadores no miran tildes ni mayúsculas (ADR 200).
       'no-restricted-syntax': ['error', {
         selector: "CallExpression[callee.property.name='includes'][callee.object.callee.property.name=/^to(Locale)?LowerCase$/]",
-        message: "Para buscar usá coincideTexto de '@gior/shared': no mira tildes ni mayúsculas (ADR 199).",
+        message: "Para buscar usá coincideTexto de '@gior/shared': no mira tildes ni mayúsculas (ADR 200).",
       }],
     },
   },

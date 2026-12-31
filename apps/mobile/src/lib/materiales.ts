@@ -63,7 +63,7 @@ export function misSolicitudes(empresaId: string, usuarioId: string): Promise<Co
   });
 }
 
-/** Lo pedido para una OT, en el orden en que se pidió (ADR 199). La base deja ver los pedidos propios o para uno. */
+/** Lo pedido para una OT, en el orden en que se pidió (ADR 200). La base deja ver los pedidos propios o para uno. */
 export function solicitudesDeOt(otId: string): Promise<ConCache<SolicitudApp[]>> {
   return conCache(`solicitudesot:${otId}`, async () => {
     const { data, error } = await supabase.from('solicitudes').select(COLUMNAS_SOLICITUD).eq('ot_id', otId).order('numero').limit(100);

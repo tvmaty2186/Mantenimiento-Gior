@@ -216,7 +216,7 @@ export interface SolicitudDemo {
   entregaId: string | null;
   /** Tarea propia del informe diario de la que salió (ADR 151). */
   tareaId?: string;
-  /** OT desde la que se pidió (ADR 199). */
+  /** OT desde la que se pidió (ADR 200). */
   otId?: string;
   items: ItemSolicitudDemo[];
   historial: Array<{ estado: EstadoSolicitud; comentario: string | null; usuarioId: string | null; creadoEn: string }>;

@@ -98,7 +98,7 @@ describe('volver a mandar lo que no se pudo enviar (ADR 177)', () => {
     expect(agregarACola(cola, respuesta('r2', true, { p: 'nuevo' })).map((i) => i.id)).toEqual(['a', 'r2']);
   });
 
-  it('en la OT se ven los pedidos sin enviar de esa OT, no los de otra ni los rechazados (ADR 199)', () => {
+  it('en la OT se ven los pedidos sin enviar de esa OT, no los de otra ni los rechazados (ADR 200)', () => {
     const pedido = (id: string, otId: string | null, rechazo?: string): PedidoGuardado => ({
       tipo: 'pedido', id, hora: '2026-12-31T12:00:00Z', categoria: 'insumo', otId, tareaId: null, urgente: false, motivo: null,
       items: [], renglones: ['2 u · Cinta'], fotos: [], ...(rechazo ? { rechazo } : {}),

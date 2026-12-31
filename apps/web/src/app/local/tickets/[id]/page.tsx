@@ -108,7 +108,9 @@ export default async function PaginaPedido({
       ) : null}
       {q.fotos === '0' ? <Alerta tono="alerta">{textos.mensajes.fotosNoSubidas}</Alerta> : null}
       {q.videos === '0' ? <Alerta tono="alerta">{textos.mensajes.videosNoSubieron}</Alerta> : null}
-      {q.estado ? <Alerta tono="exito">{P.tuPedidoQuedo.replace('{estado}', ESTADO_PORTAL[estado.estado].texto)}</Alerta> : null}
+      {q.estado ? (
+        <Alerta tono="exito">{q.estado === 'cerrado' ? P.cerrastePedido : P.tuPedidoQuedo.replace('{estado}', ESTADO_PORTAL[estado.estado].texto)}</Alerta>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <div className="flex min-w-0 flex-col gap-6">
@@ -227,7 +229,8 @@ export default async function PaginaPedido({
               {ticket.descripcion ? <p className="whitespace-pre-line [overflow-wrap:anywhere]">{ticket.descripcion}</p> : null}
               {ticket.motivo && !cerrado ? <p className="text-texto-2 [overflow-wrap:anywhere]">{ticket.motivo}</p> : null}
               {ticket.reporte && reporteConDatos(ticket.reporte) ? <FichaReporte reporte={ticket.reporte} incrustada /> : null}
-              {ticket.reporte?.contactoNombre || ticket.reporte?.contactoTelefono ? (
+              {/* Si se ve la ficha, el contacto ya está ahí: no se repite (ADR 199). */}
+              {(ticket.reporte?.contactoNombre || ticket.reporte?.contactoTelefono) && !reporteConDatos(ticket.reporte) ? (
                 <p className="text-sm text-texto-2 [overflow-wrap:anywhere]">
                   {textos.reporte.contactoEtiqueta}: {[ticket.reporte.contactoNombre, ticket.reporte.contactoTelefono].filter(Boolean).join(' · ')}
                 </p>

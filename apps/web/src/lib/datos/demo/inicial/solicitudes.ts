@@ -70,7 +70,7 @@ export function crearSolicitudes(ahora: number) {
   sol(9, { categoria: 'insumo', solicitanteId: 'usr-tec', creadoEn: hace(0.25), localId: 'loc-palermo', tareaId: 'tar-3',
     items: [it('Burlete de goma', 5, 'm')] },
     [['nueva', null, 'usr-tec'], ['en_panol', null, 'usr-tec']]);
-  // Entregada en parte (ADR 129): queda en el pañol con lo que falta. Se pidió desde la OT-1 (ADR 199).
+  // Entregada en parte (ADR 129): queda en el pañol con lo que falta. Se pidió desde la OT-1 (ADR 200).
   sol(8, { categoria: 'insumo', solicitanteId: 'usr-tec', localId: 'loc-palermo', otId: 'ot-1', entregaId: 'ent-5',
     items: [it('Cinta aisladora', 10), it('Precintos x100', 4, 'paq')] },
     [['nueva', null, 'usr-tec'], ['en_panol', null, 'usr-coord'],

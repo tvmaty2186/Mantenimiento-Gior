@@ -86,7 +86,7 @@ const RECORRIDOS = {
     await paso('mis-pedidos');
   },
 
-  /** Pedir desde una OT (ADR 199): se busca sin tilde y lo pedido queda como lista dentro de la OT; otra vez sin señal. */
+  /** Pedir desde una OT (ADR 200): se busca sin tilde y lo pedido queda como lista dentro de la OT; otra vez sin señal. */
   async 'pedir-desde-la-ot'({ p, paso }) {
     await p.goto('https://app.local/'); await espera(p, 2500);
     await p.getByText('Pintar pared del salón').first().click(); await espera(p, 2000);
