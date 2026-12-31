@@ -15,8 +15,14 @@ contraseña**: el repositorio es público.
 ## Estado
 - **31/12/2026:** app creada en Play Console (`ar.gior.tecnicos`) y versión 2 (1.1.0) publicada en **prueba interna**, por ahora
   solo para el dueño. Hasta que Google la revise se ve con el nombre temporal "ar.gior.tecnicos (unreviewed)".
-- **Lo que sigue (pedido del dueño: compartir un enlace, sin cargar mails):** **prueba cerrada** con un **Grupo de Google** al
-  que cualquiera pueda unirse. Pide completar los formularios de abajo, el video de ubicación y la revisión de Google.
+- **31/12/2026, prueba cerrada** (pedido del dueño: compartir un enlace, sin cargar mails). Guardado y **sin mandar a revisión**:
+  9 de los 12 formularios de contenido, categoría y mail de contacto, ficha con textos e imágenes (borrador), país
+  Argentina y versión 2 (borrador).
+- **Falta:** crear el Grupo de Google `gior-tecnicos` (Google pide un "No soy un robot": lo marca el dueño) y elegirlo en
+  Verificadores; la clasificación del contenido (implica aceptar las condiciones de IARC); la declaración de recursos hechos con
+  IA de la ficha; los dos formularios de ubicación (piden el video y no guardan borrador); y mandar todo a revisión.
+- **Revisores de Google:** entran con un técnico inventado de la empresa "Prueba Google Play", aislada de Gior. Su clave está en
+  el documento privado de claves. No borrar esa empresa ni sus usuarios: Google los usa en cada revisión.
 - **Abierta para todos (producción):** Play Console avisa que esta cuenta primero tiene que completar la prueba cerrada y pedir
   el acceso a producción.
 
@@ -54,8 +60,8 @@ contraseña**: el repositorio es público.
 | Ícono | `icono-512.png` |
 | Gráfico de funciones | `portada-1024x500.png` |
 | Capturas de teléfono | `captura-1-inicio.png` a `captura-4-informe.png` |
-| Categoría | Empresa |
-| Mail de contacto | Lo elige el dueño. **Queda público** en la tienda |
+| Categoría | Negocios |
+| Mail de contacto | El del dueño (lo eligió el 31/12/2026). **Queda público** en la tienda |
 | Política de privacidad | https://mantenimiento-gior.vercel.app/privacidad |
 
 ## Contenido de la app
@@ -73,13 +79,16 @@ No hace falta mientras esté solo en prueba interna; sí para la prueba cerrada 
 ([regla](https://support.google.com/googleplay/android-developer/answer/10787469?hl=es-419)).
 
 - ¿Recopila datos? **Sí**. ¿Viajan cifrados? **Sí**. ¿Se puede pedir que se borren? **Sí** (dirección: la de la política de privacidad).
-- ¿Se puede crear una cuenta en la app? **No**: las crea la empresa.
+- ¿Se puede crear una cuenta en la app? **No**: las crea la empresa (cuentas de trabajo).
+- El formulario se carga de una vez con **Importar desde CSV** (antes, **Exportar a CSV** para bajar el modelo).
 - ¿Comparte datos con terceros? **No** (Supabase, Expo y Firebase los procesan por cuenta de la empresa).
 
 | Dato | Obligatorio | Para qué |
 |---|---|---|
 | Ubicación aproximada y precisa | Sí | Funciones de la app |
-| Nombre, mail, teléfono, identificador de usuario | Sí (el teléfono, opcional) | Funciones de la app, administración de la cuenta |
+| Nombre, mail, teléfono, identificador de usuario | Sí (el mail y el teléfono, opcionales) | Funciones de la app, administración de la cuenta |
+| Otra información personal (talles, sector, vehículo) | Opcional | Funciones de la app |
+| Otro contenido que escribe la persona (informes, observaciones) | Sí | Funciones de la app |
 | Fotos | Opcional | Funciones de la app |
 | Archivos y documentos (formularios y firmas) | Sí | Funciones de la app |
 | Mensajes en la app | Opcional | Funciones de la app |
