@@ -52,12 +52,16 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `avisos-web` (avisos al navegador del celular, Web Push; ADR 125): la llama la base con la clave compartida.
   Secretos en **Vault**: `avisos_web_url`, `avisos_web_clave`, `avisos_web_vapid_publica`, `avisos_web_vapid_privada`
   (las VAPID las genera la función; nadie las ve).
-  - Contraseñas de 8 caracteres o más.
+  `copia-seguridad` (arma la copia cerrada que la tarea de Google baja al Drive del dueño; ADR 178).
+  `cargar-logos-marcas` y `cargar-fotos-articulos`: se usaron una sola vez para cargar imágenes; no las llama nadie y
+  su código no está en el repositorio. Se pueden borrar en Supabase.
+- **Contraseñas:** 8 caracteres o más, y no se aceptan las fáciles de adivinar (ADR 186).
 - **Extensiones:** `pgcrypto`, `pg_cron` (tareas programadas, ver la tabla más abajo), `pg_net` (avisos push).
 
 ### Datos del proyecto Vercel
 - **Proyecto:** `mantenimiento-gior` · **Root Directory:** `apps/web` · Framework: Next.js · Plan: Hobby.
-- **Variables de entorno:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- **Variables de entorno:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y
+  `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (solo producción; no cambiarla, ADR 168). Falta `ANTHROPIC_API_KEY` (IA de tickets).
   Opcionales: `GIOR_URL_PUBLICA` (dirección para los QR), `NEXT_PUBLIC_MAPA_TESELAS` (otro proveedor de mapas).
   **Nunca** cargar `GIOR_MODO_DEMO` en producción (el panel se niega a arrancar).
 - **Unido a GitHub** (`tvmaty2186/Mantenimiento-Gior`, rama de producción `main`): cada cambio en `main` se publica
@@ -80,7 +84,8 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
   `EXPO_TOKEN=proxy-injected EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx eas-cli update --channel preview --environment preview --platform android --message "…" --non-interactive`
   Si esa llave no está en el entorno: correr el workflow `actualizar-preview.yml` con el conector de Expo
   (`workflow_run` con el SHA exacto del commit). Usa `image: latest` porque la imagen por defecto trae Node 18 y pnpm 8.
-  Última: 31/12/2026, desde `main` (`1198425`, **OT más simple**, ADR 191), con `eas-cli` (grupo `968959fc`). Antes: 31/12/2026, desde `main` (`010fc68`, **tus locales primero y unidad como lista**, ADR 189), con `eas-cli` (grupo `0963e5c9`). Antes: 31/12/2026, desde `main` (`e054608`, **botones de Android y teclado**, ADR 188), con `eas-cli` (grupo `5f2385a9`). Antes: 30/12/2026 (19:35), desde `main` (`4e43343`, **oficina y auditoría técnica**, ADR 183 y 186), con `eas-cli` y la llave de Expo guardada en el entorno (no gasta minutos del plan; el workflow quedó sin minutos hasta el 01/01/2027). Antes: 30/12/2026 (10:29), `88a11cb` (**app más fácil y avisos**, ADR 180 y 182). Antes: 30/12/2026 (08:27), `9013708` (**aviso de copias**, ADR 178). Antes: 30/12/2026 (07:51), `2076427` (**Volver a mandar**, ADR 177). Antes: 29/12/2026 (15:59), desde `main` (`ecd68eb`, **documentación del vehículo**, ADR 174). Antes: 29/12/2026 (13:52), `b1ae939` (**listas con Buscar**, ADR 171). Antes: 29/12/2026 (13:36), `33e1556` (**tareas para tildar**, ADR 170). Antes: 29/12/2026 (13:20), desde `main` (`aa807bf`, **pedidos y entregas en una pantalla**, ADR 169). Antes: 29/12/2026 (12:14), workflow corrido por Claude desde `main` (`8e8a795`, **observaciones al pedir desde la app y al firmar**, ADR 167). Antes: 29/12/2026 (11:50), `7a13758` (**observaciones en los pedidos**, ADR 167). Antes: 29/12/2026 (11:37), `e0d8dc0` (**proveedores y roles con nombre nuevo**, ADR 164 a 166). Antes: 22/12/2026 (15:53), `9008a64` (**sin videos y fotos más livianas**, ADR 153). Antes: 22/12/2026 (07:47), `93fe792` (seguimiento por técnico, ADR 152). Antes: 21/12/2026 (19:18), `24cef25` (solicitud unida a la tarea, ADR 151). Antes: 21/12/2026 (17:22), `d191abe` (materiales y solicitudes en el informe diario, ADR 150). Antes: 21/12/2026 (17:02), `7e15709` (OT en una pantalla, ADR 149). Antes: 21/12/2026, `339a44f` (publicar turnos e id del celular, ADR 147 y 148). Antes: 21/12/2026 (13:29), `271de27` (llegadas automáticas y Almanaque). Antes: 21/12/2026 (12:01), `539e71d` (**Informe diario**). Antes: 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**). Antes: 19/12, la corrió Matías desde expo.dev (arreglo del checklist).
+  **Última:** 31/12/2026, desde `main` (`1198425`, **OT más simple**, ADR 191), con `eas-cli` (grupo `968959fc`).
+  Las anteriores están en §12. Al publicar otra: cambiar esta línea y pasar la vieja a §12.
   (las dos `EXPO_PUBLIC_*` son las públicas de `eas.json`; sin ellas la app queda "no configurada"). Primera
   actualización: 2026-12-07, "Sin textos de ayuda que no ayudan".
   **Otra forma (desde 2026-12-13):** el workflow `apps/mobile/.eas/workflows/actualizar-preview.yml` hace lo mismo
@@ -104,6 +109,9 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 | `gior-push` | cada minuto | Manda los avisos push al celular (ADR 061) |
 | `gior-ot-preventivas` | 9:05 | Crea las OTs de los planes preventivos |
 | `gior-vencimientos` | 11:17 | Avisos de documentos por vencer (ADR 030) |
+| `gior-vehiculos` | 11:23 | Avisos de fechas de los vehículos (ADR 156) |
+| `gior-atrasos` | 11:33 | Avisos de OT vencidas y de ropa o EPP para reponer (ADR 074) |
+| `gior-copias` | 12:07 | Avisa si falta la copia de seguridad del día (ADR 178) |
 | `gior-prestamos` | minuto 23 de cada hora | Préstamos de herramientas vencidos (ADR 036) |
 | `gior-auditorias` | minuto 41 de cada hora | Auditorías de herramientas (ADR 041) |
 | `gior-purgar-ubicaciones` | 7:17 | Borra posiciones GPS de más de 15 días (ADR 047) |
@@ -161,9 +169,10 @@ técnicos se compila con **Expo / EAS** (APK Android) y los avisos push salen po
 2. Claude programa en el repositorio clonado y prueba en su computadora de la nube: `pnpm typecheck`, `pnpm test`
    (unitarias), `bash scripts/test-db.sh` (base y seguridad con pgTAP) y `GIOR_MODO_DEMO=1 pnpm --filter @gior/web build`.
 3. Las pruebas de pantallas (Playwright) corren en **GitHub Actions** en cada envío.
-4. Lo probado se une a `main`. **Unir a `main` publica solo**: Vercel arma el panel y la CI aplica las
-   migraciones nuevas a Supabase. Por eso lo que trae migraciones se deja en una rama hasta revisarlo.
-5. La app del celular se publica con EAS Update (cambios de JavaScript) o un APK nuevo (cambios nativos).
+4. Lo probado se une a `main`. **Unir a `main` publica solo el panel** (Vercel). Las migraciones **no** se aplican
+   solas: van antes a producción, con el conector de Supabase o como dice §7, y recién después se une.
+5. La app del celular se publica con EAS Update (cambios de JavaScript) o un APK nuevo (cambios nativos), con
+   `eas-cli` y la llave de Expo del entorno (§2).
 6. Cada cambio deja: un ADR en `docs/decisiones/` si es una decisión, la ficha del manual y `NOVEDADES.md` si cambia
    la pantalla, y una línea en el historial de esta bitácora.
 
@@ -305,8 +314,9 @@ Supabase → Table Editor / SQL Editor para mirar datos (cuidado: el SQL Editor 
 6. Cada decisión nueva: un ADR y actualizar `docs/` en el mismo cambio.
 7. Ramas separadas y CI como árbitro (doc 09 §8).
 
-## 9. Qué está hecho, qué se decidió y qué sigue (al 2026-12-15)
-**Hecho (panel + base, publicado):** empresas (alta por el superadministrador, ADR 034), locales con ubicación y QR,
+## 9. Qué está hecho, qué se decidió y qué sigue (al 2026-12-31)
+**Base de lo hecho hasta mediados de diciembre** (lo posterior está en §10 y §11):
+empresas (alta por el superadministrador, ADR 034), locales con ubicación y QR,
 equipos y etiquetas QR, áreas, roles y permisos, constructor de formularios, órdenes de trabajo, tickets, agenda,
 técnicos con especialidades y turnos, planes preventivos automáticos, tablero de indicadores, documentos con
 vencimiento, conformidad firmada, exportar/importar Excel, stock y movimientos, seguimiento GPS en horario laboral,
@@ -319,51 +329,39 @@ herramientas con foto, GPS y revisión del pañol (ADR 041), historial de cambio
 **Decidido no hacer:** doble verificación al entrar (ADR 033). Editar el link (dominio) desde el panel: es riesgoso
 (Vercel, Supabase Auth y los mails dependen de él) y se configura una sola vez cuando haya dominio propio.
 
-**Decidido con el dueño (falta hacerlo):**
-- Foto solo con cámara en las auditorías: se garantiza en la app (en la web del celular no se puede forzar).
-
-**Sigue, en este orden:**
-1. ~~Archivos y fotos en Supabase Storage~~ (hecho, ADR 038: documentos). Falta sumar fotos de OTs, tickets y formularios.
-2. ~~Marca: sistema, empresas y locales~~ (hecho, ADR 039 y 040).
-3. ~~Auditorías de herramientas~~ (hecho, ADR 041, web para el celular).
-4. App de técnicos (Expo): ~~ingreso, términos y mis OTs~~ (ADR 054), ~~formularios con fotos, firma, GPS y QR~~ (ADR 055). ~~GPS obligatorio y envío de posición~~ (ADR 060, con la app abierta), ~~avisos push~~ (ADR 061), ~~sin señal~~ (ADR 062), ~~auditorías~~ (ADR 063). ~~check-in/out~~ (ADR 094), ~~seguimiento en segundo plano y el APK~~ (ADR 090).
-5. ~~Reportes en PDF y Excel por local y técnico~~ (hecho, ADR 049); ~~comprobantes de entregas, herramientas y tickets en PDF~~ (ADR 053).
-6. Agente de IA (al final).
-
-**Listas desplegables (ADR 058), lo que falta:** ~~técnico y asignación de OT~~, ~~Nueva OT, Nuevo ticket y Nuevo
-plan con "Guardar y volver"~~, ~~el resto de las planillas (documento, entrega, stock, herramientas, solicitud, turno,
-usuario)~~; ~~sacar de Inicio lo que se carga "de pasada" y dejarlo en su pantalla madre y en Configuración~~ (ADR 059).
-
-**Pendientes de las revisiones del 2026-12-06** (`docs/revisiones/`: UX, diseño y usuario inexperto; lo ya corregido
-está tachado en cada informe o anotado en los ADR 058 y 059):
-1. ~~Asignar técnico **al crear** la OT~~ (hecho: lista Técnicos en Nueva OT).
-2. ~~Fechas: los campos de fecha siguen el idioma del navegador (en uno en inglés se ven mm/dd y AM/PM)~~ (hecho, ADR 082: siempre dd/mm/aaaa y 24 h); ~~Reportes
-   ignora sin aviso una fecha mal escrita y le falta "Este mes"~~ (hecho).
-3. ~~Solicitudes: mostrar la unidad del artículo al cargar la cantidad~~ (hecho, también en entregas); ~~falta el stock~~ (hecho: "En stock: N" en la lista, para quien ve el stock).
-4. ~~Dar de alta personas desde Técnicos~~ (botón "Sumar persona"); ~~falta desde la ficha del local (encargado)~~ (hecho: "Sumar encargado").
-5. ~~Mismo nombre para lo mismo: Prestar/Entregar, Atención/Urgencia/Prioridad~~ (hecho: "Prestar o asignar", "Cuándo se atiende"); errores que digan el porqué concreto
-   (~~con qué turno se pisa~~, hecho).
-6. ~~Menú de arriba con el mismo orden y grupos que Inicio y Configuración~~ (hecho: grupo Materiales, "Ver todo").
-7. ~~"+ Nuevo sitio" en las listas de sitios~~ (hecho, en "Dónde retira"); ~~en Cargar turno, sugerir técnicos primero~~ (hecho).
-8. ~~Lo buscado pasa al nombre en "+ Nueva especialidad"~~ (hecho); ~~aviso "Guardaste el equipo" al volver~~ (hecho).
-9. ~~`Selector` común con la misma flecha que el desplegable~~ (hecho); ~~el buscador del desplegable anunciado como
-   "Buscar en <campo>"~~ (hecho).
-10. ~~Auditorías: etiquetas que no se contradigan ("Perdida" + "Bien") y orden estable al revisar~~ (hecho); ~~mapa del
-    seguimiento con referencias legibles~~ (hecho: leyenda arriba y nombre con tipo al pasar el mouse).
-
-**Plan pedido por el dueño el 15/12 ("Dale hace todo"), en este orden:** 1. ~~llegué / me fui~~ (ADR 094);
-2. ~~ubicación en vivo~~ (ADR 095); 3. ~~solicitudes v2~~ (ADR 096); 4. ~~entregar
-herramientas desde una solicitud~~ (ADR 097); 5. ~~revisar que todas las fotos de formularios queden en Storage~~ (ADR 098); 6. agente de IA.
-
-**Otros pendientes:** ~~solicitudes v2~~ (hecho, ADR 096; falta elegir tipo y subir fotos desde la app);
-herramientas: ~~etiqueta QR imprimible~~ (hecho, ADR 081), ~~entregar herramientas desde una solicitud~~ (hecho, ADR 097), vencimiento y reposición de EPP,
-~~aviso al desactivar un técnico que tiene cosas a cargo~~ (hecho, ADR 078).
-
 **El dueño decidió (2026-12-07):** por ahora no correo propio (SMTP; las invitaciones van por WhatsApp) ni plan Pro de Supabase; no quiere dominio propio ni cuenta de Apple (la app es solo Android).
 
-**Solo lo puede hacer el dueño:** correo propio (SMTP, ej. Resend) para que los mails no caigan en spam y no haya
-límite de envíos; plan Pro de Supabase para copias de seguridad diarias; dominio propio (opcional); cuenta de
-desarrollador de Apple (solo para publicar en iPhone).
+**Estado al 31/12/2026:** panel publicado hasta el ADR 191, base con todas las migraciones aplicadas (la última,
+`20261231001000`), app al día por EAS y tareas programadas sin fallas. Auditoría técnica y auditoría de diseño,
+terminadas. En la base figura una migración más que en el repositorio: `enlace_nueva_clave` quedó registrada dos veces
+(`20261216000600` y `20261216101704`); no falta ninguna. Copias de seguridad diarias al Drive del dueño, con una recuperación completa probada el 30/12.
+El sistema sigue en **modo prueba**. Las listas viejas de pendientes de diciembre se revisaron una por una: lo que no
+aparece abajo ya está hecho (detalle en §11).
+
+**Tiene fecha:**
+- **31/12/2026 a la mañana:** comprobar en el Drive del dueño la primera copia automática de la madrugada.
+- **Antes del 14/01/2027:** armar otra APK o publicarla en GitHub (§2.2, punto 7). Si no, `/app` deja de bajarla.
+- **Fines de marzo de 2027:** repetir la prueba de recuperar una copia (`docs/copias/README.md`).
+
+**Espera una respuesta del dueño:**
+- **Validar una OT:** hoy validan el Gerente y el Jefe de área. Se le ofreció que se valide sola con la firma conforme
+  del local, o que también valide el Coordinador regional en sus locales. Sin respuesta: queda como está.
+
+**Lo hace el dueño:**
+- GitHub → Settings → Code security: prender *Dependabot alerts* y *Secret scanning*.
+- Cargar `ANTHROPIC_API_KEY` en Vercel si quiere la sugerencia de la IA en los tickets (ADR 099).
+- Elegir quiénes integran las áreas Pañol y Compras: no tienen a nadie, y sus avisos van a quien tenga el permiso.
+- Al usarlo en los locales de verdad: Vercel Pro (Hobby no permite uso comercial).
+
+**Técnico, sin urgencia:**
+- Subir Expo y Vitest: se van los avisos graves de `pnpm audit` (solo herramientas de armar y probar la app).
+- `crear_solicitud` no es idempotente: un pedido hecho sin señal puede duplicarse (ADR 180).
+- Probar en un celular real los botones de Android y el teclado (ADR 188) y los avisos del portal (ADR 125).
+- App: letra Atkinson y "pedir más días" en herramientas (ADR 180).
+- Quedaron sin uso en la base `ot_comentarios` (ADR 191) y `revisiones_informe` (ADR 190); no se borran por el historial.
+- Ramas viejas sin unir en GitHub (`capturas/portal-*`, `ccr-af4587a1-2x0fhn`, `epp-reposicion`,
+  `claude/historial-plegable`, `claude/reporte-guiado`): sus ADR ya están en `main`. No se compararon línea por línea:
+  hacerlo antes de borrarlas.
 
 ## 10. Para seguir desde otro chat (al 2026-12-31)
 **OT más simple (31/12, ADR 191):** firma del local igual en app, panel y portal (nombre, conforme, comentario, firma; sin cargo ni calificación). Sin sección Comentarios en la OT (panel y app; `ot_comentarios` queda sin uso). En la app, sin Datos de la OT ni Técnicos asignados; Fotos y archivos solo para ver. Sin migraciones. App por EAS.
@@ -373,10 +371,10 @@ desarrollador de Apple (solo para publicar en iPhone).
 **Resto de la auditoría técnica (30/12, ADR 186):** migración `20261230007000`, prueba 111. Las pantallas piden con `FiltroOrdenes`/`FiltroTickets` (`lib/pedir.ts`); política de contenido en `proxy.ts` y `lib/politica-contenido.ts` (lo que se cargue de otra dirección se suma ahí); contraseñas fáciles rechazadas (`packages/shared/src/contrasena.ts`); `pnpm lint` en CI (`eslint.config.mjs`). Órdenes y Tickets: lo cerrado, por fechas (90 días de entrada).
 **Avisos de seguridad de paquetes (30/12):** los graves de `pnpm audit` (`node-forge`, `domutils`, `tinypool`) son de las herramientas de compilar y probar la app; ninguno está en el panel. Se van al subir Expo y Vitest.
 **Copia de seguridad probada de punta a punta (30/12):** se bajó del Drive la copia real, se abrió con la frase y se cargó en una base vacía: mismas filas que producción en las tablas comparadas, 267 relaciones sanas, claves de acceso iguales y las 72 fotos. Repetir cada tres meses.
-**Arreglos de la auditoría de diseño (30/12, ADR 180 a 184):** 99 hallazgos en cinco tandas (ramas `claude/ux-tanda*`). Unidas las tres primeras: **ADR 180** app (barra fija con el paso que sigue en la OT, franja "Sin señal · datos de las HH:MM", pedido de materiales en la cola, lo vencido primero, modo sol); queda sin hacer la fuente Atkinson y "pedir más días" en herramientas, y `crear_solicitud` no es idempotente (un pedido de la cola puede duplicarse). **ADR 181** portal en palabras simples (quién va y cuándo arriba, firmar en tarjeta). **ADR 182** avisos en tarjetas en panel y portal (`componentes/avisos/ListaAvisos.tsx`, `dibujoDeAviso` en `@gior/shared`: todo aviso nuevo del catálogo necesita ahí su color y dibujo) y un solo criterio de colores (`packages/ui/src/estados.ts`, doc 11 §3.3); migración `20261230003001` aplicada en producción, prueba 107. **ADR 185** (30/12): "Urgente para asignar", "Sin técnico disponible" y "Sin atender" ya dicen qué es el trabajo, con el local y el código abajo (migración `20261230006001`, aplicada en producción; prueba 019). **Tanda 4** (oficina, ADR 183, unida el 30/12): Inicio con lo de hoy, Tickets y OT con pestañas (abren en Pendientes), acción que sigue arriba en las fichas, encabezado más bajo con Salir en el menú de la persona, campanita con los últimos 8 avisos, turnos mes y semana coherentes y **Marcar revisado** en el informe diario (`public.revisiones_informe`, solo INSERT; migración `20261230004001` aplicada en producción, prueba 110). Lo que quedó a medias se completó en el **ADR 187** (30/12): en el celular **Filtrar y ordenar** en hoja inferior (`HojaInferior`) y **Más ▾** en el encabezado de página (opción `mas`); Seguimiento con mapa al 70 %, panel de técnicos a la izquierda, **Capas ▾** sobre todos los mapas y tramos al lado; Pedidos con "Entregar 5 m" y **Más ▾**; Reportes con barras "OT por local" en CSS. Sin migraciones. **Tanda 5** (configuración y pañol, ADR 184): abajo.
+**Arreglos de la auditoría de diseño (30/12, ADR 180 a 184):** 99 hallazgos en cinco tandas (ramas `claude/ux-tanda*`). Unidas las cinco: **ADR 180** app (barra fija con el paso que sigue en la OT, franja "Sin señal · datos de las HH:MM", pedido de materiales en la cola, lo vencido primero, modo sol); queda sin hacer la fuente Atkinson y "pedir más días" en herramientas, y `crear_solicitud` no es idempotente (un pedido de la cola puede duplicarse). **ADR 181** portal en palabras simples (quién va y cuándo arriba, firmar en tarjeta). **ADR 182** avisos en tarjetas en panel y portal (`componentes/avisos/ListaAvisos.tsx`, `dibujoDeAviso` en `@gior/shared`: todo aviso nuevo del catálogo necesita ahí su color y dibujo) y un solo criterio de colores (`packages/ui/src/estados.ts`, doc 11 §3.3); migración `20261230003001` aplicada en producción, prueba 107. **ADR 185** (30/12): "Urgente para asignar", "Sin técnico disponible" y "Sin atender" ya dicen qué es el trabajo, con el local y el código abajo (migración `20261230006001`, aplicada en producción; prueba 019). **Tanda 4** (oficina, ADR 183, unida el 30/12): Inicio con lo de hoy, Tickets y OT con pestañas (abren en Pendientes), acción que sigue arriba en las fichas, encabezado más bajo con Salir en el menú de la persona, campanita con los últimos 8 avisos, turnos mes y semana coherentes y **Marcar revisado** en el informe diario (`public.revisiones_informe`, solo INSERT; migración `20261230004001` aplicada en producción, prueba 110). Lo que quedó a medias se completó en el **ADR 187** (30/12): en el celular **Filtrar y ordenar** en hoja inferior (`HojaInferior`) y **Más ▾** en el encabezado de página (opción `mas`); Seguimiento con mapa al 70 %, panel de técnicos a la izquierda, **Capas ▾** sobre todos los mapas y tramos al lado; Pedidos con "Entregar 5 m" y **Más ▾**; Reportes con barras "OT por local" en CSS. Sin migraciones. **Tanda 5** (configuración y pañol, ADR 184): abajo.
 **Mostrador del pañol y oficina más directa (30/12, ADR 184, tanda 5):** `/admin/herramientas/entregar` (`Mostrador.tsx`), firma en el mostrador y **Deshacer devolución**, stock con varios renglones, importador que toma las filas buenas y deja bajar las que fallan, alta de técnico en un paso, fichas de local y equipo con pestañas (`componentes/PestanasFicha.tsx`, `?ver=`) y `TablaDatos` de a 200 filas. Funciones `entregar_herramientas`, `devolver_herramienta_firmada`, `deshacer_devolucion` y `mover_stock_varios`; migración `20261230005001` aplicada en producción el 30/12, prueba 109. La app no cambia.
 **Copias de seguridad (30/12, ADR 178):** función `copia-seguridad`, migración `20261230000200`, prueba 108; programa de Google `docs/copias/Copias.gs`; abrir y recuperar en `docs/copias/README.md`. El código de conexión se crea a mano y sirve una vez. **Instaladas y comprobadas el 30/12** (primera copia en Drive con el tamaño justo); la primera automática es la madrugada del 31/12.
-**Permisos rápidos (30/12, ADR 176):** migración `20261230000100`, prueba 107. Reglas de lectura con `privado.empresas_con`, `locales_con`, `ots_con` y `mis_empresas`. **Volver a mandar en la app (ADR 177):** `esPasajero` en `utils/errores.ts`, `reintentada` y `conFalla` en `utils/cola.ts`. Salieron de la auditoría técnica del 30/12; de ella quedan pendientes: copias de seguridad (el dueño elige dónde), pantallas que traen todas las OT y los tickets, limpieza del registro de tareas programadas y revisión automática de código.
+**Permisos rápidos (30/12, ADR 176):** migración `20261230000100`, prueba 107. Reglas de lectura con `privado.empresas_con`, `locales_con`, `ots_con` y `mis_empresas`. **Volver a mandar en la app (ADR 177):** `esPasajero` en `utils/errores.ts`, `reintentada` y `conFalla` en `utils/cola.ts`. Salieron de la auditoría técnica del 30/12; el resto se completó en los ADR 178 y 186.
 **Editor de formularios nuevo (29/12, ADR 175):** `app/admin/formularios/[id]/Constructor.tsx` (pestañas, guardado solo, deshacer) y `componentes/formularios/` (`EditorCampo`, `MuestraPregunta`, `iconosTipo`, `useArrastre`); reglas nuevas en `@gior/shared` (`cambiarTipoCampo`, `completarBorrador`, `abrirBorrador`). Sin migraciones ni cambios en la app.
 **Papeles de los vehículos (29/12, ADR 174):** `documentos.vehiculo_id`; solapa Documentación en `app/admin/vehiculos/[id]`; app `documentos-vehiculo.tsx` y `lib/documentos.ts` (fotos guardadas en el celular); migraciones `20261229000900` y `001000` aplicadas en producción, prueba 106. **Ayuda (ADR 173):** `manual.json` se regenera con `node apps/web/scripts/manual.mjs` al tocar `docs/manual`.
 **Pedidos y entregas en una pantalla (29/12, ADR 169):** `app/admin/solicitudes/` (`ListaPedidos`, `BotonesPedido`, `acciones-pedido.ts`:
@@ -939,3 +937,31 @@ demo + `npx playwright test` (~1070 pruebas, ~17 min), en `apps/mobile` `npx exp
 | 2026-12-31 | **OT más simple** (ADR 191): la misma firma del local en app, panel y portal; sin comentarios en la OT; la app sin Datos de la OT ni Técnicos asignados, y Fotos y archivos solo para ver. |
 | 2026-12-30 | **Resto de la auditoría técnica** (ADR 186, migración `20261230007000`): pantallas que piden solo lo que muestran, política de contenido, contraseñas fáciles rechazadas, revisor de código en CI, limpieza del registro de tareas y pruebas que no fallan a la madrugada. Primera recuperación completa de una copia: salió bien. |
 | 2026-12-31 | **APK nueva** (build `b7cde36d`, versión 1.1.0): `/app` baja la nueva; vence el 14/01/2027. Se arma con `eas-cli build` y la llave de Expo del entorno. |
+| 2026-12-31 | **Bitácora puesta al día**: pendientes reales en §9, tareas y funciones que faltaban en §2, cómo van las migraciones en §2.3 y actualizaciones anteriores de la app en §12. |
+
+## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
+De la más nueva a la más vieja. La última está en §2.
+
+- 31/12/2026, desde `main` (`010fc68`, **tus locales primero y unidad como lista**, ADR 189), con `eas-cli` (grupo `0963e5c9`)
+- 31/12/2026, desde `main` (`e054608`, **botones de Android y teclado**, ADR 188), con `eas-cli` (grupo `5f2385a9`)
+- 30/12/2026 (19:35), desde `main` (`4e43343`, **oficina y auditoría técnica**, ADR 183 y 186), con `eas-cli` y la llave de Expo guardada en el entorno (no gasta minutos del plan; el workflow quedó sin minutos hasta el 01/01/2027)
+- 30/12/2026 (10:29), `88a11cb` (**app más fácil y avisos**, ADR 180 y 182)
+- 30/12/2026 (08:27), `9013708` (**aviso de copias**, ADR 178)
+- 30/12/2026 (07:51), `2076427` (**Volver a mandar**, ADR 177)
+- 29/12/2026 (15:59), desde `main` (`ecd68eb`, **documentación del vehículo**, ADR 174)
+- 29/12/2026 (13:52), `b1ae939` (**listas con Buscar**, ADR 171)
+- 29/12/2026 (13:36), `33e1556` (**tareas para tildar**, ADR 170)
+- 29/12/2026 (13:20), desde `main` (`aa807bf`, **pedidos y entregas en una pantalla**, ADR 169)
+- 29/12/2026 (12:14), workflow corrido por Claude desde `main` (`8e8a795`, **observaciones al pedir desde la app y al firmar**, ADR 167)
+- 29/12/2026 (11:50), `7a13758` (**observaciones en los pedidos**, ADR 167)
+- 29/12/2026 (11:37), `e0d8dc0` (**proveedores y roles con nombre nuevo**, ADR 164 a 166)
+- 22/12/2026 (15:53), `9008a64` (**sin videos y fotos más livianas**, ADR 153)
+- 22/12/2026 (07:47), `93fe792` (seguimiento por técnico, ADR 152)
+- 21/12/2026 (19:18), `24cef25` (solicitud unida a la tarea, ADR 151)
+- 21/12/2026 (17:22), `d191abe` (materiales y solicitudes en el informe diario, ADR 150)
+- 21/12/2026 (17:02), `7e15709` (OT en una pantalla, ADR 149)
+- 21/12/2026, `339a44f` (publicar turnos e id del celular, ADR 147 y 148)
+- 21/12/2026 (13:29), `271de27` (llegadas automáticas y Almanaque)
+- 21/12/2026 (12:01), `539e71d` (**Informe diario**)
+- 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**)
+- 19/12, la corrió Matías desde expo.dev (arreglo del checklist)
