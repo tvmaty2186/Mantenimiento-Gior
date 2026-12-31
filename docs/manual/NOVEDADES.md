@@ -5,6 +5,7 @@ El equipo de videos lo usa para saber qué tutoriales rehacer.
 
 | Fecha | Ficha | Qué cambió |
 |---|---|---|
+| 2026-12-31 | gestion/inicio.md, gestion/tecnicos.md | **Sin revisión de informes** (ADR 190): se sacan la tarjeta "Informes de ayer sin revisar" de Inicio, la columna Revisado y el botón Marcar revisado; en el informe del técnico se saca el cuadro **Días con actividad** (el informe usa todo el ancho). Borrar la captura `gestion/tecnicos/marcar-revisado` y rehacer la del informe del técnico. |
 | 2026-12-31 | tecnicos/app.md | **Unidad como lista** (ADR 189): en Materiales usados, al cerrar una OT y en Pedir materiales, la unidad se elige de una lista con Buscar (35 unidades). En un pedido con artículo del catálogo se muestra la unidad del artículo. Capturas: campo Unidad cerrado y la lista abierta. |
 | 2026-12-31 | tecnicos/app.md | **Tus locales primero** (ADR 189): al cargar una tarea en el informe diario, abajo de Buscar local aparecen primero los locales que tenés a cargo; los demás se buscan. Rehacer la captura del paso 3 de "Agregar una tarea". |
 | 2026-12-31 | tecnicos/app.md | **Botones de Android y teclado** (ADR 188): lo de abajo ya no queda tapado por los botones de navegación del celular, y al escribir la pantalla sube para que el campo se vea arriba del teclado. Rehacer las capturas de abajo de Inicio y del informe en un Android con botones. |

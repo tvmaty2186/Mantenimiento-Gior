@@ -23,7 +23,6 @@ si hay, se pinta en rojo. Solo ves las tarjetas de lo que podés hacer.
 | OT de hoy | OT abiertas programadas para hoy | Órdenes de trabajo, pestaña **De hoy** |
 | OT para validar | OT finalizadas que esperan tu validación (si podés validar) | Órdenes de trabajo, pestaña **Para validar** |
 | Pedidos por resolver | Pedidos de materiales que todavía no se entregaron ni pasaron a compras | Pedidos y entregas, **Por resolver** |
-| Informes de ayer sin revisar | Técnicos que trabajaron ayer y cuyo informe diario nadie marcó como revisado | Informes diarios del día de ayer |
 | De guardia ahora | Quién está de guardia en este momento (nombres abajo) o "Nadie" | Turnos y guardias, la semana |
 
 ### Ver lo que hay que hacer hoy

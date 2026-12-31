@@ -193,7 +193,8 @@ test.describe('Técnicos: informe diario (ADR 144)', () => {
     await page.getByLabel('Ir a otro día').fill(`${hoy.slice(8, 10)}/${hoy.slice(5, 7)}/${hoy.slice(0, 4)}`);
     await page.getByRole('button', { name: 'Ver día' }).click();
     await expect(tareas).toContainText('Ajusté la puerta de la cámara de frío');
-    await expect(page.getByRole('region', { name: 'Días con actividad' }).getByRole('link').first()).toBeVisible();
+    // Sin el cuadro Días con actividad (ADR 190).
+    await expect(page.getByRole('region', { name: 'Días con actividad' })).toHaveCount(0);
   });
 
   test('abajo de todo, los materiales usados y los pedidos del día, unidas a su tarea (ADR 150 y 151)', async ({ page }) => {

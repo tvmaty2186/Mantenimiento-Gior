@@ -39,14 +39,14 @@ test.describe('Para hacer hoy y navegación', () => {
     await expect(page.getByLabel('Hora (opcional)', { exact: true })).toHaveValue('14:00');
   });
 
-  test('el informe diario se marca como revisado', async ({ page }) => {
+  test('los informes diarios no piden revisión (ADR 190)', async ({ page }) => {
     await ingresar(page);
+    await page.goto('/admin');
+    await expect(page.getByRole('region', { name: 'Para hacer hoy' })).not.toContainText('sin revisar');
     await page.goto('/admin/tecnicos/usr-tec/informe');
-    const revision = page.getByRole('region', { name: 'Revisión' });
-    await revision.getByLabel(/^Comentario/).fill('Todo en orden');
-    await revision.getByRole('button', { name: 'Marcar revisado' }).click();
-    await expect(revision).toContainText('Revisado por');
-    await expect(revision).toContainText('Todo en orden');
+    await expect(page.getByRole('button', { name: 'Marcar revisado' })).toHaveCount(0);
+    await page.goto('/admin/informes');
+    await expect(page.getByRole('columnheader', { name: 'Revisado' })).toHaveCount(0);
   });
 
   test('la campanita abre los últimos avisos y cada uno lleva a su destino', async ({ page }) => {

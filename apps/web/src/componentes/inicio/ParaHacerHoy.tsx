@@ -1,10 +1,10 @@
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Clock, NotebookText, PackageOpen, ShieldCheck, Ticket, UserX } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ClipboardCheck, Clock, PackageOpen, ShieldCheck, Ticket, UserX } from 'lucide-react';
 import { puede, type PermisosEfectivos } from '@gior/shared';
 import { cx, textos } from '@gior/ui';
 import Link from '@/componentes/Enlace';
 import { OT_VIVAS, TICKETS_PENDIENTES } from '@/lib/pedir';
 import { repositorio, type EstadoOrden } from '@/lib/datos';
-import { diaDe, sumarDias } from '@/lib/fechas';
+import { diaDe } from '@/lib/fechas';
 
 const ABIERTAS: EstadoOrden[] = ['nueva', 'asignada', 'en_curso', 'pausada', 'devuelta'];
 
@@ -33,28 +33,18 @@ const CIRCULO: Record<Tono, string> = {
  * número. Cada tarjeta cuenta lo pendiente y lleva a la lista ya filtrada. Solo aparece lo que la persona puede hacer;
  * en cero se apagan (gris), y lo vencido va primero en rojo.
  */
-export async function ParaHacerHoy({ empresaId, permisos, usuarioId }: { empresaId: string; permisos: PermisosEfectivos; usuarioId: string }) {
+export async function ParaHacerHoy({ empresaId, permisos }: { empresaId: string; permisos: PermisosEfectivos }) {
   const repo = await repositorio();
   const ahora = new Date();
   const hoy = diaDe(ahora);
-  const ayer = sumarDias(hoy, -1);
   const veOt = puede(permisos, 'ordenes.ver', 'locales_asignados');
   const gestionaTickets = puede(permisos, 'tickets.gestionar', 'locales_asignados');
   const resuelvePedidos = puede(permisos, 'entregas.registrar') || puede(permisos, 'solicitudes.aprobar');
-  const revisaInformes = puede(permisos, 'informe_diario.ver', 'locales_asignados');
   const veTurnos = puede(permisos, 'turnos.ver', 'empresa');
-  const [ordenes, tickets, pedidos, informesAyer, turnos] = await Promise.all([
+  const [ordenes, tickets, pedidos, turnos] = await Promise.all([
     veOt ? repo.ordenes(empresaId, { estados: OT_VIVAS }) : Promise.resolve([]),
     gestionaTickets ? repo.tickets(empresaId, { estados: TICKETS_PENDIENTES }) : Promise.resolve([]),
     resuelvePedidos ? repo.pedidos(empresaId, false).catch(() => []) : Promise.resolve([]),
-    revisaInformes
-      ? Promise.all([repo.tecnicosDetalle(empresaId), repo.revisionesInforme(empresaId, ayer)]).then(async ([tecnicos, revisiones]) => {
-          const revisados = new Set(revisiones.map((r) => r.tecnicoId));
-          const pendientes = tecnicos.filter((t) => t.id !== usuarioId && !revisados.has(t.id));
-          const informes = await Promise.all(pendientes.map((t) => repo.informeDiario(empresaId, t.id, ayer).catch(() => null)));
-          return informes.filter((i) => i && i.ordenes.length + i.tareas.length + i.visitas.length > 0).length;
-        })
-      : Promise.resolve(null),
     veTurnos ? repo.turnos(empresaId, new Date(ahora.getTime() - 86_400_000).toISOString(), new Date(ahora.getTime() + 86_400_000).toISOString()).catch(() => null) : Promise.resolve(null),
   ]);
 
@@ -84,9 +74,6 @@ export async function ParaHacerHoy({ empresaId, permisos, usuarioId }: { empresa
   if (resuelvePedidos) {
     const porResolver = pedidos.filter((p) => p.estado !== 'en_compras' && p.estado !== 'para_retirar').length;
     tarjetas.push({ id: 'pedidos', etiqueta: textos.etiquetas.pedidosPorResolver, valor: porResolver, href: '/admin/solicitudes?ver=resolver', tono: 'alerta', Icono: PackageOpen });
-  }
-  if (informesAyer !== null) {
-    tarjetas.push({ id: 'informes', etiqueta: textos.etiquetas.informesSinRevisar, valor: informesAyer, href: `/admin/informes?dia=${ayer}`, tono: 'alerta', Icono: NotebookText });
   }
   if (turnos) {
     const guardias = [
