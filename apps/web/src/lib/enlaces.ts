@@ -5,7 +5,7 @@
  * al armar una APK nueva, actualizar APK_EXPO).
  */
 export const APK_GITHUB = 'https://github.com/tvmaty2186/Mantenimiento-Gior/releases/latest/download/gior-tecnicos.apk';
-export const APK_EXPO = 'https://expo.dev/artifacts/eas/vwbRbie2Ce9lc_ferIkcUcPU_3WnfDUjLhkDzu5TE8c.apk';
+export const APK_EXPO = 'https://expo.dev/artifacts/eas/yp2TUQRcmjmZvE4Jag7GP0AroehlOJqQLvQrrJMa-is.apk';
 
 export type TipoEnlace = 'app' | 'portal' | 'panel';
 
