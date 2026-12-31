@@ -10,7 +10,7 @@ se lee la sección que corresponde; si una decisión cambia, se actualiza el doc
 
 ## Índice
 
-> **¿Dónde está la base, el panel o una cuenta?** Ver la [Bitácora del proyecto](BITACORA.md).
+> **¿Dónde está la base, el panel o una cuenta?** Ver la [Bitácora del proyecto](BITACORA.md) (el detalle por fecha de diciembre de 2026 está en [bitacora/detalle-diciembre-2026.md](bitacora/detalle-diciembre-2026.md)).
 
 | Nº | Documento | Contenido |
 |----|-----------|-----------|
