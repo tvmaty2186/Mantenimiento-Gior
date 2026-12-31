@@ -14,7 +14,7 @@ import { Insignia } from '@/components/insignia';
 import { Pantalla } from '@/components/pantalla';
 import { PedidoLocal } from '@/components/pedido-local';
 import { ArchivosOt, HistorialOt } from '@/components/ficha-ot';
-import { Bloque, Comentarios, FirmaLocal, FirmaTecnico, MaterialesUsados, PedidoMateriales } from '@/components/cierre-ot';
+import { Bloque, FirmaLocal, FirmaTecnico, MaterialesUsados, PedidoMateriales } from '@/components/cierre-ot';
 import { VistaFormulario } from '@/components/formulario';
 import type { DatosRelevamiento } from '@/components/formulario/relevamiento';
 import { MensajesLocal, RespuestasRapidas } from '@/components/mensajes-local';
@@ -66,7 +66,7 @@ const claveBorrador = (otId: string) => `borrador.ot.${otId}`;
 
 /**
  * La OT en una sola pantalla (ADR 149): se lee todo; con Iniciar se completan los formularios (cada uno en su
- * tarjeta), los comentarios, los materiales usados, el pedido de materiales, la firma del local y la del técnico,
+ * tarjeta), los materiales usados (sin comentarios del trabajo, ADR 193), el pedido de materiales, la firma del local y la del técnico,
  * y Finalizar manda todo junto. Si falta algo, lo dice y lleva a esa parte.
  *
  * ADR 180: arriba, una tarjeta con el local, la hora, Cómo llegar, Llamar y los mensajes rápidos al local; abajo,
@@ -499,7 +499,6 @@ export default function DetalleOt() {
 
       {enCurso ? (
         <>
-          {parte('comentarios', <Comentarios b={cierre} cambiar={cambiarCierre} />)}
           {parte('materiales', <MaterialesUsados b={cierre} cambiar={cambiarCierre} entregados={entregados} />)}
           {parte('pedido', <PedidoMateriales alPedir={pedir} />)}
           {parte('firmaLocal', <FirmaLocal b={cierre} cambiar={cambiarCierre} error={errorFirma('firmaLocal')} />)}

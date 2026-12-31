@@ -67,7 +67,7 @@ campo, debajo dice "Guardando…" y después "Guardado". Ya no hay botón **Guar
 | Ver en el mapa | Enlace | Abre la posición en OpenStreetMap, en otra pestaña | Si el paso tiene ubicación |
 
 | Repuestos usados | Sección | Los egresos de stock cargados a la OT: artículo, cantidad, depósito y fecha. Si no hay: "Todavía no se cargó ningún repuesto a esta OT." | Sin permiso `stock.ver` |
-| Cierre del técnico | Sección | Lo que el técnico mandó al finalizar desde la app (ADR 149): quién y cuándo, **Comentarios del trabajo**, **Materiales usados** (cantidad, unidad y nombre; los que salieron de lo entregado llevan la insignia **Entregado**, los demás los escribió a mano), **Sin firma del local** con el motivo si no firmó nadie (si firmó, la firma está en **Conformidad**) y **Firma del técnico** | OT que no se finalizó desde la app nueva |
+| Cierre del técnico | Sección | Lo que el técnico mandó al finalizar desde la app (ADR 149): quién y cuándo, **Comentarios del trabajo** (solo en OT cerradas antes del 31/12/2026: la app ya no los pide, ADR 193), **Materiales usados** (cantidad, unidad y nombre; los que salieron de lo entregado llevan la insignia **Entregado**, los demás los escribió a mano), **Sin firma del local** con el motivo si no firmó nadie (si firmó, la firma está en **Conformidad**) y **Firma del técnico** | OT que no se finalizó desde la app nueva |
 | Registrar repuesto | Botón | Abre **Registrar movimiento** con la OT ya elegida (ver la ficha de Stock) | Sin `stock.mover` o con la OT validada o cancelada |
 
 ## Acciones

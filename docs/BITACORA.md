@@ -432,7 +432,8 @@ pendiente y lo que espera al dueño está en §9.
     no quedó conforme) y firma;
   - ya no se piden cargo ni puntaje;
   - la OT no tiene comentarios: lo que haya que decir va en la descripción;
-  - la app no muestra Datos de la OT ni Técnicos asignados, y Fotos y archivos es solo para ver.
+  - la app no muestra Datos de la OT ni Técnicos asignados, y Fotos y archivos es solo para ver;
+  - tampoco hay **Comentarios del trabajo** al cerrar (ADR 193): lo que pasó va en el formulario.
 - El técnico ve lo que contó el local y conversa con él desde la OT (ADR 137 y 138, `ficha_ot_app`).
 - OT asignada con alarma insistente cada 2 minutos (ADR 130). Validan el Gerente y el Jefe de área.
 - Recorridas con Tareas a programar y Equipos del local: generan tickets solas (ADR 114 y 115).
@@ -513,6 +514,8 @@ pendiente y lo que espera al dueño está en §9.
 - **Marcar revisado** el informe diario y el cuadro "Días con actividad" → sacados (ADR 190). La tabla
   `revisiones_informe` queda sin uso.
 - **Comentarios de la OT** → sacados (ADR 191). La tabla `ot_comentarios` queda sin uso.
+- **Comentarios del trabajo** al cerrar la OT → sacados de la app (ADR 193). `cierres_ot.comentario` queda para lo
+  ya cerrado.
 - **Cargo y calificación** en la firma del local → sacados (ADR 191). Las columnas quedan para lo ya firmado.
 - **Autorizaciones de pedidos** → no hay (ADR 169). `/admin/entregas` lleva a Pedidos.
 - **Mails desde el servidor y correo propio** → no (el dueño invita por WhatsApp). "Pedir por mail" arma el mail en el
@@ -732,6 +735,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **Los informes diarios no se revisan** (ADR 190): fuera la tarjeta de Inicio, la columna Revisado y Marcar revisado; sin el cuadro Días con actividad. |
 | 2026-12-31 | **OT más simple** (ADR 191): la misma firma del local en app, panel y portal; sin comentarios en la OT; la app sin Datos de la OT ni Técnicos asignados, y Fotos y archivos solo para ver. |
 | 2026-12-31 | **Bitácora ordenada:** el §10 pasó a estar por tema (cómo se trabaja, cómo se publica, mapa por tema, datos cargados, lo que se sacó y lo abierto). El detalle por fecha quedó en `docs/bitacora/detalle-diciembre-2026.md`. |
+| 2026-12-31 | **Sin Comentarios del trabajo** (ADR 193): la app cierra la OT sin esa tarjeta; el panel los muestra solo en OT viejas. Sin migraciones. App por EAS. |
 | 2026-12-30 | **Resto de la auditoría técnica** (ADR 186, migración `20261230007000`): pantallas que piden solo lo que muestran, política de contenido, contraseñas fáciles rechazadas, revisor de código en CI, limpieza del registro de tareas y pruebas que no fallan a la madrugada. Primera recuperación completa de una copia: salió bien. |
 | 2026-12-31 | **APK nueva** (build `b7cde36d`, versión 1.1.0): `/app` baja la nueva; vence el 14/01/2027. Se arma con `eas-cli build` y la llave de Expo del entorno. |
 | 2026-12-31 | **Bitácora puesta al día**: pendientes reales en §9, tareas y funciones que faltaban en §2, cómo van las migraciones en §2.3 y actualizaciones anteriores de la app en §12. |
