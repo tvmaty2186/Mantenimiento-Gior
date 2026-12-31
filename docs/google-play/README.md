@@ -13,12 +13,14 @@ contraseña**: el repositorio es público.
    ([regla de Google](https://support.google.com/googleplay/android-developer/answer/14151465?hl=es-419)).
 
 ## Estado
+El proceso completo, los enlaces y lo que sigue están en la [bitácora, §13](../BITACORA.md#13-google-play-store-todo-el-proceso-al-2026-12-31).
+
 - **31/12/2026:** app creada en Play Console (`ar.gior.tecnicos`) y versión 2 (1.1.0) publicada en **prueba interna**, por ahora
   solo para el dueño. Hasta que Google la revise se ve con el nombre temporal "ar.gior.tecnicos (unreviewed)".
 - **31/12/2026, prueba cerrada** (pedido del dueño: compartir un enlace, sin cargar mails). **Enviado a revisión el 31/12/2026**
   (suele tardar hasta 7 días; con ubicación en segundo plano puede ser más):
   los 12 formularios de contenido (clasificación: todas las edades), categoría y mail de contacto, ficha completa (el ícono
-  y la portada declarados como hechos con IA, con el visto bueno del dueño), país Argentina, versión 2 en borrador y, como
+  y la portada declarados como hechos con IA, con el visto bueno del dueño), país Argentina, versión 2 y, como
   verificadores, el Grupo de Google [gior-tecnicos](https://groups.google.com/g/gior-tecnicos), al que cualquiera puede unirse.
 - **Cuando Google apruebe:** cada persona entra al grupo con su cuenta de Google, toca **Unirse al grupo** y después instala desde
   https://play.google.com/apps/testing/ar.gior.tecnicos. Recién con 12 personas durante 14 días se puede pedir producción.

@@ -28,7 +28,7 @@ Multi-empresa: cada empresa cliente está aislada de las demás por la base de d
 | Panel web publicado | Vercel | https://mantenimiento-gior.vercel.app | Entra con GitHub; proyecto `mantenimiento-gior` |
 | App del celular (compilar, APK, actualizaciones) | Expo / EAS | https://expo.dev/accounts/maty2186/projects/gior-tecnicos | `maty2186`, entra con GitHub |
 | Avisos push en Android | Firebase (Google) | https://console.firebase.google.com/project/gior-tecnicos | Cuenta de Google del dueño |
-| Publicar app Android | Google Play Console | https://play.google.com/console | Cuenta personal `MATY2186` (ya pagada). Pasos, textos e imágenes en `docs/google-play/` (ADR 201) |
+| Publicar app Android | Google Play Console | https://play.google.com/console | Cuenta personal `MATY2186` (ya pagada). Proceso, enlaces y estado en §13; textos e imágenes en `docs/google-play/` (ADR 201) |
 | Mapas | OpenStreetMap | https://tile.openstreetmap.org | Sin cuenta (gratis) |
 | Errores del sistema para arreglar | GitHub Issues | https://github.com/tvmaty2186/Mantenimiento-Gior/issues?q=label%3Aerror-automatico | Etiqueta `error-automatico` (ADR 064) |
 | Quién programa | Claude Code (en la nube) | https://claude.ai/code | Cuenta de Claude del dueño (ver §2.1) |
@@ -760,7 +760,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **Revisión de la app: devolución de herramientas** (ADR 198, segunda vuelta): recorrido nuevo de pedir más días, firmar y objetar devoluciones. En entregas y devoluciones, el aviso de firma o motivo que falta sale al lado del recuadro. Por EAS. |
 | 2026-12-31 | **Revisión de la app tarea por tarea** (ADR 198): herramienta `apps/mobile/revision/` (Supabase de mentira y recorridos con captura por paso). Arreglos: error crudo del GPS, orden de "Lo que sigue", estado A medias/Completo del formulario, ayuda de la OT pausada. Por EAS. |
 | 2026-12-31 | **App: el teclado ya no tapa el botón de abajo** ni el casillero que se escribe (corrección del ADR 188, con captura de un celular real): la barra de Android se descontaba dos veces. Vale para todas las pantallas; por EAS. |
-| 2026-12-31 | **Google Play** (ADR 201): política de privacidad pública en `/privacidad`, aviso antes del permiso de ubicación, ícono propio, menos permisos y todo lo que piden los formularios en `docs/google-play/`. App creada en Play Console y publicada en prueba interna, solo para el dueño. Prueba cerrada (grupo de Google, enlace para compartir) **enviada a revisión de Google el 31/12/2026**; cómo sigue, en "Estado" de `docs/google-play/README.md`. Se creó la empresa "Prueba Google Play" con un técnico inventado para los revisores: no borrarla. |
+| 2026-12-31 | **Google Play** (ADR 201): política de privacidad pública en `/privacidad`, aviso antes del permiso de ubicación, ícono propio, menos permisos y todo lo que piden los formularios en `docs/google-play/`. App creada en Play Console y publicada en prueba interna, solo para el dueño. Prueba cerrada (grupo de Google, enlace para compartir) **enviada a revisión de Google el 31/12/2026**; todo el proceso, en §13. Se creó la empresa "Prueba Google Play" con un técnico inventado para los revisores: no borrarla. |
 
 ## 12. Actualizaciones anteriores de la app (EAS Update, canal preview)
 De la más nueva a la más vieja. La última está en §2.
@@ -798,3 +798,73 @@ De la más nueva a la más vieja. La última está en §2.
 - 21/12/2026 (12:01), `539e71d` (**Informe diario**)
 - 19/12/2026 (11:48), `4a71cef` (campo **Usuario o mail**)
 - 19/12, la corrió Matías desde expo.dev (arreglo del checklist)
+
+## 13. Google Play Store (todo el proceso, al 2026-12-31)
+Para qué: que los técnicos instalen **Gior Técnicos** desde Play Store con un enlace, sin cargar mails uno por uno.
+Los textos y respuestas exactos de cada formulario están en [`docs/google-play/README.md`](google-play/README.md); el porqué, en
+[ADR 201](decisiones/201-preparar-google-play.md). Acá no van contraseñas: el repositorio es público.
+
+### 13.1 Dónde quedamos
+**Enviada a revisión de Google el 31/12/2026 a las 11:50** (hora argentina), 13 cambios juntos. Pasó las verificaciones
+automáticas y espera la revisión. Google avisa que suele tardar 7 días o menos; con ubicación en segundo plano puede llevar
+varias semanas. La respuesta llega por mail al dueño y a Play Console.
+
+| Canal | Estado | Quién la instala |
+|---|---|---|
+| Prueba interna | Publicada (versión 2, 1.1.0), sin revisar | Solo los mails de la lista "Prueba interna Gior" (1: el dueño), hasta 100 |
+| Prueba cerrada (Alpha) | **En revisión** | Cualquiera que se una al grupo de Google, en Argentina |
+| Producción (abierta a todos) | No se puede pedir todavía | Cualquiera |
+
+### 13.2 Enlaces
+| Qué | Enlace |
+|---|---|
+| Play Console, la app | https://play.google.com/console/u/0/developers/5535015384775372616/app/4975033967583797747/app-dashboard |
+| Estado de la revisión (*Descripción general de la publicación*) | https://play.google.com/console/u/0/developers/5535015384775372616/app/4975033967583797747/publishing |
+| Prueba cerrada en Play Console | https://play.google.com/console/u/0/developers/5535015384775372616/app/4975033967583797747/tracks/4698594860607954215 |
+| **Para la gente, paso 1:** unirse al grupo | https://groups.google.com/g/gior-tecnicos |
+| **Para la gente, paso 2:** instalar (anda cuando Google apruebe) | https://play.google.com/apps/testing/ar.gior.tecnicos |
+| Ficha en la tienda (desde el celular, ya unido) | https://play.google.com/store/apps/details?id=ar.gior.tecnicos |
+| Prueba interna (solo mails de la lista) | https://play.google.com/apps/internaltest/4700470779041169656 |
+| Descarga directa, fuera de Play Store | https://mantenimiento-gior.vercel.app/app |
+| Política de privacidad | https://mantenimiento-gior.vercel.app/privacidad |
+| Video de la ubicación (YouTube, "No listado") | En el documento privado de claves del dueño (Drive) |
+
+### 13.3 Datos
+- **Cuenta de desarrollador:** `MATY2186`, personal, id `5535015384775372616`. Entra con la cuenta de Google del dueño.
+- **App:** paquete `ar.gior.tecnicos`, id `4975033967583797747`. Categoría Negocios, gratis, español (Latinoamérica), 18 años o más.
+- **Canales:** interna `4700470779041169656`, cerrada Alpha `4698594860607954215`.
+- **Archivo subido:** build de Expo `e843b15e-e368-4b04-a520-57388334fdc4` (perfil `production`, commit `076c600`), Android 7 (API 24) o más.
+- **Firma:** la de Google. Por eso no se instala encima de la APK de descarga directa: hay que **desinstalar una para poner la otra**
+  (antes, mandar lo pendiente, porque se pierde).
+- **Grupo de Google:** "Gior Tecnicos", `gior-tecnicos@googlegroups.com`. Cualquiera puede unirse. El dueño lo administra con su cuenta.
+- **Mail de contacto público:** el del dueño (lo eligió él).
+
+### 13.4 Lo que se hizo, en orden (31/12/2026)
+1. Se preparó la app (ADR 201): política de privacidad, aviso "Tu ubicación en el trabajo" antes de pedir el permiso, ícono propio,
+   menos permisos, imágenes y textos. Se armó el archivo `.aab` y se publicó la actualización en los dos canales de EAS.
+2. El dueño entró a su cuenta en una computadora compartida y aceptó los contratos. Se creó la app y se publicó en prueba interna.
+3. El dueño pidió un enlace para compartir: se eligió **prueba cerrada con grupo de Google**. Abrirla a todos de entrada no se puede.
+4. Para los revisores se creó la empresa **"Prueba Google Play"**: 2 locales, 1 equipo, 3 OT, el técnico `revisor.google` y un
+   gerente sin contraseña que asignó las OT. Se comprobó que no ve nada de Gior. Tiene el seguimiento prendido las 24 horas para que vea **Permitir ubicación**.
+5. Se completaron los 12 formularios de contenido. Clasificación: todas las edades (el dueño autorizó aceptar las condiciones de IARC).
+6. Ficha de la tienda con textos, ícono, portada y 4 capturas. El ícono y la portada van declarados como **hechos con IA** (autorizado por el dueño).
+7. El dueño creó el grupo pasando el "No soy un robot" y grabó el video. Se recortó a 16 segundos con el editor de YouTube.
+8. Con su autorización se envió todo a revisión. La computadora compartida se borró: para volver a entrar hay que iniciar sesión otra vez.
+
+### 13.5 Lo que sigue
+1. **Llega el mail de Google.** Si rechaza o pide algo: leer el motivo en Play Console, corregir y reenviar.
+2. **Si aprueba:** comprobar los dos enlaces en un celular y pasárselos al dueño. Él decide a quién y cuándo.
+3. **Cada persona:** se une al grupo e instala, las dos cosas con la **misma cuenta de Google** del celular. Si tenía la APK, primero la desinstala.
+4. **Para abrirla a todos:** 12 personas anotadas en la prueba cerrada durante 14 días seguidos y después **Solicitar acceso a producción**
+   ([regla](https://support.google.com/googleplay/android-developer/answer/14151465?hl=es-419)). Tiene otra revisión.
+
+### 13.6 Para no tropezar
+- **No borrar** la empresa "Prueba Google Play", sus usuarios, el video de YouTube, el grupo ni la página `/privacidad`: Google los usa en cada revisión.
+- Si cambia la clave de `revisor.google`, cambiarla también en Play Console (*Contenido de la app → Detalles de acceso*).
+- **"No se puede descargar"** en la prueba interna: le pasó al dueño a la hora de publicarla, con la APK ya desinstalada. Lo más probable es la
+  demora de la primera publicación ([puede tardar horas](https://support.google.com/googleplay/android-developer/answer/9845334?hl=es-419)); **no está confirmado**: falta volver a probar.
+- El nombre "ar.gior.tecnicos (unreviewed)" es normal hasta que Google la revise.
+- Si se cambia qué datos guarda la app o cómo usa la ubicación, actualizar la política, *Seguridad de los datos* y las declaraciones de permisos.
+- **Actualizaciones:** los cambios comunes van por EAS a `preview` y `production` y llegan solos, sin pasar por Google. Solo un cambio nativo pide otro `.aab`,
+  subirlo a la prueba cerrada y otra revisión.
+- **iPhone:** Google Play no sirve; es otro proceso, con Apple, que no se empezó.
