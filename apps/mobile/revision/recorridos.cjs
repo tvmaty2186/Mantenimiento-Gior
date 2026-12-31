@@ -121,6 +121,58 @@ const RECORRIDOS = {
     await paso('a-cargo');
     await boton(p, 'Confirmar y firmar').click(); await espera(p, 2000);
     await paso('entrega');
+    await boton(p, 'Confirmar y firmar').click(); await espera(p, 800);
+    await paso('sin-firma');
+    await firmar(p, p.getByLabel('Firma', { exact: true }).first());
+    await paso('firmando');
+    await boton(p, 'Confirmar y firmar').click(); await espera(p, 2000);
+    await paso('confirmada');
+  },
+
+  /** Herramientas: pedir más días de una prestada y firmar las devoluciones (una bien, una dañada). */
+  async 'devolucion'({ p, paso }) {
+    const aCargo = async () => {
+      if (!(await p.getByText('Herramientas y EPP').first().isVisible().catch(() => false))) {
+        await p.goto('https://app.local/'); await espera(p, 4000);
+        await p.getByText('Herramientas').first().click(); await espera(p, 2000);
+      }
+    };
+    await p.goto('https://app.local/'); await espera(p, 4000);
+    await p.mouse.move(195, 600); await p.mouse.wheel(0, 900); await espera(p, 800);
+    await paso('inicio-abajo');
+    await p.getByText('Herramientas').first().click(); await espera(p, 2000);
+    await paso('a-cargo');
+    await p.mouse.wheel(0, 900); await espera(p, 500);
+    await paso('a-cargo-abajo');
+    await boton(p, 'Pedir más días').first().click(); await espera(p, 800);
+    await paso('pedir-mas-dias');
+    await p.getByRole('button', { name: 'Pedir más días', exact: true }).last().click(); await espera(p, 800);
+    await paso('pedir-sin-elegir');
+    await p.getByText('3 días más').click();
+    await p.getByLabel(/Para qué la necesitás/).fill('Me falta terminar la cocina de Abasto');
+    await p.getByRole('button', { name: 'Pedir más días', exact: true }).last().click(); await espera(p, 2000);
+    await paso('mas-dias-pedidos');
+    await aCargo();
+    await boton(p, 'Firmar devolución').first().click(); await espera(p, 2000);
+    await paso('devolucion-bien');
+    await boton(p, 'Firmar devolución').click(); await espera(p, 1000);
+    await paso('sin-firma');
+    await firmar(p, p.getByLabel('Firma', { exact: true }).first());
+    await boton(p, 'Firmar devolución').click(); await espera(p, 2000);
+    await paso('firmada');
+    await aCargo();
+    await paso('queda-una');
+    await boton(p, 'Firmar devolución').first().click(); await espera(p, 2000);
+    await paso('devolucion-danada');
+    await boton(p, 'No estoy de acuerdo').click(); await espera(p, 800);
+    await paso('objetar');
+    await boton(p, 'Avisar al pañol').click(); await espera(p, 800);
+    await paso('objetar-vacio');
+    await p.getByLabel(/Qué pasó/).fill('La escalera ya tenía el tapón roto cuando me la dieron');
+    await boton(p, 'Avisar al pañol').click(); await espera(p, 2000);
+    await paso('objetada');
+    await aCargo();
+    await paso('a-cargo-final');
   },
 };
 

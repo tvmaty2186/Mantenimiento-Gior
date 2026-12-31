@@ -27,6 +27,8 @@ export default function FirmarDevolucion() {
   const [enviando, setEnviando] = useState(false);
   const [listo, setListo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Lo que falta se dice al lado del recuadro o del casillero, no arriba de todo (ADR 198).
+  const [falta, setFalta] = useState<'firma' | 'motivo' | null>(null);
 
   const cargar = useCallback(async () => {
     if (!empresa) return;
@@ -63,18 +65,20 @@ export default function FirmarDevolucion() {
   function firmar() {
     if (!d) return;
     if (!firmaValida(firma)) {
-      setError(textos.mensajes.firmaVacia);
+      setFalta('firma');
       return;
     }
+    setFalta(null);
     void enviar(() => firmarDevolucion(d.id, firma), textos.mensajes.devolucionFirmada);
   }
 
   function objetar() {
     if (!d) return;
     if (!motivo.trim()) {
-      setError(textos.mensajes.contaQuePaso);
+      setFalta('motivo');
       return;
     }
+    setFalta(null);
     void enviar(() => objetarDevolucion(d.id, motivo), textos.mensajes.devolucionObjetada);
   }
 
@@ -103,6 +107,11 @@ export default function FirmarDevolucion() {
             <>
               <Text style={estilos.ayuda}>{textos.ayudas.confirmarDevolucion}</Text>
               <FirmaTrazos alCambiar={setFirma} deshabilitado={enviando} />
+              {falta === 'firma' && !firmaValida(firma) ? (
+                <Text accessibilityRole="alert" style={estilos.falta}>
+                  {textos.mensajes.firmaVacia}
+                </Text>
+              ) : null}
               <Boton onPress={firmar} cargando={enviando}>
                 {textos.botones.firmarDevolucion}
               </Boton>
@@ -112,7 +121,14 @@ export default function FirmarDevolucion() {
             </>
           ) : (
             <>
-              <Campo etiqueta={textos.etiquetas.quePaso} value={motivo} onChangeText={setMotivo} maxLength={250} multiline />
+              <Campo
+                etiqueta={textos.etiquetas.quePaso}
+                value={motivo}
+                onChangeText={setMotivo}
+                maxLength={250}
+                multiline
+                error={falta === 'motivo' && !motivo.trim() ? textos.mensajes.contaQuePaso : undefined}
+              />
               <Boton variante="peligro" cargando={enviando} onPress={objetar}>
                 {textos.botones.avisarAlPanol}
               </Boton>
@@ -133,6 +149,7 @@ export default function FirmarDevolucion() {
 }
 
 const estilos = StyleSheet.create({
+  falta: { fontSize: letra.base, color: colores.peligro, fontWeight: '700' },
   bloque: { gap: espacio.m },
   titulo: { fontSize: letra.grande, fontWeight: '700', color: colores.texto },
   dato: { fontSize: letra.base, color: colores.texto2 },

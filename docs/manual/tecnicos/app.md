@@ -608,8 +608,8 @@ Mensajes: "Revisá los campos marcados." (con el error debajo de cada campo: "Es
 | Sacale una foto a la herramienta. | Falta la foto (salvo si está perdida) | Tocá **Sacar foto** |
 | Elegí cómo está la herramienta. / Elegí si la tenés, la perdiste o la prestaste. / Elegí a qué técnico se la prestaste. | Falta elegir | Elegí la opción |
 | Te faltan herramientas por completar. | Al enviar, hay herramientas sin guardar | Completalas y tocá **Guardar herramienta** |
-| Firmá con el dedo dentro del recuadro. | Tocaste Confirmar y firmar sin firmar (o con una firma muy corta) | Firmá |
-| Contá qué pasó. | Tocaste Avisar que no llegó sin escribir | Escribí qué pasó |
+| Firmá con el dedo dentro del recuadro. | Tocaste **Confirmar y firmar** o **Firmar devolución** sin firmar (o con una firma muy corta). Sale en rojo justo abajo del recuadro | Firmá |
+| Contá qué pasó. | Tocaste **Avisar que no llegó** o **Avisar al pañol** sin escribir. El casillero **Qué pasó** queda en rojo, con el mensaje abajo | Escribí qué pasó |
 | Algo salió mal. Ya avisamos para que lo arreglen. | Una pantalla falló (el error se manda solo para arreglarlo) | Tocá **Probar de nuevo** |
 | Buscando actualizaciones… / Descargando la actualización… | Tocaste Buscar actualizaciones | Esperá |
 | Ya tenés la última versión. | No hay versión nueva | Nada |

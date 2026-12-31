@@ -752,6 +752,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **App: un pedido de materiales entra una sola vez** aunque se corte la señal (ADR 192, migración `20261231002000`, aplicada en producción); por EAS. |
 | 2026-12-31 | **Pedir más días** para una herramienta prestada, desde la app (ADR 195, migración `20261231003000`, aplicada en producción), la **letra del panel en la app** (ADR 194) y herramientas de armar y probar la app al día (Vitest 4). App por EAS. |
 | 2026-12-31 | **Acceso a datos por tema e índices** (ADR 197, migración `20261231004000`, aplicada en producción): los dos archivos largos del panel pasan a 21 temas cada uno, sin cambios a la vista, y seis índices medidos. Últimos puntos de la auditoría técnica. |
+| 2026-12-31 | **Revisión de la app: devolución de herramientas** (ADR 198, segunda vuelta): recorrido nuevo de pedir más días, firmar y objetar devoluciones. En entregas y devoluciones, el aviso de firma o motivo que falta sale al lado del recuadro. Por EAS. |
 | 2026-12-31 | **Revisión de la app tarea por tarea** (ADR 198): herramienta `apps/mobile/revision/` (Supabase de mentira y recorridos con captura por paso). Arreglos: error crudo del GPS, orden de "Lo que sigue", estado A medias/Completo del formulario, ayuda de la OT pausada. Por EAS. |
 | 2026-12-31 | **App: el teclado ya no tapa el botón de abajo** ni el casillero que se escribe (corrección del ADR 188, con captura de un celular real): la barra de Android se descontaba dos veces. Vale para todas las pantallas; por EAS. |
 

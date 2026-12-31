@@ -12,7 +12,7 @@ depende de que haya OT, pedidos y entregas en el estado justo.
   - `simulador.cjs` es un Supabase de mentira, con estado y en memoria. Responde sesión, tablas y funciones, y avisa
     las que todavía no simula ("rpc sin simular").
   - `recorridos.cjs` hace cada tarea como el técnico, con una captura por paso a 390 px: OT completa, pausar, pedir
-    materiales y Mis pedidos, informe diario, avisos y entregas.
+    materiales y Mis pedidos, informe diario, avisos, entregas y devolución de herramientas (con pedir más días).
   - Usa la compilación web de la app, sin tocar producción. Cómo correrla: `apps/mobile/revision/README.md`.
 - **Lo que encontró y se arregló:**
   - **Ubicación:** si el GPS fallaba, el técnico veía el error crudo del celular ("[object GeolocationPositionError]" o
@@ -26,6 +26,11 @@ depende de que haya OT, pedidos y entregas en el estado justo.
   - **OT pausada:** la ayuda decía "tocá Iniciar", pero el botón dice **Seguir con la OT**. Ahora dice "Para seguir
     completando, tocá Seguir con la OT.".
   - **Pausar:** el aviso "Empezaste la OT." quedaba arriba del casillero del motivo. Se saca al tocar Pausar.
+- **Segunda vuelta (devolución de herramientas, pedir más días y entregas):**
+  - "Firmá con el dedo dentro del recuadro." y "Contá qué pasó." salían arriba de todo, lejos de donde hay que firmar o
+    escribir. Ahora salen al lado: en rojo abajo del recuadro de la firma, o con el casillero **Qué pasó** en rojo. Vale
+    para **Entregas por confirmar** y **Devoluciones por firmar**.
+  - Pedir más días, firmar una devolución que volvió bien y objetar una dañada funcionan sin trabas.
 - Toda revisión de la app nueva o grande corre estos recorridos y les agrega el de la tarea nueva (doc 11 §13).
 
 ## Consecuencias

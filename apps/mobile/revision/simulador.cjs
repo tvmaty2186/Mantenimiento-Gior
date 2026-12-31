@@ -38,6 +38,14 @@ function estadoInicial() {
     historial: {},
     solicitudes: [{ id: 's1', numero: 8, categoria: 'repuesto', estado: 'para_retirar', urgente: false, creado_en: iso(-2), solicitud_items: [{ id: 'si1', descripcion: 'Termostato 300 °C', observaciones: null, cantidad: 1, unidad: 'u', orden: 1 }] }],
     tareas: [],
+    herramientas: [
+      { id: 'h1', modalidad: 'prestamo', entregada_en: iso(-3), devolucion_prevista_en: iso(1, 21), pide_hasta: null, pide_motivo: null, herramientas: { codigo: 'TAL-03', nombre: 'Taladro percutor', foto_archivo_id: null } },
+      { id: 'h2', modalidad: 'asignacion', entregada_en: iso(-30), devolucion_prevista_en: null, pide_hasta: null, pide_motivo: null, herramientas: { codigo: 'MUL-01', nombre: 'Multímetro', foto_archivo_id: null } },
+    ],
+    devoluciones: [
+      { id: 'd1', herramienta: 'Amoladora 115 mm', como: 'Volvió bien', bien: true, devuelta_en: iso(0, 12), recibio: 'Pañol central' },
+      { id: 'd2', herramienta: 'Escalera 6 escalones', como: 'Dañada. Le falta un tapón de goma', bien: false, devuelta_en: iso(0, 12), recibio: 'Pañol central' },
+    ],
     entregas: [{ id: 'e1', tipo: 'articulos', devolver_antes: null, retira_en: null, numero: 21, nota: null, creado_en: iso(-1), entrega: 'Pañol central', items: [{ nombre: 'Guantes de nitrilo', observaciones: 'Talle L', cantidad: 2, unidad: 'par' }] }],
     avisos: [
       { id: 'n1', empresa_id: 'e1', tipo: 'ot.asignada', titulo: 'Te asignaron la OT-000014', cuerpo: 'Freidora no calienta · Sbarro Caballito', entidad: 'ordenes_trabajo', entidad_id: '00000000-0000-4000-8000-000000000002', enlace: null, leida_en: null, creado_en: new Date(Date.now() - 20 * 60_000).toISOString() },
@@ -49,7 +57,7 @@ function estadoInicial() {
 function crear(est) {
   const sigNum = () => Math.max(0, ...est.solicitudes.map((s) => s.numero)) + 1;
   const rpc = {
-    resumen_app: () => ({ avisos: est.avisos.filter((a) => !a.leida_en).length, auditorias: 0, entregas: est.entregas.length, devoluciones: 0, herramientas_vencidas: 0, epp_a_reponer: 0, pedidos_para_retirar: est.solicitudes.filter((s) => s.estado === 'para_retirar').length, locales: 2, turno_hoy: { nombre: 'Mañana', sigla: 'M', color: '#1d4ed8', tipo: 'trabajo', inicio: iso(0, 11), fin: iso(0, 19) }, vehiculo: null }),
+    resumen_app: () => ({ avisos: est.avisos.filter((a) => !a.leida_en).length, auditorias: 0, entregas: est.entregas.length, devoluciones: est.devoluciones.length, herramientas_vencidas: 0, epp_a_reponer: 0, pedidos_para_retirar: est.solicitudes.filter((s) => s.estado === 'para_retirar').length, locales: 2, turno_hoy: { nombre: 'Mañana', sigla: 'M', color: '#1d4ed8', tipo: 'trabajo', inicio: iso(0, 11), fin: iso(0, 19) }, vehiculo: null }),
     // Los permisos del rol Técnico de Gior (31/12/2026).
     mis_permisos: () => ['agenda.ver', 'cuadrillas.gestionar', 'entregas.ver', 'equipos.ver', 'formularios.ver', 'herramientas.ver', 'informe_diario.cargar', 'informe_diario.ver', 'locales.ver', 'ordenes.ejecutar', 'ordenes.ver', 'solicitudes.crear', 'solicitudes.ver', 'turnos.ver'].map((permiso) => ({ permiso })),
     mi_perfil: () => ({ nombre: 'Tomás', apellido: 'Técnico', telefono: null, empresa: 'Gior', rol: 'Técnico', desde: '2026-01-01', vigente: true, credencial: 'x', especialidades: [], locales: [], foto: null }),
@@ -97,7 +105,10 @@ function crear(est) {
     }),
     entregas_para_confirmar: () => est.entregas,
     confirmar_entrega: (a) => { est.entregas = est.entregas.filter((e) => e.id !== a.p_entrega && e.id !== a.p_id); return null; },
-    devoluciones_para_firmar: () => [],
+    devoluciones_para_firmar: () => est.devoluciones,
+    firmar_devolucion: (a) => { est.devoluciones = est.devoluciones.filter((d) => d.id !== a.p_asignacion); return null; },
+    objetar_devolucion: (a) => { est.llamadas.push({ objecion: a }); est.devoluciones = est.devoluciones.filter((d) => d.id !== a.p_asignacion); return null; },
+    pedir_mas_dias: (a) => { const h = est.herramientas.find((x) => x.id === a.p_asignacion); if (h) { h.pide_hasta = `${a.p_hasta}T21:00:00Z`; /* la base le pone la hora del plazo (18:00 de Argentina) */ h.pide_motivo = a.p_motivo; } return null; },
     confirmar_lectura_notificacion: () => null,
     reportar_error: (a) => { est.llamadas.push({ error: a }); return null; },
   };
@@ -121,6 +132,7 @@ function crear(est) {
       }
       return est.tareas;
     }
+    if (nombre === 'asignaciones_herramienta') return est.herramientas;
     if (nombre === 'locales') return rpc.mis_locales();
     return [];
   };
