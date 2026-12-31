@@ -359,9 +359,10 @@ aparece abajo ya está hecho (detalle en §11).
   de `node-forge`, `ws` y `js-yaml`). Expo sube de versión con la próxima APK, no por EAS: sus piezas van adentro de la APK.
 - Probar en un celular real los botones de Android y el teclado (ADR 188) y los avisos del portal (ADR 125).
 - Quedaron sin uso en la base `ot_comentarios` (ADR 191) y `revisiones_informe` (ADR 190); no se borran por el historial.
-- Ramas viejas sin unir en GitHub (`capturas/portal-*`, `ccr-af4587a1-2x0fhn`, `epp-reposicion`,
-  `claude/historial-plegable`, `claude/reporte-guiado`): comparadas el 31/12, no hay trabajo perdido (pantallas viejas que
-  después se rehicieron y capturas de prueba). Se pueden borrar cuando el dueño diga.
+- Ramas viejas sin unir: se compararon y se borraron el 31/12 con el visto bueno del dueño (no había trabajo perdido).
+  Último commit de cada una, por si hiciera falta: `capturas/portal-antes` `1a9d841`, `capturas/portal-antes-salida`
+  `c385978`, `capturas/portal-despues` `69fb023`, `capturas/portal-despues-salida` `176f344`, `ccr-af4587a1-2x0fhn`
+  `b2ab7a6`, `claude/historial-plegable` `38604c9`, `claude/reporte-guiado` `bc57c6e`, `epp-reposicion` `6d10037`.
 
 ## 10. Para seguir desde otro chat (al 2026-12-31)
 Esto es lo que vale **hoy**, ordenado por tema. El detalle de cada día, tal como se fue anotando, está en
