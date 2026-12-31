@@ -377,7 +377,8 @@ pendiente y lo que espera al dueño está en §9.
   después. El sistema está **en modo prueba**: el dueño avisa cuándo se instala con la gente. No pedirle que instale
   la app ni recordárselo.
 - Ser proactivo: proponer y hacer lo que convenga. Cuidar el diseño: antes de entregar, sacar capturas a 390 y a
-  1440 y mirarlas.
+  1440 y mirarlas, y **hacer la tarea de punta a punta con datos**, como el técnico, con una captura por paso
+  (doc 11 §13, ADR 194). Mirar la pantalla quieta no alcanza.
 - Avisos y listas: tarjetas de color con ícono, agrupadas por día, con lo no leído resaltado (ADR 161 y 182).
 - **Toda lista desplegable tiene buscador.**
 - El **Encargado de local es un cliente interno:** el portal le habla en palabras simples y sin datos técnicos.
@@ -451,6 +452,8 @@ pendiente y lo que espera al dueño está en §9.
 - Almanaque de OT (ADR 146), Mis turnos y Mis locales.
 - Pedir materiales: unidad elegida de una lista de 35, con buscador; cada pedido entra una sola vez aunque se
   reintente (ADR 189 y 192).
+- Materiales (en la OT, en Pedir y en el informe): cada uno se **confirma** y queda como renglón con Editar y Quitar
+  (`useRenglones`, ADR 194). Toda lista que se carga a mano usa este patrón.
 - Herramientas y EPP: **Pedir más días** de un préstamo; el pañol contesta desde la ficha (ADR 195).
 - Letra Atkinson, la del panel: usar `Text` y `TextInput` de `@/components/texto` (ADR 194).
 - Panel: el acceso a datos está en `lib/datos/supabase/` y `lib/datos/demo/`, un archivo por tema; un método nuevo va en los dos (ADR 196).
@@ -742,6 +745,7 @@ pendiente y lo que espera al dueño está en §9.
 | 2026-12-31 | **OT más simple** (ADR 191): la misma firma del local en app, panel y portal; sin comentarios en la OT; la app sin Datos de la OT ni Técnicos asignados, y Fotos y archivos solo para ver. |
 | 2026-12-31 | **Bitácora ordenada:** el §10 pasó a estar por tema (cómo se trabaja, cómo se publica, mapa por tema, datos cargados, lo que se sacó y lo abierto). El detalle por fecha quedó en `docs/bitacora/detalle-diciembre-2026.md`. |
 | 2026-12-31 | **Sin Comentarios del trabajo** (ADR 193): la app cierra la OT sin esa tarjeta; el panel los muestra solo en OT viejas. Sin migraciones. App por EAS. |
+| 2026-12-31 | **Materiales que se confirman** (ADR 194): en la OT, en Pedir y en el informe, cada material se confirma y queda como renglón. Doc 11 §13 suma el recorrido de punta a punta con datos. App por EAS. |
 | 2026-12-30 | **Resto de la auditoría técnica** (ADR 186, migración `20261230007000`): pantallas que piden solo lo que muestran, política de contenido, contraseñas fáciles rechazadas, revisor de código en CI, limpieza del registro de tareas y pruebas que no fallan a la madrugada. Primera recuperación completa de una copia: salió bien. |
 | 2026-12-31 | **APK nueva** (build `b7cde36d`, versión 1.1.0): `/app` baja la nueva; vence el 14/01/2027. Se arma con `eas-cli build` y la llave de Expo del entorno. |
 | 2026-12-31 | **Bitácora puesta al día**: pendientes reales en §9, tareas y funciones que faltaban en §2, cómo van las migraciones en §2.3 y actualizaciones anteriores de la app en §12. |

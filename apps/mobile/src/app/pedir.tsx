@@ -10,6 +10,8 @@ import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { SelectorUnidad } from '@/components/selector-unidad';
+import { PieRenglonAbierto, RenglonConfirmado, useRenglones } from '@/components/renglon-material';
+import { lineaMaterial, problemaRenglonPedido } from '@/utils/renglones';
 import { FotoGuardada } from '@/components/foto-guardada';
 import { Pantalla } from '@/components/pantalla';
 import { Resultado } from '@/components/resultado';
@@ -64,10 +66,20 @@ export default function Pedir() {
   }, [empresa]);
 
   const cambiar = (i: number, cambio: Partial<RenglonPedido>) => setRenglones((rs) => rs.map((r, j) => (j === i ? { ...r, ...cambio } : r)));
+  // Cada renglón se confirma y queda como una línea (ADR 194).
+  const filas = useRenglones({
+    lista: renglones,
+    poner: setRenglones,
+    nuevo: () => ({ ...VACIO }),
+    vacio: (r) => !r.articuloId && !r.descripcion.trim() && !r.observaciones.trim() && !r.cantidad.trim(),
+    problema: problemaRenglonPedido,
+  });
 
   const enviar = async () => {
     if (!empresa) return;
-    const p = prepararRenglones(renglones);
+    const lista = filas.listoParaMandar();
+    if (!lista) return;
+    const p = prepararRenglones(lista);
     if (!p.ok) {
       setError(p.mensaje);
       return;
@@ -153,6 +165,17 @@ export default function Pedir() {
             ? articulos.filter((a) => a.nombre.toLowerCase().includes(buscado) || a.codigo?.toLowerCase().includes(buscado)).slice(0, 5)
             : [];
         const elegido = r.articuloId ? articulos.find((a) => a.id === r.articuloId) : undefined;
+        if (i !== filas.abierto) {
+          return (
+            <RenglonConfirmado
+              key={i}
+              linea={lineaMaterial(r.cantidad, elegido ? elegido.unidad : r.unidad, r.descripcion)}
+              detalle={r.observaciones.trim() || null}
+              alEditar={() => filas.abrir(i)}
+              alQuitar={() => filas.quitar(i)}
+            />
+          );
+        }
         return (
           <View key={i} style={estilos.renglon}>
             <Campo
@@ -202,16 +225,12 @@ export default function Pedir() {
                 )}
               </View>
             </View>
-            {renglones.length > 1 ? (
-              <Boton variante="secundario" onPress={() => setRenglones((rs) => rs.filter((_, j) => j !== i))}>
-                {textos.botones.quitar}
-              </Boton>
-            ) : null}
+            <PieRenglonAbierto error={filas.error} alConfirmar={filas.confirmar} alQuitar={renglones.length > 1 ? () => filas.quitar(i) : undefined} />
           </View>
         );
       })}
-      {renglones.length < 30 ? (
-        <Boton variante="secundario" onPress={() => setRenglones((rs) => [...rs, { ...VACIO }])}>
+      {renglones.length < 30 && filas.abierto === null ? (
+        <Boton variante="secundario" onPress={filas.agregar}>
           {textos.botones.agregarOtro}
         </Boton>
       ) : null}

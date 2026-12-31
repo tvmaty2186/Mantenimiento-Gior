@@ -25,6 +25,8 @@ import { Aviso } from '@/components/aviso';
 import { Boton } from '@/components/boton';
 import { Campo } from '@/components/campo';
 import { SelectorUnidad } from '@/components/selector-unidad';
+import { PieRenglonAbierto, RenglonConfirmado, useRenglones } from '@/components/renglon-material';
+import { lineaMaterial, problemaMaterial } from '@/utils/renglones';
 import { EstadoCola } from '@/components/estado-cola';
 import { Insignia } from '@/components/insignia';
 import { TarjetaCuadrilla } from '@/components/tarjeta-cuadrilla';
@@ -223,7 +225,7 @@ export default function Informe() {
   };
 
   const ponerMaterial = (i: number, c: Partial<MaterialEditado>) =>
-    edicion && setEdicion({ ...edicion, materiales: edicion.materiales.map((m, j) => (j === i ? { ...m, ...c } : m)) });
+    setEdicion((e) => (e ? { ...e, materiales: e.materiales.map((m, j) => (j === i ? { ...m, ...c } : m)) } : e));
 
   const opciones = useMemo(() => localesParaElegir(locales, asignados, buscar), [locales, asignados, buscar]);
   const elegido = locales.find((l) => l.id === edicion?.localId) ?? null;
@@ -525,27 +527,12 @@ export default function Informe() {
               {errores.materiales}
             </Text>
           ) : null}
-          {edicion.materiales.map((m, i) => (
-            <View key={i} style={estilos.material}>
-              <Campo etiqueta={textos.etiquetas.descripcion} value={m.descripcion} onChangeText={(t) => ponerMaterial(i, { descripcion: t })} maxLength={120} />
-              <View style={estilos.fila}>
-                <View style={{ flex: 1 }}>
-                  <Campo etiqueta={textos.etiquetas.cantidad} keyboardType="decimal-pad" value={m.cantidad} onChangeText={(t) => ponerMaterial(i, { cantidad: t })} maxLength={12} />
-                </View>
-                <View style={{ flex: 1.4 }}>
-                  <SelectorUnidad valor={m.unidad} alCambiar={(unidad) => ponerMaterial(i, { unidad })} />
-                </View>
-              </View>
-              <Boton variante="secundario" onPress={() => setEdicion({ ...edicion, materiales: edicion.materiales.filter((_, j) => j !== i) })}>
-                {textos.botones.quitar}
-              </Boton>
-            </View>
-          ))}
-          {edicion.materiales.length < 50 ? (
-            <Boton variante="secundario" onPress={() => setEdicion({ ...edicion, materiales: [...edicion.materiales, { descripcion: '', cantidad: '', unidad: 'u' }] })}>
-              {textos.botones.agregarMaterial}
-            </Boton>
-          ) : null}
+          <MaterialesTarea
+            key={edicion.id ?? 'nueva'}
+            lista={edicion.materiales}
+            poner={(materiales) => setEdicion((e) => (e ? { ...e, materiales } : e))}
+            ponerMaterial={ponerMaterial}
+          />
 
           {/* Pedir materiales desde una tarea propia */}
           <View style={estilos.separador} />
@@ -560,6 +547,50 @@ export default function Informe() {
       ) : null}
 
     </ScrollView>
+  );
+}
+
+/** Materiales de la tarea: cada uno se confirma y queda como renglón (ADR 194). */
+function MaterialesTarea({
+  lista, poner, ponerMaterial,
+}: {
+  lista: MaterialEditado[];
+  poner: (l: MaterialEditado[]) => void;
+  ponerMaterial: (i: number, c: Partial<MaterialEditado>) => void;
+}) {
+  const r = useRenglones({
+    lista,
+    poner,
+    nuevo: () => ({ descripcion: '', cantidad: '', unidad: 'u' }),
+    vacio: (m) => !m.descripcion.trim() && !m.cantidad.trim(),
+    problema: problemaMaterial,
+  });
+  return (
+    <>
+      {lista.map((m, i) =>
+        i === r.abierto ? (
+          <View key={i} style={estilos.material}>
+            <Campo etiqueta={textos.etiquetas.descripcion} value={m.descripcion} onChangeText={(t) => ponerMaterial(i, { descripcion: t })} maxLength={120} />
+            <View style={estilos.fila}>
+              <View style={{ flex: 1 }}>
+                <Campo etiqueta={textos.etiquetas.cantidad} keyboardType="decimal-pad" value={m.cantidad} onChangeText={(t) => ponerMaterial(i, { cantidad: t })} maxLength={12} />
+              </View>
+              <View style={{ flex: 1.4 }}>
+                <SelectorUnidad valor={m.unidad} alCambiar={(unidad) => ponerMaterial(i, { unidad })} />
+              </View>
+            </View>
+            <PieRenglonAbierto error={r.error} alConfirmar={r.confirmar} alQuitar={() => r.quitar(i)} />
+          </View>
+        ) : (
+          <RenglonConfirmado key={i} linea={lineaMaterial(m.cantidad, m.unidad, m.descripcion)} alEditar={() => r.abrir(i)} alQuitar={() => r.quitar(i)} />
+        ),
+      )}
+      {lista.length < 50 && r.abierto === null ? (
+        <Boton variante="secundario" onPress={r.agregar}>
+          {lista.length ? textos.botones.agregarOtroMaterial : textos.botones.agregarMaterial}
+        </Boton>
+      ) : null}
+    </>
   );
 }
 
